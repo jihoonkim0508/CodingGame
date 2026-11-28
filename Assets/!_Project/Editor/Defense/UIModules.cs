@@ -22,6 +22,11 @@ namespace CodingGame.Defense.Editor
     // BuildEscMenu: the game mixer (Resources/Audio/GameMixer), EscMenuUI from the battle's baked Esc menu, its instances in
     // Title, Stage and Defense (the battle's old menu and StageMapMenu go), UI.unity.
     // BuildTarget: TargetUI from the battle's goal bar (PlayerCanvas/Guide), in its place in Defense.unity, and in UI.unity.
+    // The rest of the battle HUD (2026-11-29), each from the parts DefensePlayerHUD baked into Defense.unity: BuildWave (WaveUI),
+    // BuildDeck (DeckUI), BuildConfirm (ConfirmUI), BuildResult (ResultUI), BuildGuide (GuideUI, out of ResultUI's card),
+    // BuildFeedback (FeedbackUI). A prefab already there is kept; only its placement and UI.unity are done again.
+    // After a merge took another branch's Defense.unity or UI.unity: PlaceAll puts every module back in both from the prefabs
+    // (its earlier instance, or any baked part still there, gives way; references into and out of them follow).
     public static class UIModules
     {
         public const string Folder = "Assets/!_Project/UI/Modules", EditingScene = "Assets/!_Project/Scenes/UI.unity";
@@ -217,8 +222,8 @@ namespace CodingGame.Defense.Editor
             var scene = Open("Defense");
             var hud = new SerializedObject(All<DefensePlayerHUD>(scene).First());
             var canvas = PlayerCanvas(scene);
-            foreach (var old in All<TargetController>(scene)) Object.DestroyImmediate(old.gameObject);
             int at = canvas.childCount;
+            foreach (var old in All<TargetController>(scene)) { if (old.transform.parent == canvas) at = Mathf.Min(at, old.transform.GetSiblingIndex()); Object.DestroyImmediate(old.gameObject); } // a rerun keeps its place
             if (canvas.Find("Guide") is Transform guide && guide.Find("Text")) { at = guide.GetSiblingIndex(); Object.DestroyImmediate(guide.gameObject); }
             var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(TargetPrefab), canvas);
             Stretch((RectTransform)module.transform).SetSiblingIndex(at);
@@ -735,6 +740,15 @@ namespace CodingGame.Defense.Editor
         }
 
         // ---- the editing scene ----
+        // The battle's modules in its draw order (PlayerCanvas), other modules by name after them, the Esc menu and the start
+        // check (their own canvases, order 90) last.
+        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "ResultUI", "GuideUI" }, Last = { "EscMenuUI", "ConfirmUI" };
+        static int EditingOrder(string path)
+        {
+            var name = Path.GetFileNameWithoutExtension(path);
+            int battle = Array.IndexOf(Battle, name), last = Array.IndexOf(Last, name);
+            return battle >= 0 ? battle : last >= 0 ? 200 + last : 100;
+        }
         // A camera, an EventSystem and a canvas with the battle canvas's scaler; one top-level box per module (its prefab
         // instance), switched on and off with its active checkbox.
         static void BuildEditingScene()
@@ -748,7 +762,7 @@ namespace CodingGame.Defense.Editor
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; scaler.matchWidthOrHeight = .5f;
-            foreach (var path in Directory.GetFiles(Folder, "*.prefab").Select(p => p.Replace('\\', '/')).OrderBy(p => p.EndsWith("EscMenuUI.prefab")))
+            foreach (var path in Directory.GetFiles(Folder, "*.prefab").Select(p => p.Replace('\\', '/')).OrderBy(EditingOrder).ThenBy(p => p))
             {
                 var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), canvas.transform);
                 Stretch((RectTransform)module.transform);

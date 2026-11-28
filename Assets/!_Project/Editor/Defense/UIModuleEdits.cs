@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -16,8 +17,9 @@ namespace CodingGame.Defense.Editor
 
         public static Action Apply()
         {
-            if (!File.Exists(Target) || !File.Exists(EscMenu)) return null;
-            string target = File.ReadAllText(Target), menu = File.ReadAllText(EscMenu);
+            var paths = new[] { Target, EscMenu, UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab };
+            if (!paths.All(File.Exists)) return null;
+            var kept = paths.ToDictionary(p => p, File.ReadAllText);
             Edit(Target, root =>
             {
                 var bar = (RectTransform)root.transform.Find("Bar");
@@ -38,10 +40,47 @@ namespace CodingGame.Defense.Editor
                 ((RectTransform)card.Find("SoundRow")).anchoredPosition += new Vector2(0, 10); // position
                 Debug.Log($"[UIModuleEdits] EscMenuUI: card colour {card.GetComponent<Image>().color}, resume sprite {resume.sprite.name}");
             });
+            // The battle HUD's modules (2026-11-29): one or two visible edits each.
+            Edit(UIModules.WavePrefab, root =>
+            {
+                root.transform.Find("UpcomingTab").GetComponent<Image>().color = new Color(1, .62f, .8f); // colour
+                ((RectTransform)root.transform.Find("UpcomingCards")).anchoredPosition += new Vector2(30, 0); // position
+                Debug.Log("[UIModuleEdits] WaveUI: tab pink, cards 30 px right");
+            });
+            Edit(UIModules.DeckPrefab, root =>
+            {
+                root.transform.Find("Deck/Start").GetComponent<Image>().color = new Color(.55f, .95f, .6f); // colour
+                var title = root.transform.Find("Deck/DockTitle").GetComponent<TMP_Text>(); title.fontSize += 8; title.fontSizeMax += 8; // font size
+                Debug.Log($"[UIModuleEdits] DeckUI: 전투 시작 green, dock title {title.fontSize}");
+            });
+            Edit(UIModules.ResultPrefab, root =>
+            {
+                root.transform.Find("Reward/Card").GetComponent<Image>().color = new Color(.75f, 1, .8f); // colour
+                var title = root.transform.Find("Reward/Card/Title").GetComponent<TMP_Text>(); title.fontSize += 10; title.fontSizeMax += 10; // font size
+                Debug.Log($"[UIModuleEdits] ResultUI: card green, title {title.fontSize}");
+            });
+            Edit(UIModules.GuidePrefab, root =>
+            {
+                var corner = (RectTransform)root.transform.Find("Guide");
+                corner.anchoredPosition += new Vector2(-60, -40); // position
+                root.transform.Find("Guide/Line").GetComponent<Image>().color = new Color(1, .9f, .55f); // colour
+                Debug.Log($"[UIModuleEdits] GuideUI: corner at {corner.anchoredPosition}, speech card yellow");
+            });
+            Edit(UIModules.ConfirmPrefab, root =>
+            {
+                root.transform.Find("StartConfirm/Card").GetComponent<Image>().color = new Color(.8f, .9f, 1); // colour
+                var size = (RectTransform)root.transform.Find("StartConfirm/Card"); size.sizeDelta += new Vector2(120, 0); // size
+                Debug.Log($"[UIModuleEdits] ConfirmUI: card blue, {size.sizeDelta.x} wide");
+            });
+            Edit(UIModules.FeedbackPrefab, root =>
+            {
+                root.transform.Find("PlacementToast").GetComponent<Image>().color = new Color(.85f, .95f, 1); // colour
+                var message = root.transform.Find("PlacementToast/Message").GetComponent<TMP_Text>(); message.fontSize += 6; message.fontSizeMax += 6; // font size
+                Debug.Log($"[UIModuleEdits] FeedbackUI: toast blue, message {message.fontSize}");
+            });
             return () =>
             {
-                File.WriteAllText(Target, target); File.WriteAllText(EscMenu, menu);
-                AssetDatabase.ImportAsset(Target); AssetDatabase.ImportAsset(EscMenu);
+                foreach (var (path, text) in kept) { File.WriteAllText(path, text); AssetDatabase.ImportAsset(path); }
                 Debug.Log("[UIModuleEdits] prefabs put back");
             };
         }
