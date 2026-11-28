@@ -313,5 +313,59 @@ namespace CodingGame.Defense.Editor
             TakeOver(scene, oldAlert, module.GetComponent<TutorialSystemAlert>());
             TakeOver(scene, oldSound, module.GetComponent<AudioSource>());
         }
+
+        // ---- the boss warning ----
+        public const string BossWarningPrefab = Folder + "/BossWarningUI.prefab";
+        const string BossWarningCanvas = "BossWarningCanvas";
+        public static void BuildBossWarning()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(BossWarningPrefab)) BuildBossWarningPrefab();
+            var scene = Open("Defense"); PlaceBossWarning(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] boss warning module built");
+        }
+        // The baked draft (the hazard bands and the WARNING band, BossWarning/BossWarningCanvas's children) on a Warning layer
+        // that takes the canvas's fade (its CanvasGroup), shown for editing; DefenseBossWarning on the root plays it.
+        static void BuildBossWarningPrefab()
+        {
+            var scene = Open("Defense");
+            var old = All<DefenseBossWarning>(scene).FirstOrDefault();
+            var canvas = old ? old.transform.Find(BossWarningCanvas) : null;
+            Check(canvas && canvas.GetComponent<CanvasGroup>() && canvas.childCount > 0, "the baked boss warning (BossWarning/BossWarningCanvas)");
+            var root = Stretch(new GameObject("BossWarningUI", typeof(RectTransform)).GetComponent<RectTransform>());
+            try
+            {
+                var layer = Stretch(NewRect("Warning", root));
+                EditorUtility.CopySerialized(canvas.GetComponent<CanvasGroup>(), layer.gameObject.AddComponent<CanvasGroup>());
+                var tops = canvas.Cast<Transform>().Select(part => { var copy = Object.Instantiate(part.gameObject, layer).transform; copy.name = part.name; return (part, copy); }).ToArray();
+                KeepMaterials(root);
+                var view = root.gameObject.AddComponent<DefenseBossWarning>(); EditorUtility.CopySerialized(old, view);
+                Wire(view, "root", layer);
+                SaveModule(root, BossWarningPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // BossWarningCanvas (order 70) as a scene root of its own, always on, with the module as its one top-level box (its
+        // Warning layer hidden); the battle plays the module's DefenseBossWarning. The BossWarning object that held both goes.
+        static void PlaceBossWarning(Scene scene)
+        {
+            var host = All<DefenseBossWarning>(scene).FirstOrDefault(w => !PrefabUtility.IsPartOfPrefabInstance(w));
+            var canvas = SceneRoot(scene, BossWarningCanvas)?.transform;
+            if (!canvas)
+            {
+                canvas = host ? host.transform.Find(BossWarningCanvas) : null;
+                Check(canvas, "the boss warning's canvas");
+                canvas.SetParent(null, true); SceneManager.MoveGameObjectToScene(canvas.gameObject, scene);
+                canvas.SetSiblingIndex(host.transform.GetSiblingIndex());
+                Object.DestroyImmediate(canvas.GetComponent<CanvasGroup>()); // the module's Warning layer fades now
+                canvas.gameObject.SetActive(true);
+            }
+            var parts = canvas.Cast<Transform>().Where(t => !PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)).Select(t => (t, "Warning/" + t.name)).ToArray();
+            var module = Place(scene, canvas, BossWarningPrefab, 0, parts);
+            module.transform.Find("Warning").gameObject.SetActive(false);
+            var hostObject = host ? host.gameObject : null;
+            TakeOver(scene, host, module.GetComponent<DefenseBossWarning>());
+            if (hostObject && hostObject.transform.childCount == 0 && hostObject.GetComponents<Component>().Length == 1) Object.DestroyImmediate(hostObject);
+        }
     }
 }

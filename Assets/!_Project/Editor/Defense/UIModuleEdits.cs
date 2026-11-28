@@ -17,7 +17,7 @@ namespace CodingGame.Defense.Editor
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
         static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
             UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab,
-            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab, UIModules.TutorialPrefab };
+            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab, UIModules.TutorialPrefab, UIModules.BossWarningPrefab };
 
         public static Action Apply()
         {
@@ -128,6 +128,13 @@ namespace CodingGame.Defense.Editor
                 panel.sizeDelta += new Vector2(0, 30); // size
                 var speaker = panel.Find("SpeakerName").GetComponent<TMP_Text>(); speaker.fontSize += 10; speaker.fontSizeMax += 10; // font size
                 Debug.Log($"[UIModuleEdits] TutorialUI: dialogue box pink, {panel.sizeDelta.y} tall, speaker {speaker.fontSize}");
+            });
+            Edit(UIModules.BossWarningPrefab, root =>
+            {
+                var band = root.transform.Find("Warning/MiddleBand");
+                band.GetComponent<Image>().color = new Color(.1f, .3f, .7f, .85f); // colour
+                var title = band.Find("Warning").GetComponent<TMP_Text>(); title.fontSize -= 24; // font size
+                Debug.Log($"[UIModuleEdits] BossWarningUI: middle band blue, WARNING {title.fontSize}");
             });
             return () =>
             {
