@@ -61,7 +61,7 @@ namespace CodingGame.Defense
     {
         [SerializeField] Transform head;
         [SerializeField] Renderer body;
-        // Where the actor's health bar stands (an enemy's a UI bar on DefenseHealthBars, 13차; a robot's a world bar, ShowHealth).
+        // Where the actor's health bar (a world bar, ShowHealth) stands.
         [SerializeField] Transform healthRoot;
         [SerializeField] LineRenderer beam;
         [SerializeField, Tooltip("레이저가 나가는 곳(사격형: 포신 끝). 비우면 머리 위치")] Transform muzzle;
@@ -115,14 +115,20 @@ namespace CodingGame.Defense
             attackInterval = bot.Interval;
             Sync(position, false, false, knocked);
         }
-        // A robot's health bar and status tag over its head, world objects turned to the camera (DefenseWorldBar), the tag
-        // standing on the bar so the two never overlap at any zoom.
+        // A robot's or an enemy's health bar and a robot's status tag over its head, world objects turned to the camera
+        // (DefenseWorldBar), the tag standing on the bar so the two never overlap at any zoom.
         DefenseWorldBar healthBar, guardBar; DefenseWorldTag statusTag;
         const float TagGap = .1f;
-        public void ShowHealth(float health, float maximum, Quaternion viewRotation)
+        public void ShowHealth(float health, float maximum, Quaternion viewRotation, float thickness = 1)
         {
             healthBar ??= new DefenseWorldBar(transform, "Health bar");
-            healthBar.Show(HealthAnchor, viewRotation, HealthWidth, health, maximum);
+            healthBar.Show(HealthAnchor, viewRotation, HealthWidth, health, maximum, null, thickness);
+        }
+        // An enemy's bar (none on a pile's lower layers), 1.15 times a robot's thickness: the UI bars it replaces were at least
+        // 6 px tall, and a normal enemy's is 41 px wide at the home view.
+        public void ShowHealth(EnemyState enemy, Quaternion viewRotation)
+        {
+            if (ShowsHealth) ShowHealth(enemy.Health, enemy.Spec.health, viewRotation, 1.15f); else healthBar?.Hide();
         }
         // text null: no tag. On the health bar, or where it would stand on a robot without one.
         public void ShowTag(string text, Quaternion viewRotation)

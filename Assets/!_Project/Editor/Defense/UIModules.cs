@@ -150,6 +150,15 @@ namespace CodingGame.Defense.Editor
             Save(scene);
         }
 
+        // Defense.unity's modules placed again from the prefabs (after a merge took another branch's scene): the baked menu and
+        // the old goal bar, if the scene has them, give way to the instances.
+        public static void PlaceDefense()
+        {
+            PlaceEscMenu("Defense", "PlayerCanvas");
+            PlaceTarget();
+            Debug.Log("[UIModules] Defense.unity's modules placed");
+        }
+
         // ---- the goal bar ----
         public static void BuildTarget()
         {
