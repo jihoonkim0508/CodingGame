@@ -190,5 +190,74 @@ namespace CodingGame.Defense.Editor
             Wire(controller, "battle", HudField(scene, "battle"));
             TakeOver(scene, old, controller);
         }
+
+        // ---- the block guide (도감) ----
+        public const string BlockHelpPrefab = Folder + "/BlockHelpUI.prefab";
+        const string BlockHelpCanvas = "BlockHelpCanvas";
+        public static void BuildBlockHelp()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(BlockHelpPrefab)) BuildBlockHelpPrefab();
+            var scene = Open("Defense"); PlaceBlockHelp(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] block guide module built");
+        }
+        // The window as the battle saved it (BlockHelpCanvas/BlockHelpWindow), open for editing, with the guide's entries (each
+        // block's title, description and example, and its list button) on the controller.
+        static void BuildBlockHelpPrefab()
+        {
+            var scene = Open("Defense");
+            var canvas = SceneRoot(scene, BlockHelpCanvas);
+            var old = canvas ? canvas.GetComponent<DefenseBlockHelp>() : null;
+            Check(old, "the scene's block guide (BlockHelpCanvas, DefenseBlockHelp)");
+            var (root, tops) = NewModule("BlockHelpUI", canvas.transform.Find("BlockHelpWindow"));
+            try
+            {
+                var window = tops[0].copy; window.gameObject.SetActive(true);
+                var card = window.Find("Card");
+                T Part<T>(string path) where T : Component { var t = card.Find(path); Check(t && t.GetComponent<T>(), "the block guide has no " + path); return t.GetComponent<T>(); }
+                var view = root.gameObject.AddComponent<BlockHelpView>();
+                var controller = root.gameObject.AddComponent<DefenseBlockHelp>();
+                Wire(view, "window", window.gameObject); Wire(view, "close", Part<Button>("Close"));
+                Wire(view, "title", Part<TMP_Text>("Detail/Name")); Wire(view, "description", Part<TMP_Text>("Detail/Description"));
+                Wire(view, "example", Part<TMP_Text>("Detail/ExampleBox/Code")); Wire(view, "list", Part<ScrollRect>("BlockList"));
+                Wire(controller, "view", view);
+                CopyEntries(old, controller, o => Counterpart(o, tops));
+                SaveModule(root, BlockHelpPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // The guide's entries from one controller to another, their buttons and labels mapped by `map`.
+        static void CopyEntries(DefenseBlockHelp from, DefenseBlockHelp to, System.Func<Object, Object> map)
+        {
+            var source = new SerializedObject(from).FindProperty("entries");
+            var so = new SerializedObject(to); var entries = so.FindProperty("entries"); entries.arraySize = source.arraySize;
+            for (int i = 0; i < source.arraySize; i++)
+            {
+                var a = source.GetArrayElementAtIndex(i); var b = entries.GetArrayElementAtIndex(i);
+                b.FindPropertyRelative("kind").intValue = a.FindPropertyRelative("kind").intValue;
+                foreach (var text in new[] { "title", "description", "example" }) b.FindPropertyRelative(text).stringValue = a.FindPropertyRelative(text).stringValue;
+                foreach (var part in new[] { "button", "label" }) b.FindPropertyRelative(part).objectReferenceValue = map(a.FindPropertyRelative(part).objectReferenceValue);
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+        // The module as BlockHelpCanvas's one top-level box (the canvas keeps its order 60 over the battle and the editor),
+        // closed, wired to the battle and the i buttons; the canvas's own DefenseBlockHelp (the first time) gives the module
+        // its i buttons and its entries as the scene had them, then goes.
+        static void PlaceBlockHelp(Scene scene)
+        {
+            var canvas = SceneRoot(scene, BlockHelpCanvas);
+            Check(canvas, "BlockHelpCanvas");
+            var old = canvas.GetComponent<DefenseBlockHelp>();
+            var module = Place(scene, canvas.transform, BlockHelpPrefab, 0, (canvas.transform.Find("BlockHelpWindow"), "BlockHelpWindow"));
+            module.transform.Find("BlockHelpWindow").gameObject.SetActive(false);
+            var controller = module.GetComponent<DefenseBlockHelp>();
+            Wire(controller, "battle", All<DefenseBattle>(scene).First());
+            if (old)
+            {
+                CopyEntries(old, controller, o => o); // Place has pointed the old entries at the module's buttons
+                var so = new SerializedObject(controller); so.CopyFromSerializedProperty(new SerializedObject(old).FindProperty("infoButtons")); so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            TakeOver(scene, old, controller);
+        }
     }
 }

@@ -17,7 +17,7 @@ namespace CodingGame.Defense.Editor
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
         static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
             UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab,
-            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab };
+            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab };
 
         public static Action Apply()
         {
@@ -113,6 +113,13 @@ namespace CodingGame.Defense.Editor
                 card.anchoredPosition += new Vector2(-80, 0); // position
                 var title = card.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 10; title.fontSizeMax += 10; // font size
                 Debug.Log($"[UIModuleEdits] InventoryUI: card purple, 80 px left, title {title.fontSize}");
+            });
+            Edit(UIModules.BlockHelpPrefab, root =>
+            {
+                var card = root.transform.Find("BlockHelpWindow/Card");
+                card.GetComponent<Image>().color = new Color(1, .9f, .7f); // colour
+                var title = card.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 10; title.fontSizeMax += 10; // font size
+                Debug.Log($"[UIModuleEdits] BlockHelpUI: card orange, title {title.fontSize}");
             });
             return () =>
             {
