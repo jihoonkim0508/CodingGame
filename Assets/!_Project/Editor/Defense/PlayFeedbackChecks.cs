@@ -64,6 +64,13 @@ namespace CodingGame.Defense.Editor
             Vector3 a = rect.TransformPoint(new Vector3(r.xMin, r.yMin)), b = rect.TransformPoint(new Vector3(r.xMax, r.yMax));
             return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
         }
+        // A flat world shape's screen rectangle through camera (its mesh's corners).
+        static Rect OnScreen(Camera camera, MeshFilter shape)
+        {
+            var b = shape.sharedMesh.bounds;
+            var c = new[] { b.min, b.max, new Vector3(b.min.x, b.max.y), new Vector3(b.max.x, b.min.y) }.Select(p => (Vector2)camera.WorldToScreenPoint(shape.transform.TransformPoint(p))).ToArray();
+            return Rect.MinMaxRect(c.Min(p => p.x), c.Min(p => p.y), c.Max(p => p.x), c.Max(p => p.y));
+        }
         static Rect Corners(System.Func<Vector3[], bool> get)
         {
             var c = new Vector3[4];
@@ -119,13 +126,13 @@ namespace CodingGame.Defense.Editor
                 var bridge = director.EditorBridge;
                 if (id == "B03")
                 {
-                    // 73: the robot's focus box leaves room round its '코드 없음' tag.
-                    var tag = Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None).FirstOrDefault(t => t.name == "Status tag" && t.gameObject.activeInHierarchy);
+                    // 73: the robot's focus box leaves room round its '코드 없음' tag (a world object on its health bar, 2026-11-28).
+                    var tag = Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).FirstOrDefault(t => t.name == "Status tag" && t.gameObject.activeInHierarchy);
                     var spotlight = Object.FindFirstObjectByType<TutorialSpotlight>();
                     if (!tag || !bridge.TryGetArea(TutorialKeys.Unit(0), out var area)) { Check(false, "73 code tag focus", "no tag or no focus"); continue; }
                     float pad = director.EditorStep.highlightPadding;
                     var focus = OnScreen(spotlight.rectTransform, Rect.MinMaxRect(area.xMin - pad, area.yMin - pad, area.xMax + pad, area.yMax + pad));
-                    var label = OnScreen(tag);
+                    var label = OnScreen(b.BattleCamera, tag);
                     float top = focus.yMax - label.yMax, side = Mathf.Min(label.xMin - focus.xMin, focus.xMax - label.xMax);
                     Check(top >= 10 && side >= 10, "73 code tag focus", $"tag {R(label)} in focus {R(focus)}: {top:0} px above, {side:0} px aside");
                 }

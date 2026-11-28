@@ -100,7 +100,7 @@ namespace CodingGame.Defense.Editor
             }
         }
         static bool Shown(string name) { var found = GameObject.Find(name); return found && found.activeInHierarchy; }
-        static string Tags() => string.Join(" | ", Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None)
+        static string Tags() => string.Join(" | ", Object.FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None)
             .Where(t => t.name == "Status" && t.gameObject.activeInHierarchy).Select(t => t.GetParsedText()));
 
         static void Finish(string failure)

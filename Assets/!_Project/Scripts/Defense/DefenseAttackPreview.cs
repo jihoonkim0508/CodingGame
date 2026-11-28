@@ -286,9 +286,8 @@ namespace CodingGame.Defense
             {
                 var view = views[bot.Id];
                 view.SyncRobot(bot, World(bot.Position), previewCamera.transform.rotation);
-                if (healthBars && bot.Health.HasValue)
-                    healthBars.Show(DefenseHealthBars.RobotKey(bot.Id), previewCamera, view.HealthAnchor, view.HealthWidth, bot.Health.Value, bot.MaxHealth);
-                if (bot.Spec.role == RobotRole.Tank) view.ShowTank(simulation, bot, previewCamera, healthBars);
+                if (bot.Health.HasValue) view.ShowHealth(bot.Health.Value, bot.MaxHealth, previewCamera.transform.rotation);
+                if (bot.Spec.role == RobotRole.Tank) view.ShowTank(simulation, bot, previewCamera);
             }
             foreach (var e in simulation.Enemies)
             {

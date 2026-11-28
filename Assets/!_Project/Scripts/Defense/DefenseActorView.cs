@@ -61,7 +61,7 @@ namespace CodingGame.Defense
     {
         [SerializeField] Transform head;
         [SerializeField] Renderer body;
-        // Where the actor's health bar stands (a UI bar on DefenseHealthBars, 13차; the prefab's cubes are gone).
+        // Where the actor's health bar stands (an enemy's a UI bar on DefenseHealthBars, 13차; a robot's a world bar, ShowHealth).
         [SerializeField] Transform healthRoot;
         [SerializeField] LineRenderer beam;
         [SerializeField, Tooltip("레이저가 나가는 곳(사격형: 포신 끝). 비우면 머리 위치")] Transform muzzle;
@@ -115,19 +115,39 @@ namespace CodingGame.Defense
             attackInterval = bot.Interval;
             Sync(position, false, false, knocked);
         }
+        // A robot's health bar and status tag over its head, world objects turned to the camera (DefenseWorldBar), the tag
+        // standing on the bar so the two never overlap at any zoom.
+        DefenseWorldBar healthBar, guardBar; DefenseWorldTag statusTag;
+        const float TagGap = .1f;
+        public void ShowHealth(float health, float maximum, Quaternion viewRotation)
+        {
+            healthBar ??= new DefenseWorldBar(transform, "Health bar");
+            healthBar.Show(HealthAnchor, viewRotation, HealthWidth, health, maximum);
+        }
+        // text null: no tag. On the health bar, or where it would stand on a robot without one.
+        public void ShowTag(string text, Quaternion viewRotation)
+        {
+            if (text == null && statusTag == null) return;
+            statusTag ??= new DefenseWorldTag(transform);
+            float lift = healthBar != null && healthBar.Shown ? healthBar.Height + TagGap : 0;
+            statusTag.Show(text, HealthAnchor + viewRotation * Vector3.up * lift, viewRotation);
+        }
+        // The world height the tag's top reaches over the bar (the tutorial's box round the robot takes it in).
+        public float TagTop => HealthAnchor.y + HealthWidth * DefenseWorldBar.Aspect + TagGap + DefenseWorldTag.ChipHeight;
         // The tank (2026-11-26): its guard bar on the near edge of its hold zone; the zone round its feet (lilac, bright while it
         // holds someone); knocked back, the model pushed back and greyed, the guard bar red as it fills again, a countdown under it.
         Transform holdRing; Renderer holdShown; TMPro.TextMeshPro knockLabel; bool knocked;
         static Material holdDim, holdLit;
         Vector3 headRest;
-        public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera, DefenseHealthBars bars)
+        public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera)
         {
             double time = sim.Time; knocked = !bot.Holding(time);
             int held = 0; foreach (var e in sim.Enemies) if (e.Active && e.BlockedBy == bot.Id) held++;
             // On the hold zone's near edge, under the robot: the code hologram stands over its head.
             var near = camera.transform.forward; near.y = 0; near = near.sqrMagnitude > 1e-4f ? near.normalized : Vector3.forward;
             var gauge = transform.position - near * (bot.Spec.blockRadius * .8f) + Vector3.up * .1f;
-            if (bars) bars.Show(DefenseHealthBars.GuardKey(bot.Id), camera, gauge, 1.6f, bot.Guard, bot.MaxGuard,
+            guardBar ??= new DefenseWorldBar(transform, "Guard bar");
+            guardBar.Show(gauge, camera.transform.rotation, 1.6f, bot.Guard, bot.MaxGuard,
                 knocked ? DefenseHealthBars.KnockedColor : DefenseHealthBars.GuardColor, 2.2f);
             if (!holdRing)
             {
@@ -504,6 +524,7 @@ namespace CodingGame.Defense
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
             if (holdRing) { holdRing.gameObject.SetActive(false); knockLabel.enabled = false; head.localPosition = headRest; knocked = false; }
+            healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }
         }
     }
