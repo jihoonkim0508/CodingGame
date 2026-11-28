@@ -20,7 +20,7 @@ namespace CodingGame.Defense.Editor
     {
         const string Scene = "Assets/!_Project/Scenes/Defense.unity";
         static readonly string[] Lists = { "robots", "robotButtons", "robotLabels", "developerRobotLabels", "robotIcons" };
-        static readonly Type[] Owners = { typeof(DefenseBattle), typeof(DeckView), typeof(DefenseInventoryUI), typeof(DefensePlacementDock) };
+        static readonly Type[] Owners = { typeof(DefenseBattle), typeof(DeckView), typeof(InventoryView), typeof(DefensePlacementDock) };
 
         public static void ApplyAll() { Apply(); TutorialSequenceBuilder.ApplyAllFive(); }
 
@@ -194,7 +194,7 @@ namespace CodingGame.Defense.Editor
             }
             hs.ApplyModifiedPropertiesWithoutUndo();
 
-            var inventory = Object.FindObjectsByType<DefenseInventoryUI>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
+            var inventory = Object.FindObjectsByType<InventoryView>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var inv = new SerializedObject(inventory); var slots = inv.FindProperty("blockSlots");
             for (int i = slots.arraySize - 1; i >= 0; i--)
             {

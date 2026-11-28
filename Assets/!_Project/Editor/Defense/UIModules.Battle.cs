@@ -126,5 +126,69 @@ namespace CodingGame.Defense.Editor
             Wire(controller, "battle", All<DefenseBattle>(scene).First());
             TakeOver(scene, battleEditor, controller);
         }
+
+        // ---- the inventory ----
+        public const string InventoryPrefab = Folder + "/InventoryUI.prefab";
+        public static void BuildInventory()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(InventoryPrefab)) BuildInventoryPrefab();
+            var scene = Open("Defense"); PlaceInventory(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] inventory module built");
+        }
+        // The window as the battle saved it (PlayerCanvas/Inventory), open for editing. The robot cards in the deck's order
+        // (the battle's robots), each block's label with its kind read from its row's name ("Block<number>", "Block<kind>" or
+        // "<kind>", as PaletteBlocks and UIRequests9 named them), one per kind the player can own.
+        static void BuildInventoryPrefab()
+        {
+            var scene = Open("Defense");
+            var canvas = PlayerCanvas(scene);
+            var deck = All<DeckView>(scene).First();
+            var (root, tops) = NewModule("InventoryUI", canvas.Find("Inventory"));
+            try
+            {
+                var window = tops[0].copy; window.gameObject.SetActive(true);
+                var card = window.Find("Card");
+                var view = root.gameObject.AddComponent<InventoryView>();
+                var controller = root.gameObject.AddComponent<DefenseInventoryUI>();
+                Wire(view, "window", window.gameObject); Wire(view, "close", card.Find("Close").GetComponent<Button>());
+                var cards = deck.RobotButtons.Select(b => card.Find(b.name)).ToArray();
+                Check(cards.All(c => c && c.GetComponent<Button>() && c.Find("Label")), "the inventory's robot cards (" + string.Join(", ", deck.RobotButtons.Select(b => b.name)) + ")");
+                WireArray(view, "robotButtons", cards.Select(c => (Object)c.GetComponent<Button>()).ToArray());
+                WireArray(view, "robotLabels", cards.Select(c => (Object)c.Find("Label").GetComponent<TMP_Text>()).ToArray());
+                BlockKind? KindOf(string name)
+                {
+                    var rest = name.StartsWith("Block") && name.Length > 5 ? name.Substring(5) : name;
+                    if (int.TryParse(rest, out int number)) return (BlockKind)number;
+                    return System.Enum.TryParse(rest, out BlockKind kind) || System.Enum.TryParse(name, out kind) ? kind : (BlockKind?)null;
+                }
+                var rows = card.Cast<Transform>().Where(t => t.Find("Label") && t.name != "Close" && !cards.Contains(t)).Select(t => (kind: KindOf(t.name), label: t.Find("Label").GetComponent<TMP_Text>())).Where(r => r.kind != null).ToList();
+                var kinds = DefenseProgression.ItemKinds;
+                var so = new SerializedObject(view); var slots = so.FindProperty("blockSlots"); slots.arraySize = kinds.Length;
+                for (int i = 0; i < kinds.Length; i++)
+                {
+                    var row = rows.FirstOrDefault(r => DefenseProgression.Canonical(r.kind.Value) == kinds[i]);
+                    Check(row.label, "the inventory's row for " + kinds[i]);
+                    slots.GetArrayElementAtIndex(i).FindPropertyRelative("kind").intValue = (int)kinds[i];
+                    slots.GetArrayElementAtIndex(i).FindPropertyRelative("label").objectReferenceValue = row.label;
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Wire(controller, "view", view);
+                SaveModule(root, InventoryPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // In the window's place among PlayerCanvas's children (after 디버's corner, before the tooltip), closed, wired to the
+        // battle; DefenseInventoryUI leaves the DefenseBattle object for the module's root.
+        static void PlaceInventory(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var old = All<DefenseInventoryUI>(scene).FirstOrDefault(c => !c.transform.IsChildOf(canvas));
+            var module = Place(scene, InventoryPrefab, canvas.childCount, (canvas.Find("Inventory"), "Inventory"));
+            module.transform.Find("Inventory").gameObject.SetActive(false);
+            var controller = module.GetComponent<DefenseInventoryUI>();
+            Wire(controller, "battle", HudField(scene, "battle"));
+            TakeOver(scene, old, controller);
+        }
     }
 }

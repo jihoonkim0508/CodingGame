@@ -64,7 +64,7 @@ namespace CodingGame.Defense.Editor
         public static void InventorySlots()
         {
             if (SceneManager.GetActiveScene().path != Scene) EditorSceneManager.OpenScene(Scene);
-            var ui = Object.FindFirstObjectByType<DefenseInventoryUI>(FindObjectsInactive.Include);
+            var ui = Object.FindFirstObjectByType<InventoryView>(FindObjectsInactive.Include);
             var so = new SerializedObject(ui);
             var slots = so.FindProperty("blockSlots");
             RectTransform Cell(int i) => (RectTransform)((Component)slots.GetArrayElementAtIndex(i).FindPropertyRelative("label").objectReferenceValue).transform.parent;
@@ -282,7 +282,7 @@ namespace CodingGame.Defense.Editor
             Check(guideSpeaker && guideSpeaker.text == "디버" && StageMap.StageMapController.GuideSpeaker == "디버" && guideSpeaker.font == jalnan,
                 "117 speaker fixed to 디버 in Jalnan (prefab and the map's code)");
             // 142: one inventory slot per block kind, every slot wired (DefenseInventoryUI.Start's check).
-            var inventory = new SerializedObject(Object.FindFirstObjectByType<DefenseInventoryUI>(FindObjectsInactive.Include)).FindProperty("blockSlots");
+            var inventory = new SerializedObject(Object.FindFirstObjectByType<InventoryView>(FindObjectsInactive.Include)).FindProperty("blockSlots");
             var slotKinds = Enumerable.Range(0, inventory.arraySize).Select(i => inventory.GetArrayElementAtIndex(i)).ToArray();
             Check(slotKinds.Length == DefenseProgression.ItemKinds.Length && DefenseProgression.ItemKinds.All(k => slotKinds.Any(e => e.FindPropertyRelative("kind").intValue == (int)k)) &&
                 slotKinds.All(e => e.FindPropertyRelative("label").objectReferenceValue),

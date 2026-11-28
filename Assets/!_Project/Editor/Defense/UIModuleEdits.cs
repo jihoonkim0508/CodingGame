@@ -17,7 +17,7 @@ namespace CodingGame.Defense.Editor
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
         static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
             UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab,
-            UIModules.CodeEditorPrefab };
+            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab };
 
         public static Action Apply()
         {
@@ -105,6 +105,14 @@ namespace CodingGame.Defense.Editor
                 var title = window.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 12; title.fontSizeMax += 12; // font size
                 ((RectTransform)window.Find("RobotStats")).anchoredPosition += new Vector2(0, 40); // position
                 Debug.Log($"[UIModuleEdits] CodeEditorUI: 닫기 red, title {title.fontSize}, stats card 40 px up");
+            });
+            Edit(UIModules.InventoryPrefab, root =>
+            {
+                var card = (RectTransform)root.transform.Find("Inventory/Card");
+                card.GetComponent<Image>().color = new Color(.85f, .75f, 1); // colour
+                card.anchoredPosition += new Vector2(-80, 0); // position
+                var title = card.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 10; title.fontSizeMax += 10; // font size
+                Debug.Log($"[UIModuleEdits] InventoryUI: card purple, 80 px left, title {title.fontSize}");
             });
             return () =>
             {
