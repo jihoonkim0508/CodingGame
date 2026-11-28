@@ -356,6 +356,13 @@ namespace CodingGame.Defense.Editor
                         var target = p.objectReferenceValue is GameObject g ? g.transform : p.objectReferenceValue is Component c ? c.transform : null;
                         if (!target || EditorUtility.IsPersistent(p.objectReferenceValue) || Old(target) || !(Counterpart(component, tops) is Component mine)) return;
                         var there = new SerializedObject(mine); var q = there.FindProperty(p.propertyPath);
+                        // An element of a list the prefab leaves empty (the block guide's i buttons): the list grows to hold it.
+                        int at = p.propertyPath.LastIndexOf(".Array.data[", StringComparison.Ordinal);
+                        if (q == null && at > 0 && p.propertyPath.EndsWith("]") && there.FindProperty(p.propertyPath.Substring(0, at)) is SerializedProperty list && list.isArray)
+                        {
+                            list.arraySize = Mathf.Max(list.arraySize, int.Parse(p.propertyPath.Substring(at + 12).TrimEnd(']')) + 1);
+                            q = there.FindProperty(p.propertyPath);
+                        }
                         if (q != null) { q.objectReferenceValue = p.objectReferenceValue; there.ApplyModifiedPropertiesWithoutUndo(); }
                     });
             foreach (var component in All<MonoBehaviour>(scene).Where(c => !Old(c.transform) && !c.transform.IsChildOf(module.transform)))
