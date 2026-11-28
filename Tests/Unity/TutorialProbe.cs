@@ -21,9 +21,9 @@ public static class TutorialProbe
         var active = Field<TutorialSequence>(d, "active");
         int progress = Field<int>(d, "progressStep"), viewed = Field<int>(d, "viewedStep");
         var step = active && progress < active.steps.Length ? active.steps[progress] : null;
-        var view = Field<TutorialDialogueView>(d, "view");
-        var alert = Field<TutorialSystemAlert>(d, "alert");
-        var pointer = Field<TutorialPointer>(d, "pointer");
+        var view = d.DialogueView;
+        var alert = Field<TutorialView>(d, "ui").Alert;
+        var pointer = Field<TutorialView>(d, "ui").Pointer;
         var dialogue = view.GetComponentsInChildren<TMPro.TMP_Text>(true).First(t => t.name == "Dialogue");
         return $"wave {sim.WaveIndex + 1} phase {sim.Phase} | seq {(active ? active.sequenceId : "-")} step {step?.stepId ?? "-"} (viewed {viewed}) " +
             $"| view {(view.IsVisible ? "on" : "off")} banner {(alert && alert.IsShowing ? "on" : "off")} arrow {(pointer && pointer.IsVisible ? "on" : "off")} " +
@@ -183,8 +183,8 @@ public static class TutorialQA
         int progress = Field<int>(d, "progressStep"), viewed = Field<int>(d, "viewedStep"), text = Field<int>(d, "viewedText");
         if (progress >= active.steps.Length) return;
         var step = active.steps[progress];
-        var view = Field<TutorialDialogueView>(d, "view");
-        var alert = Field<TutorialSystemAlert>(d, "alert");
+        var view = d.DialogueView;
+        var alert = Field<TutorialView>(d, "ui").Alert;
         bool banner = alert && alert.IsShowing;
         string key = active.sequenceId + " " + step.stepId + "#" + text + (view.IsVisible ? "" : banner ? " banner" : " waiting");
         if (key != lastKey) { lastKey = key; keySince = now; audited = false; if (view.IsVisible) dismissed = false; }
@@ -255,7 +255,7 @@ public static class TutorialQA
         dialogue.ForceMeshUpdate();
         if (dialogue.isTextOverflowing || dialogue.preferredHeight > dialogue.rectTransform.rect.height + 1)
             Flag(key + ": text overflows (" + dialogue.preferredHeight.ToString("0") + " > " + dialogue.rectTransform.rect.height.ToString("0") + ")");
-        var pointer = Field<TutorialPointer>(d, "pointer");
+        var pointer = Field<TutorialView>(d, "ui").Pointer;
         if (acting && !string.IsNullOrWhiteSpace(step.pointerKey) && step.pointerDelay <= 0 && !pointer.IsVisible) Flag(key + ": no arrow for " + step.pointerKey);
         string where = view.IsCentered ? "centre" : view.AtTop ? "top" : "bottom";
         Write(key + " [" + where + (acting ? ", action " + (step.completionSignal ?? step.completionMode.ToString()) : "") + "] " + line.text.Replace("\n", " "));

@@ -259,5 +259,59 @@ namespace CodingGame.Defense.Editor
             }
             TakeOver(scene, old, controller);
         }
+
+        // ---- the tutorial: 디버's dialogue box, the spotlight and its pointer, the system alert ----
+        public const string TutorialPrefab = Folder + "/TutorialUI.prefab";
+        const string TutorialCanvas = "TutorialOverlay", TutorialSystem = "TutorialSystem";
+        public static void BuildTutorial()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(TutorialPrefab)) BuildTutorialPrefab();
+            var scene = Open("Defense"); PlaceTutorial(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] tutorial module built");
+        }
+        static readonly string[] TutorialParts = { "Spotlight", "DialoguePanel", "SystemBoot" };
+        // The overlay's parts as the battle saved them (the spotlight with its pointer, the dialogue box shown for editing, the
+        // alert hidden) and the system alert with its warning sound, which sat on TutorialSystem, on the module's root.
+        static void BuildTutorialPrefab()
+        {
+            var scene = Open("Defense");
+            var overlay = SceneRoot(scene, TutorialCanvas); var system = SceneRoot(scene, TutorialSystem);
+            var oldAlert = system ? system.GetComponent<TutorialSystemAlert>() : null; var oldSound = system ? system.GetComponent<AudioSource>() : null;
+            Check(overlay && oldAlert && oldSound, "the scene's TutorialOverlay and TutorialSystem's alert and sound");
+            var (root, tops) = NewModule("TutorialUI", TutorialParts.Select(p => overlay.transform.Find(p)).ToArray());
+            try
+            {
+                Transform Copy(string name) => tops.First(t => t.old.name == name).copy;
+                Copy("DialoguePanel").gameObject.SetActive(true); Copy("SystemBoot").gameObject.SetActive(false);
+                var sound = root.gameObject.AddComponent<AudioSource>(); EditorUtility.CopySerialized(oldSound, sound);
+                var alert = root.gameObject.AddComponent<TutorialSystemAlert>(); EditorUtility.CopySerialized(oldAlert, alert);
+                EachReference(alert, (so, p) => { if (!EditorUtility.IsPersistent(p.objectReferenceValue)) p.objectReferenceValue = p.objectReferenceValue == oldSound ? sound : Counterpart(p.objectReferenceValue, tops); });
+                var view = root.gameObject.AddComponent<TutorialView>();
+                Wire(view, "dialogue", Copy("DialoguePanel").GetComponent<TutorialDialogueView>());
+                Wire(view, "pointer", Copy("Spotlight").GetComponentInChildren<TutorialPointer>(true));
+                Wire(view, "alert", alert);
+                Check(new SerializedObject(view).FindProperty("pointer").objectReferenceValue && new SerializedObject(alert).FindProperty("panel").objectReferenceValue is GameObject boot && boot.transform.IsChildOf(root),
+                    "the tutorial module's pointer and alert");
+                SaveModule(root, TutorialPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // The module as the TutorialOverlay canvas's one top-level box (order 80; the canvas stops being a TutorialOverlay
+        // prefab instance), its dialogue box and alert hidden; TutorialDirector drives it (its ui), the input bridge keeps the
+        // canvas and gets the module's spotlight. The alert and its sound leave TutorialSystem.
+        static void PlaceTutorial(Scene scene)
+        {
+            var overlay = SceneRoot(scene, TutorialCanvas);
+            Check(overlay, "the TutorialOverlay canvas");
+            if (PrefabUtility.IsPartOfPrefabInstance(overlay)) PrefabUtility.UnpackPrefabInstance(overlay, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var system = SceneRoot(scene, TutorialSystem);
+            var oldAlert = system ? system.GetComponent<TutorialSystemAlert>() : null; var oldSound = system ? system.GetComponent<AudioSource>() : null;
+            var module = Place(scene, overlay.transform, TutorialPrefab, 0, TutorialParts.Select(p => (overlay.transform.Find(p), p)).ToArray());
+            module.transform.Find("DialoguePanel").gameObject.SetActive(false);
+            foreach (var director in All<TutorialDirector>(scene)) Wire(director, "ui", module.GetComponent<TutorialView>());
+            TakeOver(scene, oldAlert, module.GetComponent<TutorialSystemAlert>());
+            TakeOver(scene, oldSound, module.GetComponent<AudioSource>());
+        }
     }
 }

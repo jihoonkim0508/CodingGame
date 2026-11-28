@@ -17,7 +17,7 @@ namespace CodingGame.Defense.Editor
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
         static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
             UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab,
-            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab };
+            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab, UIModules.TutorialPrefab };
 
         public static Action Apply()
         {
@@ -120,6 +120,14 @@ namespace CodingGame.Defense.Editor
                 card.GetComponent<Image>().color = new Color(1, .9f, .7f); // colour
                 var title = card.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 10; title.fontSizeMax += 10; // font size
                 Debug.Log($"[UIModuleEdits] BlockHelpUI: card orange, title {title.fontSize}");
+            });
+            Edit(UIModules.TutorialPrefab, root =>
+            {
+                var panel = (RectTransform)root.transform.Find("DialoguePanel");
+                panel.GetComponent<Image>().color = new Color(.95f, .8f, 1); // colour
+                panel.sizeDelta += new Vector2(0, 30); // size
+                var speaker = panel.Find("SpeakerName").GetComponent<TMP_Text>(); speaker.fontSize += 10; speaker.fontSizeMax += 10; // font size
+                Debug.Log($"[UIModuleEdits] TutorialUI: dialogue box pink, {panel.sizeDelta.y} tall, speaker {speaker.fontSize}");
             });
             return () =>
             {

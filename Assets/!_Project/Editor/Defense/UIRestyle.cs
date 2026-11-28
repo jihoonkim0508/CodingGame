@@ -18,7 +18,7 @@ namespace CodingGame.Defense.Editor
     {
         const string Folder = "Assets/!_Project/Resources/UI";
         const string Scene = "Assets/!_Project/Scenes/Defense.unity";
-        const string CodeEditor = UIModules.CodeEditorPrefab, Overlay = "Assets/!_Project/Defense/Tutorial/TutorialOverlay.prefab";
+        const string CodeEditor = UIModules.CodeEditorPrefab, Overlay = UIModules.TutorialPrefab;
         // 9-slice borders (left, bottom, right, top) of what Editor/UI~/ui_sprites.py draws.
         static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4> {
             ["ui_card"] = new Vector4(24, 30, 24, 24), ["ui_card_flat"] = new Vector4(20, 20, 20, 20), ["ui_button"] = new Vector4(22, 34, 22, 22),
@@ -79,16 +79,16 @@ namespace CodingGame.Defense.Editor
             R("BlockHelpCanvas/BlockHelpWindow/Card/Close", "ui_button", UITheme.Paper, Ink, true),
             R("BlockHelpCanvas/BlockHelpWindow/Card/Detail/ExampleBox", "ui_card_flat", UITheme.Night),
             // 디버's dialogue box
-            R("TutorialOverlay/DialoguePanel", "ui_card", UITheme.Paper, Ink),
-            Hidden("TutorialOverlay/DialoguePanel/Accent"),
-            R("TutorialOverlay/DialoguePanel/NextText", "ui_button", UITheme.Primary, Ink, still: true),
-            R("TutorialOverlay/DialoguePanel/PreviousText", "ui_button", UITheme.Paper, Ink),
+            R("TutorialUI/DialoguePanel", "ui_card", UITheme.Paper, Ink),
+            Hidden("TutorialUI/DialoguePanel/Accent"),
+            R("TutorialUI/DialoguePanel/NextText", "ui_button", UITheme.Primary, Ink, still: true),
+            R("TutorialUI/DialoguePanel/PreviousText", "ui_button", UITheme.Paper, Ink),
         };
         // Headings in Jalnan, whatever they sit on.
-        static readonly Regex DisplayText = new Regex("(^|/)(PlayerCanvas/Header/Brand|PlayerCanvas/Reward/Card/Title|RobotCodeEditor/Title|RobotCodeEditor/Subtitle|RobotCodeEditor/Library/Title|TutorialOverlay/DialoguePanel/SpeakerName|BlockHelpWindow/Card/Title|BlockHelpWindow/Card/Detail/Name)$");
+        static readonly Regex DisplayText = new Regex("(^|/)(PlayerCanvas/Header/Brand|PlayerCanvas/Reward/Card/Title|RobotCodeEditor/Title|RobotCodeEditor/Subtitle|RobotCodeEditor/Library/Title|TutorialUI/DialoguePanel/SpeakerName|BlockHelpWindow/Card/Title|BlockHelpWindow/Card/Detail/Name)$");
         static readonly Regex InkText = new Regex("(^|/)PlayerCanvas/Header/Brand$");
         // Body text in Pretendard Bold.
-        static readonly Regex BoldText = new Regex("(^|/)(TutorialOverlay/DialoguePanel/Dialogue|PlayerCanvas/Deck/(Notice|DeploymentCount))$");
+        static readonly Regex BoldText = new Regex("(^|/)(TutorialUI/DialoguePanel/Dialogue|PlayerCanvas/Deck/(Notice|DeploymentCount))$");
         // Children of a card that sit outside it, on the editor's sky background.
         static readonly Regex OnNight = new Regex("(^|/)RobotCodeEditor/(Library/Title|Subtitle|Status)$");
 

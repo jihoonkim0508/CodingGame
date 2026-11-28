@@ -24,7 +24,7 @@ namespace CodingGame.Defense.Editor
     public static class UIRequests9
     {
         const string Scene = "Assets/!_Project/Scenes/Defense.unity", TitleScene = "Assets/!_Project/Scenes/Title.unity",
-            Overlay = "Assets/!_Project/Defense/Tutorial/TutorialOverlay.prefab", Jalnan = "Assets/!_Project/Resources/UI/Jalnan2 SDF.asset",
+            Overlay = UIModules.TutorialPrefab, Jalnan = "Assets/!_Project/Resources/UI/Jalnan2 SDF.asset",
             A2Z = "Assets/!_Project/Resources/UI/A2Z SDF.asset", Log = "TestResults/Editor/ui-requests.log";
 
         public static void Apply10()
