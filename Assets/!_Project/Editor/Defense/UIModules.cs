@@ -157,6 +157,7 @@ namespace CodingGame.Defense.Editor
             PlaceEscMenu("Defense", "PlayerCanvas");
             PlaceTarget();
             var scene = Open("Defense");
+            PlaceFeedback(scene);
             PlaceDeck(scene);
             PlaceWave(scene);
             PlaceResult(scene);
@@ -237,7 +238,7 @@ namespace CodingGame.Defense.Editor
         const int OverHud = 6;
         // Under all of PlayerCanvas: the Play buttons stood at its bottom (the HUD's Robot status layer), under the combat numbers.
         const int UnderHud = 4;
-        public const string DeckPrefab = Folder + "/DeckUI.prefab", ConfirmPrefab = Folder + "/ConfirmUI.prefab", ResultPrefab = Folder + "/ResultUI.prefab", GuidePrefab = Folder + "/GuideUI.prefab";
+        public const string DeckPrefab = Folder + "/DeckUI.prefab", ConfirmPrefab = Folder + "/ConfirmUI.prefab", ResultPrefab = Folder + "/ResultUI.prefab", GuidePrefab = Folder + "/GuideUI.prefab", FeedbackPrefab = Folder + "/FeedbackUI.prefab";
 
         // A layer drawn at its own sorting order, wherever it sits among PlayerCanvas's children. Set through the serialized
         // field: Canvas.overrideSorting does not keep on a canvas that is the root while the prefab is built.
@@ -593,6 +594,64 @@ namespace CodingGame.Defense.Editor
             var controller = module.GetComponent<GuideController>();
             Wire(controller, "battle", HudField(scene, "battle"));
             Wire(controller, "result", result ? result.GetComponent<ResultController>() : null);
+        }
+
+        // ---- the battle's feedback: combat numbers, kill coins, the leak glow, the placement error ----
+        public static void BuildFeedback()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(FeedbackPrefab)) BuildFeedbackPrefab();
+            var scene = Open("Defense"); PlaceFeedback(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] feedback module built");
+        }
+        // The numbers' layer with its 24 labels, the leak glow and the toast as the battle saved them, and the coin the HUD built
+        // at run time (a gold disc with a shine and "+n") as an editable Coin the view copies.
+        static void BuildFeedbackPrefab()
+        {
+            var scene = Open("Defense");
+            var canvas = PlayerCanvas(scene);
+            var (root, tops) = NewModule("FeedbackUI", canvas.Find("Combat text"), canvas.Find("Leak flash"), canvas.Find("PlacementToast"));
+            try
+            {
+                Transform Copy(string name) => tops.First(t => t.old.name == name).copy;
+                var layer = Copy("Combat text"); var toast = Copy("PlacementToast");
+                var face = new GameObject("Coin", typeof(RectTransform), typeof(Image), typeof(Outline)).GetComponent<Image>();
+                face.rectTransform.SetParent(layer, false); face.rectTransform.sizeDelta = new Vector2(30, 30);
+                UITheme.Style(face, UITheme.Circle, UITheme.Sunny); face.raycastTarget = false;
+                var rim = face.GetComponent<Outline>(); rim.effectColor = new Color(.55f, .3f, 0, .9f); rim.effectDistance = new Vector2(2, -2);
+                var shine = new GameObject("Shine", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                shine.rectTransform.SetParent(face.rectTransform, false); shine.rectTransform.sizeDelta = new Vector2(12, 12); shine.rectTransform.anchoredPosition = new Vector2(-5, 5);
+                UITheme.Style(shine, UITheme.Circle, new Color(1, 1, 1, .75f)); shine.raycastTarget = false;
+                var amount = new GameObject("Amount", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+                amount.rectTransform.SetParent(face.rectTransform, false); amount.rectTransform.sizeDelta = new Vector2(80, 34);
+                amount.rectTransform.anchoredPosition = new Vector2(52, 0);
+                amount.alignment = TextAlignmentOptions.MidlineLeft; amount.textWrappingMode = TextWrappingModes.NoWrap; amount.raycastTarget = false;
+                amount.font = UITheme.Display; amount.fontSharedMaterial = Saved(UITheme.Label);
+                amount.fontSize = 28; amount.color = new Color(1, .85f, .4f); amount.text = "+5";
+                face.gameObject.SetActive(false);
+                var view = root.gameObject.AddComponent<FeedbackView>();
+                var controller = root.gameObject.AddComponent<FeedbackController>();
+                Wire(view, "layer", layer);
+                WireArray(view, "labels", layer.Cast<Transform>().Where(t => t.name == "Floater").Select(t => (Object)t.GetComponent<TextMeshProUGUI>()).ToArray());
+                Wire(view, "coin", face.rectTransform);
+                Wire(view, "leak", Copy("Leak flash").GetComponent<Image>());
+                Wire(view, "toast", toast.GetComponent<CanvasGroup>()); Wire(view, "toastText", toast.Find("Message").GetComponent<TMP_Text>());
+                Wire(controller, "view", view);
+                SaveModule(root, FeedbackPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // In the numbers' place at the bottom of PlayerCanvas (over the code chips, under everything else), wired to the battle,
+        // its camera, the header's coin count and the HUD.
+        static void PlaceFeedback(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var module = Place(scene, FeedbackPrefab, 1, (canvas.Find("Combat text"), "Combat text"), (canvas.Find("Leak flash"), "Leak flash"), (canvas.Find("PlacementToast"), "PlacementToast"));
+            var controller = module.GetComponent<FeedbackController>();
+            Wire(controller, "battle", HudField(scene, "battle"));
+            Wire(controller, "battleCamera", HudField(scene, "battleCamera"));
+            Wire(controller, "coinTarget", HudField(scene, "coinCounter") is TMP_Text count ? count.rectTransform : null);
+            foreach (var hud in All<DefensePlayerHUD>(scene)) Wire(hud, "feedback", controller);
         }
 
         // ---- the start check ----

@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
-    // The battle presentation's HUD parts (2026-11-25), built at runtime under the layers the HUD already has:
-    // the code hologram over each running robot, coins flying into the header.
+    // The battle presentation's HUD part (2026-11-25), built at runtime under the layer the HUD already has: the code
+    // hologram over each running robot. (The coins flying into the header are the FeedbackUI module's.)
     public sealed partial class DefensePlayerHUD
     {
         // ---- The code hologram: over each robot whose function runs, the line it stands at, in Python, on a dark glass chip
@@ -170,66 +170,6 @@ namespace CodingGame.Defense
             try { condition = PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Condition; }
             catch (System.FormatException) { condition = false; } // a block kind added later: shown by its label
             return condition ? K + "if" + X + " " + Short(PythonTreeCompiler.ExpressionText(b)) + ":" : F + label + X;
-        }
-
-        // ---- Coins: a gold coin with "+n" pops where the enemy fell and arcs into the header's coin count, which bumps.
-        sealed class Coin { public RectTransform rect; public TextMeshProUGUI amount; public Vector2 from; public float born; }
-        readonly List<Coin> coins = new List<Coin>();
-        float coinLandedAt = -9;
-        const float CoinSeconds = .75f;
-        void FlyCoin(System.Numerics.Vector2 position, int amount)
-        {
-            if (!floaterLayer) BuildFloaterLayer();
-            var canvas = (RectTransform)canvasRoot.transform;
-            Coin coin = null;
-            foreach (var c in coins) if (!c.rect.gameObject.activeSelf) { coin = c; break; }
-            if (coin == null && coins.Count < 16) coins.Add(coin = MakeCoin());
-            if (coin == null) { coin = coins[0]; foreach (var c in coins) if (c.born < coin.born) coin = c; }
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, battleCamera.WorldToScreenPoint(DefenseViews.World(position, EnemyHeadHeight)), null, out coin.from);
-            coin.amount.text = "+" + amount; coin.born = Time.unscaledTime;
-            coin.rect.anchoredPosition = coin.from; coin.rect.gameObject.SetActive(true);
-        }
-        Coin MakeCoin()
-        {
-            var face = new GameObject("Coin", typeof(RectTransform), typeof(Image), typeof(Outline)).GetComponent<Image>();
-            face.rectTransform.SetParent(floaterLayer, false); face.rectTransform.sizeDelta = new Vector2(30, 30);
-            UITheme.Style(face, UITheme.Circle, UITheme.Sunny); face.raycastTarget = false;
-            var rim = face.GetComponent<Outline>(); rim.effectColor = new Color(.55f, .3f, 0, .9f); rim.effectDistance = new Vector2(2, -2);
-            var shine = new GameObject("Shine", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            shine.rectTransform.SetParent(face.rectTransform, false); shine.rectTransform.sizeDelta = new Vector2(12, 12); shine.rectTransform.anchoredPosition = new Vector2(-5, 5);
-            UITheme.Style(shine, UITheme.Circle, new Color(1, 1, 1, .75f)); shine.raycastTarget = false;
-            var label = new GameObject("Amount", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(face.rectTransform, false); label.rectTransform.sizeDelta = new Vector2(80, 34);
-            label.rectTransform.anchoredPosition = new Vector2(52, 0);
-            label.alignment = TextAlignmentOptions.MidlineLeft; label.textWrappingMode = TextWrappingModes.NoWrap; label.raycastTarget = false;
-            if (UITheme.Display && UITheme.Label) { label.font = UITheme.Display; label.fontSharedMaterial = UITheme.Label; } else label.font = counters.font;
-            label.fontSize = 28; label.color = new Color(1, .85f, .4f);
-            face.gameObject.SetActive(false);
-            return new Coin { rect = face.rectTransform, amount = label };
-        }
-        void AnimateCoins()
-        {
-            if (coins.Count == 0 || !coinCounter) return;
-            var canvas = (RectTransform)canvasRoot.transform;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, RectTransformUtility.WorldToScreenPoint(null, coinCounter.transform.position), null, out var to);
-            to += Vector2.left * 34; // the coin goes into the count's left side, where the word 코인 ends
-            float now = Time.unscaledTime;
-            foreach (var c in coins)
-            {
-                if (!c.rect.gameObject.activeSelf) continue;
-                float k = (now - c.born) / CoinSeconds;
-                if (k >= 1) { c.rect.gameObject.SetActive(false); coinLandedAt = now; continue; }
-                // A short hop up where it fell (the first fifth), then an arc into the counter, shrinking.
-                float hop = Mathf.Clamp01(k / .2f), fly = Mathf.Clamp01((k - .2f) / .8f), e = fly * fly * (3 - 2 * fly);
-                var start = c.from + Vector2.up * (40 * Mathf.Sin(hop * Mathf.PI * .5f));
-                var mid = Vector2.Lerp(start, to, .5f) + Vector2.up * 140;
-                var p = Vector2.Lerp(Vector2.Lerp(start, mid, e), Vector2.Lerp(mid, to, e), e);
-                c.rect.anchoredPosition = p;
-                c.rect.localScale = Vector3.one * (hop < 1 ? .6f + .6f * hop : Mathf.Lerp(1.2f, .7f, e));
-                c.amount.alpha = 1 - fly;
-            }
-            float bump = Mathf.Clamp01(1 - (now - coinLandedAt) / .25f);
-            coinCounter.transform.localScale = Vector3.one * (1 + .3f * bump * bump);
         }
 
     }

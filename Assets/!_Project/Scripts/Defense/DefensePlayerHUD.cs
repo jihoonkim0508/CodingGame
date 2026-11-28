@@ -1,6 +1,4 @@
 using System;
-using System.Collections;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,15 +12,12 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("상단 바 왼쪽: 스테이지-웨이브와 섬 이름")] TMP_Text brand;
         [SerializeField] TMP_Text counters;
         [SerializeField] TMP_Text waveCounter, enemyCounter, timeCounter, coinCounter;
-        [SerializeField] CanvasGroup placementToast;
-        [SerializeField] TMP_Text placementToastText;
         [SerializeField] Camera battleCamera;
         [SerializeField, Tooltip("The DeckUI module: a robot's tag and code chip step aside while its action menu is up")] DeckController deck;
-        Coroutine placementFeedback;
-        Vector2 toastPosition;
+        [SerializeField, Tooltip("The FeedbackUI module: combat numbers, kill coins (the coin count bumps as one lands), the leak glow, the placement error")] FeedbackController feedback;
         void Start()
         {
-            if (!battleCamera || !placementToast || !placementToastText || !battle || !brand || !canvasRoot || !counters) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
+            if (!battleCamera || !battle || !brand || !canvasRoot || !counters) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             // No wave time limit (the user, 2026-11-19): the header's 시간 stat goes, and 웨이브 and 남은 적 move one slot right
             // to close the gap before 코인. Set here so the scene stays as it is.
             if (timeCounter && waveCounter && enemyCounter)
@@ -32,54 +27,38 @@ namespace CodingGame.Defense
                 timeStat.gameObject.SetActive(false);
                 enemyStat.anchoredPosition += step; ((RectTransform)waveCounter.transform.parent).anchoredPosition += step;
             }
-            toastPosition = ((RectTransform)placementToast.transform).anchoredPosition;
-            placementToast.alpha = 0;
             // The goal bar is the TargetUI module's (TargetController); the next-wave panel, pause/speed and the wave call are the
             // WaveUI module's (WaveController); the dock, the robot cards, the action menu and the Play buttons the DeckUI module's
-            // (DeckController); the result the ResultUI module's (ResultController).
-            // Parts baked in the scene (BakeParts) get their listeners and pools here.
-            foreach (var label in floaterLabels) floaters.Add(new Floater { label = label });
+            // (DeckController); the result the ResultUI module's (ResultController), 디버's corner the GuideUI module's
+            // (GuideController), the start check the ConfirmUI module's (ConfirmController), combat numbers, coins, the leak glow
+            // and the placement error the FeedbackUI module's (FeedbackController).
+            if (feedback) feedback.CoinLanded += () => coinLandedAt = Time.unscaledTime;
             if (escMenu) escMenu.Toggled += MenuToggled;
         }
 #if UNITY_EDITOR
-        // The parts the battle used to build the first time it needed them (combat numbers, the leak glow, the code chips'
-        // layer), built once in the editor and saved with the scene (13차); the glow and the Play triangle are textures in
-        // Resources/LearningSkins instead of made at load. Rerunnable: what is there stays. (The wave call, the Play buttons
-        // and the result's parts are the WaveUI, DeckUI and ResultUI modules'.)
-        public void BakeParts(Sprite glow, Sprite triangle)
+        // The code chips' layer, built once in the editor and saved with the scene (13차), and the Play triangle their ▶ uses
+        // (Resources/LearningSkins/PlayTriangle). Rerunnable: what is there stays. (What else the HUD built is the modules'.)
+        public void BakeParts(Sprite triangle)
         {
-            edgeGlow = glow; playIcon = triangle;
-            if (!floaterLayer) BuildFloaterLayer();
-            while (floaterLabels.Count < MaxFloaters) MakeFloaterLabel();
-            if (!leakFlash) BuildLeakFlash();
+            playIcon = triangle;
             if (!statusLayer) BuildStatusLayer();
         }
-        public bool PartsBaked => floaterLayer && leakFlash && statusLayer;
+        public bool PartsBaked => statusLayer;
 #endif
         public void SetVisible(bool visible) => canvasRoot.SetActive(visible);
-        public void ShowPlacementError(string reason)
+        public void ShowPlacementError(string reason) { if (feedback) feedback.ShowPlacementError(reason); }
+        // A hit's number, a kill's coin (FeedbackUI); a robot's action wakes its code chip (Fx).
+        public void ShowCombatText(CombatEvent evt)
         {
-            if (placementFeedback != null) StopCoroutine(placementFeedback);
-            placementToastText.text = "설치 불가능!\n" + reason;
-            placementFeedback = StartCoroutine(PlacementFeedback());
-        }
-        IEnumerator PlacementFeedback()
-        {
-            var rect = (RectTransform)placementToast.transform;
-            for (float elapsed = 0; elapsed < 1.8f; elapsed += Time.unscaledDeltaTime)
-            {
-                rect.anchoredPosition = toastPosition + Vector2.right * (elapsed < .35f ? Mathf.Sin(elapsed * 90) * 9 * (1 - elapsed / .35f) : 0);
-                placementToast.alpha = 1 - Mathf.Clamp01((elapsed - 1.1f) / .7f);
-                yield return null;
-            }
-            rect.anchoredPosition = toastPosition; placementToast.alpha = 0; placementFeedback = null;
+            var sim = battle.Simulation;
+            if (sim == null || !sim.Options.hitEffects) return;
+            NoteAction(evt);
+            if (feedback) feedback.ShowCombatText(evt);
         }
         void LateUpdate()
         {
             var sim = battle.Simulation;
             if (sim == null) return;
-            FlashLeak(sim);
-            AnimateFloaters();
             bool ended = sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
             bool fighting = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
             string state = ended ? "작전 종료" : fighting ? "전투 중" : "정비 중";
@@ -91,191 +70,23 @@ namespace CodingGame.Defense
             if (enemyCounter && Changed(ref shownEnemies, (enemies, 0, 0))) enemyCounter.text = enemies.ToString();
             if (coinCounter && Changed(ref shownCoins, (sim.Coins, 0, 0))) coinCounter.text = sim.Coins.ToString("N0");
             RefreshRobotStatus(sim);
-            RefreshCodeHolograms(sim); AnimateCoins(); // DefensePlayerHUD.Fx.cs
+            RefreshCodeHolograms(sim); // DefensePlayerHUD.Fx.cs
+            // The coin count bumps as a kill's coin lands in it.
+            float bump = Mathf.Clamp01(1 - (Time.unscaledTime - coinLandedAt) / .25f);
+            if (coinCounter && (bump > 0 || bumped)) { coinCounter.transform.localScale = Vector3.one * (1 + .3f * bump * bump); bumped = bump > 0; }
             ShowPrototypeEnd(ended && battle.PrototypeEnded, sim);
         }
         (int, int, int) shownCounters = (-1, -1, -1), shownWave = (-1, -1, -1), shownEnemies = (-1, -1, -1),
             shownCoins = (-1, -1, -1);
         static bool Changed(ref (int, int, int) shown, (int, int, int) now) { if (shown == now) return false; shown = now; return true; }
+        float coinLandedAt = -9; bool bumped;
         // A layer that moves or changes every frame gets its own canvas, so only it is rebuilt, not the whole PlayerCanvas.
         static void OwnCanvas(GameObject layer, bool clickable)
         {
             if (!layer.GetComponent<Canvas>()) layer.AddComponent<Canvas>();
             if (clickable && !layer.GetComponent<GraphicRaycaster>()) layer.AddComponent<GraphicRaycaster>();
         }
-        // The damage a hit did, over the enemy (a kill's coin flies to the counter, DefensePlayerHUD.Fx): rising and fading, so every attack the code makes
-        // shows its result. A small pool is reused oldest first, so a burst of hits never piles up labels.
-        // lastAt: the last hit rolled into it (its fade and pop count from there, its rise from born); enemy/total: whose hits it sums.
-        sealed class Floater { public TextMeshProUGUI label; public Vector3 world; public float born, lastAt, life, rise, drift, pop = .35f, total; public int enemy; }
-        float usualHit;
-        // One number per enemy: hits on it within RollSeconds of the last add up in the number shown, so a group under
-        // several robots reads "12.4" over each enemy, not "4.8 4 2 8.4" (2026-11-26).
-        const float RollSeconds = .4f;
-        readonly System.Collections.Generic.Dictionary<int, Floater> rolling = new System.Collections.Generic.Dictionary<int, Floater>();
-        readonly System.Collections.Generic.List<Floater> floaters = new System.Collections.Generic.List<Floater>();
-        [SerializeField, HideInInspector] RectTransform floaterLayer;
-        [SerializeField, HideInInspector] System.Collections.Generic.List<TextMeshProUGUI> floaterLabels = new System.Collections.Generic.List<TextMeshProUGUI>();
-        const int MaxFloaters = 24;
-        const float EnemyHeadHeight = 1.8f;
-        public void ShowCombatText(CombatEvent evt)
-        {
-            var sim = battle.Simulation;
-            if (sim == null || !sim.Options.hitEffects) return;
-            NoteAction(evt);
-            if ((evt.Kind == "hit" || evt.Kind == "projectile-hit") && evt.AppliedAmount > 0)
-            {
-                // A hit well above the usual (the running average) pops bigger and golden.
-                float amount = evt.AppliedAmount; usualHit = usualHit <= 0 ? amount : Mathf.Lerp(usualHit, amount, .08f);
-                bool big = amount >= 6 && amount >= usualHit * 1.6f;
-                float now = Time.unscaledTime;
-                if (rolling.TryGetValue(evt.Target, out var shown) && shown.enemy == evt.Target && shown.label.gameObject.activeSelf && now - shown.lastAt < RollSeconds)
-                {
-                    shown.total += amount; shown.lastAt = now; shown.label.text = shown.total.ToString("0.#");
-                    if (big) { shown.label.color = new Color(1, .8f, .3f); shown.label.fontSize = Mathf.Max(shown.label.fontSize, 40); shown.pop = .8f; }
-                    return;
-                }
-                var floater = Float(evt.Position, amount.ToString("0.##"), big ? new Color(1, .8f, .3f) : Color.white, big ? 40 : 30, big ? .8f : .6f, big ? 64 : 46, big ? .8f : .35f);
-                floater.enemy = evt.Target; floater.total = amount; rolling[evt.Target] = floater;
-            }
-            else if (evt.Kind == "reflect") // a reflector sent the hit back: over the robot that made it
-                Float(evt.Position, "반사 -" + evt.Amount.ToString("0.#"), new Color(1, .42f, .36f), 32, .8f, 60);
-            else if (evt.Kind == "reflect-on")
-                Float(evt.Position, "반사!", new Color(.8f, .97f, 1), 28, .7f, 50);
-            else if (evt.Kind == "hold") // a tank's shield stopped an enemy on the road
-                Float(evt.Position, "붙잡음", new Color(.86f, .74f, 1), 26, .6f, 44);
-            else if (evt.Kind == "guard-break") // the guard is gone: the tank is knocked back, the ones it held walk on
-                Float(evt.Position, "가드 붕괴!", DefenseHealthBars.KnockedColor, 36, 1.1f, 70, .8f);
-            else if (evt.Kind == "blocked") // a centipede segment that is not its open end
-                Float(evt.Position, "막힘", new Color(.62f, .7f, .82f), 28, .6f, 46);
-            else if (evt.Kind == "killed" && sim.Setup.PlayerFlow && sim.KillCoins > 0)
-                FlyCoin(evt.Position, sim.KillCoins); // a coin with "+n" flies into the header's coin count
-        }
-        Floater Float(System.Numerics.Vector2 position, string text, Color color, float size, float life, float rise, float pop = .35f)
-        {
-            if (!floaterLayer) BuildFloaterLayer();
-            // A resting label, else a new one up to the pool's size, else the oldest (a loop, not a query per hit).
-            Floater floater = null, oldest = null;
-            foreach (var f in floaters)
-            {
-                if (!f.label.gameObject.activeSelf) { floater = f; break; }
-                if (oldest == null || f.born < oldest.born) oldest = f;
-            }
-            if (floater == null && floaters.Count < MaxFloaters) floaters.Add(floater = new Floater { label = MakeFloaterLabel() });
-            floater ??= oldest;
-            // Scattered round the head and rising at its own pace, so hits landing together read as separate numbers.
-            floater.world = DefenseViews.World(position, EnemyHeadHeight) + DefenseHitVisuals.Scatter();
-            floater.born = floater.lastAt = Time.unscaledTime; floater.life = life; floater.rise = rise * UnityEngine.Random.Range(.85f, 1.15f); floater.enemy = 0;
-            // px to the side; a number landing on one just shown over the same enemy goes to its other side, so two hits
-            // together never read as one number ("78.4"). ponytail: a third at once may overlap the first; fine at 0.6 s life.
-            Floater beside = null;
-            foreach (var f in floaters)
-                if (f != floater && f.label.gameObject.activeSelf && Time.unscaledTime - f.born < .3f && (f.world - floater.world).sqrMagnitude < 1) beside = f;
-            floater.label.text = text; floater.label.fontSize = size; floater.label.color = color; floater.pop = pop;
-            floater.drift = UnityEngine.Random.Range(-30f, 30f);
-            if (beside != null)
-            {
-                // From the same point as that one, clear of its width (with the pop's 1.35x) on its other side; the world
-                // scatter could otherwise undo the side.
-                float gap = (beside.label.preferredWidth + floater.label.preferredWidth) * .5f * 1.35f + UnityEngine.Random.Range(4f, 16f);
-                floater.world = beside.world + Vector3.up * UnityEngine.Random.Range(-.1f, .15f);
-                floater.drift = beside.drift - (beside.drift < 0 ? -1 : 1) * gap;
-            }
-            floater.label.gameObject.SetActive(true);
-            return floater;
-        }
-        void BuildFloaterLayer()
-        {
-            floaterLayer = new GameObject("Combat text", typeof(RectTransform)).GetComponent<RectTransform>();
-            floaterLayer.SetParent(canvasRoot.transform, false); floaterLayer.SetSiblingIndex(0); OwnCanvas(floaterLayer.gameObject, false);
-            floaterLayer.anchorMin = Vector2.zero; floaterLayer.anchorMax = Vector2.one; floaterLayer.sizeDelta = Vector2.zero;
-        }
-        TextMeshProUGUI MakeFloaterLabel()
-        {
-            var label = new GameObject("Floater", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(floaterLayer, false); label.rectTransform.sizeDelta = new Vector2(200, 40);
-            label.alignment = TextAlignmentOptions.Center; label.textWrappingMode = TextWrappingModes.NoWrap; label.raycastTarget = false;
-            // Numbers over the world share Jalnan's thin-outline Label look (one material, not an instance per floater).
-            if (UITheme.Display && UITheme.Label) { label.font = UITheme.Display; label.fontSharedMaterial = UITheme.Label; }
-            else { label.font = counters.font; label.outlineWidth = .32f; label.outlineColor = UITheme.Ink; }
-            label.gameObject.SetActive(false);
-            floaterLabels.Add(label);
-            return label;
-        }
-        void AnimateFloaters()
-        {
-            var canvas = (RectTransform)canvasRoot.transform;
-            float now = Time.unscaledTime;
-            foreach (var f in floaters)
-            {
-                if (!f.label.gameObject.activeSelf) continue;
-                // k: the fade and pop since the last hit rolled in; the rise runs once from the first.
-                float k = (now - f.lastAt) / f.life, up = Mathf.Min(1, (now - f.born) / f.life);
-                if (k >= 1) { f.label.gameObject.SetActive(false); if (rolling.TryGetValue(f.enemy, out var r) && r == f) rolling.Remove(f.enemy); continue; }
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, battleCamera.WorldToScreenPoint(f.world), null, out var at);
-                // Pops up fast, then drifts; fades over the last half.
-                f.label.rectTransform.anchoredPosition = at + new Vector2(f.drift, f.rise * (1 - (1 - up) * (1 - up)));
-                f.label.alpha = k < .5f ? 1 : 1 - (k - .5f) * 2;
-                f.label.transform.localScale = Vector3.one * (k < .12f ? 1 + f.pop * (1 - k / .12f) : 1);
-                shownFloaters.Add(f.label);
-            }
-            // Numbers over a crowd that would overlap: each one (lowest first) moves up clear of those below it.
-            shownFloaters.Sort((a, b) => a.rectTransform.anchoredPosition.y.CompareTo(b.rectTransform.anchoredPosition.y));
-            for (int i = 0; i < shownFloaters.Count; i++)
-            {
-                var upper = shownFloaters[i]; var p = upper.rectTransform.anchoredPosition;
-                for (int j = 0; j < i; j++)
-                {
-                    var lower = shownFloaters[j]; var q = lower.rectTransform.anchoredPosition;
-                    float clear = q.y + (upper.fontSize + lower.fontSize) * .5f + 2;
-                    if (Mathf.Abs(p.x - q.x) < (upper.preferredWidth + lower.preferredWidth) * .5f + 4 && p.y < clear) p.y = clear;
-                }
-                upper.rectTransform.anchoredPosition = p;
-            }
-            shownFloaters.Clear();
-        }
-        readonly System.Collections.Generic.List<TextMeshProUGUI> shownFloaters = new System.Collections.Generic.List<TextMeshProUGUI>();
-
-        // When an enemy reaches the core the screen's edges glow red for a moment (the core bar shakes with it), so a leak
-        // is felt even while the player is looking at the other end of the road.
-        [SerializeField, HideInInspector] Image leakFlash;
-        [SerializeField, HideInInspector] Sprite edgeGlow, playIcon; // Resources/LearningSkins/LeakEdgeGlow, PlayTriangle
-        int shownCoreHealth = -1;
-        float leakFlashAt = -100;
-        const float LeakFlashSeconds = .7f;
-        void FlashLeak(DefenseSimulation sim)
-        {
-            if (!leakFlash) BuildLeakFlash();
-            if (shownCoreHealth >= 0 && sim.BaseHealth < shownCoreHealth) leakFlashAt = Time.unscaledTime;
-            shownCoreHealth = sim.BaseHealth;
-            float k = 1 - Mathf.Clamp01((Time.unscaledTime - leakFlashAt) / LeakFlashSeconds);
-            leakFlash.color = new Color(1, .16f, .12f, .6f * k * k);
-            leakFlash.enabled = k > 0;
-        }
-        void BuildLeakFlash()
-        {
-            leakFlash = new GameObject("Leak flash", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            var rect = leakFlash.rectTransform; rect.SetParent(canvasRoot.transform, false); rect.SetSiblingIndex(1);
-            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.sizeDelta = Vector2.zero;
-            leakFlash.sprite = edgeGlow ? edgeGlow : Sprite.Create(EdgeGlowTexture(), new Rect(0, 0, 128, 128), new Vector2(.5f, .5f));
-            leakFlash.raycastTarget = false; leakFlash.enabled = false;
-        }
-        // Clear in the middle, opaque toward the edges (saved as Resources/LearningSkins/LeakEdgeGlow by the editor).
-        public static Texture2D EdgeGlowTexture()
-        {
-            const int size = 128;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = (x + .5f) / size * 2 - 1, dy = (y + .5f) / size * 2 - 1;
-                    float edge = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) * .6f + Mathf.Sqrt(dx * dx + dy * dy) / 1.414f * .4f;
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1, edge))));
-                }
-            texture.SetPixels32(pixels); texture.Apply();
-            return texture;
-        }
-
+        [SerializeField, HideInInspector] Sprite playIcon; // Resources/LearningSkins/PlayTriangle
         // A right-pointing triangle, antialiased (saved as Resources/LearningSkins/PlayTriangle by the editor).
         public static Texture2D PlayTriangleTexture()
         {
