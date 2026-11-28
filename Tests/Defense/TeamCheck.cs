@@ -166,7 +166,7 @@ static class TeamCheck
         Assert(leaf == Leftmost(root) && leaf.Node.Open && leaf != root, "tree: the leftmost living leaf");
         int nodes = tree.Enemies.Count(e => e.Node?.Root == root);
         Seconds(tree, nodes * .5 + 3);
-        Assert(!root.Active && tree.Events.All(e => e.Kind != "blocked"), $"shoot(e.weak_point()) fells the whole tree ({nodes} nodes), never hitting a node with living children");
+        Assert(!root.Active && tree.Events.Where(e => e.Kind == "projectile-hit").All(e => e.Amount == 30), $"shoot(e.weak_point()) fells the whole tree ({nodes} nodes), every shot at full damage");
     }
     // get_robots(), r.hp, r.role: the utility looks over the team and slows the nearest enemy only while a robot is hurt.
     static void Robots()

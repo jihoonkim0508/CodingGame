@@ -6,7 +6,7 @@ using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
 // Tree legion (Enemy.Tree): one spawn is a whole binary tree of random shape and depth (at most 4), each node with its own HP.
-// Only a node without living children takes damage; only the root is in get_enemies()/get_nearest_enemy(), the others are
+// Every node takes damage times 1 / 2^k, k its living descendants, and falls with its subtree; only the root is in get_enemies()/get_nearest_enemy(), the others are
 // reached through e.left / e.right; when the tree reaches the core every living node is a leak.
 static class TreeCheck
 {
@@ -81,35 +81,45 @@ static class TreeCheck
         sim.Events.Clear(); Seconds(sim, 2);
         Assert(bot.Program.Fault == null && sim.Events.Where(e => e.Kind == "shot").All(e => e.Target == root.Id) && sim.Events.Any(e => e.Kind == "shot"),
             "for e in get_enemies() sees only the root");
-        Assert(nodes.All(e => e.Health == e.Spec.health) && sim.Events.Any(e => e.Kind == "blocked"), "a root with children takes nothing (blocked)");
+        int Hits(DefenseSimulation s, EnemyState n) => s.Events.Count(e => e.Kind == "projectile-hit" && e.Target == n.Id);
+        Assert(nodes.Skip(1).All(e => e.Health == e.Spec.health) && Hits(sim, root) > 0 &&
+            root.Spec.health - root.Health == Hits(sim, root) * 30f / (1 << (nodes.Count - 1)), "a root over n - 1 living nodes takes 1 / 2^(n-1) of each shot");
         sim.RemoveRobot(bot.Id);
 
-        // shoot(get_nearest_enemy()) does no damage to a tree with children.
-        sim = Make(deep); sim.Start(); Seconds(sim, 2);
-        nodes = sim.Enemies.ToList();
-        Robot(sim, Nearest, new Vector2(0, 2));
-        Seconds(sim, 6);
-        Assert(nodes.All(e => e.Active && e.Health == e.Spec.health), "get_nearest_enemy() does no damage to a tree with children");
+        // 1 / 2^k, k the living nodes anywhere below (dead ones do not count).
+        EnemyState N(EnemyState l = null, EnemyState r = null) => new EnemyState { Node = new TreeNode { Left = l, Right = r } };
+        var deadRight = N(N(), N(N(), N())); deadRight.Node.Right.Active = false;
+        Assert(N().Node.DamageScale == 1 && N(N()).Node.DamageScale == .5f && N(N(), N()).Node.DamageScale == .25f &&
+            N(N(), N(N(), N())).Node.DamageScale == 1f / 16 && deadRight.Node.DamageScale == 1f / 8, "damage scale 1, 1/2, 1/4, 1/16, 1/8 with a dead middle");
 
-        // Leaves first: a shot at a node with children is blocked, a leaf takes it; once both children die the parent is open.
+        // A node that falls takes its living subtree with it: one shot that fells the root fells the whole tree, nothing rides on.
+        sim = Make(deep); sim.Start(); Seconds(sim, 1);
+        nodes = sim.Enemies.ToList();
+        Robot(sim, Nearest, new Vector2(0, 2), damage: 30 << nodes.Count);
+        Seconds(sim, 1.5);
+        Assert(nodes.All(e => !e.Active) && sim.Kills == nodes.Count && sim.Leaks == 0, $"the felled root fells all {nodes.Count} nodes");
+
+        // Leaves first still pays: a shot at a node with children is scaled, a leaf takes it whole; once both children die the parent is open.
         sim = Make(deep, health: 100); sim.Start(); Seconds(sim, 1);
         nodes = sim.Enemies.ToList(); root = nodes[0];
         var inner = nodes.First(e => e.Node.Depth == 3 && !e.Node.Open);
         Assert(nodes.Where(e => e.Node.Open).All(e => e.Node.Depth == 4 || e.Node.Left == null && e.Node.Right == null), "the open nodes are the leaves");
         string Walk(EnemyState n) { var path = ""; for (var p = n; p.Node.Parent != null; p = p.Node.Parent) path = ((p.Node.Slot & 1) == 0 ? ".left" : ".right") + path; return path; }
-        // Shoot that inner node by its path from the root: nothing; then each of its children, then it.
+        // Shoot that inner node by its path from the root: a part of each shot; then each of its children, then it.
         RobotState Aim(string path) => Robot(sim, "while True:\n    n = get_nearest_enemy()\n" +
-            string.Concat(path.Split('.', StringSplitOptions.RemoveEmptyEntries).Select(side => "    n = n." + side + "\n")) + "    shoot(n)", new Vector2(0, 2), 100);
-        bot = Aim(Walk(inner)); Seconds(sim, 1.5);
-        Assert(inner.Health == 100 && bot.Program.Fault == null, "a node with living children is blocked: " + Walk(inner));
+            string.Concat(path.Split('.', StringSplitOptions.RemoveEmptyEntries).Select(side => "    n = n." + side + "\n")) + "    shoot(n)", new Vector2(0, 2), 50);
+        sim.Events.Clear(); bot = Aim(Walk(inner)); Seconds(sim, 1.5);
+        float scale = inner.Node.DamageScale;
+        Assert(scale < 1 && Hits(sim, inner) > 0 && inner.Health == 100 - Hits(sim, inner) * 50 * scale && bot.Program.Fault == null,
+            $"a node with living children takes 1 / 2^k ({scale}): " + Walk(inner));
         sim.RemoveRobot(bot.Id);
         foreach (var child in new[] { inner.Node.Left, inner.Node.Right }.Where(c => c != null))
         {
-            bot = Aim(Walk(child)); Seconds(sim, 1.2); sim.RemoveRobot(bot.Id);
+            bot = Aim(Walk(child)); Seconds(sim, 2.2); sim.RemoveRobot(bot.Id);
             Assert(!child.Active, "the leaf " + Walk(child) + " dies");
         }
         Assert(inner.Node.Open && inner.Active, "its parent is open once its children are dead");
-        bot = Aim(Walk(inner)); Seconds(sim, 1.2); sim.RemoveRobot(bot.Id);
+        bot = Aim(Walk(inner)); Seconds(sim, 2.2); sim.RemoveRobot(bot.Id);
         Assert(!inner.Active, "and then it takes damage");
         // e.left / e.right of a dead child, of a leaf and of a non-tree enemy read as None: `if n.left:` is false.
         Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse("n = get_nearest_enemy()\nif n.left or n.right:\n    shoot(n.left)")).Contains("if n.left or n.right:"), "or and e.left compile");

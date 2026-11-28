@@ -30,7 +30,7 @@ namespace CodingGame.Defense.Editor
                 new EnemySpec { type = EnemyType.Reflector, health = 24, speed = 1.2f, damage = 6, attackInterval = 1.2f, reflectOn = 2, reflectOff = 3 });
             // A tree legion: a Balance.md row's count is how many trees, each a whole tree of random shape (TreeNode.Roll).
             // ponytail: its wave-panel icon is still Enemy.asset's; render a tree icon when the art is final.
-            Make("TreeLegion", "군단 트리", "대장(뿌리) 아래로 가지가 갈라진 이진 트리. 자식이 살아 있는 마디는 피해를 받지 않으니 잎부터 쓰러뜨리세요. " +
+            Make("TreeLegion", "군단 트리", "대장(뿌리) 아래로 가지가 갈라진 이진 트리. 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 되니 잎부터 쓰러뜨리세요. 쓰러진 마디는 아래 가지도 함께 쓰러집니다. " +
                 "get_enemies()에는 대장만 나옵니다. e.left·e.right로 내려가세요.",
                 new EnemySpec { type = EnemyType.Tree, health = 14, speed = .9f, damage = 6, attackInterval = 1.2f });
             var tree = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{Folder}/TreeLegion.asset");
