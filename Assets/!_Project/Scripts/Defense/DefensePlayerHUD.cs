@@ -10,26 +10,19 @@ namespace CodingGame.Defense
     public sealed partial class DefensePlayerHUD : MonoBehaviour
     {
         [SerializeField] DefenseBattle battle;
-        [SerializeField] GameObject canvasRoot, rewardPanel;
-        [SerializeField, Tooltip("튜토리얼 보상 집중(Battle.RewardPanel) 영역: 보상 카드 위쪽부터 '잔여 적' 줄 바로 아래까지")] RectTransform rewardFocus;
+        [SerializeField] GameObject canvasRoot;
         [SerializeField, Tooltip("상단 바 왼쪽: 스테이지-웨이브와 섬 이름")] TMP_Text brand;
-        [SerializeField] TMP_Text counters, rewardTitle, rewardItems, claimLabel;
-        [SerializeField] Button claimButton;
+        [SerializeField] TMP_Text counters;
         [SerializeField] TMP_Text waveCounter, enemyCounter, timeCounter, coinCounter;
-        [SerializeField] ScrollRect rewardScroll;
         [SerializeField] CanvasGroup placementToast;
         [SerializeField] TMP_Text placementToastText;
         [SerializeField] Camera battleCamera;
         [SerializeField, Tooltip("The DeckUI module: a robot's tag and code chip step aside while its action menu is up")] DeckController deck;
         Coroutine placementFeedback;
         Vector2 toastPosition;
-        BattlePhase shownRewardPhase;
-        int shownRewardWave = -1, shownRewardStage = -1;
         void Start()
         {
-            if (!battleCamera || !placementToast || !placementToastText || !battle || !rewardScroll ||
-                !brand || !canvasRoot || !rewardPanel || !counters ||
-                !rewardTitle || !rewardItems || !claimLabel || !claimButton) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
+            if (!battleCamera || !placementToast || !placementToastText || !battle || !brand || !canvasRoot || !counters) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             // No wave time limit (the user, 2026-11-19): the header's 시간 stat goes, and 웨이브 and 남은 적 move one slot right
             // to close the gap before 코인. Set here so the scene stays as it is.
             if (timeCounter && waveCounter && enemyCounter)
@@ -39,38 +32,29 @@ namespace CodingGame.Defense
                 timeStat.gameObject.SetActive(false);
                 enemyStat.anchoredPosition += step; ((RectTransform)waveCounter.transform.parent).anchoredPosition += step;
             }
-            claimButton.onClick.AddListener(battle.ContinueCampaign);
             toastPosition = ((RectTransform)placementToast.transform).anchoredPosition;
             placementToast.alpha = 0;
             // The goal bar is the TargetUI module's (TargetController); the next-wave panel, pause/speed and the wave call are the
             // WaveUI module's (WaveController); the dock, the robot cards, the action menu and the Play buttons the DeckUI module's
-            // (DeckController).
+            // (DeckController); the result the ResultUI module's (ResultController).
             // Parts baked in the scene (BakeParts) get their listeners and pools here.
             foreach (var label in floaterLabels) floaters.Add(new Floater { label = label });
-            claimAnchorMax = ((RectTransform)claimButton.transform).anchorMax;
-            if (restartStageButton) restartStageButton.onClick.AddListener(battle.Restart);
             if (escMenu) escMenu.Toggled += MenuToggled;
         }
 #if UNITY_EDITOR
-        // The parts the battle used to build the first time it needed them (the wave call, combat numbers, the leak glow, Play
-        // buttons, the result banner, 디버's corner, the stars, debrief cards, the stage-restart
-        // button), built once in the editor and saved with the scene (13차); the glow and the Play triangle are textures in
-        // Resources/LearningSkins instead of made at load. Rerunnable: what is there stays.
-        public void BakeParts(Sprite glow, Sprite triangle, Sprite guide, Sprite guideSurprised)
+        // The parts the battle used to build the first time it needed them (combat numbers, the leak glow, the code chips'
+        // layer), built once in the editor and saved with the scene (13차); the glow and the Play triangle are textures in
+        // Resources/LearningSkins instead of made at load. Rerunnable: what is there stays. (The wave call, the Play buttons
+        // and the result's parts are the WaveUI, DeckUI and ResultUI modules'.)
+        public void BakeParts(Sprite glow, Sprite triangle)
         {
-            edgeGlow = glow; playIcon = triangle; guideArt = guide; guideArtSurprised = guideSurprised;
+            edgeGlow = glow; playIcon = triangle;
             if (!floaterLayer) BuildFloaterLayer();
             while (floaterLabels.Count < MaxFloaters) MakeFloaterLabel();
             if (!leakFlash) BuildLeakFlash();
             if (!statusLayer) BuildStatusLayer();
-            if (!banner) BuildBanner();
-            if (!guideCorner) BuildGuide();
-            if (!starRow) BuildStars();
-            if (!debriefRoot) BuildDebrief();
-            while (debriefCards.Count < 6) MakeDebriefCard();
-            if (!restartStageButton) BuildRestartStage();
         }
-        public bool PartsBaked => floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && debriefRoot && restartStageButton;
+        public bool PartsBaked => floaterLayer && leakFlash && statusLayer;
 #endif
         public void SetVisible(bool visible) => canvasRoot.SetActive(visible);
         public void ShowPlacementError(string reason)
@@ -94,12 +78,8 @@ namespace CodingGame.Defense
         {
             var sim = battle.Simulation;
             if (sim == null) return;
-            ClearOfTutorialLine();
             FlashLeak(sim);
             AnimateFloaters();
-            // While the tutorial's own 디버 is talking (1-1 reward lines), the result panel's 디버 steps aside.
-            if (guideCorner) guideCorner.gameObject.SetActive(!(battle.Tutorial && battle.Tutorial.IsActive));
-            bool reward = sim.Phase == BattlePhase.Reward;
             bool ended = sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
             bool fighting = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
             string state = ended ? "작전 종료" : fighting ? "전투 중" : "정비 중";
@@ -112,12 +92,7 @@ namespace CodingGame.Defense
             if (coinCounter && Changed(ref shownCoins, (sim.Coins, 0, 0))) coinCounter.text = sim.Coins.ToString("N0");
             RefreshRobotStatus(sim);
             RefreshCodeHolograms(sim); AnimateCoins(); // DefensePlayerHUD.Fx.cs
-            rewardPanel.SetActive(reward || ended);
-            if (reward || ended) RefreshRewardPanel(sim, reward);
             ShowPrototypeEnd(ended && battle.PrototypeEnded, sim);
-            if (!(reward || ended)) resultShown = -100; // a restart right after the result clears its banner too, not only after BannerSeconds
-            AnimateResult(); // after the panel is switched on and its banner started, so its first visible frame is already the start state
-            shownRewardPhase = sim.Phase; shownRewardWave = sim.WaveIndex; shownRewardStage = battle.Stage;
         }
         (int, int, int) shownCounters = (-1, -1, -1), shownWave = (-1, -1, -1), shownEnemies = (-1, -1, -1),
             shownCoins = (-1, -1, -1);
@@ -221,7 +196,7 @@ namespace CodingGame.Defense
             label.alignment = TextAlignmentOptions.Center; label.textWrappingMode = TextWrappingModes.NoWrap; label.raycastTarget = false;
             // Numbers over the world share Jalnan's thin-outline Label look (one material, not an instance per floater).
             if (UITheme.Display && UITheme.Label) { label.font = UITheme.Display; label.fontSharedMaterial = UITheme.Label; }
-            else { label.font = rewardItems.font; label.outlineWidth = .32f; label.outlineColor = UITheme.Ink; }
+            else { label.font = counters.font; label.outlineWidth = .32f; label.outlineColor = UITheme.Ink; }
             label.gameObject.SetActive(false);
             floaterLabels.Add(label);
             return label;
@@ -325,7 +300,7 @@ namespace CodingGame.Defense
             foreach (var bot in sim.Robots)
             {
                 // With the result up, every robot wears its debrief name so the advice points at a robot on the map.
-                string text = results ? DefenseDebrief.ResultTag(sim, bot, RobotLabel(sim, bot)) : DefenseDebrief.LiveStatus(sim, bot);
+                string text = results ? DefenseDebrief.ResultTag(sim, bot, ResultController.RobotLabel(battle, sim, bot)) : DefenseDebrief.LiveStatus(sim, bot);
                 if (deck && deck.ActionsOpen && bot.Id == battle.SelectedId) text = null;
                 var view = battle.RobotView(bot.Id);
                 if (view) view.ShowTag(text, battleCamera.transform.rotation);
@@ -338,26 +313,8 @@ namespace CodingGame.Defense
             statusLayer.SetParent(canvas, false); statusLayer.SetSiblingIndex(0); OwnCanvas(statusLayer.gameObject, true);
             statusLayer.anchorMin = Vector2.zero; statusLayer.anchorMax = Vector2.one; statusLayer.sizeDelta = Vector2.zero; statusLayer.pivot = canvas.pivot;
         }
-        // The wave's result in large letters over the screen; the result panel fades in under it, then the rewarded blocks
-        // pop out in turn. Driven from LateUpdate by the time it started, so an interrupted frame never leaves the panel or a
-        // block invisible; a later result (the stage, right after the last wave) replaces the banner.
-        // The panel waits until the banner has nearly faded, so TIME UP/CLEAR never sits on top of the reward text.
-        const float BannerSeconds = 1.4f, PanelFadeFrom = 1.3f, BlocksFrom = 1.6f, BlockStagger = .15f, BlockPop = .3f;
-        [SerializeField, HideInInspector] TextMeshProUGUI banner;
-        [SerializeField, HideInInspector] CanvasGroup bannerGroup;
-        CanvasGroup resultGroup;
-        float resultShown = -100;
-        readonly System.Collections.Generic.List<RectTransform> popping = new System.Collections.Generic.List<RectTransform>();
-        void ShowEndBanner(string text, bool lost)
-        {
-            if (!banner) BuildBanner();
-            banner.transform.parent.SetAsLastSibling();
-            banner.color = lost ? new Color(1, .35f, .35f) : new Color(.88f, .96f, 1); banner.text = text.Replace("  /  ", "  ");
-            resultGroup = rewardPanel.GetComponent<CanvasGroup>();
-            if (!resultGroup) resultGroup = rewardPanel.AddComponent<CanvasGroup>();
-            resultShown = GameClock.Now; // GameClock stands still behind the Esc menu
-        }
         // The prototype's last stage won: the whole screen goes black with white Jalnan letters (the planner); a click goes to the stage map.
+        // On its own canvas over the result banner (ResultUI, sorting order 6), under the Esc menu (90).
         GameObject prototypeEnd;
         void ShowPrototypeEnd(bool show, DefenseSimulation sim)
         {
@@ -369,10 +326,11 @@ namespace CodingGame.Defense
                 cover.anchorMin = Vector2.zero; cover.anchorMax = Vector2.one; cover.offsetMin = cover.offsetMax = Vector2.zero;
                 var black = cover.GetComponent<Image>(); black.color = Color.black;
                 var click = cover.GetComponent<Button>(); click.transition = Selectable.Transition.None; click.onClick.AddListener(battle.ContinueCampaign);
+                var over = cover.gameObject.AddComponent<Canvas>(); over.overrideSorting = true; over.sortingOrder = 7; cover.gameObject.AddComponent<GraphicRaycaster>();
                 var text = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
                 text.rectTransform.SetParent(cover, false);
                 text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one; text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
-                text.font = UITheme.Display ? UITheme.Display : rewardItems.font; text.fontStyle = FontStyles.Bold; text.color = Color.white;
+                text.font = UITheme.Display ? UITheme.Display : counters.font; text.fontStyle = FontStyles.Bold; text.color = Color.white;
                 text.fontSize = 88; text.alignment = TextAlignmentOptions.Center; text.raycastTarget = false;
                 prototypeEnd = cover.gameObject;
                 prototypeEnd.SetActive(false); // the text is filled below as it shows
@@ -383,232 +341,6 @@ namespace CodingGame.Defense
                     $"<size=45%>PROTOTYPE END</size>\n프로토타입은 여기까지 개발되었어요!\n\n<size=45%>스테이지 {battle.Stage} · {battle.Stage}-{sim.Setup.Waves.Length}까지가 지금 개발된 프로토타입이에요.\n다음 스테이지는 개발 중입니다.\n\n\n화면을 누르면 스테이지 맵으로 돌아가요</size>";
                 prototypeEnd.SetActive(true);
                 prototypeEnd.transform.SetAsLastSibling(); // once, as it shows: an Esc menu opened later stays above it
-            }
-        }
-        // A dark strip across the screen keeps the letters readable over the bright floor.
-        void BuildBanner()
-        {
-            var strip = new GameObject("Result banner", typeof(RectTransform), typeof(Image), typeof(CanvasGroup)).GetComponent<RectTransform>();
-            strip.SetParent(canvasRoot.transform, false);
-            strip.anchorMin = new Vector2(0, .5f); strip.anchorMax = new Vector2(1, .5f); strip.sizeDelta = new Vector2(0, 200);
-            var shade = strip.GetComponent<Image>(); shade.color = new Color(UITheme.Night.r, UITheme.Night.g, UITheme.Night.b, .8f); shade.raycastTarget = false;
-            bannerGroup = strip.GetComponent<CanvasGroup>(); bannerGroup.blocksRaycasts = false; bannerGroup.interactable = false;
-            banner = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            banner.rectTransform.SetParent(strip, false);
-            banner.rectTransform.anchorMin = banner.rectTransform.anchorMax = new Vector2(.5f, .5f); banner.rectTransform.sizeDelta = new Vector2(1600, 220);
-            // The body font in regular weight: bold spreads Korean letters apart at this size (see the wave call).
-            banner.font = UITheme.Display ? UITheme.Display : rewardItems.font; banner.fontSize = 112; banner.characterSpacing = -2; banner.alignment = TextAlignmentOptions.Center; banner.raycastTarget = false;
-            if (UITheme.Banner) banner.fontSharedMaterial = UITheme.Banner;
-            strip.gameObject.SetActive(false);
-        }
-        // A lesson's line shown at the top over the result (its claim-the-reward steps) covered the card's title and first row
-        // (the user: '보상 결과 윗부분이 잘린다'): the card moves down under the line by the overlap, and back once it goes.
-        Vector2 cardRest; bool cardRestSet; float cardShift;
-        const float CardLineGap = 12, CardShiftSpeed = 1600;
-        static readonly Vector3[] screenCorners = new Vector3[4];
-        static float ScreenY(RectTransform r, bool top)
-        {
-            r.GetWorldCorners(screenCorners);
-            var canvas = r.GetComponentInParent<Canvas>().rootCanvas;
-            return RectTransformUtility.WorldToScreenPoint(canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, screenCorners[top ? 1 : 0]).y;
-        }
-        void ClearOfTutorialLine()
-        {
-            var card = (RectTransform)rewardTitle.transform.parent;
-            if (!cardRestSet) { cardRest = card.anchoredPosition; cardRestSet = true; }
-            float target = 0;
-            var line = battle.Tutorial ? battle.Tutorial.DialogueView : null;
-            // A bottom line covered the card's lower half, the debrief and its MVP (the user: 'MVP 기능이 잘 안 보임'):
-            // over the result every line goes to the top, and the card moves down under it.
-            if (rewardPanel.activeInHierarchy && line && line.IsVisible && !line.AtTop && !line.IsCentered) line.Place(TutorialDialoguePosition.Top);
-            if (rewardPanel.activeInHierarchy && line && line.IsVisible && line.AtTop && card.rect.height > 0)
-            {
-                float top = ScreenY(card, true), perUnit = (top - ScreenY(card, false)) / card.rect.height;
-                // Where the card's top would be unmoved, against the line's bottom edge (screen pixels to card units).
-                target = Mathf.Max(0, (top + cardShift * perUnit - ScreenY(line.Panel, false)) / perUnit + CardLineGap);
-            }
-            cardShift = rewardPanel.activeInHierarchy ? Mathf.MoveTowards(cardShift, target, CardShiftSpeed * Time.unscaledDeltaTime) : 0;
-            card.anchoredPosition = cardRest - new Vector2(0, cardShift);
-        }
-        void AnimateResult()
-        {
-            float t = GameClock.Now - resultShown;
-            if (banner)
-            {
-                banner.transform.parent.gameObject.SetActive(t < BannerSeconds);
-                float k = Mathf.Clamp01(t / .25f);
-                banner.rectTransform.localScale = Vector3.one * (t < .25f ? Mathf.Lerp(1.8f, 1, Mathf.SmoothStep(0, 1, k)) : 1 + .03f * (t - .25f));
-                bannerGroup.alpha = t < .25f ? k : t > BannerSeconds - .4f ? Mathf.Clamp01((BannerSeconds - t) / .4f) : 1;
-            }
-            if (resultGroup) resultGroup.alpha = Mathf.Clamp01((t - PanelFadeFrom) / .4f);
-            // Stage clear: the stars land left, right, then the middle one, each spinning a full turn in; every earned one rings
-            // a bell a step higher than the last (star1 to star3).
-            for (int i = 0; starRow && starRow.gameObject.activeInHierarchy && i < stars.Count; i++)
-            {
-                float p = Mathf.Clamp01((t - StarsFrom - StarTurn[i] * StarStagger) / StarPop);
-                stars[i].rectTransform.localScale = Vector3.one * (p < .55f ? Mathf.Lerp(0, 1.4f, p / .55f) : Mathf.Lerp(1.4f, 1, (p - .55f) / .45f));
-                stars[i].rectTransform.localEulerAngles = new Vector3(0, 0, (1 - p) * (1 - p) * 360);
-                if (p > 0 && StarTurn[i] < starsEarned && (starsRung & 1 << i) == 0) { starsRung |= 1 << i; battle.PlaySound("star" + ++starsChimed); }
-            }
-            // Blocks come in pairs with their counts.
-            for (int i = 0; i < popping.Count; i++)
-            {
-                if (!popping[i]) continue;
-                float p = Mathf.Clamp01((t - BlocksFrom - i / 2 * BlockStagger) / BlockPop);
-                popping[i].localScale = Vector3.one * (p < .6f ? Mathf.Lerp(0, 1.15f, p / .6f) : Mathf.Lerp(1.15f, 1, (p - .6f) / .4f));
-            }
-        }
-
-        // The rewarded blocks as they look in the editor (planner: an image, not a name), in a row above the reward text.
-        RectTransform rewardBlocks;
-        // A block's picture and count are made the first time that block is a reward and kept for the next (each result
-        // destroyed and rebuilt them all).
-        readonly System.Collections.Generic.Dictionary<CodingGame.BlockCoding.BlockKind, (RectTransform copy, TextMeshProUGUI count)> rewardShown =
-            new System.Collections.Generic.Dictionary<CodingGame.BlockCoding.BlockKind, (RectTransform, TextMeshProUGUI)>();
-        void ShowRewardBlocks(System.Collections.Generic.IReadOnlyList<CodingGame.BlockCoding.BlockKind> drops)
-        {
-            rewardItems.margin = new Vector4(8, ListTop + 8, 8, 12);
-            if (rewardBlocks) foreach (Transform child in rewardBlocks) child.gameObject.SetActive(false);
-            popping.Clear();
-            var panel = battle.CodeEditor ? battle.CodeEditor.Panel : null;
-            if (drops == null || drops.Count == 0) return;
-            if (!rewardBlocks)
-            {
-                rewardBlocks = new GameObject("Reward blocks", typeof(RectTransform)).GetComponent<RectTransform>();
-                rewardBlocks.SetParent(rewardItems.transform, false);
-                // RewardTop clear of the list's top edge, which clipped the blocks as they popped to 1.15x (play feedback 4).
-                rewardBlocks.anchorMin = rewardBlocks.anchorMax = rewardBlocks.pivot = new Vector2(0, 1); rewardBlocks.anchoredPosition = new Vector2(RewardInset, -ListTop - RewardTop);
-            }
-            float x = 0, y = 0, rowHeight = 0, width = ((RectTransform)rewardItems.transform).rect.width - 2 * RewardInset;
-            foreach (var group in drops.GroupBy(k => k).OrderBy(g => g.Key))
-            {
-                if (!rewardShown.TryGetValue(group.Key, out var made))
-                {
-                    var view = panel == null ? null : group.Key == CodingGame.BlockCoding.BlockKind.Variable ? panel.VariableTemplate : panel.Palette.FirstOrDefault(p => p.view.BaseKind == group.Key).view;
-                    // A block with no palette item yet keeps its name, so no reward goes unseen.
-                    if (!view) { rewardItems.text = DefenseProgression.Label(group.Key) + "   x" + group.Count() + "\n" + rewardItems.text; continue; }
-                    var newCount = new GameObject("Count", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                    newCount.rectTransform.SetParent(rewardBlocks, false); newCount.rectTransform.anchorMin = newCount.rectTransform.anchorMax = new Vector2(0, 1); newCount.rectTransform.pivot = new Vector2(.5f, .5f);
-                    newCount.font = rewardItems.font; newCount.fontSize = 26; newCount.alignment = TextAlignmentOptions.MidlineLeft; newCount.raycastTarget = false;
-                    newCount.color = new Color(.81f, .87f, .91f);
-                    rewardShown[group.Key] = made = (DefenseViews.GraphicCopy(view.Rect, rewardBlocks), newCount);
-                    // An edge on the block itself (not its slot wells): a while True was the panel's own blue.
-                    foreach (var block in made.copy.GetComponentsInChildren<CodingGame.BlockCoding.CommandBlockView>(true))
-                        if (block.TryGetComponent<CodingGame.BlockCoding.CommandBlockShape>(out var shape)) shape.Outline = RewardOutline;
-                }
-                var copy = made.copy;
-                copy.gameObject.SetActive(true);
-                var preview=copy.GetComponentInChildren<CodingGame.BlockCoding.CommandBlockView>();
-                LayoutRebuilder.ForceRebuildLayoutImmediate(preview.Rect);
-                float w=preview.preferredWidth,h=preview.preferredHeight;
-                if (x > 0 && x + w+60 > width) { x = 0; y += rowHeight + 12; rowHeight = 0; }
-                // Centred pivots, so the pop grows from the middle.
-                copy.anchorMin = copy.anchorMax = new Vector2(0, 1); copy.pivot = new Vector2(.5f, .5f); copy.sizeDelta = new Vector2(w, h); copy.anchoredPosition = new Vector2(x + w * .5f, -y - h * .5f);
-                LayoutRebuilder.ForceRebuildLayoutImmediate(preview.Rect);
-                var count = made.count; count.gameObject.SetActive(true);
-                count.rectTransform.anchoredPosition = new Vector2(x + w + 30, -y - h * .5f); count.rectTransform.sizeDelta = new Vector2(48, h);
-                count.text = "x" + group.Count();
-                x += w + 60; rowHeight = Mathf.Max(rowHeight, h);
-                popping.Add(copy); popping.Add(count.rectTransform);
-            }
-            rewardItems.margin = new Vector4(8, ListTop + RewardTop + y + rowHeight + 16, 8, 12);
-        }
-        const float RewardTop = 14, RewardInset = 6;
-        // 시안 (블록 외곽선 보상창): the look the user picks stays.
-        const CodingGame.BlockCoding.CommandBlockShape.OutlineLook RewardOutline = CodingGame.BlockCoding.CommandBlockShape.OutlineLook.Dark;
-        // The scroll area reaches up to the title band and the list starts ListTop under its top: the area cuts what goes
-        // past its edge, and the stars popping to 1.4x lost their tops on it while they sat right under it.
-        const float ListTop = 36;
-        // The stage's stars, the core left and what the next star needs, so a clear invites a better run.
-        // 디버 to the left of the result card (the title's parent; the reward panel itself is the full-screen shade), so it
-        // fades in with the panel: face and one line for this result.
-        [SerializeField, HideInInspector] RectTransform guideCorner;
-        [SerializeField, HideInInspector] Image guidePortrait;
-        [SerializeField, HideInInspector] TextMeshProUGUI guideLine;
-        // 디버's art (UI/Learning/GuideRobot, GuideRobotSurprised), set by the editor with the baked parts.
-        [SerializeField, HideInInspector] Sprite guideArt, guideArtSurprised;
-        void ShowGuide(DefenseSimulation sim)
-        {
-            if (!guideCorner) BuildGuide();
-            var (mood, line) = DefenseDebrief.GuideSays(sim);
-            guidePortrait.sprite = mood == GuideMood.Worried || mood == GuideMood.Surprised ? guideArtSurprised : guideArt; guidePortrait.enabled = guidePortrait.sprite;
-            guideLine.text = $"<color={UITheme.CalmHex}><b>디버</b></color>\n{line}";
-        }
-        void BuildGuide()
-        {
-            {
-                guideCorner = new GameObject("Guide", typeof(RectTransform)).GetComponent<RectTransform>();
-                guideCorner.SetParent(rewardTitle.transform.parent, false);
-                guideCorner.anchorMin = guideCorner.anchorMax = new Vector2(0, 1); guideCorner.pivot = new Vector2(1, 1);
-                guideCorner.sizeDelta = new Vector2(300, 330); guideCorner.anchoredPosition = new Vector2(-28, -30);
-                guidePortrait = new GameObject("Face", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                guidePortrait.rectTransform.SetParent(guideCorner, false); guidePortrait.preserveAspect = true; guidePortrait.raycastTarget = false;
-                guidePortrait.rectTransform.anchorMin = guidePortrait.rectTransform.anchorMax = new Vector2(.5f, 1); guidePortrait.rectTransform.pivot = new Vector2(.5f, 1);
-                guidePortrait.rectTransform.sizeDelta = new Vector2(150, 150); guidePortrait.rectTransform.anchoredPosition = Vector2.zero;
-                var bubble = new GameObject("Line", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                bubble.rectTransform.SetParent(guideCorner, false); bubble.raycastTarget = false;
-                bubble.rectTransform.anchorMin = new Vector2(0, 1); bubble.rectTransform.anchorMax = new Vector2(1, 1); bubble.rectTransform.pivot = new Vector2(.5f, 1);
-                bubble.rectTransform.sizeDelta = new Vector2(0, 150); bubble.rectTransform.anchoredPosition = new Vector2(0, -162);
-                UITheme.Style(bubble, UITheme.Card, UITheme.Paper);
-                guideLine = Text(bubble.transform, 24); guideLine.alignment = TextAlignmentOptions.Center; guideLine.color = UITheme.Ink;
-                if (UITheme.Lines) guideLine.font = UITheme.Lines; // 디버's lines are A2Z (9차 105)
-                guideLine.rectTransform.anchorMin = Vector2.zero; guideLine.rectTransform.anchorMax = Vector2.one;
-                guideLine.rectTransform.sizeDelta = new Vector2(-28, -20); guideLine.enableAutoSizing = true; guideLine.fontSizeMin = 17; guideLine.fontSizeMax = 24;
-            }
-        }
-
-        // Under the big stars: a new record or the best one, and what the next star asks for.
-        string StarLine(DefenseSimulation sim)
-        {
-            int earned = sim.StageStars, max = sim.Setup.BaseHealth;
-            int best = battle.FromStageMap ? battle.BestStarsBefore : 0; // this clear is already recorded when the screen draws
-            string line = earned > best && best > 0 ? $"<color={UITheme.GoodHex}><b>새 기록!</b></color>   " : best > earned ? $"<color={UITheme.MutedHex}>최고 기록 {new string('★', best)}</color>   " : "";
-            line += $"코어 {sim.BaseHealth} / {max} · " + (earned < 3 ? $"코어를 {DefenseSimulation.CoreForStars(earned + 1, max, sim.Setup.RulesConfig)} 이상 남기면 ★{earned + 1}" : "최고 등급!");
-            return line;
-        }
-        // Three large stars in the reward text's top margin (stage clear has no reward blocks there), gold when earned.
-        [SerializeField, HideInInspector] System.Collections.Generic.List<TextMeshProUGUI> stars = new System.Collections.Generic.List<TextMeshProUGUI>();
-        [SerializeField, HideInInspector] RectTransform starRow;
-        int starsEarned, starsRung, starsChimed; // starsRung: a bit for each star that has rung
-        // The landing turn of the left, middle and right star: the middle one comes last, and the stars fill in that order
-        // (2 stars: left and right, the middle stays empty).
-        static readonly int[] StarTurn = { 0, 2, 1 };
-        const float StarsFrom = 1.7f, StarStagger = .4f, StarPop = .5f, StarRowHeight = 110;
-        void ShowStars(DefenseSimulation sim)
-        {
-            bool show = sim.Phase == BattlePhase.Victory;
-            if (!starRow && show) BuildStars();
-            if (starRow) starRow.gameObject.SetActive(show);
-            if (!show) return;
-            starsEarned = sim.StageStars; starsRung = starsChimed = 0;
-            for (int i = 0; i < stars.Count; i++)
-            {
-                stars[i].color = StarTurn[i] < starsEarned ? UITheme.Sunny : UITheme.PaperDeep;
-                stars[i].rectTransform.localScale = Vector3.zero;
-            }
-            starRow.anchoredPosition = new Vector2(0, -ListTop);
-            var margin = rewardItems.margin; margin.y = ListTop + StarRowHeight + 8; rewardItems.margin = margin;
-        }
-        void BuildStars()
-        {
-            {
-                starRow = new GameObject("Stars", typeof(RectTransform)).GetComponent<RectTransform>();
-                starRow.SetParent(rewardItems.transform, false);
-                starRow.anchorMin = new Vector2(0, 1); starRow.anchorMax = Vector2.one; starRow.pivot = new Vector2(.5f, 1);
-                starRow.sizeDelta = new Vector2(0, StarRowHeight); starRow.anchoredPosition = Vector2.zero;
-                for (int i = 0; i < 3; i++)
-                {
-                    var star = new GameObject("Star", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                    star.rectTransform.SetParent(starRow, false);
-                    star.rectTransform.anchorMin = star.rectTransform.anchorMax = new Vector2(.5f, .5f);
-                    star.rectTransform.sizeDelta = new Vector2(120, 120); star.rectTransform.anchoredPosition = new Vector2((i - 1) * 124, 0);
-                    star.font = rewardItems.font; star.fontSize = 104; star.alignment = TextAlignmentOptions.Center; star.raycastTarget = false;
-                    star.text = "★";
-                    if (UITheme.Display && UITheme.Banner) { star.font = UITheme.Display; star.fontSharedMaterial = UITheme.Banner; }
-                    else { star.outlineWidth = .2f; star.outlineColor = UITheme.Ink; }
-                    stars.Add(star);
-                }
-                starRow.gameObject.SetActive(false);
             }
         }
         // Esc: the EscMenuUI module (UI/Modules/EscMenuUI.prefab, its own controller) over the battle and over a lesson. A running
@@ -631,169 +363,5 @@ namespace CodingGame.Defense
         public bool ConfirmOpen => confirm && confirm.IsOpen;
         public void ConfirmStart(System.Collections.Generic.IEnumerable<string> problems, Action start) { if (confirm) confirm.Ask(problems, start); else start?.Invoke(); }
         public void CloseConfirm() { if (confirm) confirm.Close(); }
-        // On a defeat that can go back one wave, the result button retries the wave and a copy beside it restarts the stage
-        // (a wave that began with little core health may be better started over).
-        [SerializeField, HideInInspector] Button restartStageButton;
-        Vector2 claimAnchorMax;
-        void SplitDefeatButtons(bool split)
-        {
-            var claim = (RectTransform)claimButton.transform;
-            if (split && !restartStageButton) { BuildRestartStage(); restartStageButton.onClick.AddListener(battle.Restart); }
-            if (!restartStageButton) return;
-            restartStageButton.gameObject.SetActive(split);
-            claim.anchorMax = new Vector2(split ? .62f : claimAnchorMax.x, claimAnchorMax.y);
-        }
-        void BuildRestartStage()
-        {
-            var claim = (RectTransform)claimButton.transform;
-            restartStageButton = Instantiate(claimButton, claim.parent);
-            restartStageButton.name = "RestartStage";
-            ((Image)restartStageButton.targetGraphic).color = UITheme.Paper; // the retry beside it stays the one yellow button
-            var label = restartStageButton.GetComponentInChildren<TMP_Text>();
-            label.text = "스테이지 처음부터"; label.fontSize = claimLabel.fontSize * .85f;
-            var r = (RectTransform)restartStageButton.transform;
-            r.anchorMin = new Vector2(.64f, claim.anchorMin.y); r.anchorMax = claim.anchorMax;
-            restartStageButton.gameObject.SetActive(false);
-        }
-        // Robots of one kind are numbered in placement order; the same name heads the debrief line and the robot's tag.
-        string RobotLabel(DefenseSimulation sim, RobotState bot)
-        {
-            var same = sim.Robots.Where(r => r.DefinitionIndex == bot.DefinitionIndex).ToList();
-            return battle.DefinitionName(bot.DefinitionIndex) + (same.Count > 1 ? " " + (same.IndexOf(bot) + 1) : "");
-        }
-        // The debrief under the reward text: the headline, then a card per robot with a stripe in its state's colour
-        // (green MVP, yellow advice, blue fine), its numbers, a bar for its share of the wave's damage and its own advice.
-        // The cards sit in the reward text's bottom margin so the tutorial's reward focus above them is unchanged.
-        [Serializable] sealed class DebriefCard { public RectTransform root; public Image stripe, share; public TextMeshProUGUI title, advice; }
-        [SerializeField, HideInInspector] System.Collections.Generic.List<DebriefCard> debriefCards = new System.Collections.Generic.List<DebriefCard>();
-        [SerializeField, HideInInspector] RectTransform debriefRoot;
-        [SerializeField, HideInInspector] TextMeshProUGUI debriefHeadline;
-        static readonly Color MvpColor = UITheme.Hex(0x40C057), AdviceColor = UITheme.Hex(0xFD7E14), FineColor = UITheme.Hex(0x4DABF7);
-        void ShowDebrief(DefenseSimulation sim)
-        {
-            var (headline, lines) = DefenseDebrief.Summary(sim, bot => RobotLabel(sim, bot));
-            if (!debriefRoot) BuildDebrief();
-            debriefHeadline.text = headline;
-            ShowDebriefCards(lines);
-        }
-        void BuildDebrief()
-        {
-            {
-                debriefRoot = new GameObject("Debrief", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-                debriefRoot.SetParent(rewardItems.transform, false);
-                debriefRoot.anchorMin = Vector2.zero; debriefRoot.anchorMax = new Vector2(1, 0); debriefRoot.pivot = new Vector2(.5f, 0);
-                debriefRoot.sizeDelta = Vector2.zero; // a new RectTransform is 100 wide: stretched, that would overhang both sides
-                var column = debriefRoot.GetComponent<VerticalLayoutGroup>(); column.spacing = 10;
-                column.childControlWidth = column.childControlHeight = true; column.childForceExpandWidth = true; column.childForceExpandHeight = false;
-                debriefRoot.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-                debriefHeadline = Text(debriefRoot, rewardItems.fontSize * .85f);
-                debriefRoot.gameObject.SetActive(false);
-            }
-        }
-        void ShowDebriefCards(DefenseDebrief.Line[] lines)
-        {
-            float most = Mathf.Max(1, lines.Length == 0 ? 0 : lines.Max(l => l.Bot.DamageThisWave));
-            for (int i = 0; i < lines.Length; i++)
-            {
-                var line = lines[i];
-                var card = i < debriefCards.Count ? debriefCards[i] : MakeDebriefCard();
-                card.root.gameObject.SetActive(true);
-                card.stripe.color = line.Mvp ? MvpColor : line.Issue != DefenseDebrief.Issue.None ? AdviceColor : FineColor;
-                card.title.color = UITheme.Ink; // the reward text's light colour left the robot's name unreadable on the paper card (baked cards too)
-                card.title.text = $"<b>{line.Name}</b>" + (line.Mvp ? $"  <color={UITheme.GoodHex}><size=80%>MVP</size></color>" : "") +
-                    $"\n<color={UITheme.MutedHex}><size=88%>{line.Stats}</size></color>";
-                card.share.rectTransform.anchorMax = new Vector2(line.Bot.DamageThisWave / most, 1);
-                card.share.color = card.stripe.color;
-                card.share.transform.parent.gameObject.SetActive(line.Bot.Spec.role != RobotRole.Tank); // the tank holds, its damage share says little
-                card.advice.text = line.Advice ?? "";
-                card.advice.gameObject.SetActive(line.Advice != null);
-            }
-            for (int i = lines.Length; i < debriefCards.Count; i++) debriefCards[i].root.gameObject.SetActive(false);
-            debriefRoot.gameObject.SetActive(lines.Length > 0);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(debriefRoot);
-            float height = lines.Length == 0 ? 0 : debriefRoot.rect.height;
-            debriefRoot.anchoredPosition = Vector2.zero;
-            var margin = rewardItems.margin; margin.w = height > 0 ? height + 28 : 0; rewardItems.margin = margin;
-        }
-        TextMeshProUGUI Text(Transform parent, float size)
-        {
-            var text = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            text.rectTransform.SetParent(parent, false);
-            text.font = rewardItems.font; text.fontSize = size; text.color = rewardItems.color;
-            text.alignment = TextAlignmentOptions.TopLeft; text.raycastTarget = false;
-            return text;
-        }
-        DebriefCard MakeDebriefCard()
-        {
-            var root = new GameObject("Robot card", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup)).GetComponent<RectTransform>();
-            root.SetParent(debriefRoot, false);
-            var back = UITheme.Style(root.GetComponent<Image>(), UITheme.FlatCard, UITheme.PaperDeep); back.pixelsPerUnitMultiplier = 1.4f; back.raycastTarget = false;
-            var column = root.GetComponent<VerticalLayoutGroup>(); column.padding = new RectOffset(22, 14, 10, 12); column.spacing = 6;
-            column.childControlWidth = column.childControlHeight = true; column.childForceExpandWidth = true; column.childForceExpandHeight = false;
-            var stripe = new GameObject("Stripe", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).GetComponent<Image>();
-            stripe.rectTransform.SetParent(root, false); stripe.GetComponent<LayoutElement>().ignoreLayout = true; stripe.raycastTarget = false;
-            stripe.rectTransform.anchorMin = Vector2.zero; stripe.rectTransform.anchorMax = new Vector2(0, 1); stripe.rectTransform.pivot = new Vector2(0, .5f);
-            stripe.rectTransform.sizeDelta = new Vector2(8, -16); stripe.rectTransform.anchoredPosition = new Vector2(8, 0); stripe.rectTransform.anchoredPosition = Vector2.zero;
-            var title = Text(root, rewardItems.fontSize * .85f);
-            // The share bar: a dark track with a fill whose width is this robot's damage over the top damage dealer's.
-            var track = new GameObject("Share", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).GetComponent<Image>();
-            track.rectTransform.SetParent(root, false); track.color = UITheme.Hex(0xDCCFB6); track.raycastTarget = false;
-            track.GetComponent<LayoutElement>().preferredHeight = 6;
-            var share = new GameObject("Fill", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            share.rectTransform.SetParent(track.rectTransform, false); share.raycastTarget = false;
-            share.rectTransform.anchorMin = Vector2.zero; share.rectTransform.anchorMax = Vector2.one; share.rectTransform.sizeDelta = Vector2.zero;
-            var advice = Text(root, rewardItems.fontSize * .76f); advice.color = UITheme.Hex(0x7A4E0C);
-            var card = new DebriefCard { root = root, stripe = stripe, share = share, title = title, advice = advice };
-            debriefCards.Add(card);
-            root.gameObject.SetActive(false);
-            return card;
-        }
-        // The tutorial's reward focus (1-1 E06a) ends just under the reward text, so the dialogue box below does not cover it.
-        const float FocusMargin = 24;
-        void FitRewardFocus()
-        {
-            if (!rewardFocus) return;
-            rewardItems.ForceMeshUpdate();
-            var card = (RectTransform)rewardFocus.parent;
-            var textBottom = rewardItems.rectTransform.TransformPoint(new Vector3(0, rewardItems.textBounds.min.y));
-            float bottom = card.InverseTransformPoint(textBottom).y - FocusMargin;
-            rewardFocus.anchorMin = Vector2.zero; rewardFocus.anchorMax = Vector2.one;
-            rewardFocus.offsetMax = Vector2.zero; rewardFocus.offsetMin = new Vector2(0, Mathf.Max(0, bottom - card.rect.yMin));
-        }
-        void RefreshRewardPanel(DefenseSimulation sim, bool reward)
-        {
-            claimButton.interactable = sim.Phase != BattlePhase.Victory || sim.CanAdvanceStage || battle.FromStageMap;
-            bool retry = battle.CanRetryWave;
-            SplitDefeatButtons(retry);
-            claimLabel.text = reward ? (sim.WaveIndex + 1 == sim.Setup.Waves.Length ? "보상 수령 · 스테이지 완료" : "보상 수령 · 다음 준비") :
-                // Two lines in one button: smaller and closer together, or the second line touched the button's edge.
-                retry ? $"<size=88%>WAVE {sim.Checkpoint.Wave + 1} 다시 도전</size>\n<size=60%>배치·코드 그대로</size>" : sim.Phase != BattlePhase.Victory ? "이 스테이지 재도전" : battle.ReturnsToMap ? "스테이지 맵으로" : sim.CanAdvanceStage ? $"스테이지 {battle.Stage + 1}로 진행" : "4스테이지 완료";
-            if (shownRewardPhase != sim.Phase || shownRewardWave != sim.WaveIndex || shownRewardStage != battle.Stage)
-            {
-                // Korean first; the banner keeps the English call as a small line above it.
-                bool victory = sim.Phase == BattlePhase.Victory;
-                string english = reward ? $"WAVE {sim.WaveIndex + 1} CLEAR" :
-                    victory ? $"STAGE {battle.Stage} COMPLETE" : sim.ObjectiveFailed ? "MINIONS ESCAPED" : "CORE LOST";
-                rewardTitle.text = reward ? $"웨이브 {sim.WaveIndex + 1} 방어 성공!" :
-                    victory ? $"스테이지 {battle.Stage} 클리어!" : sim.ObjectiveFailed ? "보스 전에 작은 오류 코드를 놓쳤어요" : "코어가 무너졌어요";
-                if (battle.PrototypeEnded) { english = "PROTOTYPE END"; rewardTitle.text = "프로토타입은 여기까지 개발되었어요!"; }
-                if (shownRewardPhase != sim.Phase) ShowEndBanner($"<size=40%>{english}</size>\n{rewardTitle.text}", sim.Phase == BattlePhase.Defeat);
-                // The victory sentence on two lines: in Pretendard Bold it no longer fits the card on one and left "다." alone.
-                rewardItems.text = reward ? (sim.PendingDrops.Count == 0 && sim.PendingRobots.Count == 0 ? "지급할 보상이 없습니다." : "") :
-                    (sim.Phase == BattlePhase.Victory ? battle.ReturnsToMap && !battle.PrototypeEnded ? $"{sim.Setup.Waves.Length}개 웨이브 방어 성공\n스테이지 맵에서 다음 스테이지를 선택하세요." : sim.CanAdvanceStage ? $"{sim.Setup.Waves.Length}개 웨이브 방어 성공\n보유 블록과 로봇을 다음 스테이지로 가져갑니다." : $"1~4스테이지, 총 {sim.Setup.CampaignWaves?.Sum(waves => waves.Length) ?? sim.Setup.Waves.Length}개 웨이브를 완료했습니다." : "방어 실패 · 배치와 코드를 바꿔 도전하세요") + $"\n\n처치 {sim.Kills}   /   돌파 {sim.Leaks}";
-                if (sim.Phase == BattlePhase.Victory) rewardItems.text = StarLine(sim) + "\n\n" + rewardItems.text;
-                if (battle.PrototypeEnded)
-                    rewardItems.text = StarLine(sim) + $"\n\n스테이지 {battle.Stage} · {battle.Stage}-{sim.Setup.Waves.Length}까지가 지금 개발된 프로토타입이에요.\n다음 스테이지는 개발 중입니다.\n\n처치 {sim.Kills}   /   돌파 {sim.Leaks}";
-                ShowRewardBlocks(reward ? sim.PendingDrops : null);
-                // Robots rewarded (GameData/Award.md) as a line above the blocks, like a block with no palette item.
-                if (reward && sim.PendingRobots.Count > 0)
-                    rewardItems.text = string.Join("\n", sim.PendingRobots.GroupBy(r => r).Select(g => battle.RoleName(g.Key) + " 로봇   x" + g.Count())) + "\n" + rewardItems.text;
-                ShowStars(sim);
-                ShowDebrief(sim);
-                ShowGuide(sim);
-                Canvas.ForceUpdateCanvases(); rewardScroll.verticalNormalizedPosition = 1;
-                FitRewardFocus();
-            }
-        }
     }
 }

@@ -159,6 +159,7 @@ namespace CodingGame.Defense.Editor
             var scene = Open("Defense");
             PlaceDeck(scene);
             PlaceWave(scene);
+            PlaceResult(scene);
             PlaceConfirm(scene);
             Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
@@ -235,7 +236,7 @@ namespace CodingGame.Defense.Editor
         const int OverHud = 6;
         // Under all of PlayerCanvas: the Play buttons stood at its bottom (the HUD's Robot status layer), under the combat numbers.
         const int UnderHud = 4;
-        public const string DeckPrefab = Folder + "/DeckUI.prefab", ConfirmPrefab = Folder + "/ConfirmUI.prefab";
+        public const string DeckPrefab = Folder + "/DeckUI.prefab", ConfirmPrefab = Folder + "/ConfirmUI.prefab", ResultPrefab = Folder + "/ResultUI.prefab";
 
         // A layer drawn at its own sorting order, wherever it sits among PlayerCanvas's children. Set through the serialized
         // field: Canvas.overrideSorting does not keep on a canvas that is the root while the prefab is built.
@@ -256,7 +257,24 @@ namespace CodingGame.Defense.Editor
         {
             Check(parts.All(p => p), name + ": a baked part is missing");
             var root = Stretch(new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>());
-            return (root, parts.Select(p => { var copy = Object.Instantiate(p.gameObject, root).transform; copy.name = p.name; return (p, copy); }).ToArray());
+            var tops = parts.Select(p => { var copy = Object.Instantiate(p.gameObject, root).transform; copy.name = p.name; return (p, copy); }).ToArray();
+            KeepMaterials(root);
+            return (root, tops);
+        }
+        // The outlined text materials UITheme makes (Banner, Label) were saved inside the scene with the baked parts; a prefab
+        // cannot hold them, so each becomes an asset next to the modules (Materials/<name>.mat), made once and shared.
+        public static void KeepMaterials(Transform root)
+        {
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
+                if (text.fontSharedMaterial && !EditorUtility.IsPersistent(text.fontSharedMaterial)) text.fontSharedMaterial = Saved(text.fontSharedMaterial);
+        }
+        public static Material Saved(Material material)
+        {
+            var path = Folder + "/Materials/" + material.name + ".mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) is Material had) return had;
+            Directory.CreateDirectory(Folder + "/Materials");
+            AssetDatabase.CreateAsset(new Material(material) { name = material.name }, path);
+            return AssetDatabase.LoadAssetAtPath<Material>(path);
         }
         static void SaveModule(RectTransform root, string path)
         {
@@ -457,6 +475,75 @@ namespace CodingGame.Defense.Editor
             Wire(controller, "battle", HudField(scene, "battle"));
             Wire(controller, "battleCamera", HudField(scene, "battleCamera"));
             foreach (var hud in All<DefensePlayerHUD>(scene)) Wire(hud, "deck", controller);
+        }
+
+        // ---- the result: the banner and the result card ----
+        public static void BuildResult()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(ResultPrefab)) BuildResultPrefab();
+            var scene = Open("Defense"); PlaceResult(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] result module built");
+        }
+        // The result card (Reward: the shade, the card, its stars, debrief cards, 디버's corner and 스테이지 처음부터, as the HUD
+        // baked them) shown for editing, with the fade the HUD added to it on the first result; the banner on its own layer
+        // over the whole HUD (the HUD moved it to the end of the canvas as it showed).
+        static void BuildResultPrefab()
+        {
+            var scene = Open("Defense");
+            var canvas = PlayerCanvas(scene);
+            var (root, tops) = NewModule("ResultUI", canvas.Find("Reward"), canvas.Find("Result banner"));
+            try
+            {
+                Transform Copy(string name) => tops.First(t => t.old.name == name).copy;
+                var panel = Copy("Reward"); panel.gameObject.SetActive(true);
+                var card = panel.Find("Card"); var items = card.Find("RewardScroll/Viewport/Items");
+                var fade = panel.GetComponent<CanvasGroup>() ? panel.GetComponent<CanvasGroup>() : panel.gameObject.AddComponent<CanvasGroup>();
+                items.GetComponent<TMP_Text>().margin = new Vector4(8, 44, 8, 12); // the list's room as the HUD set it before each result (ResultView keeps the sides)
+                var banner = Copy("Result banner"); OwnSorting(banner.gameObject, OverHud);
+                var view = root.gameObject.AddComponent<ResultView>();
+                var controller = root.gameObject.AddComponent<ResultController>();
+                T Part<T>(Transform under, string path) where T : Component { var t = under.Find(path); Check(t && t.GetComponent<T>(), "the result card has no " + path); return t.GetComponent<T>(); }
+                Wire(view, "panel", panel.gameObject); Wire(view, "fade", fade); Wire(view, "card", card);
+                Wire(view, "title", Part<TMP_Text>(card, "Title")); Wire(view, "items", items.GetComponent<TMP_Text>());
+                Wire(view, "claim", Part<Button>(card, "Claim")); Wire(view, "claimLabel", Part<TMP_Text>(card, "Claim/Label"));
+                Wire(view, "restart", Part<Button>(card, "RestartStage")); Wire(view, "scroll", Part<ScrollRect>(card, "RewardScroll"));
+                Wire(view, "focus", Part<RectTransform>(card, "Tutorial Focus"));
+                Wire(view, "banner", Part<TextMeshProUGUI>(banner, "Text")); Wire(view, "bannerGroup", banner.GetComponent<CanvasGroup>());
+                var stars = Part<RectTransform>(items, "Stars");
+                Wire(view, "starRow", stars); WireArray(view, "stars", stars.Cast<Transform>().Select(t => (Object)t.GetComponent<TextMeshProUGUI>()).ToArray());
+                var debrief = Part<RectTransform>(items, "Debrief");
+                Wire(view, "debriefRoot", debrief); Wire(view, "debriefHeadline", debrief.GetChild(0).GetComponent<TextMeshProUGUI>());
+                var cards = debrief.Cast<Transform>().Where(t => t.name == "Robot card").ToArray();
+                var so = new SerializedObject(view); var list = so.FindProperty("debriefCards"); list.arraySize = cards.Length;
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    var texts = cards[i].Cast<Transform>().Where(t => t.name == "Text").Select(t => t.GetComponent<TextMeshProUGUI>()).ToArray();
+                    var entry = list.GetArrayElementAtIndex(i);
+                    entry.FindPropertyRelative("root").objectReferenceValue = cards[i];
+                    entry.FindPropertyRelative("stripe").objectReferenceValue = Part<Image>(cards[i], "Stripe");
+                    entry.FindPropertyRelative("share").objectReferenceValue = Part<Image>(cards[i], "Share/Fill");
+                    entry.FindPropertyRelative("title").objectReferenceValue = texts[0];
+                    entry.FindPropertyRelative("advice").objectReferenceValue = texts[1];
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Check(cards.Length > 0, "the result card has no debrief cards");
+                Wire(view, "guide", Part<RectTransform>(card, "Guide")); Wire(view, "guideFace", Part<Image>(card, "Guide/Face"));
+                Wire(view, "guideLine", Part<TextMeshProUGUI>(card, "Guide/Line/Text"));
+                Wire(view, "guideArt", AssetDatabase.LoadAssetAtPath<Sprite>(GuideArt)); Wire(view, "guideArtSurprised", AssetDatabase.LoadAssetAtPath<Sprite>(GuideArtSurprised));
+                Wire(controller, "view", view);
+                SaveModule(root, ResultPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        const string GuideArt = "Assets/!_Project/UI/Learning/GuideRobot.png", GuideArtSurprised = "Assets/!_Project/UI/Learning/GuideRobotSurprised.png";
+        // In the result card's place (after the next-wave panel, before the inventory window), hidden, wired to the battle.
+        static void PlaceResult(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var module = Place(scene, ResultPrefab, canvas.childCount, (canvas.Find("Reward"), "Reward"), (canvas.Find("Result banner"), "Result banner"));
+            module.transform.Find("Reward").gameObject.SetActive(false);
+            Wire(module.GetComponent<ResultController>(), "battle", HudField(scene, "battle"));
         }
 
         // ---- the start check ----

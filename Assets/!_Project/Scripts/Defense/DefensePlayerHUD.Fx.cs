@@ -129,7 +129,7 @@ namespace CodingGame.Defense
             var size = mark.GetComponent<LayoutElement>(); size.preferredWidth = size.preferredHeight = 13;
             var text = new GameObject("Line", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             text.rectTransform.SetParent(rect, false);
-            text.font = UITheme.Bold ? UITheme.Bold : rewardItems.font; text.fontSize = 19; text.color = HoloText;
+            text.font = UITheme.Bold ? UITheme.Bold : counters.font; text.fontSize = 19; text.color = HoloText;
             text.alignment = TextAlignmentOptions.MidlineLeft; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false; text.richText = true;
             // The tail under the chip, pointing down at the robot.
             var tail = new GameObject("Tail", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).GetComponent<Image>();
@@ -202,7 +202,7 @@ namespace CodingGame.Defense
             label.rectTransform.SetParent(face.rectTransform, false); label.rectTransform.sizeDelta = new Vector2(80, 34);
             label.rectTransform.anchoredPosition = new Vector2(52, 0);
             label.alignment = TextAlignmentOptions.MidlineLeft; label.textWrappingMode = TextWrappingModes.NoWrap; label.raycastTarget = false;
-            if (UITheme.Display && UITheme.Label) { label.font = UITheme.Display; label.fontSharedMaterial = UITheme.Label; } else label.font = rewardItems.font;
+            if (UITheme.Display && UITheme.Label) { label.font = UITheme.Display; label.fontSharedMaterial = UITheme.Label; } else label.font = counters.font;
             label.fontSize = 28; label.color = new Color(1, .85f, .4f);
             face.gameObject.SetActive(false);
             return new Coin { rect = face.rectTransform, amount = label };

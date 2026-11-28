@@ -44,13 +44,15 @@ public static class HudAuditCheck
         return battle.Simulation;
     }
     // The HUD's LateUpdate and its modules' (the goal bar's TargetController since 2026-11-28, the next-wave panel's
-    // WaveController since 2026-11-29), the goal bar before the panel that keeps below it.
+    // WaveController and the result's ResultController since 2026-11-29), the goal bar before the panel that keeps below it.
     static void Late(DefensePlayerHUD h)
     {
         typeof(DefensePlayerHUD).GetMethod("LateUpdate", All).Invoke(h, null);
         if (UnityEngine.Object.FindFirstObjectByType<TargetController>() is TargetController goal) typeof(TargetController).GetMethod("LateUpdate", All).Invoke(goal, null);
         if (UnityEngine.Object.FindFirstObjectByType<WaveController>() is WaveController wave) typeof(WaveController).GetMethod("LateUpdate", All).Invoke(wave, null);
+        if (UnityEngine.Object.FindFirstObjectByType<ResultController>() is ResultController result) typeof(ResultController).GetMethod("LateUpdate", All).Invoke(result, null);
     }
+    static ResultView Result => UnityEngine.Object.FindFirstObjectByType<ResultView>(FindObjectsInactive.Include);
     static WaveView Wave => UnityEngine.Object.FindFirstObjectByType<WaveView>(FindObjectsInactive.Include);
     static TMP_Text GoalLine() => UnityEngine.Object.FindFirstObjectByType<TargetView>(FindObjectsInactive.Include).Line;
     static int Place(DefenseSimulation sim, RobotRole role)
@@ -92,7 +94,7 @@ public static class HudAuditCheck
                 var sim = Fresh(stage, 1);
                 int waves = sim.Setup.Waves.Length, all = sim.Setup.CampaignWaves.Sum(s => s.Length);
                 Late(hud); SetPhase(sim, BattlePhase.Victory); Late(hud);
-                string text = Get<TMP_Text>(hud, "rewardItems").text;
+                string text = Get<TMP_Text>(Result, "items").text;
                 // The last built stage (3-4 won) shows the prototype end, whose wave count is the stage's last wave, "3-4까지".
                 if (battle.PrototypeEnded)
                 {
@@ -261,7 +263,7 @@ public static class HudAuditCheck
             var sim = Fresh(1, 1);
             Late(hud);                                   // Ready: panel hidden, result timer reset
             SetPhase(sim, BattlePhase.Reward); Late(hud); // the frame the panel first shows
-            var panel = Get<GameObject>(hud, "rewardPanel");
+            var panel = Get<GameObject>(Result, "panel");
             if (!panel.activeSelf) return "test setup: result panel did not open";
             var group = panel.GetComponent<CanvasGroup>();
             float alpha = group ? group.alpha : 1;
@@ -366,7 +368,7 @@ public static class HudAuditCheck
         string problem = null;
         try
         {
-            var panel = Get<GameObject>(hud, "rewardPanel"); var group = panel.GetComponent<CanvasGroup>();
+            var panel = Get<GameObject>(Result, "panel"); var group = panel.GetComponent<CanvasGroup>();
             float alpha = group ? group.alpha : 1;
             // The panel fades in after 1.3 s of result time; with the menu open that time must not pass.
             if (alpha > .05f) problem = $"after {waited:0.0} s behind the Esc menu the result panel has alpha {alpha:0.00}: its timers ran while GameClock was paused";

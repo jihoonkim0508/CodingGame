@@ -418,8 +418,8 @@ namespace CodingGame.Defense.Editor
             var corners = new Vector3[4]; view.Panel.GetWorldCorners(corners);
             var camera = view.Panel.GetComponentInParent<Canvas>().rootCanvas.worldCamera;
             float dialogueTop = RectTransformUtility.WorldToScreenPoint(camera, corners[1]).y;
-            var hud = Object.FindFirstObjectByType<DefensePlayerHUD>();
-            var rect = Field<RectTransform>(hud, "rewardFocus"); rect.GetWorldCorners(corners);
+            var result = Object.FindFirstObjectByType<ResultView>(); // the ResultUI module's reward focus
+            var rect = Field<RectTransform>(result, "focus"); rect.GetWorldCorners(corners);
             float focusBottom = RectTransformUtility.WorldToScreenPoint(camera, corners[0]).y;
             Check(focusBottom > dialogueTop, $"집중 영역 아래끝 {focusBottom:0}px가 대화창 위끝 {dialogueTop:0}px보다 위 (대화창 {(view.AtTop ? "위" : "아래")})");
             Shot(); yield return .1f;

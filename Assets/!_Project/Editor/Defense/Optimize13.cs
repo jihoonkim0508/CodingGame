@@ -100,10 +100,8 @@ namespace CodingGame.Defense.Editor
             // the result banner and stars, 디버's corner, debrief cards, the Esc menu, the stage-restart button).
             var glow = SaveSprite("LeakEdgeGlow", DefensePlayerHUD.EdgeGlowTexture());
             var triangle = SaveSprite("PlayTriangle", DefensePlayerHUD.PlayTriangleTexture());
-            // 디버's art (the old square-head faces are gone).
-            var guide = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobot.png");
-            var guideSurprised = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobotSurprised.png");
-            foreach (var hud in All<DefensePlayerHUD>(scene)) { hud.BakeParts(glow, triangle, guide, guideSurprised); EditorUtility.SetDirty(hud); }
+            foreach (var hud in All<DefensePlayerHUD>(scene)) { hud.BakeParts(glow, triangle); EditorUtility.SetDirty(hud); }
+            var guideSurprised = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobotSurprised.png"); // the boss warning's 디버
             // 127: the system alarm (1-1's boot alert) and the boss warning, with their textures and the alarm's letter
             // material as assets.
             var alarmGlow = AlarmGlow();
@@ -414,6 +412,9 @@ namespace CodingGame.Defense.Editor
                     && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("deck").objectReferenceValue) && !PlayerCanvasHas(defense, "Deck", "RobotActions")
                     && All<Canvas>(defense).First(c => c.name == "PlayerCanvas").transform.Find("Robot status").childCount == 0,
                     "the dock, the robot cards, the action menu and the Play buttons are the DeckUI module, wired to the battle, its camera and the HUD (no baked copy left)");
+                Check(HasModule(defense, UIModules.ResultPrefab) && All<ResultController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue)
+                    && !PlayerCanvasHas(defense, "Reward", "Result banner"),
+                    "the result banner and card (stars, rewards, debrief, 스테이지 처음부터) are the ResultUI module, wired to the battle (no baked copy left)");
                 Check(HasModule(defense, UIModules.ConfirmPrefab) && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("confirm").objectReferenceValue),
                     "the start check is the ConfirmUI module, wired to the HUD");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
