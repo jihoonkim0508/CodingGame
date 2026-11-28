@@ -173,6 +173,7 @@ namespace CodingGame.Defense.Editor
             PlaceBlockHelp(scene);
             PlaceTutorial(scene);
             PlaceBossWarning(scene);
+            PlaceTeamBoard(scene);
             Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
         }
@@ -748,7 +749,7 @@ namespace CodingGame.Defense.Editor
         // ---- the editing scene ----
         // The battle's modules in a Battle group box, in the battle's draw order (PlayerCanvas, the start check last); other
         // modules by name after it, the Esc menu last.
-        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "ResultUI", "GuideUI", "InventoryUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI" };
+        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "TeamBoardUI", "ResultUI", "GuideUI", "InventoryUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI" };
         // Off when UI.unity opens, so it shows the battle HUD as it prepares rather than every screen on top of each other:
         // the title's and the map's groups, the full-screen overlays (the result, 디버 beside it, the start check), the Esc menu.
         static readonly string[] OffAtOpen = { "Title", "StageMap", "ResultUI", "GuideUI", "InventoryUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI", "EscMenuUI" };

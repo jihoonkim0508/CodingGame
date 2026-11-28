@@ -11,12 +11,15 @@ namespace CodingGame.Defense
     // row: a list as cards (an append slides a card in from the robot that added it, a pop flies it to the robot that took
     // it; a dead enemy's card stays, greyed, until it is popped), a dict as a small table, anything else as its value. On
     // the field every enemy in a board list wears a numbered reticle (its place in the list, 1 first) and a robot working
-    // on a job it popped draws a thin line to it. Built at run time on its own canvas: no scene or prefab of its own.
+    // on a job it popped draws a thin line to it. The panel (title, 편집, the empty board's hint, the rows' box) is the
+    // TeamBoardUI module (UI/Modules/TeamBoardUI.prefab, under PlayerCanvas); the rows and cards follow the board at run time.
     public sealed class DefenseTeamBoardView : MonoBehaviour
     {
-        DefenseBattle battle;
-        RectTransform panel, rows; Button edit; TMP_Text hint;
-        Canvas canvas;
+        [SerializeField] DefenseBattle battle;
+        [SerializeField, Tooltip("Shown from stage 4 (or once the board has anything); its height follows the rows")] RectTransform panel;
+        [SerializeField] RectTransform rows;
+        [SerializeField] Button edit;
+        [SerializeField] TMP_Text hint;
         string shownSource;
         sealed class Row { public string Name; public RectTransform Root, Content; public TMP_Text Value; public readonly List<Card> Cards = new List<Card>(); public object List; }
         sealed class Card { public RectTransform Rect; public Image Face; public TMP_Text Label, Number, Cross; public DefenseProgram.Val Item; public float Fly = -1; public Vector3 Goal; }
@@ -26,31 +29,29 @@ namespace CodingGame.Defense
         int notesSeen;
         const float Width = 380, CardWidth = 52, CardGap = 6, CardHeight = 60;
 
-        public static void Attach(DefenseBattle battle) { if (battle && !battle.GetComponent<DefenseTeamBoardView>()) battle.gameObject.AddComponent<DefenseTeamBoardView>().battle = battle; }
         DefenseSimulation Sim => battle ? battle.Simulation : null;
         // The board shows from the stage that hands out its blocks (4), or once anything is on it.
         bool Shown => Sim != null && (battle.Stage >= 4 || !Sim.Board.IsEmpty) && Sim.Phase != BattlePhase.Victory && Sim.Phase != BattlePhase.Defeat &&
             Sim.Phase != BattlePhase.Reward && !battle.CodeEditor.IsOpen;
 
-        void Build()
+        void Awake() { if (edit) edit.onClick.AddListener(() => { if (Sim != null && Sim.CanEdit) battle.CodeEditor.OpenBoard(); }); }
+        // The panel as the board first drew it at run time (UIModules.BuildTeamBoard makes the module's prefab with it).
+        public static (RectTransform panel, RectTransform rows, Button edit, TMP_Text hint) BuildFrame(RectTransform parent)
         {
-            canvas = new GameObject("Team board", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)).GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 5;
-            var scaler = canvas.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
-            panel = Box("Panel", (RectTransform)canvas.transform, UITheme.Card, new Color(UITheme.Paper.r, UITheme.Paper.g, UITheme.Paper.b, .96f));
+            var panel = Box("Panel", parent, UITheme.Card, new Color(UITheme.Paper.r, UITheme.Paper.g, UITheme.Paper.b, .96f));
             // Bottom left, over the desk's corner: the left middle covered the enemies' gate (play capture 2026-11-26).
             panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0, 0); panel.anchoredPosition = new Vector2(18, 64);
+            panel.sizeDelta = new Vector2(Width, 66 + 56); // the empty board's height; it follows the rows at run time
             var title = Text("Title", panel, "팀 보드", 26, UITheme.Ink, UITheme.Display); Place(title.rectTransform, 18, 12, 200, 34);
             var sub = Text("Subtitle", panel, "모든 로봇이 함께 쓰는 변수", 15, UITheme.Muted, UITheme.Bold); Place(sub.rectTransform, 122, 20, 200, 22);
-            edit = Box("Edit", panel, UITheme.Button, UITheme.Sky).gameObject.AddComponent<Button>();
+            var edit = Box("Edit", panel, UITheme.Button, UITheme.Sky).gameObject.AddComponent<Button>();
             var editRect = (RectTransform)edit.transform; editRect.anchorMin = editRect.anchorMax = editRect.pivot = new Vector2(1, 1);
             editRect.anchoredPosition = new Vector2(-14, -12); editRect.sizeDelta = new Vector2(70, 34);
             var editLabel = Text("Label", editRect, "편집", 18, UITheme.Ink, UITheme.Display); Stretch(editLabel.rectTransform); editLabel.alignment = TextAlignmentOptions.Center;
-            edit.onClick.AddListener(() => { if (Sim != null && Sim.CanEdit) battle.CodeEditor.OpenBoard(); });
-            rows = new GameObject("Rows", typeof(RectTransform)).GetComponent<RectTransform>(); rows.SetParent(panel, false);
+            var rows = new GameObject("Rows", typeof(RectTransform)).GetComponent<RectTransform>(); rows.SetParent(panel, false);
             Place(rows, 14, 56, Width - 28, 10);
-            hint = Text("Hint", panel, "편집을 눌러 jobs = [] 처럼\n모든 로봇이 함께 쓸 변수를 만들어요.", 16, UITheme.Muted, UITheme.Bold); Place(hint.rectTransform, 18, 58, Width - 36, 50);
+            var hint = Text("Hint", panel, "편집을 눌러 jobs = [] 처럼\n모든 로봇이 함께 쓸 변수를 만들어요.", 16, UITheme.Muted, UITheme.Bold); Place(hint.rectTransform, 18, 58, Width - 36, 50);
+            return (panel, rows, edit, hint);
         }
         static RectTransform Box(string name, RectTransform parent, Sprite sprite, Color color)
         {
@@ -93,10 +94,9 @@ namespace CodingGame.Defense
 
         void LateUpdate()
         {
-            if (!battle) return;
-            if (!panel) Build();
+            if (!battle || !panel) return;
             bool shown = Shown;
-            canvas.gameObject.SetActive(shown);
+            panel.gameObject.SetActive(shown);
             if (!shown) { ClearField(); return; }
             var board = Sim.Board;
             if (shownSource != board.Source || rowViews.Count != board.Names.Count) Rebuild();
@@ -118,7 +118,7 @@ namespace CodingGame.Defense
                 row.Value.rectTransform.sizeDelta = new Vector2(Width - 28 - (list ? 110 : 0), list ? 24 : height);
                 y += 26 + height;
             }
-            panel.sizeDelta = new Vector2(Width, 66 + Mathf.Max(board.IsEmpty ? 56 : 0, y));
+            panel.sizeDelta = new Vector2(panel.sizeDelta.x, 66 + Mathf.Max(board.IsEmpty ? 56 : 0, y));
             for (int i = flying.Count - 1; i >= 0; i--)
             {
                 var card = flying[i]; card.Fly += dt / .5f;
@@ -163,7 +163,7 @@ namespace CodingGame.Defense
                 int at = row.Cards.FindIndex(c => DefenseProgram.Same(c.Item, note.Item));
                 if (at < 0) return;
                 var card = row.Cards[at]; row.Cards.RemoveAt(at);
-                card.Rect.SetParent(canvas.transform, true); card.Fly = 0;
+                card.Rect.SetParent(transform, true); card.Fly = 0;
                 card.Goal = RobotScreen(note.Robot) ?? card.Rect.position + Vector3.down * 200;
                 flying.Add(card);
             }
@@ -320,6 +320,5 @@ namespace CodingGame.Defense
             lasers[i].gameObject.SetActive(true);
             return lasers[i];
         }
-        void OnDestroy() { if (canvas) Destroy(canvas.gameObject); }
     }
 }

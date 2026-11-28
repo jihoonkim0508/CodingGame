@@ -367,5 +367,39 @@ namespace CodingGame.Defense.Editor
             TakeOver(scene, host, module.GetComponent<DefenseBossWarning>());
             if (hostObject && hostObject.transform.childCount == 0 && hostObject.GetComponents<Component>().Length == 1) Object.DestroyImmediate(hostObject);
         }
+
+        // ---- the team board (stage 4) ----
+        public const string TeamBoardPrefab = Folder + "/TeamBoardUI.prefab";
+        public static void BuildTeamBoard()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(TeamBoardPrefab)) BuildTeamBoardPrefab();
+            var scene = Open("Defense"); PlaceTeamBoard(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] team board module built");
+        }
+        // The panel the board drew at run time on a canvas of its own (DefenseTeamBoardView.BuildFrame: title, subtitle, 편집,
+        // the rows' box, the empty board's hint), shown for editing; the view on the root fills the rows from the board.
+        static void BuildTeamBoardPrefab()
+        {
+            var root = Stretch(new GameObject("TeamBoardUI", typeof(RectTransform)).GetComponent<RectTransform>());
+            try
+            {
+                var (panel, rows, edit, hint) = DefenseTeamBoardView.BuildFrame(root);
+                var view = root.gameObject.AddComponent<DefenseTeamBoardView>();
+                Wire(view, "panel", panel); Wire(view, "rows", rows); Wire(view, "edit", edit); Wire(view, "hint", hint);
+                SaveModule(root, TeamBoardPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // Under PlayerCanvas (the board's own canvas had its order, 5) before the result, its panel hidden until stage 4, wired
+        // to the battle.
+        static void PlaceTeamBoard(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var result = canvas.Cast<Transform>().FirstOrDefault(c => c.GetComponent<ResultController>());
+            var module = Place(scene, TeamBoardPrefab, result ? result.GetSiblingIndex() : canvas.childCount);
+            module.transform.Find("Panel").gameObject.SetActive(false);
+            Wire(module.GetComponent<DefenseTeamBoardView>(), "battle", HudField(scene, "battle"));
+        }
     }
 }

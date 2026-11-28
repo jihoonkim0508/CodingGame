@@ -153,7 +153,6 @@ namespace CodingGame.Defense
             ValidateReferences();
             // Body texts are saved in Pretendard Bold (Tools/Optimize/126); no font pass at load.
             sounds = gameObject.AddComponent<DefenseSounds>();
-            DefenseTeamBoardView.Attach(this);
             fx = gameObject.AddComponent<DefenseBattleFx>(); fx.Setup(this, battleCamera);
             selectionCamera.Gate = CameraInput;
             developerRoot.SetActive(false);
