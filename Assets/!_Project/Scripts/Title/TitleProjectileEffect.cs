@@ -19,7 +19,7 @@ namespace CodingGame.TitleScreen
 
         void LateUpdate()
         {
-            if (!turret || !muzzle || !turret.presentation.IsReady) return;
+            if (!turret || !muzzle || !turret.Ready) return;
             phase = turret.ShotPhase;
             if (phase < previousPhase) previousPhase = -1;
             bool wasVisible = VisibleProjectiles > 0 || ImpactIntensity > 0;
@@ -41,7 +41,7 @@ namespace CodingGame.TitleScreen
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
-            if(!turret||!turret.presentation.IsReady||phase<0)return;
+            if(!turret||!turret.Ready||phase<0)return;
             for(int i=0;i<Mathf.Min(4,turret.burstCount);i++)
             {
                 float age=phase-i*turret.burstSpacing-.025f;

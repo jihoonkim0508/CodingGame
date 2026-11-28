@@ -221,8 +221,9 @@ namespace CodingGame.Defense.Editor
 
         // ---- the editing scene ----
         // A camera, an EventSystem and a canvas with the battle canvas's scaler; one top-level box per module (its prefab
-        // instance), switched on and off with its active checkbox.
-        static void BuildEditingScene()
+        // instance), switched on and off with its active checkbox. A screen's modules in a subfolder (Title, StageMap) go in a
+        // group box named after it, first (behind the rest), each still its own box (UIScreenModules).
+        public static void BuildEditingScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
@@ -233,6 +234,7 @@ namespace CodingGame.Defense.Editor
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; scaler.matchWidthOrHeight = .5f;
+            UIScreenModules.PlaceGroups(canvas.transform);
             foreach (var path in Directory.GetFiles(Folder, "*.prefab").Select(p => p.Replace('\\', '/')).OrderBy(p => p.EndsWith("EscMenuUI.prefab")))
             {
                 var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), canvas.transform);

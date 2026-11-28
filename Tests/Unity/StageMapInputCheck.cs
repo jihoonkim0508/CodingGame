@@ -59,7 +59,8 @@ public static class StageMapInputCheck
             var controller = Object.FindFirstObjectByType<StageMapController>();
             var mover = Object.FindFirstObjectByType<StageCameraController>();
             var nodes = Object.FindObjectsByType<StageNode>(FindObjectsSortMode.None).OrderBy(n => n.Number).ToArray();
-            Require(controller.HUD.IsHintVisible,"Playable island shows the click/arrow hint after the camera settles.");
+            var hint = Object.FindFirstObjectByType<StageHintController>(); // the StageHintUI module
+            Require(hint.Pointing,"Playable island shows the click/arrow hint after the camera settles.");
             var locked = nodes.LastOrDefault(n => n.State == StageState.Locked);
             int selected = StageProgress.SelectedStage;
             if (locked)
@@ -71,11 +72,11 @@ public static class StageMapInputCheck
             }
             int index = Array.FindIndex(nodes, n => n.State != StageState.Locked);
             Require(index >= 0, "At least one island must be playable.");
-            var card = (Rect)typeof(StageMapController).GetMethod("CardRect", Private).Invoke(controller, new object[] { index });
+            var card = Object.FindFirstObjectByType<StageCardsView>().ScreenRect(nodes[index].Number); // the StageCardsUI module
             float clickedAt = Time.realtimeSinceStartup;
             await Click(mouse, new Vector2(card.center.x, Screen.height - card.center.y));
             Require(StageProgress.SelectedStage == nodes[index].Number && mover.IsMoving, "Clicking a status card must start the chosen island's camera move.");
-            Require(!controller.HUD.IsHintVisible,"Camera approach hides the click/arrow hint.");
+            Require(!hint.Pointing,"Camera approach hides the click/arrow hint.");
             Require(SceneManager.GetActiveScene().name == "Stage", "Scene must wait for the camera.");
             while (SceneManager.GetActiveScene().name != "Defense" && Time.realtimeSinceStartup - clickedAt < 12)
                 await Task.Delay(50);

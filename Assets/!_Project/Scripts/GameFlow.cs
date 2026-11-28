@@ -69,8 +69,7 @@ namespace CodingGame
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == TitleScene) BindTitleButtons();
-            else if (scene.name == StageScene) StageMap.StageMapBootstrap.Install();
+            if (scene.name == StageScene) StageMap.StageMapBootstrap.Install(); // the title's buttons: TitleMenuUI's controller
             if (scene.name != TitleScene) music.Stop();
             else if (music.clip && !music.isPlaying) music.Play();
             blackOnly = BlackOnly(scene.name);
@@ -152,16 +151,6 @@ namespace CodingGame
             toast.text = text; toastUntil = Time.unscaledTime + 2;
         }
 
-        // Title buttons are wired by name; the scene stores no OnClick calls.
-        static void BindTitleButtons()
-        {
-            foreach (Button button in FindObjectsByType<Button>(FindObjectsSortMode.None))
-            {
-                if (button.name == "GameStartBtn") button.onClick.AddListener(() => LoadScene(StageScene));
-                else if (button.name == "GameQuitBtn") button.onClick.AddListener(QuitGame);
-                // The title animates its own buttons (TitleButtonMotion); the old plain-button highlight is gone (13차).
-            }
-        }
 
         // The new scene renders under the black for a few frames before it shows: its shaders compile and its textures upload
         // there (the Editor compiles shaders in the background and draws them blank until done), not in sight.

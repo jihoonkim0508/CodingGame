@@ -2,7 +2,6 @@ using System.Collections;
 using System.Linq;
 using CodingGame.Art.StageSelection;
 using CodingGame.Defense;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -10,29 +9,47 @@ using UnityEngine.Rendering.Universal;
 
 namespace CodingGame.StageMap
 {
+    // The stage map's model and world: the islands and their states, the camera, the unlock cinematic, entering a stage.
+    // Its UI is modules (UI/Modules/StageMap, MVC 2026-11-29) under Stage.unity's StageMapCanvas, each a controller that
+    // reads Current and drives its view: StageCardsUI, StageLocksUI, StageSealsUI, StageHintUI, StageDevUI, StageGuideUI.
+    // The map knows none of them, so a module switched off is simply not there.
     [DisallowMultipleComponent]
     public sealed class StageMapController : MonoBehaviour
     {
         StageNode[] nodes;
         Camera mapCamera;
         StageCameraController cameraController;
-        StageMapHUD hud;
         UI.EscMenuController menu; // the scene's EscMenuUI module (none if it is switched off or missing)
-        // 디버 talks in the battle's dialogue box (11차 116), copied by UIRequests9.BuildGuideDialogue.
-        public const string GuideDialogue = "UI/GuideDialogue", GuideSpeaker = "디버";
-        CanvasGroup guideGroup;
-        TMP_Text guideLine;
+        public const string GuideSpeaker = "디버"; // 디버 talks in the battle's dialogue box (11차 116), StageGuideUI on the map
         bool entering, unlocking; // entering: a stage was chosen, the camera flies there and the scene fades
         float enteredAt;
-        const float GuideFadeSeconds = .35f;
         StageNode recommendedStage, hovered;
         string guideMessage = "지켜 낸 구역에도 언제든 다시 갈 수 있어. 섬을 눌러 봐!";
         StageIslandView[] islands;
         readonly System.Collections.Generic.Dictionary<StageNode, StageGlitchVisual> bridges = new System.Collections.Generic.Dictionary<StageNode, StageGlitchVisual>();
+        // The map of the loaded Stage scene; none elsewhere (UI.unity), where the modules keep what their prefabs show.
+        public static StageMapController Current { get; private set; }
+        public StageNode[] Nodes => nodes;
+        public StageIslandView[] Islands => islands; // per node, null where an island has no art view
         public StageNode RecommendedStage => recommendedStage;
         public string GuideMessage => guideMessage;
         public bool IsUnlocking => unlocking;
-        public StageMapHUD HUD => hud;
+        public bool Entering => entering;
+        public float EnteredAt => enteredAt;
+        // The island the unlock cinematic shows (the cleared one, then the one it opens); null outside it.
+        public StageNode Spotlight { get; private set; }
+        // The selection UI (cards, pointer) steps aside: a stage was chosen, the cinematic runs or the camera moves.
+        public bool Quiet => entering || unlocking || cameraController.IsMoving;
+        // Goes up each time the islands' states are refreshed.
+        public int Version { get; private set; }
+        public Vector3 ToScreen(Vector3 world) => mapCamera.WorldToScreenPoint(world);
+        // A world point on a UI rect that fills its canvas (a module's root), in the rect's units.
+        public Vector2 OnCanvas(RectTransform area, Vector3 world)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(area, ToScreen(world), null, out var point);
+            return point;
+        }
+        void OnDestroy() { if (Current == this) Current = null; }
 
         public void Configure(StageNode[] stageNodes, Camera camera)
         {
@@ -44,17 +61,7 @@ namespace CodingGame.StageMap
             cameraData.renderPostProcessing=true;
             cameraController = gameObject.AddComponent<StageCameraController>();
             cameraController.Configure(camera, nodes);
-            // The map UI is saved in Stage.unity (13차 125); a scene without it gets one built here.
-            hud = FindFirstObjectByType<StageMapHUD>(FindObjectsInactive.Include);
-            if (!hud) hud = gameObject.AddComponent<StageMapHUD>();
-            hud.Configure(nodes, camera, cameraController, Enter);
-            var guide = hud.GuideDialogue;
-            if (guide)
-            {
-                guideGroup = guide.GetComponent<CanvasGroup>();
-                guideLine = guide.transform.Find("DialoguePanel/Dialogue").GetComponent<TMP_Text>();
-                guide.transform.Find("DialoguePanel/SpeakerName").GetComponent<TMP_Text>().text = GuideSpeaker;
-            }
+            Current = this;
             menu = FindFirstObjectByType<UI.EscMenuController>();
             // The bridge out of each island has the code error too until that island compiles; the unlock's energy fixes it.
             camera.gameObject.AddComponent<StageTextGlitch>();
@@ -74,14 +81,6 @@ namespace CodingGame.StageMap
 
         void Update()
         {
-            // 디버's box fades out once a stage is chosen, while the camera flies there, and sits out the unlock cinematic.
-            if (guideGroup)
-            {
-                guideGroup.alpha = entering ? 1 - Mathf.Clamp01((GameClock.Now - enteredAt) / GuideFadeSeconds) : unlocking ? 0 : 1;
-                if (guideLine.text != guideMessage) guideLine.text = guideMessage;
-                SpeakGuide();
-                if (entering && voice && voice.isPlaying) voice.volume = guideGroup.alpha; // fades with the box (its level is the mixer's Voice group)
-            }
             // Esc opens and closes the menu (not once a stage is chosen or during an unlock); while it is open the map waits.
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !entering && !unlocking && menu) menu.Toggle();
@@ -108,7 +107,8 @@ namespace CodingGame.StageMap
             if (over && mouse.leftButton.wasPressedThisFrame) Enter(over);
         }
 
-        void Enter(StageNode node)
+        // An island chosen (clicked, or its card): a locked one shakes, an open one is entered.
+        public void Enter(StageNode node)
         {
             if (entering || unlocking || cameraController.IsMoving) return;
             if (node.State == StageState.Locked)
@@ -119,7 +119,7 @@ namespace CodingGame.StageMap
             }
             UISound.Play("stage-select");
             StageProgress.SelectedStage = node.Number;
-            entering = true; enteredAt = GameClock.Now; hud.SetEntering();
+            entering = true; enteredAt = GameClock.Now;
             cameraController.Focus(node.transform);
             GameFlow.LoadScene(GameFlow.DefenseScene, StageCameraController.Duration);
         }
@@ -152,26 +152,13 @@ namespace CodingGame.StageMap
             }
             guideMessage = recommendedStage ? Attack(recommendedStage.Number) :
                 nodes.Any(node => StageProgress.BestStars(node.Number) < 3) ? Revisit : AllStars;
-            hud.Refresh(recommendedStage);
+            Version++;
         }
 
         static string Attack(int stage) => $"오류 코드가 {StageProgress.Title(stage)}에 몰려오고 있어! 빛나는 섬을 눌러 줘!";
         const string Revisit = "다녀온 구역에 다시 가 볼까? 코어를 더 많이 지키면 별이 늘어나!", AllStars = "모든 구역에서 별 세 개! 이번엔 다른 코드로 막아 볼래?";
         // Every line 디버 can say on the map, for the voice recorder (GuideVoice records them with the lessons' lines).
         public static string[] GuideLines => new[] { Attack(1), Attack(2), Attack(3), Revisit, AllStars };
-
-        // 디버 reads the box aloud when its line changes, once the box is up (not while a stage is chosen or a cinematic runs).
-        AudioSource voice;
-        string spoken;
-        void SpeakGuide()
-        {
-            if (entering || unlocking || spoken == guideMessage) return;
-            spoken = guideMessage;
-            if (!voice) { voice = VolumeSettings.Route(gameObject.AddComponent<AudioSource>(), true); voice.playOnAwake = false; voice.spatialBlend = 0; }
-            voice.Stop();
-            var clip = VolumeSettings.VoiceOn ? Resources.Load<AudioClip>("Voice/" + GuideSpeech.Key(guideMessage)) : null;
-            if (clip) { voice.clip = clip; voice.volume = 1; voice.Play(); }
-        }
 
         bool PlayPendingUnlock()
         {
@@ -187,7 +174,7 @@ namespace CodingGame.StageMap
         IEnumerator UnlockRoute(StageNode source, StageNode target)
         {
             unlocking = true;
-            hud.SetCinematic(true,source);
+            Spotlight=source;
             var sourceIsland=source.GetComponent<StageIslandView>();
             if(sourceIsland)sourceIsland.BeginPurification();
             source.PurificationVisual.Begin();
@@ -212,9 +199,9 @@ namespace CodingGame.StageMap
             if(!target)
             {
                 cameraController.RestoreOverview();yield return new WaitForSecondsRealtime(1.1f);
-                unlocking=false;hud.SetCinematic(false);RefreshNodes();yield break;
+                unlocking=false;Spotlight=null;RefreshNodes();yield break;
             }
-            hud.SetCinematic(true,target);
+            Spotlight=target;
             cameraController.ShowUnlockRoute(source,target);
             yield return new WaitForSecondsRealtime(.85f);
             var effectRoot = new GameObject("Stage unlock journey");
@@ -244,10 +231,7 @@ namespace CodingGame.StageMap
             cameraController.RestoreOverview();
             yield return new WaitForSecondsRealtime(1.1f);
             Destroy(effectRoot);
-            unlocking=false; hud.SetCinematic(false); RefreshNodes();
+            unlocking=false; Spotlight=null; RefreshNodes();
         }
-
-        // Kept in screen coordinates for input/viewport probes.
-        Rect CardRect(int index) => hud.CardScreenRect(index);
     }
 }

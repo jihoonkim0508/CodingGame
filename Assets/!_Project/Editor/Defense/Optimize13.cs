@@ -43,27 +43,9 @@ namespace CodingGame.Defense.Editor
         });
 
         // 125: the stage map's UI (island cards, locks, seals, the "여기야!" pointer, the DEV line and 디버's box) saved in
-        // Stage.unity instead of built at load; the islands are the active renderers named "Stage", left to right, as at run time.
+        // Stage.unity instead of built at load; since 2026-11-29 they are UI modules (UIScreenModules.BuildStageMap).
         const string StageScene = "Assets/!_Project/Scenes/Stage.unity";
-        public static void StageMap125() => EditScene(StageScene, scene =>
-        {
-            foreach (var old in All<StageMap.StageMapHUD>(scene).ToArray()) Object.DestroyImmediate(old.gameObject);
-            var islands = All<Renderer>(scene).Where(r => r.gameObject.name == "Stage" && r.gameObject.activeInHierarchy).OrderBy(r => r.transform.position.x)
-                .Select((r, i) => (i + 1, r.GetComponent<Art.StageSelection.StageIslandView>() is var view && view ? view.stageTitle : $"스테이지 {i + 1}")).ToArray();
-            if (islands.Length == 0) throw new InvalidOperationException("Stage.unity has no renderer named Stage");
-            var host = new GameObject("StageMapUI");
-            SceneManager.MoveGameObjectToScene(host, scene);
-            var hud = host.AddComponent<StageMap.StageMapHUD>();
-            hud.Build(islands);
-            // 디버's box as a link to its prefab, not a copy.
-            var so = new SerializedObject(hud);
-            var copy = (GameObject)so.FindProperty("guideDialogue").objectReferenceValue;
-            if (copy) Object.DestroyImmediate(copy);
-            var guide = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/!_Project/Resources/UI/GuideDialogue.prefab"), host.transform);
-            guide.name = "GuideDialogue";
-            so.FindProperty("guideDialogue").objectReferenceValue = guide;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        });
+        public static void StageMap125() => UIScreenModules.BuildStageMap();
 
         // 126: the battle turned about 195 body texts into Pretendard Bold when it started (UITheme.BoldBody over the scene);
         // the scene now saves them that way and the battle no longer re-meshes them at load.
@@ -334,6 +316,9 @@ namespace CodingGame.Defense.Editor
         // A UI module (UIModules) placed in the scene as an instance of its prefab.
         static bool HasModule(Scene scene, string prefab) => All<Transform>(scene).Count(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)
             && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == prefab) == 1;
+        // ...as a top-level box on that canvas.
+        static bool OnCanvas(Scene scene, string prefab, Transform canvas) => All<Transform>(scene).Any(t => t.parent == canvas
+            && PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject) && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == prefab);
 
         public static void Verify()
         {
@@ -361,6 +346,10 @@ namespace CodingGame.Defense.Editor
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Title/TitlePresentation.cs").Contains("text.font = UITheme.Display"),
                     "124 no font loop when the title opens (the scene is saved in Jalnan)");
                 Check(HasModule(title, UIModules.EscMenuPrefab), "the title has the EscMenuUI module");
+                var titleCanvas = All<TitlePresentation>(title).First().transform;
+                Check(UIScreenModules.TitleModules.All(m => HasModule(title, m) && OnCanvas(title, m, titleCanvas)) &&
+                    new SerializedObject(All<TitlePresentation>(title).First()) is var intro && new[] { "splash", "battlefield", "logo", "menu", "skip" }.All(f => intro.FindProperty(f).objectReferenceValue),
+                    "the title's UI is modules (splash, battlefield, logo, menu, skip), each a box on its canvas, driven by TitlePresentation");
             }
             finally { if (SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(title, true); }
 
@@ -370,15 +359,17 @@ namespace CodingGame.Defense.Editor
                 var barriers = All<StageMap.StageLockVisual>(stage).ToArray(); var fields = All<StageMap.StagePurificationVisual>(stage).ToArray();
                 Check(barriers.Length > 0 && barriers.All(v => v.Baked) && fields.Length == barriers.Length && fields.All(v => v.Baked),
                     $"the stage map's lock barriers and purification fields are saved ({barriers.Length} islands)");
-                var huds = All<StageMap.StageMapHUD>(stage).ToArray();
-                Check(huds.Length == 1 && huds[0].Baked, "125 Stage.unity saves the map UI (canvas, cards, pointer)");
-                Check(huds.Length == 1 && huds[0].LockIconBaked, "the stage map's lock badges show the lock, closed and open, on a glowing rounded badge (Tools/Learning UI/Stage Lock Icon)");
-                var hud = huds.FirstOrDefault();
-                var so = hud ? new SerializedObject(hud) : null;
+                var mapCanvas = All<Canvas>(stage).First(c => c.name == "StageMapCanvas").transform;
+                Check(UIScreenModules.StageMapModules.All(m => HasModule(stage, m) && OnCanvas(stage, m, mapCanvas)) && !File.Exists("Assets/!_Project/Scripts/Stage/StageMapHUD.cs"),
+                    "125 Stage.unity saves the map UI as modules (cards, locks, seal, pointer, DEV line, 디버's box), each a box on StageMapCanvas");
+                var badges = new SerializedObject(All<StageMap.StageLocksView>(stage).First());
+                Check(badges.FindProperty("openIcon").objectReferenceValue?.name == "lock_open" && Enumerable.Range(0, badges.FindProperty("badges").arraySize)
+                    .Select(i => badges.FindProperty("badges").GetArrayElementAtIndex(i)).All(b => (b.FindPropertyRelative("icon").objectReferenceValue as UnityEngine.UI.Image)?.sprite?.name == "lock_closed"
+                        && (b.FindPropertyRelative("glow").objectReferenceValue as UnityEngine.UI.Image)?.sprite?.name == "ui_glow"),
+                    "the stage map's lock badges show the lock, closed and open, on a glowing rounded badge");
                 int islands = All<Renderer>(stage).Count(r => r.gameObject.name == "Stage" && r.gameObject.activeInHierarchy);
-                Check(so != null && so.FindProperty("cards").arraySize == islands && islands > 0, $"125 one saved card per island ({islands})");
-                var guide = so?.FindProperty("guideDialogue").objectReferenceValue as GameObject;
-                Check(guide && PrefabUtility.IsPartOfPrefabInstance(guide) && guide.scene == stage, "125 디버's box is a GuideDialogue prefab instance in the scene");
+                int cards = new SerializedObject(All<StageMap.StageCardsView>(stage).First()).FindProperty("cards").arraySize;
+                Check(cards == islands && islands > 0, $"125 one saved card per island ({cards} cards, {islands} islands)");
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Stage/StageMapController.cs").Contains("OnGUI"), "125 no IMGUI on the stage map");
                 Check(HasModule(stage, UIModules.EscMenuPrefab), "the stage map has the EscMenuUI module");
             }
@@ -405,10 +396,12 @@ namespace CodingGame.Defense.Editor
                 Check(HasModule(defense, UIModules.TargetPrefab) && All<TargetController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue),
                     "the goal bar is the TargetUI module, wired to the battle");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
+                Check(File.Exists(UIScreenModules.RobotsScene) && File.Exists(UIScreenModules.EnemiesScene) && EditorBuildSettings.scenes.All(s => !s.path.StartsWith(UIScreenModules.EditFolder)),
+                    "the edit scenes Robots and Enemies exist and are not in Build Settings");
                 Check(unbaked.Length == 0, "128 the battle's start-up UI is saved in the scene" + (unbaked.Length > 0 ? " (not: " + string.Join(", ", unbaked) + ")" : ""));
                 var battleCard = All<Canvas>(defense).First(c => c.name == "TutorialOverlay").GetComponentsInChildren<RectTransform>(true)
                     .First(t => t.name == "DialoguePanel").GetComponent<UnityEngine.UI.Image>().sprite;
-                var stageCard = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/!_Project/Resources/UI/GuideDialogue.prefab").transform.Find("DialoguePanel").GetComponent<UnityEngine.UI.Image>().sprite;
+                var stageCard = AssetDatabase.LoadAssetAtPath<GameObject>(UIScreenModules.GuidePrefab).transform.Find("DialoguePanel").GetComponent<UnityEngine.UI.Image>().sprite;
                 Check(battleCard && battleCard == stageCard, $"the stage map's 디버 box is the battle's dialogue card ({(stageCard ? stageCard.name : "none")}, battle {(battleCard ? battleCard.name : "none")}; Tools/Learning UI/Build Stage Guide Dialogue)");
                 var maps = All<Art.MapPainter.ModularMapRoot>(defense).ToArray();
                 int casting = maps.Sum(m => m.GetComponentsInChildren<Renderer>(true).Count(r => r.shadowCastingMode != ShadowCastingMode.Off));
