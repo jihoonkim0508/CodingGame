@@ -279,7 +279,7 @@ namespace CodingGame.Defense.Editor
                 "e.top()은 e가 속한 지네의 맨 위 마디를 돌려줍니다(지네가 아니면 e 자신). 늦게 잡을수록 마디가 늘어납니다(최대 8). e.size로 마디 수를 읽을 수 있습니다.",
                 "for e in get_enemies():\n    if e.type == Enemy.Stack:\n        shoot(e.top())\n    elif e.type == Enemy.Queue:\n        shoot(e.front())");
             Help(BlockKind.Left, BlockKind.Top, "enemy.left · 왼쪽 자식",
-                "군단 트리는 대장(뿌리) 아래로 가지가 갈라지는 이진 트리입니다. 어느 마디나 피해를 받지만, 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 됩니다(하나면 1/2, 둘이면 1/4). 잎(자식이 없는 마디)은 그대로 받고, 쓰러진 마디는 아래 가지도 함께 쓰러집니다.\n" +
+                "군단 트리는 대장(뿌리) 아래로 가지가 갈라지는 이진 트리입니다. 어느 마디나 피해를 받지만, 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 됩니다(하나면 1/2, 둘이면 1/4). 잎(자식이 없는 마디)은 그대로 받고, 쓰러진 마디는 아래 가지도 함께 쓰러집니다. 근접 로봇의 slash()는 잎만 벱니다.\n" +
                 "e.left는 e의 왼쪽 자식 마디입니다. 없거나 쓰러졌으면 None이라 조건에서 거짓이 됩니다. get_enemies()에는 대장만 나오니 left·right로 내려가세요.",
                 "n = get_nearest_enemy()\nwhile n.left or n.right:\n    if n.left:\n        n = n.left\n    else:\n        n = n.right\nshoot(n)");
             Help(BlockKind.Right, BlockKind.Left, "enemy.right · 오른쪽 자식",
