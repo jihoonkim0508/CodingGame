@@ -601,6 +601,8 @@ namespace CodingGame.Defense
         // when the swing started and when it lands: landing alone let a blind `while True: slash()` at an empty ring cut
         // enemies that walked in during the .64 s swing, and it cleared 2-3 without the if the stage teaches (the user,
         // 2026-11-20). Landing is still checked, so one that walked out of the ring is not hit (2-3 measurement, 2026-11-19).
+        // A tree's nodes all stand on its root, so a tree in the ring is in it whole: the sword cuts only its open nodes
+        // (no living children, full damage), never the inner ones; a node opened by this very swing waits for the next.
         void ResolveStrikes()
         {
             dueStrikes.Clear();
@@ -610,7 +612,7 @@ namespace CodingGame.Defense
                 strikes.Remove(strike);
                 if (!Robots.Contains(strike.bot)) continue;
                 float range = strike.bot.Range;
-                foreach (var enemy in strike.inRing.Where(e => e.Active && Vector2.DistanceSquared(e.Position, strike.bot.Position) <= range * range).ToArray())
+                foreach (var enemy in strike.inRing.Where(e => e.Active && (e.Node == null || e.Node.Open) && Vector2.DistanceSquared(e.Position, strike.bot.Position) <= range * range).ToArray())
                     Hit(enemy, strike.damage, strike.bot.Id, meleeSource: strike.bot);
             }
         }

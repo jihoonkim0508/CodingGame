@@ -6,7 +6,7 @@ using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
 // Tree legion (Enemy.Tree): one spawn is a whole binary tree of random shape and depth (at most 4), each node with its own HP.
-// Every node takes damage times 1 / 2^k, k its living descendants, and falls with its subtree; only the root is in get_enemies()/get_nearest_enemy(), the others are
+// Every node takes damage times 1 / 2^k, k its living descendants (a melee slash() cuts only the open ones, whole), and falls with its subtree; only the root is in get_enemies()/get_nearest_enemy(), the others are
 // reached through e.left / e.right; when the tree reaches the core every living node is a leak.
 static class TreeCheck
 {
@@ -123,6 +123,19 @@ static class TreeCheck
         Assert(!inner.Active, "and then it takes damage");
         // e.left / e.right of a dead child, of a leaf and of a non-tree enemy read as None: `if n.left:` is false.
         Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse("n = get_nearest_enemy()\nif n.left or n.right:\n    shoot(n.left)")).Contains("if n.left or n.right:"), "or and e.left compile");
+
+        // A melee slash() over a tree cuts only its open nodes, at full damage (20 fells a 20 HP leaf); the inner nodes are not
+        // touched, even the ones this swing opened; the next swing cuts those.
+        sim = Make(deep, health: 20); sim.Start(); Seconds(sim, 1);
+        nodes = sim.Enemies.ToList();
+        var warrior = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 3, damage = 20, interval = .5f }, (int)RobotRole.Melee, nodes[0].Position + new Vector2(1, 2), out _);
+        var open = nodes.Where(e => e.Node.Open).ToList();
+        Assert(warrior != null && open.Count < nodes.Count, "a warrior beside a tree with inner nodes");
+        sim.RequestAction(warrior.Id, RobotAction.Slash); Seconds(sim, .6);
+        Assert(open.All(e => !e.Active) && nodes.Except(open).All(e => e.Active && e.Health == 20), $"one slash() fells the {open.Count} leaves, the {nodes.Count - open.Count} inner nodes untouched");
+        var opened = nodes.Where(e => e.Active && e.Node.Open).ToList();
+        sim.RequestAction(warrior.Id, RobotAction.Slash); Seconds(sim, .6);
+        Assert(opened.Count > 0 && opened.All(e => !e.Active), "the next slash() cuts the nodes the first one opened");
 
         // The snippet kills the whole tree, root last, nothing leaks.
         foreach (int depth in new[] { 1, 2, 3, 4 })
