@@ -31,6 +31,7 @@ namespace CodingGame.TitleScreen
         [Range(0, 3)] public float idlePixels = .8f;
 
         float elapsed, idleTime;
+        UI.EscMenuController escMenu; // the scene's EscMenuUI module: Esc opens it once the intro is over
         int readyFrame = -1;
         bool preview;
         public bool IsReady { get; private set; }
@@ -62,6 +63,7 @@ namespace CodingGame.TitleScreen
             var backdrop = canvasRect.Find("Black Backdrop");
             if (backdrop && backdrop.TryGetComponent<Image>(out var black)) black.color = Color.black;
             ConfigureMouseOnlyMenu();
+            escMenu = FindFirstObjectByType<UI.EscMenuController>();
             Apply(0);
             SetInteraction(false);
             // GameFlow keeps its existing name-based Start / Quit bindings.
@@ -94,6 +96,8 @@ namespace CodingGame.TitleScreen
                 SetInteraction(true);
                 readyFrame = -1;
             }
+            // During the intro Esc skips the team logo (above); after it, Esc opens and closes the menu.
+            else if (escMenu && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) escMenu.Toggle();
             if (IsReady && idleMotion)
             {
                 idleTime += Time.unscaledDeltaTime;

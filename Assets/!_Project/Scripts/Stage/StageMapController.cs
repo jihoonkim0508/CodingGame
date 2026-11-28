@@ -17,7 +17,7 @@ namespace CodingGame.StageMap
         Camera mapCamera;
         StageCameraController cameraController;
         StageMapHUD hud;
-        StageMapMenu menu;
+        UI.EscMenuController menu; // the scene's EscMenuUI module (none if it is switched off or missing)
         // 디버 talks in the battle's dialogue box (11차 116), copied by UIRequests9.BuildGuideDialogue.
         public const string GuideDialogue = "UI/GuideDialogue", GuideSpeaker = "디버";
         CanvasGroup guideGroup;
@@ -55,8 +55,7 @@ namespace CodingGame.StageMap
                 guideLine = guide.transform.Find("DialoguePanel/Dialogue").GetComponent<TMP_Text>();
                 guide.transform.Find("DialoguePanel/SpeakerName").GetComponent<TMP_Text>().text = GuideSpeaker;
             }
-            menu = gameObject.AddComponent<StageMapMenu>();
-            menu.Configure(hud.Canvas, v => { if (voice) voice.volume = v; });
+            menu = FindFirstObjectByType<UI.EscMenuController>();
             // The bridge out of each island has the code error too until that island compiles; the unlock's energy fixes it.
             camera.gameObject.AddComponent<StageTextGlitch>();
             var walkways = GameObject.Find("Connecting Circuit Walkways");
@@ -81,12 +80,12 @@ namespace CodingGame.StageMap
                 guideGroup.alpha = entering ? 1 - Mathf.Clamp01((GameClock.Now - enteredAt) / GuideFadeSeconds) : unlocking ? 0 : 1;
                 if (guideLine.text != guideMessage) guideLine.text = guideMessage;
                 SpeakGuide();
-                if (entering && voice && voice.isPlaying) voice.volume = TutorialDialogueView.VoiceVolume * guideGroup.alpha; // fades with the box
+                if (entering && voice && voice.isPlaying) voice.volume = guideGroup.alpha; // fades with the box (its level is the mixer's Voice group)
             }
             // Esc opens and closes the menu (not once a stage is chosen or during an unlock); while it is open the map waits.
             Keyboard keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !entering && !unlocking) menu.Toggle();
-            bool busy = entering || unlocking || cameraController.IsMoving || menu.Open;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame && !entering && !unlocking && menu) menu.Toggle();
+            bool busy = entering || unlocking || cameraController.IsMoving || (menu && menu.IsOpen);
             Mouse mouse = Mouse.current;
             StageNode over = null;
             // Native Canvas buttons handle cards. Only unobstructed map points raycast into the world.
@@ -168,10 +167,10 @@ namespace CodingGame.StageMap
         {
             if (entering || unlocking || spoken == guideMessage) return;
             spoken = guideMessage;
-            if (!voice) { voice = gameObject.AddComponent<AudioSource>(); voice.playOnAwake = false; voice.spatialBlend = 0; }
+            if (!voice) { voice = VolumeSettings.Route(gameObject.AddComponent<AudioSource>(), true); voice.playOnAwake = false; voice.spatialBlend = 0; }
             voice.Stop();
-            var clip = TutorialDialogueView.VoiceOn ? Resources.Load<AudioClip>("Voice/" + GuideSpeech.Key(guideMessage)) : null;
-            if (clip) { voice.clip = clip; voice.volume = TutorialDialogueView.VoiceVolume; voice.Play(); }
+            var clip = VolumeSettings.VoiceOn ? Resources.Load<AudioClip>("Voice/" + GuideSpeech.Key(guideMessage)) : null;
+            if (clip) { voice.clip = clip; voice.volume = 1; voice.Play(); }
         }
 
         bool PlayPendingUnlock()

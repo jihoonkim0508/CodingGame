@@ -545,7 +545,7 @@ namespace CodingGame.Defense.Editor
         static void FreePlay(DefenseBattle battle)
         {
             var sim = battle.Simulation; var first = TutorialWatcher.TeachingRobot(sim);
-            var goal = Field<TMP_Text>(Field<DefensePlayerHUD>(battle, "playerHUD"), "guide");
+            var goal = UnityEngine.Object.FindFirstObjectByType<TargetView>().Line; // the TargetUI module's bar
             Require(goal.transform.parent.gameObject.activeSelf && goal.text.Contains("새 전사를 배치하고 '실행'으로 베기"),
                 "1-2 free-play goal is not visible at the top of the HUD");
             Require(sim.StartError() == null, "1-2 free play must start with only the original robot: " + sim.StartError());

@@ -8,7 +8,7 @@ namespace CodingGame
 {
     // Interface sounds for every scene: a click under any enabled button, toggle or field the mouse presses, and named
     // sounds (Resources/Sounds/<kind>) for moments like opening the code editor or dropping a block. Kept across scenes;
-    // the Esc menu's sound switch silences it with the rest through the listener.
+    // the Esc menu's sound slider sets it with the rest (VolumeSettings).
     public sealed class UISound : MonoBehaviour
     {
         static UISound instance;
@@ -27,7 +27,7 @@ namespace CodingGame
 
         void Awake()
         {
-            source = gameObject.AddComponent<AudioSource>();
+            source = VolumeSettings.Route(gameObject.AddComponent<AudioSource>());
             source.playOnAwake = false; source.spatialBlend = 0;
             source.ignoreListenerPause = true; // the Esc menu pauses the battle's sounds, not its own clicks
             foreach (var clip in Resources.LoadAll<AudioClip>("Sounds")) clips[clip.name] = clip;

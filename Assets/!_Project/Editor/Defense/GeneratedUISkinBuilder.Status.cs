@@ -5,9 +5,9 @@ namespace CodingGame.Defense.Editor {
  public static partial class GeneratedUISkinBuilder {
   static void StatusHUD(Transform canvas){
    Specific(canvas,"Guide","WebtoonGoalPanel",Color.white,3.4f);
-   var goal=canvas.Find("Guide");var text=goal.GetComponentInChildren<TMP_Text>(true);text.rectTransform.offsetMin=new Vector2(108,8);text.rectTransform.offsetMax=new Vector2(-32,-8);text.fontSize=20;text.enableAutoSizing=true;text.fontSizeMin=17;text.fontSizeMax=20;text.alignment=TextAlignmentOptions.Center;text.color=new Color(.84f,.95f,1);
+   var goal=canvas.Find("Guide");if(goal){var text=goal.GetComponentInChildren<TMP_Text>(true);text.rectTransform.offsetMin=new Vector2(108,8);text.rectTransform.offsetMax=new Vector2(-32,-8);text.fontSize=20;text.enableAutoSizing=true;text.fontSizeMin=17;text.fontSizeMax=20;text.alignment=TextAlignmentOptions.Center;text.color=new Color(.84f,.95f,1);
    var icon=goal.Find("GoalIcon") as RectTransform;if(icon)SetRect(icon,new Vector2(0,.5f),new Vector2(24,0),new Vector2(23,23),new Vector2(.5f,.5f));
-   var caption=TextLabel(goal,"StatusGoalLabel","목표",18,new Color(.67f,.9f,1));SetRect(caption.rectTransform,new Vector2(0,.5f),new Vector2(56,0),new Vector2(40,28),new Vector2(.5f,.5f));caption.alignment=TextAlignmentOptions.Center;caption.margin=Vector4.zero;
+   var caption=TextLabel(goal,"StatusGoalLabel","목표",18,new Color(.67f,.9f,1));SetRect(caption.rectTransform,new Vector2(0,.5f),new Vector2(56,0),new Vector2(40,28),new Vector2(.5f,.5f));caption.alignment=TextAlignmentOptions.Center;caption.margin=Vector4.zero;}
    Specific(canvas,"Reward/Card","SkyResultPanel",Color.white,2.2f);
    var card=canvas.Find("Reward/Card");
    var tag=card.Find("StatusTag");if(tag)tag.gameObject.SetActive(false);

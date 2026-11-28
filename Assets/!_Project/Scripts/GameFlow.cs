@@ -53,7 +53,7 @@ namespace CodingGame
             rect.anchorMax = Vector2.one;
             rect.sizeDelta = Vector2.zero;
             fade.color = Color.black;
-            music = gameObject.AddComponent<AudioSource>();
+            music = VolumeSettings.Route(gameObject.AddComponent<AudioSource>());
             music.loop = true; music.playOnAwake = false; music.spatialBlend = 0; music.volume = 0;
             music.clip = Resources.Load<AudioClip>("Music/title");
 
@@ -231,7 +231,7 @@ namespace CodingGame
             return true;
         }
 
-        static void QuitGame()
+        public static void QuitGame()
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;

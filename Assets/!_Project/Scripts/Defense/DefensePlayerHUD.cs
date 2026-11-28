@@ -13,7 +13,7 @@ namespace CodingGame.Defense
         [SerializeField] GameObject canvasRoot, rewardPanel;
         [SerializeField, Tooltip("튜토리얼 보상 집중(Battle.RewardPanel) 영역: 보상 카드 위쪽부터 '잔여 적' 줄 바로 아래까지")] RectTransform rewardFocus;
         [SerializeField, Tooltip("상단 바 왼쪽: 스테이지-웨이브와 섬 이름")] TMP_Text brand;
-        [SerializeField] TMP_Text counters, guide, inventory, notice, pauseLabel, speedLabel, rewardTitle, rewardItems, claimLabel;
+        [SerializeField] TMP_Text counters, inventory, notice, pauseLabel, speedLabel, rewardTitle, rewardItems, claimLabel;
         [SerializeField] Button startButton, pauseButton, speedButton, claimButton;
         [SerializeField] GameObject combatControls;
         [SerializeField] GameObject[] enemyCards = Array.Empty<GameObject>();
@@ -39,43 +39,12 @@ namespace CodingGame.Defense
         Button[] upperRobotButtons;
         Coroutine placementFeedback;
         Vector2 toastPosition;
-        RectTransform goalRect;
-        RectTransform[] nextWaveParts = Array.Empty<RectTransform>(), combatParts = Array.Empty<RectTransform>(), infoParts = Array.Empty<RectTransform>();
-        Vector2[] upcomingPositions = Array.Empty<Vector2>(), combatPositions = Array.Empty<Vector2>(), infoPositions = Array.Empty<Vector2>(); bool upcomingLowered;
-        // Moves the next-wave tab and cards, and on the right the pause/speed buttons, just below the goal bar (by the bar's
-        // resting place, so its gentle bob does not shake them). Each group drops as one by what it needs. The i stays in its
-        // place beside them unless the bar, as wide as its line (FitGoal), reaches over it (2026-11-28: it dropped every time).
-        void LowerUpcoming(bool lower)
-        {
-            upcomingLowered = lower;
-            Lower(nextWaveParts, upcomingPositions, lower);
-            Lower(combatParts, combatPositions, lower);
-            Lower(infoParts, infoPositions, lower, true);
-        }
-        void Lower(RectTransform[] parts, Vector2[] positions, bool lower, bool onlyUnder = false)
-        {
-            for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = positions[i];
-            if (!lower || parts.Length == 0) return;
-            var bar = new Vector3[4]; var tab = new Vector3[4];
-            var at = goalRect.anchoredPosition; goalRect.anchoredPosition = goalPosition;
-            goalRect.GetWorldCorners(bar); goalRect.anchoredPosition = at;
-            float top = float.MinValue, gap = 8 * parts[0].lossyScale.x; bool under = !onlyUnder;
-            foreach (var r in parts) { r.GetWorldCorners(tab); top = Mathf.Max(top, tab[1].y); under |= tab[2].x > bar[0].x - gap && tab[0].x < bar[2].x + gap; }
-            if (!under) return;
-            float drop = Mathf.Max(0, top - bar[0].y + 8 * parts[0].lossyScale.y) / parts[0].lossyScale.y;
-            for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = positions[i] + Vector2.down * drop;
-        }
-        Image goalBackground;
-        Vector2 goalPosition;
-        Vector3 goalScale;
-        Color goalColor;
-        float goalAnimationStart;
         BattlePhase shownRewardPhase;
         int shownRewardWave = -1, shownRewardStage = -1;
         void Start()
         {
             if (!battleCamera || !robotActions || !upgradeRobotButton || !developRobotButton || !recallRobotButton || !upgradeRobotLabel || !placementToast || !placementToastText || !battle || !rewardScroll || !combatControls || enemyCards.Length != 3 || enemyCounts.Length != 3 || enemyCards.Any(x => !x) || enemyCounts.Any(x => !x) ||
-                !upcoming || !brand || !canvasRoot || !rewardPanel || !counters || !guide || !inventory || !notice || !pauseLabel || !speedLabel ||
+                !upcoming || !brand || !canvasRoot || !rewardPanel || !counters || !inventory || !notice || !pauseLabel || !speedLabel ||
                 !rewardTitle || !rewardItems || !claimLabel || !startButton || !pauseButton || !speedButton || !claimButton ||
                 robotLabels.Length != Rules.RoleCount || robotLabels.Any(t => !t) || robotButtons.Length != Rules.RoleCount || robotButtons.Any(b => !b)) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             startButton.onClick.AddListener(battle.RequestStartBattle);
@@ -109,23 +78,7 @@ namespace CodingGame.Defense
             if (!baked) Bake(battle.RobotDefinitions);
             toastPosition = ((RectTransform)placementToast.transform).anchoredPosition;
             placementToast.alpha = 0;
-            goalRect = (RectTransform)guide.transform.parent;
-            goalPosition = goalRect.anchoredPosition;
-            goalScale = goalRect.localScale;
-            goalBackground = goalRect.GetComponent<Image>();
-            if (goalBackground) goalColor = goalBackground.color;
-            // The target icon in the middle of its cell (2026-11-26): the bar sprite's (WebtoonGoalPanel) left cell runs from the
-            // frame's inner edge to the divider, sprite x 43 to 289, in the sliced left border; vertically it is the bar's middle.
-            if (goalRect.Find("GoalIcon") is RectTransform goalIcon && goalBackground)
-                goalIcon.anchoredPosition = new Vector2((43 + 289) / 2f / (goalBackground.pixelsPerUnit * goalBackground.pixelsPerUnitMultiplier), 0);
-            // The next-wave tab and cards sit under the goal bar's place: they move down below it while a goal shows.
-            nextWaveParts = new[] { upcoming.rectTransform, goalRect.parent.Find("UpcomingTab") as RectTransform, enemyCards.Length > 0 ? enemyCards[0].transform.parent as RectTransform : null }
-                .Where(r => r).ToArray();
-            upcomingPositions = nextWaveParts.Select(r => r.anchoredPosition).ToArray();
-            combatParts = new[] { combatControls.transform as RectTransform };
-            combatPositions = combatParts.Select(r => r.anchoredPosition).ToArray();
-            infoParts = new[] { combatControls.transform.parent.Find("Header/Info") as RectTransform }.Where(r => r).ToArray();
-            infoPositions = infoParts.Select(r => r.anchoredPosition).ToArray();
+            // The goal bar, and what moves below it while it shows, are the TargetUI module's (TargetController).
 
             for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => battle.ChooseRobot(index)); }
             enemyImages = enemyCards.Select(c => c.GetComponentInChildren<RawImage>(true)).ToArray();
@@ -139,11 +92,11 @@ namespace CodingGame.Defense
             foreach (var button in bakedPlayButtons) AddPlayButton(button);
             claimAnchorMax = ((RectTransform)claimButton.transform).anchorMax;
             if (restartStageButton) restartStageButton.onClick.AddListener(battle.Restart);
-            if (menu) WireMenu();
+            if (escMenu) escMenu.Toggled += MenuToggled;
         }
 #if UNITY_EDITOR
         // The parts the battle used to build the first time it needed them (the wave call, combat numbers, the leak glow, Play
-        // buttons, the result banner, 디버's corner, the stars, debrief cards, the Esc menu, the stage-restart
+        // buttons, the result banner, 디버's corner, the stars, debrief cards, the stage-restart
         // button), built once in the editor and saved with the scene (13차); the glow and the Play triangle are textures in
         // Resources/LearningSkins instead of made at load. Rerunnable: what is there stays.
         public void BakeParts(Sprite glow, Sprite triangle, Sprite guide, Sprite guideSurprised)
@@ -158,15 +111,11 @@ namespace CodingGame.Defense
             if (!banner) BuildBanner();
             if (!guideCorner) BuildGuide();
             if (!starRow) BuildStars();
-            if (!menu || !MenuHasMsaa || !stageButton) RebakeMenu(); // stageButton: the restart button became 스테이지 선택
             if (!debriefRoot) BuildDebrief();
             while (debriefCards.Count < 6) MakeDebriefCard();
             if (!restartStageButton) BuildRestartStage();
         }
-        // 164: the saved Esc menu built again (the anti-aliasing row was added to it).
-        public void RebakeMenu() { if (menu) DestroyImmediate(menu); BuildMenu(); }
-        bool MenuHasMsaa => msaaButtons != null && msaaButtons.Length == GraphicsOptions.MsaaLevels.Length && msaaButtons.All(b => b);
-        public bool PartsBaked => waveCall && floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && menu && MenuHasMsaa && stageButton && debriefRoot && restartStageButton;
+        public bool PartsBaked => waveCall && floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && debriefRoot && restartStageButton;
 #endif
         // The look the battle used to give these on start (status line, next-wave label, goal banner, robot photos on the cards),
         // built once in the editor and saved with the scene (13차: the scene showed the old look until Play). Start builds it
@@ -186,14 +135,6 @@ namespace CodingGame.Defense
             upcoming.text = "다음 웨이브";
             // White on the blue backdrop: Jalnan with a thin ink outline (3.7:1 bare, below the 4.5:1 small text needs).
             if (UITheme.Display && UITheme.Label) { upcoming.font = UITheme.Display; upcoming.fontSharedMaterial = UITheme.Label; upcoming.color = Color.white; }
-            var goal = (RectTransform)guide.transform.parent;
-            goal.anchorMin = goal.anchorMax = new Vector2(.5f, 1);
-            goal.sizeDelta = new Vector2(880, 64);
-            goal.anchoredPosition = new Vector2(0, -128);
-            guide.alignment = TextAlignmentOptions.Center;
-            // Later stages' goal lines are longer than Stage 1's; shrink rather than spill out of the 56 px banner.
-            guide.fontSizeMax = guide.fontSize; guide.fontSizeMin = 17; guide.enableAutoSizing = true;
-            if (goal.TryGetComponent<Image>(out var back)) back.raycastTarget = false;
             // Each robot card shows the robot itself (RobotDefinition.icon, photographed from its prefab) left of its name.
             robotIcons = new Image[robotButtons.Length];
             for (int i = 0; i < robotButtons.Length && i < definitions.Count; i++)
@@ -252,27 +193,6 @@ namespace CodingGame.Defense
             if (coinCounter && Changed(ref shownCoins, (sim.Coins, 0, 0))) coinCounter.text = sim.Coins.ToString("N0");
             combatControls.SetActive(fighting);
             RefreshEnemyCards(sim, fighting);
-            // Every wave shows its lesson's goal while preparing and fighting; a tutorial line at the top or centred hides it, so the bar never covers the line.
-            string lessonGoal = sim.Lesson?.goal;
-            var line = battle.Tutorial ? battle.Tutorial.DialogueView : null;
-            bool freePlayGoal = !string.IsNullOrEmpty(lessonGoal) && !reward && !ended && !(line && line.IsVisible && (line.AtTop || line.IsCentered));
-            if (freePlayGoal && !goalRect.gameObject.activeSelf) goalAnimationStart = Time.unscaledTime;
-            guide.transform.parent.gameObject.SetActive(freePlayGoal);
-            if (freePlayGoal != upcomingLowered) LowerUpcoming(freePlayGoal);
-            if (freePlayGoal)
-            {
-                if (!ReferenceEquals(lessonGoal, shownGoal)) { guide.text = "목표 · " + lessonGoal; fittedFor = -1; }
-                shownGoal = lessonGoal;
-                FitGoal();
-                AnimateGoal();
-                battle.Tutorial?.RegisterUITarget(TutorialKeys.Goal, goalRect);
-            }
-            else
-            {
-                goalRect.anchoredPosition = goalPosition;
-                goalRect.localScale = goalScale;
-                if (goalBackground) goalBackground.color = goalColor;
-            }
             notice.text = battle.StatusMessage;
             // The one-of-a-kind limits only once that robot is in the game (유틸 from stage 3, 탱커 from 2-4).
             int unlocked = (sim.RobotUnlocked(RobotRole.Utility) ? 1 : 0) | (sim.RobotUnlocked(RobotRole.Tank) ? 2 : 0);
@@ -304,44 +224,12 @@ namespace CodingGame.Defense
         }
         (int, int, int) shownCounters = (-1, -1, -1), shownWave = (-1, -1, -1), shownEnemies = (-1, -1, -1),
             shownCoins = (-1, -1, -1), shownPlaced = (-1, -1, -1), shownSpeed = (int.MinValue, 0, 0);
-        string shownGoal;
         static bool Changed(ref (int, int, int) shown, (int, int, int) now) { if (shown == now) return false; shown = now; return true; }
         // A layer that moves or changes every frame gets its own canvas, so only it is rebuilt, not the whole PlayerCanvas.
         static void OwnCanvas(GameObject layer, bool clickable)
         {
             if (!layer.GetComponent<Canvas>()) layer.AddComponent<Canvas>();
             if (clickable && !layer.GetComponent<GraphicRaycaster>()) layer.AddComponent<GraphicRaycaster>();
-        }
-        // The goal bar as wide as its line (2026-11-26; it stretched across the screen, 24 a side, whatever the line): the
-        // line's width plus the text's insets (the target cell on the left), centred where it was, at least GoalMinWidth and at
-        // most the old full width, past which the line shrinks as before (auto size). Refitted when the line or screen changes.
-        const float GoalMinWidth = 360;
-        float fittedFor = -1;
-        void FitGoal()
-        {
-            float full = ((RectTransform)goalRect.parent).rect.width - 48;
-            if (full == fittedFor) return;
-            fittedFor = full;
-            // Laid out at full width first and measured as drawn (GetPreferredValues came out a few % short of the drawn line).
-            goalRect.anchorMin = goalRect.anchorMax = new Vector2(.5f, 1);
-            goalRect.sizeDelta = new Vector2(full, goalRect.sizeDelta.y);
-            guide.ForceMeshUpdate();
-            var text = guide.rectTransform;
-            float width = guide.renderedWidth + text.offsetMin.x - text.offsetMax.x + 32;
-            goalRect.sizeDelta = new Vector2(Mathf.Clamp(width, GoalMinWidth, full), goalRect.sizeDelta.y);
-            Lower(infoParts, infoPositions, upcomingLowered, true); // the i by the bar's new width
-        }
-        void AnimateGoal()
-        {
-            // Unscaled time keeps the gentle motion consistent while the player pauses or changes battle speed.
-            float phase = (Time.unscaledTime - goalAnimationStart) * (2 * Mathf.PI / 3.6f);
-            float wave = Mathf.Sin(phase);
-            goalRect.anchoredPosition = goalPosition + Vector2.up * (2f * wave);
-            goalRect.localScale = goalScale * (1f + .004f * (.5f + .5f * Mathf.Sin(phase + .5f)));
-            if (!goalBackground) return;
-            float glow = .5f + .5f * Mathf.Sin(phase - .7f);
-            goalBackground.color = new Color(goalColor.r + .015f * glow,
-                goalColor.g + .025f * glow, goalColor.b + .03f * glow, goalColor.a);
         }
         // Shared with the inventory window: unlocked robots show, and only stocked ones can be picked while preparing.
         // Each robot card shows the robot itself (RobotDefinition.icon, photographed from its prefab) left of its name,
@@ -1091,115 +979,22 @@ namespace CodingGame.Defense
                 starRow.gameObject.SetActive(false);
             }
         }
-        // Esc: a menu over the battle (and over a lesson) to resume, set the sound and voice volume, or leave for the stage
-        // select or the title. A running wave pauses while it is open and resumes when it closes; a lesson waits.
-        [SerializeField, HideInInspector] GameObject menu;
-        [SerializeField, HideInInspector] Slider soundSlider, voiceSlider;
-        [SerializeField, HideInInspector] Button stageButton, resumeButton, leaveButton;
-        [SerializeField, HideInInspector] TMP_Text soundPercent, voicePercent;
-        [SerializeField, HideInInspector] Button[] msaaButtons; // 끔, 2x, 4x (GraphicsOptions.MsaaLevels)
+        // Esc: the EscMenuUI module (UI/Modules/EscMenuUI.prefab, its own controller) over the battle and over a lesson. A running
+        // wave pauses while it is open and resumes when it closes; a lesson waits (DefenseBattle.MenuOpened). A module switched
+        // off in the scene leaves Esc doing nothing.
+        [SerializeField] UI.EscMenuController escMenu;
         bool pausedByMenu;
-        public bool MenuOpen => menu && menu.activeSelf;
-        public void ToggleMenu()
+        public bool MenuOpen => escMenu && escMenu.IsOpen;
+        public void ToggleMenu() { if (escMenu) escMenu.Toggle(); }
+        void MenuToggled(bool open)
         {
-            if (!menu) { BuildMenu(); WireMenu(); }
-            bool open = !menu.activeSelf;
-            menu.SetActive(open); menu.transform.SetAsLastSibling();
             var sim = battle.Simulation;
-            if (open) pausedByMenu = sim.Phase == BattlePhase.Running;
+            if (open) pausedByMenu = sim != null && sim.Phase == BattlePhase.Running;
             battle.MenuOpened(open, pausedByMenu);
             if (!open) pausedByMenu = false;
-            soundSlider.value = DefenseSounds.Volume; voiceSlider.value = TutorialDialogueView.VoiceVolume;
-            ShowMsaa();
-        }
-        // The chosen anti-aliasing level filled in, the others plain.
-        void ShowMsaa()
-        {
-            for (int i = 0; i < msaaButtons.Length; i++)
-                UITheme.Style((Image)msaaButtons[i].targetGraphic, UITheme.Button, GraphicsOptions.MsaaLevels[i] == GraphicsOptions.Msaa ? UITheme.Primary : UITheme.PaperDeep);
-        }
-        void BuildMenu()
-        {
-            var shade = new GameObject("Menu", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-            shade.SetParent(canvasRoot.transform, false); shade.anchorMin = Vector2.zero; shade.anchorMax = Vector2.one; shade.sizeDelta = Vector2.zero;
-            shade.GetComponent<Image>().color = new Color(UITheme.Night.r, UITheme.Night.g, UITheme.Night.b, .75f);
-            menu = shade.gameObject;
-            // Over the tutorial (80) and the code editor (20), under the scene fade.
-            var layer = menu.AddComponent<Canvas>(); layer.overrideSorting = true; layer.sortingOrder = 90; menu.AddComponent<GraphicRaycaster>();
-            // A paper card holding the title and buttons.
-            var card = new GameObject("Card", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-            card.SetParent(shade, false); card.anchorMin = card.anchorMax = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(500, 720); card.anchoredPosition = new Vector2(0, 0);
-            UITheme.Style(card.GetComponent<Image>(), UITheme.Card, UITheme.Paper);
-            TMP_Text Text(string text, float y, float size)
-            {
-                var label = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                label.rectTransform.SetParent(card, false); label.rectTransform.sizeDelta = new Vector2(440, 60); label.rectTransform.anchoredPosition = new Vector2(0, y);
-                label.font = rewardTitle.font; label.fontSize = size; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false; label.text = text;
-                label.color = UITheme.Ink; label.textWrappingMode = TextWrappingModes.Normal;
-                return label;
-            }
-            Button Add(string text, float y, Color fill)
-            {
-                var button = Instantiate(claimButton, card);
-                var r = (RectTransform)button.transform;
-                r.anchorMin = r.anchorMax = new Vector2(.5f, .5f); r.sizeDelta = new Vector2(380, 66); r.anchoredPosition = new Vector2(0, y);
-                button.interactable = true;
-                UITheme.Style((Image)button.targetGraphic, UITheme.Button, fill);
-                var label = button.GetComponentInChildren<TMP_Text>(); label.text = text; label.color = UITheme.Ink;
-                return button;
-            }
-            var title = Text("일시정지", 290, 46);
-            if (UITheme.Display) title.font = UITheme.Display;
-            // A label, a slider and its percent on one row.
-            Slider Volume(string name, float y, out TMP_Text shown)
-            {
-                var label = Text(name, y, 24); label.rectTransform.sizeDelta = new Vector2(150, 60); label.rectTransform.anchoredPosition = new Vector2(-150, y);
-                label.alignment = TextAlignmentOptions.MidlineLeft;
-                var percent = Text("", y, 22); percent.rectTransform.sizeDelta = new Vector2(80, 60); percent.rectTransform.anchoredPosition = new Vector2(180, y);
-                percent.alignment = TextAlignmentOptions.MidlineRight; percent.color = UITheme.Muted;
-                var root = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-                root.SetParent(card, false); root.sizeDelta = new Vector2(190, 30); root.anchoredPosition = new Vector2(32, y);
-                RectTransform Part(string partName, Transform parent, Sprite sprite, Color color)
-                {
-                    var part = new GameObject(partName, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-                    part.SetParent(parent, false); part.anchorMin = Vector2.zero; part.anchorMax = Vector2.one; part.sizeDelta = Vector2.zero;
-                    UITheme.Style(part.GetComponent<Image>(), sprite, color);
-                    return part;
-                }
-                var track = Part("Track", root, UITheme.Pill, UITheme.PaperDeep); track.sizeDelta = new Vector2(0, -12);
-                var fillArea = new GameObject("Fill Area", typeof(RectTransform)).GetComponent<RectTransform>();
-                fillArea.SetParent(root, false); fillArea.anchorMin = Vector2.zero; fillArea.anchorMax = Vector2.one; fillArea.sizeDelta = new Vector2(0, -12);
-                var fill = Part("Fill", fillArea, UITheme.Pill, UITheme.Primary);
-                var handleArea = new GameObject("Handle Area", typeof(RectTransform)).GetComponent<RectTransform>();
-                handleArea.SetParent(root, false); handleArea.anchorMin = Vector2.zero; handleArea.anchorMax = Vector2.one; handleArea.sizeDelta = new Vector2(-30, 0);
-                var handle = Part("Handle", handleArea, UITheme.Circle, UITheme.Paper); handle.sizeDelta = new Vector2(30, 0);
-                var slider = root.gameObject.AddComponent<Slider>();
-                slider.fillRect = fill; slider.handleRect = handle; slider.targetGraphic = handle.GetComponent<Image>();
-                slider.direction = Slider.Direction.LeftToRight; slider.minValue = 0; slider.maxValue = 1;
-                // Starts at 0 with "0%"; opening the menu moves it to the saved volume (the percent follows any change).
-                percent.text = "0%"; shown = percent;
-                return slider;
-            }
-            resumeButton = Add("계속하기", 200, UITheme.Primary);
-            soundSlider = Volume("소리", 120, out soundPercent);
-            voiceSlider = Volume("디버 목소리", 40, out voicePercent);
-            // 164: anti-aliasing, one small button per level; the chosen one is filled in (ShowMsaa).
-            var msaaLabel = Text("안티에일리어싱", -40, 22); msaaLabel.rectTransform.sizeDelta = new Vector2(175, 60);
-            msaaLabel.rectTransform.anchoredPosition = new Vector2(-137, -40); msaaLabel.alignment = TextAlignmentOptions.MidlineLeft;
-            msaaButtons = GraphicsOptions.MsaaLevels.Select((level, i) =>
-            {
-                var button = Add(level == 1 ? "끔" : level + "x", -40, UITheme.PaperDeep);
-                var r = (RectTransform)button.transform; r.sizeDelta = new Vector2(80, 46); r.anchoredPosition = new Vector2(i * 90, -40);
-                var label = button.GetComponentInChildren<TMP_Text>(); label.enableAutoSizing = false; label.fontSize = 22;
-                return button;
-            }).ToArray();
-            stageButton = Add("스테이지 선택", -120, UITheme.PaperDeep);
-            leaveButton = Add("타이틀로", -200, UITheme.Coral);
-            Text("스테이지 도중에 나가면 이 스테이지 진행은 저장되지 않아요.", -290, 19).color = UITheme.Muted;
-            menu.SetActive(false); // built closed, so the first Esc opens it
         }
         // The 전투 시작 check (the user, 2026-11-19): what is left over, then 예 starts and 아니요 (or Esc) closes. Built at run
-        // time in the Esc menu's look; the shade catches clicks so none reach the map or the HUD behind.
+        // time in the Esc menu's old look; the shade catches clicks so none reach the map or the HUD behind.
         GameObject startConfirm; TMP_Text startConfirmBody; Action startConfirmed;
         public bool ConfirmOpen => startConfirm && startConfirm.activeSelf;
         public void ConfirmStart(System.Collections.Generic.IEnumerable<string> problems, Action start)
@@ -1248,20 +1043,6 @@ namespace CodingGame.Defense
             Add("예", -130, UITheme.Primary, () => { var start = startConfirmed; CloseConfirm(); start?.Invoke(); });
             Add("아니요", 130, UITheme.PaperDeep, CloseConfirm);
             startConfirm.SetActive(false);
-        }
-        // The menu's calls, added at run time (a baked menu keeps none).
-        void WireMenu()
-        {
-            resumeButton.onClick.AddListener(ToggleMenu);
-            stageButton.onClick.AddListener(() => GameFlow.LoadScene(GameFlow.StageScene));
-            leaveButton.onClick.AddListener(() => GameFlow.LoadScene(GameFlow.TitleScene));
-            soundSlider.onValueChanged.AddListener(v => { DefenseSounds.Volume = v; soundPercent.text = Mathf.RoundToInt(v * 100) + "%"; });
-            voiceSlider.onValueChanged.AddListener(v => { TutorialDialogueView.VoiceVolume = v; voicePercent.text = Mathf.RoundToInt(v * 100) + "%"; });
-            for (int i = 0; i < msaaButtons.Length; i++)
-            {
-                int level = GraphicsOptions.MsaaLevels[i];
-                msaaButtons[i].onClick.AddListener(() => { GraphicsOptions.Msaa = level; ShowMsaa(); });
-            }
         }
         // On a defeat that can go back one wave, the result button retries the wave and a copy beside it restarts the stage
         // (a wave that began with little core health may be better started over).

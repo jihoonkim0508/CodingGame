@@ -70,22 +70,22 @@ namespace CodingGame.Defense.Editor
                 case 4:
                     if (!Waited(20)) return;
                     Note($"2-5 after claim: {sim.Phase}, stars {sim.StageStars}");
-                    // 3-5 with one robot: the leaks should take the core, then retry the wave.
-                    DevTest.PlayDefense(3, 5, true, Sandbox); Step = 5; break;
+                    // 3-4 (stage 3's last wave since it has four) with one robot: the leaks should take the core, then retry the wave.
+                    DevTest.PlayDefense(3, 4, true, Sandbox); Step = 5; break;
                 case 5:
                     DevTest.AutoDeploy();
                     foreach (var extra in sim.Robots.Skip(1).ToArray()) sim.RemoveRobot(extra.Id);
                     battle.StartBattle(); DevTest.RunWave(); Step = 6; break;
                 case 6:
                     if (!Waited(20)) return;
-                    Note($"3-5 one robot ended: {sim.Phase}, core {sim.BaseHealth}, leaks {sim.WaveLeaks}, can retry {battle.CanRetryWave}, debrief shown {Shown("Debrief")}, restart button {Shown("RestartStage")}");
-                    Expect(sim.Phase == BattlePhase.Defeat && battle.CanRetryWave && Shown("RestartStage"), "3-5 lost with retry and restart offered");
+                    Note($"3-4 one robot ended: {sim.Phase}, core {sim.BaseHealth}, leaks {sim.WaveLeaks}, can retry {battle.CanRetryWave}, debrief shown {Shown("Debrief")}, restart button {Shown("RestartStage")}");
+                    Expect(sim.Phase == BattlePhase.Defeat && battle.CanRetryWave && Shown("RestartStage"), "3-4 lost with retry and restart offered");
                     if (battle.CanRetryWave) battle.RetryWave();
                     Step = 7; break;
                 case 7:
                     if (!Waited(10)) return;
                     Note($"after retry: {sim.Phase}, wave {sim.WaveIndex + 1}, robots {sim.Robots.Count}, core {sim.BaseHealth}, status '{battle.StatusMessage}'");
-                    Expect(sim.Phase == BattlePhase.Ready && sim.WaveIndex == 4 && sim.Robots.Count == 1 && sim.BaseHealth == sim.Setup.BaseHealth, "retry restores wave 5, its robot and the core");
+                    Expect(sim.Phase == BattlePhase.Ready && sim.WaveIndex == 3 && sim.Robots.Count == 1 && sim.BaseHealth == sim.Setup.BaseHealth, "retry restores wave 4, its robot and the core");
                     battle.StartBattle(); hud.ToggleMenu(); Step = 8; break;
                 case 8:
                     if (!Waited(10)) return;
