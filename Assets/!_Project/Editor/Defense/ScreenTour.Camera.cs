@@ -108,10 +108,23 @@ namespace CodingGame.Defense.Editor
             DefenseSelectionCamera.InputLocked = false;
             Note($"screen {Screen.width}x{Screen.height}, focused {Application.isFocused}, phase {sim.Phase}");
 
-            // Ready phase, home view: the keys move it only the clamp's 4% of the map.
+            // Ready phase, home view: the keys and a drag move it as far as the clamp's HomePan of the map; photographed at the
+            // right and the bottom end (how much void past the map shows).
+            var home = Eye;
+            yield return KeyPan($"ready, home view (HomePan {DefenseSelectionCamera.HomePan})", Key.D, 1.5f);
+            yield return Hold(Key.D, 1.5);
+            Note($"home view at the right end: {Eye - home}");
+            yield return Shot("home_right_end");
+            void Recentre() => typeof(DefenseSelectionCamera).GetField("panTarget", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(camera, Vector3.zero);
+            Recentre(); yield return Seconds(.6);
+            yield return Hold(Key.S, 2);
+            Note($"home view at the bottom end: {Eye - home}");
+            yield return Shot("home_bottom_end");
+            Recentre(); yield return Seconds(.6);
+            var at0 = EmptyGround(new Vector2(-120, 0));
+            yield return GroundDrag("ready, home view: left drag on empty ground", at0, at0 + new Vector2(-120, 0), MouseButton.Left);
+            Recentre(); yield return Seconds(.6);
             var eye = Eye;
-            yield return Hold(Key.D, .6);
-            Note($"ready, home view: D 0.6 s moved the camera {Vector3.Distance(eye, Eye):0.00} (the pan clamp keeps the home view's centre within 4% of the map)");
             yield return Wheel(new Vector2(960, 540), 5);
             yield return Seconds(.6);
             Expect(camera.Zoom < .7f, $"ready: wheel in x5 at the centre, zoom {camera.Zoom:0.00} (want < .7)");
