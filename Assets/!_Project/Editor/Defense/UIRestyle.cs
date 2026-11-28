@@ -18,7 +18,7 @@ namespace CodingGame.Defense.Editor
     {
         const string Folder = "Assets/!_Project/Resources/UI";
         const string Scene = "Assets/!_Project/Scenes/Defense.unity";
-        const string CodeEditor = "Assets/!_Project/Defense/Prefabs/RobotCodeEditor.prefab", Overlay = "Assets/!_Project/Defense/Tutorial/TutorialOverlay.prefab";
+        const string CodeEditor = UIModules.CodeEditorPrefab, Overlay = "Assets/!_Project/Defense/Tutorial/TutorialOverlay.prefab";
         // 9-slice borders (left, bottom, right, top) of what Editor/UI~/ui_sprites.py draws.
         static readonly Dictionary<string, Vector4> Borders = new Dictionary<string, Vector4> {
             ["ui_card"] = new Vector4(24, 30, 24, 24), ["ui_card_flat"] = new Vector4(20, 20, 20, 20), ["ui_button"] = new Vector4(22, 34, 22, 22),

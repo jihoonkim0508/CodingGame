@@ -98,7 +98,7 @@ public static class TutorialProbe
         var bridge = Director.EditorBridge;
         return bridge.TryGetArea(key, out var rect) ? key + " " + rect : key + " none";
     }
-    public static string Hint() => Battle.CodeEditor.Panel != null ? "hint popup " + Field<GameObject>(Battle.CodeEditor, "hintPopup").activeSelf + " button " + Field<UnityEngine.UI.Button>(Battle.CodeEditor, "hintButton").gameObject.activeSelf : "";
+    public static string Hint() => Battle.CodeEditor.Panel != null ? "hint popup " + Field<GameObject>(Field<CodeEditorView>(Battle.CodeEditor, "view"), "hintPopup").activeSelf + " button " + Field<UnityEngine.UI.Button>(Field<CodeEditorView>(Battle.CodeEditor, "view"), "hint").gameObject.activeSelf : "";
     public static string Inventory() => string.Join(", ", Battle.Simulation.Inventory.Where(p => p.Value > 0).Select(p => p.Key + "×" + p.Value)) +
         " | robots " + string.Join(",", Battle.Simulation.RobotInventory.Select(p => p.Key + "×" + p.Value));
 

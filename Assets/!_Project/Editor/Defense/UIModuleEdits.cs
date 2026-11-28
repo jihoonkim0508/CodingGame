@@ -16,7 +16,8 @@ namespace CodingGame.Defense.Editor
     {
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
         static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
-            UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab };
+            UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab,
+            UIModules.CodeEditorPrefab };
 
         public static Action Apply()
         {
@@ -95,6 +96,15 @@ namespace CodingGame.Defense.Editor
                 root.transform.Find("PlacementToast").GetComponent<Image>().color = new Color(.85f, .95f, 1); // colour
                 var message = root.transform.Find("PlacementToast/Message").GetComponent<TMP_Text>(); message.fontSize += 6; message.fontSizeMax += 6; // font size
                 Debug.Log($"[UIModuleEdits] FeedbackUI: toast blue, message {message.fontSize}");
+            });
+            // The rest of the battle scene's UI (phase 3).
+            Edit(UIModules.CodeEditorPrefab, root =>
+            {
+                var window = root.transform.Find("RobotCodeEditor");
+                window.Find("CloseEditor").GetComponent<Image>().color = new Color(1, .55f, .55f); // colour
+                var title = window.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 12; title.fontSizeMax += 12; // font size
+                ((RectTransform)window.Find("RobotStats")).anchoredPosition += new Vector2(0, 40); // position
+                Debug.Log($"[UIModuleEdits] CodeEditorUI: 닫기 red, title {title.fontSize}, stats card 40 px up");
             });
             return () =>
             {

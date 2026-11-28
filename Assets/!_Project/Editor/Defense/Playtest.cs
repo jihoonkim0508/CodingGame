@@ -435,7 +435,7 @@ namespace CodingGame.Defense.Editor
             var view = Object.FindFirstObjectByType<TutorialDialogueView>(FindObjectsInactive.Include);
             Check(!view.IsVisible && !Battle.TutorialBlocksInput, "B01: 대사 숨김, 조작 가능");
             Check(Battle.Simulation.RobotAvailable(RobotRole.Melee) == 1, "새 전사 1대 지급 (" + Battle.Simulation.RobotAvailable(RobotRole.Melee) + ")");
-            Check(Field<UnityEngine.UI.Button>(Battle.CodeEditor, "hintButton").gameObject.activeSelf, "힌트 버튼 보임");
+            Check(Field<UnityEngine.UI.Button>(Field<CodeEditorView>(Battle.CodeEditor, "view"), "hint").gameObject.activeSelf, "힌트 버튼 보임");
             Shot(); yield return .1f;
         }
 

@@ -425,7 +425,7 @@ namespace CodingGame.Defense.Editor
             if (step.targetKeys.Contains(TutorialKeys.Close))
             {
                 Require(editor.IsOpen && !battle.TutorialAllows(TutorialKeys.Start), "The editor is shut or the start button free before 닫기 at " + key);
-                Field<Button>(editor, "closeButton").onClick.Invoke();
+                Field<Button>(Field<CodeEditorView>(editor, "view"), "close").onClick.Invoke();
                 Require(!editor.IsOpen, "닫기 did not close the editor at " + key);
                 return;
             }
@@ -559,7 +559,7 @@ namespace CodingGame.Defense.Editor
             var panel = battle.CodeEditor.Panel;
             panel.LoadProgram("practice", TutorialAnswers.Parse("slash()"));
             Require(panel.IsApplied, "The new warrior's slash() did not compile");
-            var hint = Field<Button>(battle.CodeEditor, "hintButton");
+            var hint = Field<Button>(Field<CodeEditorView>(battle.CodeEditor, "view"), "hint");
             Require(hint.gameObject.activeSelf, "Optional hint unavailable"); hint.onClick.Invoke();
             Require(battle.CodeEditor.HintOpen, "Hint did not open"); hint.onClick.Invoke();
             panel.LoadProgram("practice", new[] { new CodeBlock(BlockKind.Shot) }); // no target

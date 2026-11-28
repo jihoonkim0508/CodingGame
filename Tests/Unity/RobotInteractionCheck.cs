@@ -49,8 +49,8 @@ public static class RobotInteractionCheck
         Ref<Button>(hud, "developRobotButton").onClick.Invoke();
         var preview = UnityEngine.Object.FindFirstObjectByType<DefenseAttackPreview>();
         Require(editor.IsOpen && preview.IsShowing, "Develop opens code and automatic preview");
-        Require(Ref<GameObject>(preview, "previewPanel").transform.parent == Ref<GameObject>(editor, "editorRoot").transform, "Preview is top-left sibling, not code overlay");
-        Require(!Ref<GameObject>(editor, "editorRoot").transform.Find("PreviewButton"), "Preview toggle removed");
+        Require(Ref<GameObject>(preview, "previewPanel").transform.parent == Ref<GameObject>(Ref<CodeEditorView>(editor, "view"), "window").transform, "Preview is top-left sibling, not code overlay");
+        Require(!Ref<GameObject>(Ref<CodeEditorView>(editor, "view"), "window").transform.Find("PreviewButton"), "Preview toggle removed");
         var control = Ref<DefensePreviewCameraControl>(preview, "cameraControl");
         var camera = Ref<Camera>(control, "previewCamera"); var viewport = Ref<RectTransform>(control, "viewport");
         Canvas.ForceUpdateCanvases(); float size = camera.orthographicSize; var position = camera.transform.position;
