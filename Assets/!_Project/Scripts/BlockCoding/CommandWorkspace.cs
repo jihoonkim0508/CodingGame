@@ -31,6 +31,7 @@ namespace CodingGame.BlockCoding
             panel = owner; scroll = area; content = area.content;
             view = (RectTransform)transform;
             area.movementType = ScrollRect.MovementType.Unrestricted;
+            area.inertia = false; // a pan stops where the pointer lets go
             ZoomButton("+", 0, 1.15f); ZoomButton("−", 1, 1 / 1.15f);
             BuildNote();
         }
