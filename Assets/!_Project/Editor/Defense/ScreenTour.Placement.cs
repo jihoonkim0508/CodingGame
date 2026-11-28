@@ -8,11 +8,11 @@ using UnityEngine.InputSystem.LowLevel;
 namespace CodingGame.Defense.Editor
 {
     // 2026-11-28: the battle screen without the spawn rift and the road's packets (2-2 fighting), the i beside the goal bar
-    // under 1-2's short goal and 4-1's long one, and each robot's placement marker against the robot once placed (3-1, the
-    // four robots, placed by the road and then picked up with 이동 so the marker shows in front of it); the marker's
-    // diameter, the placed model's ground footprint and the distances the rules hold logged as "[ScreenTour] pad ...", and
-    // the F1 jump's recorded plays replayed under the rules ("[ScreenTour] cache ..."). TestResults/Editor/placement/NN_*.png,
-    // 1920x1080. Batchmode without -nographics:
+    // at 1-1's home view (next to the core's world bar) and under 4-1's long goal, and each robot's placement marker against
+    // the robot once placed (3-1, the four robots, placed by the road and then picked up with 이동 so the marker shows in
+    // front of it); the marker's diameter, the placed model's ground footprint and the distances the rules hold logged as
+    // "[ScreenTour] pad ...", and the F1 jump's recorded plays replayed under the rules ("[ScreenTour] cache ...").
+    // TestResults/Editor/placement/NN_*.png, 1920x1080. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunPlacement -logFile placement.log
     public static partial class ScreenTour
     {
@@ -35,18 +35,25 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(.8);
             yield return Shot("battle_no_rift");
 
-            // The i beside the goal bar: 1-2's short goal, 4-1's long one.
-            foreach (var (stage, wave) in new[] { (1, 2), (4, 1) })
+            // The i beside the goal bar at the home view: 1-1 (the core's world bar high on the screen; with the lesson on, its goal
+            // shows too), 4-1's long goal. Logged: the i, the goal bar and the core bar on the screen, and whether the i overlaps it.
+            foreach (var (stage, wave, lesson) in new[] { (1, 1, false), (1, 1, true), (4, 1, false) })
             {
-                DevTest.PlayDefense(stage, wave, true, Sandbox);
+                DevTest.PlayDefense(stage, wave, true, lesson ? new DefenseTestOptions { tutorial = true, tutorialInput = true } : Sandbox);
                 yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
-                yield return Seconds(1.5);
+                yield return Seconds(lesson ? 4 : 1.5);
                 var hud = Object.FindFirstObjectByType<DefensePlayerHUD>();
                 var canvas = Private<GameObject>(hud, "combatControls").transform.parent;
                 string Box(string path) => canvas.Find(path) is RectTransform r && r.gameObject.activeInHierarchy ? R(r) : "-";
-                Debug.Log($"[ScreenTour] i {stage}-{wave}: goal \"{DevTest.Sim.Lesson?.goal}\", Info {Box("Header/Info")}, UpcomingTab {Box("UpcomingTab")}, " +
-                    $"CombatControls {Box("CombatControls")}, goal bar {Box(Private<TMPro.TMP_Text>(hud, "guide").transform.parent.name)}");
-                yield return Shot($"info_{stage}-{wave}");
+                var info = (RectTransform)canvas.Find("Header/Info"); var c = new Vector3[4]; info.GetWorldCorners(c);
+                var mark = Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y);
+                var core = Object.FindFirstObjectByType<DefenseCoreHealthBar>();
+                var b = core.Shown.bounds; var seen = Enumerable.Range(0, 8).Select(k => (Vector2)View.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3(k & 1, (k >> 1) & 1, (k >> 2) & 1) * 2 - Vector3.one))).ToArray();
+                var bar = Rect.MinMaxRect(seen.Min(p => p.x), seen.Min(p => p.y), seen.Max(p => p.x), seen.Max(p => p.y));
+                Debug.Log($"[ScreenTour] i {stage}-{wave}{(lesson ? " lesson" : "")}: goal \"{DevTest.Sim.Lesson?.goal}\" shown {Box(Private<TMPro.TMP_Text>(hud, "guide").transform.parent.name)}, " +
+                    $"Info {Box("Header/Info")}, core bar x {bar.xMin:0}-{bar.xMax:0} y {bar.yMin:0}-{bar.yMax:0} (shown {core.Shown.enabled}), " +
+                    $"{(mark.Overlaps(bar) ? $"the i overlaps the core bar by {Mathf.Min(mark.xMax, bar.xMax) - Mathf.Max(mark.xMin, bar.xMin):0} x {Mathf.Min(mark.yMax, bar.yMax) - Mathf.Max(mark.yMin, bar.yMin):0} px" : $"the i is clear of the core bar ({Mathf.Max(Mathf.Max(bar.xMin - mark.xMax, mark.xMin - bar.xMax), Mathf.Max(bar.yMin - mark.yMax, mark.yMin - bar.yMax)):0} px)")}");
+                yield return Shot($"info_{stage}-{wave}{(lesson ? "_lesson" : "")}");
             }
 
             // Each robot: the marker under the cursor, then the robot placed there.
