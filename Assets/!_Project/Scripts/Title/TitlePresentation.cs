@@ -6,17 +6,19 @@ using UnityEngine.UI;
 
 namespace CodingGame.TitleScreen
 {
-    // A layered illustration: the two armies move independently of the fixed city.
+    // The title's controller: its intro, one timeline over the title's modules (UI/Modules/Title, MVC 2026-11-29), which it
+    // drives through their views: the DF team splash on black, the battlefield fading in as the armies enter in depth layers,
+    // the game logo, then the menu, which opens to clicks once it is in. Esc skips the splash, and after the intro opens the
+    // Esc menu. A module switched off (or missing) is left out: without the splash the battlefield comes in at once.
     public sealed class TitlePresentation : MonoBehaviour
     {
-        [Header("Team logo splash")]
-        public Image teamLogo;
-        public CanvasGroup teamGroup, battlefieldGroup, logoGroup, menuGroup, skipGroup;
-        public RectTransform canvasRect, battlefieldRect, friendlyRect, enemyRect, logoRect;
-        public Button startButton, quitButton;
-        public TitleAtmosphere atmosphere;
-        [Header("Rear, middle and front layers enter in overlapping beats")]
-        public TitleEntranceLayer[] entranceLayers = new TitleEntranceLayer[0];
+        public RectTransform canvasRect;
+        [Header("Modules")]
+        public TitleSplashView splash;
+        public TitleBattlefieldView battlefield;
+        public TitleLogoView logo;
+        public TitleMenuView menu;
+        public TitleSkipView skip;
         [Header("Intro timing (unscaled seconds)")]
         [Min(0)] public float openingBlackHold = .4f;
         [Min(.1f)] public float teamFadeIn = .8f;
@@ -30,6 +32,19 @@ namespace CodingGame.TitleScreen
         public bool idleMotion = true;
         [Range(0, 3)] public float idlePixels = .8f;
 
+        // The modules' parts by their old names (the title probes read these).
+        public Image teamLogo => splash ? splash.Logo : null;
+        public CanvasGroup teamGroup => splash ? splash.Group : null;
+        public CanvasGroup logoGroup => logo ? logo.Group : null;
+        public RectTransform logoRect => logo ? logo.Logo : null;
+        public CanvasGroup menuGroup => menu ? menu.Group : null;
+        public Button startButton => menu ? menu.StartButton : null;
+        public Button quitButton => menu ? menu.QuitButton : null;
+        public TitleEntranceLayer[] entranceLayers => battlefield ? battlefield.Layers : new TitleEntranceLayer[0];
+        public CanvasGroup battlefieldGroup => battlefield ? battlefield.Group : null;
+        public RectTransform battlefieldRect => battlefield ? battlefield.Area : null;
+        public CanvasGroup skipGroup => skip ? skip.Group : null;
+
         float elapsed, idleTime;
         UI.EscMenuController escMenu; // the scene's EscMenuUI module: Esc opens it once the intro is over
         int readyFrame = -1;
@@ -37,17 +52,10 @@ namespace CodingGame.TitleScreen
         public bool IsReady { get; private set; }
         public bool CanSkipTeamLogo => !IsReady && elapsed < TeamEnd;
         public float Elapsed => elapsed;
-        public float TeamEnd => openingBlackHold + teamFadeIn + teamHold + teamFadeOut;
+        static bool On(Component module) => module && module.gameObject.activeInHierarchy;
+        public float TeamEnd => On(splash) ? openingBlackHold + teamFadeIn + teamHold + teamFadeOut : 0;
         public float FactionsStart => TeamEnd + battlefieldFadeIn * .65f;
-        public float EntranceDuration
-        {
-            get
-            {
-                float end = factionEntrance;
-                foreach (var layer in entranceLayers) if (layer) end = Mathf.Max(end, layer.EndTime);
-                return end;
-            }
-        }
+        public float EntranceDuration => battlefield ? battlefield.EntranceEnd(factionEntrance) : factionEntrance;
         public float LogoStart => FactionsStart + EntranceDuration;
         public float FactionElapsed => elapsed - FactionsStart;
         public float MenuStart => LogoStart + titleFadeIn;
@@ -66,9 +74,6 @@ namespace CodingGame.TitleScreen
             escMenu = FindFirstObjectByType<UI.EscMenuController>();
             Apply(0);
             SetInteraction(false);
-            // GameFlow keeps its existing name-based Start / Quit bindings.
-            startButton.onClick.AddListener(LockMenu);
-            quitButton.onClick.AddListener(LockMenu);
         }
 
         void Update()
@@ -77,12 +82,12 @@ namespace CodingGame.TitleScreen
             if (GameFlow.Loading) return; // the intro starts when the scene shows
             if (!IsReady)
             {
-                bool skip = Keyboard.current != null &&
+                bool skipped = Keyboard.current != null &&
                     (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame);
-                skip |= Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-                skip |= Gamepad.current != null && (Gamepad.current.startButton.wasPressedThisFrame || Gamepad.current.buttonSouth.wasPressedThisFrame);
+                skipped |= Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+                skipped |= Gamepad.current != null && (Gamepad.current.startButton.wasPressedThisFrame || Gamepad.current.buttonSouth.wasPressedThisFrame);
                 // Let the opening black frame render before a held launch click can skip.
-                if (skip && CanSkipTeamLogo && elapsed > openingBlackHold + .15f) SkipIntro();
+                if (skipped && CanSkipTeamLogo && elapsed > openingBlackHold + .15f) SkipIntro();
                 else
                 {
                     // Cold-start shader/driver stalls must not jump over the splash.
@@ -98,16 +103,10 @@ namespace CodingGame.TitleScreen
             }
             // During the intro Esc skips the team logo (above); after it, Esc opens and closes the menu.
             else if (escMenu && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) escMenu.Toggle();
-            if (IsReady && idleMotion)
+            if (IsReady && idleMotion && battlefield)
             {
                 idleTime += Time.unscaledDeltaTime;
-                if (entranceLayers.Length > 0)
-                    foreach (var layer in entranceLayers) if (layer) layer.Evaluate(EntranceDuration, idleTime, idlePixels);
-                else
-                {
-                    friendlyRect.anchoredPosition = new Vector2(0, Mathf.Sin(idleTime * .62f) * idlePixels);
-                    enemyRect.anchoredPosition = new Vector2(0, Mathf.Sin(idleTime * .57f + 1.2f) * idlePixels);
-                }
+                battlefield.Idle(EntranceDuration, idleTime, idlePixels);
             }
             FitBattlefield();
         }
@@ -124,18 +123,10 @@ namespace CodingGame.TitleScreen
         {
             IsReady = true;
             readyFrame = Time.frameCount;
-            if (skipGroup) skipGroup.alpha = 0;
+            if (skip) skip.Show(0);
         }
 
-        void SetInteraction(bool value)
-        {
-            menuGroup.interactable = value;
-            menuGroup.blocksRaycasts = value;
-            startButton.interactable = value;
-            quitButton.interactable = value;
-        }
-
-        void LockMenu() => SetInteraction(false);
+        void SetInteraction(bool value) { if (menu) menu.SetInteractable(value); }
 
         public void ConfigureMouseOnlyMenu()
         {
@@ -162,34 +153,21 @@ namespace CodingGame.TitleScreen
 
         void Apply(float time)
         {
-            teamGroup.alpha = Progress(time, openingBlackHold, teamFadeIn) * (1 - Progress(time, openingBlackHold + teamFadeIn + teamHold, teamFadeOut));
-            battlefieldGroup.alpha = Progress(time, TeamEnd, battlefieldFadeIn);
-            if (entranceLayers.Length > 0)
+            if (splash) splash.Show(Progress(time, openingBlackHold, teamFadeIn) * (1 - Progress(time, openingBlackHold + teamFadeIn + teamHold, teamFadeOut)));
+            if (battlefield)
             {
-                friendlyRect.anchoredPosition = enemyRect.anchoredPosition = Vector2.zero;
-                foreach (var layer in entranceLayers) if (layer) layer.Evaluate(time - FactionsStart);
+                battlefield.Show(Progress(time, TeamEnd, battlefieldFadeIn));
+                battlefield.Enter(time - FactionsStart, Progress(time, FactionsStart, factionEntrance));
             }
-            else
-            {
-                float entrance = Progress(time, FactionsStart, factionEntrance);
-                friendlyRect.anchoredPosition = new Vector2(Mathf.Lerp(-1000, 0, entrance), 0);
-                enemyRect.anchoredPosition = new Vector2(Mathf.Lerp(1000, 0, entrance), 0);
-            }
-            logoGroup.alpha = Progress(time, LogoStart, titleFadeIn);
-            logoRect.anchoredPosition = new Vector2(0, Mathf.Lerp(155, 175, logoGroup.alpha));
-            logoRect.localScale = Vector3.one * Mathf.Lerp(.975f, 1, logoGroup.alpha);
-            menuGroup.alpha = Progress(time, MenuStart, menuFadeIn);
-            if (skipGroup) skipGroup.alpha = time > openingBlackHold + .5f && time < TeamEnd ? .55f : 0;
-            if (atmosphere) atmosphere.MotionTime = Mathf.Max(0, time - FactionsStart);
+            if (logo) logo.Show(Progress(time, LogoStart, titleFadeIn));
+            if (menu) menu.Show(Progress(time, MenuStart, menuFadeIn));
+            if (skip) skip.Show(time > openingBlackHold + .5f && time < TeamEnd ? .55f : 0);
             FitBattlefield();
         }
 
         void FitBattlefield()
         {
-            if (!canvasRect || !battlefieldRect) return;
-            Vector2 size = canvasRect.rect.size;
-            float cover = Mathf.Max(size.x / 1920f, size.y / 1080f) * 1.012f;
-            battlefieldRect.localScale = Vector3.one * cover;
+            if (canvasRect && battlefield) battlefield.Fit(canvasRect.rect.size);
         }
 
 #if UNITY_EDITOR

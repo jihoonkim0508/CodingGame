@@ -9,17 +9,19 @@ using UnityEngine.UI;
 namespace CodingGame.Defense.Editor
 {
     // A test's edits to the UI module prefabs, as a person would make them in the prefab (position, size, colour, font size and
-    // sprite), to show they reach the game with no code change (ScreenTour.RunUIModulesEdited). Apply returns how to undo them:
-    // the prefab files written back as they were.
+    // sprite), to show they reach the game with no code change (ScreenTour.RunUIModulesEdited): the goal bar, the Esc menu, the
+    // title's menu, the stage map's island card (the one card every island's card is an instance of) and each of the battle
+    // HUD's modules. Apply returns how to undo them: the prefab files written back as they were.
     public static class UIModuleEdits
     {
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
+        static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
+            UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab };
 
         public static Action Apply()
         {
-            var paths = new[] { Target, EscMenu, UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab };
-            if (!paths.All(File.Exists)) return null;
-            var kept = paths.ToDictionary(p => p, File.ReadAllText);
+            if (!Edited.All(File.Exists)) return null;
+            var before = Edited.Select(File.ReadAllText).ToArray();
             Edit(Target, root =>
             {
                 var bar = (RectTransform)root.transform.Find("Bar");
@@ -39,6 +41,22 @@ namespace CodingGame.Defense.Editor
                 resume.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/Resources/LearningSkins/PlayTriangle.png") ?? resume.sprite; // sprite
                 ((RectTransform)card.Find("SoundRow")).anchoredPosition += new Vector2(0, 10); // position
                 Debug.Log($"[UIModuleEdits] EscMenuUI: card colour {card.GetComponent<Image>().color}, resume sprite {resume.sprite.name}");
+            });
+            Edit(UIScreenModules.MenuPrefab, root =>
+            {
+                var start = (RectTransform)root.transform.Find("Menu/GameStartBtn");
+                start.anchoredPosition += new Vector2(0, 60);                              // position
+                start.sizeDelta *= 1.2f;                                                   // size
+                start.GetComponent<Image>().color = new Color(.6f, 1, .75f);               // colour
+                Debug.Log($"[UIModuleEdits] TitleMenuUI: 게임 시작 at {start.anchoredPosition}, {start.sizeDelta}, colour {start.GetComponent<Image>().color}");
+            });
+            Edit(UIScreenModules.CardPart, root =>
+            {
+                root.GetComponent<Image>().color = new Color(.32f, .12f, .36f, .96f);    // colour
+                var title = root.transform.Find("Island title").GetComponent<TMP_Text>();
+                title.fontSize = 36;                                                       // font size
+                var size = ((RectTransform)root.transform).sizeDelta; ((RectTransform)root.transform).sizeDelta = new Vector2(size.x, size.y + 24); // size
+                Debug.Log($"[UIModuleEdits] StageCard: colour {root.GetComponent<Image>().color}, title {title.fontSize}, {size.y + 24} tall");
             });
             // The battle HUD's modules (2026-11-29): one or two visible edits each.
             Edit(UIModules.WavePrefab, root =>
@@ -80,7 +98,8 @@ namespace CodingGame.Defense.Editor
             });
             return () =>
             {
-                foreach (var (path, text) in kept) { File.WriteAllText(path, text); AssetDatabase.ImportAsset(path); }
+                for (int i = 0; i < Edited.Length; i++) File.WriteAllText(Edited[i], before[i]);
+                foreach (var path in Edited) AssetDatabase.ImportAsset(path);
                 Debug.Log("[UIModuleEdits] prefabs put back");
             };
         }

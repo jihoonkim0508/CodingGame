@@ -14,7 +14,7 @@ namespace CodingGame.StageMap
             {
                 var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>() ?? canvas.gameObject.AddComponent<UnityEngine.UI.CanvasScaler>();
                 scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = StageMapHUD.ReferenceResolution;
+                scaler.referenceResolution = new Vector2(1920, 1080);
                 scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
                 scaler.matchWidthOrHeight = .5f;
             }

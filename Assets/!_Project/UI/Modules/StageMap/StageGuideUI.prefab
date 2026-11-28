@@ -12,8 +12,10 @@ GameObject:
   - component: {fileID: 3222674437912752086}
   - component: {fileID: 6431077172944528741}
   - component: {fileID: 8488583383783811884}
+  - component: {fileID: 1411231994613237790}
+  - component: {fileID: 7168306323772358925}
   m_Layer: 0
-  m_Name: GuideDialogue
+  m_Name: StageGuideUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -28,7 +30,7 @@ RectTransform:
   m_GameObject: {fileID: 756326385635890687}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 132896592981066083}
@@ -97,6 +99,34 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!114 &1411231994613237790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 756326385635890687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e17297fa6a8b3f4888bdd36ef1fa549, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.StageMap.StageGuideView
+  group: {fileID: 8488583383783811884}
+  line: {fileID: 3698417745574616956}
+--- !u!114 &7168306323772358925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 756326385635890687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9af92f5cd32888645be3dce22576635b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.StageMap.StageGuideController
+  view: {fileID: 1411231994613237790}
+  fadeSeconds: 0.35
 --- !u!1 &1124642680299737910
 GameObject:
   m_ObjectHideFlags: 0

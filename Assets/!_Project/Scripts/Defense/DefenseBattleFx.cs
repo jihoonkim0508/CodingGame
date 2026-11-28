@@ -86,20 +86,27 @@ namespace CodingGame.Defense
         // ---- The look.
         Volume volume; Bloom bloom; Vignette vignette; ColorAdjustments grade; ChromaticAberration aberration;
         float bloomKick;
+        // The battle's look at rest (the edit scenes Robots and Enemies save a copy, UIScreenModules.BuildEditScenes).
+        public static VolumeProfile NewLook()
+        {
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            // Only HDR glows bloom (effects, the props' glow parts); white UI-like text on the map stays crisp.
+            var bloom = profile.Add<Bloom>(true); bloom.threshold.Override(1.2f); bloom.intensity.Override(.45f); bloom.scatter.Override(.55f);
+            bloom.highQualityFiltering.Override(false);
+            var vignette = profile.Add<Vignette>(true); vignette.intensity.Override(.2f); vignette.smoothness.Override(.45f); vignette.color.Override(Color.black);
+            var grade = profile.Add<ColorAdjustments>(true); grade.contrast.Override(6); grade.saturation.Override(8);
+            profile.Add<ChromaticAberration>(true).intensity.Override(0);
+            profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.None); // the URP asset's default profile would tone-map the art
+            return profile;
+        }
         void BuildLook()
         {
             volume = new GameObject("Battle look", typeof(Volume)).GetComponent<Volume>();
             volume.transform.SetParent(root, false);
             volume.isGlobal = true; volume.priority = 10;
-            var profile = ScriptableObject.CreateInstance<VolumeProfile>(); made.Add(profile);
+            var profile = NewLook(); made.Add(profile);
             volume.sharedProfile = profile;
-            // Only HDR glows bloom (effects, the props' glow parts); white UI-like text on the map stays crisp.
-            bloom = profile.Add<Bloom>(true); bloom.threshold.Override(1.2f); bloom.intensity.Override(.45f); bloom.scatter.Override(.55f);
-            bloom.highQualityFiltering.Override(false);
-            vignette = profile.Add<Vignette>(true); vignette.intensity.Override(.2f); vignette.smoothness.Override(.45f); vignette.color.Override(Color.black);
-            grade = profile.Add<ColorAdjustments>(true); grade.contrast.Override(6); grade.saturation.Override(8);
-            aberration = profile.Add<ChromaticAberration>(true); aberration.intensity.Override(0);
-            profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.None); // the URP asset's default profile would tone-map the art
+            profile.TryGet(out bloom); profile.TryGet(out vignette); profile.TryGet(out grade); profile.TryGet(out aberration);
             var data = view.GetUniversalAdditionalCameraData();
             if (data) data.renderPostProcessing = true;
         }

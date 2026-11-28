@@ -480,7 +480,7 @@ namespace CodingGame.Defense.Editor
             var node = Object.FindObjectsByType<CodingGame.StageMap.StageNode>(FindObjectsSortMode.None).FirstOrDefault(n => n.State == CodingGame.StageMap.StageState.Available);
             if (!node) { Fail("들어갈 수 있는 스테이지가 없음"); yield break; }
             double clicked = EditorApplication.timeSinceStartup;
-            controller.GetType().GetMethod("Enter", Private).Invoke(controller, new object[] { node });
+            controller.Enter(node);
             // After the camera lands, during the fade: no second "여기를 클릭!".
             yield return CodingGame.StageMap.StageCameraController.Duration + .05f;
             Check(Field<bool>(controller, "entering"), "스테이지를 고른 뒤에는 '여기를 클릭!' 안내를 그리지 않음");

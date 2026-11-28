@@ -142,8 +142,9 @@ namespace CodingGame.Defense.Editor
 
         // 11차 116, 117: the stage map's 디버 talks in the battle's dialogue box. A copy of the Defense scene's DialoguePanel (the
         // speech bubble, 디버's picture, Jalnan name, A2Z line) on its own overlay canvas at the top middle, without the battle's
-        // view script, page arrows or hint; nothing on it takes clicks, so the map under it still does.
-        const string GuidePrefab = "Assets/!_Project/Resources/UI/GuideDialogue.prefab";
+        // view script, page arrows or hint; nothing on it takes clicks, so the map under it still does. Since 2026-11-29 it is the
+        // StageGuideUI module (its view and controller added here too).
+        const string GuidePrefab = UIScreenModules.GuidePrefab;
         public static void BuildGuideDialogue()
         {
             var defense = SceneManager.GetSceneByPath(Scene);
@@ -175,6 +176,7 @@ namespace CodingGame.Defense.Editor
                     var speaker = panel.Find("SpeakerName").GetComponent<TMP_Text>();
                     speaker.text = StageMap.StageMapController.GuideSpeaker; speaker.font = jalnan; speaker.fontSharedMaterial = jalnan.material; speaker.fontStyle = FontStyles.Normal;
                     panel.Find("Dialogue").GetComponent<TMP_Text>().text = "오류 코드가 몰려오고 있어! 빛나는 섬을 눌러 줘!";
+                    root.name = "StageGuideUI"; UIScreenModules.GuideParts(root);
                     PrefabUtility.SaveAsPrefabAsset(root, GuidePrefab);
                 }
                 finally { EditorSceneManager.ClosePreviewScene(preview); }
@@ -184,29 +186,8 @@ namespace CodingGame.Defense.Editor
         }
         const float GuideTop = 16;
 
-        // The stage map's lock badges: Kenney's lock, closed and open (Board Game Icons, CC0), on a rounded badge with a soft
-        // glow; only the badges in Stage.unity are built again.
-        const string StageScene = "Assets/!_Project/Scenes/Stage.unity", LockIcons = "Assets/ThirdParty/Kenney/BoardGameIcons/", UISprites = "Assets/!_Project/Resources/UI/";
-        static Sprite LockSprite(string path)
-        {
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            return sprite ? sprite : throw new InvalidOperationException(path + " is not a sprite");
-        }
-        public static void StageLockIcon()
-        {
-            var scene = SceneManager.GetSceneByPath(StageScene);
-            bool opened = !scene.isLoaded;
-            if (opened) scene = EditorSceneManager.OpenScene(StageScene, OpenSceneMode.Additive);
-            try
-            {
-                Sprite closed = LockSprite(LockIcons + "lock_closed.png"), open = LockSprite(LockIcons + "lock_open.png");
-                Sprite plate = LockSprite(UISprites + "ui_fill.png"), glow = LockSprite(UISprites + "ui_glow.png");
-                foreach (var hud in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<StageMapHUD>(true)))
-                { hud.RebuildLocks(closed, open, plate, glow); EditorUtility.SetDirty(hud); }
-                EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
-            }
-            finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
-        }
+        // (The stage map's lock badges, Kenney's lock closed and open on a rounded badge with a soft glow, are the StageLocksUI
+        // module's prefab since 2026-11-29; its sprites are set there.)
 
         // Where a rect sits on its canvas, in canvas units.
         static Rect Box(RectTransform rect, RectTransform canvas)

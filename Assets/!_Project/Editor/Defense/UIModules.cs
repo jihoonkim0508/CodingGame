@@ -740,18 +740,22 @@ namespace CodingGame.Defense.Editor
         }
 
         // ---- the editing scene ----
-        // The battle's modules in its draw order (PlayerCanvas), other modules by name after them, the Esc menu and the start
-        // check (their own canvases, order 90) last.
-        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "ResultUI", "GuideUI" }, Last = { "EscMenuUI", "ConfirmUI" };
+        // The battle's modules in a Battle group box, in the battle's draw order (PlayerCanvas, the start check last); other
+        // modules by name after it, the Esc menu last.
+        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "ResultUI", "GuideUI", "ConfirmUI" };
+        // Off when UI.unity opens, so it shows the battle HUD as it prepares rather than every screen on top of each other:
+        // the title's and the map's groups, the full-screen overlays (the result, 디버 beside it, the start check), the Esc menu.
+        static readonly string[] OffAtOpen = { "Title", "StageMap", "ResultUI", "GuideUI", "ConfirmUI", "EscMenuUI" };
         static int EditingOrder(string path)
         {
             var name = Path.GetFileNameWithoutExtension(path);
-            int battle = Array.IndexOf(Battle, name), last = Array.IndexOf(Last, name);
-            return battle >= 0 ? battle : last >= 0 ? 200 + last : 100;
+            int battle = Array.IndexOf(Battle, name);
+            return battle >= 0 ? battle : name == "EscMenuUI" ? 200 : 100;
         }
-        // A camera, an EventSystem and a canvas with the battle canvas's scaler; one top-level box per module (its prefab
-        // instance), switched on and off with its active checkbox.
-        static void BuildEditingScene()
+        // A camera, an EventSystem and a canvas with the battle canvas's scaler; one box per module (its prefab instance),
+        // switched on and off with its active checkbox. A screen's modules go in a group box named after it (Title and StageMap
+        // from their subfolders, UIScreenModules, behind the rest; Battle), each still its own box.
+        public static void BuildEditingScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
@@ -762,11 +766,15 @@ namespace CodingGame.Defense.Editor
             var scaler = canvas.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; scaler.matchWidthOrHeight = .5f;
+            UIScreenModules.PlaceGroups(canvas.transform);
+            var battle = Stretch(NewRect("Battle", canvas.transform));
             foreach (var path in Directory.GetFiles(Folder, "*.prefab").Select(p => p.Replace('\\', '/')).OrderBy(EditingOrder).ThenBy(p => p))
             {
-                var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), canvas.transform);
+                var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), Battle.Contains(Path.GetFileNameWithoutExtension(path)) ? battle : canvas.transform);
                 Stretch((RectTransform)module.transform);
             }
+            foreach (var box in canvas.GetComponentsInChildren<RectTransform>(true).Where(r => OffAtOpen.Contains(r.name) && (r.parent == canvas.transform || r.parent == battle)))
+                box.gameObject.SetActive(false);
             EditorSceneManager.SaveScene(scene, EditingScene);
         }
 
