@@ -78,15 +78,12 @@ namespace CodingGame.Defense.Editor
         {
             // (The core bar it once placed over the scene's core is a world object since 2026-11-28, DefenseCoreHealthBar.)
             var battle = All<DefenseBattle>(scene).First();
-            foreach (var hud in All<DefensePlayerHUD>(scene)) hud.Bake(battle.EditorCampaign.robots);
             // What the HUD built the first time it needed it (the wave call, combat numbers, the leak glow, Play buttons,
             // the result banner and stars, 디버's corner, debrief cards, the Esc menu, the stage-restart button).
-            var glow = SaveSprite("LeakEdgeGlow", DefensePlayerHUD.EdgeGlowTexture());
+            SaveSprite("LeakEdgeGlow", FeedbackView.EdgeGlowTexture()); // the FeedbackUI module's leak glow
             var triangle = SaveSprite("PlayTriangle", DefensePlayerHUD.PlayTriangleTexture());
-            // 디버's art (the old square-head faces are gone).
-            var guide = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobot.png");
-            var guideSurprised = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobotSurprised.png");
-            foreach (var hud in All<DefensePlayerHUD>(scene)) { hud.BakeParts(glow, triangle, guide, guideSurprised); EditorUtility.SetDirty(hud); }
+            foreach (var hud in All<DefensePlayerHUD>(scene)) { hud.BakeParts(triangle); EditorUtility.SetDirty(hud); }
+            var guideSurprised = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobotSurprised.png"); // the boss warning's 디버
             // 127: the system alarm (1-1's boot alert) and the boss warning, with their textures and the alarm's letter
             // material as assets.
             var alarmGlow = AlarmGlow();
@@ -319,6 +316,9 @@ namespace CodingGame.Defense.Editor
         // ...as a top-level box on that canvas.
         static bool OnCanvas(Scene scene, string prefab, Transform canvas) => All<Transform>(scene).Any(t => t.parent == canvas
             && PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject) && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == prefab);
+        // A baked part left directly under PlayerCanvas (a module's replaced it).
+        static bool PlayerCanvasHas(Scene scene, params string[] names) =>
+            All<Canvas>(scene).First(c => c.name == "PlayerCanvas").transform.Cast<Transform>().Any(t => names.Contains(t.name));
 
         public static void Verify()
         {
@@ -384,7 +384,7 @@ namespace CodingGame.Defense.Editor
                 Check(left.Length == 0, $"126 the battle's body texts are saved in Pretendard Bold ({left.Length} left)");
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Defense/DefenseBattle.cs").Contains("UITheme.BoldBody"), "126 no body-font pass when the battle starts");
                 Check(GoalBanner(defense).GetComponent<Canvas>(), "132 the goal banner has its own canvas");
-                var unbaked = All<DefensePlayerHUD>(defense).Where(c => !c.Baked || !c.PartsBaked).Select(c => c.name)
+                var unbaked = All<DefensePlayerHUD>(defense).Where(c => !c.PartsBaked).Select(c => c.name)
                     .Concat(All<DefenseCodeEditor>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<DefenseAttackPreview>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<TutorialPointer>(defense).Where(c => !c.Baked).Select(c => c.name))
@@ -395,6 +395,26 @@ namespace CodingGame.Defense.Editor
                     "164 the battle's Esc menu (with its anti-aliasing row) is the EscMenuUI module, wired to the HUD");
                 Check(HasModule(defense, UIModules.TargetPrefab) && All<TargetController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue),
                     "the goal bar is the TargetUI module, wired to the battle");
+                Check(HasModule(defense, UIModules.WavePrefab) && All<WaveController>(defense).All(c => { var so = new SerializedObject(c);
+                    return so.FindProperty("battle").objectReferenceValue && so.FindProperty("goal").objectReferenceValue; }) && !PlayerCanvasHas(defense, "UpcomingCards", "Wave call"),
+                    "the next-wave panel, pause/speed and the wave call are the WaveUI module, wired to the battle and the goal bar (no baked copy left)");
+                Check(HasModule(defense, UIModules.DeckPrefab) && All<DeckController>(defense).All(c => { var so = new SerializedObject(c);
+                    return so.FindProperty("battle").objectReferenceValue && so.FindProperty("battleCamera").objectReferenceValue; })
+                    && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("deck").objectReferenceValue) && !PlayerCanvasHas(defense, "Deck", "RobotActions")
+                    && All<Canvas>(defense).First(c => c.name == "PlayerCanvas").transform.Find("Robot status").childCount == 0,
+                    "the dock, the robot cards, the action menu and the Play buttons are the DeckUI module, wired to the battle, its camera and the HUD (no baked copy left)");
+                Check(HasModule(defense, UIModules.ResultPrefab) && All<ResultController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue)
+                    && !PlayerCanvasHas(defense, "Reward", "Result banner"),
+                    "the result banner and card (stars, rewards, debrief, 스테이지 처음부터) are the ResultUI module, wired to the battle (no baked copy left)");
+                Check(HasModule(defense, UIModules.GuidePrefab) && All<GuideController>(defense).All(c => { var so = new SerializedObject(c);
+                    return so.FindProperty("battle").objectReferenceValue && so.FindProperty("result").objectReferenceValue; }),
+                    "디버's corner beside the result card is the GuideUI module, wired to the battle and the result");
+                Check(HasModule(defense, UIModules.FeedbackPrefab) && All<FeedbackController>(defense).All(c => { var so = new SerializedObject(c);
+                    return so.FindProperty("battle").objectReferenceValue && so.FindProperty("battleCamera").objectReferenceValue && so.FindProperty("coinTarget").objectReferenceValue; })
+                    && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("feedback").objectReferenceValue) && !PlayerCanvasHas(defense, "Combat text", "Leak flash", "PlacementToast"),
+                    "combat numbers, kill coins, the leak glow and the placement error are the FeedbackUI module, wired to the battle, its camera, the coin count and the HUD (no baked copy left)");
+                Check(HasModule(defense, UIModules.ConfirmPrefab) && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("confirm").objectReferenceValue),
+                    "the start check is the ConfirmUI module, wired to the HUD");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
                 Check(File.Exists(UIScreenModules.RobotsScene) && File.Exists(UIScreenModules.EnemiesScene) && EditorBuildSettings.scenes.All(s => !s.path.StartsWith(UIScreenModules.EditFolder)),
                     "the edit scenes Robots and Enemies exist and are not in Build Settings");

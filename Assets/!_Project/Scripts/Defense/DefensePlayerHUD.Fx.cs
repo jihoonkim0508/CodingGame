@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
-    // The battle presentation's HUD parts (2026-11-25), built at runtime under the layers the HUD already has:
-    // the code hologram over each running robot, coins flying into the header, the wave call's band, the running pill's dots.
+    // The battle presentation's HUD part (2026-11-25), built at runtime under the layer the HUD already has: the code
+    // hologram over each running robot. (The coins flying into the header are the FeedbackUI module's.)
     public sealed partial class DefensePlayerHUD
     {
         // ---- The code hologram: over each robot whose function runs, the line it stands at, in Python, on a dark glass chip
@@ -49,7 +49,7 @@ namespace CodingGame.Defense
                 foreach (var bot in sim.Robots)
                 {
                     var program = bot.Program;
-                    if (program == null || !program.Running || program.Fault != null || robotActions.gameObject.activeSelf && bot.Id == battle.SelectedId) continue;
+                    if (program == null || !program.Running || program.Fault != null || deck && deck.ActionsOpen && bot.Id == battle.SelectedId) continue;
                     goneHolograms.Remove(bot.Id);
                     if (!holograms.TryGetValue(bot.Id, out var h))
                     {
@@ -129,7 +129,7 @@ namespace CodingGame.Defense
             var size = mark.GetComponent<LayoutElement>(); size.preferredWidth = size.preferredHeight = 13;
             var text = new GameObject("Line", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             text.rectTransform.SetParent(rect, false);
-            text.font = UITheme.Bold ? UITheme.Bold : rewardItems.font; text.fontSize = 19; text.color = HoloText;
+            text.font = UITheme.Bold ? UITheme.Bold : counters.font; text.fontSize = 19; text.color = HoloText;
             text.alignment = TextAlignmentOptions.MidlineLeft; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false; text.richText = true;
             // The tail under the chip, pointing down at the robot.
             var tail = new GameObject("Tail", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).GetComponent<Image>();
@@ -172,102 +172,5 @@ namespace CodingGame.Defense
             return condition ? K + "if" + X + " " + Short(PythonTreeCompiler.ExpressionText(b)) + ":" : F + label + X;
         }
 
-        // ---- Coins: a gold coin with "+n" pops where the enemy fell and arcs into the header's coin count, which bumps.
-        sealed class Coin { public RectTransform rect; public TextMeshProUGUI amount; public Vector2 from; public float born; }
-        readonly List<Coin> coins = new List<Coin>();
-        float coinLandedAt = -9;
-        const float CoinSeconds = .75f;
-        void FlyCoin(System.Numerics.Vector2 position, int amount)
-        {
-            if (!floaterLayer) BuildFloaterLayer();
-            var canvas = (RectTransform)canvasRoot.transform;
-            Coin coin = null;
-            foreach (var c in coins) if (!c.rect.gameObject.activeSelf) { coin = c; break; }
-            if (coin == null && coins.Count < 16) coins.Add(coin = MakeCoin());
-            if (coin == null) { coin = coins[0]; foreach (var c in coins) if (c.born < coin.born) coin = c; }
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, battleCamera.WorldToScreenPoint(DefenseViews.World(position, EnemyHeadHeight)), null, out coin.from);
-            coin.amount.text = "+" + amount; coin.born = Time.unscaledTime;
-            coin.rect.anchoredPosition = coin.from; coin.rect.gameObject.SetActive(true);
-        }
-        Coin MakeCoin()
-        {
-            var face = new GameObject("Coin", typeof(RectTransform), typeof(Image), typeof(Outline)).GetComponent<Image>();
-            face.rectTransform.SetParent(floaterLayer, false); face.rectTransform.sizeDelta = new Vector2(30, 30);
-            UITheme.Style(face, UITheme.Circle, UITheme.Sunny); face.raycastTarget = false;
-            var rim = face.GetComponent<Outline>(); rim.effectColor = new Color(.55f, .3f, 0, .9f); rim.effectDistance = new Vector2(2, -2);
-            var shine = new GameObject("Shine", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            shine.rectTransform.SetParent(face.rectTransform, false); shine.rectTransform.sizeDelta = new Vector2(12, 12); shine.rectTransform.anchoredPosition = new Vector2(-5, 5);
-            UITheme.Style(shine, UITheme.Circle, new Color(1, 1, 1, .75f)); shine.raycastTarget = false;
-            var label = new GameObject("Amount", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(face.rectTransform, false); label.rectTransform.sizeDelta = new Vector2(80, 34);
-            label.rectTransform.anchoredPosition = new Vector2(52, 0);
-            label.alignment = TextAlignmentOptions.MidlineLeft; label.textWrappingMode = TextWrappingModes.NoWrap; label.raycastTarget = false;
-            if (UITheme.Display && UITheme.Label) { label.font = UITheme.Display; label.fontSharedMaterial = UITheme.Label; } else label.font = rewardItems.font;
-            label.fontSize = 28; label.color = new Color(1, .85f, .4f);
-            face.gameObject.SetActive(false);
-            return new Coin { rect = face.rectTransform, amount = label };
-        }
-        void AnimateCoins()
-        {
-            if (coins.Count == 0 || !coinCounter) return;
-            var canvas = (RectTransform)canvasRoot.transform;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, RectTransformUtility.WorldToScreenPoint(null, coinCounter.transform.position), null, out var to);
-            to += Vector2.left * 34; // the coin goes into the count's left side, where the word 코인 ends
-            float now = Time.unscaledTime;
-            foreach (var c in coins)
-            {
-                if (!c.rect.gameObject.activeSelf) continue;
-                float k = (now - c.born) / CoinSeconds;
-                if (k >= 1) { c.rect.gameObject.SetActive(false); coinLandedAt = now; continue; }
-                // A short hop up where it fell (the first fifth), then an arc into the counter, shrinking.
-                float hop = Mathf.Clamp01(k / .2f), fly = Mathf.Clamp01((k - .2f) / .8f), e = fly * fly * (3 - 2 * fly);
-                var start = c.from + Vector2.up * (40 * Mathf.Sin(hop * Mathf.PI * .5f));
-                var mid = Vector2.Lerp(start, to, .5f) + Vector2.up * 140;
-                var p = Vector2.Lerp(Vector2.Lerp(start, mid, e), Vector2.Lerp(mid, to, e), e);
-                c.rect.anchoredPosition = p;
-                c.rect.localScale = Vector3.one * (hop < 1 ? .6f + .6f * hop : Mathf.Lerp(1.2f, .7f, e));
-                c.amount.alpha = 1 - fly;
-            }
-            float bump = Mathf.Clamp01(1 - (now - coinLandedAt) / .25f);
-            coinCounter.transform.localScale = Vector3.one * (1 + .3f * bump * bump);
-        }
-
-        // ---- The wave call's band: a dark strip with gold edges opens across the screen behind the words, then closes.
-        Image waveBand;
-        RectTransform WaveBand()
-        {
-            if (waveBand) return waveBand.rectTransform;
-            waveBand = new GameObject("Wave band", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            var rect = waveBand.rectTransform; rect.SetParent(canvasRoot.transform, false);
-            rect.anchorMin = new Vector2(0, .5f); rect.anchorMax = new Vector2(1, .5f); rect.pivot = new Vector2(.5f, .5f);
-            rect.sizeDelta = new Vector2(0, 230); rect.anchoredPosition = new Vector2(0, 104);
-            waveBand.color = new Color(.06f, .09f, .16f, .78f); waveBand.raycastTarget = false;
-            foreach (float y in new[] { 0f, 1f })
-            {
-                var line = new GameObject("Edge", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                line.rectTransform.SetParent(rect, false); line.raycastTarget = false;
-                line.rectTransform.anchorMin = new Vector2(0, y); line.rectTransform.anchorMax = new Vector2(1, y); line.rectTransform.pivot = new Vector2(.5f, y);
-                line.rectTransform.sizeDelta = new Vector2(0, 5);
-            }
-            waveBand.gameObject.SetActive(false);
-            return rect;
-        }
-        void AnimateWaveBand(float t, bool shown, Color accent)
-        {
-            if (!waveBand) return;
-            waveBand.gameObject.SetActive(shown);
-            if (!shown) return;
-            float open = t < .16f ? Mathf.SmoothStep(0, 1, t / .16f) : t > WaveCallSeconds - .3f ? Mathf.SmoothStep(1, 0, (t - (WaveCallSeconds - .3f)) / .3f) : 1;
-            waveBand.rectTransform.localScale = new Vector3(1, open, 1);
-            foreach (Transform edge in waveBand.transform) if (edge.TryGetComponent<Image>(out var line)) line.color = new Color(accent.r, accent.g, accent.b, .9f);
-        }
-
-        // ---- The running pill's dots light one after another (a function at work).
-        static readonly string[] Dots =
-        {
-            "<voffset=-0.14em><alpha=#FF>·<alpha=#77>··</voffset>", "<voffset=-0.14em><alpha=#77>·<alpha=#FF>·<alpha=#77>·</voffset>",
-            "<voffset=-0.14em><alpha=#77>··<alpha=#FF>·</voffset>",
-        };
-        static string RunningDots() => Dots[(int)(Time.unscaledTime * 5) % 3];
     }
 }

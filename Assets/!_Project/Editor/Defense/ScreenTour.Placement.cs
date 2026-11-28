@@ -43,7 +43,7 @@ namespace CodingGame.Defense.Editor
                 yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
                 yield return Seconds(lesson ? 4 : 1.5);
                 var hud = Object.FindFirstObjectByType<DefensePlayerHUD>();
-                var canvas = Private<GameObject>(hud, "combatControls").transform.parent;
+                var canvas = Private<GameObject>(hud, "canvasRoot").transform;
                 string Box(string path) => canvas.Find(path) is RectTransform r && r.gameObject.activeInHierarchy ? R(r) : "-";
                 var info = (RectTransform)canvas.Find("Header/Info"); var c = new Vector3[4]; info.GetWorldCorners(c);
                 var mark = Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y);

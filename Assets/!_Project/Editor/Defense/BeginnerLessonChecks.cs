@@ -352,8 +352,8 @@ namespace CodingGame.Defense.Editor
             // Told about in 1-2 (A04, A05), pause and speed work in its free play at once.
             if (key == "2/B01" && !director.IsActive && sim.Phase == BattlePhase.Running && !controlsTried)
             {
-                var hud = Field<DefensePlayerHUD>(battle, "playerHUD");
-                Button pause = Field<Button>(hud, "pauseButton"), speed = Field<Button>(hud, "speedButton");
+                var wave = UnityEngine.Object.FindFirstObjectByType<WaveView>(); // the WaveUI module's pause and speed
+                Button pause = Field<Button>(wave, "pause"), speed = Field<Button>(wave, "speed");
                 pause.onClick.Invoke(); Require(sim.Phase == BattlePhase.Paused, "Pause did not stop 1-2's battle");
                 pause.onClick.Invoke(); Require(sim.Phase == BattlePhase.Running, "Continue did not resume 1-2's battle");
                 Require(battle.SpeedUnlocked && speed.interactable, "Speed is locked in 1-2's free play");
@@ -379,7 +379,7 @@ namespace CodingGame.Defense.Editor
                 Require(director.BattlePace == 0, "The battle runs under a line at " + key);
             if (key == "1/E04" || key == "1/E04d")
             {
-                var speed = Field<Button>(Field<DefensePlayerHUD>(battle, "playerHUD"), "speedButton");
+                var speed = Field<Button>(UnityEngine.Object.FindFirstObjectByType<WaveView>(), "speed");
                 Require(!battle.SpeedUnlocked && !speed.interactable && battle.BattleSpeed == 1,
                     "Speed is available in 1-1 at " + key);
                 battle.ToggleSpeed();
@@ -435,7 +435,7 @@ namespace CodingGame.Defense.Editor
             {
                 if (key == "1/B02")
                 {
-                    var button = Field<Button[]>(Field<DefensePlayerHUD>(battle, "playerHUD"), "robotButtons")[1];
+                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[1]; // the DeckUI module's card
                     battle.BeginRobotDrag(1);
                     battle.EndRobotDrag(RectTransformUtility.WorldToScreenPoint(null, button.transform.position));
                     Require(Field<int>(battle, "palette") == 1 && sim.Robots.Count == 0,

@@ -6,58 +6,62 @@ namespace CodingGame.Defense
 {
     // The goal bar's controller, on the TargetUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Every wave shows its lesson's goal while preparing and fighting; a tutorial line at the top or centred hides it, so the
-    // bar never covers the line. While it shows, the HUD parts under its place move just below it, each group as one: the
-    // next-wave tab and cards, and the pause/speed buttons; the i (block guide) beside it only when the bar, as wide as its
-    // line, comes within gap px of it sideways. The groups are scene objects, set on the scene's instance.
+    // bar never covers the line. What sits under the bar's place keeps clear of it: other modules ask Drop how far their
+    // parts must move down (WaveController: the next-wave panel and the pause/speed buttons, each group as one), and the i
+    // (block guide, a header part set on the scene's instance) moves below it only when the bar, as wide as its line, comes
+    // within gap px of it sideways.
     public sealed class TargetController : MonoBehaviour
     {
         [SerializeField] TargetView view;
         [SerializeField] DefenseBattle battle;
-        [SerializeField, Tooltip("Next-wave tab, label and cards: below the bar while it shows")] RectTransform[] nextWave = Array.Empty<RectTransform>();
-        [SerializeField, Tooltip("Pause and speed buttons: below the bar while it shows")] RectTransform[] combat = Array.Empty<RectTransform>();
         [SerializeField, Tooltip("The i: below the bar only when the bar reaches over it")] RectTransform[] beside = Array.Empty<RectTransform>();
         [SerializeField] float gap = 8;
 
-        Vector2[] nextWaveAt, combatAt, besideAt;
-        bool lowered;
+        Vector2[] besideAt;
+        float besideDrop;
+        bool shown;
         readonly Vector3[] barCorners = new Vector3[4], partCorners = new Vector3[4];
 
         void LateUpdate()
         {
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !view) return;
-            if (nextWaveAt == null) // where the scene puts them, once every Start has run
+            if (besideAt == null) // where the scene puts them, once every Start has run
             {
-                nextWave = nextWave.Where(r => r).ToArray(); combat = combat.Where(r => r).ToArray(); beside = beside.Where(r => r).ToArray();
-                nextWaveAt = nextWave.Select(r => r.anchoredPosition).ToArray(); combatAt = combat.Select(r => r.anchoredPosition).ToArray(); besideAt = beside.Select(r => r.anchoredPosition).ToArray();
+                beside = beside.Where(r => r).ToArray();
+                besideAt = beside.Select(r => r.anchoredPosition).ToArray();
             }
             bool ended = sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
             string goal = sim.Lesson?.goal;
             var line = battle.Tutorial ? battle.Tutorial.DialogueView : null;
             bool show = !string.IsNullOrEmpty(goal) && sim.Phase != BattlePhase.Reward && !ended && !(line && line.IsVisible && (line.AtTop || line.IsCentered));
             if (show) view.Show(goal); else view.Hide();
-            if (show != lowered) { lowered = show; Lower(nextWave, nextWaveAt, false); Lower(combat, combatAt, false); Lower(beside, besideAt, true); }
-            else if (view.Refitted) Lower(beside, besideAt, true); // the i by the bar's new width
+            if (show != shown || view.Refitted) // the i by the bar's new width
+            {
+                shown = show;
+                float drop = Drop(beside, besideDrop, true);
+                if (drop != besideDrop) { besideDrop = drop; for (int i = 0; i < beside.Length; i++) beside[i].anchoredPosition = besideAt[i] + Vector2.down * drop; }
+            }
             if (show && battle.Tutorial) battle.Tutorial.RegisterUITarget(TutorialKeys.Goal, view.Bar);
         }
 
-        // Back where the scene puts them, then, while the bar shows, down by what the group needs to clear the bar's resting
-        // place by gap px.
-        void Lower(RectTransform[] parts, Vector2[] at, bool onlyUnder)
+        // How far down (in the parts' canvas units) a group of parts, now `lowered` below where they rest, must sit to clear the
+        // bar's resting place by gap px: 0 while the bar is hidden (or switched off). onlyUnder: 0 too unless the bar reaches
+        // over the group sideways.
+        public float Drop(RectTransform[] parts, float lowered, bool onlyUnder = false)
         {
-            for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = at[i];
-            if (!lowered || parts.Length == 0) return;
+            if (!isActiveAndEnabled || !view || !view.Shown || parts == null || parts.Length == 0 || !parts[0]) return 0;
             view.RestingCorners(barCorners);
             var s = parts[0].lossyScale;
             float top = float.MinValue; bool under = !onlyUnder;
             foreach (var r in parts)
             {
+                if (!r) continue;
                 r.GetWorldCorners(partCorners); top = Mathf.Max(top, partCorners[1].y);
                 under |= partCorners[2].x > barCorners[0].x - gap * s.x && partCorners[0].x < barCorners[2].x + gap * s.x;
             }
-            if (!under) return;
-            float drop = Mathf.Max(0, top - barCorners[0].y + gap * s.y) / s.y;
-            for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = at[i] + Vector2.down * drop;
+            if (!under) return 0;
+            return Mathf.Max(0, top + lowered * s.y - barCorners[0].y + gap * s.y) / s.y;
         }
     }
 }

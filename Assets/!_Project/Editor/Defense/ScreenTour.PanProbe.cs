@@ -99,12 +99,12 @@ namespace CodingGame.Defense.Editor
                     }
                     // The HUD's Play buttons under the robots (placed from the battle's Update): each one's offset from its
                     // robot's foot on screen, against the offset while the camera stood still.
-                    hud ??= Object.FindFirstObjectByType<DefensePlayerHUD>();
-                    var buttons = (System.Collections.IList)typeof(DefensePlayerHUD).GetField("playButtons", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(hud);
+                    deck ??= Object.FindFirstObjectByType<DeckView>(); // the DeckUI module's Play buttons
+                    var buttons = deck.Plays;
                     var robots = TutorialWatcher.OrderedRobots(battle.Simulation).Where(r => r.Program != null && !r.Program.IsEmpty && r.Program.Fault == null).ToList();
                     for (int i = 0; i < buttons.Count && i < robots.Count; i++)
                     {
-                        var rect = (RectTransform)((UnityEngine.UI.Button)buttons[i].GetType().GetField("Item1").GetValue(buttons[i])).transform;
+                        var rect = (RectTransform)buttons[i].transform;
                         if (!rect.gameObject.activeInHierarchy) continue;
                         var root = rect.GetComponentInParent<Canvas>().rootCanvas;
                         var offset = RectTransformUtility.WorldToScreenPoint(root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera, rect.position) -
@@ -114,7 +114,7 @@ namespace CodingGame.Defense.Editor
                     }
                 }
             }
-            DefenseBattle battle; DefensePlayerHUD hud;
+            DefenseBattle battle; DeckView deck;
             readonly Dictionary<int, Vector2> still = new Dictionary<int, Vector2>();
         }
         static string Spread(List<float> values, string unit)
