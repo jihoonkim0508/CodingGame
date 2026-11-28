@@ -1,7 +1,7 @@
 // Run with Unity MCP eval_file while Defense.unity is playing. Resets this test run.
 if (!UnityEditor.EditorApplication.isPlaying) return "Play Mode required";
 var battle = UnityEngine.GameObject.Find("DefenseBattle").GetComponent<CodingGame.Defense.DefenseBattle>();
-var editor = battle.GetComponent<CodingGame.Defense.DefenseCodeEditor>();
+var editor = battle.CodeEditor;
 var preview = battle.GetComponent<CodingGame.Defense.DefenseAttackPreview>();
 var label = (TMPro.TMP_Text)new UnityEditor.SerializedObject(preview).FindProperty("status").objectReferenceValue;
 // Mirrors the robot panel: open the selected robot's preview, or close it.

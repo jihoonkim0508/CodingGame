@@ -27,7 +27,7 @@ namespace CodingGame.Defense.Editor
     // BuildFeedback (FeedbackUI). A prefab already there is kept; only its placement and UI.unity are done again.
     // After a merge took another branch's Defense.unity or UI.unity: PlaceAll puts every module back in both from the prefabs
     // (its earlier instance, or any baked part still there, gives way; references into and out of them follow).
-    public static class UIModules
+    public static partial class UIModules
     {
         public const string Folder = "Assets/!_Project/UI/Modules", EditingScene = "Assets/!_Project/Scenes/UI.unity";
         const string Scenes = "Assets/!_Project/Scenes/", Mixer = "Assets/!_Project/Resources/Audio/GameMixer.mixer";
@@ -168,6 +168,12 @@ namespace CodingGame.Defense.Editor
             PlaceResult(scene);
             PlaceGuide(scene);
             PlaceConfirm(scene);
+            PlaceInventory(scene);
+            PlaceCodeEditor(scene);
+            PlaceBlockHelp(scene);
+            PlaceTutorial(scene);
+            PlaceBossWarning(scene);
+            PlaceTeamBoard(scene);
             Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
         }
@@ -330,9 +336,10 @@ namespace CodingGame.Defense.Editor
         // children (its draw order; `fallback` when none is a child of the canvas). References into them from the rest of the
         // scene (the tutorial's targets, the HUD, other modules) move to the instance; references out of them to scene objects
         // (the battle, the tooltip) are set on the instance as the scene had them. Rerunnable: it replaces its own instance.
-        static GameObject Place(Scene scene, string prefab, int fallback, params (Transform old, string path)[] parts)
+        static GameObject Place(Scene scene, string prefab, int fallback, params (Transform old, string path)[] parts) => Place(scene, PlayerCanvas(scene), prefab, fallback, parts);
+        // The same under another canvas (the code editor's, the block guide's, the tutorial's).
+        static GameObject Place(Scene scene, Transform canvas, string prefab, int fallback, params (Transform old, string path)[] parts)
         {
-            var canvas = PlayerCanvas(scene);
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
             Check(asset, prefab + " missing");
             var had = canvas.Cast<Transform>().Where(c => PrefabUtility.GetCorrespondingObjectFromSource(c.gameObject) == asset).ToArray();
@@ -349,6 +356,13 @@ namespace CodingGame.Defense.Editor
                         var target = p.objectReferenceValue is GameObject g ? g.transform : p.objectReferenceValue is Component c ? c.transform : null;
                         if (!target || EditorUtility.IsPersistent(p.objectReferenceValue) || Old(target) || !(Counterpart(component, tops) is Component mine)) return;
                         var there = new SerializedObject(mine); var q = there.FindProperty(p.propertyPath);
+                        // An element of a list the prefab leaves empty (the block guide's i buttons): the list grows to hold it.
+                        int at = p.propertyPath.LastIndexOf(".Array.data[", StringComparison.Ordinal);
+                        if (q == null && at > 0 && p.propertyPath.EndsWith("]") && there.FindProperty(p.propertyPath.Substring(0, at)) is SerializedProperty list && list.isArray)
+                        {
+                            list.arraySize = Mathf.Max(list.arraySize, int.Parse(p.propertyPath.Substring(at + 12).TrimEnd(']')) + 1);
+                            q = there.FindProperty(p.propertyPath);
+                        }
                         if (q != null) { q.objectReferenceValue = p.objectReferenceValue; there.ApplyModifiedPropertiesWithoutUndo(); }
                     });
             foreach (var component in All<MonoBehaviour>(scene).Where(c => !Old(c.transform) && !c.transform.IsChildOf(module.transform)))
@@ -742,10 +756,13 @@ namespace CodingGame.Defense.Editor
         // ---- the editing scene ----
         // The battle's modules in a Battle group box, in the battle's draw order (PlayerCanvas, the start check last); other
         // modules by name after it, the Esc menu last.
-        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "ResultUI", "GuideUI", "ConfirmUI" };
+        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "TeamBoardUI", "ResultUI", "GuideUI", "InventoryUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI" };
         // Off when UI.unity opens, so it shows the battle HUD as it prepares rather than every screen on top of each other:
         // the title's and the map's groups, the full-screen overlays (the result, 디버 beside it, the start check), the Esc menu.
-        static readonly string[] OffAtOpen = { "Title", "StageMap", "ResultUI", "GuideUI", "ConfirmUI", "EscMenuUI" };
+        static readonly string[] OffAtOpen = { "Title", "StageMap", "ResultUI", "GuideUI", "InventoryUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI", "EscMenuUI" };
+        // Drawn on a canvas scaled from 1600×900 in the game (CodeEditorCanvas): shown here at that size, 1.2 times the
+        // 1920×1080 canvas's units, centred.
+        static readonly string[] Small = { "CodeEditorUI" };
         static int EditingOrder(string path)
         {
             var name = Path.GetFileNameWithoutExtension(path);
@@ -771,7 +788,8 @@ namespace CodingGame.Defense.Editor
             foreach (var path in Directory.GetFiles(Folder, "*.prefab").Select(p => p.Replace('\\', '/')).OrderBy(EditingOrder).ThenBy(p => p))
             {
                 var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), Battle.Contains(Path.GetFileNameWithoutExtension(path)) ? battle : canvas.transform);
-                Stretch((RectTransform)module.transform);
+                var rect = Stretch((RectTransform)module.transform);
+                if (Small.Contains(module.name)) { rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(1600, 900); rect.localScale = Vector3.one * 1.2f; }
             }
             foreach (var box in canvas.GetComponentsInChildren<RectTransform>(true).Where(r => OffAtOpen.Contains(r.name) && (r.parent == canvas.transform || r.parent == battle)))
                 box.gameObject.SetActive(false);

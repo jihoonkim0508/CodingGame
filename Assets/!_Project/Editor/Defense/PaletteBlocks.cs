@@ -361,7 +361,7 @@ namespace CodingGame.Defense.Editor
             helpSo.ApplyModifiedPropertiesWithoutUndo();
             // The inventory lists one row per item kind (DefenseInventoryUI checks the count): a row for each new kind, as a copy of
             // the last row (the label's parent).
-            var inventory = Object.FindObjectsByType<DefenseInventoryUI>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
+            var inventory = Object.FindObjectsByType<InventoryView>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var inventorySo = new SerializedObject(inventory);
             var slots = inventorySo.FindProperty("blockSlots");
             foreach (var kind in DefenseProgression.ItemKinds)

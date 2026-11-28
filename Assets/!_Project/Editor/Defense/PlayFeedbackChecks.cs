@@ -235,7 +235,8 @@ namespace CodingGame.Defense.Editor
         static IEnumerator EditorLayout(DefenseBattle b)
         {
             var editor = b.CodeEditor;
-            Button close = Field<Button>(editor, "closeButton"), clear = Field<Button>(editor, "automaticButton"), hint = Field<Button>(editor, "hintButton");
+            var view = Field<CodeEditorView>(editor, "view");
+            Button close = Field<Button>(view, "close"), clear = Field<Button>(view, "clear"), hint = Field<Button>(view, "hint");
             editor.SetHint("while True:\n    slash()"); yield return null;
             yield return Shot("editor_hint");
             Rect c = OnScreen((RectTransform)close.transform), e = OnScreen((RectTransform)clear.transform), h = OnScreen((RectTransform)hint.transform);
@@ -245,7 +246,7 @@ namespace CodingGame.Defense.Editor
             editor.SetHint(null);
             // 75: the block guide's i follows the inventory's title.
             var info = editor.Panel.GetComponentsInChildren<Button>(true).First(x => x.name == "Info" && x.transform.parent == editor.Panel.transform);
-            var heading = Field<TMP_Text>(editor, "inventory"); heading.ForceMeshUpdate();
+            var heading = editor.Panel.transform.Find("Subtitle").GetComponent<TMP_Text>(); heading.ForceMeshUpdate();
             Rect words = OnScreen(heading.rectTransform, new Rect(heading.textBounds.min, heading.textBounds.size)), i = OnScreen((RectTransform)info.transform);
             Check(i.xMin - words.xMax >= 0 && i.xMin - words.xMax <= 24 && Mathf.Abs(i.center.y - words.center.y) < 8, "75 block guide button",
                 $"i {R(i)}, '블록 인벤토리' {R(words)}: {i.xMin - words.xMax:0} px after it");
@@ -254,7 +255,7 @@ namespace CodingGame.Defense.Editor
 
             var preview = Object.FindFirstObjectByType<DefenseAttackPreview>();
             var frame = (RectTransform)Field<GameObject>(preview, "previewPanel").transform;
-            var title = Field<TMP_Text>(editor, "title");
+            var title = Field<TMP_Text>(view, "title");
             title.ForceMeshUpdate();
             var letters = OnScreen(title.rectTransform, new Rect(title.textBounds.min, title.textBounds.size));
             var box = OnScreen(frame);

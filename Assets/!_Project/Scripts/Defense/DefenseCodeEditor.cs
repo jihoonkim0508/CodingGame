@@ -10,32 +10,31 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
+    // The code editor's controller, on the CodeEditorUI module (UI/Modules/CodeEditorUI.prefab) under Defense.unity's
+    // CodeEditorCanvas (UI.unity holds one with no battle, for editing): which robot's code (or the team board) is open, its
+    // drafts, applying edits to the battle, the tutorial's hint and targets inside the editor, and the keys (Esc closes the
+    // Python tab's completion list first, then the editor, or opens the menu in a lesson). Its view (CodeEditorView) shows
+    // the window. Switched off in the scene, the editor never opens (IsOpen stays false) and nothing throws.
     public sealed class DefenseCodeEditor : MonoBehaviour
     {
         [SerializeField] DefenseBattle battle;
-        [SerializeField] CommandCodingPanel panel;
-        [SerializeField] GameObject editorRoot;
-        [SerializeField] TMP_Text title, inventory;
-        [SerializeField] Button closeButton, automaticButton;
-        // Optional: SetHint is a no-op without it.
-        [SerializeField, Tooltip("'비우기' 오른쪽 힌트 버튼. 튜토리얼이 힌트를 줄 때만 보입니다.")] Button hintButton;
-        [SerializeField] GameObject hintPopup;
-        [SerializeField] TMP_Text hintText;
+        [SerializeField] CodeEditorView view;
         int editingId;
         DefenseSimulation editingSession;
         DefenseSimulation draftSession;
         readonly Dictionary<int, CommandCodingPanel.EditHistory> drafts = new Dictionary<int, CommandCodingPanel.EditHistory>();
-        public bool IsOpen => editorRoot && editorRoot.activeSelf;
+        CommandCodingPanel panel => view ? view.Panel : null;
+        public bool IsOpen => isActiveAndEnabled && view && view.IsOpen;
         // The team board's lines are open instead of a robot's code (DefenseTeamBoardView's 편집).
         public bool EditingBoard => IsOpen && editingId == DefenseSimulation.BoardId;
-        public bool HintOpen => IsOpen && hintPopup && hintPopup.activeSelf;
+        public bool HintOpen => IsOpen && view.HintOpen;
         public int EditingId => editingId;
         public CommandCodingPanel Panel => panel;
         bool HasCurrentSession => editingSession != null && editingSession == battle.Simulation;
         void Start()
         {
-            if (!battle || !panel || !editorRoot || !title || !inventory || !closeButton || !automaticButton)
-                throw new InvalidOperationException("DefenseCodeEditor Inspector 참조를 연결하세요.");
+            if (!battle) return; // UI.unity's copy, for editing
+            if (!view || !panel) throw new InvalidOperationException("DefenseCodeEditor Inspector 참조를 연결하세요.");
             panel.ApplyToTarget = Apply;
             panel.Shared = () => battle.Simulation?.Board.Shared;
             panel.BlockDropped += OnBlockDropped;
@@ -52,74 +51,26 @@ namespace CodingGame.Defense
                 foreach (var ends in (TutorialDemo ?? "").Split('|').Select(pair => pair.Split('>')).Where(ends => ends.Length == 2))
                     if (TutorialPaletteItem(ends[0].Trim()) == source.Rect) { SelectTutorialSlot(ends[1].Trim()); return; }
             };
-            closeButton.onClick.AddListener(() => Close());
-            automaticButton.onClick.AddListener(RestoreAutomatic);
-            if (hintButton) hintButton.onClick.AddListener(ToggleHint);
+            view.CloseClicked += () => Close();
+            view.ClearClicked += RestoreAutomatic;
+            view.HintClicked += ToggleHint;
             SetHint(null);
-            if (!baked) Bake();
             panel.ActionWarning = ActionWarning;
-            panel.AddModeTabs(automaticButton);
-            editorRoot.SetActive(false);
-        }
-        // The top row's buttons together at the right (play feedback 3: 비우기 sat 130 px from 닫기): 닫기, then 비우기, then the
-        // tutorial's hint, 10 px apart, 비우기 in Jalnan like 닫기. The block guide's i (DefenseBlockHelp) follows the inventory's
-        // title instead of floating alone over the card's corner.
-        // Built once in the editor and saved with the scene or prefab (13차: the editor showed the old look until Play); at run
-        // time only in one that was never baked.
-        [SerializeField, HideInInspector] bool baked;
-        public bool Baked => baked;
-        public void Bake()
-        {
-            if (baked) return;
-            inventory.text = "블록 인벤토리";
-            Arrange();
-            baked = true;
-        }
-        void Arrange()
-        {
-            var clear = (RectTransform)automaticButton.transform;
-            LeftOf(clear, (RectTransform)closeButton.transform, 10);
-            if (hintButton) LeftOf((RectTransform)hintButton.transform, clear, 10);
-            var label = automaticButton.GetComponentInChildren<TMP_Text>();
-            if (label && UITheme.Display) { label.font = UITheme.Display; label.fontStyle &= ~FontStyles.Bold; }
-            if (hintButton) Like(hintButton, automaticButton);
-            var info = panel.GetComponentsInChildren<Button>(true).FirstOrDefault(b => b.name == "Info" && b.transform.parent == panel.transform);
-            if (!info) return;
-            var rect = (RectTransform)info.transform; var heading = inventory.rectTransform; var size = rect.rect.size;
-            rect.anchorMin = rect.anchorMax = heading.anchorMin; rect.pivot = new Vector2(0, .5f); rect.sizeDelta = size;
-            rect.anchoredPosition = heading.anchoredPosition + new Vector2(-heading.pivot.x * heading.rect.width + inventory.preferredWidth + 10, (.5f - heading.pivot.y) * heading.rect.height);
-        }
-        // The hint button in 비우기's look with its word centred (play feedback 4: a dark box with the word at its right edge).
-        static void Like(Button button, Button model)
-        {
-            if (button.targetGraphic is Image image && model.targetGraphic is Image look)
-            { image.sprite = look.sprite; image.type = look.type; image.pixelsPerUnitMultiplier = look.pixelsPerUnitMultiplier; image.color = look.color; }
-            button.transition = model.transition; button.colors = model.colors; button.spriteState = model.spriteState;
-            TMP_Text text = button.GetComponentInChildren<TMP_Text>(true), font = model.GetComponentInChildren<TMP_Text>(true);
-            if (!text || !font) return;
-            text.font = font.font; text.fontSharedMaterial = font.fontSharedMaterial; text.fontSize = font.fontSize;
-            text.fontStyle = font.fontStyle; text.color = font.color; text.alignment = TextAlignmentOptions.Center;
-            var box = text.rectTransform; box.anchorMin = Vector2.zero; box.anchorMax = Vector2.one; box.offsetMin = box.offsetMax = Vector2.zero;
-        }
-        // rect's right edge gap left of anchor's left edge, on the same row; both under one parent, anchor anchored at a point.
-        static void LeftOf(RectTransform rect, RectTransform anchor, float gap)
-        {
-            var size = rect.rect.size;
-            rect.anchorMin = rect.anchorMax = anchor.anchorMin; rect.pivot = new Vector2(1, .5f); rect.sizeDelta = size;
-            rect.anchoredPosition = anchor.anchoredPosition + new Vector2(-anchor.pivot.x * anchor.rect.width - gap, (.5f - anchor.pivot.y) * anchor.rect.height);
+            panel.AddModeTabs(view.Clear);
+            view.Show(false);
         }
         public void Open(int id)
         {
             var sim = battle.Simulation;
             var robot = sim?.FindRobot(id);
-            if (robot == null || !sim.CanEdit) return;
+            if (!isActiveAndEnabled || !view || robot == null || !sim.CanEdit) return;
             if (IsOpen && editingId == id && editingSession == sim) return;
             Close(false); editingSession = sim; editingId = id; panel.BoardMode = false; panel.SetNameEditable(true);
             if (draftSession != sim) { drafts.Clear(); draftSession = sim; }
             foreach (int removed in drafts.Keys.Where(key => key != DefenseSimulation.BoardId && !sim.Robots.Exists(r => r.Id == key)).ToArray()) drafts.Remove(removed);
-            title.text = "미리보기 · " + battle.RobotName(id);
+            view.SetTitle("미리보기 · " + battle.RobotName(id));
             battle.BeginCodeView(robot);
-            editorRoot.SetActive(true); UISound.Play("open"); ShowStatsCard(true);
+            view.Show(true); UISound.Play("open"); view.ShowStats(true);
             // A lesson's steps point at blocks: it opens on the 블록 tab (the player may still switch).
             if (battle.InTutorial) panel.UseMode(CodingMode.Block);
             if (drafts.TryGetValue(id, out var history)) panel.LoadHistory(history);
@@ -128,21 +79,15 @@ namespace CodingGame.Defense
             ShowHint(); // this robot's own hint
             if (panel.IsApplied) panel.ShowMessage("자동 적용됨 · Ctrl+Z 실행 취소 · Ctrl+Y 다시 실행");
         }
-        // The robot stats card beside the code (DefenseAttackPreview fills it): the team board has no robot, so it read all zeros.
-        void ShowStatsCard(bool shown)
-        {
-            var card = editorRoot.GetComponentInChildren<DefenseRobotStatsCard>(true);
-            if (card) card.gameObject.SetActive(shown);
-        }
         // The team board in the same editor: its def row reads team_board (fixed), and its code compiles as the board's lines.
         public void OpenBoard()
         {
             var sim = battle.Simulation;
-            if (sim == null || !sim.CanEdit || EditingBoard) return;
+            if (!isActiveAndEnabled || !view || sim == null || !sim.CanEdit || EditingBoard) return;
             Close(false); editingSession = sim; editingId = DefenseSimulation.BoardId;
             if (draftSession != sim) { drafts.Clear(); draftSession = sim; }
-            title.text = "팀 보드 · 모든 로봇이 함께 쓰는 변수";
-            editorRoot.SetActive(true); UISound.Play("open"); ShowStatsCard(false);
+            view.SetTitle("팀 보드 · 모든 로봇이 함께 쓰는 변수");
+            view.Show(true); UISound.Play("open"); view.ShowStats(false);
             panel.BoardMode = true;
             if (drafts.TryGetValue(DefenseSimulation.BoardId, out var history)) panel.LoadHistory(history);
             else panel.LoadProgram("team_board", sim.Board.Blocks);
@@ -198,8 +143,8 @@ namespace CodingGame.Defense
                 drafts[editingId] = panel.History;
             }
             if (IsOpen) { if (editingId != DefenseSimulation.BoardId) battle.EndCodeView(); UISound.Play("close"); }
-            panel.BoardMode = false;
-            if (editorRoot) editorRoot.SetActive(false);
+            if (panel) panel.BoardMode = false;
+            if (view) view.Show(false);
             editingId = 0; editingSession = null;
             if (resume && wasOpen) battle.ReportTutorialAction("Editor.Close", "TargetClicked", "EditorClosed");
         }
@@ -209,18 +154,18 @@ namespace CodingGame.Defense
         string[] hints = Array.Empty<string>();
         public void SetHint(string code, IEnumerable<string> earlier = null)
         {
-            if (!hintButton) return;
+            if (!view) return;
             bool any = !string.IsNullOrWhiteSpace(code);
-            hintButton.gameObject.SetActive(any);
+            view.ShowHintButton(any);
             hints = any ? (earlier ?? Enumerable.Empty<string>()).Where(c => !string.IsNullOrWhiteSpace(c)).Append(code).ToArray() : Array.Empty<string>();
             ShowHint();
-            if (hintPopup) hintPopup.SetActive(false);
+            view.ShowHintPopup(false);
         }
         void ToggleHint()
         {
-            if (!battle.TutorialAllows(TutorialKeys.Hint) || !hintPopup) return;
+            if (!battle.TutorialAllows(TutorialKeys.Hint)) return;
             ShowHint();
-            hintPopup.SetActive(!hintPopup.activeSelf);
+            view.ShowHintPopup(!view.HintOpen);
             battle.ReportTutorialAction(TutorialKeys.Hint, TutorialSignals.TargetClicked);
         }
         public string HintCode
@@ -241,39 +186,12 @@ namespace CodingGame.Defense
             foreach (char c in (code ?? "").Replace("\r", "").Trim()) hash = (hash ^ c) * 16777619;
             return "TutorialHints/hint_" + hash.ToString("x8");
         }
-        Image hintPicture; TextMeshProUGUI hintTitle; Outline hintFrame; Vector2 hintTextSize;
-        const float HintPad = 12, HintTitle = 38; static readonly Vector2 HintMax = new Vector2(760, 640);
         void ShowHint()
         {
+            if (!view) return;
             string code = HintCode;
-            if (hintText) hintText.text = code;
-            if (!hintPopup) return;
             var sprite = code.Length > 0 ? Resources.Load<Sprite>(HintPicture(code)) : null;
-            var popup = (RectTransform)hintPopup.transform;
-            if (hintTextSize == default) hintTextSize = popup.sizeDelta;
-            if (sprite && !hintPicture)
-            {
-                hintPicture = new GameObject("HintPicture", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                var rect = hintPicture.rectTransform; rect.SetParent(popup, false);
-                rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = Vector2.one * HintPad; rect.offsetMax = new Vector2(-HintPad, -HintPad - HintTitle);
-                hintPicture.preserveAspect = true; hintPicture.raycastTarget = false;
-                // A title and a sky frame, so the picture's blocks do not read as the player's own code under it.
-                hintTitle = new GameObject("HintTitle", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                var title = hintTitle.rectTransform; title.SetParent(popup, false);
-                title.anchorMin = new Vector2(0, 1); title.anchorMax = Vector2.one; title.pivot = new Vector2(.5f, 1);
-                title.offsetMin = new Vector2(HintPad + 4, -HintPad - HintTitle); title.offsetMax = new Vector2(-HintPad, -HintPad);
-                if (UITheme.Display) hintTitle.font = UITheme.Display;
-                hintTitle.fontSize = 22; hintTitle.color = UITheme.Sky; hintTitle.alignment = TextAlignmentOptions.MidlineLeft; hintTitle.raycastTarget = false;
-                if (hintPopup.TryGetComponent<Graphic>(out var back)) { hintFrame = back.gameObject.AddComponent<Outline>(); hintFrame.effectColor = UITheme.Sky; hintFrame.effectDistance = new Vector2(3, -3); }
-            }
-            if (hintPicture) { hintPicture.sprite = sprite; hintPicture.gameObject.SetActive(sprite); hintTitle.gameObject.SetActive(sprite); }
-            if (hintFrame) hintFrame.enabled = sprite;
-            if (hintText) hintText.gameObject.SetActive(!sprite);
-            if (!sprite) { popup.sizeDelta = hintTextSize; return; }
-            hintTitle.text = IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트";
-            // Drawn at the editor's own scale (captured at 1080p) or smaller to fit.
-            var size = sprite.rect.size;
-            popup.sizeDelta = size * Mathf.Min(1, HintMax.x / size.x, HintMax.y / size.y) + new Vector2(2 * HintPad, 2 * HintPad + HintTitle);
+            view.SetHint(code, sprite, IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
         }
         // Empties a robot's code; through the editor when it is open on that robot.
         public void ClearRobotProgram(int id)
@@ -599,9 +517,8 @@ namespace CodingGame.Defense
         }
         void Update()
         {
-            if (battle.HelpOpen) return;
+            if (!battle || battle.HelpOpen || !IsOpen) return;
             var sim = battle.Simulation;
-            if (!IsOpen) return;
             // 재시작이나 도메인 리로드로 세션이 사라지면 이전 로봇 편집을 즉시 종료합니다.
             if (!HasCurrentSession || !sim.CanEdit || editingId != DefenseSimulation.BoardId && !sim.Robots.Exists(r => r.Id == editingId)) { Close(false); return; }
             var keyboard = Keyboard.current;

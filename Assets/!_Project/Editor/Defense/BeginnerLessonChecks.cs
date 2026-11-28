@@ -191,7 +191,7 @@ namespace CodingGame.Defense.Editor
             var battle = DevTest.Battle; var sim = DevTest.Sim; var director = battle.Tutorial;
             if (!director.EditorSynced) return;
             if (SessionState.GetBool(Record, false) && DefenseBattle.Recording == null) DefenseBattle.StartRecording();
-            if (sim.Phase == BattlePhase.Running && !Field<TutorialDialogueView>(director, "view").IsVisible)
+            if (sim.Phase == BattlePhase.Running && !director.DialogueView.IsVisible)
                 foreach (var robot in sim.Robots.ToArray())
                     if (robot.Program != null && !robot.Program.Running &&
                         sim.Enemies.Any(e => e.Active && System.Numerics.Vector2.Distance(e.Position, robot.Position) <= robot.Range))
@@ -365,14 +365,14 @@ namespace CodingGame.Defense.Editor
                 controlsTried = true;
             }
             if (!director.IsActive) { Time.timeScale = 3; return; }
-            var view = Field<TutorialDialogueView>(director, "view");
+            var view = director.DialogueView;
             if (!view.IsVisible) return; // System banner.
             if (key == "1/C05" || key == "1/C08")
                 Require(!battle.TutorialBlocksPreview && Field<DefenseAttackPreview>(battle, "attackPreview").IsShowing,
                     "1-1 preview stopped while placing blocks at " + key);
             // Until its slot holds a block (a filled one needs no demo: 2-3 C06 waits on the name typed after the drop).
             if (!string.IsNullOrWhiteSpace(step.dragDemo) && step.dragDemo.Split('|').Select(pair => pair.Split('>')).Any(ends => ends.Length == 2 && !battle.CodeEditor.DemoDone(ends[1].Trim())))
-                Require(Field<TutorialPointer>(director, "pointer").IsDragVisible,
+                Require(Field<TutorialView>(director, "ui").Pointer.IsDragVisible,
                     "Block placement drag preview is missing at " + key);
             // A line on screen holds the battle (no 0.2x): the Play, pause and speed lessons too.
             if (sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused)
@@ -425,7 +425,7 @@ namespace CodingGame.Defense.Editor
             if (step.targetKeys.Contains(TutorialKeys.Close))
             {
                 Require(editor.IsOpen && !battle.TutorialAllows(TutorialKeys.Start), "The editor is shut or the start button free before 닫기 at " + key);
-                Field<Button>(editor, "closeButton").onClick.Invoke();
+                Field<Button>(Field<CodeEditorView>(editor, "view"), "close").onClick.Invoke();
                 Require(!editor.IsOpen, "닫기 did not close the editor at " + key);
                 return;
             }
@@ -559,7 +559,7 @@ namespace CodingGame.Defense.Editor
             var panel = battle.CodeEditor.Panel;
             panel.LoadProgram("practice", TutorialAnswers.Parse("slash()"));
             Require(panel.IsApplied, "The new warrior's slash() did not compile");
-            var hint = Field<Button>(battle.CodeEditor, "hintButton");
+            var hint = Field<Button>(Field<CodeEditorView>(battle.CodeEditor, "view"), "hint");
             Require(hint.gameObject.activeSelf, "Optional hint unavailable"); hint.onClick.Invoke();
             Require(battle.CodeEditor.HintOpen, "Hint did not open"); hint.onClick.Invoke();
             panel.LoadProgram("practice", new[] { new CodeBlock(BlockKind.Shot) }); // no target

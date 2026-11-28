@@ -98,7 +98,7 @@ namespace CodingGame.Defense.Editor
                 if (Titled.TryGetValue(kind, out var token) && !title.Contains(token)) failures.Add($"help: {kind} ({(int)kind}) is titled '{title}'");
                 if (button && Named(button.name, out var named) && named != kind) failures.Add($"help: button '{button.name}' holds {kind}");
             }
-            var inventory = Object.FindObjectsByType<DefenseInventoryUI>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
+            var inventory = Object.FindObjectsByType<InventoryView>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var slots = new SerializedObject(inventory).FindProperty("blockSlots");
             var rows = Enumerable.Range(0, slots.arraySize).Select(i => slots.GetArrayElementAtIndex(i)).ToList();
             var rowKinds = rows.Select(r => (BlockKind)r.FindPropertyRelative("kind").intValue).ToList();

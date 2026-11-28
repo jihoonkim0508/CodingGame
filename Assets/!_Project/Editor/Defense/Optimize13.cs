@@ -101,7 +101,6 @@ namespace CodingGame.Defense.Editor
             EditorUtility.SetDirty(warning);
             Wire(battle, "bossWarning", warning);
             foreach (var dock in All<DefensePlacementDock>(scene)) dock.Layout();
-            foreach (var editor in All<DefenseCodeEditor>(scene)) editor.Bake();
             foreach (var preview in All<DefenseAttackPreview>(scene)) preview.Bake();
             foreach (var pointer in All<TutorialPointer>(scene)) pointer.Bake();
             // Changes on prefab instances (the code editor, the tutorial overlay) are kept as overrides.
@@ -385,7 +384,6 @@ namespace CodingGame.Defense.Editor
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Defense/DefenseBattle.cs").Contains("UITheme.BoldBody"), "126 no body-font pass when the battle starts");
                 Check(GoalBanner(defense).GetComponent<Canvas>(), "132 the goal banner has its own canvas");
                 var unbaked = All<DefensePlayerHUD>(defense).Where(c => !c.PartsBaked).Select(c => c.name)
-                    .Concat(All<DefenseCodeEditor>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<DefenseAttackPreview>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<TutorialPointer>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<TutorialSystemAlert>(defense).Where(c => !c.Baked).Select(c => c.name))

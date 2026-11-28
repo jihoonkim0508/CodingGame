@@ -1,20 +1,21 @@
 using System.Linq;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEditorInternal;
 using UnityEngine;
 
 namespace CodingGame.Defense.Editor
 {
-    // Edits the in-game block dictionary (DefenseBlockHelp in Defense.unity): drag rows to change the list order,
-    // edit title/description/example in place. Entry order and the buttons' sibling order are kept in sync.
+    // Edits the in-game block dictionary (DefenseBlockHelp on the BlockHelpUI module's prefab, so Defense.unity and UI.unity
+    // both get it): drag rows to change the list order, edit title/description/example in place. Entry order and the
+    // buttons' sibling order are kept in sync. 저장 writes the prefab.
     public sealed class BlockDictionaryWindow : EditorWindow
     {
-        const string ScenePath = "Assets/!_Project/Scenes/Defense.unity";
+        GameObject root;
         DefenseBlockHelp help;
         SerializedObject data;
         ReorderableList list;
         Vector2 scroll;
+        bool dirty;
 
         [MenuItem("Tools/Develop/blockDict")]
         static void Open() => GetWindow<BlockDictionaryWindow>("블록 도감");
@@ -23,29 +24,27 @@ namespace CodingGame.Defense.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) { EditorGUILayout.HelpBox("Play 중에는 편집할 수 없습니다. Play를 종료하세요.", MessageType.Info); return; }
             if (!help) Bind();
-            if (!help)
-            {
-                EditorGUILayout.HelpBox("Defense 씬이 열려 있지 않습니다.", MessageType.Info);
-                if (GUILayout.Button("Defense 씬 열기") && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
-                return;
-            }
+            if (!help) { EditorGUILayout.HelpBox(UIModules.BlockHelpPrefab + "가 없습니다.", MessageType.Info); return; }
             data.Update();
             scroll = EditorGUILayout.BeginScrollView(scroll);
+            EditorGUI.BeginChangeCheck();
             list.DoLayoutList();
+            dirty |= EditorGUI.EndChangeCheck();
             EditorGUILayout.EndScrollView();
             data.ApplyModifiedProperties();
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.FlexibleSpace();
-                using (new EditorGUI.DisabledScope(!help.gameObject.scene.isDirty))
-                    if (GUILayout.Button("씬 저장", GUILayout.Width(100))) EditorSceneManager.SaveScene(help.gameObject.scene);
+                using (new EditorGUI.DisabledScope(!dirty))
+                    if (GUILayout.Button("저장", GUILayout.Width(100))) { PrefabUtility.SaveAsPrefabAsset(root, UIModules.BlockHelpPrefab); dirty = false; }
             }
         }
 
         void Bind()
         {
-            help = FindObjectsByType<DefenseBlockHelp>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
-            if (!help) return;
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(UIModules.BlockHelpPrefab)) return;
+            root = PrefabUtility.LoadPrefabContents(UIModules.BlockHelpPrefab);
+            help = root.GetComponent<DefenseBlockHelp>();
             data = new SerializedObject(help);
             var entries = data.FindProperty("entries");
             list = new ReorderableList(data, entries, true, true, false, false)
@@ -56,6 +55,7 @@ namespace CodingGame.Defense.Editor
                 onReorderCallback = _ => SyncSiblings(entries),
             };
         }
+        void OnDisable() { if (root) PrefabUtility.UnloadPrefabContents(root); root = null; help = null; }
 
         static float Line => EditorGUIUtility.singleLineHeight + 2;
         static float Area(SerializedProperty p) => EditorGUI.GetPropertyHeight(p, true) + 2;
@@ -87,8 +87,8 @@ namespace CodingGame.Defense.Editor
             var buttons = Enumerable.Range(0, entries.arraySize)
                 .Select(i => ((UnityEngine.UI.Button)entries.GetArrayElementAtIndex(i).FindPropertyRelative("button").objectReferenceValue).transform).ToArray();
             var slots = buttons.Select(b => b.GetSiblingIndex()).OrderBy(s => s).ToArray();
-            for (int i = 0; i < buttons.Length; i++) Undo.SetSiblingIndex(buttons[i], slots[i], "Reorder block dictionary");
-            EditorSceneManager.MarkSceneDirty(help.gameObject.scene);
+            for (int i = 0; i < buttons.Length; i++) buttons[i].SetSiblingIndex(slots[i]);
+            dirty = true;
         }
     }
 }

@@ -9,7 +9,7 @@ namespace CodingGame.Defense.Editor
     // The UI modules (2026-11-28, UI.unity): the title and the stage map (their modules logged, 2026-11-29), the Esc menu
     // opened with a real Esc key in the title, the stage map and a battle, then the goal bar at 1-1 (with its lesson) and at
     // 4-1 (a long goal), then the battle HUD's modules (HudModules: the next-wave panel, the start check, the deck, the wave
-    // call, the placement error, the results and 디버). Batchmode without -nographics:
+    // call, the placement error, the results and 디버, then the rest of the battle UI: BattleModules). Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunUIModules -logFile modules.log
     // RunUIModulesEdited does the same after changing the two prefabs (UIModuleEdits) and puts them back at the end, to show
     // that an edit made in a prefab reaches the game. TestResults/Editor/modules(-edited)/NN_*.png, 1920x1080.
@@ -208,6 +208,10 @@ namespace CodingGame.Defense.Editor
             DevTest.RunWave();
             yield return Seconds(4);
             yield return Pair("result_defeat_3-4");
+
+            // The rest of the battle scene's modules (phase 3): the code editor, inventory, block guide, team board, boss
+            // warning and the tutorial's (ScreenTour.BattleModules). The prefab edits, if any, are already applied.
+            yield return BattleModules(false);
         }
         static IEnumerator Pair(string name)
         {

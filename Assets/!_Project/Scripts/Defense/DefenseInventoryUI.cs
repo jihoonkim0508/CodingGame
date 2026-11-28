@@ -1,46 +1,40 @@
 using System;
-using System.Linq;
-using CodingGame.BlockCoding;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
+    // The inventory's controller, on the InventoryUI module (UI/Modules/InventoryUI.prefab) under PlayerCanvas (UI.unity
+    // holds one with no battle, for editing): opened with I (DefenseBattle), closed with 닫기 or Esc; a robot card picks that
+    // robot to place and closes it; while open, the robot cards and each block's label follow the battle. Its view
+    // (InventoryView) shows the window. Switched off in the scene, it never opens and nothing throws.
     public sealed class DefenseInventoryUI : MonoBehaviour
     {
-        [Serializable] public struct BlockSlot { public BlockKind kind; public TMP_Text label; }
         [SerializeField] DefenseBattle battle;
-        [SerializeField] GameObject inventoryRoot;
-        [SerializeField] Button closeButton;
-        [SerializeField] Button[] robotButtons = Array.Empty<Button>();
-        [SerializeField] TMP_Text[] robotLabels = Array.Empty<TMP_Text>();
-        [SerializeField] BlockSlot[] blockSlots = Array.Empty<BlockSlot>();
-        readonly BlockKind[] kinds = DefenseProgression.ItemKinds;
-        public bool IsOpen => inventoryRoot.activeSelf;
+        [SerializeField] InventoryView view;
+        public bool IsOpen => isActiveAndEnabled && view && view.IsOpen;
         void Start()
         {
-            if (!battle || !inventoryRoot || !closeButton || robotButtons.Length != Rules.RoleCount || robotLabels.Length != Rules.RoleCount ||
-                robotButtons.Any(b => !b) || robotLabels.Any(t => !t) || blockSlots.Length != kinds.Length || blockSlots.Any(s => !s.label))
+            if (!battle) return; // UI.unity's copy, for editing
+            if (!view || view.RobotButtons.Length != Rules.RoleCount || view.RobotLabels.Length != Rules.RoleCount ||
+                Array.Exists(view.RobotButtons, b => !b) || Array.Exists(view.RobotLabels, t => !t) || view.BlockSlots.Length != DefenseProgression.ItemKinds.Length || Array.Exists(view.BlockSlots, s => !s.label))
                 throw new InvalidOperationException("인벤토리 Inspector 참조를 연결하세요.");
-            closeButton.onClick.AddListener(Close);
-            for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => { battle.ChooseRobot(index); Close(); }); }
+            view.CloseClicked += Close;
+            view.RobotChosen += index => { battle.ChooseRobot(index); Close(); };
             Close();
         }
-        public void Close() { if (inventoryRoot) inventoryRoot.SetActive(false); }
-        public void Toggle() => inventoryRoot.SetActive(!inventoryRoot.activeSelf);
+        public void Close() { if (view) view.Show(false); }
+        public void Toggle() { if (isActiveAndEnabled && view) view.Show(!view.IsOpen); }
         void LateUpdate()
         {
-            var sim = battle.Simulation;
-            if (sim == null || !inventoryRoot.activeSelf) return;
+            var sim = battle ? battle.Simulation : null;
+            if (sim == null || !IsOpen) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { Close(); return; }
-            DeckController.RefreshRobotButtons(battle, robotButtons, robotLabels, "   x");
-            foreach (var slot in blockSlots)
+            DeckController.RefreshRobotButtons(battle, view.RobotButtons, view.RobotLabels, "   x");
+            for (int i = 0; i < view.BlockSlots.Length; i++)
             {
-                var kind = DefenseProgression.Canonical(slot.kind);
-                slot.label.text = DefenseProgression.Label(kind);
-                slot.label.color = sim.Available(kind) > 0 ? new Color(.81f,.87f,.91f) : new Color(.49f,.58f,.64f);
+                var kind = DefenseProgression.Canonical(view.BlockSlots[i].kind);
+                view.SetBlock(i, DefenseProgression.Label(kind), sim.Available(kind) > 0);
             }
         }
     }

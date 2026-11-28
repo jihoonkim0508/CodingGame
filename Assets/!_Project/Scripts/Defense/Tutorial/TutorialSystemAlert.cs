@@ -53,6 +53,7 @@ namespace CodingGame.Defense
             VolumeSettings.Route(warning);
             if (!baked) Build();
             FitStripes();
+            barRest = bar.anchoredPosition;
             for (int i = 0; i < cardRects.Count; i++) cards.Add((cardRects[i], cardGroups[i]));
             panel.SetActive(false);
         }
@@ -66,8 +67,8 @@ namespace CodingGame.Defense
             message.font.TryAddCharacters(message.text + (showCards ? string.Concat(Cards.Select(c => c.title + c.body)) : ""));
             clock = 0; duration = Mathf.Max(seconds + (showCards ? Land(Cards.Length) : 0), spoken + .3f);
             foreach (var card in cards) card.rect.gameObject.SetActive(showCards);
-            // The bar sits under the cards, or in the middle on its own.
-            bar.anchoredPosition = new Vector2(0, showCards ? -40 : 0);
+            // The bar sits under the cards (40 below the prefab's place), or at that place on its own.
+            bar.anchoredPosition = barRest + new Vector2(0, showCards ? -40 : 0);
             panel.SetActive(true);
             instant = !shown; shown = true;
             sounded = 0;
@@ -75,6 +76,7 @@ namespace CodingGame.Defense
             if (!showCards && warning.clip) warning.Play();
         }
         public void Hide() => panel.SetActive(false);
+        Vector2 barRest;
 
         void Update()
         {

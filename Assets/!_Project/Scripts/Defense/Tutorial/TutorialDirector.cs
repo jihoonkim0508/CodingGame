@@ -12,12 +12,13 @@ namespace CodingGame.Defense
     {
         [SerializeField] DefenseBattle battle;
         [SerializeField] TutorialInputBridge bridge;
-        [SerializeField] TutorialDialogueView view;
+        [SerializeField, Tooltip("The TutorialUI module: the dialogue box, the pointer, the system alert")] TutorialView ui;
+        TutorialDialogueView view => ui ? ui.Dialogue : null;
         // 디버's dialogue box: the result card keeps clear of it (DefensePlayerHUD).
         public TutorialDialogueView DialogueView => view;
         // Optional: without them arrows are skipped and system lines use the dialogue box.
-        [SerializeField] TutorialPointer pointer;
-        [SerializeField] TutorialSystemAlert alert;
+        TutorialPointer pointer => ui ? ui.Pointer : null;
+        TutorialSystemAlert alert => ui ? ui.Alert : null;
         [SerializeField] TutorialSequence[] sequences = Array.Empty<TutorialSequence>();
         readonly TutorialWatcher watcher = new TutorialWatcher();
         readonly HashSet<string> launched = new HashSet<string>();
@@ -102,6 +103,8 @@ namespace CodingGame.Defense
 
         void Start()
         {
+            // The TutorialUI module switched off in the scene: no lessons are shown, the battle plays without them.
+            if (ui && !ui.isActiveAndEnabled) { if (bridge) bridge.SetStep(null); enabled = false; return; }
             if (!battle || !bridge || !view) { DisableWithError("Battle, Bridge, View 참조를 연결하세요."); return; }
             try
             {

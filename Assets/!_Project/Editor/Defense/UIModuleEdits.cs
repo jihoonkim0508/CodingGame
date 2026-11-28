@@ -16,7 +16,8 @@ namespace CodingGame.Defense.Editor
     {
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
         static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
-            UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab };
+            UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab,
+            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab, UIModules.TutorialPrefab, UIModules.BossWarningPrefab, UIModules.TeamBoardPrefab };
 
         public static Action Apply()
         {
@@ -95,6 +96,53 @@ namespace CodingGame.Defense.Editor
                 root.transform.Find("PlacementToast").GetComponent<Image>().color = new Color(.85f, .95f, 1); // colour
                 var message = root.transform.Find("PlacementToast/Message").GetComponent<TMP_Text>(); message.fontSize += 6; message.fontSizeMax += 6; // font size
                 Debug.Log($"[UIModuleEdits] FeedbackUI: toast blue, message {message.fontSize}");
+            });
+            // The rest of the battle scene's UI (phase 3).
+            Edit(UIModules.CodeEditorPrefab, root =>
+            {
+                var window = root.transform.Find("RobotCodeEditor");
+                window.Find("CloseEditor").GetComponent<Image>().color = new Color(1, .55f, .55f); // colour
+                var title = window.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 12; title.fontSizeMax += 12; // font size
+                ((RectTransform)window.Find("RobotStats")).anchoredPosition += new Vector2(0, 40); // position
+                Debug.Log($"[UIModuleEdits] CodeEditorUI: 닫기 red, title {title.fontSize}, stats card 40 px up");
+            });
+            Edit(UIModules.InventoryPrefab, root =>
+            {
+                var card = (RectTransform)root.transform.Find("Inventory/Card");
+                card.GetComponent<Image>().color = new Color(.85f, .75f, 1); // colour
+                card.anchoredPosition += new Vector2(-80, 0); // position
+                var title = card.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 10; title.fontSizeMax += 10; // font size
+                Debug.Log($"[UIModuleEdits] InventoryUI: card purple, 80 px left, title {title.fontSize}");
+            });
+            Edit(UIModules.BlockHelpPrefab, root =>
+            {
+                var card = root.transform.Find("BlockHelpWindow/Card");
+                card.GetComponent<Image>().color = new Color(1, .9f, .7f); // colour
+                var title = card.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 10; title.fontSizeMax += 10; // font size
+                Debug.Log($"[UIModuleEdits] BlockHelpUI: card orange, title {title.fontSize}");
+            });
+            Edit(UIModules.TutorialPrefab, root =>
+            {
+                var panel = (RectTransform)root.transform.Find("DialoguePanel");
+                panel.GetComponent<Image>().color = new Color(.95f, .8f, 1); // colour
+                panel.sizeDelta += new Vector2(0, 30); // size
+                var speaker = panel.Find("SpeakerName").GetComponent<TMP_Text>(); speaker.fontSize += 10; speaker.fontSizeMax += 10; // font size
+                Debug.Log($"[UIModuleEdits] TutorialUI: dialogue box pink, {panel.sizeDelta.y} tall, speaker {speaker.fontSize}");
+            });
+            Edit(UIModules.BossWarningPrefab, root =>
+            {
+                var band = root.transform.Find("Warning/MiddleBand");
+                band.GetComponent<Image>().color = new Color(.1f, .3f, .7f, .85f); // colour
+                var title = band.Find("Warning").GetComponent<TMP_Text>(); title.fontSize -= 24; // font size
+                Debug.Log($"[UIModuleEdits] BossWarningUI: middle band blue, WARNING {title.fontSize}");
+            });
+            Edit(UIModules.TeamBoardPrefab, root =>
+            {
+                var panel = (RectTransform)root.transform.Find("Panel");
+                panel.GetComponent<Image>().color = new Color(.8f, 1, .85f, .96f); // colour
+                panel.anchoredPosition += new Vector2(40, 30); // position
+                var title = panel.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 8; // font size
+                Debug.Log($"[UIModuleEdits] TeamBoardUI: panel green at {panel.anchoredPosition}, title {title.fontSize}");
             });
             return () =>
             {

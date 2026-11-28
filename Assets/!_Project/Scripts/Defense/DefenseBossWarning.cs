@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace CodingGame.Defense
 {
     // The boss's entrance warning (12차 120), shown over the map while the camera holds on the boss. Five drafts to choose
-    // from; Style picks the one the game plays. On its own overlay canvas, under the tutorial's (80); the played draft is
-    // built once in the editor and saved in the scene (13차, Tools/Optimize/128 Bake Battle UI), the others when previewed.
+    // from; Style picks the one the game plays. The played draft is the BossWarningUI module (UI/Modules/BossWarningUI.prefab,
+    // under the scene's BossWarningCanvas, order 70, under the tutorial's 80): root is its Warning layer, shown and faded
+    // here; the battle plays it (its screen controller). The other drafts are built when previewed.
     public sealed class DefenseBossWarning : MonoBehaviour
     {
         public static readonly string[] Drafts = { "hazard_bands", "glitch_title", "terminal_window", "boss_reticle", "comic_burst" };
@@ -87,19 +88,21 @@ namespace CodingGame.Defense
             Label("Sub", band, "거대한 오류 코드 출현!", 40, Color.white, new Vector2(0, -52));
             return BandsMotion(top, bottom, band, title);
         }
-        // The baked bands, found by name.
+        // The baked bands (the BossWarningUI module's prefab), found by name; they slide in to where the prefab puts them.
+        Vector2? topRest, bottomRest;
         Action<float> BindBands()
         {
             var top = (RectTransform)root.Find("TopBand"); var bottom = (RectTransform)root.Find("BottomBand");
             var band = (RectTransform)root.Find("MiddleBand");
-            return BandsMotion((top, top.GetComponent<RawImage>()), (bottom, bottom.GetComponent<RawImage>()), band, band.Find("Warning").GetComponent<TMP_Text>());
+            topRest ??= top.anchoredPosition; bottomRest ??= bottom.anchoredPosition;
+            return BandsMotion((top, top.GetComponent<RawImage>()), (bottom, bottom.GetComponent<RawImage>()), band, band.Find("Warning").GetComponent<TMP_Text>(), topRest.Value, bottomRest.Value);
         }
-        static Action<float> BandsMotion((RectTransform rect, RawImage raw) top, (RectTransform rect, RawImage raw) bottom, RectTransform band, TMP_Text title)
+        static Action<float> BandsMotion((RectTransform rect, RawImage raw) top, (RectTransform rect, RawImage raw) bottom, RectTransform band, TMP_Text title, Vector2 topRest = default, Vector2 bottomRest = default)
         {
             return t =>
             {
                 float slide = Ease(t / .3f);
-                top.rect.anchoredPosition = new Vector2(0, Mathf.Lerp(96, 0, slide)); bottom.rect.anchoredPosition = new Vector2(0, Mathf.Lerp(-96, 0, slide));
+                top.rect.anchoredPosition = topRest + new Vector2(0, Mathf.Lerp(96, 0, slide)); bottom.rect.anchoredPosition = bottomRest + new Vector2(0, Mathf.Lerp(-96, 0, slide));
                 top.raw.uvRect = bottom.raw.uvRect = new Rect(t * 1.5f, 0, 1920f / 64, 96f / 64);
                 band.localScale = new Vector3(1, Ease(t / .25f), 1);
                 title.alpha = .55f + .45f * Mathf.Abs(Mathf.Cos(t * Mathf.PI * 2.5f));

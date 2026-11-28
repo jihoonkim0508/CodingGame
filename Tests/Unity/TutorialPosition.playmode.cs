@@ -9,7 +9,7 @@ internal class CommandScript : IRunCommand
     public void Execute(ExecutionResult result)
     {
         if (!EditorApplication.isPlaying) throw new Exception("Play Mode required");
-        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/!_Project/Defense/Tutorial/TutorialOverlay.prefab");
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/!_Project/UI/Modules/TutorialUI.prefab");
         var root = UnityEngine.Object.Instantiate(prefab);
         result.RegisterObjectCreation(root);
         var sequence = ScriptableObject.CreateInstance<TutorialSequence>();
