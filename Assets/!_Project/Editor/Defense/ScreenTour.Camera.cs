@@ -62,21 +62,23 @@ namespace CodingGame.Defense.Editor
             var state = new MouseState { position = at };
             InputSystem.QueueStateEvent(FakeMouse, button is MouseButton b ? state.WithButton(b) : state);
         }
-        // Press at from, move in steps to to, release there; then the smoothing settles.
-        static IEnumerator Drag(Vector2 from, Vector2 to, MouseButton button, int steps = 8)
+        // Press at from, move in steps to to (step called after each, the camera at that point), release there; then whatever
+        // smoothing there is settles (after: called once the release is in).
+        static IEnumerator Drag(Vector2 from, Vector2 to, MouseButton button, int steps = 8, System.Action<Vector2> step = null, System.Action after = null)
         {
             MouseAt(from); yield return Seconds(.05);
             MouseAt(from, button); yield return Seconds(.05);
-            for (int i = 1; i <= steps; i++) { MouseAt(Vector2.Lerp(from, to, i / (float)steps), button); yield return Seconds(.03); }
-            MouseAt(to); yield return Seconds(.6);
+            for (int i = 1; i <= steps; i++) { var at = Vector2.Lerp(from, to, i / (float)steps); MouseAt(at, button); yield return Seconds(.03); step?.Invoke(at); }
+            MouseAt(to); yield return null; yield return null; after?.Invoke(); yield return Seconds(.6);
         }
-        // The ground under the press ends under the release (the camera's pan clamp allowing).
+        // The ground under the press stays under the cursor at every step, unsmoothed (2026-11-28: '러프 없애봐'), and the camera
+        // stops dead on release (the camera's pan clamp allowing).
         static IEnumerator GroundDrag(string what, Vector2 from, Vector2 to, MouseButton button)
         {
-            var grabbed = GroundUnder(from); var eye = Eye;
-            yield return Drag(from, to, button);
-            float moved = Vector3.Distance(eye, Eye), slip = Vector3.Distance(grabbed, GroundUnder(to));
-            Expect(moved > .5f && slip < .2f, $"{what}: camera moved {moved:0.00}, ground under the cursor slipped {slip:0.00} (want > .5 and < .2)");
+            var grabbed = GroundUnder(from); var eye = Eye; float slip = 0; Vector3 released = default;
+            yield return Drag(from, to, button, step: at => slip = Mathf.Max(slip, Vector3.Distance(grabbed, GroundUnder(at))), after: () => released = Eye);
+            float moved = Vector3.Distance(eye, Eye), glide = Vector3.Distance(released, Eye);
+            Expect(moved > .5f && slip < .05f && glide < .01f, $"{what}: camera moved {moved:0.00}, ground under the cursor slipped at most {slip:0.000} during the drag, glided {glide:0.000} after release (want > .5, < .05, < .01)");
         }
         static IEnumerator StillDrag(string what, Vector2 from, Vector2 to, MouseButton button)
         {
