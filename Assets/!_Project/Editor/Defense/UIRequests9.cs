@@ -18,41 +18,14 @@ namespace CodingGame.Defense.Editor
 {
     // The requests after PR #19's UI (Docs/MDA_고도화.md 9차 98~108, 10차 109~114): the scene re-skinned by PR #19's builders while
     // the robot cards keep this branch's look, Jalnan for the title and the speaker, A2Z (에이투지체) for 디버's lines, no portrait
-    // badge; then no logo in the top bar and the block guide's i under the bar's right end.
-    //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.UIRequests9.Apply -quit
+    // badge; then no logo in the top bar and the block guide's i under the bar's right end. The one-off pass that applied it
+    // (Apply, over LearningUIBuilder and GeneratedUISkinBuilder) is gone: the UI modules' prefabs hold the result (2026-11-29).
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.UIRequests9.Verify   (exits 0 or 1)
     public static class UIRequests9
     {
         const string Scene = "Assets/!_Project/Scenes/Defense.unity", TitleScene = "Assets/!_Project/Scenes/Title.unity",
             Overlay = "Assets/!_Project/Defense/Tutorial/TutorialOverlay.prefab", Jalnan = "Assets/!_Project/Resources/UI/Jalnan2 SDF.asset",
-            A2ZFile = "Assets/!_Project/Resources/UI/A2Z-Regular.ttf", A2Z = "Assets/!_Project/Resources/UI/A2Z SDF.asset",
-            Pretendard = "Assets/TextMesh Pro/Fonts/PretendardVariable SDF.asset", Log = "TestResults/Editor/ui-requests.log";
-        // The dialogue text starts this far in (GeneratedUISkinBuilder.Distinct); 디버's picture sits in the middle of that column.
-        const float PortraitColumn = 210;
-
-        public static void Apply()
-        {
-            var a2z = A2ZAsset();
-            var jalnan = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Jalnan);
-            EditorSceneManager.OpenScene(Scene);
-            var restore = Preserve(Canvas("PlayerCanvas").Find("Deck/Robots"));
-            LearningUIBuilder.Apply();
-            GeneratedUISkinBuilder.Apply();
-            restore();
-            Dialogue(Canvas("TutorialOverlay"), jalnan, a2z);
-            TopBar(Canvas("PlayerCanvas"));
-            DeckTooltips(Canvas("PlayerCanvas"));
-            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene()); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
-            var prefab = PrefabUtility.LoadPrefabContents(Overlay);
-            try { Dialogue(prefab.transform, jalnan, a2z); PrefabUtility.SaveAsPrefabAsset(prefab, Overlay); }
-            finally { PrefabUtility.UnloadPrefabContents(prefab); }
-            EditorSceneManager.OpenScene(TitleScene);
-            foreach (var text in Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            { text.font = jalnan; text.fontSharedMaterial = jalnan.material; text.fontStyle &= ~FontStyles.Bold; EditorUtility.SetDirty(text); }
-            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene()); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
-            AssetDatabase.SaveAssets();
-            Debug.Log("[UIRequests9] applied");
-        }
+            A2Z = "Assets/!_Project/Resources/UI/A2Z SDF.asset", Log = "TestResults/Editor/ui-requests.log";
 
         public static void Apply10()
         {
@@ -195,62 +168,6 @@ namespace CodingGame.Defense.Editor
             var corners = new Vector3[4]; rect.GetWorldCorners(corners);
             Vector2 min = canvas.InverseTransformPoint(corners[0]), max = canvas.InverseTransformPoint(corners[2]);
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-        }
-
-        // A dynamic TMP font made from the OFL font file once; 디버's lines fill its atlas as they show.
-        static TMP_FontAsset A2ZAsset()
-        {
-            var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(A2Z);
-            if (asset) return asset;
-            AssetDatabase.ImportAsset(A2ZFile);
-            asset = TMP_FontAsset.CreateFontAsset(AssetDatabase.LoadAssetAtPath<Font>(A2ZFile), 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic);
-            asset.name = "A2Z SDF"; asset.atlasTextures[0].name = "A2Z SDF Atlas"; asset.material.name = "A2Z SDF Material";
-            var fallback = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Pretendard);
-            if (fallback) asset.fallbackFontAssetTable = new List<TMP_FontAsset> { fallback };
-            AssetDatabase.CreateAsset(asset, A2Z);
-            AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset); AssetDatabase.AddObjectToAsset(asset.material, asset);
-            AssetDatabase.SaveAssets();
-            return asset;
-        }
-
-        static void Dialogue(Transform root, TMP_FontAsset jalnan, TMP_FontAsset a2z)
-        {
-            var panel = root.GetComponentsInChildren<Transform>(true).First(t => t.name == "DialoguePanel");
-            var badge = panel.Find("PortraitBadge");
-            if (badge && !PrefabUtility.IsPartOfPrefabInstance(badge)) Object.DestroyImmediate(badge.gameObject);
-            var portrait = (RectTransform)panel.Find("RobotPortrait");
-            portrait.anchorMin = portrait.anchorMax = new Vector2(0, .5f); portrait.pivot = new Vector2(.5f, .5f);
-            portrait.anchoredPosition = new Vector2(PortraitColumn / 2, 0);
-            portrait.GetComponent<Image>().preserveAspect = true;
-            var speaker = panel.Find("SpeakerName").GetComponent<TMP_Text>();
-            speaker.font = jalnan; speaker.fontSharedMaterial = jalnan.material; speaker.fontStyle = FontStyles.Normal;
-            var body = panel.Find("Dialogue").GetComponent<TMP_Text>();
-            body.font = a2z; body.fontSharedMaterial = a2z.material; body.fontStyle = FontStyles.Normal;
-            foreach (var changed in new Object[] { portrait, portrait.GetComponent<Image>(), speaker, body })
-            {
-                EditorUtility.SetDirty(changed);
-                if (PrefabUtility.IsPartOfPrefabInstance(changed)) PrefabUtility.RecordPrefabInstancePropertyModifications(changed);
-            }
-        }
-
-        // Snapshot a subtree (each component's fields, each object's active flag) and return what puts it back: the builders'
-        // new children and components go, the fields come back, and references to these objects stay valid.
-        static Action Preserve(Transform root)
-        {
-            var kept = root.GetComponentsInChildren<Transform>(true).ToDictionary(t => t,
-                t => (t.gameObject.activeSelf, t.GetComponents<Component>().Select(c => (c, EditorJsonUtility.ToJson(c))).ToArray()));
-            return () =>
-            {
-                foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => !kept.ContainsKey(t)).ToArray())
-                    if (t) Object.DestroyImmediate(t.gameObject);
-                foreach (var (t, (active, components)) in kept)
-                {
-                    foreach (var extra in t.GetComponents<Component>().Where(c => components.All(k => k.c != c)).Reverse().ToArray())
-                        Object.DestroyImmediate(extra);
-                    foreach (var (component, json) in components) { EditorJsonUtility.FromJsonOverwrite(json, component); EditorUtility.SetDirty(component); }
-                    t.gameObject.SetActive(active);
-                }
-            };
         }
 
         static Transform Canvas(string name) =>
