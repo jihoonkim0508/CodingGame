@@ -13,31 +13,23 @@ namespace CodingGame.Defense
         [SerializeField] GameObject canvasRoot, rewardPanel;
         [SerializeField, Tooltip("튜토리얼 보상 집중(Battle.RewardPanel) 영역: 보상 카드 위쪽부터 '잔여 적' 줄 바로 아래까지")] RectTransform rewardFocus;
         [SerializeField, Tooltip("상단 바 왼쪽: 스테이지-웨이브와 섬 이름")] TMP_Text brand;
-        [SerializeField] TMP_Text counters, inventory, notice, rewardTitle, rewardItems, claimLabel;
-        [SerializeField] Button startButton, claimButton;
-        [SerializeField] Button[] robotButtons = Array.Empty<Button>();
-        [SerializeField] TMP_Text[] robotLabels = Array.Empty<TMP_Text>();
+        [SerializeField] TMP_Text counters, rewardTitle, rewardItems, claimLabel;
+        [SerializeField] Button claimButton;
         [SerializeField] TMP_Text waveCounter, enemyCounter, timeCounter, coinCounter;
         [SerializeField] ScrollRect rewardScroll;
         [SerializeField] CanvasGroup placementToast;
         [SerializeField] TMP_Text placementToastText;
         [SerializeField] Camera battleCamera;
-        [SerializeField] RectTransform robotActions;
-        [SerializeField] Button upgradeRobotButton, developRobotButton, recallRobotButton;
-        Button moveRobotButton;
-        [SerializeField] TMP_Text upgradeRobotLabel;
-        Button[] upperRobotButtons;
+        [SerializeField, Tooltip("The DeckUI module: a robot's tag and code chip step aside while its action menu is up")] DeckController deck;
         Coroutine placementFeedback;
         Vector2 toastPosition;
         BattlePhase shownRewardPhase;
         int shownRewardWave = -1, shownRewardStage = -1;
         void Start()
         {
-            if (!battleCamera || !robotActions || !upgradeRobotButton || !developRobotButton || !recallRobotButton || !upgradeRobotLabel || !placementToast || !placementToastText || !battle || !rewardScroll ||
-                !brand || !canvasRoot || !rewardPanel || !counters || !inventory || !notice ||
-                !rewardTitle || !rewardItems || !claimLabel || !startButton || !claimButton ||
-                robotLabels.Length != Rules.RoleCount || robotLabels.Any(t => !t) || robotButtons.Length != Rules.RoleCount || robotButtons.Any(b => !b)) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
-            startButton.onClick.AddListener(battle.RequestStartBattle);
+            if (!battleCamera || !placementToast || !placementToastText || !battle || !rewardScroll ||
+                !brand || !canvasRoot || !rewardPanel || !counters ||
+                !rewardTitle || !rewardItems || !claimLabel || !claimButton) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             // No wave time limit (the user, 2026-11-19): the header's 시간 stat goes, and 웨이브 and 남은 적 move one slot right
             // to close the gap before 코인. Set here so the scene stays as it is.
             if (timeCounter && waveCounter && enemyCounter)
@@ -48,27 +40,13 @@ namespace CodingGame.Defense
                 enemyStat.anchoredPosition += step; ((RectTransform)waveCounter.transform.parent).anchoredPosition += step;
             }
             claimButton.onClick.AddListener(battle.ContinueCampaign);
-            upgradeRobotButton.onClick.AddListener(battle.UpgradeSelected);
-            developRobotButton.onClick.AddListener(battle.DevelopSelected);
-            recallRobotButton.onClick.AddListener(battle.RemoveSelected);
-            // 이동 (the user, 2026-11-19): a copy of 회수 built here so the scene stays as it is; the bottom row holds 이동 on the
-            // left and 회수 on the right, under 레벨업 and 개발.
-            moveRobotButton = Instantiate(recallRobotButton, recallRobotButton.transform.parent);
-            moveRobotButton.name = "Move"; moveRobotButton.onClick = new Button.ButtonClickedEvent();
-            moveRobotButton.onClick.AddListener(battle.MoveSelected);
-            if (moveRobotButton.transform.Find("Label")?.GetComponent<TMP_Text>() is TMP_Text moveLabel) moveLabel.text = "이동";
-            if (moveRobotButton.transform.Find("Icon")?.GetComponent<Image>() is Image moveIcon && Resources.Load<Sprite>("UI/ui_move") is Sprite moveSprite) moveIcon.sprite = moveSprite;
-            if (!baked) Bake(battle.RobotDefinitions);
             toastPosition = ((RectTransform)placementToast.transform).anchoredPosition;
             placementToast.alpha = 0;
             // The goal bar is the TargetUI module's (TargetController); the next-wave panel, pause/speed and the wave call are the
-            // WaveUI module's (WaveController).
-
-            for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => battle.ChooseRobot(index)); }
-            upperRobotButtons = new[] { upgradeRobotButton, developRobotButton };
+            // WaveUI module's (WaveController); the dock, the robot cards, the action menu and the Play buttons the DeckUI module's
+            // (DeckController).
             // Parts baked in the scene (BakeParts) get their listeners and pools here.
             foreach (var label in floaterLabels) floaters.Add(new Floater { label = label });
-            foreach (var button in bakedPlayButtons) AddPlayButton(button);
             claimAnchorMax = ((RectTransform)claimButton.transform).anchorMax;
             if (restartStageButton) restartStageButton.onClick.AddListener(battle.Restart);
             if (escMenu) escMenu.Toggled += MenuToggled;
@@ -85,7 +63,6 @@ namespace CodingGame.Defense
             while (floaterLabels.Count < MaxFloaters) MakeFloaterLabel();
             if (!leakFlash) BuildLeakFlash();
             if (!statusLayer) BuildStatusLayer();
-            while (bakedPlayButtons.Count < 6) bakedPlayButtons.Add(BuildPlayButton());
             if (!banner) BuildBanner();
             if (!guideCorner) BuildGuide();
             if (!starRow) BuildStars();
@@ -95,35 +72,6 @@ namespace CodingGame.Defense
         }
         public bool PartsBaked => floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && debriefRoot && restartStageButton;
 #endif
-        // The look the battle used to give these on start (status line, robot photos on the cards; the next-wave label is WaveUI's),
-        // built once in the editor and saved with the scene (13차: the scene showed the old look until Play). Start builds it
-        // only in a scene that was never baked.
-        [SerializeField, HideInInspector] bool baked;
-        public bool Baked => baked;
-        public void Bake(System.Collections.Generic.IReadOnlyList<RobotDefinition> definitions)
-        {
-            // Safe to run again on a baked scene: the empty-robot count colour.
-            inventory.color = new Color(.1f, .28f, .36f);
-            if (baked) return;
-            // Clear of the deck's ink edge: top-aligned at the very top, the status line touched it.
-            notice.alignment = TextAlignmentOptions.MidlineLeft; ((RectTransform)notice.transform).anchoredPosition += new Vector2(0, -8);
-            // Each robot card shows the robot itself (RobotDefinition.icon, photographed from its prefab) left of its name.
-            robotIcons = new Image[robotButtons.Length];
-            for (int i = 0; i < robotButtons.Length && i < definitions.Count; i++)
-            {
-                var sprite = definitions[i] ? definitions[i].icon : null;
-                // PR #21's deck card (LearningRobotBadge) has its own role emblem and stock box.
-                if (!sprite || robotButtons[i].GetComponent<LearningRobotBadge>()) continue;
-                var icon = robotIcons[i] = new GameObject("Icon", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                icon.rectTransform.SetParent(robotButtons[i].transform, false);
-                icon.rectTransform.anchorMin = Vector2.zero; icon.rectTransform.anchorMax = new Vector2(0, 1); icon.rectTransform.pivot = new Vector2(0, .5f);
-                icon.rectTransform.sizeDelta = new Vector2(58, -18); icon.rectTransform.anchoredPosition = new Vector2(14, 1); // inside the card's ink outline
-                icon.sprite = sprite; icon.preserveAspect = true; icon.raycastTarget = false;
-                var label = robotLabels[i].rectTransform; label.offsetMin = new Vector2(label.offsetMin.x + 62, label.offsetMin.y);
-            }
-            baked = true;
-        }
-        static string Label(string name) => $"<color={UITheme.MutedHex}><size=82%>{name}</size></color> ";
         public void SetVisible(bool visible) => canvasRoot.SetActive(visible);
         public void ShowPlacementError(string reason)
         {
@@ -151,7 +99,7 @@ namespace CodingGame.Defense
             AnimateFloaters();
             // While the tutorial's own 디버 is talking (1-1 reward lines), the result panel's 디버 steps aside.
             if (guideCorner) guideCorner.gameObject.SetActive(!(battle.Tutorial && battle.Tutorial.IsActive));
-            bool ready = sim.CanPrepare, reward = sim.Phase == BattlePhase.Reward;
+            bool reward = sim.Phase == BattlePhase.Reward;
             bool ended = sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
             bool fighting = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
             string state = ended ? "작전 종료" : fighting ? "전투 중" : "정비 중";
@@ -162,21 +110,7 @@ namespace CodingGame.Defense
             int enemies = sim.RemainingEnemies;
             if (enemyCounter && Changed(ref shownEnemies, (enemies, 0, 0))) enemyCounter.text = enemies.ToString();
             if (coinCounter && Changed(ref shownCoins, (sim.Coins, 0, 0))) coinCounter.text = sim.Coins.ToString("N0");
-            notice.text = battle.StatusMessage;
-            // The one-of-a-kind limits only once that robot is in the game (유틸 from stage 3, 탱커 from 2-4).
-            int unlocked = (sim.RobotUnlocked(RobotRole.Utility) ? 1 : 0) | (sim.RobotUnlocked(RobotRole.Tank) ? 2 : 0);
-            if (Changed(ref shownPlaced, (sim.Robots.Count, sim.Setup.RobotLimit, unlocked)))
-            {
-                string Limit(RobotRole role) => sim.RobotUnlocked(role) ? $"  ·  {Rules.RoleName(role).Replace(" 로봇", "")} 최대 {sim.Setup.RulesConfig.roleLimits[(int)role]}대" : "";
-                inventory.text = $"설치 {sim.Robots.Count} / {sim.Setup.RobotLimit}대{Limit(RobotRole.Tank)}{Limit(RobotRole.Utility)}  ·  Esc 메뉴";
-                inventory.color = sim.Robots.Count >= sim.Setup.RobotLimit ? new Color(.64f,.2f,.14f) : new Color(.1f,.28f,.36f);
-            }
-            startButton.interactable = ready;
-            RefreshRobotButtons(battle, robotButtons, robotLabels, "\nx");
-            RefreshRobotIcons(sim);
-            RefreshRobotActions(sim);
             RefreshRobotStatus(sim);
-            RefreshPlayButtons(sim);
             RefreshCodeHolograms(sim); AnimateCoins(); // DefensePlayerHUD.Fx.cs
             rewardPanel.SetActive(reward || ended);
             if (reward || ended) RefreshRewardPanel(sim, reward);
@@ -186,63 +120,13 @@ namespace CodingGame.Defense
             shownRewardPhase = sim.Phase; shownRewardWave = sim.WaveIndex; shownRewardStage = battle.Stage;
         }
         (int, int, int) shownCounters = (-1, -1, -1), shownWave = (-1, -1, -1), shownEnemies = (-1, -1, -1),
-            shownCoins = (-1, -1, -1), shownPlaced = (-1, -1, -1);
+            shownCoins = (-1, -1, -1);
         static bool Changed(ref (int, int, int) shown, (int, int, int) now) { if (shown == now) return false; shown = now; return true; }
         // A layer that moves or changes every frame gets its own canvas, so only it is rebuilt, not the whole PlayerCanvas.
         static void OwnCanvas(GameObject layer, bool clickable)
         {
             if (!layer.GetComponent<Canvas>()) layer.AddComponent<Canvas>();
             if (clickable && !layer.GetComponent<GraphicRaycaster>()) layer.AddComponent<GraphicRaycaster>();
-        }
-        // Shared with the inventory window: unlocked robots show, and only stocked ones can be picked while preparing.
-        // Each robot card shows the robot itself (RobotDefinition.icon, photographed from its prefab) left of its name,
-        // faded while none are left to place.
-        [SerializeField, HideInInspector] Image[] robotIcons = Array.Empty<Image>();
-        void RefreshRobotIcons(DefenseSimulation sim)
-        {
-            for (int i = 0; i < robotIcons.Length; i++)
-                if (robotIcons[i]) robotIcons[i].color = new Color(1, 1, 1, sim.RobotAvailable(battle.DefinitionRole(i)) > 0 ? 1 : .4f);
-        }
-        internal static void RefreshRobotButtons(DefenseBattle battle, Button[] buttons, TMP_Text[] labels, string separator)
-        {
-            var sim = battle.Simulation;
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                var role = battle.DefinitionRole(i);
-                int count = sim.RobotAvailable(role);
-                buttons[i].gameObject.SetActive(sim.RobotUnlocked(role));
-                buttons[i].interactable = sim.CanPrepare && count > 0;
-                if(buttons[i].TryGetComponent<LearningRobotBadge>(out var badge)) {
-                    labels[i].text = count.ToString(); badge.Refresh(count,battle.IsPlacing&&battle.PlacingDefinition==i,buttons[i].interactable);
-                } else labels[i].text = battle.DefinitionName(i) + separator + count;
-            }
-        }
-        const float ButtonGap = 6;
-        void RefreshRobotActions(DefenseSimulation sim)
-        {
-            var selected = sim.FindRobot(battle.SelectedId);
-            robotActions.gameObject.SetActive(selected != null && battle.CanShowRobotActions);
-            if (!robotActions.gameObject.activeSelf) return;
-            var canvas = (RectTransform)canvasRoot.transform;
-            Vector2 Local(float height)
-            {
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, height)), null, out var p);
-                return p;
-            }
-            // The buttons go above the robot's head and below its feet, measured on screen (the robot models are 2.5 tall).
-            Vector2 foot = Local(0), head = Local(DefenseBattle.RobotHeight), point = (foot + head) / 2;
-            float above = head.y - point.y + ButtonGap, below = point.y - foot.y + ButtonGap;
-            point.x = Mathf.Clamp(point.x, canvas.rect.xMin + 160, canvas.rect.xMax - 160);
-            point.y = Mathf.Clamp(point.y, canvas.rect.yMin + below + 90, canvas.rect.yMax - above - 90);
-            robotActions.anchoredPosition = point;
-            foreach (var button in upperRobotButtons)
-            { var r = (RectTransform)button.transform; r.anchoredPosition = new Vector2(r.anchoredPosition.x, above + r.rect.height / 2); }
-            var recall = (RectTransform)recallRobotButton.transform; var move = (RectTransform)moveRobotButton.transform;
-            move.anchoredPosition = new Vector2(((RectTransform)upgradeRobotButton.transform).anchoredPosition.x, -below - move.rect.height / 2);
-            recall.anchoredPosition = new Vector2(((RectTransform)developRobotButton.transform).anchoredPosition.x, -below - recall.rect.height / 2);
-            upgradeRobotButton.interactable = sim.UpgradeError(selected.Id) == null;
-            recallRobotButton.interactable = moveRobotButton.interactable = sim.RecallUnlocked;
-            upgradeRobotLabel.text = !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인";
         }
         // The damage a hit did, over the enemy (a kill's coin flies to the counter, DefensePlayerHUD.Fx): rising and fading, so every attack the code makes
         // shows its result. A small pool is reused oldest first, so a burst of hits never piles up labels.
@@ -417,52 +301,6 @@ namespace CodingGame.Defense
             return texture;
         }
 
-        // A Play button under each robot with code while a battle is on (play feedback 4, like 'The Farmer Was Replaced'): it
-        // calls the robot's function, and shows a small "···" (locked) until the function ends.
-        readonly System.Collections.Generic.List<(Button button, TextMeshProUGUI label, Image icon)> playButtons = new System.Collections.Generic.List<(Button, TextMeshProUGUI, Image)>();
-        [SerializeField, HideInInspector] System.Collections.Generic.List<Button> bakedPlayButtons = new System.Collections.Generic.List<Button>();
-        int playShown;
-        static Sprite playTriangle;
-        static readonly Vector2 RunningChip = new Vector2(64, 22);
-        void RefreshPlayButtons(DefenseSimulation sim)
-        {
-            var canvas = (RectTransform)canvasRoot.transform;
-            var ordered = TutorialWatcher.OrderedRobots(sim);
-            bool battleOn = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
-            int shown = 0;
-            for (int index = 0; battleOn && statusLayer && index < ordered.Count; index++)
-            {
-                var bot = ordered[index];
-                if (bot.Program == null || bot.Program.IsEmpty || bot.Program.Fault != null) continue;
-                if (shown == playButtons.Count) AddPlayButton(BuildPlayButton());
-                var (button, label, icon) = playButtons[shown++];
-                playIds[shown - 1] = bot.Id;
-                bool running = bot.Program.Running;
-                button.interactable = !running && sim.Phase == BattlePhase.Running;
-                // Running: a small, flat "···" pill (the chip's top and bottom cut off, its corners still round), so it says busy
-                // without competing with the robots (play feedback 2026-11-12).
-                label.text = running ? RunningDots() : "실행";
-                label.fontSize = running ? 36 : 22; // big dots on the flat pill
-                // The dots sit at the font's middle, above the line's centre: in the whole pill (the chip's padding is 6 over 8
-                // under), centred by their shape and lowered 0.14 em (measured on screen: they showed 3.5 px high).
-                label.alignment = running ? TextAlignmentOptions.CenterGeoAligned : TextAlignmentOptions.Center;
-                var row = button.GetComponent<HorizontalLayoutGroup>();
-                if (row.padding.top != (running ? 0 : 6)) row.padding = running ? new RectOffset(14, 14, 0, 0) : new RectOffset(14, 16, 6, 8);
-                icon.gameObject.SetActive(!running);
-                button.transform.localScale = Vector3.one * (running ? .7f : 1);
-                var rect = (RectTransform)button.transform;
-                var fit = button.GetComponent<ContentSizeFitter>();
-                fit.horizontalFit = fit.verticalFit = running ? ContentSizeFitter.FitMode.Unconstrained : ContentSizeFitter.FitMode.PreferredSize;
-                if (running) rect.sizeDelta = RunningChip;
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position)), null, out var foot);
-                rect.anchoredPosition = foot + Vector2.down * 30;
-                rect.gameObject.SetActive(true);
-                battle.Tutorial?.RegisterUITarget(TutorialKeys.Play(index), rect);
-            }
-            for (int i = shown; i < playButtons.Count; i++) playButtons[i].button.gameObject.SetActive(false);
-            for (int i = shown; i < playShown; i++) battle.Tutorial?.UnregisterRuntimeTarget(TutorialKeys.Play(i), null);
-            playShown = shown;
-        }
         // A right-pointing triangle, antialiased (saved as Resources/LearningSkins/PlayTriangle by the editor).
         public static Texture2D PlayTriangleTexture()
         {
@@ -477,39 +315,8 @@ namespace CodingGame.Defense
             texture.SetPixels32(pixels); texture.Apply();
             return texture;
         }
-        // A Play button's call: the robot in its slot this frame.
-        void AddPlayButton(Button button)
-        {
-            int slot = playIds.Count; playIds.Add(0);
-            button.onClick.AddListener(() => battle.PlayRobot(playIds[slot]));
-            playButtons.Add((button, button.transform.Find("Label").GetComponent<TextMeshProUGUI>(), button.transform.Find("Icon").GetComponent<Image>()));
-        }
-        Button BuildPlayButton()
-        {
-            if (!statusLayer) BuildStatusLayer();
-            var made = new GameObject("Play", typeof(RectTransform), typeof(Image), typeof(Button), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
-            var rect = (RectTransform)made.transform; rect.SetParent(statusLayer, false);
-            rect.anchorMin = rect.anchorMax = ((RectTransform)canvasRoot.transform).pivot; rect.pivot = new Vector2(.5f, 1);
-            var back = UITheme.Style(made.GetComponent<Image>(), UITheme.Chip, UITheme.Sunny); back.pixelsPerUnitMultiplier = 1.7f;
-            var button = made.GetComponent<Button>();
-            var colors = button.colors; colors.disabledColor = new Color(.78f, .78f, .78f, .85f); button.colors = colors;
-            var layout = made.GetComponent<HorizontalLayoutGroup>(); layout.padding = new RectOffset(14, 16, 6, 8); layout.spacing = 6;
-            layout.childAlignment = TextAnchor.MiddleCenter; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            var fit = made.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            if (!playTriangle) playTriangle = playIcon;
-            if (!playTriangle) playTriangle = Sprite.Create(PlayTriangleTexture(), new Rect(0, 0, 64, 64), new Vector2(.5f, .5f));
-            var icon = new GameObject("Icon", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).GetComponent<Image>();
-            icon.rectTransform.SetParent(rect, false); icon.sprite = playTriangle; icon.color = UITheme.Ink; icon.raycastTarget = false;
-            var size = icon.GetComponent<LayoutElement>(); size.preferredWidth = size.preferredHeight = 18;
-            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(rect, false);
-            label.font = UITheme.Display ? UITheme.Display : rewardItems.font; label.fontSize = 22; label.color = UITheme.Ink;
-            label.alignment = TextAlignmentOptions.Center; label.textWrappingMode = TextWrappingModes.NoWrap; label.raycastTarget = false;
-            made.SetActive(false);
-            return button;
-        }
-        [SerializeField, HideInInspector] RectTransform statusLayer;
-        readonly System.Collections.Generic.List<int> playIds = new System.Collections.Generic.List<int>();
+        [SerializeField, HideInInspector] RectTransform statusLayer; // the code holograms' layer (Fx)
+        static Sprite playTriangle;
         // A tag over each robot's head (DefenseDebrief.LiveStatus), a world object standing on its health bar
         // (DefenseActorView.ShowTag, 2026-11-28); the selected robot's tag hides while its action menu is open over its head.
         void RefreshRobotStatus(DefenseSimulation sim)
@@ -519,7 +326,7 @@ namespace CodingGame.Defense
             {
                 // With the result up, every robot wears its debrief name so the advice points at a robot on the map.
                 string text = results ? DefenseDebrief.ResultTag(sim, bot, RobotLabel(sim, bot)) : DefenseDebrief.LiveStatus(sim, bot);
-                if (robotActions.gameObject.activeSelf && bot.Id == battle.SelectedId) text = null;
+                if (deck && deck.ActionsOpen && bot.Id == battle.SelectedId) text = null;
                 var view = battle.RobotView(bot.Id);
                 if (view) view.ShowTag(text, battleCamera.transform.rotation);
             }

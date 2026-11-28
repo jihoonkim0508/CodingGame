@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace CodingGame.Defense
 {
     // The battle presentation's HUD parts (2026-11-25), built at runtime under the layers the HUD already has:
-    // the code hologram over each running robot, coins flying into the header, the running pill's dots.
+    // the code hologram over each running robot, coins flying into the header.
     public sealed partial class DefensePlayerHUD
     {
         // ---- The code hologram: over each robot whose function runs, the line it stands at, in Python, on a dark glass chip
@@ -49,7 +49,7 @@ namespace CodingGame.Defense
                 foreach (var bot in sim.Robots)
                 {
                     var program = bot.Program;
-                    if (program == null || !program.Running || program.Fault != null || robotActions.gameObject.activeSelf && bot.Id == battle.SelectedId) continue;
+                    if (program == null || !program.Running || program.Fault != null || deck && deck.ActionsOpen && bot.Id == battle.SelectedId) continue;
                     goneHolograms.Remove(bot.Id);
                     if (!holograms.TryGetValue(bot.Id, out var h))
                     {
@@ -232,12 +232,5 @@ namespace CodingGame.Defense
             coinCounter.transform.localScale = Vector3.one * (1 + .3f * bump * bump);
         }
 
-        // ---- The running pill's dots light one after another (a function at work).
-        static readonly string[] Dots =
-        {
-            "<voffset=-0.14em><alpha=#FF>·<alpha=#77>··</voffset>", "<voffset=-0.14em><alpha=#77>·<alpha=#FF>·<alpha=#77>·</voffset>",
-            "<voffset=-0.14em><alpha=#77>··<alpha=#FF>·</voffset>",
-        };
-        static string RunningDots() => Dots[(int)(Time.unscaledTime * 5) % 3];
     }
 }

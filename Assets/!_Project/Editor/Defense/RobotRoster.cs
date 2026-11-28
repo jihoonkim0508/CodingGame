@@ -17,7 +17,7 @@ namespace CodingGame.Defense.Editor
         const string Scene = "Assets/!_Project/Scenes/Defense.unity";
         static readonly int[] Dropped = { 5, 3, 2 }; // old indices, last first
         static readonly string[] Lists = { "robots", "robotButtons", "robotLabels", "developerRobotLabels", "robotIcons" };
-        static readonly Type[] Owners = { typeof(DefenseBattle), typeof(DefensePlayerHUD), typeof(DefenseInventoryUI), typeof(DefensePlacementDock) };
+        static readonly Type[] Owners = { typeof(DefenseBattle), typeof(DeckView), typeof(DefenseInventoryUI), typeof(DefensePlacementDock) };
 
         // The 2026-11-25 change in one batchmode run: the Reflector asset, the scene's robot lists, the palette's and, my_hp()
         // and help entries, then GameData into the campaign.

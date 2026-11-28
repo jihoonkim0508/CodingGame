@@ -96,7 +96,6 @@ namespace CodingGame.Defense.Editor
         {
             // (The core bar it once placed over the scene's core is a world object since 2026-11-28, DefenseCoreHealthBar.)
             var battle = All<DefenseBattle>(scene).First();
-            foreach (var hud in All<DefensePlayerHUD>(scene)) hud.Bake(battle.EditorCampaign.robots);
             // What the HUD built the first time it needed it (the wave call, combat numbers, the leak glow, Play buttons,
             // the result banner and stars, 디버's corner, debrief cards, the Esc menu, the stage-restart button).
             var glow = SaveSprite("LeakEdgeGlow", DefensePlayerHUD.EdgeGlowTexture());
@@ -396,7 +395,7 @@ namespace CodingGame.Defense.Editor
                 Check(left.Length == 0, $"126 the battle's body texts are saved in Pretendard Bold ({left.Length} left)");
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Defense/DefenseBattle.cs").Contains("UITheme.BoldBody"), "126 no body-font pass when the battle starts");
                 Check(GoalBanner(defense).GetComponent<Canvas>(), "132 the goal banner has its own canvas");
-                var unbaked = All<DefensePlayerHUD>(defense).Where(c => !c.Baked || !c.PartsBaked).Select(c => c.name)
+                var unbaked = All<DefensePlayerHUD>(defense).Where(c => !c.PartsBaked).Select(c => c.name)
                     .Concat(All<DefenseCodeEditor>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<DefenseAttackPreview>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<TutorialPointer>(defense).Where(c => !c.Baked).Select(c => c.name))
@@ -410,6 +409,11 @@ namespace CodingGame.Defense.Editor
                 Check(HasModule(defense, UIModules.WavePrefab) && All<WaveController>(defense).All(c => { var so = new SerializedObject(c);
                     return so.FindProperty("battle").objectReferenceValue && so.FindProperty("goal").objectReferenceValue; }) && !PlayerCanvasHas(defense, "UpcomingCards", "Wave call"),
                     "the next-wave panel, pause/speed and the wave call are the WaveUI module, wired to the battle and the goal bar (no baked copy left)");
+                Check(HasModule(defense, UIModules.DeckPrefab) && All<DeckController>(defense).All(c => { var so = new SerializedObject(c);
+                    return so.FindProperty("battle").objectReferenceValue && so.FindProperty("battleCamera").objectReferenceValue; })
+                    && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("deck").objectReferenceValue) && !PlayerCanvasHas(defense, "Deck", "RobotActions")
+                    && All<Canvas>(defense).First(c => c.name == "PlayerCanvas").transform.Find("Robot status").childCount == 0,
+                    "the dock, the robot cards, the action menu and the Play buttons are the DeckUI module, wired to the battle, its camera and the HUD (no baked copy left)");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
                 Check(unbaked.Length == 0, "128 the battle's start-up UI is saved in the scene" + (unbaked.Length > 0 ? " (not: " + string.Join(", ", unbaked) + ")" : ""));
                 var battleCard = All<Canvas>(defense).First(c => c.name == "TutorialOverlay").GetComponentsInChildren<RectTransform>(true)

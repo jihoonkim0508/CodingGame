@@ -435,7 +435,7 @@ namespace CodingGame.Defense.Editor
             {
                 if (key == "1/B02")
                 {
-                    var button = Field<Button[]>(Field<DefensePlayerHUD>(battle, "playerHUD"), "robotButtons")[1];
+                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[1]; // the DeckUI module's card
                     battle.BeginRobotDrag(1);
                     battle.EndRobotDrag(RectTransformUtility.WorldToScreenPoint(null, button.transform.position));
                     Require(Field<int>(battle, "palette") == 1 && sim.Robots.Count == 0,

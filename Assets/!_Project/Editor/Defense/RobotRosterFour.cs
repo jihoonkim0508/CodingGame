@@ -20,7 +20,7 @@ namespace CodingGame.Defense.Editor
     {
         const string Scene = "Assets/!_Project/Scenes/Defense.unity";
         static readonly string[] Lists = { "robots", "robotButtons", "robotLabels", "developerRobotLabels", "robotIcons" };
-        static readonly Type[] Owners = { typeof(DefenseBattle), typeof(DefensePlayerHUD), typeof(DefenseInventoryUI), typeof(DefensePlacementDock) };
+        static readonly Type[] Owners = { typeof(DefenseBattle), typeof(DeckView), typeof(DefenseInventoryUI), typeof(DefensePlacementDock) };
 
         public static void ApplyAll() { Apply(); TutorialSequenceBuilder.ApplyAllFive(); }
 
@@ -101,7 +101,7 @@ namespace CodingGame.Defense.Editor
         // The tutorial's Battle.Robot.3 (2-4 A03 points at the tank's card) bound to the HUD's 4th card, after Battle.Robot.2.
         static string BindCard()
         {
-            var hud = Object.FindObjectsByType<DefensePlayerHUD>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
+            var hud = Object.FindObjectsByType<DeckView>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single(); // the DeckUI module's cards
             var card = (Button)new SerializedObject(hud).FindProperty("robotButtons").GetArrayElementAtIndex(3).objectReferenceValue;
             var bridge = Object.FindObjectsByType<TutorialInputBridge>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var so = new SerializedObject(bridge); var targets = so.FindProperty("targets");

@@ -157,6 +157,7 @@ namespace CodingGame.Defense.Editor
             PlaceEscMenu("Defense", "PlayerCanvas");
             PlaceTarget();
             var scene = Open("Defense");
+            PlaceDeck(scene);
             PlaceWave(scene);
             Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
@@ -231,6 +232,19 @@ namespace CodingGame.Defense.Editor
         // Over all of PlayerCanvas (sorting order 5) and under the code editor (20): what the HUD used to move to the end of
         // the canvas as it showed (the wave call, the result banner).
         const int OverHud = 6;
+        // Under all of PlayerCanvas: the Play buttons stood at its bottom (the HUD's Robot status layer), under the combat numbers.
+        const int UnderHud = 4;
+        public const string DeckPrefab = Folder + "/DeckUI.prefab";
+
+        // A layer drawn at its own sorting order, wherever it sits among PlayerCanvas's children. Set through the serialized
+        // field: Canvas.overrideSorting does not keep on a canvas that is the root while the prefab is built.
+        static void OwnSorting(GameObject layer, int order)
+        {
+            var canvas = layer.GetComponent<Canvas>() ? layer.GetComponent<Canvas>() : layer.AddComponent<Canvas>();
+            var so = new SerializedObject(canvas);
+            so.FindProperty("m_OverrideSorting").boolValue = true; so.FindProperty("m_SortingOrder").intValue = order;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         static Transform PlayerCanvas(Scene scene) => All<Canvas>(scene).First(c => c.name == "PlayerCanvas").transform;
         static DefensePlayerHUD Hud(Scene scene) => All<DefensePlayerHUD>(scene).First();
@@ -363,7 +377,7 @@ namespace CodingGame.Defense.Editor
                     hint.sizeDelta = new Vector2(20, 26);
                 }
                 var layer = Stretch(NewRect("Call", root));
-                var over = layer.gameObject.AddComponent<Canvas>(); over.overrideSorting = true; over.sortingOrder = OverHud;
+                OwnSorting(layer.gameObject, OverHud);
                 var band = new GameObject("Wave band", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
                 var rect = band.rectTransform; rect.SetParent(layer, false);
                 rect.anchorMin = new Vector2(0, .5f); rect.anchorMax = new Vector2(1, .5f); rect.pivot = new Vector2(.5f, .5f);
@@ -383,6 +397,67 @@ namespace CodingGame.Defense.Editor
             }
             finally { Object.DestroyImmediate(root.gameObject); }
         }
+        // ---- the deck: the dock, the robot cards, the action menu and the Play buttons ----
+        public static void BuildDeck()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(DeckPrefab)) BuildDeckPrefab();
+            var scene = Open("Defense"); PlaceDeck(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] deck module built");
+        }
+        // The dock and the action menu as the battle saved them, with 이동 (a copy of 회수 the HUD made on start: 이동 left and
+        // 회수 right under 레벨업 and 개발, the user 2026-11-19), and the six Play buttons the HUD baked on a layer under the
+        // whole HUD (labelled 실행, as the HUD wrote on them).
+        static void BuildDeckPrefab()
+        {
+            var scene = Open("Defense");
+            var canvas = PlayerCanvas(scene);
+            var status = canvas.Find("Robot status");
+            Check(status && status.childCount > 0, "the baked Play buttons (PlayerCanvas/Robot status)");
+            var (root, tops) = NewModule("DeckUI", status, canvas.Find("Deck"), canvas.Find("RobotActions"));
+            try
+            {
+                Transform Copy(string name) => tops.First(t => t.old.name == name).copy;
+                var layer = Copy("Robot status"); layer.name = "Play buttons"; layer.SetAsFirstSibling();
+                OwnSorting(layer.gameObject, UnderHud);
+                foreach (Transform play in layer) play.Find("Label").GetComponent<TMP_Text>().text = "실행";
+                var deck = Copy("Deck"); var actions = Copy("RobotActions");
+                var move = Object.Instantiate(actions.Find("Recall").gameObject, actions).transform; move.name = "Move";
+                move.GetComponent<Button>().onClick = new Button.ButtonClickedEvent();
+                if (move.Find("Label")?.GetComponent<TMP_Text>() is TMP_Text moveLabel) moveLabel.text = "이동";
+                if (move.Find("Icon")?.GetComponent<Image>() is Image moveIcon && Resources.Load<Sprite>("UI/ui_move") is Sprite moveSprite) moveIcon.sprite = moveSprite;
+                var view = root.gameObject.AddComponent<DeckView>();
+                var controller = root.gameObject.AddComponent<DeckController>();
+                // The cards in the battle's robot order, as the dock lists them.
+                var dock = new SerializedObject(deck.GetComponent<DefensePlacementDock>()).FindProperty("robots");
+                var cards = Enumerable.Range(0, dock.arraySize).Select(i => (Button)dock.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
+                Check(cards.Length > 0 && cards.All(c => c && c.transform.IsChildOf(deck)), "the dock's robot cards");
+                WireArray(view, "robotButtons", cards);
+                WireArray(view, "robotLabels", cards.Select(c => (Object)c.transform.Find("Label").GetComponent<TMP_Text>()).ToArray());
+                Wire(view, "notice", deck.Find("Notice").GetComponent<TMP_Text>()); Wire(view, "placed", deck.Find("DeploymentCount").GetComponent<TMP_Text>());
+                Wire(view, "start", deck.Find("Start").GetComponent<Button>());
+                Wire(view, "actions", actions);
+                foreach (var name in new[] { "Upgrade", "Develop", "Recall", "Move" }) Wire(view, name.ToLower(), actions.Find(name).GetComponent<Button>());
+                Wire(view, "upgradeLabel", actions.Find("Upgrade/Label").GetComponent<TMP_Text>());
+                WireArray(view, "plays", layer.Cast<Transform>().Select(t => (Object)t.GetComponent<Button>()).ToArray());
+                Wire(controller, "view", view);
+                SaveModule(root, DeckPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // In the dock's place, wired to the battle, its camera and the HUD; the HUD's Robot status layer keeps only its code
+        // chips (the baked Play buttons go).
+        static void PlaceDeck(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var module = Place(scene, DeckPrefab, canvas.childCount, (canvas.Find("Deck"), "Deck"), (canvas.Find("RobotActions"), "RobotActions"));
+            if (canvas.Find("Robot status") is Transform status) foreach (var play in status.Cast<Transform>().ToArray()) Object.DestroyImmediate(play.gameObject);
+            var controller = module.GetComponent<DeckController>();
+            Wire(controller, "battle", HudField(scene, "battle"));
+            Wire(controller, "battleCamera", HudField(scene, "battleCamera"));
+            foreach (var hud in All<DefensePlayerHUD>(scene)) Wire(hud, "deck", controller);
+        }
+
         // In the panel's place (after the deck, before the result), wired to the battle, the goal bar and the Esc menu.
         static void PlaceWave(Scene scene)
         {

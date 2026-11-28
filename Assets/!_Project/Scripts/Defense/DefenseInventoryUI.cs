@@ -35,7 +35,7 @@ namespace CodingGame.Defense
             var sim = battle.Simulation;
             if (sim == null || !inventoryRoot.activeSelf) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { Close(); return; }
-            DefensePlayerHUD.RefreshRobotButtons(battle, robotButtons, robotLabels, "   x");
+            DeckController.RefreshRobotButtons(battle, robotButtons, robotLabels, "   x");
             foreach (var slot in blockSlots)
             {
                 var kind = DefenseProgression.Canonical(slot.kind);
