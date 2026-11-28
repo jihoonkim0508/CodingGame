@@ -50,7 +50,7 @@ public static class StageMapPresentationCheck
         try
         {
             mover.Configure(camera,nodes); Tick(mover,.851f);
-            var scaler=controller.HUD.Scaler;
+            var scaler=GameObject.Find("StageMapCanvas").GetComponent<UnityEngine.UI.CanvasScaler>();
             Require(scaler.uiScaleMode==UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize && scaler.referenceResolution==new Vector2(1920,1080),"Native Canvas Scaler uses 1920x1080.");
             foreach (var node in nodes)
             {
@@ -65,7 +65,7 @@ public static class StageMapPresentationCheck
             var locked = nodes.FirstOrDefault(n => n.State == StageState.Locked);
             if (locked)
             {
-                typeof(StageMapController).GetMethod("Enter", Private).Invoke(controller, new object[] { locked });
+                controller.Enter(locked);
                 Require(StageProgress.SelectedStage == selected && locked.LockVisual.Rejection > .9f,
                     "Locked click must react without selecting a stage.");
                 Require(!(bool)typeof(StageMapController).GetField("entering", Private).GetValue(controller), "Locked click must not begin scene transition.");

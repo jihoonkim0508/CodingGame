@@ -26,7 +26,7 @@ public static class StageUnlockCheck
         {
             var controller=Object.FindFirstObjectByType<StageMapController>();
             if(controller&&controller.IsUnlocking)
-                Require(!controller.HUD.IsHintVisible,"Click/arrow hint stays hidden throughout the cinematic, including pauses between shots.");
+                Require(!Object.FindFirstObjectByType<StageHintController>().Pointing,"Click/arrow hint stays hidden throughout the cinematic, including pauses between shots."); // StageHintUI
             await Task.Delay(30);
         }
         Require(condition(),message);
@@ -54,7 +54,7 @@ public static class StageUnlockCheck
             var purifiedSource=Object.FindObjectsByType<StageNode>(FindObjectsSortMode.None).Single(n=>n.Number==number-1);
             var sourceView=purifiedSource.GetComponent<CodingGame.Art.StageSelection.StageIslandView>();
             Require(target.State==StageState.Available && target.LockVisual.IsLocked,"Logical unlock keeps the visual seal until the energy arrives.");
-            typeof(StageMapController).GetMethod("Enter",Private).Invoke(controller,new object[]{target});
+            controller.Enter(target);
             Require(StageProgress.SelectedStage==selected,"Cinematic blocks stage entry.");
             Require(StageProgress.PendingUnlock==0,"Cinematic consumes the pending event once.");
             Require(StageProgress.PendingPurification==0,"Purification event is consumed once.");
@@ -80,9 +80,11 @@ public static class StageUnlockCheck
             await Wait(()=>!Object.FindFirstObjectByType<StageUnlockEffect>(),"Temporary effect objects are released.");
             Require(!Object.FindFirstObjectByType<StageCameraController>().IsMoving,"Camera returns to overview before input resumes.");
             ScreenCapture.CaptureScreenshot(Path.GetFullPath("Temp/StageSelection/purified-overview.png"));await Task.Delay(100);
-            var lockPlate=Object.FindObjectsByType<UnityEngine.UI.Image>(FindObjectsInactive.Include,FindObjectsSortMode.None).First(i=>i.name=="Stage "+number+" lock");
+            // The badge (StageLocksUI, a StageLock part per island): a navy plate in an orange rim, the lock icon on it.
+            var badge=Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include,FindObjectsSortMode.None).First(t=>t.name=="Stage "+number+" lock");
+            var lockPlate=badge.Find("Badge").GetComponent<UnityEngine.UI.Image>();
             Require(lockPlate.color.grayscale<.2f && lockPlate.color.a>.9f,"Lock background is an opaque dark plate.");
-            var lockBody=lockPlate.GetComponentsInChildren<UnityEngine.UI.Image>(true).First(i=>i.name=="Orange lock body");
+            var lockBody=badge.Find("Lock icon").GetComponent<UnityEngine.UI.Image>();
             Require(lockBody.color.r>.9f && lockBody.color.g>.55f && lockBody.color.g<.85f && lockBody.color.b<.4f,"Lock icon stays warm orange.");
             foreach(var scaler in Object.FindObjectsByType<UnityEngine.UI.CanvasScaler>(FindObjectsSortMode.None))
                 Require(scaler.referenceResolution==new Vector2(1920,1080),"Map and fade canvases share the requested reference resolution.");

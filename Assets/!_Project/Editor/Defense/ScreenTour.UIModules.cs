@@ -6,8 +6,9 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace CodingGame.Defense.Editor
 {
-    // The UI modules (2026-11-28, UI.unity): the Esc menu opened with a real Esc key in the title, the stage map and a battle,
-    // then the goal bar at 1-1 (with its lesson) and at 4-1 (a long goal). Batchmode without -nographics:
+    // The UI modules (2026-11-28, UI.unity): the title and the stage map (their modules logged, 2026-11-29), the Esc menu
+    // opened with a real Esc key in the title, the stage map and a battle, then the goal bar at 1-1 (with its lesson) and at
+    // 4-1 (a long goal). Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunUIModules -logFile modules.log
     // RunUIModulesEdited does the same after changing the two prefabs (UIModuleEdits) and puts them back at the end, to show
     // that an edit made in a prefab reaches the game. TestResults/Editor/modules(-edited)/NN_*.png, 1920x1080.
@@ -26,6 +27,9 @@ namespace CodingGame.Defense.Editor
             InputSystem.QueueStateEvent(tourKeyboard, new KeyboardState());
             yield return Seconds(.4);
         }
+        // A screen canvas's top-level boxes, each with its view (and controller) and whether it is on, for the log.
+        static string Modules(Transform canvas) => string.Join(", ", canvas.Cast<Transform>().Select(box => box.name + (box.gameObject.activeSelf ? "" : " (off)") +
+            " [" + string.Join(" ", box.GetComponents<MonoBehaviour>().Where(b => b && (b.GetType().Name.EndsWith("View") || b.GetType().Name.EndsWith("Controller"))).Select(b => b.GetType().Name)) + "]"));
         // Whatever Esc menu the scene has (EscMenuController today), open or not, for the log.
         static string MenuState()
         {
@@ -94,6 +98,8 @@ namespace CodingGame.Defense.Editor
                 var title = Object.FindFirstObjectByType<TitleScreen.TitlePresentation>();
                 yield return Until(() => title && title.IsReady, 30);
                 yield return Seconds(1);
+                Debug.Log("[ScreenTour] title modules: " + Modules(title.transform));
+                yield return Shot("title");
                 yield return PressEsc();
                 Debug.Log("[ScreenTour] title: " + MenuState());
                 yield return Shot("menu_title");
@@ -103,6 +109,8 @@ namespace CodingGame.Defense.Editor
                 DevTest.PlayStageMap();
                 yield return Until(() => !GameFlow.Loading && Object.FindFirstObjectByType<StageMap.StageMapController>(), 120);
                 yield return Seconds(3);
+                Debug.Log("[ScreenTour] stage map modules: " + Modules(GameObject.Find("StageMapCanvas").transform));
+                yield return Shot("stage");
                 yield return PressEsc();
                 Debug.Log("[ScreenTour] stage map: " + MenuState());
                 yield return Shot("menu_stage");

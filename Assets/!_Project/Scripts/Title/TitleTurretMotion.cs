@@ -17,9 +17,13 @@ namespace CodingGame.TitleScreen
         public float AimAngle { get; private set; }
         public float Recoil { get; private set; }
         public float ShotPhase => Mathf.Repeat(MotionTime + 2.1f, shotInterval);
+        // It fires once the title's intro is over; without a title around it (UI.unity) it holds still.
+        public bool Ready => presentation && presentation.IsReady;
+        // In the TitleBattlefieldUI prefab: the title it is shown on.
+        void Awake() { if (!presentation) presentation = GetComponentInParent<TitlePresentation>(); }
         void Update()
         {
-            if (!presentation || !presentation.IsReady) return;
+            if (!Ready) return;
             MotionTime += Time.unscaledDeltaTime;
             AimAngle = Mathf.Sin(MotionTime * .7f) * aimDegrees;
             float shot = ShotPhase;
