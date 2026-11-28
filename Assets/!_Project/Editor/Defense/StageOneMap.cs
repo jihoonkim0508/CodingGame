@@ -10,7 +10,7 @@ namespace CodingGame.Defense.Editor
     // Stage 1's own map: a short road from the error gate to the core that bends up in a ㄷ in the middle (play feedback: the
     // workshop map was too big for the first lessons; then the straight road of 55376a0 became this ㄷ). Built next to the workshop map in the Defense scene with its tiles, colours and wide road, the
     // gate, the core model and the workshop props that stand on its cells; DefenseBattle shows it for Stage 1 only and moves
-    // the camera to Stage1View. Rerunnable.
+    // the camera to Stage1View. Saved as its module (WorldModules.StageOnePrefab), Defense.unity holding an instance. Rerunnable.
     public static class StageOneMap
     {
         const string Scene = "Assets/!_Project/Scenes/Defense.unity", Name = "Stage1Map", View = "Stage1View";
@@ -113,7 +113,9 @@ namespace CodingGame.Defense.Editor
             wiring.FindProperty("stageOneView").objectReferenceValue = view;
             wiring.ApplyModifiedPropertiesWithoutUndo();
             map.gameObject.SetActive(false); // DefenseBattle turns it on for Stage 1
-            Save(scene, setup, $"[StageOneMap] {map.floorCells.Count} floor cells, road {map.roadCells.Count}, props {art.childCount}, Stage 1 view {view.position}, workshop view {camera.transform.position}");
+            string report = $"[StageOneMap] {map.floorCells.Count} floor cells, road {map.roadCells.Count}, props {art.childCount}, Stage 1 view {view.position}, workshop view {camera.transform.position}";
+            WorldModules.Swap(scene, map.transform, WorldModules.StageOnePrefab, true); // saved as its module (Defense/Modules/Maps) and placed
+            Save(scene, setup, report);
         }
         static void Save(UnityEngine.SceneManagement.Scene scene, SceneSetup[] setup, string report)
         {
