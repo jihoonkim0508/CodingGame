@@ -15,6 +15,8 @@ namespace CodingGame.Defense.Editor
     {
         public static void RunUIModules() => Start("TestResults/Editor/modules", UIModules(false));
         public static void RunUIModulesEdited() => Start("TestResults/Editor/modules-edited", UIModules(true));
+        // Only the battle HUD's modules (HudModules), for a before/after comparison: TestResults/Editor/hud.
+        public static void RunHudModules() { DefenseSelectionCamera.InputLocked = true; Start("TestResults/Editor/hud", HudModules()); }
 
         static Keyboard tourKeyboard;
         // A real key press through the Input System, so each scene's own Esc handling (and its priority) is what opens the menu.
@@ -128,8 +130,83 @@ namespace CodingGame.Defense.Editor
                     Debug.Log($"[ScreenTour] goal {stage}-{wave}: \"{DevTest.Sim.Lesson?.goal}\"");
                     yield return Shot($"goal_{stage}-{wave}");
                 }
+                yield return HudModules();
             }
             finally { restore?.Invoke(); }
+        }
+
+        // The battle HUD's modules at the moments they show (2026-11-29): each as the game shows it, then the same frame with
+        // the world cameras drawing nothing (_ui), so a before/after pair can be compared pixel by pixel without the map's motion.
+        static IEnumerator HudModules()
+        {
+            // 1-1's lesson: the next-wave panel under the goal bar.
+            DevTest.PlayDefense(1, 1, true, new DefenseTestOptions { tutorial = true, tutorialInput = true });
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(4);
+            yield return Pair("wave_1-1");
+
+            // 2-1: the start check with a robot left to place, the deck with robots placed and one's action menu, the wave call
+            // with the Play buttons, the placement error, then the wave's reward.
+            DevTest.PlayDefense(2, 1, true, Sandbox);
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(1);
+            var battle = DevTest.Battle; var sim = DevTest.Sim;
+            var hud = Object.FindFirstObjectByType<DefensePlayerHUD>();
+            Deploy();
+            sim.RemoveRobot(sim.Robots.Last().Id);
+            yield return Seconds(.5);
+            battle.RequestStartBattle();
+            yield return Seconds(.5);
+            Debug.Log($"[ScreenTour] start check open: {hud.ConfirmOpen}");
+            yield return Pair("confirm_2-1");
+            hud.CloseConfirm();
+            battle.SelectRobot(sim.Robots.First().Id);
+            yield return Seconds(.6);
+            yield return Pair("deck_2-1");
+            battle.StartBattle();
+            yield return Seconds(.7);
+            yield return Pair("wavecall_2-1");
+            yield return Seconds(1.2);
+            hud.ShowPlacementError("다른 로봇과 너무 가까워요");
+            yield return Seconds(.6);
+            yield return Pair("toast_2-1");
+            DevTest.RunWave();
+            yield return Seconds(4);
+            yield return Pair("result_reward_2-1");
+
+            // 1-5 won (the core takes no damage): the last wave's reward, then the stage clear with its stars.
+            DevTest.PlayDefense(1, 5, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, baseDamage = false });
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(.5);
+            Deploy(); DevTest.Battle.StartBattle(); DevTest.RunWave();
+            yield return Seconds(4);
+            DevTest.Battle.ContinueCampaign();
+            yield return Seconds(4);
+            yield return Pair("result_victory_1-5");
+
+            // 3-4 (stage 3's last) lost with one robot: the leak's red edges, then the defeat with its debrief and the retry buttons.
+            DevTest.PlayDefense(3, 4, true, Sandbox);
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(.5);
+            Deploy();
+            sim = DevTest.Sim;
+            foreach (var extra in sim.Robots.Skip(1).ToArray()) sim.RemoveRobot(extra.Id);
+            DevTest.Battle.StartBattle(); DevTest.Speed(4);
+            int full = sim.BaseHealth;
+            yield return Until(() => sim.BaseHealth < full, 60);
+            yield return Seconds(.12); yield return Shot("leak_3-4");
+            DevTest.Speed(1);
+            DevTest.RunWave();
+            yield return Seconds(4);
+            yield return Pair("result_defeat_3-4");
+        }
+        static IEnumerator Pair(string name)
+        {
+            yield return Shot(name);
+            var cameras = Camera.allCameras.Select(c => (c, c.cullingMask, c.clearFlags, c.backgroundColor)).ToArray();
+            foreach (var (c, _, _, _) in cameras) { c.cullingMask = 0; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = Color.black; }
+            try { yield return Shot(name + "_ui"); }
+            finally { foreach (var (c, mask, flags, back) in cameras) if (c) { c.cullingMask = mask; c.clearFlags = flags; c.backgroundColor = back; } }
         }
     }
 }

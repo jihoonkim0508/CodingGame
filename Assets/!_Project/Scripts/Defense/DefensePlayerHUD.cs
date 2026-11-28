@@ -13,15 +13,10 @@ namespace CodingGame.Defense
         [SerializeField] GameObject canvasRoot, rewardPanel;
         [SerializeField, Tooltip("튜토리얼 보상 집중(Battle.RewardPanel) 영역: 보상 카드 위쪽부터 '잔여 적' 줄 바로 아래까지")] RectTransform rewardFocus;
         [SerializeField, Tooltip("상단 바 왼쪽: 스테이지-웨이브와 섬 이름")] TMP_Text brand;
-        [SerializeField] TMP_Text counters, inventory, notice, pauseLabel, speedLabel, rewardTitle, rewardItems, claimLabel;
-        [SerializeField] Button startButton, pauseButton, speedButton, claimButton;
-        [SerializeField] GameObject combatControls;
-        [SerializeField] GameObject[] enemyCards = Array.Empty<GameObject>();
-        [SerializeField] TMP_Text[] enemyCounts = Array.Empty<TMP_Text>();
+        [SerializeField] TMP_Text counters, inventory, notice, rewardTitle, rewardItems, claimLabel;
+        [SerializeField] Button startButton, claimButton;
         [SerializeField] Button[] robotButtons = Array.Empty<Button>();
         [SerializeField] TMP_Text[] robotLabels = Array.Empty<TMP_Text>();
-        [SerializeField] TMP_Text upcoming;
-        [SerializeField] GameObject upcomingTab;
         [SerializeField] TMP_Text waveCounter, enemyCounter, timeCounter, coinCounter;
         [SerializeField] ScrollRect rewardScroll;
         [SerializeField] CanvasGroup placementToast;
@@ -31,11 +26,6 @@ namespace CodingGame.Defense
         [SerializeField] Button upgradeRobotButton, developRobotButton, recallRobotButton;
         Button moveRobotButton;
         [SerializeField] TMP_Text upgradeRobotLabel;
-        RawImage[] enemyImages;
-        DefenseHoverInfo[] enemyHovers;
-        int[] cardDefinitions, cardCounts, shownCardCounts;
-        bool[] cardBosses; bool bossSeen; // a boss group is its own card even when it shares its minions' definition
-        EnemySpec[] cardSpecs;
         Button[] upperRobotButtons;
         Coroutine placementFeedback;
         Vector2 toastPosition;
@@ -43,18 +33,11 @@ namespace CodingGame.Defense
         int shownRewardWave = -1, shownRewardStage = -1;
         void Start()
         {
-            if (!battleCamera || !robotActions || !upgradeRobotButton || !developRobotButton || !recallRobotButton || !upgradeRobotLabel || !placementToast || !placementToastText || !battle || !rewardScroll || !combatControls || enemyCards.Length != 3 || enemyCounts.Length != 3 || enemyCards.Any(x => !x) || enemyCounts.Any(x => !x) ||
-                !upcoming || !brand || !canvasRoot || !rewardPanel || !counters || !inventory || !notice || !pauseLabel || !speedLabel ||
-                !rewardTitle || !rewardItems || !claimLabel || !startButton || !pauseButton || !speedButton || !claimButton ||
+            if (!battleCamera || !robotActions || !upgradeRobotButton || !developRobotButton || !recallRobotButton || !upgradeRobotLabel || !placementToast || !placementToastText || !battle || !rewardScroll ||
+                !brand || !canvasRoot || !rewardPanel || !counters || !inventory || !notice ||
+                !rewardTitle || !rewardItems || !claimLabel || !startButton || !claimButton ||
                 robotLabels.Length != Rules.RoleCount || robotLabels.Any(t => !t) || robotButtons.Length != Rules.RoleCount || robotButtons.Any(b => !b)) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             startButton.onClick.AddListener(battle.RequestStartBattle);
-            pauseButton.onClick.AddListener(battle.TogglePause); speedButton.onClick.AddListener(battle.ToggleSpeed);
-            // The speed button's "F" key hint reads 2 sizes under the "3x" label, bold, set here so the scene stays as it is.
-            if (speedButton.transform.Find("Shortcut") is RectTransform shortcutRect && shortcutRect.GetComponent<TMP_Text>() is TMP_Text shortcut)
-            {
-                shortcut.fontSize = (speedLabel.enableAutoSizing ? speedLabel.fontSizeMax : speedLabel.fontSize) - 2; shortcut.fontStyle |= FontStyles.Bold;
-                shortcutRect.sizeDelta = new Vector2(20, 26);
-            }
             // No wave time limit (the user, 2026-11-19): the header's 시간 stat goes, and 웨이브 and 남은 적 move one slot right
             // to close the gap before 코인. Set here so the scene stays as it is.
             if (timeCounter && waveCounter && enemyCounter)
@@ -78,14 +61,10 @@ namespace CodingGame.Defense
             if (!baked) Bake(battle.RobotDefinitions);
             toastPosition = ((RectTransform)placementToast.transform).anchoredPosition;
             placementToast.alpha = 0;
-            // The goal bar, and what moves below it while it shows, are the TargetUI module's (TargetController).
+            // The goal bar is the TargetUI module's (TargetController); the next-wave panel, pause/speed and the wave call are the
+            // WaveUI module's (WaveController).
 
             for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => battle.ChooseRobot(index)); }
-            enemyImages = enemyCards.Select(c => c.GetComponentInChildren<RawImage>(true)).ToArray();
-            enemyHovers = enemyCards.Select(c => c.GetComponent<DefenseHoverInfo>()).ToArray();
-            cardDefinitions = new int[enemyCards.Length];
-            cardCounts = new int[enemyCards.Length]; cardBosses = new bool[enemyCards.Length]; cardSpecs = new EnemySpec[enemyCards.Length];
-            shownCardCounts = Enumerable.Repeat(-1, enemyCards.Length).ToArray();
             upperRobotButtons = new[] { upgradeRobotButton, developRobotButton };
             // Parts baked in the scene (BakeParts) get their listeners and pools here.
             foreach (var label in floaterLabels) floaters.Add(new Floater { label = label });
@@ -102,7 +81,6 @@ namespace CodingGame.Defense
         public void BakeParts(Sprite glow, Sprite triangle, Sprite guide, Sprite guideSurprised)
         {
             edgeGlow = glow; playIcon = triangle; guideArt = guide; guideArtSurprised = guideSurprised;
-            if (!waveCall) BuildWaveCall();
             if (!floaterLayer) BuildFloaterLayer();
             while (floaterLabels.Count < MaxFloaters) MakeFloaterLabel();
             if (!leakFlash) BuildLeakFlash();
@@ -115,26 +93,20 @@ namespace CodingGame.Defense
             while (debriefCards.Count < 6) MakeDebriefCard();
             if (!restartStageButton) BuildRestartStage();
         }
-        public bool PartsBaked => waveCall && floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && debriefRoot && restartStageButton;
+        public bool PartsBaked => floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && debriefRoot && restartStageButton;
 #endif
-        // The look the battle used to give these on start (status line, next-wave label, goal banner, robot photos on the cards),
+        // The look the battle used to give these on start (status line, robot photos on the cards; the next-wave label is WaveUI's),
         // built once in the editor and saved with the scene (13차: the scene showed the old look until Play). Start builds it
         // only in a scene that was never baked.
         [SerializeField, HideInInspector] bool baked;
         public bool Baked => baked;
         public void Bake(System.Collections.Generic.IReadOnlyList<RobotDefinition> definitions)
         {
-            // Safe to run again on a baked scene: the empty-robot count colour and each enemy card's portrait (blank white in
-            // the editor until the first wave filled them).
+            // Safe to run again on a baked scene: the empty-robot count colour.
             inventory.color = new Color(.1f, .28f, .36f);
-            for (int i = 0; i < enemyCards.Length; i++)
-                if (enemyCards[i].GetComponentInChildren<RawImage>(true) is RawImage image && battle.EnemyAt(i).icon) ShowEnemy(image, battle.EnemyAt(i).icon);
             if (baked) return;
             // Clear of the deck's ink edge: top-aligned at the very top, the status line touched it.
             notice.alignment = TextAlignmentOptions.MidlineLeft; ((RectTransform)notice.transform).anchoredPosition += new Vector2(0, -8);
-            upcoming.text = "다음 웨이브";
-            // White on the blue backdrop: Jalnan with a thin ink outline (3.7:1 bare, below the 4.5:1 small text needs).
-            if (UITheme.Display && UITheme.Label) { upcoming.font = UITheme.Display; upcoming.fontSharedMaterial = UITheme.Label; upcoming.color = Color.white; }
             // Each robot card shows the robot itself (RobotDefinition.icon, photographed from its prefab) left of its name.
             robotIcons = new Image[robotButtons.Length];
             for (int i = 0; i < robotButtons.Length && i < definitions.Count; i++)
@@ -177,7 +149,6 @@ namespace CodingGame.Defense
             ClearOfTutorialLine();
             FlashLeak(sim);
             AnimateFloaters();
-            CallWave(sim);
             // While the tutorial's own 디버 is talking (1-1 reward lines), the result panel's 디버 steps aside.
             if (guideCorner) guideCorner.gameObject.SetActive(!(battle.Tutorial && battle.Tutorial.IsActive));
             bool ready = sim.CanPrepare, reward = sim.Phase == BattlePhase.Reward;
@@ -191,8 +162,6 @@ namespace CodingGame.Defense
             int enemies = sim.RemainingEnemies;
             if (enemyCounter && Changed(ref shownEnemies, (enemies, 0, 0))) enemyCounter.text = enemies.ToString();
             if (coinCounter && Changed(ref shownCoins, (sim.Coins, 0, 0))) coinCounter.text = sim.Coins.ToString("N0");
-            combatControls.SetActive(fighting);
-            RefreshEnemyCards(sim, fighting);
             notice.text = battle.StatusMessage;
             // The one-of-a-kind limits only once that robot is in the game (유틸 from stage 3, 탱커 from 2-4).
             int unlocked = (sim.RobotUnlocked(RobotRole.Utility) ? 1 : 0) | (sim.RobotUnlocked(RobotRole.Tank) ? 2 : 0);
@@ -203,12 +172,6 @@ namespace CodingGame.Defense
                 inventory.color = sim.Robots.Count >= sim.Setup.RobotLimit ? new Color(.64f,.2f,.14f) : new Color(.1f,.28f,.36f);
             }
             startButton.interactable = ready;
-            pauseButton.interactable = fighting;
-            speedButton.interactable = fighting && battle.SpeedUnlocked;
-            pauseLabel.text = sim.Phase == BattlePhase.Paused ? "계속" : "일시정지";
-            // The tutorial's rush (1-1's tank) shows its own pace, 1x to 5x.
-            int speed = fighting && battle.Tutorial && battle.Tutorial.Rushing ? Mathf.RoundToInt(battle.Tutorial.BattlePace) : Mathf.RoundToInt(battle.BattleSpeed);
-            if (Changed(ref shownSpeed, (speed, 0, 0))) speedLabel.text = speed + "x";
             RefreshRobotButtons(battle, robotButtons, robotLabels, "\nx");
             RefreshRobotIcons(sim);
             RefreshRobotActions(sim);
@@ -223,7 +186,7 @@ namespace CodingGame.Defense
             shownRewardPhase = sim.Phase; shownRewardWave = sim.WaveIndex; shownRewardStage = battle.Stage;
         }
         (int, int, int) shownCounters = (-1, -1, -1), shownWave = (-1, -1, -1), shownEnemies = (-1, -1, -1),
-            shownCoins = (-1, -1, -1), shownPlaced = (-1, -1, -1), shownSpeed = (int.MinValue, 0, 0);
+            shownCoins = (-1, -1, -1), shownPlaced = (-1, -1, -1);
         static bool Changed(ref (int, int, int) shown, (int, int, int) now) { if (shown == now) return false; shown = now; return true; }
         // A layer that moves or changes every frame gets its own canvas, so only it is rebuilt, not the whole PlayerCanvas.
         static void OwnCanvas(GameObject layer, bool clickable)
@@ -254,102 +217,6 @@ namespace CodingGame.Defense
                 } else labels[i].text = battle.DefinitionName(i) + separator + count;
             }
         }
-        void RefreshEnemyCards(DefenseSimulation sim, bool fighting)
-        {
-            // Cards follow the wave's own enemy types (in spawn order), so tutorial enemies get cards too. While fighting they
-            // stay on the wave being fought and count down as its enemies die; between waves they show the next wave.
-            var groups = fighting ? sim.CurrentWave : sim.UpcomingWave;
-            if (!fighting) bossSeen = false;
-            int typeCount = 0;
-            Array.Clear(cardCounts, 0, cardCounts.Length);
-            for (int g = 0; g < groups.Count; g++)
-            {
-                var group = groups[g];
-                int index = 0;
-                while (index < typeCount && (cardDefinitions[index] != group.DefinitionIndex || cardBosses[index] != group.Boss)) index++;
-                if (index == typeCount)
-                {
-                    if (typeCount == cardDefinitions.Length) continue;
-                    cardSpecs[typeCount] = group.Enemy; // this wave's numbers (the stage's scaling, the F2 window's)
-                    cardBosses[typeCount] = group.Boss; cardDefinitions[typeCount++] = group.DefinitionIndex;
-                }
-                cardCounts[index] += group.Count;
-            }
-            upcoming.gameObject.SetActive(typeCount > 0);
-            if (upcomingTab) upcomingTab.SetActive(typeCount > 0);
-            upcoming.text = fighting ? "이번 웨이브" : "다음 웨이브";
-            for (int i = 0; i < enemyCards.Length; i++)
-            {
-                enemyCards[i].SetActive(i < typeCount);
-                if (i >= typeCount) continue;
-                var definition = battle.EnemyAt(cardDefinitions[i]);
-                if (definition.icon && enemyImages[i] && enemyImages[i].texture != Rimmed(definition.icon)) ShowEnemy(enemyImages[i], definition.icon);
-                if (enemyHovers[i]) enemyHovers[i].SetEnemy(definition, cardSpecs[i]);
-                int count = fighting ? RemainingOnCard(sim, i) : cardCounts[i];
-                int shown = count * 2 + (cardBosses[i] ? 1 : 0);
-                if (shownCardCounts[i] != shown)
-                {
-                    shownCardCounts[i] = shown;
-                    enemyCounts[i].text = (cardBosses[i] ? "보스 × " : "× ") + count;
-                }
-            }
-        }
-        // The boss waits for its minions, so until one is seen its whole group is still to come.
-        int RemainingOnCard(DefenseSimulation sim, int card)
-        {
-            int definition = cardDefinitions[card], bossLeft = 0;
-            foreach (var e in sim.Enemies) if (e.Active && e.Boss && e.DefinitionIndex == definition) { bossLeft++; bossSeen = true; }
-            if (!bossSeen) foreach (var g in sim.CurrentWave) if (g.Boss && g.DefinitionIndex == definition) bossLeft += g.Count;
-            return cardBosses[card] ? bossLeft : Math.Max(0, sim.RemainingOf(definition) - bossLeft);
-        }
-        static void ShowEnemy(RawImage image, Texture icon)
-        {
-            image.texture = Rimmed(icon);
-            // Existing portraits contain camera padding. Crop only their UVs,
-            // then preserve the cropped image's aspect ratio inside the card.
-            image.uvRect = icon.name == "EnemyTemp" ? new Rect(.32f, .25f, .36f, .52f) :
-                icon.name == "EnemyPortrait" ? new Rect(.18f, .12f, .64f, .76f) : new Rect(0, 0, 1, 1);
-            float aspect = icon.width * image.uvRect.width / (icon.height * image.uvRect.height);
-            float height = Mathf.Min(78, 72 / aspect);
-            image.rectTransform.sizeDelta = new Vector2(height * aspect, height);
-        }
-        // A thin black rim round each monster's silhouette (2026-11-26: the dark monsters blurred into the dark slot), made once per
-        // icon at run time: the icon read back through a RenderTexture (the imported icons are not readable), a chamfer distance
-        // from its opaque pixels (3 a step, 4 a diagonal), and a black rim RimWidth texels wide under the picture, its outer edge
-        // faded over one texel. In the editor (Bake, saved with the scene) and without a GPU the plain icon stays.
-        const float RimWidth = 4.5f; // texels of the 256 px photo: about 1.3 px on the 72 px card
-        static readonly System.Collections.Generic.Dictionary<Texture, Texture2D> rimmed = new System.Collections.Generic.Dictionary<Texture, Texture2D>();
-        static Texture Rimmed(Texture icon)
-        {
-            if (!Application.isPlaying || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return icon;
-            if (rimmed.TryGetValue(icon, out var done) && done) return done;
-            int w = icon.width, h = icon.height;
-            var target = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
-            var previous = RenderTexture.active;
-            Graphics.Blit(icon, target); RenderTexture.active = target;
-            var copy = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = icon.name + " rimmed", wrapMode = TextureWrapMode.Clamp };
-            copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
-            RenderTexture.active = previous; RenderTexture.ReleaseTemporary(target);
-            var px = copy.GetPixels32();
-            const int Far = 1 << 20;
-            var d = new int[px.Length];
-            for (int i = 0; i < d.Length; i++) d[i] = px[i].a > 127 ? 0 : Far;
-            int At(int x, int y) => x < 0 || y < 0 || x >= w || y >= h ? Far : d[y * w + x];
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
-                d[y * w + x] = Math.Min(d[y * w + x], Math.Min(Math.Min(At(x - 1, y), At(x, y - 1)) + 3, Math.Min(At(x - 1, y - 1), At(x + 1, y - 1)) + 4));
-            for (int y = h - 1; y >= 0; y--) for (int x = w - 1; x >= 0; x--)
-                d[y * w + x] = Math.Min(d[y * w + x], Math.Min(Math.Min(At(x + 1, y), At(x, y + 1)) + 3, Math.Min(At(x + 1, y + 1), At(x - 1, y + 1)) + 4));
-            var rim = new Color32(0, 0, 0, 255);
-            for (int i = 0; i < px.Length; i++)
-            {
-                float sa = px[i].a / 255f, ra = Mathf.Clamp01(RimWidth + .5f - d[i] / 3f) * (1 - sa), a = sa + ra;
-                if (a <= 0) continue;
-                var c = px[i];
-                px[i] = new Color32((byte)((c.r * sa + rim.r * ra) / a), (byte)((c.g * sa + rim.g * ra) / a), (byte)((c.b * sa + rim.b * ra) / a), (byte)(a * 255));
-            }
-            copy.SetPixels32(px); copy.Apply(true, true);
-            return rimmed[icon] = copy;
-        }
         const float ButtonGap = 6;
         void RefreshRobotActions(DefenseSimulation sim)
         {
@@ -377,48 +244,6 @@ namespace CodingGame.Defense
             recallRobotButton.interactable = moveRobotButton.interactable = sim.RecallUnlocked;
             upgradeRobotLabel.text = !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인";
         }
-        // The wave's start: its number large over the map for a moment, with a horn, so each fight has a beginning.
-        // Only Ready → Running counts; resuming from a pause does not call the wave again.
-        [SerializeField, HideInInspector] TextMeshProUGUI waveCall;
-        float waveCallAt = -100;
-        BattlePhase lastPhase;
-        const float WaveCallSeconds = 1.4f;
-        void CallWave(DefenseSimulation sim)
-        {
-            if (sim.Phase == BattlePhase.Running && lastPhase == BattlePhase.Ready)
-            {
-                if (!waveCall) BuildWaveCall();
-                bool last = sim.WaveIndex + 1 == sim.Setup.Waves.Length;
-                waveCall.text = (last ? "마지막 웨이브" : $"WAVE {sim.WaveIndex + 1}") + $"\n<size=36%>오류 코드 {sim.RemainingEnemies}마리 접근!</size>";
-                waveCall.color = last ? UITheme.Coral : UITheme.Sunny;
-                waveCall.transform.SetAsLastSibling();
-                WaveBand().SetSiblingIndex(waveCall.transform.GetSiblingIndex());
-                waveCallAt = Time.unscaledTime; battle.PlaySound("wave-start");
-            }
-            lastPhase = sim.Phase;
-            if (!waveCall) return;
-            float t = Time.unscaledTime - waveCallAt;
-            waveCall.gameObject.SetActive(t < WaveCallSeconds && !MenuOpen); // it would show through the Esc menu's shade
-            AnimateWaveBand(t, t < WaveCallSeconds && !MenuOpen, waveCall.color);
-            if (t >= WaveCallSeconds) return;
-            float slide = t < .25f ? -240 * Mathf.Pow(1 - t / .25f, 3) : t > WaveCallSeconds - .3f ? 300 * Mathf.Pow((t - (WaveCallSeconds - .3f)) / .3f, 2) : 0;
-            waveCall.rectTransform.anchoredPosition = new Vector2(slide, 110);
-            waveCall.rectTransform.localScale = Vector3.one * (t < .2f ? Mathf.Lerp(1.6f, 1, Mathf.SmoothStep(0, 1, t / .2f)) : 1 + .02f * (t - .2f));
-            waveCall.alpha = t < .2f ? t / .2f : t > WaveCallSeconds - .45f ? (WaveCallSeconds - t) / .45f : 1;
-        }
-        void BuildWaveCall()
-        {
-            waveCall = new GameObject("Wave call", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            waveCall.rectTransform.SetParent(canvasRoot.transform, false); OwnCanvas(waveCall.gameObject, false);
-            waveCall.rectTransform.anchorMin = waveCall.rectTransform.anchorMax = new Vector2(.5f, .5f);
-            waveCall.rectTransform.sizeDelta = new Vector2(1400, 260); waveCall.rectTransform.anchoredPosition = new Vector2(0, 110);
-            // Regular weight: TMP's bold adds spacing per letter, which at this size pulls the Korean line apart.
-            waveCall.font = UITheme.Display ? UITheme.Display : rewardItems.font; waveCall.fontSize = 110; waveCall.characterSpacing = -2;
-            waveCall.alignment = TextAlignmentOptions.Center; waveCall.raycastTarget = false;
-            if (UITheme.Banner) waveCall.fontSharedMaterial = UITheme.Banner;
-            waveCall.gameObject.SetActive(false);
-        }
-
         // The damage a hit did, over the enemy (a kill's coin flies to the counter, DefensePlayerHUD.Fx): rising and fading, so every attack the code makes
         // shows its result. A small pool is reused oldest first, so a burst of hits never piles up labels.
         // lastAt: the last hit rolled into it (its fade and pop count from there, its rise from born); enemy/total: whose hits it sums.

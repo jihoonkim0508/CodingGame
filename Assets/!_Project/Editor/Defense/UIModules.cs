@@ -156,7 +156,17 @@ namespace CodingGame.Defense.Editor
         {
             PlaceEscMenu("Defense", "PlayerCanvas");
             PlaceTarget();
+            var scene = Open("Defense");
+            PlaceWave(scene);
+            Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
+        }
+        // Every module placed again in Defense.unity and UI.unity from the prefabs (after a merge took another branch's scenes).
+        public static void PlaceAll()
+        {
+            PlaceDefense();
+            BuildEditingScene();
+            Debug.Log("[UIModules] all modules placed");
         }
 
         // ---- the goal bar ----
@@ -195,13 +205,13 @@ namespace CodingGame.Defense.Editor
         }
 
         // In the old bar's place among PlayerCanvas's children (its draw order), hidden until a lesson has a goal; the scene's
-        // instance gets the battle and the HUD parts that move below the bar (the next-wave tab, label and cards; the
-        // pause/speed buttons; the i).
+        // instance gets the battle and the i (a header part that moves below the bar). The next-wave panel and pause/speed
+        // keep below it themselves (WaveController asks TargetController.Drop).
         static void PlaceTarget()
         {
             var scene = Open("Defense");
             var hud = new SerializedObject(All<DefensePlayerHUD>(scene).First());
-            var canvas = All<Canvas>(scene).First(c => c.name == "PlayerCanvas").transform;
+            var canvas = PlayerCanvas(scene);
             foreach (var old in All<TargetController>(scene)) Object.DestroyImmediate(old.gameObject);
             int at = canvas.childCount;
             if (canvas.Find("Guide") is Transform guide && guide.Find("Text")) { at = guide.GetSiblingIndex(); Object.DestroyImmediate(guide.gameObject); }
@@ -210,13 +220,179 @@ namespace CodingGame.Defense.Editor
             module.transform.Find("Bar").gameObject.SetActive(false);
             var controller = module.GetComponent<TargetController>();
             Wire(controller, "battle", hud.FindProperty("battle").objectReferenceValue);
-            var combat = (RectTransform)((GameObject)hud.FindProperty("combatControls").objectReferenceValue).transform;
-            var cards = ((GameObject)hud.FindProperty("enemyCards").GetArrayElementAtIndex(0).objectReferenceValue).transform.parent;
-            WireArray(controller, "nextWave", new Object[] { ((TMP_Text)hud.FindProperty("upcoming").objectReferenceValue).rectTransform, canvas.Find("UpcomingTab"), cards });
-            WireArray(controller, "combat", new Object[] { combat });
-            WireArray(controller, "beside", new Object[] { combat.parent.Find("Header/Info") });
-            Check(new SerializedObject(controller).FindProperty("nextWave").arraySize == 3 && combat.parent.Find("Header/Info"), "TargetUI's neighbours");
+            WireArray(controller, "beside", new Object[] { canvas.Find("Header/Info") });
+            Check(canvas.Find("Header/Info"), "TargetUI's neighbour, the i (Header/Info)");
+            foreach (var wave in All<WaveController>(scene)) Wire(wave, "goal", controller);
             Save(scene);
+        }
+
+        // ---- the battle HUD's modules (2026-11-29): built from the parts DefensePlayerHUD baked into Defense.unity ----
+        public const string WavePrefab = Folder + "/WaveUI.prefab";
+        // Over all of PlayerCanvas (sorting order 5) and under the code editor (20): what the HUD used to move to the end of
+        // the canvas as it showed (the wave call, the result banner).
+        const int OverHud = 6;
+
+        static Transform PlayerCanvas(Scene scene) => All<Canvas>(scene).First(c => c.name == "PlayerCanvas").transform;
+        static DefensePlayerHUD Hud(Scene scene) => All<DefensePlayerHUD>(scene).First();
+        static Object HudField(Scene scene, string field) => new SerializedObject(Hud(scene)).FindProperty(field).objectReferenceValue;
+
+        // A module's root and copies of the baked parts under it (same names, same children), with each part paired with its copy.
+        static (RectTransform root, (Transform old, Transform copy)[] tops) NewModule(string name, params Transform[] parts)
+        {
+            Check(parts.All(p => p), name + ": a baked part is missing");
+            var root = Stretch(new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>());
+            return (root, parts.Select(p => { var copy = Object.Instantiate(p.gameObject, root).transform; copy.name = p.name; return (p, copy); }).ToArray());
+        }
+        static void SaveModule(RectTransform root, string path)
+        {
+            Directory.CreateDirectory(Folder);
+            PrefabUtility.SaveAsPrefabAsset(root.gameObject, path, out bool saved);
+            Check(saved, path + " not saved");
+        }
+
+        // The object at the same place under `to` as `t` under `from` (sibling indices, so same-named children map one to one).
+        static Transform Same(Transform t, Transform from, Transform to)
+        {
+            var steps = new System.Collections.Generic.List<int>();
+            for (var x = t; x != from; x = x.parent) { if (!x) return null; steps.Add(x.GetSiblingIndex()); }
+            var there = to;
+            for (int i = steps.Count - 1; i >= 0; i--) { if (steps[i] >= there.childCount) return null; there = there.GetChild(steps[i]); }
+            return there;
+        }
+        // An object under one of the tops' old side mapped to the same object (or component, by type and index) on its new side;
+        // anything else as it is.
+        static Object Counterpart(Object old, (Transform old, Transform copy)[] tops)
+        {
+            var t = old is GameObject g ? g.transform : old is Component c ? c.transform : null;
+            if (!t) return old;
+            foreach (var (from, to) in tops)
+            {
+                if (!from || !to || !t.IsChildOf(from)) continue;
+                var there = Same(t, from, to);
+                if (!there) return null;
+                if (old is GameObject) return there.gameObject;
+                var mine = t.GetComponents(old.GetType()); var theirs = there.GetComponents(old.GetType());
+                int i = Array.IndexOf(mine, old);
+                return i >= 0 && i < theirs.Length ? theirs[i] : null;
+            }
+            return old;
+        }
+        static void EachReference(Component component, Action<SerializedObject, SerializedProperty> visit)
+        {
+            if (!component || component is Transform) return;
+            var so = new SerializedObject(component); var p = so.GetIterator();
+            while (p.Next(true)) if (p.propertyType == SerializedPropertyType.ObjectReference && p.objectReferenceValue && p.propertyPath != "m_Script" && p.propertyPath != "m_GameObject") visit(so, p);
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // The module's prefab instance under PlayerCanvas in place of what it replaces: the baked parts (each with its path in
+        // the module), or an instance of the module already there. It takes the place of the first of them among the canvas's
+        // children (its draw order; `fallback` when none is a child of the canvas). References into them from the rest of the
+        // scene (the tutorial's targets, the HUD, other modules) move to the instance; references out of them to scene objects
+        // (the battle, the tooltip) are set on the instance as the scene had them. Rerunnable: it replaces its own instance.
+        static GameObject Place(Scene scene, string prefab, int fallback, params (Transform old, string path)[] parts)
+        {
+            var canvas = PlayerCanvas(scene);
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
+            Check(asset, prefab + " missing");
+            var had = canvas.Cast<Transform>().Where(c => PrefabUtility.GetCorrespondingObjectFromSource(c.gameObject) == asset).ToArray();
+            var module = (GameObject)PrefabUtility.InstantiatePrefab(asset, canvas);
+            Stretch((RectTransform)module.transform);
+            var tops = had.Select(h => (h, module.transform))
+                .Concat(parts.Where(p => p.old).Select(p => (p.old, module.transform.Find(p.path)))).ToArray();
+            var olds = tops.Select(t => t.Item1).ToArray();
+            bool Old(Transform t) => olds.Any(o => t.IsChildOf(o));
+            foreach (var (old, copy) in tops)
+                foreach (var component in old.GetComponentsInChildren<Component>(true))
+                    EachReference(component, (so, p) =>
+                    {
+                        var target = p.objectReferenceValue is GameObject g ? g.transform : p.objectReferenceValue is Component c ? c.transform : null;
+                        if (!target || EditorUtility.IsPersistent(p.objectReferenceValue) || Old(target) || !(Counterpart(component, tops) is Component mine)) return;
+                        var there = new SerializedObject(mine); var q = there.FindProperty(p.propertyPath);
+                        if (q != null) { q.objectReferenceValue = p.objectReferenceValue; there.ApplyModifiedPropertiesWithoutUndo(); }
+                    });
+            foreach (var component in All<MonoBehaviour>(scene).Where(c => !Old(c.transform) && !c.transform.IsChildOf(module.transform)))
+                EachReference(component, (so, p) =>
+                {
+                    var target = p.objectReferenceValue is GameObject g ? g.transform : p.objectReferenceValue is Component c ? c.transform : null;
+                    if (target && Old(target)) p.objectReferenceValue = Counterpart(p.objectReferenceValue, tops);
+                });
+            int at = olds.Where(o => o.parent == canvas).Select(o => o.GetSiblingIndex()).DefaultIfEmpty(Mathf.Min(fallback, canvas.childCount - 1)).Min();
+            module.transform.SetSiblingIndex(at);
+            foreach (var old in olds) if (old) Object.DestroyImmediate(old.gameObject);
+            return module;
+        }
+
+        // ---- the next-wave panel and the wave call ----
+        public static void BuildWave()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(WavePrefab)) BuildWavePrefab();
+            var scene = Open("Defense"); PlaceWave(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] next-wave module built");
+        }
+        // The tab, its label, the cards and pause/speed as the battle saved them; the wave call on a layer over the whole HUD
+        // (the HUD moved it to the end of the canvas as it called) with the band the HUD made at run time behind it.
+        static void BuildWavePrefab()
+        {
+            var scene = Open("Defense");
+            var canvas = PlayerCanvas(scene);
+            var (root, tops) = NewModule("WaveUI", canvas.Find("UpcomingTab"), canvas.Find("Upcoming"), canvas.Find("CombatControls"), canvas.Find("UpcomingCards"), canvas.Find("Wave call"));
+            try
+            {
+                Transform Copy(string name) => tops.First(t => t.old.name == name).copy;
+                var view = root.gameObject.AddComponent<WaveView>();
+                var controller = root.gameObject.AddComponent<WaveController>();
+                var cards = Copy("UpcomingCards").Cast<Transform>().ToArray();
+                WireArray(view, "cards", cards.Select(c => (Object)c.gameObject).ToArray());
+                WireArray(view, "counts", cards.Select(c => (Object)c.Find("Count").GetComponent<TMP_Text>()).ToArray());
+                Wire(view, "tab", Copy("UpcomingTab").gameObject); Wire(view, "label", Copy("Upcoming").GetComponent<TMP_Text>());
+                WireArray(view, "nextWave", new Object[] { Copy("Upcoming"), Copy("UpcomingTab"), Copy("UpcomingCards") });
+                var combat = Copy("CombatControls"); Wire(view, "combat", combat);
+                foreach (var name in new[] { "Pause", "Speed" })
+                {
+                    Wire(view, name.ToLower(), combat.Find(name).GetComponent<Button>());
+                    Wire(view, name.ToLower() + "Label", combat.Find(name + "/Label").GetComponent<TMP_Text>());
+                }
+                Wire(view, "call", Copy("Wave call").GetComponent<TextMeshProUGUI>());
+                // The speed button's "F" hint, 2 sizes under the "3x" label and bold, as the HUD set it on start.
+                var speedLabel = combat.Find("Speed/Label").GetComponent<TMP_Text>();
+                if (combat.Find("Speed/Shortcut") is RectTransform hint && hint.GetComponent<TMP_Text>() is TMP_Text shortcut)
+                {
+                    shortcut.fontSize = (speedLabel.enableAutoSizing ? speedLabel.fontSizeMax : speedLabel.fontSize) - 2; shortcut.fontStyle |= FontStyles.Bold;
+                    hint.sizeDelta = new Vector2(20, 26);
+                }
+                var layer = Stretch(NewRect("Call", root));
+                var over = layer.gameObject.AddComponent<Canvas>(); over.overrideSorting = true; over.sortingOrder = OverHud;
+                var band = new GameObject("Wave band", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var rect = band.rectTransform; rect.SetParent(layer, false);
+                rect.anchorMin = new Vector2(0, .5f); rect.anchorMax = new Vector2(1, .5f); rect.pivot = new Vector2(.5f, .5f);
+                rect.sizeDelta = new Vector2(0, 230); rect.anchoredPosition = new Vector2(0, 104);
+                band.color = new Color(.06f, .09f, .16f, .78f); band.raycastTarget = false;
+                foreach (float y in new[] { 0f, 1f })
+                {
+                    var line = new GameObject("Edge", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                    line.rectTransform.SetParent(rect, false); line.raycastTarget = false; line.color = new Color(UITheme.Sunny.r, UITheme.Sunny.g, UITheme.Sunny.b, .9f);
+                    line.rectTransform.anchorMin = new Vector2(0, y); line.rectTransform.anchorMax = new Vector2(1, y); line.rectTransform.pivot = new Vector2(.5f, y);
+                    line.rectTransform.sizeDelta = new Vector2(0, 5);
+                }
+                band.gameObject.SetActive(false);
+                Copy("Wave call").SetParent(layer, false);
+                Wire(view, "band", band); Wire(controller, "view", view);
+                SaveModule(root, WavePrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // In the panel's place (after the deck, before the result), wired to the battle, the goal bar and the Esc menu.
+        static void PlaceWave(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var module = Place(scene, WavePrefab, canvas.childCount, (canvas.Find("UpcomingTab"), "UpcomingTab"), (canvas.Find("Upcoming"), "Upcoming"),
+                (canvas.Find("CombatControls"), "CombatControls"), (canvas.Find("UpcomingCards"), "UpcomingCards"), (canvas.Find("Wave call"), "Call/Wave call"));
+            var controller = module.GetComponent<WaveController>();
+            Wire(controller, "battle", HudField(scene, "battle"));
+            Wire(controller, "goal", All<TargetController>(scene).FirstOrDefault());
+            Wire(controller, "escMenu", All<EscMenuController>(scene).FirstOrDefault());
         }
 
         // ---- the editing scene ----

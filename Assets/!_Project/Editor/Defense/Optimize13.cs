@@ -334,6 +334,9 @@ namespace CodingGame.Defense.Editor
         // A UI module (UIModules) placed in the scene as an instance of its prefab.
         static bool HasModule(Scene scene, string prefab) => All<Transform>(scene).Count(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)
             && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == prefab) == 1;
+        // A baked part left directly under PlayerCanvas (a module's replaced it).
+        static bool PlayerCanvasHas(Scene scene, params string[] names) =>
+            All<Canvas>(scene).First(c => c.name == "PlayerCanvas").transform.Cast<Transform>().Any(t => names.Contains(t.name));
 
         public static void Verify()
         {
@@ -404,6 +407,9 @@ namespace CodingGame.Defense.Editor
                     "164 the battle's Esc menu (with its anti-aliasing row) is the EscMenuUI module, wired to the HUD");
                 Check(HasModule(defense, UIModules.TargetPrefab) && All<TargetController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue),
                     "the goal bar is the TargetUI module, wired to the battle");
+                Check(HasModule(defense, UIModules.WavePrefab) && All<WaveController>(defense).All(c => { var so = new SerializedObject(c);
+                    return so.FindProperty("battle").objectReferenceValue && so.FindProperty("goal").objectReferenceValue; }) && !PlayerCanvasHas(defense, "UpcomingCards", "Wave call"),
+                    "the next-wave panel, pause/speed and the wave call are the WaveUI module, wired to the battle and the goal bar (no baked copy left)");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
                 Check(unbaked.Length == 0, "128 the battle's start-up UI is saved in the scene" + (unbaked.Length > 0 ? " (not: " + string.Join(", ", unbaked) + ")" : ""));
                 var battleCard = All<Canvas>(defense).First(c => c.name == "TutorialOverlay").GetComponentsInChildren<RectTransform>(true)

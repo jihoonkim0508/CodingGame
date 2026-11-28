@@ -43,12 +43,15 @@ public static class HudAuditCheck
         battle.EditorStartSession(stage, wave, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, unlockAll = true, inventoryLimit = false });
         return battle.Simulation;
     }
-    // The HUD's LateUpdate and the goal bar's (the TargetUI module's controller since 2026-11-28).
+    // The HUD's LateUpdate and its modules' (the goal bar's TargetController since 2026-11-28, the next-wave panel's
+    // WaveController since 2026-11-29), the goal bar before the panel that keeps below it.
     static void Late(DefensePlayerHUD h)
     {
         typeof(DefensePlayerHUD).GetMethod("LateUpdate", All).Invoke(h, null);
         if (UnityEngine.Object.FindFirstObjectByType<TargetController>() is TargetController goal) typeof(TargetController).GetMethod("LateUpdate", All).Invoke(goal, null);
+        if (UnityEngine.Object.FindFirstObjectByType<WaveController>() is WaveController wave) typeof(WaveController).GetMethod("LateUpdate", All).Invoke(wave, null);
     }
+    static WaveView Wave => UnityEngine.Object.FindFirstObjectByType<WaveView>(FindObjectsInactive.Include);
     static TMP_Text GoalLine() => UnityEngine.Object.FindFirstObjectByType<TargetView>(FindObjectsInactive.Include).Line;
     static int Place(DefenseSimulation sim, RobotRole role)
     {
@@ -116,8 +119,8 @@ public static class HudAuditCheck
             if (count != 1) return $"\"목표\" appears {count} times in the banner: {all}";
             // The pause/speed buttons drop below the bar while it shows, the i only when the bar reaches over it (it was hidden under it).
             Rect Box(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
-            var canvas = Get<GameObject>(hud, "combatControls").transform.parent;
-            var controls = new[] { canvas.Find("CombatControls"), canvas.Find("Header/Info") };
+            var canvas = Get<GameObject>(hud, "canvasRoot").transform;
+            var controls = new[] { Get<RectTransform>(Wave, "combat"), canvas.Find("Header/Info") };
             var under = controls.Where(t => t && Box(t).Overlaps(Box(parent))).Select(t => t.name).ToList();
             if (under.Count > 0) return "under the goal bar: " + string.Join(", ", under);
             // The core health bar is a world object since 2026-11-28 (it was PlayerCanvas/CoreHealth, kept 8 px under the buttons
@@ -152,7 +155,7 @@ public static class HudAuditCheck
                 var groups = sim.UpcomingWave;
                 if (!groups.Any(g => g.Boss)) { problems.Add($"test setup: {stage}-{last} has no boss group"); continue; }
                 var expected = groups.GroupBy(g => (g.DefinitionIndex, g.Boss)).Select(g => g.Sum(x => x.Count)).OrderBy(n => n).ToList();
-                var cards = Get<GameObject[]>(hud, "enemyCards"); var counts = Get<TMP_Text[]>(hud, "enemyCounts");
+                var cards = Get<GameObject[]>(Wave, "cards"); var counts = Get<TMP_Text[]>(Wave, "counts");
                 var shown = Enumerable.Range(0, cards.Length).Where(i => cards[i].activeSelf)
                     .Select(i => int.Parse(Regex.Match(counts[i].text, @"\d+").Value)).OrderBy(n => n).ToList();
                 if (expected.Count > cards.Length) { problems.Add($"{stage}-{last} needs {expected.Count} cards, only {cards.Length} exist"); continue; }

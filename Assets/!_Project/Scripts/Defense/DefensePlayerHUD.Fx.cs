@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace CodingGame.Defense
 {
     // The battle presentation's HUD parts (2026-11-25), built at runtime under the layers the HUD already has:
-    // the code hologram over each running robot, coins flying into the header, the wave call's band, the running pill's dots.
+    // the code hologram over each running robot, coins flying into the header, the running pill's dots.
     public sealed partial class DefensePlayerHUD
     {
         // ---- The code hologram: over each robot whose function runs, the line it stands at, in Python, on a dark glass chip
@@ -230,36 +230,6 @@ namespace CodingGame.Defense
             }
             float bump = Mathf.Clamp01(1 - (now - coinLandedAt) / .25f);
             coinCounter.transform.localScale = Vector3.one * (1 + .3f * bump * bump);
-        }
-
-        // ---- The wave call's band: a dark strip with gold edges opens across the screen behind the words, then closes.
-        Image waveBand;
-        RectTransform WaveBand()
-        {
-            if (waveBand) return waveBand.rectTransform;
-            waveBand = new GameObject("Wave band", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            var rect = waveBand.rectTransform; rect.SetParent(canvasRoot.transform, false);
-            rect.anchorMin = new Vector2(0, .5f); rect.anchorMax = new Vector2(1, .5f); rect.pivot = new Vector2(.5f, .5f);
-            rect.sizeDelta = new Vector2(0, 230); rect.anchoredPosition = new Vector2(0, 104);
-            waveBand.color = new Color(.06f, .09f, .16f, .78f); waveBand.raycastTarget = false;
-            foreach (float y in new[] { 0f, 1f })
-            {
-                var line = new GameObject("Edge", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                line.rectTransform.SetParent(rect, false); line.raycastTarget = false;
-                line.rectTransform.anchorMin = new Vector2(0, y); line.rectTransform.anchorMax = new Vector2(1, y); line.rectTransform.pivot = new Vector2(.5f, y);
-                line.rectTransform.sizeDelta = new Vector2(0, 5);
-            }
-            waveBand.gameObject.SetActive(false);
-            return rect;
-        }
-        void AnimateWaveBand(float t, bool shown, Color accent)
-        {
-            if (!waveBand) return;
-            waveBand.gameObject.SetActive(shown);
-            if (!shown) return;
-            float open = t < .16f ? Mathf.SmoothStep(0, 1, t / .16f) : t > WaveCallSeconds - .3f ? Mathf.SmoothStep(1, 0, (t - (WaveCallSeconds - .3f)) / .3f) : 1;
-            waveBand.rectTransform.localScale = new Vector3(1, open, 1);
-            foreach (Transform edge in waveBand.transform) if (edge.TryGetComponent<Image>(out var line)) line.color = new Color(accent.r, accent.g, accent.b, .9f);
         }
 
         // ---- The running pill's dots light one after another (a function at work).

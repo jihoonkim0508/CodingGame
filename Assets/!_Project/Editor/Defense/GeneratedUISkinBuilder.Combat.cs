@@ -10,7 +10,7 @@ namespace CodingGame.Defense.Editor
         static void RefineCombatControls(Transform canvas)
         {
             var hud=Object.FindFirstObjectByType<DefensePlayerHUD>(FindObjectsInactive.Include);if(!hud)return;
-            var so=new SerializedObject(hud);if(so.FindProperty("canvasRoot").objectReferenceValue!=canvas.gameObject)return;
+            var so=new SerializedObject(hud);if(so.FindProperty("canvasRoot").objectReferenceValue!=canvas.gameObject)return;if(so.FindProperty("combatControls")==null)return; // the WaveUI module's since 2026-11-29: edit its prefab
             var root=((GameObject)so.FindProperty("combatControls").objectReferenceValue).transform;
             SetRect((RectTransform)root,Vector2.one,new Vector2(-24,-106),new Vector2(324,46),Vector2.one);
             var pause=root.Find("Pause");var speed=root.Find("Speed");
