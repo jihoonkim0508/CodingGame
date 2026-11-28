@@ -363,12 +363,14 @@ namespace CodingGame.Defense.Editor
             var defense = Open("Defense");
             Check(EditorSceneManager.SaveScene(defense, path, true), path + " not saved");
             var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-            foreach (var root in scene.GetRootGameObjects().Where(g => g.name != "Main Camera" && g.name != "Directional Light")) Object.DestroyImmediate(root);
+            // The battle camera's rig (WorldModules.CameraPrefab) and the light stay, as plain objects.
+            foreach (var root in scene.GetRootGameObjects().Where(g => !g.GetComponentsInChildren<Camera>(true).Any(c => c.CompareTag("MainCamera")) && g.name != "Directional Light")) Object.DestroyImmediate(root);
+            foreach (var root in scene.GetRootGameObjects().Where(PrefabUtility.IsOutermostPrefabInstanceRoot)) PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             // The battle's scripts on the camera and light go (what one needs may need another first, so a few rounds).
             for (int round = 0; round < 3; round++)
                 foreach (var script in All<MonoBehaviour>(scene).Where(b => !(b is UniversalAdditionalCameraData) && !(b is UniversalAdditionalLightData)).ToArray())
                     if (script && !script.gameObject.GetComponents<Component>().Any(c => c != script && c && Requires(c, script.GetType()))) Object.DestroyImmediate(script);
-            var camera = All<Camera>(scene).First();
+            var camera = All<Camera>(scene).First(c => c.CompareTag("MainCamera"));
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true; // as the battle sets it (DefenseBattleFx)
             var volume = new GameObject("Battle look", typeof(Volume)).GetComponent<Volume>();
             volume.isGlobal = true; volume.priority = 10; volume.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(LookProfile);
