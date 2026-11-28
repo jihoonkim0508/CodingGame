@@ -376,26 +376,26 @@ namespace CodingGame.Defense
             if (Options.deploymentLimit && Robots.Count(bot => bot.Spec.role == role) >= Setup.RulesConfig.roleLimits[(int)role]) return Rules.RoleName(role) + " 설치개수 초과 · 최대 " + Setup.RulesConfig.roleLimits[(int)role] + "대";
             return null;
         }
-        // The road is drawn past its walking half-width (border, round corners): others keep this much further off it.
-        const float PathClearance = .25f, PlacementLean = .6f;
         public string PlacementError(RobotSpec spec, Vector2 point) => PlacementError(spec, point, null);
         // moving: a placed robot being moved (MoveRobot). It needs no stock or free slot and its own spot does not block it.
         string PlacementError(RobotSpec spec, Vector2 point, RobotState moving)
         {
             string error = moving == null ? DeploymentError(spec.role) : MoveBlocked();
             if (error != null) return error;
-            // Checked with most of the body, not all of it (9차 102: placing felt strict): a robot may lean a little past the
-            // map's edge, a neighbour, an obstacle or, a tank, the road's edge.
-            float r = spec.radius * PlacementLean;
+            // The whole body, the disc the placement marker shows (2026-11-28, the user: the marker and the placed robot did not
+            // match). 9차 102 checked 60% of a .75 body against the map's edge and props and 90% against neighbours, so the 1.5
+            // marker hung past them. The bodies are .7 now (Defense/Data, the models' legs ~1.47 across; the utility's old
+            // model .45), which keeps the road limit where the lean and the .25 clearance had it: half-width + .7.
+            float r = spec.radius;
             if (float.IsNaN(point.X) || float.IsNaN(point.Y) || point.X - r < Setup.Min.X || point.X + r > Setup.Max.X ||
                 point.Y - r < Setup.Min.Y || point.Y + r > Setup.Max.Y) return "설치 허용 영역 밖입니다.";
             // The map is not a rectangle: the centre and the body's four edges must all be over a floor or road tile.
             if (Setup.Floor.Length > 0 && new[] { Vector2.Zero, new Vector2(r, 0), new Vector2(-r, 0), new Vector2(0, r), new Vector2(0, -r) }
                 .Any(offset => !Setup.Floor.Any(tile => tile.Contains(point + offset)))) return "맵 밖에는 설치할 수 없습니다.";
-            if (Robots.Any(bot => bot != moving && Vector2.Distance(bot.Position, point) < (bot.Spec.radius + spec.radius) * .9f)) return "다른 로봇과 겹칩니다.";
+            if (Robots.Any(bot => bot != moving && Vector2.Distance(bot.Position, point) < bot.Spec.radius + spec.radius)) return "다른 로봇과 겹칩니다.";
             if (Setup.Obstacles.Any(area => area.Overlaps(point, r))) return "장애물 또는 목표 시설과 겹칩니다.";
-            // Robots keep their whole body off the drawn road (radius is the model's half-width, Defense/Data).
-            if (Setup.Routes.Any(route => route.Distance(point) < route.HalfWidth + r + PathClearance)) return "적 경로에는 로봇을 설치할 수 없습니다.";
+            // Off the road, which is painted as wide as its walking half-width (WideRoadVerification).
+            if (Setup.Routes.Any(route => route.Distance(point) < route.HalfWidth + r)) return "적 경로에는 로봇을 설치할 수 없습니다.";
             return null;
         }
         public RobotState Place(RobotSpec spec, int definitionIndex, Vector2 point, out string error)
