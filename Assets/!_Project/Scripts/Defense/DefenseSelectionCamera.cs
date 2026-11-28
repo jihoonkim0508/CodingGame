@@ -30,7 +30,7 @@ namespace CodingGame.Defense
         {
             Initialize();
             homePosition = destination = position; homeRotation = rotation = orientation; elapsed = activeSeconds; focused = false;
-            pan = panTarget = panVelocity = Vector3.zero; dolly = dollyTarget = dollyVelocity = 0;
+            pan = panTarget = panVelocity = Vector3.zero; dolly = dollyTarget = dollyVelocity = 0; held = null;
             battleCamera.transform.SetPositionAndRotation(position, orientation);
         }
         // Back to the player's view (the home view moved by their pan and zoom).
@@ -66,18 +66,25 @@ namespace CodingGame.Defense
         }
 
         // The player's camera (2026-11-25): the mouse wheel dollies toward the cursor, WASD, the arrows and the screen's edges
-        // pan over the ground. Targets move at once; the camera follows them a hair behind (SmoothDamp .1 s) on unscaled time,
+        // pan over the ground. Targets move at once; the camera follows them a hair behind (SmoothDamp .1 s; the zoom .14 s,
+        // 1.4x longer at the user's ask 2026-11-28: '러프 1.4배') on unscaled time,
         // so pause and 2x/3x do not change it. Zoomed all the way out it is the authored view, which frames the whole map; the
         // centre of the view may wander as far over the map as the zoom shows less of it.
+        // Dragging pans too (2026-11-28): the middle button pressed anywhere off UI, the left one pressed on empty ground
+        // (GrabGround). The ground under the cursor follows it once the cursor is DragPixels from the press; less stays a click.
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
-        // text fields, menus, the lesson's locks and the pointer over UI).
-        public Func<(bool keys, bool wheel, bool edge)> Gate;
+        // text fields, menus, the lesson's locks and the pointer over UI); drag: nothing blocks a held drag.
+        public Func<(bool keys, bool wheel, bool edge, bool drag)> Gate;
         // Recordings (ScreenTour) lock out the real mouse and keyboard, whose pointer may rest on the Game view's edge.
         public static bool InputLocked;
         public const float MinDistance = .42f, MaxDistance = 1f; // of the home view's distance to the ground
-        const float SmoothSeconds = .1f, EdgePixels = 16, WheelStep = .88f, PanSpeed = .85f;
+        const float SmoothSeconds = .1f, ZoomSeconds = .14f, EdgePixels = 16, WheelStep = .88f, PanSpeed = .85f;
+        public const float DragPixels = 7;
         Vector3 pan, panTarget, panVelocity;
         float dolly, dollyTarget, dollyVelocity;
+        UnityEngine.InputSystem.Controls.ButtonControl held; Vector2 pressAt, dragAt; bool dragging, groundPress;
+        // DefenseBattle: this left press found nothing to click (empty ground, no robot, no placement), so dragging it may pan.
+        public void GrabGround() => groundPress = true;
         Bounds area = new Bounds(Vector3.zero, Vector3.one * 30);
         public void SetArea(Bounds ground) => area = ground;
         // The home view's distance to the ground along its view (where its centre ray meets y = 0).
@@ -87,7 +94,7 @@ namespace CodingGame.Defense
         public bool Panned => pan.sqrMagnitude > .01f || dolly > .05f;
         void Steer()
         {
-            var (keys, wheelOn, edge) = Gate != null && !InputLocked ? Gate() : (!InputLocked, !InputLocked, !InputLocked);
+            var (keys, wheelOn, edge, drag) = Gate != null && !InputLocked ? Gate() : (!InputLocked, !InputLocked, !InputLocked, !InputLocked);
             float dt = Time.unscaledDeltaTime;
             var keyboard = Keyboard.current; var mouse = Mouse.current;
             Vector2 move = Vector2.zero;
@@ -101,9 +108,10 @@ namespace CodingGame.Defense
             if (mouse != null)
             {
                 var at = mouse.position.ReadValue();
+                DragPan(mouse, at, wheelOn, drag);
                 if (at.x >= 0 && at.y >= 0 && at.x <= Screen.width && at.y <= Screen.height)
                 {
-                    if (edge && Application.isFocused) // a pointer left on the edge while the game is in the background stays put
+                    if (edge && Application.isFocused && held == null) // a pointer left on the edge while the game is in the background stays put
                     {
                         if (at.x <= EdgePixels) move.x -= 1; else if (at.x >= Screen.width - EdgePixels) move.x += 1;
                         if (at.y <= EdgePixels) move.y -= 1; else if (at.y >= Screen.height - EdgePixels) move.y += 1;
@@ -120,10 +128,28 @@ namespace CodingGame.Defense
             }
             panTarget = ClampPan(panTarget, dollyTarget);
             pan = Vector3.SmoothDamp(pan, panTarget, ref panVelocity, SmoothSeconds, Mathf.Infinity, dt);
-            dolly = Mathf.SmoothDamp(dolly, dollyTarget, ref dollyVelocity, SmoothSeconds, Mathf.Infinity, dt);
+            dolly = Mathf.SmoothDamp(dolly, dollyTarget, ref dollyVelocity, ZoomSeconds, Mathf.Infinity, dt);
             var position = UserPosition;
             if ((battleCamera.transform.position - position).sqrMagnitude > 1e-8f || battleCamera.transform.rotation != homeRotation)
                 battleCamera.transform.SetPositionAndRotation(position, homeRotation);
+        }
+        void DragPan(Mouse mouse, Vector2 at, bool offUI, bool open)
+        {
+            if (held == null && open)
+            {
+                held = mouse.middleButton.wasPressedThisFrame && offUI ? mouse.middleButton : groundPress && mouse.leftButton.isPressed ? mouse.leftButton : null;
+                pressAt = dragAt = at; dragging = false;
+            }
+            groundPress = false;
+            if (held == null) return;
+            if (!open || !held.isPressed) { held = null; return; }
+            if (!dragging && (at - pressAt).sqrMagnitude < DragPixels * DragPixels) return;
+            dragging = true;
+            // The rays through the two points keep their directions wherever the camera is: it moves by the ground between them.
+            var from = homePosition + homeRotation * Vector3.forward * dollyTarget;
+            Vector3 a = battleCamera.ScreenPointToRay(dragAt).direction, b = battleCamera.ScreenPointToRay(at).direction;
+            dragAt = at;
+            if (a.y < -.01f && b.y < -.01f) Pan(a * (-from.y / a.y) - b * (-from.y / b.y));
         }
         // Zoom by factor (of the distance to the ground) keeping the ground under the screen point where it is.
         public void ZoomAt(Vector2 screen, float factor)
@@ -144,11 +170,13 @@ namespace CodingGame.Defense
         }
         public void Pan(Vector3 worldShift) { panTarget = ClampPan(panTarget + new Vector3(worldShift.x, 0, worldShift.z), dollyTarget); }
         // The view's centre (where the home view's centre ray meets the ground, moved by the pan) stays over the map: at home it
-        // barely moves (4% of the map), and the closer the zoom, the further it may go, up to the map's edges.
+        // moves a quarter of the map (2026-11-28: 4% read as no pan at all), and the closer the zoom, the further it may go, up to
+        // the map's edges.
+        public const float HomePan = .25f;
         Vector3 ClampPan(Vector3 value, float dollyAt)
         {
             float closer = Mathf.InverseLerp(MaxDistance, MinDistance, (HomeDistance - dollyAt) / HomeDistance);
-            var half = area.extents * Mathf.Lerp(.04f, 1f, closer);
+            var half = area.extents * Mathf.Lerp(HomePan, 1f, closer);
             var centre = homePosition + homeRotation * Vector3.forward * HomeDistance;
             float Axis(float c, float v, float h, float min, float max)
             {
