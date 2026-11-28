@@ -8,8 +8,8 @@ namespace CodingGame.Defense
     // The battle's show (2026-11-25, the user: "화려하고 재밌게, 하지만 읽히게"), all built at runtime so the scene stays as it is:
     // - the look: a post-processing volume on the battle camera (bloom on HDR glows only, a soft vignette, a little contrast),
     //   red at the edges while the core is low, colour drained with a chromatic split on defeat; the overlay HUD is untouched;
-    // - the desk alive: data packets flowing along the road to the core, a rift where enemies come in, glowing monitor code
-    //   and lamp, coffee steam, dust motes (the road's chevrons and the core's dome went on 2026-11-26: not asked for);
+    // - the desk alive: glowing monitor code and lamp, coffee steam, dust motes (the road's chevrons and the core's dome went
+    //   on 2026-11-26: not asked for; the road's data packets and the spawn rift on 2026-11-28, the user's request);
     // - combat juice: a burst on every kill (big for a boss, with hit-stop), bomb blasts, leaks, screen shake on big moments
     //   (boss footsteps, boss fall, blasts, leaks, the wave's last kill), slow motion on the last kill, confetti on victory.
     // Everything moves on the battle's pace (still while paused, faster at 2x/3x); shakes go through the lens
@@ -230,45 +230,25 @@ namespace CodingGame.Defense
             }
         }
 
-        // ---- The map: road packets, the rift, props, dust.
-        Transform mapRoot; DefenseSimulation mapFor; int routesShown = -1; Bounds? gate;
-        readonly List<(Transform glow, Transform dot, Vector3[] path, float[] along, float total, float offset)> packets = new List<(Transform, Transform, Vector3[], float[], float, float)>();
-        readonly List<(Transform root, Transform ring, Transform swirl, ParticleSystem motes)> rifts = new List<(Transform, Transform, Transform, ParticleSystem)>();
+        // ---- The map: props, dust.
+        Transform mapRoot; DefenseSimulation mapFor;
         readonly List<(Renderer renderer, Color color, int role, float phase)> props = new List<(Renderer, Color, int, float)>();
         MaterialPropertyBlock block;
         ParticleSystem motes;
         readonly List<Object> mapMade = new List<Object>();
-        float clock;
         static Texture2D square;
 
         void BuildMap(DefenseSimulation sim)
         {
             foreach (var o in mapMade) if (o) Destroy(o is Component c ? c.gameObject : o);
-            mapMade.Clear(); packets.Clear(); rifts.Clear(); props.Clear();
+            mapMade.Clear(); props.Clear();
             if (motes) paced.Remove(motes);
-            mapFor = sim; routesShown = -1;
+            mapFor = sim;
             var core = battle.CoreModel;
             mapRoot = core ? core.root : null;
-            gate = null;
-            if (mapRoot)
-                foreach (var t in mapRoot.GetComponentsInChildren<Transform>())
-                    if (t.name == "ErrorGate")
-                        foreach (var r in t.GetComponentsInChildren<Renderer>()) { if (gate is Bounds b) { b.Encapsulate(r.bounds); gate = b; } else gate = r.bounds; }
-            for (int i = 0; i < sim.Setup.Routes.Length; i++)
-            {
-                if (!sim.RouteInUse(i)) continue;
-                var points = DefenseBattle.RoadPoints(sim.Setup.Routes[i]);
-                if (points.Length < 2) continue;
-                var path = new Vector3[points.Length];
-                for (int p = 0; p < points.Length; p++) path[p] = DefenseViews.World(points[p], .09f);
-                Packets(path, sim.Setup.Routes[i].HalfWidth);
-                Rift(path);
-            }
-            routesShown = RoutesKey(sim);
             if (mapRoot) Props(mapRoot);
             Motes(sim);
         }
-        static int RoutesKey(DefenseSimulation sim) { int key = 0; for (int i = 0; i < sim.Setup.Routes.Length && i < 30; i++) if (sim.RouteInUse(i)) key |= 1 << i; return key; }
         GameObject Made(string name) { var go = new GameObject(name); go.transform.SetParent(root, false); mapMade.Add(go); return go; }
         Transform Quad(string name, Transform parent, Material material, float size)
         {
@@ -277,57 +257,6 @@ namespace CodingGame.Defense
             go.transform.SetParent(parent, false); go.transform.localScale = Vector3.one * size;
             var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = material; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
             return go.transform;
-        }
-        // The packets: a blue dot that reads on the cream road under an added glow that blooms.
-        void Packets(Vector3[] path, float halfWidth)
-        {
-            var along = new float[path.Length]; for (int i = 1; i < path.Length; i++) along[i] = along[i - 1] + Vector3.Distance(path[i - 1], path[i]);
-            float total = along[along.Length - 1];
-            var dotMaterial = Tinted("FxGlow", new Color(.08f, .42f, 1f, .95f), true);
-            var glowMaterial = Tinted("FxGlow", new Color(.12f, .5f, 1.4f, 1));
-            for (int i = 0; i < 5; i++)
-            {
-                var packet = Made("Packet").transform;
-                var dot = Quad("Dot", packet, dotMaterial, halfWidth * .42f); dot.localRotation = Quaternion.Euler(90, 0, 0);
-                var glow = Quad("Glow", packet, glowMaterial, halfWidth * .75f); glow.localRotation = Quaternion.Euler(90, 0, 0); glow.localPosition = Vector3.up * .01f;
-                packets.Add((packet, dot, path, along, total, total * i / 5f));
-            }
-        }
-        void Rift(Vector3[] path)
-        {
-            var root = Made("Rift").transform;
-            // At the gate's mouth: the first point along the road clear of the ErrorGate model (it stands over the road's start).
-            var at = path[0];
-            if (gate is Bounds g0)
-                for (int i = 1; i < path.Length; i++)
-                {
-                    var step = path[i] - path[i - 1]; float length = step.magnitude; bool clear = false;
-                    for (float d = 0; d < length && !clear; d += .2f)
-                    {
-                        at = path[i - 1] + step * (d / length);
-                        clear = !(g0.min.x - .3f < at.x && at.x < g0.max.x + .3f && g0.min.z - .3f < at.z && at.z < g0.max.z + .3f);
-                    }
-                    if (clear) break;
-                }
-            var dir = (path[1] - path[0]); dir.y = 0; dir.Normalize();
-            root.position = new Vector3(at.x, .05f, at.z) + dir * (gate.HasValue ? .9f : 1.2f);
-            var hole = Quad("Hole", root, Tinted("FxGlow", new Color(.22f, .02f, .3f, .9f), true), 2.6f); hole.localRotation = Quaternion.Euler(90, 0, 0);
-            var ringT = Quad("Ring", root, Tinted("FxRing", new Color(2.6f, .5f, 2.2f, 1)), 2.6f); ringT.localRotation = Quaternion.Euler(90, 0, 0); ringT.localPosition = Vector3.up * .02f;
-            var swirl = Quad("Swirl", root, Tinted("FxStar", new Color(1.6f, .3f, 1.4f, 1)), 2f); swirl.localRotation = Quaternion.Euler(90, 0, 0); swirl.localPosition = Vector3.up * .03f;
-            // Sparks rising out of it.
-            var go = new GameObject("Rift motes"); go.transform.SetParent(root, false);
-            var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main; main.loop = true; main.startLifetime = new ParticleSystem.MinMaxCurve(.8f, 1.4f); main.startSpeed = new ParticleSystem.MinMaxCurve(.6f, 1.6f);
-            main.startSize = new ParticleSystem.MinMaxCurve(.08f, .2f); main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 80;
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1, .35f, .9f), new Color(1, .25f, .35f));
-            var emission = ps.emission; emission.rateOverTime = 16;
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Circle; shape.radius = .9f; shape.rotation = new Vector3(-90, 0, 0);
-            var fade = ps.colorOverLifetime; fade.enabled = true;
-            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, .2f), new GradientAlphaKey(0, 1) });
-            fade.color = g;
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Tinted("FxGlow", new Color(2.4f, 1.4f, 2.4f, 1));
-            ps.Play(); paced.Add(ps);
-            rifts.Add((root, ringT, swirl, ps));
         }
         // The desk's glowing parts (Stage01 props: CyanGlow, AmberGlow, WhiteGlow) breathe, the monitor's and the core's
         // code lines (Coral/Gold/Azure/Mint under Monitor or CodeBase) blink like code being run, the coffee steams.
@@ -428,7 +357,7 @@ namespace CodingGame.Defense
             if (sim == null) return;
             // Built once the map stands (its build animation raises and scales the tiles and props first).
             var build = battle.CoreModel ? battle.CoreModel.GetComponentInParent<CodingGame.Art.MapPainter.MapBuildSequence>() : null;
-            if ((sim != mapFor || RoutesKey(sim) != routesShown || (battle.CoreModel ? battle.CoreModel.root : null) != mapRoot) && !(build && build.IsAnimating)) BuildMap(sim);
+            if ((sim != mapFor || (battle.CoreModel ? battle.CoreModel.root : null) != mapRoot) && !(build && build.IsAnimating)) BuildMap(sim);
             bool menu = GameClock.Paused;
             float real = menu ? 0 : Time.unscaledDeltaTime;
             // Hit-stop and slow motion on the real clock.
@@ -437,13 +366,11 @@ namespace CodingGame.Defense
             if (slowMo > 0) slowMo -= real;
             EffectScale = slowMo > .45f ? .22f : slowMo > 0 ? Mathf.Lerp(1, .22f, slowMo / .45f) : 1;
             float pace = menu ? 0 : battle.ViewPace * EffectScale;
-            float dt = real * pace;
-            clock += dt;
             foreach (var ps in paced) if (ps) { var main = ps.main; if (main.simulationSpeed != pace) main.simulationSpeed = pace; }
             Phase(sim);
             Shake(sim, real, Time.deltaTime * battle.ViewPace);
             Look(sim, real);
-            Map(sim, dt);
+            Map(sim);
             seen.Clear();
             foreach (var e in sim.Enemies)
             {
@@ -457,16 +384,13 @@ namespace CodingGame.Defense
         readonly HashSet<int> spawned = new HashSet<int>();
         void Spawned(EnemyState e, Vector3 at)
         {
-            // Out of the rift it came through.
-            foreach (var rift in rifts) if (rift.root && (rift.root.position - at).sqrMagnitude < 25) { at = new Vector3(rift.root.position.x, 0, rift.root.position.z); break; }
+            // A burst where it comes in.
             var color = Accent(e.Spec.type);
             Emit(flash, at + Vector3.up * .6f, new Color(1, .4f, .9f), e.Boss ? 6 : 2.2f);
             Emit(ring, at + Vector3.up * .08f, new Color(1, .35f, .85f), e.Boss ? 9 : 2.8f);
             Emit(sparks, at + Vector3.up * .5f, color, .18f, e.Boss ? 30 : 6);
-            riftPulse = 1;
             if (e.Boss) Kick(.6f);
         }
-        float riftPulse;
         void Phase(DefenseSimulation sim)
         {
             if (sim.Phase == shownPhase) return;
@@ -496,47 +420,24 @@ namespace CodingGame.Defense
             s += new Vector2((Mathf.Floor(steps) % 2 == 0 ? .35f : -.35f) * jolt, -jolt);
             DefenseCameraLensOffset.Shake = s;
         }
-        void Map(DefenseSimulation sim, float dt)
+        void Map(DefenseSimulation sim)
         {
-            bool fighting = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
-            for (int i = 0; i < packets.Count; i++)
+            if (props.Count == 0) return;
+            int full = Mathf.Max(1, sim.Setup.BaseHealth);
+            float health = Mathf.Clamp01(sim.BaseHealth / (float)full), t = Time.unscaledTime;
+            foreach (var (r, color, role, phase) in props)
             {
-                var p = packets[i]; if (!p.glow) continue;
-                float s = Mathf.Repeat(p.offset + clock * (fighting ? 4.2f : 2.4f), p.total);
-                int k = 1; while (k < p.along.Length - 1 && p.along[k] < s) k++;
-                float t = Mathf.InverseLerp(p.along[k - 1], p.along[k], s);
-                p.glow.position = Vector3.Lerp(p.path[k - 1], p.path[k], t) + Vector3.up * .01f;
-                // Fades in at the rift and out into the core.
-                float edge = Mathf.Min(s, p.total - s);
-                p.glow.localScale = Vector3.one * Mathf.Clamp01(edge / 1.5f);
-            }
-            riftPulse = Mathf.MoveTowards(riftPulse, 0, dt * 2.2f);
-            foreach (var (root, ringT, swirl, _) in rifts)
-            {
-                if (!root) continue;
-                ringT.localRotation = Quaternion.Euler(90, clock * 50, 0);
-                swirl.localRotation = Quaternion.Euler(90, -clock * 120, 0);
-                float breathe = 1 + .05f * Mathf.Sin(clock * 3) + .35f * riftPulse;
-                root.localScale = Vector3.one * breathe;
-            }
-            if (props.Count > 0)
-            {
-                int full = Mathf.Max(1, sim.Setup.BaseHealth);
-                float health = Mathf.Clamp01(sim.BaseHealth / (float)full), t = Time.unscaledTime;
-                foreach (var (r, color, role, phase) in props)
+                if (!r) continue;
+                Color c = color;
+                switch (role)
                 {
-                    if (!r) continue;
-                    Color c = color;
-                    switch (role)
-                    {
-                        case 1: c *= 1.5f + .45f * Mathf.Sin(t * 2.1f + phase); break;
-                        case 2: c *= 1.6f + .25f * Mathf.Sin(t * 1.3f + phase); break;
-                        case 3: c = Color.Lerp(new Color(1, .25f, .2f), color, health) * (1.7f + (health < .35f ? .9f * Mathf.PerlinNoise(t * 8, phase) : .25f * Mathf.Sin(t * 2 + phase))); break;
-                        case 4: c *= Mathf.Sin(t * 2.6f + phase) > -.2f ? 1.35f : .55f; break;
-                    }
-                    c.a = color.a;
-                    block.SetColor("_BaseColor", c); r.SetPropertyBlock(block);
+                    case 1: c *= 1.5f + .45f * Mathf.Sin(t * 2.1f + phase); break;
+                    case 2: c *= 1.6f + .25f * Mathf.Sin(t * 1.3f + phase); break;
+                    case 3: c = Color.Lerp(new Color(1, .25f, .2f), color, health) * (1.7f + (health < .35f ? .9f * Mathf.PerlinNoise(t * 8, phase) : .25f * Mathf.Sin(t * 2 + phase))); break;
+                    case 4: c *= Mathf.Sin(t * 2.6f + phase) > -.2f ? 1.35f : .55f; break;
                 }
+                c.a = color.a;
+                block.SetColor("_BaseColor", c); r.SetPropertyBlock(block);
             }
         }
 

@@ -108,7 +108,7 @@ public static class HudAuditCheck
             string all = string.Join(" | ", parent.GetComponentsInChildren<TMP_Text>(false).Select(t => t.text));
             int count = Regex.Matches(all, "목표").Count;
             if (count != 1) return $"\"목표\" appears {count} times in the banner: {all}";
-            // The pause/speed buttons and the i drop below the bar while it shows (the i was hidden under it).
+            // The pause/speed buttons drop below the bar while it shows, the i only when the bar reaches over it (it was hidden under it).
             Rect Box(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
             var canvas = Get<GameObject>(hud, "combatControls").transform.parent;
             var controls = new[] { canvas.Find("CombatControls"), canvas.Find("Header/Info") };

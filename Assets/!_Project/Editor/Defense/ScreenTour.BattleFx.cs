@@ -131,7 +131,7 @@ namespace CodingGame.Defense.Editor
             // Mouse in the middle, away from the edges.
             InputSystem.QueueStateEvent(FakeMouse, new MouseState { position = new Vector2(960, 540) });
 
-            // a: Stage 1's straight road, its third wave from the start (the wave call, the rift, the road's flow, kills, coins).
+            // a: Stage 1's straight road, its third wave from the start (the wave call, kills, coins).
             DevTest.PlayDefense(1, 3, true, Sandbox);
             yield return Until(() => DevTest.Ready);
             yield return Seconds(3);
@@ -247,7 +247,7 @@ namespace CodingGame.Defense.Editor
             DevTest.Speed(1);
             Begin("c2_boss");
             yield return Seconds(7);
-            DevTest.Speed(2); // 2x: the footsteps, the dust and the road's flow keep the battle's pace
+            DevTest.Speed(2); // 2x: the footsteps and the dust keep the battle's pace
             yield return Seconds(4);
             DevTest.Speed(1);
             var bossKilled = false;

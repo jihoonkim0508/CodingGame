@@ -22,7 +22,7 @@ MonoBehaviour:
     range: 5
     damage: 7
     interval: 2
-    radius: 0.75
+    radius: 0.45
     health: 100
     blockRadius: 1.1
     effectRadius: 2
