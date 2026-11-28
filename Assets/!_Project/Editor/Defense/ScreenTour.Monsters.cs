@@ -219,9 +219,7 @@ namespace CodingGame.Defense.Editor
             var camera = BattleCamera;
             var lens = camera.GetComponent<DefenseCameraLensOffset>();
             var pose = (camera.transform.position, camera.transform.rotation, camera.fieldOfView);
-            var bars = Object.FindFirstObjectByType<DefenseHealthBars>();
-            var hidden = Object.FindObjectsByType<UnityEngine.UI.Graphic>(FindObjectsSortMode.None)
-                .Where(g => g.enabled && !(bars && (g.transform.IsChildOf(bars.transform) || bars.transform.IsChildOf(g.transform)))).ToArray();
+            var hidden = Object.FindObjectsByType<UnityEngine.UI.Graphic>(FindObjectsSortMode.None).Where(g => g.enabled).ToArray(); // the bars are world objects
             if (lens) lens.enabled = false;
             foreach (var g in hidden) g.enabled = false;
             camera.fieldOfView = height / 33 * Mathf.Rad2Deg;

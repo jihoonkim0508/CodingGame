@@ -9,7 +9,7 @@ namespace CodingGame.Defense
     // their '코드 없음' tags kept their size on screen while the battle camera zoomed, and the tag covered the bar. Sized in
     // world units and turned to the camera, the bar zooms with its robot and the tag (DefenseWorldTag) stands on it at any
     // zoom. One mesh with the HUD bar's look, its parts drawn in order: the dark track, the pale part the last hit took, the
-    // fill. Enemies keep the HUD's bars (DefenseHealthBars).
+    // fill. Enemies' bars too (2026-11-28): as UI they were placed before the camera moved and trailed their enemies in a pan.
     public sealed class DefenseWorldBar
     {
         public const float Aspect = .13f, Inset = .19f; // height to width, and the fill's inset in the track, as the HUD bars

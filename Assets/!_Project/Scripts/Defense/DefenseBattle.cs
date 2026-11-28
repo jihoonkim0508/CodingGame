@@ -30,7 +30,6 @@ namespace CodingGame.Defense
         CodingGame.Art.MapPainter.ModularMapRoot stageOneMap;
         [SerializeField] CodingGame.Art.MapPainter.ModularMapRoot workshopMap;
         [SerializeField] Transform stageOneView;
-        [SerializeField, Tooltip("적 체력바 UI 층(Tools/Optimize/Unit Health Bars). 로봇 체력바는 월드 오브젝트(DefenseWorldBar)")] DefenseHealthBars healthBars;
         Pose workshopView; bool workshopViewKnown;
         [SerializeField] EventSystem eventSystem;
         [SerializeField] DefenseCodeEditor codeEditor;
@@ -849,6 +848,7 @@ namespace CodingGame.Defense
             return new Bounds(DefenseViews.World(robot.Position, height / 2), new Vector3(width, height, width));
         }
         public DefenseActorView RobotView(int id) => robotViews.TryGetValue(id, out var view) ? view : null;
+        public DefenseActorView EnemyView(int id) => enemyViews.TryGetValue(id, out var view) ? view : null;
         public void DevelopSelected()
         {
             if (!TutorialAllows("Battle.Develop")) return;
@@ -1181,9 +1181,8 @@ namespace CodingGame.Defense
                 }
                 view.SyncEnemy(enemy, Simulation.Time, DefenseViews.World(enemy.Position), battleCamera.transform.rotation);
                 view.TickVisual(elapsed); view.SetPace(pace);
-                if (healthBars && view.ShowsHealth) healthBars.Show(enemy.Id, battleCamera, view.HealthAnchor, view.HealthWidth, enemy.Health, enemy.Spec.health);
+                view.ShowHealth(enemy, battleCamera.transform.rotation);
             }
-            if (healthBars) healthBars.Flush();
         }
         string CompatibilityText(RobotState bot)
         {
