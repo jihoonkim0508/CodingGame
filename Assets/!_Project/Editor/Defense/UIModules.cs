@@ -21,11 +21,12 @@ namespace CodingGame.Defense.Editor
     //   Unity.exe -batchmode -nographics -projectPath . -executeMethod CodingGame.Defense.Editor.UIModules.BuildEscMenu -quit
     // BuildEscMenu: the game mixer (Resources/Audio/GameMixer), EscMenuUI from the battle's baked Esc menu, its instances in
     // Title, Stage and Defense (the battle's old menu and StageMapMenu go), UI.unity.
+    // BuildTarget: TargetUI from the battle's goal bar (PlayerCanvas/Guide), in its place in Defense.unity, and in UI.unity.
     public static class UIModules
     {
         public const string Folder = "Assets/!_Project/UI/Modules", EditingScene = "Assets/!_Project/Scenes/UI.unity";
         const string Scenes = "Assets/!_Project/Scenes/", Mixer = "Assets/!_Project/Resources/Audio/GameMixer.mixer";
-        public const string EscMenuPrefab = Folder + "/EscMenuUI.prefab";
+        public const string EscMenuPrefab = Folder + "/EscMenuUI.prefab", TargetPrefab = Folder + "/TargetUI.prefab";
 
         static Scene Open(string name) => EditorSceneManager.OpenScene(Scenes + name + ".unity", OpenSceneMode.Single);
         static void Save(Scene scene) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); }
@@ -146,6 +147,66 @@ namespace CodingGame.Defense.Editor
             Stretch((RectTransform)module.transform).SetAsLastSibling();
             module.transform.Find("Menu").gameObject.SetActive(false);
             foreach (var hud in All<DefensePlayerHUD>(scene)) Wire(hud, "escMenu", module.GetComponent<EscMenuController>());
+            Save(scene);
+        }
+
+        // ---- the goal bar ----
+        public static void BuildTarget()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(TargetPrefab)) BuildTargetPrefab();
+            PlaceTarget();
+            BuildEditingScene();
+            Debug.Log("[UIModules] goal bar module built");
+        }
+
+        // The goal bar as the battle showed it: anchored at the top middle where FitGoal put it (its width is the line's at
+        // run time), the target icon in the middle of the bar sprite's left cell (WebtoonGoalPanel, sprite x 43 to 289), as
+        // DefensePlayerHUD placed it on start; shown with a sample line so it can be edited.
+        static void BuildTargetPrefab()
+        {
+            var scene = Open("Defense");
+            var old = All<RectTransform>(scene).First(r => r.name == "Guide" && r.parent && r.parent.name == "PlayerCanvas" && r.Find("Text"));
+            var root = Stretch(new GameObject("TargetUI", typeof(RectTransform)).GetComponent<RectTransform>());
+            try
+            {
+                var bar = Object.Instantiate(old.gameObject, root).GetComponent<RectTransform>(); bar.name = "Bar"; bar.gameObject.SetActive(true);
+                bar.anchorMin = bar.anchorMax = new Vector2(.5f, 1); bar.anchoredPosition = new Vector2(0, -128); bar.sizeDelta = new Vector2(880, bar.sizeDelta.y);
+                var image = bar.GetComponent<Image>();
+                if (bar.Find("GoalIcon") is RectTransform icon && image) icon.anchoredPosition = new Vector2((43 + 289) / 2f / (image.pixelsPerUnit * image.pixelsPerUnitMultiplier), 0);
+                var line = bar.Find("Text").GetComponent<TMP_Text>();
+                line.text = "목표 · 찾은 적을 변수에 담아 원거리 로봇으로 공격하기"; // the battle writes its lesson's goal
+                var view = root.gameObject.AddComponent<TargetView>();
+                var controller = root.gameObject.AddComponent<TargetController>();
+                Wire(view, "bar", bar); Wire(view, "line", line); Wire(controller, "view", view);
+                Directory.CreateDirectory(Folder);
+                PrefabUtility.SaveAsPrefabAsset(root.gameObject, TargetPrefab, out bool saved);
+                Check(saved, "TargetUI.prefab not saved");
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+
+        // In the old bar's place among PlayerCanvas's children (its draw order), hidden until a lesson has a goal; the scene's
+        // instance gets the battle and the HUD parts that move below the bar (the next-wave tab, label and cards; the
+        // pause/speed buttons; the i).
+        static void PlaceTarget()
+        {
+            var scene = Open("Defense");
+            var hud = new SerializedObject(All<DefensePlayerHUD>(scene).First());
+            var canvas = All<Canvas>(scene).First(c => c.name == "PlayerCanvas").transform;
+            foreach (var old in All<TargetController>(scene)) Object.DestroyImmediate(old.gameObject);
+            int at = canvas.childCount;
+            if (canvas.Find("Guide") is Transform guide && guide.Find("Text")) { at = guide.GetSiblingIndex(); Object.DestroyImmediate(guide.gameObject); }
+            var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(TargetPrefab), canvas);
+            Stretch((RectTransform)module.transform).SetSiblingIndex(at);
+            module.transform.Find("Bar").gameObject.SetActive(false);
+            var controller = module.GetComponent<TargetController>();
+            Wire(controller, "battle", hud.FindProperty("battle").objectReferenceValue);
+            var combat = (RectTransform)((GameObject)hud.FindProperty("combatControls").objectReferenceValue).transform;
+            var cards = ((GameObject)hud.FindProperty("enemyCards").GetArrayElementAtIndex(0).objectReferenceValue).transform.parent;
+            WireArray(controller, "nextWave", new Object[] { ((TMP_Text)hud.FindProperty("upcoming").objectReferenceValue).rectTransform, canvas.Find("UpcomingTab"), cards });
+            WireArray(controller, "combat", new Object[] { combat });
+            WireArray(controller, "beside", new Object[] { combat.parent.Find("Header/Info") });
+            Check(new SerializedObject(controller).FindProperty("nextWave").arraySize == 3 && combat.parent.Find("Header/Info"), "TargetUI's neighbours");
             Save(scene);
         }
 

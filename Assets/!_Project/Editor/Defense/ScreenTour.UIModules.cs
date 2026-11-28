@@ -57,7 +57,7 @@ namespace CodingGame.Defense.Editor
                 foreach (bool isVoice in new[] { false, true })
                 {
                     VolumeSettings.Route(probe, isVoice); probe.Play();
-                    yield return Seconds(.5); // the first play takes a moment to reach the output
+                    yield return Seconds(1.5); // the mixer wakes from its suspend first (the first 100% read 0 after .5 s)
                     float atFull = 0;
                     foreach (float level in new[] { 1f, 2f })
                     {

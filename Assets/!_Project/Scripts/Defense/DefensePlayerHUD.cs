@@ -13,7 +13,7 @@ namespace CodingGame.Defense
         [SerializeField] GameObject canvasRoot, rewardPanel;
         [SerializeField, Tooltip("튜토리얼 보상 집중(Battle.RewardPanel) 영역: 보상 카드 위쪽부터 '잔여 적' 줄 바로 아래까지")] RectTransform rewardFocus;
         [SerializeField, Tooltip("상단 바 왼쪽: 스테이지-웨이브와 섬 이름")] TMP_Text brand;
-        [SerializeField] TMP_Text counters, guide, inventory, notice, pauseLabel, speedLabel, rewardTitle, rewardItems, claimLabel;
+        [SerializeField] TMP_Text counters, inventory, notice, pauseLabel, speedLabel, rewardTitle, rewardItems, claimLabel;
         [SerializeField] Button startButton, pauseButton, speedButton, claimButton;
         [SerializeField] GameObject combatControls;
         [SerializeField] GameObject[] enemyCards = Array.Empty<GameObject>();
@@ -39,43 +39,12 @@ namespace CodingGame.Defense
         Button[] upperRobotButtons;
         Coroutine placementFeedback;
         Vector2 toastPosition;
-        RectTransform goalRect;
-        RectTransform[] nextWaveParts = Array.Empty<RectTransform>(), combatParts = Array.Empty<RectTransform>(), infoParts = Array.Empty<RectTransform>();
-        Vector2[] upcomingPositions = Array.Empty<Vector2>(), combatPositions = Array.Empty<Vector2>(), infoPositions = Array.Empty<Vector2>(); bool upcomingLowered;
-        // Moves the next-wave tab and cards, and on the right the pause/speed buttons, just below the goal bar (by the bar's
-        // resting place, so its gentle bob does not shake them). Each group drops as one by what it needs. The i stays in its
-        // place beside them unless the bar, as wide as its line (FitGoal), reaches over it (2026-11-28: it dropped every time).
-        void LowerUpcoming(bool lower)
-        {
-            upcomingLowered = lower;
-            Lower(nextWaveParts, upcomingPositions, lower);
-            Lower(combatParts, combatPositions, lower);
-            Lower(infoParts, infoPositions, lower, true);
-        }
-        void Lower(RectTransform[] parts, Vector2[] positions, bool lower, bool onlyUnder = false)
-        {
-            for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = positions[i];
-            if (!lower || parts.Length == 0) return;
-            var bar = new Vector3[4]; var tab = new Vector3[4];
-            var at = goalRect.anchoredPosition; goalRect.anchoredPosition = goalPosition;
-            goalRect.GetWorldCorners(bar); goalRect.anchoredPosition = at;
-            float top = float.MinValue, gap = 8 * parts[0].lossyScale.x; bool under = !onlyUnder;
-            foreach (var r in parts) { r.GetWorldCorners(tab); top = Mathf.Max(top, tab[1].y); under |= tab[2].x > bar[0].x - gap && tab[0].x < bar[2].x + gap; }
-            if (!under) return;
-            float drop = Mathf.Max(0, top - bar[0].y + 8 * parts[0].lossyScale.y) / parts[0].lossyScale.y;
-            for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = positions[i] + Vector2.down * drop;
-        }
-        Image goalBackground;
-        Vector2 goalPosition;
-        Vector3 goalScale;
-        Color goalColor;
-        float goalAnimationStart;
         BattlePhase shownRewardPhase;
         int shownRewardWave = -1, shownRewardStage = -1;
         void Start()
         {
             if (!battleCamera || !robotActions || !upgradeRobotButton || !developRobotButton || !recallRobotButton || !upgradeRobotLabel || !placementToast || !placementToastText || !battle || !rewardScroll || !combatControls || enemyCards.Length != 3 || enemyCounts.Length != 3 || enemyCards.Any(x => !x) || enemyCounts.Any(x => !x) ||
-                !upcoming || !brand || !canvasRoot || !rewardPanel || !counters || !guide || !inventory || !notice || !pauseLabel || !speedLabel ||
+                !upcoming || !brand || !canvasRoot || !rewardPanel || !counters || !inventory || !notice || !pauseLabel || !speedLabel ||
                 !rewardTitle || !rewardItems || !claimLabel || !startButton || !pauseButton || !speedButton || !claimButton ||
                 robotLabels.Length != Rules.RoleCount || robotLabels.Any(t => !t) || robotButtons.Length != Rules.RoleCount || robotButtons.Any(b => !b)) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             startButton.onClick.AddListener(battle.RequestStartBattle);
@@ -109,23 +78,7 @@ namespace CodingGame.Defense
             if (!baked) Bake(battle.RobotDefinitions);
             toastPosition = ((RectTransform)placementToast.transform).anchoredPosition;
             placementToast.alpha = 0;
-            goalRect = (RectTransform)guide.transform.parent;
-            goalPosition = goalRect.anchoredPosition;
-            goalScale = goalRect.localScale;
-            goalBackground = goalRect.GetComponent<Image>();
-            if (goalBackground) goalColor = goalBackground.color;
-            // The target icon in the middle of its cell (2026-11-26): the bar sprite's (WebtoonGoalPanel) left cell runs from the
-            // frame's inner edge to the divider, sprite x 43 to 289, in the sliced left border; vertically it is the bar's middle.
-            if (goalRect.Find("GoalIcon") is RectTransform goalIcon && goalBackground)
-                goalIcon.anchoredPosition = new Vector2((43 + 289) / 2f / (goalBackground.pixelsPerUnit * goalBackground.pixelsPerUnitMultiplier), 0);
-            // The next-wave tab and cards sit under the goal bar's place: they move down below it while a goal shows.
-            nextWaveParts = new[] { upcoming.rectTransform, goalRect.parent.Find("UpcomingTab") as RectTransform, enemyCards.Length > 0 ? enemyCards[0].transform.parent as RectTransform : null }
-                .Where(r => r).ToArray();
-            upcomingPositions = nextWaveParts.Select(r => r.anchoredPosition).ToArray();
-            combatParts = new[] { combatControls.transform as RectTransform };
-            combatPositions = combatParts.Select(r => r.anchoredPosition).ToArray();
-            infoParts = new[] { combatControls.transform.parent.Find("Header/Info") as RectTransform }.Where(r => r).ToArray();
-            infoPositions = infoParts.Select(r => r.anchoredPosition).ToArray();
+            // The goal bar, and what moves below it while it shows, are the TargetUI module's (TargetController).
 
             for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => battle.ChooseRobot(index)); }
             enemyImages = enemyCards.Select(c => c.GetComponentInChildren<RawImage>(true)).ToArray();
@@ -182,14 +135,6 @@ namespace CodingGame.Defense
             upcoming.text = "다음 웨이브";
             // White on the blue backdrop: Jalnan with a thin ink outline (3.7:1 bare, below the 4.5:1 small text needs).
             if (UITheme.Display && UITheme.Label) { upcoming.font = UITheme.Display; upcoming.fontSharedMaterial = UITheme.Label; upcoming.color = Color.white; }
-            var goal = (RectTransform)guide.transform.parent;
-            goal.anchorMin = goal.anchorMax = new Vector2(.5f, 1);
-            goal.sizeDelta = new Vector2(880, 64);
-            goal.anchoredPosition = new Vector2(0, -128);
-            guide.alignment = TextAlignmentOptions.Center;
-            // Later stages' goal lines are longer than Stage 1's; shrink rather than spill out of the 56 px banner.
-            guide.fontSizeMax = guide.fontSize; guide.fontSizeMin = 17; guide.enableAutoSizing = true;
-            if (goal.TryGetComponent<Image>(out var back)) back.raycastTarget = false;
             // Each robot card shows the robot itself (RobotDefinition.icon, photographed from its prefab) left of its name.
             robotIcons = new Image[robotButtons.Length];
             for (int i = 0; i < robotButtons.Length && i < definitions.Count; i++)
@@ -248,27 +193,6 @@ namespace CodingGame.Defense
             if (coinCounter && Changed(ref shownCoins, (sim.Coins, 0, 0))) coinCounter.text = sim.Coins.ToString("N0");
             combatControls.SetActive(fighting);
             RefreshEnemyCards(sim, fighting);
-            // Every wave shows its lesson's goal while preparing and fighting; a tutorial line at the top or centred hides it, so the bar never covers the line.
-            string lessonGoal = sim.Lesson?.goal;
-            var line = battle.Tutorial ? battle.Tutorial.DialogueView : null;
-            bool freePlayGoal = !string.IsNullOrEmpty(lessonGoal) && !reward && !ended && !(line && line.IsVisible && (line.AtTop || line.IsCentered));
-            if (freePlayGoal && !goalRect.gameObject.activeSelf) goalAnimationStart = Time.unscaledTime;
-            guide.transform.parent.gameObject.SetActive(freePlayGoal);
-            if (freePlayGoal != upcomingLowered) LowerUpcoming(freePlayGoal);
-            if (freePlayGoal)
-            {
-                if (!ReferenceEquals(lessonGoal, shownGoal)) { guide.text = "목표 · " + lessonGoal; fittedFor = -1; }
-                shownGoal = lessonGoal;
-                FitGoal();
-                AnimateGoal();
-                battle.Tutorial?.RegisterUITarget(TutorialKeys.Goal, goalRect);
-            }
-            else
-            {
-                goalRect.anchoredPosition = goalPosition;
-                goalRect.localScale = goalScale;
-                if (goalBackground) goalBackground.color = goalColor;
-            }
             notice.text = battle.StatusMessage;
             // The one-of-a-kind limits only once that robot is in the game (유틸 from stage 3, 탱커 from 2-4).
             int unlocked = (sim.RobotUnlocked(RobotRole.Utility) ? 1 : 0) | (sim.RobotUnlocked(RobotRole.Tank) ? 2 : 0);
@@ -300,44 +224,12 @@ namespace CodingGame.Defense
         }
         (int, int, int) shownCounters = (-1, -1, -1), shownWave = (-1, -1, -1), shownEnemies = (-1, -1, -1),
             shownCoins = (-1, -1, -1), shownPlaced = (-1, -1, -1), shownSpeed = (int.MinValue, 0, 0);
-        string shownGoal;
         static bool Changed(ref (int, int, int) shown, (int, int, int) now) { if (shown == now) return false; shown = now; return true; }
         // A layer that moves or changes every frame gets its own canvas, so only it is rebuilt, not the whole PlayerCanvas.
         static void OwnCanvas(GameObject layer, bool clickable)
         {
             if (!layer.GetComponent<Canvas>()) layer.AddComponent<Canvas>();
             if (clickable && !layer.GetComponent<GraphicRaycaster>()) layer.AddComponent<GraphicRaycaster>();
-        }
-        // The goal bar as wide as its line (2026-11-26; it stretched across the screen, 24 a side, whatever the line): the
-        // line's width plus the text's insets (the target cell on the left), centred where it was, at least GoalMinWidth and at
-        // most the old full width, past which the line shrinks as before (auto size). Refitted when the line or screen changes.
-        const float GoalMinWidth = 360;
-        float fittedFor = -1;
-        void FitGoal()
-        {
-            float full = ((RectTransform)goalRect.parent).rect.width - 48;
-            if (full == fittedFor) return;
-            fittedFor = full;
-            // Laid out at full width first and measured as drawn (GetPreferredValues came out a few % short of the drawn line).
-            goalRect.anchorMin = goalRect.anchorMax = new Vector2(.5f, 1);
-            goalRect.sizeDelta = new Vector2(full, goalRect.sizeDelta.y);
-            guide.ForceMeshUpdate();
-            var text = guide.rectTransform;
-            float width = guide.renderedWidth + text.offsetMin.x - text.offsetMax.x + 32;
-            goalRect.sizeDelta = new Vector2(Mathf.Clamp(width, GoalMinWidth, full), goalRect.sizeDelta.y);
-            Lower(infoParts, infoPositions, upcomingLowered, true); // the i by the bar's new width
-        }
-        void AnimateGoal()
-        {
-            // Unscaled time keeps the gentle motion consistent while the player pauses or changes battle speed.
-            float phase = (Time.unscaledTime - goalAnimationStart) * (2 * Mathf.PI / 3.6f);
-            float wave = Mathf.Sin(phase);
-            goalRect.anchoredPosition = goalPosition + Vector2.up * (2f * wave);
-            goalRect.localScale = goalScale * (1f + .004f * (.5f + .5f * Mathf.Sin(phase + .5f)));
-            if (!goalBackground) return;
-            float glow = .5f + .5f * Mathf.Sin(phase - .7f);
-            goalBackground.color = new Color(goalColor.r + .015f * glow,
-                goalColor.g + .025f * glow, goalColor.b + .03f * glow, goalColor.a);
         }
         // Shared with the inventory window: unlocked robots show, and only stocked ones can be picked while preparing.
         // Each robot card shows the robot itself (RobotDefinition.icon, photographed from its prefab) left of its name,

@@ -50,7 +50,7 @@ namespace CodingGame.Defense.Editor
                 var core = Object.FindFirstObjectByType<DefenseCoreHealthBar>();
                 var b = core.Shown.bounds; var seen = Enumerable.Range(0, 8).Select(k => (Vector2)View.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3(k & 1, (k >> 1) & 1, (k >> 2) & 1) * 2 - Vector3.one))).ToArray();
                 var bar = Rect.MinMaxRect(seen.Min(p => p.x), seen.Min(p => p.y), seen.Max(p => p.x), seen.Max(p => p.y));
-                Debug.Log($"[ScreenTour] i {stage}-{wave}{(lesson ? " lesson" : "")}: goal \"{DevTest.Sim.Lesson?.goal}\" shown {Box(Private<TMPro.TMP_Text>(hud, "guide").transform.parent.name)}, " +
+                Debug.Log($"[ScreenTour] i {stage}-{wave}{(lesson ? " lesson" : "")}: goal \"{DevTest.Sim.Lesson?.goal}\" shown {(Object.FindFirstObjectByType<TargetView>() is TargetView goal && goal.Shown ? R(goal.Bar) : "-")}, " +
                     $"Info {Box("Header/Info")}, core bar x {bar.xMin:0}-{bar.xMax:0} y {bar.yMin:0}-{bar.yMax:0} (shown {core.Shown.enabled}), " +
                     $"{(mark.Overlaps(bar) ? $"the i overlaps the core bar by {Mathf.Min(mark.xMax, bar.xMax) - Mathf.Max(mark.xMin, bar.xMin):0} x {Mathf.Min(mark.yMax, bar.yMax) - Mathf.Max(mark.yMin, bar.yMin):0} px" : $"the i is clear of the core bar ({Mathf.Max(Mathf.Max(bar.xMin - mark.xMax, mark.xMin - bar.xMax), Mathf.Max(bar.yMin - mark.yMax, mark.yMin - bar.yMax)):0} px)")}");
                 yield return Shot($"info_{stage}-{wave}{(lesson ? "_lesson" : "")}");

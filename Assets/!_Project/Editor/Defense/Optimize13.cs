@@ -87,11 +87,7 @@ namespace CodingGame.Defense.Editor
             var goal = GoalBanner(scene);
             if (!goal.GetComponent<Canvas>()) goal.gameObject.AddComponent<Canvas>();
         });
-        static Transform GoalBanner(Scene scene)
-        {
-            var hud = All<DefensePlayerHUD>(scene).First();
-            return ((Component)new SerializedObject(hud).FindProperty("guide").objectReferenceValue).transform.parent;
-        }
+        static Transform GoalBanner(Scene scene) => All<TargetView>(scene).First().Bar; // the TargetUI module's bar (UIModules)
 
         // 127/128: what the battle built or restyled when it started (UIRuntimeDiff: the core bar, the status line, next-wave label,
         // goal banner and robot photos, the dock's layout, the code editor's top row, the preview frame, the tutorial pointer)
@@ -465,6 +461,8 @@ namespace CodingGame.Defense.Editor
                 Check(AssetDatabase.LoadAssetAtPath<GameObject>(BossAura), "the boss aura is a saved prefab");
                 Check(HasModule(defense, UIModules.EscMenuPrefab) && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("escMenu").objectReferenceValue),
                     "164 the battle's Esc menu (with its anti-aliasing row) is the EscMenuUI module, wired to the HUD");
+                Check(HasModule(defense, UIModules.TargetPrefab) && All<TargetController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue),
+                    "the goal bar is the TargetUI module, wired to the battle");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
                 Check(unbaked.Length == 0, "128 the battle's start-up UI is saved in the scene" + (unbaked.Length > 0 ? " (not: " + string.Join(", ", unbaked) + ")" : ""));
                 var battleCard = All<Canvas>(defense).First(c => c.name == "TutorialOverlay").GetComponentsInChildren<RectTransform>(true)

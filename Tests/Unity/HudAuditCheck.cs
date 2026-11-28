@@ -43,7 +43,13 @@ public static class HudAuditCheck
         battle.EditorStartSession(stage, wave, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, unlockAll = true, inventoryLimit = false });
         return battle.Simulation;
     }
-    static void Late(DefensePlayerHUD h) => typeof(DefensePlayerHUD).GetMethod("LateUpdate", All).Invoke(h, null);
+    // The HUD's LateUpdate and the goal bar's (the TargetUI module's controller since 2026-11-28).
+    static void Late(DefensePlayerHUD h)
+    {
+        typeof(DefensePlayerHUD).GetMethod("LateUpdate", All).Invoke(h, null);
+        if (UnityEngine.Object.FindFirstObjectByType<TargetController>() is TargetController goal) typeof(TargetController).GetMethod("LateUpdate", All).Invoke(goal, null);
+    }
+    static TMP_Text GoalLine() => UnityEngine.Object.FindFirstObjectByType<TargetView>(FindObjectsInactive.Include).Line;
     static int Place(DefenseSimulation sim, RobotRole role)
     {
         int index = Enumerable.Range(0, Rules.RoleCount).Single(i => battle.DefinitionRole(i) == role);
@@ -102,7 +108,7 @@ public static class HudAuditCheck
         {
             var sim = Fresh(2, 2); // 2-1 has no goal line since the campaign asset came from GameData
             Late(hud);
-            var guide = Get<TMP_Text>(hud, "guide");
+            var guide = GoalLine();
             var parent = guide.transform.parent;
             if (!parent.gameObject.activeSelf) return "test setup: goal banner not shown in 2-2";
             string all = string.Join(" | ", parent.GetComponentsInChildren<TMP_Text>(false).Select(t => t.text));
@@ -165,7 +171,7 @@ public static class HudAuditCheck
             {
                 int last = Fresh(stage, 1).Setup.Waves.Length;
                 Fresh(stage, last); Late(hud);
-                var guide = Get<TMP_Text>(hud, "guide");
+                var guide = GoalLine();
                 if (!guide.transform.parent.gameObject.activeSelf) continue; // stage 1: goal comes with the tutorial
                 string text = guide.text;
                 if (!text.Contains("보스") || !text.Contains("작은")) problems.Add($"{stage}-{last} goal \"{text}\" does not tell to stop the small enemies and beat the boss");
