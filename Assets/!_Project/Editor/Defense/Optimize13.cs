@@ -369,11 +369,7 @@ namespace CodingGame.Defense.Editor
             Object.DestroyImmediate(source); Object.DestroyImmediate(padded);
         }
 
-        // 164: the Esc menu saved again with its anti-aliasing row.
-        public static void MenuMsaa164() => EditScene(DefenseScene, scene =>
-        {
-            foreach (var hud in All<DefensePlayerHUD>(scene)) { hud.RebakeMenu(); EditorUtility.SetDirty(hud); }
-        });
+        // (164's Esc menu with its anti-aliasing row is the EscMenuUI module now, UIModules.)
 
         // 162: how far the battle camera sees the ground of a map: the farthest cell corner from where the camera stands (URP fades
         // shadows by the distance from the camera, over the last cascadeBorder of the shadow distance).
@@ -397,6 +393,10 @@ namespace CodingGame.Defense.Editor
             data.renderShadows = false;
             EditorUtility.SetDirty(data);
         }
+
+        // A UI module (UIModules) placed in the scene as an instance of its prefab.
+        static bool HasModule(Scene scene, string prefab) => All<Transform>(scene).Count(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)
+            && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == prefab) == 1;
 
         public static void Verify()
         {
@@ -423,6 +423,7 @@ namespace CodingGame.Defense.Editor
                     "124 the title camera makes no depth or colour copy and no shadows");
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Title/TitlePresentation.cs").Contains("text.font = UITheme.Display"),
                     "124 no font loop when the title opens (the scene is saved in Jalnan)");
+                Check(HasModule(title, UIModules.EscMenuPrefab), "the title has the EscMenuUI module");
             }
             finally { if (SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(title, true); }
 
@@ -442,6 +443,7 @@ namespace CodingGame.Defense.Editor
                 var guide = so?.FindProperty("guideDialogue").objectReferenceValue as GameObject;
                 Check(guide && PrefabUtility.IsPartOfPrefabInstance(guide) && guide.scene == stage, "125 디버's box is a GuideDialogue prefab instance in the scene");
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Stage/StageMapController.cs").Contains("OnGUI"), "125 no IMGUI on the stage map");
+                Check(HasModule(stage, UIModules.EscMenuPrefab), "the stage map has the EscMenuUI module");
             }
             finally { if (SceneManager.sceneCount > 1) EditorSceneManager.CloseScene(stage, true); }
 
@@ -461,6 +463,9 @@ namespace CodingGame.Defense.Editor
                     .Concat(All<TutorialSystemAlert>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<DefenseBossWarning>(defense).Where(c => !c.Baked).Select(c => c.name)).ToArray();
                 Check(AssetDatabase.LoadAssetAtPath<GameObject>(BossAura), "the boss aura is a saved prefab");
+                Check(HasModule(defense, UIModules.EscMenuPrefab) && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("escMenu").objectReferenceValue),
+                    "164 the battle's Esc menu (with its anti-aliasing row) is the EscMenuUI module, wired to the HUD");
+                Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
                 Check(unbaked.Length == 0, "128 the battle's start-up UI is saved in the scene" + (unbaked.Length > 0 ? " (not: " + string.Join(", ", unbaked) + ")" : ""));
                 var battleCard = All<Canvas>(defense).First(c => c.name == "TutorialOverlay").GetComponentsInChildren<RectTransform>(true)
                     .First(t => t.name == "DialoguePanel").GetComponent<UnityEngine.UI.Image>().sprite;

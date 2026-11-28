@@ -50,6 +50,7 @@ namespace CodingGame.Defense
         void Awake()
         {
             if (!panel || !fade || !message || !warning) throw new InvalidOperationException(name + ": 시스템 경고 UI 참조 누락");
+            VolumeSettings.Route(warning);
             if (!baked) Build();
             FitStripes();
             for (int i = 0; i < cardRects.Count; i++) cards.Add((cardRects[i], cardGroups[i]));

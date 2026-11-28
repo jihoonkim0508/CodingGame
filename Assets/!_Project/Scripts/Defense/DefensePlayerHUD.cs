@@ -139,11 +139,11 @@ namespace CodingGame.Defense
             foreach (var button in bakedPlayButtons) AddPlayButton(button);
             claimAnchorMax = ((RectTransform)claimButton.transform).anchorMax;
             if (restartStageButton) restartStageButton.onClick.AddListener(battle.Restart);
-            if (menu) WireMenu();
+            if (escMenu) escMenu.Toggled += MenuToggled;
         }
 #if UNITY_EDITOR
         // The parts the battle used to build the first time it needed them (the wave call, combat numbers, the leak glow, Play
-        // buttons, the result banner, 디버's corner, the stars, debrief cards, the Esc menu, the stage-restart
+        // buttons, the result banner, 디버's corner, the stars, debrief cards, the stage-restart
         // button), built once in the editor and saved with the scene (13차); the glow and the Play triangle are textures in
         // Resources/LearningSkins instead of made at load. Rerunnable: what is there stays.
         public void BakeParts(Sprite glow, Sprite triangle, Sprite guide, Sprite guideSurprised)
@@ -158,15 +158,11 @@ namespace CodingGame.Defense
             if (!banner) BuildBanner();
             if (!guideCorner) BuildGuide();
             if (!starRow) BuildStars();
-            if (!menu || !MenuHasMsaa || !stageButton) RebakeMenu(); // stageButton: the restart button became 스테이지 선택
             if (!debriefRoot) BuildDebrief();
             while (debriefCards.Count < 6) MakeDebriefCard();
             if (!restartStageButton) BuildRestartStage();
         }
-        // 164: the saved Esc menu built again (the anti-aliasing row was added to it).
-        public void RebakeMenu() { if (menu) DestroyImmediate(menu); BuildMenu(); }
-        bool MenuHasMsaa => msaaButtons != null && msaaButtons.Length == GraphicsOptions.MsaaLevels.Length && msaaButtons.All(b => b);
-        public bool PartsBaked => waveCall && floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && menu && MenuHasMsaa && stageButton && debriefRoot && restartStageButton;
+        public bool PartsBaked => waveCall && floaterLayer && leakFlash && statusLayer && banner && guideCorner && starRow && debriefRoot && restartStageButton;
 #endif
         // The look the battle used to give these on start (status line, next-wave label, goal banner, robot photos on the cards),
         // built once in the editor and saved with the scene (13차: the scene showed the old look until Play). Start builds it
@@ -1091,115 +1087,22 @@ namespace CodingGame.Defense
                 starRow.gameObject.SetActive(false);
             }
         }
-        // Esc: a menu over the battle (and over a lesson) to resume, set the sound and voice volume, or leave for the stage
-        // select or the title. A running wave pauses while it is open and resumes when it closes; a lesson waits.
-        [SerializeField, HideInInspector] GameObject menu;
-        [SerializeField, HideInInspector] Slider soundSlider, voiceSlider;
-        [SerializeField, HideInInspector] Button stageButton, resumeButton, leaveButton;
-        [SerializeField, HideInInspector] TMP_Text soundPercent, voicePercent;
-        [SerializeField, HideInInspector] Button[] msaaButtons; // 끔, 2x, 4x (GraphicsOptions.MsaaLevels)
+        // Esc: the EscMenuUI module (UI/Modules/EscMenuUI.prefab, its own controller) over the battle and over a lesson. A running
+        // wave pauses while it is open and resumes when it closes; a lesson waits (DefenseBattle.MenuOpened). A module switched
+        // off in the scene leaves Esc doing nothing.
+        [SerializeField] UI.EscMenuController escMenu;
         bool pausedByMenu;
-        public bool MenuOpen => menu && menu.activeSelf;
-        public void ToggleMenu()
+        public bool MenuOpen => escMenu && escMenu.IsOpen;
+        public void ToggleMenu() { if (escMenu) escMenu.Toggle(); }
+        void MenuToggled(bool open)
         {
-            if (!menu) { BuildMenu(); WireMenu(); }
-            bool open = !menu.activeSelf;
-            menu.SetActive(open); menu.transform.SetAsLastSibling();
             var sim = battle.Simulation;
-            if (open) pausedByMenu = sim.Phase == BattlePhase.Running;
+            if (open) pausedByMenu = sim != null && sim.Phase == BattlePhase.Running;
             battle.MenuOpened(open, pausedByMenu);
             if (!open) pausedByMenu = false;
-            soundSlider.value = DefenseSounds.Volume; voiceSlider.value = TutorialDialogueView.VoiceVolume;
-            ShowMsaa();
-        }
-        // The chosen anti-aliasing level filled in, the others plain.
-        void ShowMsaa()
-        {
-            for (int i = 0; i < msaaButtons.Length; i++)
-                UITheme.Style((Image)msaaButtons[i].targetGraphic, UITheme.Button, GraphicsOptions.MsaaLevels[i] == GraphicsOptions.Msaa ? UITheme.Primary : UITheme.PaperDeep);
-        }
-        void BuildMenu()
-        {
-            var shade = new GameObject("Menu", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-            shade.SetParent(canvasRoot.transform, false); shade.anchorMin = Vector2.zero; shade.anchorMax = Vector2.one; shade.sizeDelta = Vector2.zero;
-            shade.GetComponent<Image>().color = new Color(UITheme.Night.r, UITheme.Night.g, UITheme.Night.b, .75f);
-            menu = shade.gameObject;
-            // Over the tutorial (80) and the code editor (20), under the scene fade.
-            var layer = menu.AddComponent<Canvas>(); layer.overrideSorting = true; layer.sortingOrder = 90; menu.AddComponent<GraphicRaycaster>();
-            // A paper card holding the title and buttons.
-            var card = new GameObject("Card", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-            card.SetParent(shade, false); card.anchorMin = card.anchorMax = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(500, 720); card.anchoredPosition = new Vector2(0, 0);
-            UITheme.Style(card.GetComponent<Image>(), UITheme.Card, UITheme.Paper);
-            TMP_Text Text(string text, float y, float size)
-            {
-                var label = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                label.rectTransform.SetParent(card, false); label.rectTransform.sizeDelta = new Vector2(440, 60); label.rectTransform.anchoredPosition = new Vector2(0, y);
-                label.font = rewardTitle.font; label.fontSize = size; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false; label.text = text;
-                label.color = UITheme.Ink; label.textWrappingMode = TextWrappingModes.Normal;
-                return label;
-            }
-            Button Add(string text, float y, Color fill)
-            {
-                var button = Instantiate(claimButton, card);
-                var r = (RectTransform)button.transform;
-                r.anchorMin = r.anchorMax = new Vector2(.5f, .5f); r.sizeDelta = new Vector2(380, 66); r.anchoredPosition = new Vector2(0, y);
-                button.interactable = true;
-                UITheme.Style((Image)button.targetGraphic, UITheme.Button, fill);
-                var label = button.GetComponentInChildren<TMP_Text>(); label.text = text; label.color = UITheme.Ink;
-                return button;
-            }
-            var title = Text("일시정지", 290, 46);
-            if (UITheme.Display) title.font = UITheme.Display;
-            // A label, a slider and its percent on one row.
-            Slider Volume(string name, float y, out TMP_Text shown)
-            {
-                var label = Text(name, y, 24); label.rectTransform.sizeDelta = new Vector2(150, 60); label.rectTransform.anchoredPosition = new Vector2(-150, y);
-                label.alignment = TextAlignmentOptions.MidlineLeft;
-                var percent = Text("", y, 22); percent.rectTransform.sizeDelta = new Vector2(80, 60); percent.rectTransform.anchoredPosition = new Vector2(180, y);
-                percent.alignment = TextAlignmentOptions.MidlineRight; percent.color = UITheme.Muted;
-                var root = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-                root.SetParent(card, false); root.sizeDelta = new Vector2(190, 30); root.anchoredPosition = new Vector2(32, y);
-                RectTransform Part(string partName, Transform parent, Sprite sprite, Color color)
-                {
-                    var part = new GameObject(partName, typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
-                    part.SetParent(parent, false); part.anchorMin = Vector2.zero; part.anchorMax = Vector2.one; part.sizeDelta = Vector2.zero;
-                    UITheme.Style(part.GetComponent<Image>(), sprite, color);
-                    return part;
-                }
-                var track = Part("Track", root, UITheme.Pill, UITheme.PaperDeep); track.sizeDelta = new Vector2(0, -12);
-                var fillArea = new GameObject("Fill Area", typeof(RectTransform)).GetComponent<RectTransform>();
-                fillArea.SetParent(root, false); fillArea.anchorMin = Vector2.zero; fillArea.anchorMax = Vector2.one; fillArea.sizeDelta = new Vector2(0, -12);
-                var fill = Part("Fill", fillArea, UITheme.Pill, UITheme.Primary);
-                var handleArea = new GameObject("Handle Area", typeof(RectTransform)).GetComponent<RectTransform>();
-                handleArea.SetParent(root, false); handleArea.anchorMin = Vector2.zero; handleArea.anchorMax = Vector2.one; handleArea.sizeDelta = new Vector2(-30, 0);
-                var handle = Part("Handle", handleArea, UITheme.Circle, UITheme.Paper); handle.sizeDelta = new Vector2(30, 0);
-                var slider = root.gameObject.AddComponent<Slider>();
-                slider.fillRect = fill; slider.handleRect = handle; slider.targetGraphic = handle.GetComponent<Image>();
-                slider.direction = Slider.Direction.LeftToRight; slider.minValue = 0; slider.maxValue = 1;
-                // Starts at 0 with "0%"; opening the menu moves it to the saved volume (the percent follows any change).
-                percent.text = "0%"; shown = percent;
-                return slider;
-            }
-            resumeButton = Add("계속하기", 200, UITheme.Primary);
-            soundSlider = Volume("소리", 120, out soundPercent);
-            voiceSlider = Volume("디버 목소리", 40, out voicePercent);
-            // 164: anti-aliasing, one small button per level; the chosen one is filled in (ShowMsaa).
-            var msaaLabel = Text("안티에일리어싱", -40, 22); msaaLabel.rectTransform.sizeDelta = new Vector2(175, 60);
-            msaaLabel.rectTransform.anchoredPosition = new Vector2(-137, -40); msaaLabel.alignment = TextAlignmentOptions.MidlineLeft;
-            msaaButtons = GraphicsOptions.MsaaLevels.Select((level, i) =>
-            {
-                var button = Add(level == 1 ? "끔" : level + "x", -40, UITheme.PaperDeep);
-                var r = (RectTransform)button.transform; r.sizeDelta = new Vector2(80, 46); r.anchoredPosition = new Vector2(i * 90, -40);
-                var label = button.GetComponentInChildren<TMP_Text>(); label.enableAutoSizing = false; label.fontSize = 22;
-                return button;
-            }).ToArray();
-            stageButton = Add("스테이지 선택", -120, UITheme.PaperDeep);
-            leaveButton = Add("타이틀로", -200, UITheme.Coral);
-            Text("스테이지 도중에 나가면 이 스테이지 진행은 저장되지 않아요.", -290, 19).color = UITheme.Muted;
-            menu.SetActive(false); // built closed, so the first Esc opens it
         }
         // The 전투 시작 check (the user, 2026-11-19): what is left over, then 예 starts and 아니요 (or Esc) closes. Built at run
-        // time in the Esc menu's look; the shade catches clicks so none reach the map or the HUD behind.
+        // time in the Esc menu's old look; the shade catches clicks so none reach the map or the HUD behind.
         GameObject startConfirm; TMP_Text startConfirmBody; Action startConfirmed;
         public bool ConfirmOpen => startConfirm && startConfirm.activeSelf;
         public void ConfirmStart(System.Collections.Generic.IEnumerable<string> problems, Action start)
@@ -1248,20 +1151,6 @@ namespace CodingGame.Defense
             Add("예", -130, UITheme.Primary, () => { var start = startConfirmed; CloseConfirm(); start?.Invoke(); });
             Add("아니요", 130, UITheme.PaperDeep, CloseConfirm);
             startConfirm.SetActive(false);
-        }
-        // The menu's calls, added at run time (a baked menu keeps none).
-        void WireMenu()
-        {
-            resumeButton.onClick.AddListener(ToggleMenu);
-            stageButton.onClick.AddListener(() => GameFlow.LoadScene(GameFlow.StageScene));
-            leaveButton.onClick.AddListener(() => GameFlow.LoadScene(GameFlow.TitleScene));
-            soundSlider.onValueChanged.AddListener(v => { DefenseSounds.Volume = v; soundPercent.text = Mathf.RoundToInt(v * 100) + "%"; });
-            voiceSlider.onValueChanged.AddListener(v => { TutorialDialogueView.VoiceVolume = v; voicePercent.text = Mathf.RoundToInt(v * 100) + "%"; });
-            for (int i = 0; i < msaaButtons.Length; i++)
-            {
-                int level = GraphicsOptions.MsaaLevels[i];
-                msaaButtons[i].onClick.AddListener(() => { GraphicsOptions.Msaa = level; ShowMsaa(); });
-            }
         }
         // On a defeat that can go back one wave, the result button retries the wave and a copy beside it restarts the stage
         // (a wave that began with little core health may be better started over).
