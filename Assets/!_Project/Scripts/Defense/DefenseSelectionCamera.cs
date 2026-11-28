@@ -5,6 +5,10 @@ using UnityEngine.InputSystem;
 
 namespace CodingGame.Defense
 {
+    // Moves in Update ahead of the battle's (2026-11-28, '화면이동할 때 렉'): the battle's view sync and the HUD place things on
+    // screen from this camera, and placed before it moved (it moved in LateUpdate) they trailed their robots and enemies by a
+    // frame's pan, up to 13-19 px at 130 fps.
+    [DefaultExecutionOrder(-100)]
     public sealed class DefenseSelectionCamera : MonoBehaviour
     {
         [SerializeField] Camera battleCamera;
@@ -53,7 +57,7 @@ namespace CodingGame.Defense
             fromPosition = battleCamera.transform.position; fromRotation = battleCamera.transform.rotation;
             fromRect = battleCamera.rect; fromFov = battleCamera.fieldOfView; elapsed = 0; activeSeconds = seconds;
         }
-        void LateUpdate()
+        void Update()
         {
             Initialize();
             if (elapsed >= activeSeconds) { if (!focused) Steer(); return; }
@@ -66,19 +70,20 @@ namespace CodingGame.Defense
         }
 
         // The player's camera (2026-11-25): the mouse wheel dollies toward the cursor, WASD, the arrows and the screen's edges
-        // pan over the ground. Targets move at once; the camera follows them a hair behind (SmoothDamp .1 s; the zoom .14 s,
-        // 1.4x longer at the user's ask 2026-11-28: '러프 1.4배') on unscaled time,
+        // pan over the ground. Targets move at once; the camera follows them a hair behind (SmoothDamp .1 s; the zoom .11 s,
+        // 2026-11-28: '줌 러프 어지럽다 0.11초로') on unscaled time,
         // so pause and 2x/3x do not change it. Zoomed all the way out it is the authored view, which frames the whole map; the
         // centre of the view may wander as far over the map as the zoom shows less of it.
         // Dragging pans too (2026-11-28): the middle button pressed anywhere off UI, the left one pressed on empty ground
         // (GrabGround). The ground under the cursor follows it once the cursor is DragPixels from the press; less stays a click.
+        // A drag is not smoothed ('러프 없애봐'): the ground stays under the cursor every frame and nothing glides after release.
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
         // text fields, menus, the lesson's locks and the pointer over UI); drag: nothing blocks a held drag.
         public Func<(bool keys, bool wheel, bool edge, bool drag)> Gate;
         // Recordings (ScreenTour) lock out the real mouse and keyboard, whose pointer may rest on the Game view's edge.
         public static bool InputLocked;
         public const float MinDistance = .42f, MaxDistance = 1f; // of the home view's distance to the ground
-        const float SmoothSeconds = .1f, ZoomSeconds = .14f, EdgePixels = 16, WheelStep = .88f, PanSpeed = .85f;
+        const float SmoothSeconds = .1f, ZoomSeconds = .11f, EdgePixels = 16, WheelStep = .88f, PanSpeed = .85f;
         public const float DragPixels = 7;
         Vector3 pan, panTarget, panVelocity;
         float dolly, dollyTarget, dollyVelocity;
@@ -127,7 +132,8 @@ namespace CodingGame.Defense
                 panTarget += (right * move.x + forward * move.y).normalized * (PanSpeed * (HomeDistance - dollyTarget) * dt);
             }
             panTarget = ClampPan(panTarget, dollyTarget);
-            pan = Vector3.SmoothDamp(pan, panTarget, ref panVelocity, SmoothSeconds, Mathf.Infinity, dt);
+            if (held != null && dragging) { pan = panTarget; panVelocity = Vector3.zero; }
+            else pan = Vector3.SmoothDamp(pan, panTarget, ref panVelocity, SmoothSeconds, Mathf.Infinity, dt);
             dolly = Mathf.SmoothDamp(dolly, dollyTarget, ref dollyVelocity, ZoomSeconds, Mathf.Infinity, dt);
             var position = UserPosition;
             if ((battleCamera.transform.position - position).sqrMagnitude > 1e-8f || battleCamera.transform.rotation != homeRotation)
@@ -144,6 +150,7 @@ namespace CodingGame.Defense
             if (held == null) return;
             if (!open || !held.isPressed) { held = null; return; }
             if (!dragging && (at - pressAt).sqrMagnitude < DragPixels * DragPixels) return;
+            if (!dragging) { panTarget = pan; panVelocity = Vector3.zero; } // the drag holds the view where it is drawn: a glide under way stops
             dragging = true;
             // The rays through the two points keep their directions wherever the camera is: it moves by the ground between them.
             var from = homePosition + homeRotation * Vector3.forward * dollyTarget;

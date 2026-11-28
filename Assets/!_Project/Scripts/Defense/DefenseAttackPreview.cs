@@ -32,7 +32,6 @@ namespace CodingGame.Defense
         RobotState selected;
         DefenseProgram source;
         readonly Dictionary<int, DefenseActorView> views = new Dictionary<int, DefenseActorView>();
-        [SerializeField, Tooltip("미리보기 그림 위 체력바 UI 층(Tools/Optimize/Unit Health Bars)")] DefenseHealthBars healthBars;
         RenderTexture previewTexture;
         float emptyElapsed;
         int sourceLevel;
@@ -73,8 +72,8 @@ namespace CodingGame.Defense
             if (!cameraControl || !coinLabel || !projectilePrefab || !battle || !arena || !previewCamera || !previewImage || !previewPanel || !stats || !status || !effectRing)
                 throw new InvalidOperationException("공격 미리보기 Inspector 참조를 연결하세요.");
             if (!baked) Bake();
-            // An enemy near the picture's top edge had its bar drawn over the card above it: bars stay inside the picture.
-            if (healthBars && !healthBars.GetComponent<RectMask2D>()) healthBars.gameObject.AddComponent<RectMask2D>();
+            // The crosshair over an enemy at the picture's edge stays inside the picture (the bars are in it, world objects).
+            if (!previewImage.GetComponent<RectMask2D>()) previewImage.gameObject.AddComponent<RectMask2D>();
             Close();
         }
         // The preview in a paper card like the editor's others, not a near-black frame, its top clear of the title above, and
@@ -125,7 +124,6 @@ namespace CodingGame.Defense
             foreach (var view in views.Values) Spare(view);
             views.Clear(); effectRing.Hide();
             aimed = 0; if (crosshair) crosshair.gameObject.SetActive(false);
-            if (healthBars) healthBars.Flush();
         }
         void ResetPreview()
         {
@@ -294,9 +292,8 @@ namespace CodingGame.Defense
                 if (!views.ContainsKey(e.Id)) AddView(e.Id, battle.EnemyAt(e.DefinitionIndex).prefab);
                 var view = views[e.Id];
                 view.SyncEnemy(e, simulation.Time, World(e.Position), previewCamera.transform.rotation);
-                if (healthBars) healthBars.Show(e.Id, previewCamera, view.HealthAnchor, view.HealthWidth, e.Health, e.Spec.health);
+                view.ShowHealth(e, previewCamera.transform.rotation);
             }
-            if (healthBars) healthBars.Flush();
             foreach (var view in views.Values) view.TickVisual(dt);
             foreach (var e in simulation.Events)
             {
@@ -333,8 +330,8 @@ namespace CodingGame.Defense
             if (!crosshair)
             {
                 crosshair = new GameObject("Preview crosshair", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-                // On the bars' layer, which keeps them inside the picture, so one on an enemy walking out is cut at the edge too.
-                crosshair.rectTransform.SetParent(healthBars ? healthBars.transform : previewImage.rectTransform, false);
+                // On the picture, which keeps it inside, so one on an enemy walking out is cut at the edge.
+                crosshair.rectTransform.SetParent(previewImage.rectTransform, false);
                 crosshair.rectTransform.anchorMin = crosshair.rectTransform.anchorMax = Vector2.zero;
                 crosshair.texture = CrosshairTexture(); crosshair.raycastTarget = false;
             }
