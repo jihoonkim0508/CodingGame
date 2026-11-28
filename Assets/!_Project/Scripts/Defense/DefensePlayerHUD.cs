@@ -40,25 +40,28 @@ namespace CodingGame.Defense
         Coroutine placementFeedback;
         Vector2 toastPosition;
         RectTransform goalRect;
-        RectTransform[] nextWaveParts = Array.Empty<RectTransform>(), combatParts = Array.Empty<RectTransform>();
-        Vector2[] upcomingPositions = Array.Empty<Vector2>(), combatPositions = Array.Empty<Vector2>(); bool upcomingLowered;
-        // Moves the next-wave tab and cards, and on the right the pause/speed buttons with the i, just below the goal bar
-        // (by the bar's resting place, so its gentle bob does not shake them). Each group drops as one by what it needs.
+        RectTransform[] nextWaveParts = Array.Empty<RectTransform>(), combatParts = Array.Empty<RectTransform>(), infoParts = Array.Empty<RectTransform>();
+        Vector2[] upcomingPositions = Array.Empty<Vector2>(), combatPositions = Array.Empty<Vector2>(), infoPositions = Array.Empty<Vector2>(); bool upcomingLowered;
+        // Moves the next-wave tab and cards, and on the right the pause/speed buttons, just below the goal bar (by the bar's
+        // resting place, so its gentle bob does not shake them). Each group drops as one by what it needs. The i stays in its
+        // place beside them unless the bar, as wide as its line (FitGoal), reaches over it (2026-11-28: it dropped every time).
         void LowerUpcoming(bool lower)
         {
             upcomingLowered = lower;
             Lower(nextWaveParts, upcomingPositions, lower);
             Lower(combatParts, combatPositions, lower);
+            Lower(infoParts, infoPositions, lower, true);
         }
-        void Lower(RectTransform[] parts, Vector2[] positions, bool lower)
+        void Lower(RectTransform[] parts, Vector2[] positions, bool lower, bool onlyUnder = false)
         {
             for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = positions[i];
             if (!lower || parts.Length == 0) return;
             var bar = new Vector3[4]; var tab = new Vector3[4];
             var at = goalRect.anchoredPosition; goalRect.anchoredPosition = goalPosition;
             goalRect.GetWorldCorners(bar); goalRect.anchoredPosition = at;
-            float top = float.MinValue;
-            foreach (var r in parts) { r.GetWorldCorners(tab); top = Mathf.Max(top, tab[1].y); }
+            float top = float.MinValue, gap = 8 * parts[0].lossyScale.x; bool under = !onlyUnder;
+            foreach (var r in parts) { r.GetWorldCorners(tab); top = Mathf.Max(top, tab[1].y); under |= tab[2].x > bar[0].x - gap && tab[0].x < bar[2].x + gap; }
+            if (!under) return;
             float drop = Mathf.Max(0, top - bar[0].y + 8 * parts[0].lossyScale.y) / parts[0].lossyScale.y;
             for (int i = 0; i < parts.Length; i++) parts[i].anchoredPosition = positions[i] + Vector2.down * drop;
         }
@@ -119,10 +122,12 @@ namespace CodingGame.Defense
             nextWaveParts = new[] { upcoming.rectTransform, goalRect.parent.Find("UpcomingTab") as RectTransform, enemyCards.Length > 0 ? enemyCards[0].transform.parent as RectTransform : null }
                 .Where(r => r).ToArray();
             upcomingPositions = nextWaveParts.Select(r => r.anchoredPosition).ToArray();
-            combatParts = new[] { combatControls.transform as RectTransform, combatControls.transform.parent.Find("Header/Info") as RectTransform }.Where(r => r).ToArray();
+            combatParts = new[] { combatControls.transform as RectTransform };
             combatPositions = combatParts.Select(r => r.anchoredPosition).ToArray();
+            infoParts = new[] { combatControls.transform.parent.Find("Header/Info") as RectTransform }.Where(r => r).ToArray();
+            infoPositions = infoParts.Select(r => r.anchoredPosition).ToArray();
             // The core health bar stays under them, so it comes down with them (it was left under the lowered buttons).
-            if (combatControls.transform.parent.GetComponentInChildren<DefenseCoreHealthBar>(true) is DefenseCoreHealthBar coreBar) coreBar.KeepBelow = combatParts;
+            if (combatControls.transform.parent.GetComponentInChildren<DefenseCoreHealthBar>(true) is DefenseCoreHealthBar coreBar) coreBar.KeepBelow = combatParts.Concat(infoParts).ToArray();
 
             for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => battle.ChooseRobot(index)); }
             enemyImages = enemyCards.Select(c => c.GetComponentInChildren<RawImage>(true)).ToArray();
@@ -327,6 +332,7 @@ namespace CodingGame.Defense
             var text = guide.rectTransform;
             float width = guide.renderedWidth + text.offsetMin.x - text.offsetMax.x + 32;
             goalRect.sizeDelta = new Vector2(Mathf.Clamp(width, GoalMinWidth, full), goalRect.sizeDelta.y);
+            Lower(infoParts, infoPositions, upcomingLowered, true); // the i by the bar's new width
         }
         void AnimateGoal()
         {
