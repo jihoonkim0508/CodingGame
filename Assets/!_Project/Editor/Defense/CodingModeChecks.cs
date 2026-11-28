@@ -87,7 +87,7 @@ namespace CodingGame.Defense.Editor
             yield return Wait(.5);
             Require(panel.Mode == CodingMode.Block, "the editor opens on the 블록 tab");
             var tabs = panel.transform.GetComponentsInChildren<Button>(true).Where(b => b.name.StartsWith("Tab")).ToList();
-            Require(tabs.Count == 3 && tabs.All(t => t.gameObject.activeInHierarchy), "three tabs in the title bar");
+            Require(tabs.Count == 3 && tabs.All(t => t.gameObject.activeInHierarchy), "three tabs in the 코딩 작업 공간 header");
 
             // Example table 1-6.
             string start = "enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n";
