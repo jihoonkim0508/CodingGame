@@ -8,13 +8,17 @@ namespace CodingGame.Defense
     // The result's controller, on the ResultUI module in Defense.unity (UI.unity holds one with no battle, for editing). A
     // wave cleared, the stage cleared or lost: the banner (English call over the Korean line), then the card with what this
     // result means (rewarded blocks and robots, the stage's stars and what the next star needs, kills and leaks), a debrief
-    // card per robot (DefenseDebrief), 디버's line, and what the claim button does (next wave, the next stage or the map,
-    // retry the wave with 스테이지 처음부터 beside it, or the stage again). Over the result every tutorial line goes to the top
-    // and the card keeps below it; 디버's corner steps aside while the tutorial's own 디버 talks.
+    // card per robot (DefenseDebrief), and what the claim button does (next wave, the next stage or the map, retry the wave
+    // with 스테이지 처음부터 beside it, or the stage again). Over the result every tutorial line goes to the top and the card
+    // keeps below it. 디버's corner beside the card (GuideController) follows Shown, Fade and CardOffset.
     public sealed class ResultController : MonoBehaviour
     {
         [SerializeField] ResultView view;
         [SerializeField] DefenseBattle battle;
+
+        public bool Shown => isActiveAndEnabled && view && view.Shown;
+        public float Fade => view ? view.Fade : 1;
+        public Vector2 CardOffset => view ? view.CardOffset : Vector2.zero;
 
         BattlePhase shownPhase;
         int shownWave = -1, shownStage = -1;
@@ -36,8 +40,6 @@ namespace CodingGame.Defense
             // result every line goes to the top, and the card moves down under it (the user: '보상 결과 윗부분이 잘린다').
             if (view.Shown && line && line.IsVisible && !line.AtTop && !line.IsCentered) line.Place(TutorialDialoguePosition.Top);
             view.KeepCardBelow(line && line.IsVisible && line.AtTop ? line.Panel : null);
-            // While the tutorial's own 디버 is talking (1-1 reward lines), the result's 디버 steps aside.
-            view.ShowGuideCorner(!(battle.Tutorial && battle.Tutorial.IsActive));
             bool reward = sim.Phase == BattlePhase.Reward, ended = sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
             view.Show(reward || ended);
             if (reward || ended) Refresh(sim, reward);
@@ -88,8 +90,6 @@ namespace CodingGame.Defense
             float most = Mathf.Max(1, lines.Length == 0 ? 0 : lines.Max(l => l.Bot.DamageThisWave));
             view.ShowDebrief(headline, lines.Select(l => (l.Name, l.Mvp, l.Stats, l.Mvp ? ResultView.Mark.Mvp : l.Issue != DefenseDebrief.Issue.None ? ResultView.Mark.Advice : ResultView.Mark.Fine,
                 l.Bot.Spec.role == RobotRole.Tank ? -1f : l.Bot.DamageThisWave / most, l.Advice)).ToList()); // the tank holds: its damage share says little
-            var (mood, says) = DefenseDebrief.GuideSays(sim);
-            view.ShowGuide(mood == GuideMood.Worried || mood == GuideMood.Surprised, $"<color={UITheme.CalmHex}><b>디버</b></color>\n{says}");
             view.Settle();
         }
 

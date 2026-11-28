@@ -11,7 +11,7 @@ namespace CodingGame.Defense
     // The result's view (UI/Modules/ResultUI.prefab): the banner across the screen (its own canvas, over the whole HUD), and
     // the full-screen shade with the result card: title, the stage's stars, the rewarded blocks as they look in the editor,
     // the reward text, the debrief (a headline and a card per robot), the claim button and, on a defeat that can go back one
-    // wave, 스테이지 처음부터 beside it. It shows what its controller gives it and raises the buttons' clicks and each
+    // wave, 스테이지 처음부터 beside it. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
     // earned star's landing; layout, colours, fonts and sprites are the prefab's. The banner, the panel's fade, the stars'
     // spin and the blocks' pop run by the time the result began (GameClock, so they wait behind the Esc menu); the card's
     // move under a tutorial line, the list's top and bottom room and the claim button's width are offsets from the prefab.
@@ -39,15 +39,12 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("The claim button's right edge while 스테이지 처음부터 stands beside it")] float splitClaimRight = .62f;
         [SerializeField, Tooltip("Room between a tutorial line at the top and the card")] float cardLineGap = 12;
         [SerializeField, Tooltip("The tutorial focus ends this far under the reward text")] float focusMargin = 24;
-        [SerializeField] RectTransform guide;
-        [SerializeField] Image guideFace;
-        [SerializeField] TextMeshProUGUI guideLine;
-        [SerializeField] Sprite guideArt, guideArtSurprised;
 
         public event Action Claimed, Restarted;
         public event Action<int> StarRang; // the n-th earned star landed (1 to 3)
         public bool Shown => panel && panel.activeInHierarchy;
         public float Fade => fade ? fade.alpha : 1;
+        public Vector2 CardOffset => card && ready ? card.anchoredPosition - cardRest : Vector2.zero;
 
         // The banner, the panel fading in under it, then the rewarded blocks popping out in turn; the panel waits until the
         // banner has nearly faded, so TIME UP/CLEAR never sits on top of the reward text.
@@ -208,12 +205,6 @@ namespace CodingGame.Defense
             return new DebriefCard { root = root, stripe = Same(like.stripe), share = Same(like.share), title = Same(like.title), advice = Same(like.advice) };
         }
 
-        public void ShowGuideCorner(bool shown) { if (guide) guide.gameObject.SetActive(shown); }
-        public void ShowGuide(bool surprised, string line)
-        {
-            if (guideFace) { guideFace.sprite = surprised ? guideArtSurprised : guideArt; guideFace.enabled = guideFace.sprite; }
-            if (guideLine) guideLine.text = line;
-        }
 
         // The list back at its top, and the tutorial's focus ended just under the reward text (1-1 E06a), so the dialogue box
         // below does not cover it.

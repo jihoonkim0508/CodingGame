@@ -160,6 +160,7 @@ namespace CodingGame.Defense.Editor
             PlaceDeck(scene);
             PlaceWave(scene);
             PlaceResult(scene);
+            PlaceGuide(scene);
             PlaceConfirm(scene);
             Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
@@ -236,7 +237,7 @@ namespace CodingGame.Defense.Editor
         const int OverHud = 6;
         // Under all of PlayerCanvas: the Play buttons stood at its bottom (the HUD's Robot status layer), under the combat numbers.
         const int UnderHud = 4;
-        public const string DeckPrefab = Folder + "/DeckUI.prefab", ConfirmPrefab = Folder + "/ConfirmUI.prefab", ResultPrefab = Folder + "/ResultUI.prefab";
+        public const string DeckPrefab = Folder + "/DeckUI.prefab", ConfirmPrefab = Folder + "/ConfirmUI.prefab", ResultPrefab = Folder + "/ResultUI.prefab", GuidePrefab = Folder + "/GuideUI.prefab";
 
         // A layer drawn at its own sorting order, wherever it sits among PlayerCanvas's children. Set through the serialized
         // field: Canvas.overrideSorting does not keep on a canvas that is the root while the prefab is built.
@@ -485,8 +486,8 @@ namespace CodingGame.Defense.Editor
             BuildEditingScene();
             Debug.Log("[UIModules] result module built");
         }
-        // The result card (Reward: the shade, the card, its stars, debrief cards, 디버's corner and 스테이지 처음부터, as the HUD
-        // baked them) shown for editing, with the fade the HUD added to it on the first result; the banner on its own layer
+        // The result card (Reward: the shade, the card, its stars, debrief cards and 스테이지 처음부터, as the HUD baked them; 디버's
+        // corner is taken out to GuideUI by BuildGuidePrefab) shown for editing, with the fade the HUD added to it on the first result; the banner on its own layer
         // over the whole HUD (the HUD moved it to the end of the canvas as it showed).
         static void BuildResultPrefab()
         {
@@ -528,9 +529,6 @@ namespace CodingGame.Defense.Editor
                 }
                 so.ApplyModifiedPropertiesWithoutUndo();
                 Check(cards.Length > 0, "the result card has no debrief cards");
-                Wire(view, "guide", Part<RectTransform>(card, "Guide")); Wire(view, "guideFace", Part<Image>(card, "Guide/Face"));
-                Wire(view, "guideLine", Part<TextMeshProUGUI>(card, "Guide/Line/Text"));
-                Wire(view, "guideArt", AssetDatabase.LoadAssetAtPath<Sprite>(GuideArt)); Wire(view, "guideArtSurprised", AssetDatabase.LoadAssetAtPath<Sprite>(GuideArtSurprised));
                 Wire(controller, "view", view);
                 SaveModule(root, ResultPrefab);
             }
@@ -544,6 +542,57 @@ namespace CodingGame.Defense.Editor
             var module = Place(scene, ResultPrefab, canvas.childCount, (canvas.Find("Reward"), "Reward"), (canvas.Find("Result banner"), "Result banner"));
             module.transform.Find("Reward").gameObject.SetActive(false);
             Wire(module.GetComponent<ResultController>(), "battle", HudField(scene, "battle"));
+        }
+
+        // ---- 디버's corner beside the result card ----
+        public static void BuildGuide()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(GuidePrefab)) BuildGuidePrefab();
+            var scene = Open("Defense"); PlaceGuide(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] 디버 corner module built");
+        }
+        // The corner the HUD baked into the result card (ResultUI.prefab's Reward/Card/Guide) taken out into its own box: anchored
+        // where the card is anchored, at the same place beside it, with a fade of its own (it faded with the card's panel).
+        static void BuildGuidePrefab()
+        {
+            var result = PrefabUtility.LoadPrefabContents(ResultPrefab);
+            try
+            {
+                var card = (RectTransform)result.transform.Find("Reward/Card");
+                var old = card ? (RectTransform)card.Find("Guide") : null;
+                Check(old && card.anchorMin == card.anchorMax && old.anchorMin == new Vector2(0, 1) && old.anchorMax == new Vector2(0, 1),
+                    "디버's corner in the result card (ResultUI.prefab Reward/Card/Guide, at the card's top left)");
+                var root = Stretch(new GameObject("GuideUI", typeof(RectTransform)).GetComponent<RectTransform>());
+                try
+                {
+                    var corner = (RectTransform)Object.Instantiate(old.gameObject, root).transform; corner.name = "Guide";
+                    var topLeft = card.anchoredPosition + new Vector2(-card.pivot.x * card.sizeDelta.x, (1 - card.pivot.y) * card.sizeDelta.y);
+                    corner.anchorMin = corner.anchorMax = card.anchorMin; corner.anchoredPosition = topLeft + old.anchoredPosition;
+                    var fade = corner.gameObject.AddComponent<CanvasGroup>(); fade.blocksRaycasts = false; fade.interactable = false;
+                    var view = root.gameObject.AddComponent<GuideView>();
+                    var controller = root.gameObject.AddComponent<GuideController>();
+                    Wire(view, "corner", corner); Wire(view, "fade", fade);
+                    Wire(view, "face", corner.Find("Face").GetComponent<Image>()); Wire(view, "line", corner.Find("Line/Text").GetComponent<TMP_Text>());
+                    Wire(view, "art", AssetDatabase.LoadAssetAtPath<Sprite>(GuideArt)); Wire(view, "artSurprised", AssetDatabase.LoadAssetAtPath<Sprite>(GuideArtSurprised));
+                    Wire(controller, "view", view);
+                    SaveModule(root, GuidePrefab);
+                }
+                finally { Object.DestroyImmediate(root.gameObject); }
+                Object.DestroyImmediate(old.gameObject);
+                PrefabUtility.SaveAsPrefabAsset(result, ResultPrefab);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(result); }
+        }
+        // Right after the result (over its shade), wired to the battle and the result it follows.
+        static void PlaceGuide(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var result = canvas.Cast<Transform>().FirstOrDefault(c => c.GetComponent<ResultController>());
+            var module = Place(scene, GuidePrefab, result ? result.GetSiblingIndex() + 1 : canvas.childCount);
+            var controller = module.GetComponent<GuideController>();
+            Wire(controller, "battle", HudField(scene, "battle"));
+            Wire(controller, "result", result ? result.GetComponent<ResultController>() : null);
         }
 
         // ---- the start check ----

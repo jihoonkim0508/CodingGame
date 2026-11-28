@@ -415,6 +415,9 @@ namespace CodingGame.Defense.Editor
                 Check(HasModule(defense, UIModules.ResultPrefab) && All<ResultController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue)
                     && !PlayerCanvasHas(defense, "Reward", "Result banner"),
                     "the result banner and card (stars, rewards, debrief, 스테이지 처음부터) are the ResultUI module, wired to the battle (no baked copy left)");
+                Check(HasModule(defense, UIModules.GuidePrefab) && All<GuideController>(defense).All(c => { var so = new SerializedObject(c);
+                    return so.FindProperty("battle").objectReferenceValue && so.FindProperty("result").objectReferenceValue; }),
+                    "디버's corner beside the result card is the GuideUI module, wired to the battle and the result");
                 Check(HasModule(defense, UIModules.ConfirmPrefab) && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("confirm").objectReferenceValue),
                     "the start check is the ConfirmUI module, wired to the HUD");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");

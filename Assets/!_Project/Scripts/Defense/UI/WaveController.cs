@@ -9,6 +9,7 @@ namespace CodingGame.Defense
     // The pause and speed buttons show while a wave is fought (speed once the battle allows it). The wave's start (Ready to
     // Running, not a resume) is called over the map with a horn. While the goal bar shows, the panel and the buttons keep
     // below it (TargetController.Drop).
+    [DefaultExecutionOrder(1)] // after the goal bar's controller, so the panel keeps below the bar in the same frame
     public sealed class WaveController : MonoBehaviour
     {
         [SerializeField] WaveView view;
