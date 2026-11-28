@@ -27,6 +27,8 @@ public static class PlacementFeedbackCheck
         // Stage 2 with the Stage 1 rewards carried over (Restart alone only carries them when entered from the stage map).
         battle.EditorStartSession(2, 1, true, new DefenseTestOptions { tutorial = true });
         SerializedObject data;
+        // 2-1 starts with an empty stock (GameData/Award.md): the robots the stage-1 lessons would have given.
+        battle.Simulation.GrantRobot(RobotRole.Ranged, 2); battle.Simulation.GrantRobot(RobotRole.Melee, 1); battle.Simulation.GrantRobot(RobotRole.Utility, 1);
         Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Melee);
         Place(battle, RobotRole.Utility);
         Require(battle.Simulation.Robots.Count == 4, "Stage 2 wave 1 utility must fit");
@@ -37,23 +39,26 @@ public static class PlacementFeedbackCheck
         Require(battle.Simulation.DeploymentError(RobotRole.Utility).Contains("설치개수 초과"), "Shared limit reason");
         Require(battle.Simulation.PlacementError(battle.RobotDefinition(utility).stats, new Point(999, 999)).Contains("설치개수 초과"), "Limit takes precedence over geometry");
         battle.ChooseRobot(utility);
-        var hud = UnityEngine.Object.FindFirstObjectByType<DefensePlayerHUD>();
-        hud.SendMessage("LateUpdate");
-        data = new SerializedObject(hud);
-        var toast = (CanvasGroup)data.FindProperty("placementToast").objectReferenceValue;
-        var text = (TMP_Text)data.FindProperty("placementToastText").objectReferenceValue;
+        // The toast is the FeedbackUI module's (FeedbackView), the placed count and the robot cards the DeckUI module's (DeckView),
+        // the next wave's cards the WaveUI module's (WaveView); each refreshes in its controller's LateUpdate.
+        var feedback = UnityEngine.Object.FindFirstObjectByType<FeedbackView>(FindObjectsInactive.Include); var deck = UnityEngine.Object.FindFirstObjectByType<DeckView>(FindObjectsInactive.Include);
+        var wave = UnityEngine.Object.FindFirstObjectByType<WaveView>(FindObjectsInactive.Include);
+        deck.SendMessage("LateUpdate"); wave.SendMessage("LateUpdate");
+        data = new SerializedObject(feedback);
+        var toast = (CanvasGroup)data.FindProperty("toast").objectReferenceValue;
+        var text = (TMP_Text)data.FindProperty("toastText").objectReferenceValue;
         Require(toast.alpha == 1 && text.gameObject.activeInHierarchy && text.text.Contains("설치개수 초과"), "Visible limit feedback");
-        var countLabel = (TMP_Text)data.FindProperty("inventory").objectReferenceValue;
+        var countLabel = (TMP_Text)new SerializedObject(deck).FindProperty("placed").objectReferenceValue;
         Require(countLabel.gameObject.activeInHierarchy && countLabel.text.Contains("6 / 6"), "Limit count visible");
-        var cards = data.FindProperty("enemyCards"); var counts = data.FindProperty("enemyCounts");
-        for (int i = 0; i < 3; i++)
-        {
-            bool appears = battle.Simulation.UpcomingWave.Any(g => g.DefinitionIndex == i);
-            Require(((GameObject)cards.GetArrayElementAtIndex(i).objectReferenceValue).activeSelf == appears, "Only upcoming enemies visible");
-        }
+        var cards = new SerializedObject(wave).FindProperty("cards");
+        // A card per enemy type the next wave has, in spawn order (a boss group its own card): the rest stay hidden.
+        int kinds = battle.Simulation.UpcomingWave.Select(g => (g.DefinitionIndex, g.Boss)).Distinct().Count();
+        for (int i = 0; i < cards.arraySize; i++)
+            Require(((GameObject)cards.GetArrayElementAtIndex(i).objectReferenceValue).activeSelf == i < kinds, "Only upcoming enemies visible");
         var tip = UnityEngine.Object.FindFirstObjectByType<DefenseTooltip>(FindObjectsInactive.Include);
-        var anchor = ((UnityEngine.UI.Button)data.FindProperty("robotButtons").GetArrayElementAtIndex(4).objectReferenceValue).transform as RectTransform;
-        var shooter = battle.RobotDefinition(4);
+        int ranged = Enumerable.Range(0, Rules.RoleCount).Single(i => battle.DefinitionRole(i) == RobotRole.Ranged);
+        var anchor = ((UnityEngine.UI.Button)new SerializedObject(deck).FindProperty("robotButtons").GetArrayElementAtIndex(ranged).objectReferenceValue).transform as RectTransform;
+        var shooter = battle.RobotDefinition(ranged);
         tip.Show(shooter.displayName, shooter.description, anchor, false);
         Canvas.ForceUpdateCanvases();
         var tipData = new SerializedObject(tip);
@@ -66,9 +71,8 @@ public static class PlacementFeedbackCheck
     }
     public static string AfterFade()
     {
-        var hud = UnityEngine.Object.FindFirstObjectByType<DefensePlayerHUD>();
-        var data = new SerializedObject(hud);
-        var toast = (CanvasGroup)data.FindProperty("placementToast").objectReferenceValue;
+        var data = new SerializedObject(UnityEngine.Object.FindFirstObjectByType<FeedbackView>(FindObjectsInactive.Include));
+        var toast = (CanvasGroup)data.FindProperty("toast").objectReferenceValue;
         Require(toast.alpha == 0, "Toast must fade out");
         Require(((RectTransform)toast.transform).anchoredPosition == Vector2.zero, "Shake must restore position");
         return "PASS: fade completed and shake position restored";
