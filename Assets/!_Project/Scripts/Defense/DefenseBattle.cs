@@ -30,7 +30,7 @@ namespace CodingGame.Defense
         CodingGame.Art.MapPainter.ModularMapRoot stageOneMap;
         [SerializeField] CodingGame.Art.MapPainter.ModularMapRoot workshopMap;
         [SerializeField] Transform stageOneView;
-        [SerializeField, Tooltip("로봇·적 체력바 UI 층(Tools/Optimize/Unit Health Bars)")] DefenseHealthBars healthBars;
+        [SerializeField, Tooltip("적 체력바 UI 층(Tools/Optimize/Unit Health Bars). 로봇 체력바는 월드 오브젝트(DefenseWorldBar)")] DefenseHealthBars healthBars;
         Pose workshopView; bool workshopViewKnown;
         [SerializeField] EventSystem eventSystem;
         [SerializeField] DefenseCodeEditor codeEditor;
@@ -839,16 +839,16 @@ namespace CodingGame.Defense
         }
         void RegisterSelectedRobot(RobotState robot, DefenseActorView view)
         {
-            if (tutorial) tutorial.RegisterWorldTarget(TutorialKeys.SelectedRobot, view.gameObject, RobotBounds(robot));
+            if (tutorial) tutorial.RegisterWorldTarget(TutorialKeys.SelectedRobot, view.gameObject, RobotBounds(robot, view));
         }
-        // A robot's clickable body as a tutorial target, tall enough to take the status tag over its head too (play feedback 3:
-        // the focus box ran along the '코드 없음' tag's top edge).
-        static Bounds RobotBounds(RobotState robot)
+        // A robot's clickable body as a tutorial target, tall enough to take the status tag over its health bar too (play
+        // feedback 3: the focus box ran along the '코드 없음' tag's top edge).
+        static Bounds RobotBounds(RobotState robot, DefenseActorView view)
         {
-            float width = Mathf.Max(robot.Spec.radius * 2.5f, RobotWidth), height = RobotHeight + RobotTagHeight;
+            float width = Mathf.Max(robot.Spec.radius * 2.5f, RobotWidth), height = Mathf.Max(RobotHeight, view.TagTop);
             return new Bounds(DefenseViews.World(robot.Position, height / 2), new Vector3(width, height, width));
         }
-        const float RobotTagHeight = .35f;
+        public DefenseActorView RobotView(int id) => robotViews.TryGetValue(id, out var view) ? view : null;
         public void DevelopSelected()
         {
             if (!TutorialAllows("Battle.Develop")) return;
@@ -956,7 +956,7 @@ namespace CodingGame.Defense
                     {
                         var bot = RobotUnder(mouse.position.ReadValue());
                         if (bot != null && (!tutorial || tutorial.AllowsWorldPoint(DefenseViews.World(bot.Position)))) SelectRobot(bot.Id);
-                        else if (!tutorialActive) { selected = 0; rangeRing.Hide(); }
+                        else if (!tutorialActive) { selected = 0; rangeRing.Hide(); if (bot == null) selectionCamera.GrabGround(); }
                     }
                 }
                 else if (Placing) { placementMarker.gameObject.SetActive(false); rangeRing.Hide(); }
@@ -1003,8 +1003,8 @@ namespace CodingGame.Defense
         }
         // The player's camera (DefenseSelectionCamera): the keys pan unless something takes the keyboard (the code panel, a
         // text field, a menu, the start check, a lesson's lock); the wheel zooms unless the pointer is on UI; the screen's edges
-        // pan unless the pointer is on UI that takes it (buttons, the code area, scroll views).
-        (bool keys, bool wheel, bool edge) CameraInput()
+        // pan unless the pointer is on UI that takes it (buttons, the code area, scroll views); a drag goes on over anything.
+        (bool keys, bool wheel, bool edge, bool drag) CameraInput()
         {
             if (Simulation == null || HelpOpen || DeveloperMode || inventoryUI.IsOpen || playerHUD.MenuOpen || playerHUD.ConfirmOpen ||
                 TutorialBlocksInput || tutorial && tutorial.DialogueInputCaptured) return default;
@@ -1013,7 +1013,7 @@ namespace CodingGame.Defense
             bool typing = focus && focus.TryGetComponent<TMP_InputField>(out var field) && field.isFocused;
             var mouse = Mouse.current; var at = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
             bool onDev = devWindow && devWindow.HasPointer(at);
-            return (!typing, !onDev && !eventSystem.IsPointerOverGameObject(), !onDev && !DefenseSelectionCamera.PointerOnInteractiveUI(at));
+            return (!typing, !onDev && !eventSystem.IsPointerOverGameObject(), !onDev && !DefenseSelectionCamera.PointerOnInteractiveUI(at), true);
         }
         void CancelPlacement()
         {
@@ -1086,7 +1086,7 @@ namespace CodingGame.Defense
             {
                 if (!robotViews.TryGetValue(bots[i].Id, out var view) || !view) continue;
                 float range = bots[i].Range;
-                tutorial.RegisterWorldTarget(TutorialKeys.Unit(i), view.gameObject, RobotBounds(bots[i]));
+                tutorial.RegisterWorldTarget(TutorialKeys.Unit(i), view.gameObject, RobotBounds(bots[i], view));
                 tutorial.RegisterWorldTarget(TutorialKeys.Range(i), view.gameObject,
                     new Bounds(DefenseViews.World(bots[i].Position), new Vector3(range * 2, .1f, range * 2)), true);
             }
@@ -1095,7 +1095,7 @@ namespace CodingGame.Defense
             tutorialUnits = bots.Count;
             // The newest robot as Robot.Unit.-1 too (2-3's warrior, see TutorialWatcher.Robot).
             if (bots.Count > 0 && robotViews.TryGetValue(bots[bots.Count - 1].Id, out var newest) && newest)
-                tutorial.RegisterWorldTarget(TutorialKeys.Unit(-1), newest.gameObject, RobotBounds(bots[bots.Count - 1]));
+                tutorial.RegisterWorldTarget(TutorialKeys.Unit(-1), newest.gameObject, RobotBounds(bots[bots.Count - 1], newest));
             var route = new List<Bounds>();
             // Clipped to the map, in case a route starts off it.
             var min = DefenseViews.World(Simulation.Setup.Min); var max = DefenseViews.World(Simulation.Setup.Max);
@@ -1155,9 +1155,8 @@ namespace CodingGame.Defense
                 // A robot placed straight into the simulation (dev tools, tests) has no view; skip it instead of throwing every frame.
                 if (!robotViews.TryGetValue(bot.Id, out var view)) continue;
                 view.SyncRobot(bot, DefenseViews.World(bot.Position), battleCamera.transform.rotation); view.TickVisual(elapsed); view.SetPace(pace);
-                if (healthBars && bot.Health.HasValue)
-                    healthBars.Show(DefenseHealthBars.RobotKey(bot.Id), battleCamera, view.HealthAnchor, view.HealthWidth, bot.Health.Value, bot.MaxHealth);
-                if (bot.Spec.role == RobotRole.Tank) view.ShowTank(Simulation, bot, battleCamera, healthBars);
+                if (bot.Health.HasValue) view.ShowHealth(bot.Health.Value, bot.MaxHealth, battleCamera.transform.rotation);
+                if (bot.Spec.role == RobotRole.Tank) view.ShowTank(Simulation, bot, battleCamera);
             }
             foreach (var enemy in Simulation.Enemies)
             {

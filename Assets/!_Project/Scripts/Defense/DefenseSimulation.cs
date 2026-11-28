@@ -647,8 +647,8 @@ namespace CodingGame.Defense
             if (!e.Active) return;
             // A centipede segment other than its open end (queue: front, stack: top) takes nothing: boom and slash included.
             if (e.Chain != null && e.Chain.Hittable != e) { Emit("blocked", source, e.Id, e.Position, damage); return; }
-            // So does a tree node with a living child: leaves first.
-            if (e.Node != null && !e.Node.Open) { Emit("blocked", source, e.Id, e.Position, damage); return; }
+            // A tree node takes 1 / 2^k of it, k its living descendants: a leaf takes it whole.
+            if (e.Node != null) damage *= e.Node.DamageScale;
             // A reflecting reflector takes nothing and the robot that hit it takes the hit instead.
             if (reflect ?? e.Reflecting)
             {
@@ -669,19 +669,22 @@ namespace CodingGame.Defense
             Events.Add(new CombatEvent { Kind = projectile ? "projectile-hit" : "hit", Source = source,
                 Target = e.Id, Position = e.Position, Amount = damage, AppliedAmount=applied, Melee = meleeSource != null,
                 Origin = meleeSource == null ? default : meleeSource.Position });
-            if (e.Health <= 0)
+            if (e.Health <= 0) Fall(e, source);
+        }
+        // A tree node falls with its living subtree, so no node is left riding a dead parent (unreachable, or frozen with a dead root).
+        void Fall(EnemyState e, int source)
+        {
+            e.Active = false; e.BlockedBy = 0; e.Chain?.Segments.Remove(e); Kills++; Emit("killed", source, e.Id, e.Position);
+            if (Setup.PlayerFlow)
             {
-                e.Active = false; e.BlockedBy = 0; e.Chain?.Segments.Remove(e); Kills++; Emit("killed", source, e.Id, e.Position);
-                if (Setup.PlayerFlow)
+                Coins = (int)Math.Min(int.MaxValue, (long)Coins + KillCoins);
+                if (Options.drops && Lesson == null)
                 {
-                    Coins = (int)Math.Min(int.MaxValue, (long)Coins + KillCoins);
-                    if (Options.drops && Lesson == null)
-                    {
-                        var drop = NeededDrop();
-                        PendingDrops.Add(DefenseProgression.Canonical(drop)); Emit("drop", 0, e.Id, e.Position, (int)drop);
-                    }
+                    var drop = NeededDrop();
+                    PendingDrops.Add(DefenseProgression.Canonical(drop)); Emit("drop", 0, e.Id, e.Position, (int)drop);
                 }
             }
+            if (e.Node != null) foreach (var child in new[] { e.Node.Left, e.Node.Right }) if (child != null && child.Active) { child.Health = 0; Fall(child, source); }
         }
         BlockKind NeededDrop()
         {
@@ -820,8 +823,8 @@ namespace CodingGame.Defense
             }
         }
         public static bool Rides(EnemyState e) => e.Node?.Parent != null; // a tree node below the root
-        // e.weak_point(): what a hit on this enemy can hurt now. A centipede's open end (queue: front, stack: top), a tree's
-        // leftmost living leaf (going left where it can, else right), any other enemy itself.
+        // e.weak_point(): what a hit on this enemy hurts most now. A centipede's open end (queue: front, stack: top), a tree's
+        // leftmost living leaf (going left where it can, else right: full damage), any other enemy itself.
         public static EnemyState WeakPoint(EnemyState e)
         {
             if (e.Chain != null) return e.Chain.Hittable ?? e;

@@ -126,8 +126,6 @@ namespace CodingGame.Defense
             combatPositions = combatParts.Select(r => r.anchoredPosition).ToArray();
             infoParts = new[] { combatControls.transform.parent.Find("Header/Info") as RectTransform }.Where(r => r).ToArray();
             infoPositions = infoParts.Select(r => r.anchoredPosition).ToArray();
-            // The core health bar stays under them, so it comes down with them (it was left under the lowered buttons).
-            if (combatControls.transform.parent.GetComponentInChildren<DefenseCoreHealthBar>(true) is DefenseCoreHealthBar coreBar) coreBar.KeepBelow = combatParts.Concat(infoParts).ToArray();
 
             for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => battle.ChooseRobot(index)); }
             enemyImages = enemyCards.Select(c => c.GetComponentInChildren<RawImage>(true)).ToArray();
@@ -145,7 +143,7 @@ namespace CodingGame.Defense
         }
 #if UNITY_EDITOR
         // The parts the battle used to build the first time it needed them (the wave call, combat numbers, the leak glow, Play
-        // buttons and robot tags, the result banner, 디버's corner, the stars, debrief cards, the Esc menu, the stage-restart
+        // buttons, the result banner, 디버's corner, the stars, debrief cards, the Esc menu, the stage-restart
         // button), built once in the editor and saved with the scene (13차); the glow and the Play triangle are textures in
         // Resources/LearningSkins instead of made at load. Rerunnable: what is there stays.
         public void BakeParts(Sprite glow, Sprite triangle, Sprite guide, Sprite guideSurprised)
@@ -156,7 +154,6 @@ namespace CodingGame.Defense
             while (floaterLabels.Count < MaxFloaters) MakeFloaterLabel();
             if (!leakFlash) BuildLeakFlash();
             if (!statusLayer) BuildStatusLayer();
-            while (statusLabels.Count < 6) statusLabels.Add(BuildStatusTag());
             while (bakedPlayButtons.Count < 6) bakedPlayButtons.Add(BuildPlayButton());
             if (!banner) BuildBanner();
             if (!guideCorner) BuildGuide();
@@ -492,8 +489,6 @@ namespace CodingGame.Defense
             recallRobotButton.interactable = moveRobotButton.interactable = sim.RecallUnlocked;
             upgradeRobotLabel.text = !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인";
         }
-        // A tag over each robot's head (DefenseDebrief.LiveStatus). Labels sit in a layer behind the other HUD parts; the
-        // selected robot's tag hides while its action menu is open over its head.
         // The wave's start: its number large over the map for a moment, with a horn, so each fight has a beginning.
         // Only Ready → Running counts; resuming from a pause does not call the wave again.
         [SerializeField, HideInInspector] TextMeshProUGUI waveCall;
@@ -802,27 +797,19 @@ namespace CodingGame.Defense
         }
         [SerializeField, HideInInspector] RectTransform statusLayer;
         readonly System.Collections.Generic.List<int> playIds = new System.Collections.Generic.List<int>();
-        [SerializeField, HideInInspector] System.Collections.Generic.List<TextMeshProUGUI> statusLabels = new System.Collections.Generic.List<TextMeshProUGUI>();
+        // A tag over each robot's head (DefenseDebrief.LiveStatus), a world object standing on its health bar
+        // (DefenseActorView.ShowTag, 2026-11-28); the selected robot's tag hides while its action menu is open over its head.
         void RefreshRobotStatus(DefenseSimulation sim)
         {
-            var canvas = (RectTransform)canvasRoot.transform;
-            if (!statusLayer) BuildStatusLayer();
-            int shown = 0;
             bool results = sim.Phase == BattlePhase.Reward || sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
             foreach (var bot in sim.Robots)
             {
                 // With the result up, every robot wears its debrief name so the advice points at a robot on the map.
                 string text = results ? DefenseDebrief.ResultTag(sim, bot, RobotLabel(sim, bot)) : DefenseDebrief.LiveStatus(sim, bot);
-                if (text == null || robotActions.gameObject.activeSelf && bot.Id == battle.SelectedId) continue;
-                if (shown == statusLabels.Count) statusLabels.Add(BuildStatusTag());
-                var label = statusLabels[shown++];
-                if (label.text != text) label.text = text;
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position, DefenseBattle.RobotHeight)), null, out var head);
-                var tag = (RectTransform)label.transform.parent;
-                tag.anchoredPosition = head + Vector2.up * 10;
-                tag.gameObject.SetActive(true);
+                if (robotActions.gameObject.activeSelf && bot.Id == battle.SelectedId) text = null;
+                var view = battle.RobotView(bot.Id);
+                if (view) view.ShowTag(text, battleCamera.transform.rotation);
             }
-            for (int i = shown; i < statusLabels.Count; i++) statusLabels[i].transform.parent.gameObject.SetActive(false);
         }
         void BuildStatusLayer()
         {
@@ -830,24 +817,6 @@ namespace CodingGame.Defense
             statusLayer = new GameObject("Robot status", typeof(RectTransform)).GetComponent<RectTransform>();
             statusLayer.SetParent(canvas, false); statusLayer.SetSiblingIndex(0); OwnCanvas(statusLayer.gameObject, true);
             statusLayer.anchorMin = Vector2.zero; statusLayer.anchorMax = Vector2.one; statusLayer.sizeDelta = Vector2.zero; statusLayer.pivot = canvas.pivot;
-        }
-        // A dark plate sized to the text behind each tag.
-        TextMeshProUGUI BuildStatusTag()
-        {
-            if (!statusLayer) BuildStatusLayer();
-            var plate = new GameObject("Status tag", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
-            var rect = (RectTransform)plate.transform; rect.SetParent(statusLayer, false);
-            rect.anchorMin = rect.anchorMax = ((RectTransform)canvasRoot.transform).pivot; rect.pivot = new Vector2(.5f, 0);
-            var back = UITheme.Style(plate.GetComponent<Image>(), UITheme.Chip, UITheme.Paper); back.pixelsPerUnitMultiplier = 1.7f; back.raycastTarget = false;
-            var layout = plate.GetComponent<HorizontalLayoutGroup>(); layout.padding = new RectOffset(16, 16, 6, 8);
-            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            var fit = plate.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var made = new GameObject("Status", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            made.rectTransform.SetParent(rect, false);
-            made.font = rewardItems.font; made.fontSize = 22; made.fontStyle = FontStyles.Bold; made.alignment = TextAlignmentOptions.Center; made.color = UITheme.Ink;
-            made.textWrappingMode = TextWrappingModes.NoWrap; made.raycastTarget = false;
-            plate.SetActive(false);
-            return made;
         }
         // The wave's result in large letters over the screen; the result panel fades in under it, then the rewarded blocks
         // pop out in turn. Driven from LateUpdate by the time it started, so an interrupted frame never leaves the panel or a

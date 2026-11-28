@@ -301,12 +301,16 @@ namespace CodingGame.Defense
     }
     // A tree legion (Enemy.Tree): one spawn is a whole binary tree, each node its own EnemyState with its own HP. Only the root
     // (대장) walks and is listed by get_enemies()/get_nearest_enemy(); the other nodes ride on it and are reached through
-    // e.left / e.right. Only a node without living children takes damage (leaves first).
+    // e.left / e.right. Every node takes damage, scaled by 1 / 2^k with k its living descendants (DamageScale): a leaf takes it
+    // whole, a node over two living leaves a quarter. A node that falls takes its living subtree with it (DefenseSimulation.Fall).
     public sealed class TreeNode
     {
         public EnemyState Root, Parent, Left, Right;
         public int Depth = 1, Slot; // the root is depth 1, slot 0; the children of (d, s) are (d + 1, 2s) and (d + 1, 2s + 1)
-        public bool Open => !(Left != null && Left.Active) && !(Right != null && Right.Active);
+        public bool Open => !(Left != null && Left.Active) && !(Right != null && Right.Active); // takes full damage
+        public int LivingBelow => Living(Left) + Living(Right);
+        static int Living(EnemyState e) => e == null ? 0 : (e.Active ? 1 : 0) + e.Node.LivingBelow;
+        public float DamageScale => 1f / (1 << LivingBelow); // at most 14 below the root of a depth-4 tree
         public const int MaxDepth = 4;
         // One tree's shape, (depth, slot) per node, root first and every parent before its children. The depth is 1..maxDepth,
         // each equally likely; one random path from the root reaches it, every other child of a node above it grows with

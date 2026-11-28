@@ -98,15 +98,10 @@ namespace CodingGame.Defense.Editor
         // is built here once and saved with the scene; at run time those components skip it.
         public static void BattleUI128() => EditScene(DefenseScene, scene =>
         {
-            // The core bar is PR #21's graphic, drawn by itself; it is placed over the scene's core for the scene's camera.
-            var lens = Camera.main.GetComponent<DefenseCameraLensOffset>();
-            if (lens) lens.Apply();
-            var core = All<Transform>(scene).First(t => t.name == "CodeBase" && t.parent && t.parent.name == "Stage01_Workshop_Art");
-            foreach (var bar in All<DefenseCoreHealthBar>(scene)) bar.Place(Camera.main, core);
-            Camera.main.ResetProjectionMatrix();
+            // (The core bar it once placed over the scene's core is a world object since 2026-11-28, DefenseCoreHealthBar.)
             var battle = All<DefenseBattle>(scene).First();
             foreach (var hud in All<DefensePlayerHUD>(scene)) hud.Bake(battle.EditorCampaign.robots);
-            // What the HUD built the first time it needed it (the wave call, combat numbers, the leak glow, Play buttons and tags,
+            // What the HUD built the first time it needed it (the wave call, combat numbers, the leak glow, Play buttons,
             // the result banner and stars, 디버's corner, debrief cards, the Esc menu, the stage-restart button).
             var glow = SaveSprite("LeakEdgeGlow", DefensePlayerHUD.EdgeGlowTexture());
             var triangle = SaveSprite("PlayTriangle", DefensePlayerHUD.PlayTriangleTexture());

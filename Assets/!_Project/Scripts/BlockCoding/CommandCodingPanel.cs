@@ -145,6 +145,8 @@ namespace CodingGame.BlockCoding
                 ShowDefAtTopLeft();
             }
             foreach (var item in palette) item.view.Bind(this, null, true);
+            var list = palette.Length > 0 && palette[0].view ? palette[0].view.GetComponentInParent<ScrollRect>(true) : null;
+            if (list) list.inertia = false; // the block list stops where the pointer lets go, like the code area
             variablePrefab.Bind(this, null, true);
             for (int i = 0; i < categoryButtons.Length; i++)
             {
@@ -921,18 +923,25 @@ namespace CodingGame.BlockCoding
         static readonly string[] ModeNames = { "자연어", "블록", "파이썬" };
         RectTransform workspace;
         CanvasGroup library;
-        // The tabs right of `def name():`, in the look of the header's buttons (look: 비우기).
+        // The tabs at the right end of the 코딩 작업 공간 header (the strip above `def name():`), in the look of the header's buttons (look: 비우기).
         public void AddModeTabs(Button look)
         {
             Initialize();
             if (modeTabs.Length > 0 || !look) return;
-            var titleBar = (RectTransform)functionName.transform.parent;
-            var colon = titleBar.Cast<Transform>().FirstOrDefault(t => t.name == "Colon");
-            int at = colon ? colon.GetSiblingIndex() + 1 : titleBar.childCount;
+            workspace = (RectTransform)program.GetComponentInParent<ScrollRect>(true).transform;
+            var row = new GameObject("ModeTabs", typeof(RectTransform), typeof(HorizontalLayoutGroup)).GetComponent<RectTransform>();
+            row.SetParent(workspace.parent, false); // Editor, the card whose header holds WorkspaceLabel
+            // The header is the 45px above TitleBar; the label's line is centred 25 down.
+            row.anchorMin = row.anchorMax = row.pivot = Vector2.one;
+            row.sizeDelta = new Vector2(3 * 78 + 2 * 6, 34);
+            row.anchoredPosition = new Vector2(-22, -8);
+            var layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6; layout.childAlignment = TextAnchor.MiddleRight;
+            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
             modeTabs = new Button[ModeNames.Length];
             for (int i = 0; i < ModeNames.Length; i++)
             {
-                var tab = Instantiate(look, titleBar);
+                var tab = Instantiate(look, row);
                 tab.name = "Tab" + (CodingMode)i;
                 tab.onClick.RemoveAllListeners();
                 foreach (Transform child in tab.transform) if (!child.GetComponent<TMP_Text>()) child.gameObject.SetActive(false);
@@ -944,14 +953,10 @@ namespace CodingGame.BlockCoding
                 label.text = ModeNames[i];
                 label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one; label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
                 label.alignment = TextAlignmentOptions.Center;
-                tab.transform.SetSiblingIndex(at + i);
                 var mode = (CodingMode)i;
                 tab.onClick.AddListener(() => SetMode(mode));
                 modeTabs[i] = tab;
             }
-            // A little room between `():` and the first tab.
-            if (titleBar.TryGetComponent<HorizontalLayoutGroup>(out var row)) row.spacing = Mathf.Max(row.spacing, 8);
-            workspace = (RectTransform)program.GetComponentInParent<ScrollRect>(true).transform;
             var paletteContent = palette.Length > 0 && palette[0].view ? palette[0].view.transform.parent : null;
             var libraryRoot = paletteContent ? paletteContent.GetComponentInParent<ScrollRect>(true) : null;
             if (libraryRoot && !libraryRoot.TryGetComponent(out library)) library = libraryRoot.gameObject.AddComponent<CanvasGroup>();

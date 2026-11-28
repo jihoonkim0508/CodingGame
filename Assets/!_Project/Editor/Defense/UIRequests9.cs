@@ -339,11 +339,10 @@ namespace CodingGame.Defense.Editor
                 float top = enemy.GetComponentsInChildren<Renderer>(true).Where(r => !r.transform.IsChildOf(bar)).Max(r => r.bounds.max.y);
                 Check(bar.position.y + DefenseActorView.HealthLift - top >= .15f, $"100 {name}'s bar clears its head (bar {bar.position.y + DefenseActorView.HealthLift:0.00}, head {top:0.00})");
             }
-            var coreBar = Canvas("PlayerCanvas").Find("CoreHealth") as RectTransform;
-            // PR #21 put it on the screen HUD; it stands over the core of the stage being played (DefenseCoreHealthBar.FollowCore).
-            Check(coreBar && coreBar.GetComponentInChildren<DefenseCoreHealthBar>(true) &&
-                File.ReadAllText("Assets/!_Project/Scripts/Defense/DefenseCoreHealthBar.cs").Contains("FollowCore();"),
-                "100 core bar is on the screen HUD, over the core");
+            var coreBar = Object.FindFirstObjectByType<DefenseCoreHealthBar>(FindObjectsInactive.Include);
+            // PR #21 put it on the screen HUD; since 2026-11-28 a world object over the core of the stage being played.
+            Check(coreBar && !coreBar.GetComponentInParent<Canvas>(true) && !Canvas("PlayerCanvas").Find("CoreHealth"),
+                "100 core bar is a world object over the core, not on the HUD");
             // 111: PR #19's (art to develop) battle-map backdrop, navy with its grid showing.
             bool ArtBackdrop(ModularMapRoot map) => map && map.blueprintBackground && ColorUtility.ToHtmlStringRGB(map.blueprintBlue) == "182F42" &&
                 Mathf.Abs(map.blueprintMinorOpacity - .07f) < .001f && Mathf.Abs(map.blueprintMajorOpacity - .18f) < .001f;

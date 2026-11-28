@@ -1,4 +1,4 @@
-// Audit of the battle HUD and the actor/hit visuals (H1-H11). Run in Play Mode in the Defense scene through the Unity MCP run_script tool:
+// Audit of the battle HUD and the actor/hit visuals (H1-H12). Run in Play Mode in the Defense scene through the Unity MCP run_script tool:
 //   1. entry HudAuditCheck.Main      -> one "FAIL Hn: ..." line per failing check, then "AUDIT hud: <passed>/<total> passed".
 //      It ends by opening a result panel and the Esc menu for H9 (needs real frames).
 //   2. wait about 2 seconds, then entry HudAuditCheck.MenuEnd -> the H9 line and "AUDIT hud (menu step): <passed>/1 passed";
@@ -114,25 +114,23 @@ public static class HudAuditCheck
             var controls = new[] { canvas.Find("CombatControls"), canvas.Find("Header/Info") };
             var under = controls.Where(t => t && Box(t).Overlaps(Box(parent))).Select(t => t.name).ToList();
             if (under.Count > 0) return "under the goal bar: " + string.Join(", ", under);
-            // The core health bar (PlayerCanvas/CoreHealth) stays 8 px under the buttons and the i beside it, with a goal (2-2, 3-1)
-            // and without one (1-1 with the tutorial off, 2-1), before and during the fight. Its LateUpdate is run by hand to place it.
+            // The core health bar is a world object since 2026-11-28 (it was PlayerCanvas/CoreHealth, kept 8 px under the buttons
+            // and the i): with a goal (2-2, 3-1) and without one (1-1 with the tutorial off, 2-1), before and during the fight, it
+            // stands on the core model of the stage's map, turned to the battle camera. Being in the world it no longer dodges the
+            // HUD (at 1-1's home view the i covers its left end). Its LateUpdate is run by hand to place it.
             var problems = new List<string>();
-            var core = canvas.Find("CoreHealth");
-            var coreBar = core.GetComponentInChildren<DefenseCoreHealthBar>(true);
-            float scale = canvas.lossyScale.y;
+            var coreBar = UnityEngine.Object.FindFirstObjectByType<DefenseCoreHealthBar>(FindObjectsInactive.Include);
+            if (!coreBar || coreBar.GetComponentInParent<Canvas>(true) || canvas.Find("CoreHealth")) return "the core health bar is still a HUD part";
             foreach (var (stage, wave) in new[] { (2, 2), (3, 1), (1, 1), (2, 1) })
             foreach (var phase in new[] { BattlePhase.Ready, BattlePhase.Running })
             {
                 var s = Fresh(stage, wave); SetPhase(s, phase); Late(hud);
                 typeof(DefenseCoreHealthBar).GetMethod("LateUpdate", All).Invoke(coreBar, null);
-                var bar = Box(core);
-                foreach (var t in controls.Where(t => t && t.gameObject.activeInHierarchy))
-                {
-                    var c = Box(t);
-                    bool beside = c.xMax > bar.xMin && c.xMin < bar.xMax;
-                    float gap = (c.yMin - bar.yMax) / scale;
-                    if (beside && c.yMax > bar.yMin && gap < 8) problems.Add($"{stage}-{wave} {phase}: {t.name} {gap:0} px over the core health bar (needs 8)");
-                }
+                var model = battle.CoreModel.GetComponentsInChildren<Renderer>(); var core = model[0].bounds; foreach (var r in model) core.Encapsulate(r.bounds);
+                var bar = coreBar.Shown.bounds;
+                if (!coreBar.Shown.enabled || bar.min.y < core.max.y || Mathf.Abs(bar.center.x - core.center.x) > .5f || Mathf.Abs(bar.center.z - core.center.z) > 1)
+                    problems.Add($"{stage}-{wave} {phase}: the bar at {bar.center} is not on the core (top {core.max.y:0.00} at {core.center})");
+                if (Quaternion.Angle(coreBar.transform.rotation, battle.BattleCamera.transform.rotation) > 1) problems.Add($"{stage}-{wave} {phase}: the bar is not turned to the camera");
             }
             return problems.Count == 0 ? null : string.Join("; ", problems);
         });
@@ -295,6 +293,41 @@ public static class HudAuditCheck
             // Damage does not depend on distance (inverse-distance bonus dropped 2026-11-18): no text may promise more up close.
             string text = shooter.description;
             return new[] { "1m", "1/3", "반비례", "가까운 적일수록", "최대 피해" }.Any(text.Contains) ? "description still describes distance-based damage: " + text : null;
+        });
+
+        // A robot's health bar and its '코드 없음' tag are world objects over its head since 2026-11-28 (the HUD's tag kept its
+        // size while the camera zoomed in and covered the bar): the tag stands on the bar, clear of it on screen at the home view
+        // and with the camera moved in close as the wheel does.
+        Run("H12 robot tag stands on its health bar", () =>
+        {
+            var sim = Fresh(2, 1);
+            int id = Place(sim, RobotRole.Melee); var view = ViewOf(id); var cam = battle.BattleCamera; var home = cam.transform.position;
+            sim.FindRobot(id).Health = sim.FindRobot(id).MaxHealth * .5f;
+            Set(battle, "selected", 0); // its action menu would hide the tag
+            Rect Seen(string name)
+            {
+                var shape = view.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name == name);
+                if (!shape) return default;
+                var m = shape.sharedMesh.bounds;
+                var p = new[] { m.min, m.max, new Vector3(m.min.x, m.max.y), new Vector3(m.max.x, m.min.y) }.Select(c => (Vector2)cam.WorldToScreenPoint(shape.transform.TransformPoint(c))).ToArray();
+                return Rect.MinMaxRect(p.Min(c => c.x), p.Min(c => c.y), p.Max(c => c.x), p.Max(c => c.y));
+            }
+            var problems = new List<string>();
+            try
+            {
+                foreach (float closer in new[] { 0f, .55f })
+                {
+                    cam.transform.position = Vector3.Lerp(home, view.HealthAnchor, closer);
+                    typeof(DefenseBattle).GetMethod("SyncViews", All).Invoke(battle, new object[] { 0f }); Late(hud);
+                    Rect bar = Seen("Health bar"), tag = Seen("Status tag");
+                    var text = view.GetComponentsInChildren<TextMeshPro>().FirstOrDefault(t => t.name == "Status");
+                    if (bar.width <= 0 || tag.width <= 0 || !text || !text.text.Contains("코드 없음")) { problems.Add($"camera {closer:0%} closer: no world bar ({bar.width:0} px) or '코드 없음' tag ({tag.width:0} px)"); continue; }
+                    if (tag.yMin <= bar.yMax) problems.Add($"camera {closer:0%} closer: the tag ({tag.yMin:0}~{tag.yMax:0} px) overlaps the bar ({bar.yMin:0}~{bar.yMax:0} px)");
+                    if (Mathf.Abs(tag.center.x - bar.center.x) > 2) problems.Add($"camera {closer:0%} closer: the tag is {tag.center.x - bar.center.x:0} px beside the bar");
+                }
+            }
+            finally { cam.transform.position = home; }
+            return problems.Count == 0 ? null : string.Join("; ", problems);
         });
 
         // H9 step 1: a result panel and the Esc menu opened together; MenuEnd reads them after real time has passed.

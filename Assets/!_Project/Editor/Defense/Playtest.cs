@@ -459,10 +459,9 @@ namespace CodingGame.Defense.Editor
             var cam = Field<Camera>(Battle, "battleCamera");
             var bar = Object.FindFirstObjectByType<DefenseCoreHealthBar>();
             yield return .2f;
-            var barCorners = new Vector3[4]; bar.BarRect.GetWorldCorners(barCorners);
-            var points = barCorners.Select(c => RectTransformUtility.WorldToScreenPoint(null, c)).ToArray();
-            bool onScreen = points.All(p => cam.pixelRect.Contains(p));
-            Check(onScreen, $"기지 체력바가 화면 안 (x {points.Min(p => p.x):0}~{points.Max(p => p.x):0} / 화면 폭 {cam.pixelWidth})");
+            var barOnScreen = ScreenRect(cam, BoxCorners(bar.Shown.bounds)); // a world object over the core (2026-11-28)
+            bool onScreen = cam.pixelRect.Contains(barOnScreen.min) && cam.pixelRect.Contains(barOnScreen.max);
+            Check(onScreen, $"기지 체력바가 화면 안 (x {barOnScreen.xMin:0}~{barOnScreen.xMax:0} / 화면 폭 {cam.pixelWidth})");
             DevTest.PlaceTeachingRobot(Battle, RobotRole.Melee);
             Battle.SelectRobot(sim.Robots[0].Id);
             yield return .4f;
@@ -513,12 +512,10 @@ namespace CodingGame.Defense.Editor
             var bar = Object.FindFirstObjectByType<DefenseCoreHealthBar>();
             var parts = model.GetComponentsInChildren<Renderer>(); var box = parts[0].bounds; foreach (var r in parts) box.Encapsulate(r.bounds);
             var modelRect = ScreenRect(cam, BoxCorners(box));
-            var corners = new Vector3[4]; bar.BarRect.GetWorldCorners(corners);
-            var barRect = ScreenRect(null, corners);
+            var barRect = ScreenRect(cam, BoxCorners(bar.Shown.bounds));
             float pad = Director.EditorStep.highlightPadding + 4; // the focus box: padding plus its outline
             var focusRect = Rect.MinMaxRect(barRect.xMin - pad, barRect.yMin - pad, barRect.xMax + pad, barRect.yMax + pad);
-            var canvas = bar.BarRect.GetComponentInParent<Canvas>();
-            Check(canvas.name == "PlayerCanvas" && canvas.renderMode == RenderMode.ScreenSpaceOverlay, "기지 체력바를 HUD에서 편집할 수 있음");
+            Check(!bar.GetComponentInParent<Canvas>() && bar.Shown.bounds.min.y >= box.max.y - .01f, "기지 체력바가 기지 모델 위 월드 오브젝트");
             Check(Director.EditorBridge.TryGetArea(TutorialKeys.CoreHealth, out _), "기지 체력바의 튜토리얼 집중 영역이 연결됨");
             // The position is the planner's; against the model's box (larger than the tower itself) this is only reported.
             checks.Add($"ℹ 기지 체력바 {barRect.yMin:0}~{barRect.yMax:0}px, 집중 테두리 아래끝 {focusRect.yMin:0}px, 기지 모델 상자 위끝 {modelRect.yMax:0}px — {StepId}");

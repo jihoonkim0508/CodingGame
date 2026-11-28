@@ -279,7 +279,7 @@ namespace CodingGame.Defense.Editor
                 "e.top()은 e가 속한 지네의 맨 위 마디를 돌려줍니다(지네가 아니면 e 자신). 늦게 잡을수록 마디가 늘어납니다(최대 8). e.size로 마디 수를 읽을 수 있습니다.",
                 "for e in get_enemies():\n    if e.type == Enemy.Stack:\n        shoot(e.top())\n    elif e.type == Enemy.Queue:\n        shoot(e.front())");
             Help(BlockKind.Left, BlockKind.Top, "enemy.left · 왼쪽 자식",
-                "군단 트리는 대장(뿌리) 아래로 가지가 갈라지는 이진 트리입니다. 자식이 살아 있는 마디는 피해를 받지 않고, 잎(자식이 없는 마디)부터 쓰러뜨려야 합니다.\n" +
+                "군단 트리는 대장(뿌리) 아래로 가지가 갈라지는 이진 트리입니다. 어느 마디나 피해를 받지만, 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 됩니다(하나면 1/2, 둘이면 1/4). 잎(자식이 없는 마디)은 그대로 받고, 쓰러진 마디는 아래 가지도 함께 쓰러집니다.\n" +
                 "e.left는 e의 왼쪽 자식 마디입니다. 없거나 쓰러졌으면 None이라 조건에서 거짓이 됩니다. get_enemies()에는 대장만 나오니 left·right로 내려가세요.",
                 "n = get_nearest_enemy()\nwhile n.left or n.right:\n    if n.left:\n        n = n.left\n    else:\n        n = n.right\nshoot(n)");
             Help(BlockKind.Right, BlockKind.Left, "enemy.right · 오른쪽 자식",
@@ -355,7 +355,7 @@ namespace CodingGame.Defense.Editor
                 "로봇 종류의 이름입니다. 고르는 칸에서 Melee(근접), Ranged(원거리), Tank(탱커), Utility(유틸)를 고르고 r.role과 비교할 때 씁니다.",
                 "if r.role == Robot.Utility:\n    continue");
             Help(BlockKind.WeakPoint, BlockKind.Right, "enemy.weak_point() · 약점",
-                "지금 맞힐 수 있는 부분을 돌려줍니다: 큐 지네는 맨 앞(front()), 스택 지네는 맨 위(top()), 군단 트리는 왼쪽부터 내려가 닿는 살아 있는 잎, 그 밖의 적은 자기 자신.\n" +
+                "지금 가장 잘 맞는 부분을 돌려줍니다: 큐 지네는 맨 앞(front()), 스택 지네는 맨 위(top()), 군단 트리는 왼쪽부터 내려가 닿는 살아 있는 잎(피해를 그대로 받음), 그 밖의 적은 자기 자신.\n" +
                 "3스테이지에서 e.left·e.right와 while로 트리를 손수 내려가 본 그 순회를 한 번에 해 주는 추상화예요. 손으로 먼저 해 보고, 4스테이지부터 줄여 씁니다.",
                 "e = get_nearest_enemy()\nshoot(e.weak_point())");
             helpSo.ApplyModifiedPropertiesWithoutUndo();

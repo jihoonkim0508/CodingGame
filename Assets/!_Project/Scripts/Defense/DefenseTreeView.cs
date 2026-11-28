@@ -6,8 +6,8 @@ namespace CodingGame.Defense
     // The look of a tree legion (Enemy.Tree) node on its DefenseActorView. In the simulation every node stands where the root
     // stands; here the root walks on its root legs (waddling) and each node below it sits up on its branches: depth d at
     // HeightOf(d), spread left to right by its slot as the camera sees it (so the tree always reads as a tree on screen). Each view draws the branches to its own children: brown while the child lives,
-    // withered (grey, drooping, short) once it died, with a puff of leaves that moment. A node that can be hit (no living
-    // children) glows in a pulsing halo and is tinted bright; one with living children is tinted dark like closed bark.
+    // withered (grey, drooping, short) once it died, with a puff of leaves that moment. A node that takes full damage (no
+    // living children) glows in a pulsing halo and is tinted bright; one with living children (1 / 2^k of a hit) is tinted dark like closed bark.
     // ponytail: hits, shots and death sparks still land at the root's feet (the simulation's position), not up on the branch.
     public sealed class DefenseTreeView : MonoBehaviour
     {
