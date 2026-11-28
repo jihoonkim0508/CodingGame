@@ -414,6 +414,8 @@ namespace CodingGame.Defense.Editor
                     && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("deck").objectReferenceValue) && !PlayerCanvasHas(defense, "Deck", "RobotActions")
                     && All<Canvas>(defense).First(c => c.name == "PlayerCanvas").transform.Find("Robot status").childCount == 0,
                     "the dock, the robot cards, the action menu and the Play buttons are the DeckUI module, wired to the battle, its camera and the HUD (no baked copy left)");
+                Check(HasModule(defense, UIModules.ConfirmPrefab) && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("confirm").objectReferenceValue),
+                    "the start check is the ConfirmUI module, wired to the HUD");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
                 Check(unbaked.Length == 0, "128 the battle's start-up UI is saved in the scene" + (unbaked.Length > 0 ? " (not: " + string.Join(", ", unbaked) + ")" : ""));
                 var battleCard = All<Canvas>(defense).First(c => c.name == "TutorialOverlay").GetComponentsInChildren<RectTransform>(true)

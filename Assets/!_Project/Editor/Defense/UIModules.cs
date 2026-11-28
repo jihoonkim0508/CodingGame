@@ -159,6 +159,7 @@ namespace CodingGame.Defense.Editor
             var scene = Open("Defense");
             PlaceDeck(scene);
             PlaceWave(scene);
+            PlaceConfirm(scene);
             Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
         }
@@ -234,7 +235,7 @@ namespace CodingGame.Defense.Editor
         const int OverHud = 6;
         // Under all of PlayerCanvas: the Play buttons stood at its bottom (the HUD's Robot status layer), under the combat numbers.
         const int UnderHud = 4;
-        public const string DeckPrefab = Folder + "/DeckUI.prefab";
+        public const string DeckPrefab = Folder + "/DeckUI.prefab", ConfirmPrefab = Folder + "/ConfirmUI.prefab";
 
         // A layer drawn at its own sorting order, wherever it sits among PlayerCanvas's children. Set through the serialized
         // field: Canvas.overrideSorting does not keep on a canvas that is the root while the prefab is built.
@@ -456,6 +457,74 @@ namespace CodingGame.Defense.Editor
             Wire(controller, "battle", HudField(scene, "battle"));
             Wire(controller, "battleCamera", HudField(scene, "battleCamera"));
             foreach (var hud in All<DefensePlayerHUD>(scene)) Wire(hud, "deck", controller);
+        }
+
+        // ---- the start check ----
+        public static void BuildConfirm()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(ConfirmPrefab)) BuildConfirmPrefab();
+            var scene = Open("Defense"); PlaceConfirm(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] start check module built");
+        }
+        // The dialog the HUD built at run time (BuildStartConfirm), built the same way here: a shade on its own canvas (order
+        // 90) over a paper card with the result card's title font, and 예 / 아니요 made from the result card's button. Open in
+        // the prefab with a sample line, for editing.
+        static void BuildConfirmPrefab()
+        {
+            var scene = Open("Defense");
+            var claim = All<Button>(scene).FirstOrDefault(b => b.name == "Claim" && b.transform.parent && b.transform.parent.name == "Card" && b.transform.parent.Find("Title"));
+            Check(claim, "the result card's button (Card/Claim)");
+            var titleFont = claim.transform.parent.Find("Title").GetComponent<TMP_Text>().font;
+            var root = Stretch(new GameObject("ConfirmUI", typeof(RectTransform)).GetComponent<RectTransform>());
+            try
+            {
+                var shade = Stretch(NewRect("StartConfirm", root));
+                shade.gameObject.AddComponent<Image>().color = new Color(UITheme.Night.r, UITheme.Night.g, UITheme.Night.b, .75f);
+                OwnSorting(shade.gameObject, 90); shade.gameObject.AddComponent<GraphicRaycaster>();
+                var card = NewRect("Card", shade); card.anchorMin = card.anchorMax = new Vector2(.5f, .5f); card.sizeDelta = new Vector2(640, 440);
+                UITheme.Style(card.gameObject.AddComponent<Image>(), UITheme.Card, UITheme.Paper);
+                TMP_Text Text(string text, float y, float size, float height)
+                {
+                    var label = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+                    label.rectTransform.SetParent(card, false); label.rectTransform.sizeDelta = new Vector2(560, height); label.rectTransform.anchoredPosition = new Vector2(0, y);
+                    label.font = titleFont; label.fontSize = size; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false; label.text = text;
+                    label.color = UITheme.Ink; label.textWrappingMode = TextWrappingModes.Normal;
+                    return label;
+                }
+                Button Add(string text, string name, float x, Color fill)
+                {
+                    var button = Object.Instantiate(claim, card); button.name = name;
+                    var r = (RectTransform)button.transform;
+                    r.anchorMin = r.anchorMax = new Vector2(.5f, .5f); r.sizeDelta = new Vector2(240, 66); r.anchoredPosition = new Vector2(x, -150);
+                    button.interactable = true; button.gameObject.SetActive(true); button.onClick = new Button.ButtonClickedEvent();
+                    UITheme.Style((Image)button.targetGraphic, UITheme.Button, fill);
+                    var label = button.GetComponentInChildren<TMP_Text>(); label.text = text; label.color = UITheme.Ink;
+                    return button;
+                }
+                var title = Text("아직 준비가 덜 됐어요", 160, 42, 60); title.name = "Title";
+                if (UITheme.Display) title.font = UITheme.Display;
+                var body = Text("· 배치하지 않은 로봇: 원거리 로봇 1대", 40, 25, 150); body.name = "Body"; // the battle writes what is left over
+                body.alignment = TextAlignmentOptions.MidlineLeft; body.enableAutoSizing = true;
+                body.fontSizeMin = 16; body.fontSizeMax = 25; body.lineSpacing = 12;
+                var question = Text("그래도 전투를 시작할까요?", -68, 26, 50); question.name = "Question"; question.fontStyle = FontStyles.Bold;
+                var yes = Add("예", "Yes", -130, UITheme.Primary);
+                var no = Add("아니요", "No", 130, UITheme.PaperDeep);
+                var view = root.gameObject.AddComponent<ConfirmView>();
+                var controller = root.gameObject.AddComponent<ConfirmController>();
+                Wire(view, "dialog", shade.gameObject); Wire(view, "body", body); Wire(view, "yes", yes); Wire(view, "no", no);
+                Wire(controller, "view", view);
+                SaveModule(root, ConfirmPrefab);
+            }
+            finally { Object.DestroyImmediate(root.gameObject); }
+        }
+        // Last among PlayerCanvas's children (the HUD moved it there as it opened), closed, wired to the HUD.
+        static void PlaceConfirm(Scene scene)
+        {
+            var module = Place(scene, ConfirmPrefab, PlayerCanvas(scene).childCount);
+            module.transform.SetAsLastSibling();
+            module.transform.Find("StartConfirm").gameObject.SetActive(false);
+            foreach (var hud in All<DefensePlayerHUD>(scene)) Wire(hud, "confirm", module.GetComponent<ConfirmController>());
         }
 
         // In the panel's place (after the deck, before the result), wired to the battle, the goal bar and the Esc menu.
