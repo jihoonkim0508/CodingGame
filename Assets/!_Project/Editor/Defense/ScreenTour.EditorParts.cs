@@ -122,8 +122,20 @@ namespace CodingGame.Defense.Editor
             {
                 var window = root.transform.Find("RobotCodeEditor");
                 T Part<T>(string at) where T : Component => window.Find(at) is Transform t ? t.GetComponent<T>() : null;
-                var pill = Resources.Load<Sprite>("UI/ui_pill");
-                foreach (var tab in new[] { "TabNatural", "TabBlock", "TabPython" }) if (Part<Image>("Editor/ModeTabs/" + tab) is Image image) image.sprite = pill; // sprite
+                // The tabs are drawn by their LearningCardShape (rounded geometry, no sprite): its corner and edge, and the colour of
+                // a tab not chosen.
+                foreach (var tab in new[] { "TabNatural", "TabBlock", "TabPython" })
+                {
+                    if (!(Part<Image>("Editor/ModeTabs/" + tab) is Image image)) continue;
+                    image.color = new Color(.3f, .12f, .38f);                                                                    // colour
+                    if (image.GetComponent<LearningCardShape>() is LearningCardShape shape)
+                    {
+                        var so = new SerializedObject(shape);
+                        so.FindProperty("radius").floatValue = 3; so.FindProperty("border").colorValue = UITheme.Orange; so.ApplyModifiedPropertiesWithoutUndo(); // shape
+                    }
+                }
+                foreach (var dot in window.Find("Library/Categories").GetComponentsInChildren<Image>(true).Where(i => i.name == "Dot"))
+                { dot.color = Color.white; dot.rectTransform.sizeDelta = new Vector2(14, 14); }                                // colour, size
                 if (Part<Image>("Editor/PythonInput") is Image page) page.color = new Color(.1f, .16f, .27f);                                  // colour
                 if (Part<Image>("Editor/PythonInput/Completion/Item") is Image row) { row.color = new Color(.18f, .5f, .2f); row.GetComponent<LayoutElement>().preferredHeight = 46; } // colour, size
                 if (Part<Image>("Editor/PythonInput/Text Area/Text/GutterMark") is Image mark) { mark.color = new Color(.85f, .2f, .9f); mark.rectTransform.sizeDelta = new Vector2(26, 26); } // colour, size
@@ -131,7 +143,7 @@ namespace CodingGame.Defense.Editor
                 if (Part<TMP_Text>("ProblemTip/Text") is TMP_Text tip) tip.fontSize = 24;                                                         // font size
                 if (Part<Graphic>("Editor/Workspace/Viewport/Program/DefBlock") is Graphic def) def.color = UITheme.Orange;                     // colour
                 PrefabUtility.SaveAsPrefabAsset(root, path);
-                Debug.Log("[ScreenTour] parts edited: tabs pill, Python page navy, completion row green 46 tall, gutter mark magenta 26, menu item grape 60 tall, tip text 24, def block orange");
+                Debug.Log("[ScreenTour] parts edited: tabs purple with square corners and an orange edge, block tab dots white 14, Python page navy, completion row green 46 tall, gutter mark magenta 26, menu item grape 60 tall, tip text 24, def block orange");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
             return () => { File.WriteAllText(path, before); AssetDatabase.ImportAsset(path); Debug.Log("[ScreenTour] CodeEditorUI put back"); };
