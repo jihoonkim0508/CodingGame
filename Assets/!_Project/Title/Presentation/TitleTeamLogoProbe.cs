@@ -17,8 +17,8 @@ namespace CodingGame.TitleScreen
     {
         const string Reports="C:/Users/user/Documents/ChatGPT/CodingGame/TitleScreenWork/TeamLogoReports/";
         readonly List<string> results=new List<string>();
-        Keyboard keyboard;
-        Mouse mouse;
+        [System.NonSerialized] Keyboard keyboard; // devices do not survive a script reload
+        [System.NonSerialized] Mouse mouse;
         float began;
         bool finished;
         public static string Begin()

@@ -87,7 +87,9 @@ namespace CodingGame.Defense
         public const float DragPixels = 7;
         Vector3 pan, panTarget, panVelocity;
         float dolly, dollyTarget, dollyVelocity;
-        UnityEngine.InputSystem.Controls.ButtonControl held; Vector2 pressAt, dragAt; bool dragging, groundPress;
+        // Not kept over a script reload in Play: the reload brought it back, held or not, as an empty control with no device
+        // that threw every frame (2026-11-29, CameraReloadCheck).
+        [NonSerialized] UnityEngine.InputSystem.Controls.ButtonControl held; Vector2 pressAt, dragAt; bool dragging, groundPress;
         // DefenseBattle: this left press found nothing to click (empty ground, no robot, no placement), so dragging it may pan.
         public void GrabGround() => groundPress = true;
         Bounds area = new Bounds(Vector3.zero, Vector3.one * 30);
