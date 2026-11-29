@@ -41,6 +41,8 @@ namespace CodingGame.BlockCoding
         [SerializeField, Tooltip("An item's text when it would not work on this robot (its 에러)")] Color completionWarningText = UITheme.Hex(0x808080);
         [SerializeField, Tooltip("The call's parameter hint under the caret (PythonInput/ParameterHint) and its text")] RectTransform hintBox;
         [SerializeField] TMP_Text hintLabel;
+        [SerializeField, Tooltip("The ! on a Python line with a problem (PythonInput/Text Area/Text/GutterMark), cloned per line at its x: it looks like an 오류's")] Button gutterMark;
+        [SerializeField, Tooltip("An 에러's fill and text, on the gutter's ! and the problem tip (an 오류's are the parts' own)")] Color warningFill = CommandBlockView.WarningColor, warningText = UITheme.Ink;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -1047,26 +1049,17 @@ namespace CodingGame.BlockCoding
             var band = currentLine.rectTransform; band.anchorMin = new Vector2(0, 1); band.anchorMax = Vector2.one;
             band.offsetMin = new Vector2(0, row.descender - r.yMax); band.offsetMax = new Vector2(0, row.ascender - r.yMax);
         }
-        // A ! in the gutter on each line with a problem; clicked, it shows the message again.
+        // A ! in the gutter on each line with a problem (a copy of the template, at its x, on the line's middle); clicked, it
+        // shows the message again. An 오류's looks like the template, an 에러's takes the warning colours.
         void PlaceGutterMarks()
         {
+            if (!gutterMark) return;
             var lines = Squiggles.Select(s => s.line).Distinct().ToList();
             var field = pythonInput.textComponent; var info = field.textInfo; var r = field.rectTransform.rect;
+            var mark = (RectTransform)gutterMark.transform;
             for (int i = 0; i < Math.Max(lines.Count, gutterMarks.Count); i++)
             {
-                if (i >= gutterMarks.Count)
-                {
-                    var mark = new GameObject("GutterMark", typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<Button>();
-                    var box = (RectTransform)mark.transform; box.SetParent(field.rectTransform, false);
-                    box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(.5f, .5f); box.sizeDelta = new Vector2(20, 20);
-                    mark.targetGraphic = mark.GetComponent<Image>(); ((Image)mark.targetGraphic).sprite = UITheme.Circle;
-                    var label = new GameObject("Mark", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                    label.rectTransform.SetParent(box, false); label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-                    label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-                    if (UITheme.Bold) label.font = UITheme.Bold;
-                    label.text = "!"; label.fontSize = 15; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
-                    gutterMarks.Add(mark);
-                }
+                if (i >= gutterMarks.Count) { var copy = Instantiate(gutterMark, mark.parent); copy.name = gutterMark.name; gutterMarks.Add(copy); }
                 var button = gutterMarks[i];
                 bool shown = i < lines.Count && lines[i] - 1 < info.lineCount;
                 button.gameObject.SetActive(shown);
@@ -1074,9 +1067,10 @@ namespace CodingGame.BlockCoding
                 int line = lines[i];
                 var row = info.lineInfo[line - 1];
                 bool error = Squiggles.Any(s => s.line == line && s.color == CommandBlockView.ErrorColor);
-                button.targetGraphic.color = error ? CommandBlockView.ErrorColor : CommandBlockView.WarningColor;
-                button.GetComponentInChildren<TMP_Text>().color = error ? Color.white : UITheme.Ink;
-                ((RectTransform)button.transform).anchoredPosition = new Vector2(12, (row.ascender + row.descender) * .5f - r.yMax);
+                if (button.targetGraphic) button.targetGraphic.color = error ? gutterMark.targetGraphic.color : warningFill;
+                var label = button.GetComponentInChildren<TMP_Text>(true);
+                if (label) label.color = error ? gutterMark.GetComponentInChildren<TMP_Text>(true).color : warningText;
+                ((RectTransform)button.transform).anchoredPosition = new Vector2(mark.anchoredPosition.x, (row.ascender + row.descender) * .5f - r.yMax);
                 button.onClick.RemoveAllListeners(); button.onClick.AddListener(() => ReshowLine(line));
             }
         }

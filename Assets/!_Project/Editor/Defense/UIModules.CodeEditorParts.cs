@@ -67,9 +67,11 @@ namespace CodingGame.Defense.Editor
                     Set("hintBox", hint); Set("hintLabel", PopupText(line.transform, "wait(초)  <color=#9D9D9D>〔초〕 초 기다리기</color>", codeFont));
                 }
 
+                if (!Has("gutterMark")) Set("gutterMark", GutterMark(page.textComponent.rectTransform));
+
                 so.ApplyModifiedPropertiesWithoutUndo();
                 Check(so.FindProperty("modeTabs").arraySize == 3, "CommandCodingPanel's three mode tabs");
-                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles", "completionBox", "completionItem", "hintBox", "hintLabel" })
+                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles", "completionBox", "completionItem", "hintBox", "hintLabel", "gutterMark" })
                     Check(so.FindProperty(field).objectReferenceValue is Component c && c.transform.IsChildOf(root.transform), "CommandCodingPanel." + field + " inside the module");
                 PrefabUtility.SaveAsPrefabAsset(root, CodeEditorPrefab, out bool saved);
                 Check(saved, CodeEditorPrefab + " not saved");
@@ -239,6 +241,25 @@ namespace CodingGame.Defense.Editor
             label.textWrappingMode = TextWrappingModes.NoWrap; label.alignment = TextAlignmentOptions.MidlineLeft; label.text = text;
             row.GetComponent<LayoutElement>().preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
             return label;
+        }
+
+        // The ! in the gutter (the hidden template the panel copies onto each line with a problem, at its x), as an 오류's: a red
+        // circle with a white mark.
+        static Button GutterMark(RectTransform text)
+        {
+            var mark = new GameObject("GutterMark", typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<Button>();
+            var box = (RectTransform)mark.transform; box.SetParent(text, false);
+            box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(.5f, .5f); box.sizeDelta = new Vector2(20, 20);
+            box.anchoredPosition = new Vector2(12, -14);
+            mark.targetGraphic = mark.GetComponent<Image>(); ((Image)mark.targetGraphic).sprite = UITheme.Circle;
+            mark.targetGraphic.color = CommandBlockView.ErrorColor;
+            var label = new GameObject("Mark", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(box, false); label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            if (UITheme.Bold) label.font = UITheme.Bold;
+            label.text = "!"; label.fontSize = 15; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false; label.color = Color.white;
+            mark.gameObject.SetActive(false);
+            return mark;
         }
     }
 }
