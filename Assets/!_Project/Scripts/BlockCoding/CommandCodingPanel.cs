@@ -43,6 +43,8 @@ namespace CodingGame.BlockCoding
         [SerializeField] TMP_Text hintLabel;
         [SerializeField, Tooltip("The ! on a Python line with a problem (PythonInput/Text Area/Text/GutterMark), cloned per line at its x: it looks like an 오류's")] Button gutterMark;
         [SerializeField, Tooltip("An 에러's fill and text, on the gutter's ! and the problem tip (an 오류's are the parts' own)")] Color warningFill = CommandBlockView.WarningColor, warningText = UITheme.Ink;
+        [SerializeField, Tooltip("The message beside a line with a problem (ProblemTip), in an 오류's look; it takes its text's width up to the room in the code area")] RectTransform tip;
+        [SerializeField] TMP_Text tipLabel;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -1265,7 +1267,6 @@ namespace CodingGame.BlockCoding
 
         // ---- Hover messages (blocks and Python lines) ----
         readonly HashSet<CommandBlockView> hovered = new HashSet<CommandBlockView>();
-        RectTransform tip;
         internal void HoverProblem(CommandBlockView view, bool enter)
         {
             if (enter) hovered.Add(view); else hovered.Remove(view);
@@ -1383,39 +1384,25 @@ namespace CodingGame.BlockCoding
             if (message != null) Bubble(message, BesideLine(line), SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message)));
         }
         string tipText;
+        Color tipFill, tipInk; bool tipLook;
         void ShowTip(string text, Vector3 world, bool error = true)
         {
             tipText = text;
             if (text == null) { if (tip) tip.gameObject.SetActive(false); return; }
-            if (!tip)
-            {
-                var canvas = (RectTransform)definitionPanel.GetComponentInParent<Canvas>().rootCanvas.transform;
-                tip = new GameObject("ProblemTip", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-                tip.SetParent(canvas, false);
-                tip.pivot = new Vector2(0, .5f);
-                var image = tip.GetComponent<Image>(); image.sprite = UITheme.Card; image.type = Image.Type.Sliced; image.raycastTarget = false;
-                var layout = tip.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(14, 14, 8, 15); // +7 at the bottom: ui_card ends in a 7 px shadow below its fill
-                layout.childControlWidth = layout.childControlHeight = true; layout.childAlignment = TextAnchor.MiddleCenter;
-                var fit = tip.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-                var label = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement)).GetComponent<TextMeshProUGUI>();
-                label.rectTransform.SetParent(tip, false);
-                if (UITheme.Bold) label.font = UITheme.Bold;
-                label.fontSize = 18; label.raycastTarget = false;
-                // Centred on the glyphs themselves: the line box's ascender/descender put Korean text low in the bubble.
-                label.alignment = TextAlignmentOptions.CenterGeoAligned;
-            }
-            tip.GetComponent<Image>().color = error ? CommandBlockView.ErrorColor : CommandBlockView.WarningColor;
-            var tipLabel = tip.GetComponentInChildren<TextMeshProUGUI>();
-            tipLabel.text = text; tipLabel.color = error ? Color.white : UITheme.Ink;
+            if (!tip || !tipLabel) return;
+            var image = tip.GetComponent<Image>();
+            // An 오류 in the tip's own colours, an 에러 in the warning ones.
+            if (!tipLook) { tipLook = true; tipFill = image ? image.color : Color.white; tipInk = tipLabel.color; }
+            if (image) image.color = error ? tipFill : warningFill;
+            tipLabel.text = text; tipLabel.color = error ? tipInk : warningText;
             // As wide as its text up to the room left in the workspace (560 at most, 260 at least), then it wraps and grows taller.
             var canvasRect = (RectTransform)tip.parent;
             var corners = new Vector3[4]; (workspace ? workspace : definitionPanel).GetWorldCorners(corners);
             float right = canvasRect.InverseTransformPoint(corners[2]).x - 8;
             var at = canvasRect.InverseTransformPoint(world);
-            tipLabel.textWrappingMode = TextWrappingModes.Normal;
             var element = tipLabel.GetComponent<LayoutElement>();
             element.preferredWidth = Mathf.Min(Mathf.Clamp(right - at.x - 28, 260, 560), tipLabel.GetPreferredValues(text).x + 2); element.preferredHeight = -1;
-            tip.gameObject.SetActive(true); tip.SetAsLastSibling();
+            tip.gameObject.SetActive(true);
             LayoutRebuilder.ForceRebuildLayoutImmediate(tip);
             // Hug the drawn lines: wrapped lines are narrower than the cap, and TMP's line box pads one line but not several.
             tipLabel.ForceMeshUpdate();

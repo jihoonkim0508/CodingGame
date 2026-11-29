@@ -68,10 +68,11 @@ namespace CodingGame.Defense.Editor
                 }
 
                 if (!Has("gutterMark")) Set("gutterMark", GutterMark(page.textComponent.rectTransform));
+                if (!Has("tip")) { var tip = Tip(window); Set("tip", tip); Set("tipLabel", tip.GetComponentInChildren<TMP_Text>(true)); }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
                 Check(so.FindProperty("modeTabs").arraySize == 3, "CommandCodingPanel's three mode tabs");
-                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles", "completionBox", "completionItem", "hintBox", "hintLabel", "gutterMark" })
+                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles", "completionBox", "completionItem", "hintBox", "hintLabel", "gutterMark", "tip", "tipLabel" })
                     Check(so.FindProperty(field).objectReferenceValue is Component c && c.transform.IsChildOf(root.transform), "CommandCodingPanel." + field + " inside the module");
                 PrefabUtility.SaveAsPrefabAsset(root, CodeEditorPrefab, out bool saved);
                 Check(saved, CodeEditorPrefab + " not saved");
@@ -260,6 +261,28 @@ namespace CodingGame.Defense.Editor
             label.text = "!"; label.fontSize = 15; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false; label.color = Color.white;
             mark.gameObject.SetActive(false);
             return mark;
+        }
+
+        // The message beside a line with a problem, over the whole editor (hidden), as an 오류's: a red card, white text centred on
+        // its glyphs (the line box put Korean text low), room round it (+7 at the bottom: ui_card ends in a 7 px shadow below its
+        // fill). The panel sets its text, width and place, and colours an 에러's.
+        static RectTransform Tip(RectTransform window)
+        {
+            var tip = new GameObject("ProblemTip", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
+            tip.SetParent(window, false);
+            tip.pivot = new Vector2(0, .5f);
+            var image = tip.GetComponent<Image>(); image.sprite = UITheme.Card; image.type = Image.Type.Sliced; image.raycastTarget = false; image.color = CommandBlockView.ErrorColor;
+            var layout = tip.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(14, 14, 8, 15);
+            layout.childControlWidth = layout.childControlHeight = true; layout.childAlignment = TextAnchor.MiddleCenter;
+            var fit = tip.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var label = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement)).GetComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(tip, false);
+            if (UITheme.Bold) label.font = UITheme.Bold;
+            label.fontSize = 18; label.raycastTarget = false; label.color = Color.white; label.textWrappingMode = TextWrappingModes.Normal;
+            label.alignment = TextAlignmentOptions.CenterGeoAligned;
+            label.text = "공격 대상을 넣어 주세요";
+            tip.gameObject.SetActive(false);
+            return tip;
         }
     }
 }
