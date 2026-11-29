@@ -25,6 +25,10 @@ namespace CodingGame.BlockCoding
         [SerializeField] CommandBlockView variablePrefab;
         [SerializeField] GameObject variableEmptyHint;
         [SerializeField, Tooltip("Optional hint shown while the program has no blocks.")] GameObject programEmptyHint;
+        // The editor's own parts, in CodeEditorUI.prefab (UIModules.BuildCodeEditorParts made them as this once built them at
+        // run time): the code fills in their text, colour state and place; their size, font, colours and sprites are the prefab's.
+        [Header("Parts")]
+        [SerializeField, Tooltip("The def robot_N(): block round the start anchor (Program/DefBlock), its header the name row (TitleBar); it follows the code's size")] CommandBlockShape defBlock;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -53,12 +57,11 @@ namespace CodingGame.BlockCoding
         // The def robot_N(): block round the start anchor (2026-11-25 request): a C like while's, its mouth holding the chain that
         // runs; drawn only (no CommandBlockView), so it cannot be dragged off or deleted, and the Python text is as before. Its
         // header is the name row that sat over the code area.
-        CommandBlockShape defBlock;
         RectTransform titleBar;
         float defMouth;
-        const float DefHeader = 52, DefEmptyMouth = 52;
+        public const float DefHeader = 52, DefEmptyMouth = 52;
         // The def block's top-left in the program's units: its spine and header round the start anchor.
-        static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-CommandBlockShape.ControlSpineWidth, DefHeader);
+        public static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-CommandBlockShape.ControlSpineWidth, DefHeader);
         public CommandWorkspace Workspace { get; private set; }
         public RectTransform DefBlock => defBlock ? defBlock.rectTransform : null;
         internal sealed class Draft
@@ -135,7 +138,7 @@ namespace CodingGame.BlockCoding
             functionName.onValueChanged.AddListener(_ => { CommandBlockView.FitInput(functionName, 80); Changed(); });
             CommandBlockView.FitInput(functionName, 80);
             program.Bind(this, null);
-            BuildDef();
+            SetUpDef();
             var scroll = program.GetComponentInParent<ScrollRect>(true);
             if (scroll)
             {
@@ -253,27 +256,13 @@ namespace CodingGame.BlockCoding
             LayoutRebuilder.ForceRebuildLayoutImmediate(program.Rect);
             Workspace.KeepInView(last.Rect);
         }
-        void BuildDef()
+        // The prefab's def block (its colour, the name row in it) shaped as a C with a header as tall as the code expects.
+        void SetUpDef()
         {
-            defBlock = new GameObject("DefBlock", typeof(RectTransform), typeof(CanvasRenderer), typeof(CommandBlockShape)).GetComponent<CommandBlockShape>();
-            var rect = defBlock.rectTransform;
-            rect.SetParent(program.Rect, false); rect.SetAsFirstSibling();
+            if (!defBlock) return;
             defBlock.Configure(BlockSlotKind.Statement, true, true);
             defBlock.HeaderHeight = DefHeader;
-            defBlock.color = UITheme.BlockCategories[0]; // while's and if's
             titleBar = (RectTransform)functionName.transform.parent;
-            // The name row's place over the code area goes to the code: the divider comes up to where the row began.
-            var divider = titleBar.parent ? titleBar.parent.Find("HeaderDivider") as RectTransform : null;
-            var area = program.GetComponentInParent<ScrollRect>(true);
-            if (divider && area && divider.parent == titleBar.parent && area.transform.parent == titleBar.parent)
-            {
-                float freed = titleBar.anchoredPosition.y + titleBar.rect.height * (1 - titleBar.pivot.y) - divider.anchoredPosition.y - 4;
-                divider.anchoredPosition += new Vector2(0, freed);
-                ((RectTransform)area.transform).offsetMax += new Vector2(0, freed);
-            }
-            titleBar.SetParent(rect, false);
-            // Wide enough for any name (RefreshFunctionNameSize fits the field to it); the block is as wide as what is shown.
-            CommandBlockView.Place(titleBar, 14, 6, 600, DefHeader - 12);
             defMouth = DefEmptyMouth;
             LayoutDef();
         }
@@ -562,7 +551,7 @@ namespace CodingGame.BlockCoding
             if (functionName && (sizedFunctionName != functionName.text ||
                 ((RectTransform)functionName.transform.parent).rect.width != sizedTitleWidth)) RefreshFunctionNameSize();
             if (Dragged && dragEvent != null) UpdateSnapPreview(dragEvent);
-            if (defBlock) LayoutDef();
+            if (defBlock && titleBar) LayoutDef();
         }
         void UpdateBodyPreview(PointerEventData e)
         {

@@ -37,6 +37,7 @@ namespace CodingGame.Defense.Editor
         public static void BuildCodeEditor()
         {
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(CodeEditorPrefab)) BuildCodeEditorPrefab();
+            BuildCodeEditorParts();
             var scene = Open("Defense"); PlaceCodeEditor(scene); Save(scene);
             BuildEditingScene();
             Debug.Log("[UIModules] code editor module built");
