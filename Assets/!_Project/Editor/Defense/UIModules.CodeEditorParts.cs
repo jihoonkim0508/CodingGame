@@ -55,10 +55,21 @@ namespace CodingGame.Defense.Editor
                     Set("lineNumbers", text.Find("LineNumbers").GetComponent<TMP_Text>());
                     Set("squiggles", text.Find("Squiggles").GetComponent<CodeSquiggles>());
                 }
+                var page = Field<TMP_InputField>("pythonInput");
+                var codeFont = Field<TMP_Text>("pythonPreview").font;
+                if (!Has("completionBox"))
+                {
+                    var list = Popup("Completion", page.transform);
+                    Set("completionBox", list); Set("completionItem", CompletionRow(list, codeFont));
+                    var hint = Popup("ParameterHint", page.transform);
+                    var line = new GameObject("Hint", typeof(RectTransform), typeof(LayoutElement));
+                    line.transform.SetParent(hint, false); line.GetComponent<LayoutElement>().preferredHeight = 32;
+                    Set("hintBox", hint); Set("hintLabel", PopupText(line.transform, "wait(초)  <color=#9D9D9D>〔초〕 초 기다리기</color>", codeFont));
+                }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
                 Check(so.FindProperty("modeTabs").arraySize == 3, "CommandCodingPanel's three mode tabs");
-                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles" })
+                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles", "completionBox", "completionItem", "hintBox", "hintLabel" })
                     Check(so.FindProperty(field).objectReferenceValue is Component c && c.transform.IsChildOf(root.transform), "CommandCodingPanel." + field + " inside the module");
                 PrefabUtility.SaveAsPrefabAsset(root, CodeEditorPrefab, out bool saved);
                 Check(saved, CodeEditorPrefab + " not saved");
@@ -189,6 +200,45 @@ namespace CodingGame.Defense.Editor
             squiggles.raycastTarget = false;
             root.SetActive(false);
             return input;
+        }
+
+        // A box under the caret on the Python page (hidden), VS Code's suggest widget: rounded, #252526 with a #454545 edge, its
+        // rows stacked as wide as the widest.
+        static RectTransform Popup(string name, Transform page)
+        {
+            var box = new GameObject(name, typeof(RectTransform), typeof(CommandProblemFrame), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
+            box.SetParent(page, false);
+            box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(0, 1);
+            var frame = box.GetComponent<CommandProblemFrame>(); frame.Width = 1; frame.Radius = 8; frame.color = UITheme.Hex(0x454545); frame.Fill = UITheme.Hex(0x252526); frame.raycastTarget = false;
+            var layout = box.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(8, 8, 6, 6); layout.spacing = 2;
+            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+            var fit = box.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            box.gameObject.SetActive(false);
+            return box;
+        }
+        // The completion row (the hidden template the panel clones per item): its colour is the chosen row's, its text's an item
+        // that works.
+        static Image CompletionRow(RectTransform list, TMP_FontAsset font)
+        {
+            var row = new GameObject("Item", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            row.transform.SetParent(list, false);
+            var image = row.GetComponent<Image>(); image.color = UITheme.Hex(0x04395E);
+            row.GetComponent<LayoutElement>().preferredHeight = 34;
+            PopupText(row.transform, "get_nearest_enemy()   <size=80%><color=#9D9D9D>가장 가까운 적</color></size>", font);
+            row.SetActive(false);
+            return image;
+        }
+        static TMP_Text PopupText(Transform row, string text, TMP_FontAsset font)
+        {
+            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement)).GetComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(row, false);
+            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(10, 0); label.rectTransform.offsetMax = new Vector2(-10, 0);
+            label.GetComponent<LayoutElement>().ignoreLayout = true;
+            label.font = font; label.fontSize = 19; label.richText = true; label.raycastTarget = false; label.color = UITheme.Hex(0xD4D4D4);
+            label.textWrappingMode = TextWrappingModes.NoWrap; label.alignment = TextAlignmentOptions.MidlineLeft; label.text = text;
+            row.GetComponent<LayoutElement>().preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
+            return label;
         }
     }
 }

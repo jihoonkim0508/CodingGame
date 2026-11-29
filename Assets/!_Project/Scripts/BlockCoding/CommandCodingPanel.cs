@@ -36,6 +36,11 @@ namespace CodingGame.BlockCoding
         [SerializeField] Image currentLine;
         [SerializeField] TMP_Text coloured, lineNumbers;
         [SerializeField] CodeSquiggles squiggles;
+        [SerializeField, Tooltip("The completion list under the word being typed (PythonInput/Completion) and its row, cloned per item: the template's colour is the chosen row's, its text's an item that works")] RectTransform completionBox;
+        [SerializeField] Image completionItem;
+        [SerializeField, Tooltip("An item's text when it would not work on this robot (its 에러)")] Color completionWarningText = UITheme.Hex(0x808080);
+        [SerializeField, Tooltip("The call's parameter hint under the caret (PythonInput/ParameterHint) and its text")] RectTransform hintBox;
+        [SerializeField] TMP_Text hintLabel;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -1179,7 +1184,6 @@ namespace CodingGame.BlockCoding
         // ---- Completion list and parameter hint ----
         List<CodeCompletion.Item> completion = new List<CodeCompletion.Item>();
         int completionStart, completionIndex;
-        RectTransform completionBox, hintBox;
         int savedCaret = -1;
         public IReadOnlyList<CodeCompletion.Item> CompletionItems => completion;
         public bool CompletionOpen => completion.Count > 0;
@@ -1215,62 +1219,39 @@ namespace CodingGame.BlockCoding
         public void MoveCompletion(int step) { if (completion.Count > 0) { completionIndex = (completionIndex + step + completion.Count) % completion.Count; DrawCompletion(); } }
         void DrawCompletion()
         {
-            if (!pythonInput) return;
-            if (!completionBox) completionBox = Popup("Completion");
-            if (!hintBox) hintBox = Popup("ParameterHint");
-            foreach (Transform row in completionBox) Destroy(row.gameObject);
+            if (!pythonInput || !completionBox || !completionItem || !hintBox || !hintLabel) return;
+            foreach (Transform row in completionBox) if (row != completionItem.transform) { row.gameObject.SetActive(false); Destroy(row.gameObject); }
             completionBox.gameObject.SetActive(completion.Count > 0);
             hintBox.gameObject.SetActive(completion.Count == 0 && HintText != null);
             // The list starts under the word being completed; the hint under the caret.
             Vector2 at = CaretPoint(completion.Count > 0 ? completionStart : pythonInput.caretPosition);
+            var ink = completionItem.GetComponentInChildren<TMP_Text>(true).color;
             for (int i = 0; i < completion.Count; i++)
             {
                 var item = completion[i];
-                bool chosen = i == completionIndex;
-                var row = new GameObject("Item", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-                row.transform.SetParent(completionBox, false);
-                row.GetComponent<Image>().color = chosen ? Dark(0x04395E) : Color.clear;
-                row.GetComponent<LayoutElement>().preferredHeight = 34;
+                var row = Instantiate(completionItem, completionBox);
+                row.name = completionItem.name; row.gameObject.SetActive(true);
+                // The chosen row in the template's colour, the others clear (they still take the click off the page).
+                row.color = i == completionIndex ? completionItem.color : Color.clear;
                 // ! for ⚠: the code font has no warning sign.
-                var label = PopupText(row.transform, (item.Warning != null ? "<color=#FFC81A>!</color> " : "") + item.Text + "   <size=80%><color=#9D9D9D>" +
+                var label = row.GetComponentInChildren<TMP_Text>(true);
+                FitRow(label, (item.Warning != null ? "<color=#FFC81A>!</color> " : "") + item.Text + "   <size=80%><color=#9D9D9D>" +
                     item.Label + (item.Warning != null ? " · " + item.Warning : "") + "</color></size>");
-                label.color = item.Warning != null ? Dark(0x808080) : Dark(0xD4D4D4);
+                label.color = item.Warning != null ? completionWarningText : ink;
             }
             completionBox.anchoredPosition = at;
             if (hintBox.gameObject.activeSelf)
             {
-                foreach (Transform row in hintBox) Destroy(row.gameObject);
-                var line = new GameObject("Hint", typeof(RectTransform), typeof(LayoutElement));
-                line.transform.SetParent(hintBox, false); line.GetComponent<LayoutElement>().preferredHeight = 32;
                 int words = HintText.IndexOf("  ", StringComparison.Ordinal);
-                PopupText(line.transform, words < 0 ? HintText : HintText.Substring(0, words) + "<color=#9D9D9D>" + HintText.Substring(words) + "</color>").color = Dark(0xD4D4D4);
+                FitRow(hintLabel, words < 0 ? HintText : HintText.Substring(0, words) + "<color=#9D9D9D>" + HintText.Substring(words) + "</color>");
                 hintBox.anchoredPosition = at;
             }
         }
-        RectTransform Popup(string name)
+        // A popup row's text, the row as wide as it (the box takes its widest row).
+        static void FitRow(TMP_Text label, string text)
         {
-            var box = new GameObject(name, typeof(RectTransform), typeof(CommandProblemFrame), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-            box.SetParent(pythonInput.transform, false);
-            box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(0, 1);
-            // VS Code's suggest widget: rounded, #252526 with a #454545 edge.
-            var frame = box.GetComponent<CommandProblemFrame>(); frame.Width = 1; frame.Radius = 8; frame.color = Dark(0x454545); frame.Fill = Dark(0x252526); frame.raycastTarget = false;
-            var layout = box.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(8, 8, 6, 6); layout.spacing = 2;
-            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
-            var fit = box.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            box.gameObject.SetActive(false);
-            return box;
-        }
-        TMP_Text PopupText(Transform parent, string text)
-        {
-            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(parent, false);
-            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = new Vector2(10, 0); label.rectTransform.offsetMax = new Vector2(-10, 0);
-            label.GetComponent<LayoutElement>().ignoreLayout = true;
-            label.font = pythonPreview.font; label.fontSize = 19; label.richText = true; label.raycastTarget = false;
-            label.textWrappingMode = TextWrappingModes.NoWrap; label.alignment = TextAlignmentOptions.MidlineLeft; label.text = text;
-            parent.GetComponent<LayoutElement>().preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
-            return label;
+            label.text = text;
+            if (label.transform.parent.TryGetComponent<LayoutElement>(out var row)) row.preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
         }
         // Just under the caret, in the input's top-left space.
         Vector2 CaretPoint(int index)
