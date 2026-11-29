@@ -19,7 +19,7 @@ namespace CodingGame.TitleScreen
     {
         const string Reports="C:/Users/user/Documents/ChatGPT/CodingGame/TitleScreenWork/MouseMenuReports/";
         readonly List<string> results=new List<string>();
-        Mouse mouse;Keyboard keyboard;Gamepad gamepad;
+        [System.NonSerialized] Mouse mouse;[System.NonSerialized] Keyboard keyboard;[System.NonSerialized] Gamepad gamepad; // devices do not survive a script reload
         bool finished;
         float began;
         public static string Begin()

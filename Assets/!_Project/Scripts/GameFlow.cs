@@ -9,9 +9,10 @@ namespace CodingGame
     public sealed class GameFlow : MonoBehaviour
     {
         public const string TitleScene = "Title", StageScene = "Stage", DefenseScene = "Defense";
-        const float FadeSeconds = 0.35f;
+        const float FadeSeconds = 0.35f; // without the FadeUI module
         static GameFlow instance;
-        Image fade;
+        // The FadeUI module (UI/Modules/Common/Resources/FadeUI.prefab), made under this canvas before the first scene.
+        UI.FadeView fade;
         // The title's music (Resources/Music/title, CC0: Resources/Music/CREDITS.txt), under the interface sounds; it plays only on
         // the title and fades with the screen.
         AudioSource music;
@@ -46,13 +47,8 @@ namespace CodingGame
             scaler.matchWidthOrHeight = .5f;
             gameObject.AddComponent<GraphicRaycaster>();
 
-            fade = new GameObject("Fade", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
-            var rect = fade.rectTransform;
-            rect.SetParent(transform, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.sizeDelta = Vector2.zero;
-            fade.color = Color.black;
+            var module = Resources.Load<GameObject>("FadeUI");
+            fade = module ? Instantiate(module, transform, false).GetComponent<UI.FadeView>() : null;
             music = VolumeSettings.Route(gameObject.AddComponent<AudioSource>());
             music.loop = true; music.playOnAwake = false; music.spatialBlend = 0; music.volume = 0;
             music.clip = Resources.Load<AudioClip>("Music/title");
@@ -156,8 +152,7 @@ namespace CodingGame
         // there (the Editor compiles shaders in the background and draws them blank until done), not in sight.
         IEnumerator FadeInAfterLoad()
         {
-            fade.gameObject.SetActive(true);
-            fade.color = Color.black;
+            if (fade) fade.Show(1, true);
             Loading = true; // also the first scene, or one loaded without LoadScene
             ShowLoading();
             for (int frame = 0; frame < 3; frame++) yield return null;
@@ -175,17 +170,16 @@ namespace CodingGame
             yield return null;
             yield return FadeTo(0f);
             changingScene = false;
-            fade.raycastTarget = false;
-            fade.gameObject.SetActive(false);
+            if (fade) fade.Hide();
         }
 
         IEnumerator FadeTo(float target)
         {
-            float start = fade.color.a;
-            for (float elapsed = 0f; elapsed < FadeSeconds;)
+            float start = fade ? fade.Alpha : target, seconds = fade ? fade.Seconds : FadeSeconds;
+            for (float elapsed = 0f; elapsed < seconds;)
             {
                 elapsed += Time.unscaledDeltaTime;
-                SetFade(Mathf.Lerp(start, target, elapsed / FadeSeconds));
+                SetFade(Mathf.Lerp(start, target, elapsed / seconds));
                 yield return null;
             }
             SetFade(target);
@@ -193,10 +187,7 @@ namespace CodingGame
 
         void SetFade(float alpha)
         {
-            Color color = fade.color;
-            color.a = alpha;
-            fade.color = color;
-            fade.raycastTarget = alpha > 0.001f || changingScene;
+            if (fade) fade.Show(alpha, alpha > 0.001f || changingScene);
             music.volume = MusicVolume * (1 - alpha);
         }
 
@@ -204,7 +195,6 @@ namespace CodingGame
         {
             changingScene = true;
             if (delay > 0) yield return new WaitForSecondsRealtime(delay);
-            fade.gameObject.SetActive(true);
             yield return FadeTo(1f);
             Loading = true; blackOnly = BlackOnly(sceneName);
             ShowLoading();
