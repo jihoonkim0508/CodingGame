@@ -32,6 +32,10 @@ namespace CodingGame.BlockCoding
         [SerializeField, Tooltip("자연어, 블록, 파이썬 (Editor/ModeTabs), in that order; a tab not chosen keeps the prefab's colours")] Button[] modeTabs = Array.Empty<Button>();
         [SerializeField, Tooltip("The chosen tab's fill and text")] Color tabChosen = UITheme.Sky, tabChosenText = UITheme.Ink;
         [SerializeField, Tooltip("The block list, faded and shut while the Python tab is up")] CanvasGroup library;
+        [SerializeField, Tooltip("The Python tab's page over the code area (Editor/PythonInput). Its own text is clear (it places the caret and the selection); the layers on it are the current line's band, the coloured copy, the line numbers and the underlines")] TMP_InputField pythonInput;
+        [SerializeField] Image currentLine;
+        [SerializeField] TMP_Text coloured, lineNumbers;
+        [SerializeField] CodeSquiggles squiggles;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -930,7 +934,11 @@ namespace CodingGame.BlockCoding
                 var mode = (CodingMode)i;
                 modeTabs[i].onClick.AddListener(() => SetMode(mode));
             }
-            BuildPythonInput();
+            if (pythonInput)
+            {
+                pythonInput.onValueChanged.AddListener(_ => PythonEdited());
+                pythonInput.onValidateInput = ValidatePython;
+            }
             Mode = chosenMode;
             ShowTabs();
             Enter(false);
@@ -1001,77 +1009,12 @@ namespace CodingGame.BlockCoding
         }
 
         // ---- The Python tab ----
-        TMP_InputField pythonInput;
-        CodeSquiggles squiggles;
         Dictionary<CodeBlock, int> pythonLines = new Dictionary<CodeBlock, int>();
         public PythonSyntaxError SyntaxError { get; private set; }
         public string PythonText => pythonInput ? pythonInput.text : null;
         public bool PythonFocused => pythonInput && pythonInput.isFocused;
         bool pythonDirty; float pythonEdited;
         const float ReadDelay = .5f;
-        void BuildPythonInput()
-        {
-            var resources = new TMP_DefaultControls.Resources();
-            var root = TMP_DefaultControls.CreateInputField(resources);
-            root.name = "PythonInput";
-            var box = (RectTransform)root.transform;
-            box.SetParent(workspace.parent, false);
-            box.SetSiblingIndex(workspace.GetSiblingIndex() + 1);
-            box.anchorMin = workspace.anchorMin; box.anchorMax = workspace.anchorMax; box.pivot = workspace.pivot;
-            box.anchoredPosition = workspace.anchoredPosition; box.sizeDelta = workspace.sizeDelta;
-            // VS Code Dark+: #1E1E1E page, #D4D4D4 text, a #858585 line-number gutter, white caret.
-            var back = root.GetComponent<Image>();
-            back.sprite = UITheme.Card; back.type = Image.Type.Sliced; back.color = Dark(0x1E1E1E);
-            pythonInput = root.GetComponent<TMP_InputField>();
-            pythonInput.lineType = TMP_InputField.LineType.MultiLineNewline;
-            pythonInput.richText = false;
-            pythonInput.restoreOriginalTextOnEscape = false;
-            pythonInput.resetOnDeActivation = false;
-            pythonInput.caretWidth = 2; pythonInput.customCaretColor = true; pythonInput.caretColor = Color.white;
-            pythonInput.selectionColor = Dark(0x264F78);
-            var area = pythonInput.textViewport;
-            area.offsetMin = new Vector2(8, 16); area.offsetMax = new Vector2(-22, -16);
-            foreach (var text in new[] { pythonInput.textComponent, pythonInput.placeholder as TMP_Text })
-            {
-                if (!text) continue;
-                text.font = pythonPreview.font; text.fontSize = 21; text.alignment = TextAlignmentOptions.TopLeft;
-                text.textWrappingMode = TextWrappingModes.NoWrap; text.lineSpacing = 18; text.color = Dark(0xD4D4D4);
-                text.margin = new Vector4(Gutter, 0, 0, 0);
-            }
-            if (pythonInput.placeholder is TMP_Text hint) { hint.text = "여기에 파이썬 코드를 입력하세요. 두 글자를 치거나 Ctrl+Space를 누르면 자동 완성이 떠요."; hint.color = Dark(0x6A6A6A); hint.fontStyle = FontStyles.Normal; }
-            pythonInput.onValueChanged.AddListener(_ => PythonEdited());
-            pythonInput.onValidateInput = ValidatePython;
-            // The field's own glyphs are clear (it still places the caret and selection by them); the coloured copy, the
-            // current line's band, the line numbers and the underlines are its children, so they scroll with it.
-            var field = pythonInput.textComponent;
-            field.color = Color.clear;
-            RectTransform Layer(GameObject layer)
-            {
-                var r = (RectTransform)layer.transform; r.SetParent(field.rectTransform, false);
-                r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; r.pivot = field.rectTransform.pivot;
-                return r;
-            }
-            currentLine = new GameObject("CurrentLine", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            Layer(currentLine.gameObject); currentLine.color = Dark(0x2A2D2E); currentLine.raycastTarget = false;
-            TMP_Text Copy(string name, TextAlignmentOptions alignment)
-            {
-                var copy = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                Layer(copy.gameObject);
-                copy.font = field.font; copy.fontSize = field.fontSize; copy.lineSpacing = field.lineSpacing; copy.alignment = alignment;
-                copy.textWrappingMode = TextWrappingModes.NoWrap; copy.richText = true; copy.raycastTarget = false; copy.margin = field.margin;
-                return copy;
-            }
-            coloured = Copy("Coloured", TextAlignmentOptions.TopLeft); coloured.color = Dark(0xD4D4D4);
-            lineNumbers = Copy("LineNumbers", TextAlignmentOptions.TopRight); lineNumbers.color = Dark(0x858585);
-            lineNumbers.margin = Vector4.zero; lineNumbers.rectTransform.anchorMax = new Vector2(0, 1); lineNumbers.rectTransform.sizeDelta = new Vector2(Gutter - 14, 0); lineNumbers.rectTransform.pivot = new Vector2(0, lineNumbers.rectTransform.pivot.y);
-            squiggles = new GameObject("Squiggles", typeof(RectTransform), typeof(CodeSquiggles)).GetComponent<CodeSquiggles>();
-            Layer(squiggles.gameObject);
-            squiggles.raycastTarget = false;
-            root.SetActive(false);
-        }
-        const float Gutter = 58;
-        Image currentLine;
-        TMP_Text coloured, lineNumbers;
         readonly List<Button> gutterMarks = new List<Button>();
         static Color Dark(int rgb) => UITheme.Hex(rgb);
         // The coloured copy, line numbers, current line band and gutter ! marks for the text as it is now.
@@ -1368,7 +1311,7 @@ namespace CodingGame.BlockCoding
             if (line < 1 || line > info.lineCount) return field.rectTransform.TransformPoint(field.rectTransform.rect.center);
             var row = info.lineInfo[line - 1];
             float x = row.lastVisibleCharacterIndex >= row.firstCharacterIndex && row.lastVisibleCharacterIndex < info.characterCount
-                ? info.characterInfo[row.lastVisibleCharacterIndex].xAdvance : field.rectTransform.rect.xMin + Gutter;
+                ? info.characterInfo[row.lastVisibleCharacterIndex].xAdvance : field.rectTransform.rect.xMin + field.margin.x;
             return field.rectTransform.TransformPoint(new Vector3(x + 18, (row.ascender + row.descender) / 2));
         }
 

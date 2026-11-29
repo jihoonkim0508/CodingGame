@@ -45,9 +45,20 @@ namespace CodingGame.Defense.Editor
                     Set("library", list.TryGetComponent<CanvasGroup>(out var group) ? group : list.gameObject.AddComponent<CanvasGroup>());
                 }
 
+                if (!Has("pythonInput"))
+                {
+                    var input = PythonInput(workspace, Field<TMP_Text>("pythonPreview").font);
+                    var text = input.textComponent.transform;
+                    Set("pythonInput", input);
+                    Set("currentLine", text.Find("CurrentLine").GetComponent<Image>());
+                    Set("coloured", text.Find("Coloured").GetComponent<TMP_Text>());
+                    Set("lineNumbers", text.Find("LineNumbers").GetComponent<TMP_Text>());
+                    Set("squiggles", text.Find("Squiggles").GetComponent<CodeSquiggles>());
+                }
+
                 so.ApplyModifiedPropertiesWithoutUndo();
                 Check(so.FindProperty("modeTabs").arraySize == 3, "CommandCodingPanel's three mode tabs");
-                foreach (var field in new[] { "defBlock", "library" })
+                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles" })
                     Check(so.FindProperty(field).objectReferenceValue is Component c && c.transform.IsChildOf(root.transform), "CommandCodingPanel." + field + " inside the module");
                 PrefabUtility.SaveAsPrefabAsset(root, CodeEditorPrefab, out bool saved);
                 Check(saved, CodeEditorPrefab + " not saved");
@@ -117,6 +128,67 @@ namespace CodingGame.Defense.Editor
                 tabs[i] = tab;
             }
             return tabs;
+        }
+
+        // The Python tab's page over the code area (hidden), in VS Code Dark+: a #1E1E1E page, #D4D4D4 text, a #858585 line-number
+        // gutter, a white caret. The field's own glyphs are clear (it still places the caret and the selection by them); the
+        // current line's band, the coloured copy, the line numbers and the underlines are layers on its text, so they scroll
+        // with it.
+        const float Gutter = 58; // room left of the text for the line numbers and the ! marks
+        static TMP_InputField PythonInput(RectTransform workspace, TMP_FontAsset font)
+        {
+            var root = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
+            root.name = "PythonInput";
+            var box = (RectTransform)root.transform;
+            box.SetParent(workspace.parent, false);
+            box.SetSiblingIndex(workspace.GetSiblingIndex() + 1);
+            box.anchorMin = workspace.anchorMin; box.anchorMax = workspace.anchorMax; box.pivot = workspace.pivot;
+            box.anchoredPosition = workspace.anchoredPosition; box.sizeDelta = workspace.sizeDelta;
+            var back = root.GetComponent<Image>();
+            back.sprite = UITheme.Card; back.type = Image.Type.Sliced; back.color = UITheme.Hex(0x1E1E1E);
+            var input = root.GetComponent<TMP_InputField>();
+            input.lineType = TMP_InputField.LineType.MultiLineNewline;
+            input.richText = false;
+            input.restoreOriginalTextOnEscape = false;
+            input.resetOnDeActivation = false;
+            input.caretWidth = 2; input.customCaretColor = true; input.caretColor = Color.white;
+            input.selectionColor = UITheme.Hex(0x264F78);
+            var area = input.textViewport;
+            area.offsetMin = new Vector2(8, 16); area.offsetMax = new Vector2(-22, -16);
+            foreach (var text in new[] { input.textComponent, input.placeholder as TMP_Text })
+            {
+                if (!text) continue;
+                text.font = font; text.fontSize = 21; text.alignment = TextAlignmentOptions.TopLeft;
+                text.textWrappingMode = TextWrappingModes.NoWrap; text.lineSpacing = 18; text.color = UITheme.Hex(0xD4D4D4);
+                text.margin = new Vector4(Gutter, 0, 0, 0);
+            }
+            if (input.placeholder is TMP_Text hint) { hint.text = "여기에 파이썬 코드를 입력하세요. 두 글자를 치거나 Ctrl+Space를 누르면 자동 완성이 떠요."; hint.color = UITheme.Hex(0x6A6A6A); hint.fontStyle = FontStyles.Normal; }
+            var field = input.textComponent;
+            field.color = Color.clear;
+            RectTransform Layer(GameObject layer)
+            {
+                var r = (RectTransform)layer.transform; r.SetParent(field.rectTransform, false);
+                r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; r.pivot = field.rectTransform.pivot;
+                return r;
+            }
+            var currentLine = new GameObject("CurrentLine", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            Layer(currentLine.gameObject); currentLine.color = UITheme.Hex(0x2A2D2E); currentLine.raycastTarget = false;
+            TMP_Text Copy(string name, TextAlignmentOptions alignment)
+            {
+                var copy = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+                Layer(copy.gameObject);
+                copy.font = field.font; copy.fontSize = field.fontSize; copy.lineSpacing = field.lineSpacing; copy.alignment = alignment;
+                copy.textWrappingMode = TextWrappingModes.NoWrap; copy.richText = true; copy.raycastTarget = false; copy.margin = field.margin;
+                return copy;
+            }
+            Copy("Coloured", TextAlignmentOptions.TopLeft).color = UITheme.Hex(0xD4D4D4);
+            var lineNumbers = Copy("LineNumbers", TextAlignmentOptions.TopRight); lineNumbers.color = UITheme.Hex(0x858585);
+            lineNumbers.margin = Vector4.zero; lineNumbers.rectTransform.anchorMax = new Vector2(0, 1); lineNumbers.rectTransform.sizeDelta = new Vector2(Gutter - 14, 0); lineNumbers.rectTransform.pivot = new Vector2(0, lineNumbers.rectTransform.pivot.y);
+            var squiggles = new GameObject("Squiggles", typeof(RectTransform), typeof(CodeSquiggles)).GetComponent<CodeSquiggles>();
+            Layer(squiggles.gameObject);
+            squiggles.raycastTarget = false;
+            root.SetActive(false);
+            return input;
         }
     }
 }
