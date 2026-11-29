@@ -81,8 +81,7 @@ namespace CodingGame.Defense.Editor
             // What the HUD built the first time it needed it (the wave call, combat numbers, the leak glow, Play buttons,
             // the result banner and stars, 디버's corner, debrief cards, the Esc menu, the stage-restart button).
             SaveSprite("LeakEdgeGlow", FeedbackView.EdgeGlowTexture()); // the FeedbackUI module's leak glow
-            var triangle = SaveSprite("PlayTriangle", DefensePlayerHUD.PlayTriangleTexture());
-            foreach (var hud in All<DefensePlayerHUD>(scene)) { hud.BakeParts(triangle); EditorUtility.SetDirty(hud); }
+            SaveSprite("PlayTriangle", CodeChipView.PlayTriangleTexture()); // the code chips' ▶ (CodeChipUI)
             var guideSurprised = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobotSurprised.png"); // the boss warning's 디버
             // 127: the system alarm (1-1's boot alert) and the boss warning, with their textures and the alarm's letter
             // material as assets.
@@ -383,8 +382,7 @@ namespace CodingGame.Defense.Editor
                 Check(left.Length == 0, $"126 the battle's body texts are saved in Pretendard Bold ({left.Length} left)");
                 Check(!File.ReadAllText("Assets/!_Project/Scripts/Defense/DefenseBattle.cs").Contains("UITheme.BoldBody"), "126 no body-font pass when the battle starts");
                 Check(GoalBanner(defense).GetComponent<Canvas>(), "132 the goal banner has its own canvas");
-                var unbaked = All<DefensePlayerHUD>(defense).Where(c => !c.PartsBaked).Select(c => c.name)
-                    .Concat(All<DefenseAttackPreview>(defense).Where(c => !c.Baked).Select(c => c.name))
+                var unbaked = All<DefenseAttackPreview>(defense).Where(c => !c.Baked).Select(c => c.name)
                     .Concat(All<TutorialPointer>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<TutorialSystemAlert>(defense).Where(c => !c.Baked).Select(c => c.name))
                     .Concat(All<DefenseBossWarning>(defense).Where(c => !c.Baked).Select(c => c.name)).ToArray();
@@ -399,7 +397,7 @@ namespace CodingGame.Defense.Editor
                 Check(HasModule(defense, UIModules.DeckPrefab) && All<DeckController>(defense).All(c => { var so = new SerializedObject(c);
                     return so.FindProperty("battle").objectReferenceValue && so.FindProperty("battleCamera").objectReferenceValue; })
                     && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("deck").objectReferenceValue) && !PlayerCanvasHas(defense, "Deck", "RobotActions")
-                    && All<Canvas>(defense).First(c => c.name == "PlayerCanvas").transform.Find("Robot status").childCount == 0,
+                    && !PlayerCanvasHas(defense, "Robot status"),
                     "the dock, the robot cards, the action menu and the Play buttons are the DeckUI module, wired to the battle, its camera and the HUD (no baked copy left)");
                 Check(HasModule(defense, UIModules.ResultPrefab) && All<ResultController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue)
                     && !PlayerCanvasHas(defense, "Reward", "Result banner"),
@@ -413,6 +411,13 @@ namespace CodingGame.Defense.Editor
                     "combat numbers, kill coins, the leak glow and the placement error are the FeedbackUI module, wired to the battle, its camera, the coin count and the HUD (no baked copy left)");
                 Check(HasModule(defense, UIModules.ConfirmPrefab) && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("confirm").objectReferenceValue),
                     "the start check is the ConfirmUI module, wired to the HUD");
+                Check(HasModule(defense, UIModules.HeaderPrefab) && HasModule(defense, UIModules.TooltipPrefab) && HasModule(defense, UIModules.CodeChipPrefab) && HasModule(defense, UIModules.PrototypeEndPrefab)
+                    && All<HeaderController>(defense).All(c => new SerializedObject(c).FindProperty("battle").objectReferenceValue)
+                    && All<CodeChipController>(defense).All(c => { var so = new SerializedObject(c); return so.FindProperty("battle").objectReferenceValue && so.FindProperty("battleCamera").objectReferenceValue; })
+                    && All<DefensePlayerHUD>(defense).All(h => new SerializedObject(h).FindProperty("codeChips").objectReferenceValue)
+                    && All<DefenseTooltip>(defense).All(t => t.GetComponent<TooltipView>()) && !PlayerCanvasHas(defense, "Header", "Tooltip", "Robot status")
+                    && AssetDatabase.LoadAssetAtPath<GameObject>(UIModules.FadePrefab) && Resources.Load<GameObject>("FadeUI"),
+                    "the top bar, the hover card, the code chips and the prototype's end are the HeaderUI, TooltipUI, CodeChipUI and PrototypeEndUI modules, wired (no baked copy left); the fade is FadeUI in Resources");
                 Check(File.Exists(UIModules.EditingScene) && EditorBuildSettings.scenes.All(s => s.path != UIModules.EditingScene), "UI.unity holds the modules for editing and is not in Build Settings");
                 Check(File.Exists(UIScreenModules.RobotsScene) && File.Exists(UIScreenModules.EnemiesScene) && EditorBuildSettings.scenes.All(s => !s.path.StartsWith(UIScreenModules.EditFolder)),
                     "the edit scenes Robots and Enemies exist and are not in Build Settings");

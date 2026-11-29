@@ -18,7 +18,7 @@ namespace CodingGame.TitleScreen
     {
         const string Reports = "C:/Users/user/Documents/ChatGPT/CodingGame/TitleScreenWork/HoverReports/";
         readonly List<string> results = new List<string>();
-        Mouse mouse;
+        [System.NonSerialized] Mouse mouse; // a device does not survive a script reload
         bool finished;
         float began;
         public static string Begin()

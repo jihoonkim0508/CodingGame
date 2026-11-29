@@ -17,7 +17,8 @@ namespace CodingGame.Defense.Editor
         public const string Target = UIModules.Folder + "/TargetUI.prefab", EscMenu = UIModules.Folder + "/EscMenuUI.prefab";
         static readonly string[] Edited = { Target, EscMenu, UIScreenModules.MenuPrefab, UIScreenModules.CardPart,
             UIModules.WavePrefab, UIModules.DeckPrefab, UIModules.ResultPrefab, UIModules.GuidePrefab, UIModules.ConfirmPrefab, UIModules.FeedbackPrefab,
-            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab, UIModules.TutorialPrefab, UIModules.BossWarningPrefab, UIModules.TeamBoardPrefab };
+            UIModules.CodeEditorPrefab, UIModules.InventoryPrefab, UIModules.BlockHelpPrefab, UIModules.TutorialPrefab, UIModules.BossWarningPrefab, UIModules.TeamBoardPrefab,
+            UIModules.HeaderPrefab, UIModules.TooltipPrefab, UIModules.CodeChipPrefab, UIModules.PrototypeEndPrefab, UIModules.FadePrefab };
 
         public static Action Apply()
         {
@@ -143,6 +144,42 @@ namespace CodingGame.Defense.Editor
                 panel.anchoredPosition += new Vector2(40, 30); // position
                 var title = panel.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 8; // font size
                 Debug.Log($"[UIModuleEdits] TeamBoardUI: panel green at {panel.anchoredPosition}, title {title.fontSize}");
+            });
+            // The rest of the HUD (phase 4).
+            Edit(UIModules.HeaderPrefab, root =>
+            {
+                var bar = root.transform.Find("Header");
+                bar.GetComponent<Image>().color = new Color(1, .8f, .9f); // colour
+                var status = bar.Find("Counters").GetComponent<TMP_Text>(); status.fontSize += 8; status.fontSizeMax += 8; // font size
+                ((RectTransform)bar.Find("Stat3")).anchoredPosition += new Vector2(-60, 0); // position
+                Debug.Log($"[UIModuleEdits] HeaderUI: bar pink, status {status.fontSizeMax}, 코인 60 px left");
+            });
+            Edit(UIModules.TooltipPrefab, root =>
+            {
+                var panel = (RectTransform)root.transform.Find("Tooltip");
+                panel.GetComponent<Image>().color = new Color(1, .85f, .6f); // colour
+                panel.sizeDelta += new Vector2(80, 0); // size
+                var title = panel.Find("Title").GetComponent<TMP_Text>(); title.fontSize += 8; // font size
+                Debug.Log($"[UIModuleEdits] TooltipUI: card orange, {panel.sizeDelta.x} wide, title {title.fontSize}");
+            });
+            Edit(UIModules.CodeChipPrefab, root =>
+            {
+                var chip = root.transform.Find("Chips/Chip");
+                chip.GetComponent<Image>().color = new Color(.35f, .08f, .3f, .92f); // colour
+                var line = chip.Find("Line").GetComponent<TMP_Text>(); line.fontSize += 7; // font size
+                Debug.Log($"[UIModuleEdits] CodeChipUI: chip plum, line {line.fontSize}");
+            });
+            Edit(UIModules.PrototypeEndPrefab, root =>
+            {
+                var cover = root.transform.Find("Cover");
+                cover.GetComponent<Image>().color = new Color(.05f, .12f, .3f); // colour
+                var text = cover.Find("Text").GetComponent<TMP_Text>(); text.fontSize = 64; text.color = new Color(1, .86f, .4f); // font size, colour
+                Debug.Log($"[UIModuleEdits] PrototypeEndUI: cover navy, words yellow at {text.fontSize}");
+            });
+            Edit(UIModules.FadePrefab, root =>
+            {
+                root.transform.Find("Fade").GetComponent<Image>().color = new Color(.12f, .2f, .45f); // colour
+                Debug.Log("[UIModuleEdits] FadeUI: cover dark blue");
             });
             return () =>
             {

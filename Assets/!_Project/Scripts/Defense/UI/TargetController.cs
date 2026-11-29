@@ -9,11 +9,13 @@ namespace CodingGame.Defense
     // bar never covers the line. What sits under the bar's place keeps clear of it: other modules ask Drop how far their
     // parts must move down (WaveController: the next-wave panel and the pause/speed buttons, each group as one), and the i
     // (block guide, a header part set on the scene's instance) moves below it only when the bar, as wide as its line, comes
-    // within gap px of it sideways.
+    // within gap px of it sideways. A goal too long for one line (4-1's) stretches to the header bar's width (HeaderUI) and
+    // wraps, the bar growing taller; what is kept below it moves down with it.
     public sealed class TargetController : MonoBehaviour
     {
         [SerializeField] TargetView view;
         [SerializeField] DefenseBattle battle;
+        [SerializeField, Tooltip("The HeaderUI module: a long goal stretches to its bar's width")] HeaderController header;
         [SerializeField, Tooltip("The i: below the bar only when the bar reaches over it")] RectTransform[] beside = Array.Empty<RectTransform>();
         [SerializeField] float gap = 8;
 
@@ -35,7 +37,7 @@ namespace CodingGame.Defense
             string goal = sim.Lesson?.goal;
             var line = battle.Tutorial ? battle.Tutorial.DialogueView : null;
             bool show = !string.IsNullOrEmpty(goal) && sim.Phase != BattlePhase.Reward && !ended && !(line && line.IsVisible && (line.AtTop || line.IsCentered));
-            if (show) view.Show(goal); else view.Hide();
+            if (show) view.Show(goal, header ? header.Width : 0); else view.Hide();
             if (show != shown || view.Refitted) // the i by the bar's new width
             {
                 shown = show;

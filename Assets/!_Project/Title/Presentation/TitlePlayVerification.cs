@@ -18,8 +18,8 @@ namespace CodingGame.TitleScreen
         string reports;
         float began;
         bool finished;
-        Keyboard keyboard;
-        Mouse mouse;
+        [System.NonSerialized] Keyboard keyboard; // devices do not survive a script reload
+        [System.NonSerialized] Mouse mouse;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
