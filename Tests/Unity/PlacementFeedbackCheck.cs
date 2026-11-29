@@ -61,7 +61,7 @@ public static class PlacementFeedbackCheck
         var shooter = battle.RobotDefinition(ranged);
         tip.Show(shooter.displayName, shooter.description, anchor, false);
         Canvas.ForceUpdateCanvases();
-        var tipData = new SerializedObject(tip);
+        var tipData = new SerializedObject(new SerializedObject(tip).FindProperty("view").objectReferenceValue); // the TooltipUI module's view
         var description = (TMP_Text)tipData.FindProperty("description").objectReferenceValue;
         description.ForceMeshUpdate();
         Require(description.preferredHeight <= description.rectTransform.rect.height + 1, "Tooltip description fits");
