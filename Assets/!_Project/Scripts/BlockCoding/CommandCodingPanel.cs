@@ -29,6 +29,9 @@ namespace CodingGame.BlockCoding
         // run time): the code fills in their text, colour state and place; their size, font, colours and sprites are the prefab's.
         [Header("Parts")]
         [SerializeField, Tooltip("The def robot_N(): block round the start anchor (Program/DefBlock), its header the name row (TitleBar); it follows the code's size")] CommandBlockShape defBlock;
+        [SerializeField, Tooltip("자연어, 블록, 파이썬 (Editor/ModeTabs), in that order; a tab not chosen keeps the prefab's colours")] Button[] modeTabs = Array.Empty<Button>();
+        [SerializeField, Tooltip("The chosen tab's fill and text")] Color tabChosen = UITheme.Sky, tabChosenText = UITheme.Ink;
+        [SerializeField, Tooltip("The block list, faded and shut while the Python tab is up")] CanvasGroup library;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -381,7 +384,7 @@ namespace CodingGame.BlockCoding
         {
             if (history == null || history.index < 0) throw new ArgumentException("편집 기록이 비어 있습니다.");
             Initialize(); History = history; quietProblems = true; HideTip();
-            try { RestoreHistory(false); if (modeTabs.Length > 0) Enter(false); }
+            try { RestoreHistory(false); if (tabsOn) Enter(false); }
             finally { quietProblems = false; }
             ShowDefAtTopLeft();
         }
@@ -455,7 +458,7 @@ namespace CodingGame.BlockCoding
             }
             finally { updating = false; loading = false; }
             quietProblems = true; HideTip(); // a message of the code that was there goes with it
-            try { Changed(); if (modeTabs.Length > 0) Enter(false); }
+            try { Changed(); if (tabsOn) Enter(false); }
             finally { quietProblems = false; }
             ShowDefAtTopLeft();
         }
@@ -908,47 +911,25 @@ namespace CodingGame.BlockCoding
             }
         }
 
-        Button[] modeTabs = Array.Empty<Button>();
-        static readonly string[] ModeNames = { "자연어", "블록", "파이썬" };
         RectTransform workspace;
-        CanvasGroup library;
-        // The tabs at the right end of the 코딩 작업 공간 header (the strip above `def name():`), in the look of the header's buttons (look: 비우기).
-        public void AddModeTabs(Button look)
+        bool tabsOn;
+        Color[] tabIdle, tabIdleText;
+        // The tabs at the right end of the 코딩 작업 공간 header (the prefab's Editor/ModeTabs, in the order of CodingMode) start
+        // working: the host's editor has the three tabs (without this call the panel stays on blocks).
+        public void UseModeTabs()
         {
             Initialize();
-            if (modeTabs.Length > 0 || !look) return;
+            if (tabsOn || modeTabs.Length == 0) return;
+            tabsOn = true;
             workspace = (RectTransform)program.GetComponentInParent<ScrollRect>(true).transform;
-            var row = new GameObject("ModeTabs", typeof(RectTransform), typeof(HorizontalLayoutGroup)).GetComponent<RectTransform>();
-            row.SetParent(workspace.parent, false); // Editor, the card whose header holds WorkspaceLabel
-            // The header is the 45px above TitleBar; the label's line is centred 25 down.
-            row.anchorMin = row.anchorMax = row.pivot = Vector2.one;
-            row.sizeDelta = new Vector2(3 * 78 + 2 * 6, 34);
-            row.anchoredPosition = new Vector2(-22, -8);
-            var layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 6; layout.childAlignment = TextAnchor.MiddleRight;
-            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            modeTabs = new Button[ModeNames.Length];
-            for (int i = 0; i < ModeNames.Length; i++)
+            // A tab not chosen looks as the prefab has it.
+            tabIdle = modeTabs.Select(tab => tab.targetGraphic ? tab.targetGraphic.color : Color.white).ToArray();
+            tabIdleText = modeTabs.Select(tab => tab.GetComponentInChildren<TMP_Text>(true) is TMP_Text label ? label.color : Color.white).ToArray();
+            for (int i = 0; i < modeTabs.Length; i++)
             {
-                var tab = Instantiate(look, row);
-                tab.name = "Tab" + (CodingMode)i;
-                tab.onClick.RemoveAllListeners();
-                foreach (Transform child in tab.transform) if (!child.GetComponent<TMP_Text>()) child.gameObject.SetActive(false);
-                var size = tab.GetComponent<LayoutElement>();
-                if (!size) size = tab.gameObject.AddComponent<LayoutElement>();
-                ((RectTransform)tab.transform).sizeDelta = new Vector2(78, 34);
-                size.minWidth = size.preferredWidth = 78; size.minHeight = size.preferredHeight = 34; size.flexibleWidth = 0;
-                var label = tab.GetComponentInChildren<TMP_Text>(true);
-                label.text = ModeNames[i];
-                label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one; label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-                label.alignment = TextAlignmentOptions.Center;
                 var mode = (CodingMode)i;
-                tab.onClick.AddListener(() => SetMode(mode));
-                modeTabs[i] = tab;
+                modeTabs[i].onClick.AddListener(() => SetMode(mode));
             }
-            var paletteContent = palette.Length > 0 && palette[0].view ? palette[0].view.transform.parent : null;
-            var libraryRoot = paletteContent ? paletteContent.GetComponentInParent<ScrollRect>(true) : null;
-            if (libraryRoot && !libraryRoot.TryGetComponent(out library)) library = libraryRoot.gameObject.AddComponent<CanvasGroup>();
             BuildPythonInput();
             Mode = chosenMode;
             ShowTabs();
@@ -972,12 +953,13 @@ namespace CodingGame.BlockCoding
         public void FlushPython() { if (Mode == CodingMode.Python && pythonDirty) ReadPython(); CloseCompletion(); HideTip(); }
         void ShowTabs()
         {
+            if (!tabsOn) return;
             for (int i = 0; i < modeTabs.Length; i++)
             {
                 bool chosen = (int)Mode == i;
-                if (modeTabs[i].targetGraphic) modeTabs[i].targetGraphic.color = chosen ? UITheme.Sky : new Color(.08f, .15f, .21f);
+                if (modeTabs[i].targetGraphic) modeTabs[i].targetGraphic.color = chosen ? tabChosen : tabIdle[i];
                 var label = modeTabs[i].GetComponentInChildren<TMP_Text>(true);
-                if (label) label.color = chosen ? UITheme.Ink : new Color(.85f, .94f, 1);
+                if (label) label.color = chosen ? tabChosenText : tabIdleText[i];
             }
         }
         // Entering a tab: its record as left when the commit is still the one it was left at, else rebuilt from the commit

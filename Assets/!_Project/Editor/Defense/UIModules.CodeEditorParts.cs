@@ -28,10 +28,26 @@ namespace CodingGame.Defense.Editor
                 var functionName = Field<TMP_InputField>("functionName");
                 Check(program && functionName, "the panel's program and name field");
 
+                var window = (RectTransform)panel.transform;
+                var workspace = (RectTransform)program.GetComponentInParent<ScrollRect>(true).transform;
+
                 if (!Has("defBlock")) Set("defBlock", DefBlock(program.Rect, functionName));
+                if (so.FindProperty("modeTabs").arraySize == 0)
+                {
+                    var tabs = ModeTabs(workspace, window.Find("Automatic").GetComponent<Button>());
+                    var p = so.FindProperty("modeTabs"); p.arraySize = tabs.Length;
+                    for (int i = 0; i < tabs.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = tabs[i];
+                }
+                if (!Has("library"))
+                {
+                    var first = (CommandBlockView)so.FindProperty("palette").GetArrayElementAtIndex(0).FindPropertyRelative("view").objectReferenceValue;
+                    var list = first.transform.parent.GetComponentInParent<ScrollRect>(true);
+                    Set("library", list.TryGetComponent<CanvasGroup>(out var group) ? group : list.gameObject.AddComponent<CanvasGroup>());
+                }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
-                foreach (var field in new[] { "defBlock" })
+                Check(so.FindProperty("modeTabs").arraySize == 3, "CommandCodingPanel's three mode tabs");
+                foreach (var field in new[] { "defBlock", "library" })
                     Check(so.FindProperty(field).objectReferenceValue is Component c && c.transform.IsChildOf(root.transform), "CommandCodingPanel." + field + " inside the module");
                 PrefabUtility.SaveAsPrefabAsset(root, CodeEditorPrefab, out bool saved);
                 Check(saved, CodeEditorPrefab + " not saved");
@@ -66,6 +82,41 @@ namespace CodingGame.Defense.Editor
             float width = Mathf.Max(LayoutUtility.GetPreferredWidth(titleBar) + 28, CommandBlockShape.ControlSpineWidth + 160);
             CommandBlockView.Place(rect, origin.x, -origin.y, width, CommandCodingPanel.DefHeader + CommandCodingPanel.DefEmptyMouth + CommandBlockShape.ControlFooterHeight);
             return def;
+        }
+
+        // 자연어, 블록, 파이썬 at the right end of the 코딩 작업 공간 header in the look of the header's buttons (look: 비우기), their
+        // icons hidden, in the colours of a tab not chosen (the panel colours the chosen one).
+        static Button[] ModeTabs(RectTransform workspace, Button look)
+        {
+            string[] names = { "자연어", "블록", "파이썬" };
+            var row = new GameObject("ModeTabs", typeof(RectTransform), typeof(HorizontalLayoutGroup)).GetComponent<RectTransform>();
+            row.SetParent(workspace.parent, false); // Editor, the card whose header holds WorkspaceLabel
+            row.anchorMin = row.anchorMax = row.pivot = Vector2.one;
+            row.sizeDelta = new Vector2(3 * 78 + 2 * 6, 34);
+            row.anchoredPosition = new Vector2(-22, -8);
+            var layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6; layout.childAlignment = TextAnchor.MiddleRight;
+            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            var tabs = new Button[names.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                var tab = Object.Instantiate(look, row);
+                tab.name = "Tab" + (CodingMode)i;
+                tab.onClick.RemoveAllListeners();
+                foreach (Transform child in tab.transform) if (!child.GetComponent<TMP_Text>()) child.gameObject.SetActive(false);
+                var size = tab.GetComponent<LayoutElement>();
+                if (!size) size = tab.gameObject.AddComponent<LayoutElement>();
+                ((RectTransform)tab.transform).sizeDelta = new Vector2(78, 34);
+                size.minWidth = size.preferredWidth = 78; size.minHeight = size.preferredHeight = 34; size.flexibleWidth = 0;
+                var label = tab.GetComponentInChildren<TMP_Text>(true);
+                label.text = names[i];
+                label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one; label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+                label.alignment = TextAlignmentOptions.Center;
+                if (tab.targetGraphic) tab.targetGraphic.color = new Color(.08f, .15f, .21f);
+                label.color = new Color(.85f, .94f, 1);
+                tabs[i] = tab;
+            }
+            return tabs;
         }
     }
 }
