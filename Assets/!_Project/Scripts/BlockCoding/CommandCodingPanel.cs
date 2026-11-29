@@ -45,6 +45,11 @@ namespace CodingGame.BlockCoding
         [SerializeField, Tooltip("An 에러's fill and text, on the gutter's ! and the problem tip (an 오류's are the parts' own)")] Color warningFill = CommandBlockView.WarningColor, warningText = UITheme.Ink;
         [SerializeField, Tooltip("The message beside a line with a problem (ProblemTip), in an 오류's look; it takes its text's width up to the room in the code area")] RectTransform tip;
         [SerializeField] TMP_Text tipLabel;
+        [SerializeField, Tooltip("The right-click menu over the editor (Block menu): its clear sheet shuts it on a click elsewhere, its box goes to the pointer, its button is cloned per item and its red note shows when a paste cannot go")] GameObject menu;
+        [SerializeField] RectTransform menuBox;
+        [SerializeField] Button menuItem;
+        [SerializeField] RectTransform menuNote;
+        [SerializeField, Tooltip("삭제's fill (the other items keep the button's own)")] Color menuDanger = UITheme.Coral;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -730,8 +735,7 @@ namespace CodingGame.BlockCoding
         // it was clicked if the inventory still holds every block in them, and warns when it does not.
         public Func<bool> CanCopy { get; set; }
         List<CodeBlock> clipboard;
-        GameObject menu;
-        public bool MenuOpen => menu;
+        public bool MenuOpen => menu && menu.activeSelf;
         internal void RightClick(CommandBlockView block, PointerEventData e)
         {
             if (!block || block.IsPalette || block.Owner == null) return;
@@ -789,20 +793,20 @@ namespace CodingGame.BlockCoding
             return true;
         }
         Vector2 menuScreen; Camera menuCamera;
+        int menuShown; bool menuWired;
         void OpenMenu(Vector2 screen, Camera camera, List<(string label, Action act)> items)
         {
             CloseMenu();
             menuScreen = screen; menuCamera = camera;
             var box = MenuBox();
+            if (!box || !menuItem) return;
             foreach (var (label, act) in items)
             {
-                var button = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-                button.transform.SetParent(box, false);
-                var size = button.GetComponent<LayoutElement>(); size.preferredWidth = 150; size.preferredHeight = 46;
-                var image = UITheme.Style(button.GetComponent<Image>(), UITheme.Button, label == "삭제" ? UITheme.Coral : UITheme.Sky);
-                var click = button.GetComponent<Button>(); click.targetGraphic = image;
-                click.onClick.AddListener(() => { CloseMenu(); act(); });
-                Text(button.transform, label, 22, Color.white);
+                var button = Instantiate(menuItem, box);
+                button.name = label; button.gameObject.SetActive(true);
+                if (label == "삭제" && button.targetGraphic) button.targetGraphic.color = menuDanger;
+                button.onClick.AddListener(() => { CloseMenu(); act(); });
+                if (button.GetComponentInChildren<TMP_Text>(true) is TMP_Text text) text.text = label;
             }
         }
         // A red note where the menu was, for two seconds (the status line under the code is easy to miss).
@@ -810,52 +814,42 @@ namespace CodingGame.BlockCoding
         {
             ShowMessage(text); CloseMenu();
             var box = MenuBox(false);
-            var note = new GameObject("Note", typeof(RectTransform), typeof(LayoutElement));
-            note.transform.SetParent(box, false);
-            var size = note.GetComponent<LayoutElement>(); size.preferredWidth = 330; size.preferredHeight = 44;
-            Text(note.transform, text, 20, UITheme.Hex(0xE03131));
-            StartCoroutine(CloseLater(menu));
+            if (!box || !menuNote) return;
+            var note = Instantiate(menuNote, box);
+            note.name = menuNote.name; note.gameObject.SetActive(true);
+            if (note.GetComponentInChildren<TMP_Text>(true) is TMP_Text label) label.text = text;
+            StartCoroutine(CloseLater(menuShown));
         }
-        System.Collections.IEnumerator CloseLater(GameObject note)
+        System.Collections.IEnumerator CloseLater(int shown)
         {
             yield return new WaitForSecondsRealtime(2);
-            if (note && note == menu) CloseMenu();
+            if (shown == menuShown) CloseMenu();
         }
-        // The menu on the root canvas over everything; under it a clear sheet that shuts it on a click anywhere else.
+        // The prefab's menu over the editor, its box at the pointer; modal, its clear sheet shuts it on a click anywhere else.
         RectTransform MenuBox(bool modal = true)
         {
-            var canvas = (RectTransform)definitionPanel.GetComponentInParent<Canvas>().rootCanvas.transform;
-            menu = new GameObject("Block menu", typeof(RectTransform));
-            var root = (RectTransform)menu.transform; root.SetParent(canvas, false);
-            root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
-            if (modal)
+            if (!menu || !menuBox) return null;
+            if (!menuWired && menu.TryGetComponent<EventTrigger>(out var trigger))
             {
-                var sheet = menu.AddComponent<Image>(); sheet.color = Color.clear;
-                var trigger = menu.AddComponent<EventTrigger>();
                 var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
                 click.callback.AddListener(_ => CloseMenu()); trigger.triggers.Add(click);
             }
-            var box = new GameObject("Box", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-            box.SetParent(root, false); box.anchorMin = box.anchorMax = new Vector2(.5f, .5f); box.pivot = new Vector2(0, 1);
+            menuWired = true; menuShown++;
+            if (menu.TryGetComponent<Image>(out var sheet)) sheet.enabled = modal;
+            if (menu.TryGetComponent<EventTrigger>(out var shut)) shut.enabled = modal;
+            menu.SetActive(true);
+            var root = (RectTransform)menu.transform;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, menuScreen, menuCamera, out var point);
-            box.anchoredPosition = point + new Vector2(4, -4) - root.rect.center;
-            var image = box.GetComponent<Image>(); image.sprite = UITheme.Card; image.type = Image.Type.Sliced; image.color = UITheme.Paper;
-            var layout = box.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(10, 10, 10, 10); layout.spacing = 6;
-            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            var fit = box.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            root.SetAsLastSibling();
-            return box;
+            menuBox.anchoredPosition = point + new Vector2(4, -4) - root.rect.center;
+            return menuBox;
         }
-        static void Text(Transform parent, string text, float size, Color color)
+        public void CloseMenu()
         {
-            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(parent, false);
-            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-            if (UITheme.Bold) label.font = UITheme.Bold;
-            label.text = text; label.fontSize = size; label.color = color; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
+            if (!MenuOpen) return;
+            foreach (Transform child in menuBox)
+                if (!(menuItem && child == menuItem.transform) && child != menuNote) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
+            menu.SetActive(false);
         }
-        public void CloseMenu() { if (menu) Destroy(menu); menu = null; }
         public void DeleteOne(CommandBlockView block)
         {
             if (!block || block.IsPalette || block.Owner == null) return;
@@ -1025,7 +1019,6 @@ namespace CodingGame.BlockCoding
         bool pythonDirty; float pythonEdited;
         const float ReadDelay = .5f;
         readonly List<Button> gutterMarks = new List<Button>();
-        static Color Dark(int rgb) => UITheme.Hex(rgb);
         // The coloured copy, line numbers, current line band and gutter ! marks for the text as it is now.
         void PaintPython()
         {

@@ -69,11 +69,16 @@ namespace CodingGame.Defense.Editor
 
                 if (!Has("gutterMark")) Set("gutterMark", GutterMark(page.textComponent.rectTransform));
                 if (!Has("tip")) { var tip = Tip(window); Set("tip", tip); Set("tipLabel", tip.GetComponentInChildren<TMP_Text>(true)); }
+                if (!Has("menu"))
+                {
+                    var (menu, box, item, note) = Menu(window);
+                    Set("menu", menu); Set("menuBox", box); Set("menuItem", item); Set("menuNote", note);
+                }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
                 Check(so.FindProperty("modeTabs").arraySize == 3, "CommandCodingPanel's three mode tabs");
-                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles", "completionBox", "completionItem", "hintBox", "hintLabel", "gutterMark", "tip", "tipLabel" })
-                    Check(so.FindProperty(field).objectReferenceValue is Component c && c.transform.IsChildOf(root.transform), "CommandCodingPanel." + field + " inside the module");
+                foreach (var field in new[] { "defBlock", "library", "pythonInput", "currentLine", "coloured", "lineNumbers", "squiggles", "completionBox", "completionItem", "hintBox", "hintLabel", "gutterMark", "tip", "tipLabel", "menu", "menuBox", "menuItem", "menuNote" })
+                    Check(so.FindProperty(field).objectReferenceValue is Object o && (o is Component c ? c.transform : ((GameObject)o).transform).IsChildOf(root.transform), "CommandCodingPanel." + field + " inside the module");
                 PrefabUtility.SaveAsPrefabAsset(root, CodeEditorPrefab, out bool saved);
                 Check(saved, CodeEditorPrefab + " not saved");
                 Debug.Log("[UIModules] code editor parts in " + CodeEditorPrefab);
@@ -283,6 +288,47 @@ namespace CodingGame.Defense.Editor
             label.text = "공격 대상을 넣어 주세요";
             tip.gameObject.SetActive(false);
             return tip;
+        }
+
+        // The right-click menu over the whole editor (hidden, the window's last child): a clear sheet that shuts it on a click
+        // anywhere else (the panel turns it off for the red note), the paper box the panel moves to the pointer, a sky button
+        // (the hidden template the panel copies per item; 삭제 takes its coral) and the hidden red note for a paste that cannot go.
+        static (GameObject menu, RectTransform box, Button item, RectTransform note) Menu(RectTransform window)
+        {
+            var menu = new GameObject("Block menu", typeof(RectTransform), typeof(Image), typeof(UnityEngine.EventSystems.EventTrigger));
+            var root = (RectTransform)menu.transform; root.SetParent(window, false);
+            root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
+            menu.GetComponent<Image>().color = Color.clear;
+            var box = new GameObject("Box", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
+            box.SetParent(root, false); box.anchorMin = box.anchorMax = new Vector2(.5f, .5f); box.pivot = new Vector2(0, 1);
+            var image = box.GetComponent<Image>(); image.sprite = UITheme.Card; image.type = Image.Type.Sliced; image.color = UITheme.Paper;
+            var layout = box.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(10, 10, 10, 10); layout.spacing = 6;
+            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            var fit = box.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var item = new GameObject("Item", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+            item.transform.SetParent(box, false);
+            var size = item.GetComponent<LayoutElement>(); size.preferredWidth = 150; size.preferredHeight = 46;
+            var button = item.GetComponent<Button>(); button.targetGraphic = UITheme.Style(item.GetComponent<Image>(), UITheme.Button, UITheme.Sky);
+            MenuText(item.transform, "복사", 22, Color.white);
+            item.SetActive(false);
+
+            var note = new GameObject("Note", typeof(RectTransform), typeof(LayoutElement));
+            note.transform.SetParent(box, false);
+            var noteSize = note.GetComponent<LayoutElement>(); noteSize.preferredWidth = 330; noteSize.preferredHeight = 44;
+            MenuText(note.transform, "블록이 없어서 배치할 수 없어요.", 20, UITheme.Hex(0xE03131));
+            note.SetActive(false);
+            menu.SetActive(false);
+            return (menu, box, button, (RectTransform)note.transform);
+        }
+        static void MenuText(Transform parent, string text, float size, Color color)
+        {
+            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(parent, false);
+            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            if (UITheme.Bold) label.font = UITheme.Bold;
+            label.text = text; label.fontSize = size; label.color = color; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
         }
     }
 }
