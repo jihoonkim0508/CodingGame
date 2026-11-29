@@ -1,6 +1,6 @@
 # 명령어 블록 → Python 3
 
-Defense 씬의 코드 편집기(`RobotCodeEditor` 프리팹)가 쓰는 블록 트리 시스템이다.
+Defense 씬의 코드 편집기(`UI/Modules/CodeEditorUI.prefab`, 그 안의 `RobotCodeEditor` 패널)가 쓰는 블록 트리 시스템이다.
 구성 요소와 책임은 [Docs/구조.md](../../../../Docs/구조.md)를 본다.
 
 - `BlockProgram.cs`: `BlockKind`, `CodeBlock`(인자·본문 트리), 비교 연산자·숫자 정규화 헬퍼
