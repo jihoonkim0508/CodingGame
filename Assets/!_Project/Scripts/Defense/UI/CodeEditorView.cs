@@ -16,7 +16,7 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("The editor window, shown while a robot's code (or the team board) is open")] GameObject window;
         [SerializeField] CommandCodingPanel panel;
         [SerializeField] TMP_Text title;
-        [SerializeField, Tooltip("닫기, 비우기 (the Python/block tabs copy its look) and the tutorial's hint")] Button close, clear, hint;
+        [SerializeField, Tooltip("닫기, 비우기 and the tutorial's hint")] Button close, clear, hint;
         [SerializeField] GameObject hintPopup;
         [SerializeField] TMP_Text hintText;
         [SerializeField, Tooltip("Shown instead of the text when the hint's code has a picture (TutorialHintPictures)")] Image hintPicture;
@@ -28,7 +28,6 @@ namespace CodingGame.Defense
 
         public event Action CloseClicked, ClearClicked, HintClicked;
         public CommandCodingPanel Panel => panel;
-        public Button Clear => clear;
         public bool IsOpen => window && window.activeSelf;
         public bool HintOpen => hintPopup && hintPopup.activeSelf;
 

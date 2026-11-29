@@ -25,6 +25,32 @@ namespace CodingGame.BlockCoding
         [SerializeField] CommandBlockView variablePrefab;
         [SerializeField] GameObject variableEmptyHint;
         [SerializeField, Tooltip("Optional hint shown while the program has no blocks.")] GameObject programEmptyHint;
+        // The editor's own parts, in CodeEditorUI.prefab (UIModules.BuildCodeEditorParts made them as this once built them at
+        // run time): the code fills in their text, colour state and place; their size, font, colours and sprites are the prefab's.
+        [Header("Parts")]
+        [SerializeField, Tooltip("On each block tab (Library/Categories/CategoryN/Dot) a dot of its blocks' colour, hidden while the tab is chosen")] Image[] tabDots = Array.Empty<Image>();
+        [SerializeField, Tooltip("The def robot_N(): block round the start anchor (Program/DefBlock), its header the name row (TitleBar); it follows the code's size")] CommandBlockShape defBlock;
+        [SerializeField, Tooltip("자연어, 블록, 파이썬 (Editor/ModeTabs), in that order; a tab not chosen keeps the prefab's colours")] Button[] modeTabs = Array.Empty<Button>();
+        [SerializeField, Tooltip("The chosen tab's fill and text")] Color tabChosen = UITheme.Sky, tabChosenText = UITheme.Ink;
+        [SerializeField, Tooltip("The block list, faded and shut while the Python tab is up")] CanvasGroup library;
+        [SerializeField, Tooltip("The Python tab's page over the code area (Editor/PythonInput). Its own text is clear (it places the caret and the selection); the layers on it are the current line's band, the coloured copy, the line numbers and the underlines")] TMP_InputField pythonInput;
+        [SerializeField] Image currentLine;
+        [SerializeField] TMP_Text coloured, lineNumbers;
+        [SerializeField] CodeSquiggles squiggles;
+        [SerializeField, Tooltip("The completion list under the word being typed (PythonInput/Completion) and its row, cloned per item: the template's colour is the chosen row's, its text's an item that works")] RectTransform completionBox;
+        [SerializeField] Image completionItem;
+        [SerializeField, Tooltip("An item's text when it would not work on this robot (its 에러)")] Color completionWarningText = UITheme.Hex(0x808080);
+        [SerializeField, Tooltip("The call's parameter hint under the caret (PythonInput/ParameterHint) and its text")] RectTransform hintBox;
+        [SerializeField] TMP_Text hintLabel;
+        [SerializeField, Tooltip("The ! on a Python line with a problem (PythonInput/Text Area/Text/GutterMark), cloned per line at its x: it looks like an 오류's")] Button gutterMark;
+        [SerializeField, Tooltip("An 에러's fill and text, on the gutter's ! and the problem tip (an 오류's are the parts' own)")] Color warningFill = CommandBlockView.WarningColor, warningText = UITheme.Ink;
+        [SerializeField, Tooltip("The message beside a line with a problem (ProblemTip), in an 오류's look; it takes its text's width up to the room in the code area")] RectTransform tip;
+        [SerializeField] TMP_Text tipLabel;
+        [SerializeField, Tooltip("The right-click menu over the editor (Block menu): its clear sheet shuts it on a click elsewhere, its box goes to the pointer, its button is cloned per item and its red note shows when a paste cannot go")] GameObject menu;
+        [SerializeField] RectTransform menuBox;
+        [SerializeField] Button menuItem;
+        [SerializeField] RectTransform menuNote;
+        [SerializeField, Tooltip("삭제's fill (the other items keep the button's own)")] Color menuDanger = UITheme.Coral;
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
@@ -37,7 +63,6 @@ namespace CodingGame.BlockCoding
         CommandDropZone gapZone;
         readonly List<Vector2> ghostOffsets = new List<Vector2>();
         readonly Vector3[] dragCorners = new Vector3[4];
-        readonly List<Image> tabDots = new List<Image>();
         CommandDropZone selected;
         int selectedIndex = -1;
         CommandDropZone snapTarget;
@@ -53,12 +78,11 @@ namespace CodingGame.BlockCoding
         // The def robot_N(): block round the start anchor (2026-11-25 request): a C like while's, its mouth holding the chain that
         // runs; drawn only (no CommandBlockView), so it cannot be dragged off or deleted, and the Python text is as before. Its
         // header is the name row that sat over the code area.
-        CommandBlockShape defBlock;
         RectTransform titleBar;
         float defMouth;
-        const float DefHeader = 52, DefEmptyMouth = 52;
+        public const float DefHeader = 52, DefEmptyMouth = 52;
         // The def block's top-left in the program's units: its spine and header round the start anchor.
-        static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-CommandBlockShape.ControlSpineWidth, DefHeader);
+        public static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-CommandBlockShape.ControlSpineWidth, DefHeader);
         public CommandWorkspace Workspace { get; private set; }
         public RectTransform DefBlock => defBlock ? defBlock.rectTransform : null;
         internal sealed class Draft
@@ -135,7 +159,7 @@ namespace CodingGame.BlockCoding
             functionName.onValueChanged.AddListener(_ => { CommandBlockView.FitInput(functionName, 80); Changed(); });
             CommandBlockView.FitInput(functionName, 80);
             program.Bind(this, null);
-            BuildDef();
+            SetUpDef();
             var scroll = program.GetComponentInParent<ScrollRect>(true);
             if (scroll)
             {
@@ -152,47 +176,12 @@ namespace CodingGame.BlockCoding
             {
                 int category = i;
                 categoryButtons[i].onClick.AddListener(() => { ShowCategory(category); CategoryChosen?.Invoke(category); });
-                // Tab names in Jalnan like the other labels, and on a paper tab a dot of its blocks' colour (비주얼_레퍼런스.md 3).
-                var label = categoryButtons[i].GetComponentInChildren<TMP_Text>(true);
-                if (label && UITheme.Display) { label.font = UITheme.Display; label.fontStyle &= ~FontStyles.Bold; label.fontSize = 16; label.margin = new Vector4(14, 0, 0, 0); }
-                var dot = new GameObject("Dot", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                dot.rectTransform.SetParent(categoryButtons[i].transform, false);
-                dot.rectTransform.anchorMin = dot.rectTransform.anchorMax = new Vector2(0, .5f);
-                dot.rectTransform.sizeDelta = new Vector2(9, 9); dot.rectTransform.anchoredPosition = new Vector2(14, 0);
-                dot.sprite = UITheme.Circle; dot.color = UITheme.BlockCategories[Mathf.Min(i, UITheme.BlockCategories.Length - 1)]; dot.raycastTarget = false;
-                tabDots.Add(dot);
             }
-            Breathe();
             // The shortcut line sits on the blue backdrop: bold, outlined and 18 px at least (3.7:1 bare white).
             if (UITheme.Bold && UITheme.Caption) { status.font = UITheme.Bold; status.fontSharedMaterial = UITheme.Caption; status.fontSize = Mathf.Max(18, status.fontSize); }
             selected = program;
             ShowCategory(0);
             Changed();
-        }
-        // Room to breathe (play feedback: no padding looked cramped; the palette's edge also clipped the blocks' outlines, which
-        // are drawn 3 px outside them): tabs squarer than pills and a little apart, the palette inset from its card with a
-        // margin round its blocks and one column the width of the card, and the code area plain paper without the grid.
-        void Breathe()
-        {
-            const float Inset = 12;
-            var tabs = categoryButtons.Length > 0 && categoryButtons[0] ? categoryButtons[0].transform.parent as RectTransform : null;
-            if (tabs)
-            {
-                tabs.sizeDelta = new Vector2(-2 * Inset, tabs.sizeDelta.y);
-                if (tabs.TryGetComponent<HorizontalLayoutGroup>(out var row)) row.spacing = 6;
-            }
-            var content = palette.Length > 0 && palette[0].view ? palette[0].view.transform.parent as RectTransform : null;
-            if (content && content.parent is RectTransform viewport)
-            {
-                viewport.sizeDelta = new Vector2(-2 * Inset, viewport.sizeDelta.y);
-                content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1);
-                content.sizeDelta = new Vector2(0, content.sizeDelta.y);
-                // Left and top room for the outlines and shadows; the counts take the right edge (CommandBlockView.LateUpdate).
-                if (content.TryGetComponent<VerticalLayoutGroup>(out var column)) { column.padding = new RectOffset(8, 0, 10, 24); column.spacing = 14; }
-            }
-            // Where a dragged block will land: a rounded sky bar between lines, or the block's own outline in an empty place.
-            if (snapMarker && snapMarker.TryGetComponent<Image>(out var mark) && UITheme.Fill)
-            { mark.sprite = UITheme.Fill; mark.type = Image.Type.Sliced; mark.color = new Color(UITheme.Sky.r, UITheme.Sky.g, UITheme.Sky.b, .6f); }
         }
         public void ShowCategory(int category)
         {
@@ -214,7 +203,7 @@ namespace CodingGame.BlockCoding
                 var label = categoryButtons[i].GetComponentInChildren<TMP_Text>(true);
                 // The dot's room on the left goes with the dot, so the chosen tab's name sits in its middle.
                 if (label) { label.color = chosen ? UITheme.Ink : new Color(.72f, .8f, .86f); label.margin = new Vector4(chosen ? 0 : 14, 0, 0, 0); }
-                if (i < tabDots.Count) tabDots[i].enabled = !chosen;
+                if (i < tabDots.Length && tabDots[i]) tabDots[i].enabled = !chosen;
                 categoryButtons[i].transform.localScale = Vector3.one * (chosen ? 1.06f : 1);
             }
         }
@@ -253,27 +242,13 @@ namespace CodingGame.BlockCoding
             LayoutRebuilder.ForceRebuildLayoutImmediate(program.Rect);
             Workspace.KeepInView(last.Rect);
         }
-        void BuildDef()
+        // The prefab's def block (its colour, the name row in it) shaped as a C with a header as tall as the code expects.
+        void SetUpDef()
         {
-            defBlock = new GameObject("DefBlock", typeof(RectTransform), typeof(CanvasRenderer), typeof(CommandBlockShape)).GetComponent<CommandBlockShape>();
-            var rect = defBlock.rectTransform;
-            rect.SetParent(program.Rect, false); rect.SetAsFirstSibling();
+            if (!defBlock) return;
             defBlock.Configure(BlockSlotKind.Statement, true, true);
             defBlock.HeaderHeight = DefHeader;
-            defBlock.color = UITheme.BlockCategories[0]; // while's and if's
             titleBar = (RectTransform)functionName.transform.parent;
-            // The name row's place over the code area goes to the code: the divider comes up to where the row began.
-            var divider = titleBar.parent ? titleBar.parent.Find("HeaderDivider") as RectTransform : null;
-            var area = program.GetComponentInParent<ScrollRect>(true);
-            if (divider && area && divider.parent == titleBar.parent && area.transform.parent == titleBar.parent)
-            {
-                float freed = titleBar.anchoredPosition.y + titleBar.rect.height * (1 - titleBar.pivot.y) - divider.anchoredPosition.y - 4;
-                divider.anchoredPosition += new Vector2(0, freed);
-                ((RectTransform)area.transform).offsetMax += new Vector2(0, freed);
-            }
-            titleBar.SetParent(rect, false);
-            // Wide enough for any name (RefreshFunctionNameSize fits the field to it); the block is as wide as what is shown.
-            CommandBlockView.Place(titleBar, 14, 6, 600, DefHeader - 12);
             defMouth = DefEmptyMouth;
             LayoutDef();
         }
@@ -392,7 +367,7 @@ namespace CodingGame.BlockCoding
         {
             if (history == null || history.index < 0) throw new ArgumentException("편집 기록이 비어 있습니다.");
             Initialize(); History = history; quietProblems = true; HideTip();
-            try { RestoreHistory(false); if (modeTabs.Length > 0) Enter(false); }
+            try { RestoreHistory(false); if (tabsOn) Enter(false); }
             finally { quietProblems = false; }
             ShowDefAtTopLeft();
         }
@@ -466,7 +441,7 @@ namespace CodingGame.BlockCoding
             }
             finally { updating = false; loading = false; }
             quietProblems = true; HideTip(); // a message of the code that was there goes with it
-            try { Changed(); if (modeTabs.Length > 0) Enter(false); }
+            try { Changed(); if (tabsOn) Enter(false); }
             finally { quietProblems = false; }
             ShowDefAtTopLeft();
         }
@@ -562,7 +537,7 @@ namespace CodingGame.BlockCoding
             if (functionName && (sizedFunctionName != functionName.text ||
                 ((RectTransform)functionName.transform.parent).rect.width != sizedTitleWidth)) RefreshFunctionNameSize();
             if (Dragged && dragEvent != null) UpdateSnapPreview(dragEvent);
-            if (defBlock) LayoutDef();
+            if (defBlock && titleBar) LayoutDef();
         }
         void UpdateBodyPreview(PointerEventData e)
         {
@@ -725,8 +700,7 @@ namespace CodingGame.BlockCoding
         // it was clicked if the inventory still holds every block in them, and warns when it does not.
         public Func<bool> CanCopy { get; set; }
         List<CodeBlock> clipboard;
-        GameObject menu;
-        public bool MenuOpen => menu;
+        public bool MenuOpen => menu && menu.activeSelf;
         internal void RightClick(CommandBlockView block, PointerEventData e)
         {
             if (!block || block.IsPalette || block.Owner == null) return;
@@ -784,20 +758,20 @@ namespace CodingGame.BlockCoding
             return true;
         }
         Vector2 menuScreen; Camera menuCamera;
+        int menuShown; bool menuWired;
         void OpenMenu(Vector2 screen, Camera camera, List<(string label, Action act)> items)
         {
             CloseMenu();
             menuScreen = screen; menuCamera = camera;
             var box = MenuBox();
+            if (!box || !menuItem) return;
             foreach (var (label, act) in items)
             {
-                var button = new GameObject(label, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-                button.transform.SetParent(box, false);
-                var size = button.GetComponent<LayoutElement>(); size.preferredWidth = 150; size.preferredHeight = 46;
-                var image = UITheme.Style(button.GetComponent<Image>(), UITheme.Button, label == "삭제" ? UITheme.Coral : UITheme.Sky);
-                var click = button.GetComponent<Button>(); click.targetGraphic = image;
-                click.onClick.AddListener(() => { CloseMenu(); act(); });
-                Text(button.transform, label, 22, Color.white);
+                var button = Instantiate(menuItem, box);
+                button.name = label; button.gameObject.SetActive(true);
+                if (label == "삭제" && button.targetGraphic) button.targetGraphic.color = menuDanger;
+                button.onClick.AddListener(() => { CloseMenu(); act(); });
+                if (button.GetComponentInChildren<TMP_Text>(true) is TMP_Text text) text.text = label;
             }
         }
         // A red note where the menu was, for two seconds (the status line under the code is easy to miss).
@@ -805,52 +779,42 @@ namespace CodingGame.BlockCoding
         {
             ShowMessage(text); CloseMenu();
             var box = MenuBox(false);
-            var note = new GameObject("Note", typeof(RectTransform), typeof(LayoutElement));
-            note.transform.SetParent(box, false);
-            var size = note.GetComponent<LayoutElement>(); size.preferredWidth = 330; size.preferredHeight = 44;
-            Text(note.transform, text, 20, UITheme.Hex(0xE03131));
-            StartCoroutine(CloseLater(menu));
+            if (!box || !menuNote) return;
+            var note = Instantiate(menuNote, box);
+            note.name = menuNote.name; note.gameObject.SetActive(true);
+            if (note.GetComponentInChildren<TMP_Text>(true) is TMP_Text label) label.text = text;
+            StartCoroutine(CloseLater(menuShown));
         }
-        System.Collections.IEnumerator CloseLater(GameObject note)
+        System.Collections.IEnumerator CloseLater(int shown)
         {
             yield return new WaitForSecondsRealtime(2);
-            if (note && note == menu) CloseMenu();
+            if (shown == menuShown) CloseMenu();
         }
-        // The menu on the root canvas over everything; under it a clear sheet that shuts it on a click anywhere else.
+        // The prefab's menu over the editor, its box at the pointer; modal, its clear sheet shuts it on a click anywhere else.
         RectTransform MenuBox(bool modal = true)
         {
-            var canvas = (RectTransform)definitionPanel.GetComponentInParent<Canvas>().rootCanvas.transform;
-            menu = new GameObject("Block menu", typeof(RectTransform));
-            var root = (RectTransform)menu.transform; root.SetParent(canvas, false);
-            root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
-            if (modal)
+            if (!menu || !menuBox) return null;
+            if (!menuWired && menu.TryGetComponent<EventTrigger>(out var trigger))
             {
-                var sheet = menu.AddComponent<Image>(); sheet.color = Color.clear;
-                var trigger = menu.AddComponent<EventTrigger>();
                 var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
                 click.callback.AddListener(_ => CloseMenu()); trigger.triggers.Add(click);
             }
-            var box = new GameObject("Box", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-            box.SetParent(root, false); box.anchorMin = box.anchorMax = new Vector2(.5f, .5f); box.pivot = new Vector2(0, 1);
+            menuWired = true; menuShown++;
+            if (menu.TryGetComponent<Image>(out var sheet)) sheet.enabled = modal;
+            if (menu.TryGetComponent<EventTrigger>(out var shut)) shut.enabled = modal;
+            menu.SetActive(true);
+            var root = (RectTransform)menu.transform;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, menuScreen, menuCamera, out var point);
-            box.anchoredPosition = point + new Vector2(4, -4) - root.rect.center;
-            var image = box.GetComponent<Image>(); image.sprite = UITheme.Card; image.type = Image.Type.Sliced; image.color = UITheme.Paper;
-            var layout = box.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(10, 10, 10, 10); layout.spacing = 6;
-            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            var fit = box.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            root.SetAsLastSibling();
-            return box;
+            menuBox.anchoredPosition = point + new Vector2(4, -4) - root.rect.center;
+            return menuBox;
         }
-        static void Text(Transform parent, string text, float size, Color color)
+        public void CloseMenu()
         {
-            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(parent, false);
-            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-            if (UITheme.Bold) label.font = UITheme.Bold;
-            label.text = text; label.fontSize = size; label.color = color; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
+            if (!MenuOpen) return;
+            foreach (Transform child in menuBox)
+                if (!(menuItem && child == menuItem.transform) && child != menuNote) { child.gameObject.SetActive(false); Destroy(child.gameObject); }
+            menu.SetActive(false);
         }
-        public void CloseMenu() { if (menu) Destroy(menu); menu = null; }
         public void DeleteOne(CommandBlockView block)
         {
             if (!block || block.IsPalette || block.Owner == null) return;
@@ -919,48 +883,30 @@ namespace CodingGame.BlockCoding
             }
         }
 
-        Button[] modeTabs = Array.Empty<Button>();
-        static readonly string[] ModeNames = { "자연어", "블록", "파이썬" };
         RectTransform workspace;
-        CanvasGroup library;
-        // The tabs at the right end of the 코딩 작업 공간 header (the strip above `def name():`), in the look of the header's buttons (look: 비우기).
-        public void AddModeTabs(Button look)
+        bool tabsOn;
+        Color[] tabIdle, tabIdleText;
+        // The tabs at the right end of the 코딩 작업 공간 header (the prefab's Editor/ModeTabs, in the order of CodingMode) start
+        // working: the host's editor has the three tabs (without this call the panel stays on blocks).
+        public void UseModeTabs()
         {
             Initialize();
-            if (modeTabs.Length > 0 || !look) return;
+            if (tabsOn || modeTabs.Length == 0) return;
+            tabsOn = true;
             workspace = (RectTransform)program.GetComponentInParent<ScrollRect>(true).transform;
-            var row = new GameObject("ModeTabs", typeof(RectTransform), typeof(HorizontalLayoutGroup)).GetComponent<RectTransform>();
-            row.SetParent(workspace.parent, false); // Editor, the card whose header holds WorkspaceLabel
-            // The header is the 45px above TitleBar; the label's line is centred 25 down.
-            row.anchorMin = row.anchorMax = row.pivot = Vector2.one;
-            row.sizeDelta = new Vector2(3 * 78 + 2 * 6, 34);
-            row.anchoredPosition = new Vector2(-22, -8);
-            var layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 6; layout.childAlignment = TextAnchor.MiddleRight;
-            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            modeTabs = new Button[ModeNames.Length];
-            for (int i = 0; i < ModeNames.Length; i++)
+            // A tab not chosen looks as the prefab has it.
+            tabIdle = modeTabs.Select(tab => tab.targetGraphic ? tab.targetGraphic.color : Color.white).ToArray();
+            tabIdleText = modeTabs.Select(tab => tab.GetComponentInChildren<TMP_Text>(true) is TMP_Text label ? label.color : Color.white).ToArray();
+            for (int i = 0; i < modeTabs.Length; i++)
             {
-                var tab = Instantiate(look, row);
-                tab.name = "Tab" + (CodingMode)i;
-                tab.onClick.RemoveAllListeners();
-                foreach (Transform child in tab.transform) if (!child.GetComponent<TMP_Text>()) child.gameObject.SetActive(false);
-                var size = tab.GetComponent<LayoutElement>();
-                if (!size) size = tab.gameObject.AddComponent<LayoutElement>();
-                ((RectTransform)tab.transform).sizeDelta = new Vector2(78, 34);
-                size.minWidth = size.preferredWidth = 78; size.minHeight = size.preferredHeight = 34; size.flexibleWidth = 0;
-                var label = tab.GetComponentInChildren<TMP_Text>(true);
-                label.text = ModeNames[i];
-                label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one; label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-                label.alignment = TextAlignmentOptions.Center;
                 var mode = (CodingMode)i;
-                tab.onClick.AddListener(() => SetMode(mode));
-                modeTabs[i] = tab;
+                modeTabs[i].onClick.AddListener(() => SetMode(mode));
             }
-            var paletteContent = palette.Length > 0 && palette[0].view ? palette[0].view.transform.parent : null;
-            var libraryRoot = paletteContent ? paletteContent.GetComponentInParent<ScrollRect>(true) : null;
-            if (libraryRoot && !libraryRoot.TryGetComponent(out library)) library = libraryRoot.gameObject.AddComponent<CanvasGroup>();
-            BuildPythonInput();
+            if (pythonInput)
+            {
+                pythonInput.onValueChanged.AddListener(_ => PythonEdited());
+                pythonInput.onValidateInput = ValidatePython;
+            }
             Mode = chosenMode;
             ShowTabs();
             Enter(false);
@@ -983,12 +929,13 @@ namespace CodingGame.BlockCoding
         public void FlushPython() { if (Mode == CodingMode.Python && pythonDirty) ReadPython(); CloseCompletion(); HideTip(); }
         void ShowTabs()
         {
+            if (!tabsOn) return;
             for (int i = 0; i < modeTabs.Length; i++)
             {
                 bool chosen = (int)Mode == i;
-                if (modeTabs[i].targetGraphic) modeTabs[i].targetGraphic.color = chosen ? UITheme.Sky : new Color(.08f, .15f, .21f);
+                if (modeTabs[i].targetGraphic) modeTabs[i].targetGraphic.color = chosen ? tabChosen : tabIdle[i];
                 var label = modeTabs[i].GetComponentInChildren<TMP_Text>(true);
-                if (label) label.color = chosen ? UITheme.Ink : new Color(.85f, .94f, 1);
+                if (label) label.color = chosen ? tabChosenText : tabIdleText[i];
             }
         }
         // Entering a tab: its record as left when the commit is still the one it was left at, else rebuilt from the commit
@@ -1030,79 +977,13 @@ namespace CodingGame.BlockCoding
         }
 
         // ---- The Python tab ----
-        TMP_InputField pythonInput;
-        CodeSquiggles squiggles;
         Dictionary<CodeBlock, int> pythonLines = new Dictionary<CodeBlock, int>();
         public PythonSyntaxError SyntaxError { get; private set; }
         public string PythonText => pythonInput ? pythonInput.text : null;
         public bool PythonFocused => pythonInput && pythonInput.isFocused;
         bool pythonDirty; float pythonEdited;
         const float ReadDelay = .5f;
-        void BuildPythonInput()
-        {
-            var resources = new TMP_DefaultControls.Resources();
-            var root = TMP_DefaultControls.CreateInputField(resources);
-            root.name = "PythonInput";
-            var box = (RectTransform)root.transform;
-            box.SetParent(workspace.parent, false);
-            box.SetSiblingIndex(workspace.GetSiblingIndex() + 1);
-            box.anchorMin = workspace.anchorMin; box.anchorMax = workspace.anchorMax; box.pivot = workspace.pivot;
-            box.anchoredPosition = workspace.anchoredPosition; box.sizeDelta = workspace.sizeDelta;
-            // VS Code Dark+: #1E1E1E page, #D4D4D4 text, a #858585 line-number gutter, white caret.
-            var back = root.GetComponent<Image>();
-            back.sprite = UITheme.Card; back.type = Image.Type.Sliced; back.color = Dark(0x1E1E1E);
-            pythonInput = root.GetComponent<TMP_InputField>();
-            pythonInput.lineType = TMP_InputField.LineType.MultiLineNewline;
-            pythonInput.richText = false;
-            pythonInput.restoreOriginalTextOnEscape = false;
-            pythonInput.resetOnDeActivation = false;
-            pythonInput.caretWidth = 2; pythonInput.customCaretColor = true; pythonInput.caretColor = Color.white;
-            pythonInput.selectionColor = Dark(0x264F78);
-            var area = pythonInput.textViewport;
-            area.offsetMin = new Vector2(8, 16); area.offsetMax = new Vector2(-22, -16);
-            foreach (var text in new[] { pythonInput.textComponent, pythonInput.placeholder as TMP_Text })
-            {
-                if (!text) continue;
-                text.font = pythonPreview.font; text.fontSize = 21; text.alignment = TextAlignmentOptions.TopLeft;
-                text.textWrappingMode = TextWrappingModes.NoWrap; text.lineSpacing = 18; text.color = Dark(0xD4D4D4);
-                text.margin = new Vector4(Gutter, 0, 0, 0);
-            }
-            if (pythonInput.placeholder is TMP_Text hint) { hint.text = "여기에 파이썬 코드를 입력하세요. 두 글자를 치거나 Ctrl+Space를 누르면 자동 완성이 떠요."; hint.color = Dark(0x6A6A6A); hint.fontStyle = FontStyles.Normal; }
-            pythonInput.onValueChanged.AddListener(_ => PythonEdited());
-            pythonInput.onValidateInput = ValidatePython;
-            // The field's own glyphs are clear (it still places the caret and selection by them); the coloured copy, the
-            // current line's band, the line numbers and the underlines are its children, so they scroll with it.
-            var field = pythonInput.textComponent;
-            field.color = Color.clear;
-            RectTransform Layer(GameObject layer)
-            {
-                var r = (RectTransform)layer.transform; r.SetParent(field.rectTransform, false);
-                r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; r.pivot = field.rectTransform.pivot;
-                return r;
-            }
-            currentLine = new GameObject("CurrentLine", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            Layer(currentLine.gameObject); currentLine.color = Dark(0x2A2D2E); currentLine.raycastTarget = false;
-            TMP_Text Copy(string name, TextAlignmentOptions alignment)
-            {
-                var copy = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                Layer(copy.gameObject);
-                copy.font = field.font; copy.fontSize = field.fontSize; copy.lineSpacing = field.lineSpacing; copy.alignment = alignment;
-                copy.textWrappingMode = TextWrappingModes.NoWrap; copy.richText = true; copy.raycastTarget = false; copy.margin = field.margin;
-                return copy;
-            }
-            coloured = Copy("Coloured", TextAlignmentOptions.TopLeft); coloured.color = Dark(0xD4D4D4);
-            lineNumbers = Copy("LineNumbers", TextAlignmentOptions.TopRight); lineNumbers.color = Dark(0x858585);
-            lineNumbers.margin = Vector4.zero; lineNumbers.rectTransform.anchorMax = new Vector2(0, 1); lineNumbers.rectTransform.sizeDelta = new Vector2(Gutter - 14, 0); lineNumbers.rectTransform.pivot = new Vector2(0, lineNumbers.rectTransform.pivot.y);
-            squiggles = new GameObject("Squiggles", typeof(RectTransform), typeof(CodeSquiggles)).GetComponent<CodeSquiggles>();
-            Layer(squiggles.gameObject);
-            squiggles.raycastTarget = false;
-            root.SetActive(false);
-        }
-        const float Gutter = 58;
-        Image currentLine;
-        TMP_Text coloured, lineNumbers;
         readonly List<Button> gutterMarks = new List<Button>();
-        static Color Dark(int rgb) => UITheme.Hex(rgb);
         // The coloured copy, line numbers, current line band and gutter ! marks for the text as it is now.
         void PaintPython()
         {
@@ -1128,26 +1009,17 @@ namespace CodingGame.BlockCoding
             var band = currentLine.rectTransform; band.anchorMin = new Vector2(0, 1); band.anchorMax = Vector2.one;
             band.offsetMin = new Vector2(0, row.descender - r.yMax); band.offsetMax = new Vector2(0, row.ascender - r.yMax);
         }
-        // A ! in the gutter on each line with a problem; clicked, it shows the message again.
+        // A ! in the gutter on each line with a problem (a copy of the template, at its x, on the line's middle); clicked, it
+        // shows the message again. An 오류's looks like the template, an 에러's takes the warning colours.
         void PlaceGutterMarks()
         {
+            if (!gutterMark) return;
             var lines = Squiggles.Select(s => s.line).Distinct().ToList();
             var field = pythonInput.textComponent; var info = field.textInfo; var r = field.rectTransform.rect;
+            var mark = (RectTransform)gutterMark.transform;
             for (int i = 0; i < Math.Max(lines.Count, gutterMarks.Count); i++)
             {
-                if (i >= gutterMarks.Count)
-                {
-                    var mark = new GameObject("GutterMark", typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<Button>();
-                    var box = (RectTransform)mark.transform; box.SetParent(field.rectTransform, false);
-                    box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(.5f, .5f); box.sizeDelta = new Vector2(20, 20);
-                    mark.targetGraphic = mark.GetComponent<Image>(); ((Image)mark.targetGraphic).sprite = UITheme.Circle;
-                    var label = new GameObject("Mark", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                    label.rectTransform.SetParent(box, false); label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-                    label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-                    if (UITheme.Bold) label.font = UITheme.Bold;
-                    label.text = "!"; label.fontSize = 15; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
-                    gutterMarks.Add(mark);
-                }
+                if (i >= gutterMarks.Count) { var copy = Instantiate(gutterMark, mark.parent); copy.name = gutterMark.name; gutterMarks.Add(copy); }
                 var button = gutterMarks[i];
                 bool shown = i < lines.Count && lines[i] - 1 < info.lineCount;
                 button.gameObject.SetActive(shown);
@@ -1155,9 +1027,10 @@ namespace CodingGame.BlockCoding
                 int line = lines[i];
                 var row = info.lineInfo[line - 1];
                 bool error = Squiggles.Any(s => s.line == line && s.color == CommandBlockView.ErrorColor);
-                button.targetGraphic.color = error ? CommandBlockView.ErrorColor : CommandBlockView.WarningColor;
-                button.GetComponentInChildren<TMP_Text>().color = error ? Color.white : UITheme.Ink;
-                ((RectTransform)button.transform).anchoredPosition = new Vector2(12, (row.ascender + row.descender) * .5f - r.yMax);
+                if (button.targetGraphic) button.targetGraphic.color = error ? gutterMark.targetGraphic.color : warningFill;
+                var label = button.GetComponentInChildren<TMP_Text>(true);
+                if (label) label.color = error ? gutterMark.GetComponentInChildren<TMP_Text>(true).color : warningText;
+                ((RectTransform)button.transform).anchoredPosition = new Vector2(mark.anchoredPosition.x, (row.ascender + row.descender) * .5f - r.yMax);
                 button.onClick.RemoveAllListeners(); button.onClick.AddListener(() => ReshowLine(line));
             }
         }
@@ -1265,7 +1138,6 @@ namespace CodingGame.BlockCoding
         // ---- Completion list and parameter hint ----
         List<CodeCompletion.Item> completion = new List<CodeCompletion.Item>();
         int completionStart, completionIndex;
-        RectTransform completionBox, hintBox;
         int savedCaret = -1;
         public IReadOnlyList<CodeCompletion.Item> CompletionItems => completion;
         public bool CompletionOpen => completion.Count > 0;
@@ -1301,62 +1173,39 @@ namespace CodingGame.BlockCoding
         public void MoveCompletion(int step) { if (completion.Count > 0) { completionIndex = (completionIndex + step + completion.Count) % completion.Count; DrawCompletion(); } }
         void DrawCompletion()
         {
-            if (!pythonInput) return;
-            if (!completionBox) completionBox = Popup("Completion");
-            if (!hintBox) hintBox = Popup("ParameterHint");
-            foreach (Transform row in completionBox) Destroy(row.gameObject);
+            if (!pythonInput || !completionBox || !completionItem || !hintBox || !hintLabel) return;
+            foreach (Transform row in completionBox) if (row != completionItem.transform) { row.gameObject.SetActive(false); Destroy(row.gameObject); }
             completionBox.gameObject.SetActive(completion.Count > 0);
             hintBox.gameObject.SetActive(completion.Count == 0 && HintText != null);
             // The list starts under the word being completed; the hint under the caret.
             Vector2 at = CaretPoint(completion.Count > 0 ? completionStart : pythonInput.caretPosition);
+            var ink = completionItem.GetComponentInChildren<TMP_Text>(true).color;
             for (int i = 0; i < completion.Count; i++)
             {
                 var item = completion[i];
-                bool chosen = i == completionIndex;
-                var row = new GameObject("Item", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-                row.transform.SetParent(completionBox, false);
-                row.GetComponent<Image>().color = chosen ? Dark(0x04395E) : Color.clear;
-                row.GetComponent<LayoutElement>().preferredHeight = 34;
+                var row = Instantiate(completionItem, completionBox);
+                row.name = completionItem.name; row.gameObject.SetActive(true);
+                // The chosen row in the template's colour, the others clear (they still take the click off the page).
+                row.color = i == completionIndex ? completionItem.color : Color.clear;
                 // ! for ⚠: the code font has no warning sign.
-                var label = PopupText(row.transform, (item.Warning != null ? "<color=#FFC81A>!</color> " : "") + item.Text + "   <size=80%><color=#9D9D9D>" +
+                var label = row.GetComponentInChildren<TMP_Text>(true);
+                FitRow(label, (item.Warning != null ? "<color=#FFC81A>!</color> " : "") + item.Text + "   <size=80%><color=#9D9D9D>" +
                     item.Label + (item.Warning != null ? " · " + item.Warning : "") + "</color></size>");
-                label.color = item.Warning != null ? Dark(0x808080) : Dark(0xD4D4D4);
+                label.color = item.Warning != null ? completionWarningText : ink;
             }
             completionBox.anchoredPosition = at;
             if (hintBox.gameObject.activeSelf)
             {
-                foreach (Transform row in hintBox) Destroy(row.gameObject);
-                var line = new GameObject("Hint", typeof(RectTransform), typeof(LayoutElement));
-                line.transform.SetParent(hintBox, false); line.GetComponent<LayoutElement>().preferredHeight = 32;
                 int words = HintText.IndexOf("  ", StringComparison.Ordinal);
-                PopupText(line.transform, words < 0 ? HintText : HintText.Substring(0, words) + "<color=#9D9D9D>" + HintText.Substring(words) + "</color>").color = Dark(0xD4D4D4);
+                FitRow(hintLabel, words < 0 ? HintText : HintText.Substring(0, words) + "<color=#9D9D9D>" + HintText.Substring(words) + "</color>");
                 hintBox.anchoredPosition = at;
             }
         }
-        RectTransform Popup(string name)
+        // A popup row's text, the row as wide as it (the box takes its widest row).
+        static void FitRow(TMP_Text label, string text)
         {
-            var box = new GameObject(name, typeof(RectTransform), typeof(CommandProblemFrame), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-            box.SetParent(pythonInput.transform, false);
-            box.anchorMin = box.anchorMax = new Vector2(0, 1); box.pivot = new Vector2(0, 1);
-            // VS Code's suggest widget: rounded, #252526 with a #454545 edge.
-            var frame = box.GetComponent<CommandProblemFrame>(); frame.Width = 1; frame.Radius = 8; frame.color = Dark(0x454545); frame.Fill = Dark(0x252526); frame.raycastTarget = false;
-            var layout = box.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(8, 8, 6, 6); layout.spacing = 2;
-            layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
-            var fit = box.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            box.gameObject.SetActive(false);
-            return box;
-        }
-        TMP_Text PopupText(Transform parent, string text)
-        {
-            var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement)).GetComponent<TextMeshProUGUI>();
-            label.rectTransform.SetParent(parent, false);
-            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = new Vector2(10, 0); label.rectTransform.offsetMax = new Vector2(-10, 0);
-            label.GetComponent<LayoutElement>().ignoreLayout = true;
-            label.font = pythonPreview.font; label.fontSize = 19; label.richText = true; label.raycastTarget = false;
-            label.textWrappingMode = TextWrappingModes.NoWrap; label.alignment = TextAlignmentOptions.MidlineLeft; label.text = text;
-            parent.GetComponent<LayoutElement>().preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
-            return label;
+            label.text = text;
+            if (label.transform.parent.TryGetComponent<LayoutElement>(out var row)) row.preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
         }
         // Just under the caret, in the input's top-left space.
         Vector2 CaretPoint(int index)
@@ -1376,7 +1225,6 @@ namespace CodingGame.BlockCoding
 
         // ---- Hover messages (blocks and Python lines) ----
         readonly HashSet<CommandBlockView> hovered = new HashSet<CommandBlockView>();
-        RectTransform tip;
         internal void HoverProblem(CommandBlockView view, bool enter)
         {
             if (enter) hovered.Add(view); else hovered.Remove(view);
@@ -1397,7 +1245,7 @@ namespace CodingGame.BlockCoding
             if (line < 1 || line > info.lineCount) return field.rectTransform.TransformPoint(field.rectTransform.rect.center);
             var row = info.lineInfo[line - 1];
             float x = row.lastVisibleCharacterIndex >= row.firstCharacterIndex && row.lastVisibleCharacterIndex < info.characterCount
-                ? info.characterInfo[row.lastVisibleCharacterIndex].xAdvance : field.rectTransform.rect.xMin + Gutter;
+                ? info.characterInfo[row.lastVisibleCharacterIndex].xAdvance : field.rectTransform.rect.xMin + field.margin.x;
             return field.rectTransform.TransformPoint(new Vector3(x + 18, (row.ascender + row.descender) / 2));
         }
 
@@ -1494,39 +1342,25 @@ namespace CodingGame.BlockCoding
             if (message != null) Bubble(message, BesideLine(line), SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message)));
         }
         string tipText;
+        Color tipFill, tipInk; bool tipLook;
         void ShowTip(string text, Vector3 world, bool error = true)
         {
             tipText = text;
             if (text == null) { if (tip) tip.gameObject.SetActive(false); return; }
-            if (!tip)
-            {
-                var canvas = (RectTransform)definitionPanel.GetComponentInParent<Canvas>().rootCanvas.transform;
-                tip = new GameObject("ProblemTip", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter)).GetComponent<RectTransform>();
-                tip.SetParent(canvas, false);
-                tip.pivot = new Vector2(0, .5f);
-                var image = tip.GetComponent<Image>(); image.sprite = UITheme.Card; image.type = Image.Type.Sliced; image.raycastTarget = false;
-                var layout = tip.GetComponent<VerticalLayoutGroup>(); layout.padding = new RectOffset(14, 14, 8, 15); // +7 at the bottom: ui_card ends in a 7 px shadow below its fill
-                layout.childControlWidth = layout.childControlHeight = true; layout.childAlignment = TextAnchor.MiddleCenter;
-                var fit = tip.GetComponent<ContentSizeFitter>(); fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-                var label = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(LayoutElement)).GetComponent<TextMeshProUGUI>();
-                label.rectTransform.SetParent(tip, false);
-                if (UITheme.Bold) label.font = UITheme.Bold;
-                label.fontSize = 18; label.raycastTarget = false;
-                // Centred on the glyphs themselves: the line box's ascender/descender put Korean text low in the bubble.
-                label.alignment = TextAlignmentOptions.CenterGeoAligned;
-            }
-            tip.GetComponent<Image>().color = error ? CommandBlockView.ErrorColor : CommandBlockView.WarningColor;
-            var tipLabel = tip.GetComponentInChildren<TextMeshProUGUI>();
-            tipLabel.text = text; tipLabel.color = error ? Color.white : UITheme.Ink;
+            if (!tip || !tipLabel) return;
+            var image = tip.GetComponent<Image>();
+            // An 오류 in the tip's own colours, an 에러 in the warning ones.
+            if (!tipLook) { tipLook = true; tipFill = image ? image.color : Color.white; tipInk = tipLabel.color; }
+            if (image) image.color = error ? tipFill : warningFill;
+            tipLabel.text = text; tipLabel.color = error ? tipInk : warningText;
             // As wide as its text up to the room left in the workspace (560 at most, 260 at least), then it wraps and grows taller.
             var canvasRect = (RectTransform)tip.parent;
             var corners = new Vector3[4]; (workspace ? workspace : definitionPanel).GetWorldCorners(corners);
             float right = canvasRect.InverseTransformPoint(corners[2]).x - 8;
             var at = canvasRect.InverseTransformPoint(world);
-            tipLabel.textWrappingMode = TextWrappingModes.Normal;
             var element = tipLabel.GetComponent<LayoutElement>();
             element.preferredWidth = Mathf.Min(Mathf.Clamp(right - at.x - 28, 260, 560), tipLabel.GetPreferredValues(text).x + 2); element.preferredHeight = -1;
-            tip.gameObject.SetActive(true); tip.SetAsLastSibling();
+            tip.gameObject.SetActive(true);
             LayoutRebuilder.ForceRebuildLayoutImmediate(tip);
             // Hug the drawn lines: wrapped lines are narrower than the cap, and TMP's line box pads one line but not several.
             tipLabel.ForceMeshUpdate();

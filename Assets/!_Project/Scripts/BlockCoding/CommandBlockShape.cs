@@ -11,8 +11,8 @@ namespace CodingGame.BlockCoding
         [SerializeField] BlockSlotKind slot;
         [SerializeField] bool control;
         bool controlFamily;
-        internal const float ControlSpineWidth = 28;
-        internal const float ControlFooterHeight = 24;
+        public const float ControlSpineWidth = 28;
+        public const float ControlFooterHeight = 24;
         public float HeaderHeight { get; set; } = 48;
         public bool JoinNext { get; set; }
         // Out of stock or left behind while dragged: the face mixes towards the dark workspace. Lifted marks the dragged copy.

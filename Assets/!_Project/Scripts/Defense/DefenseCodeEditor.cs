@@ -56,7 +56,7 @@ namespace CodingGame.Defense
             view.HintClicked += ToggleHint;
             SetHint(null);
             panel.ActionWarning = ActionWarning;
-            panel.AddModeTabs(view.Clear);
+            panel.UseModeTabs();
             view.Show(false);
         }
         public void Open(int id)
