@@ -1,3 +1,4 @@
+using System.Linq;
 using CodingGame.BlockCoding;
 using TMPro;
 using UnityEditor;
@@ -73,6 +74,15 @@ namespace CodingGame.Defense.Editor
                 {
                     var (menu, box, item, note) = Menu(window);
                     Set("menu", menu); Set("menuBox", box); Set("menuItem", item); Set("menuNote", note);
+                }
+                if (so.FindProperty("tabDots").arraySize == 0)
+                {
+                    var buttons = so.FindProperty("categoryButtons");
+                    var tabs = Enumerable.Range(0, buttons.arraySize).Select(i => (Button)buttons.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
+                    var first = (CommandBlockView)so.FindProperty("palette").GetArrayElementAtIndex(0).FindPropertyRelative("view").objectReferenceValue;
+                    var dots = Palette(tabs, (RectTransform)first.transform.parent, Field<RectTransform>("snapMarker"));
+                    var p = so.FindProperty("tabDots"); p.arraySize = dots.Length;
+                    for (int i = 0; i < dots.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = dots[i];
                 }
 
                 so.ApplyModifiedPropertiesWithoutUndo();
@@ -320,6 +330,42 @@ namespace CodingGame.Defense.Editor
             note.SetActive(false);
             menu.SetActive(false);
             return (menu, box, button, (RectTransform)note.transform);
+        }
+        // The block list as the panel once set it on start (play feedback: no padding looked cramped; the list's edge clipped the
+        // blocks' outlines, drawn 3 px outside them): tab names in Jalnan with a dot of their blocks' colour (비주얼_레퍼런스.md 3),
+        // the tabs squarer than pills and a little apart, the list inset 12 px from its card with room round its blocks in one
+        // column the card's width, and the snap marker a rounded sky bar. Returns the dots.
+        static Image[] Palette(Button[] tabs, RectTransform content, RectTransform snapMarker)
+        {
+            const float Inset = 12;
+            var dots = new Image[tabs.Length];
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                var label = tabs[i].GetComponentInChildren<TMP_Text>(true);
+                if (label && UITheme.Display) { label.font = UITheme.Display; label.fontStyle &= ~FontStyles.Bold; label.fontSize = 16; label.margin = new Vector4(14, 0, 0, 0); }
+                var dot = new GameObject("Dot", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                dot.rectTransform.SetParent(tabs[i].transform, false);
+                dot.rectTransform.anchorMin = dot.rectTransform.anchorMax = new Vector2(0, .5f);
+                dot.rectTransform.sizeDelta = new Vector2(9, 9); dot.rectTransform.anchoredPosition = new Vector2(14, 0);
+                dot.sprite = UITheme.Circle; dot.color = UITheme.BlockCategories[Mathf.Min(i, UITheme.BlockCategories.Length - 1)]; dot.raycastTarget = false;
+                dots[i] = dot;
+            }
+            if (tabs.Length > 0 && tabs[0].transform.parent is RectTransform row)
+            {
+                row.sizeDelta = new Vector2(-2 * Inset, row.sizeDelta.y);
+                if (row.TryGetComponent<HorizontalLayoutGroup>(out var layout)) layout.spacing = 6;
+            }
+            if (content.parent is RectTransform viewport)
+            {
+                viewport.sizeDelta = new Vector2(-2 * Inset, viewport.sizeDelta.y);
+                content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1);
+                content.sizeDelta = new Vector2(0, content.sizeDelta.y);
+                // Left and top room for the outlines and shadows; the counts take the right edge (CommandBlockView.LateUpdate).
+                if (content.TryGetComponent<VerticalLayoutGroup>(out var column)) { column.padding = new RectOffset(8, 0, 10, 24); column.spacing = 14; }
+            }
+            if (snapMarker && snapMarker.TryGetComponent<Image>(out var mark) && UITheme.Fill)
+            { mark.sprite = UITheme.Fill; mark.type = Image.Type.Sliced; mark.color = new Color(UITheme.Sky.r, UITheme.Sky.g, UITheme.Sky.b, .6f); }
+            return dots;
         }
         static void MenuText(Transform parent, string text, float size, Color color)
         {

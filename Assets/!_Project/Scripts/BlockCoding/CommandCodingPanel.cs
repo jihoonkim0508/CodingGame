@@ -28,6 +28,7 @@ namespace CodingGame.BlockCoding
         // The editor's own parts, in CodeEditorUI.prefab (UIModules.BuildCodeEditorParts made them as this once built them at
         // run time): the code fills in their text, colour state and place; their size, font, colours and sprites are the prefab's.
         [Header("Parts")]
+        [SerializeField, Tooltip("On each block tab (Library/Categories/CategoryN/Dot) a dot of its blocks' colour, hidden while the tab is chosen")] Image[] tabDots = Array.Empty<Image>();
         [SerializeField, Tooltip("The def robot_N(): block round the start anchor (Program/DefBlock), its header the name row (TitleBar); it follows the code's size")] CommandBlockShape defBlock;
         [SerializeField, Tooltip("자연어, 블록, 파이썬 (Editor/ModeTabs), in that order; a tab not chosen keeps the prefab's colours")] Button[] modeTabs = Array.Empty<Button>();
         [SerializeField, Tooltip("The chosen tab's fill and text")] Color tabChosen = UITheme.Sky, tabChosenText = UITheme.Ink;
@@ -62,7 +63,6 @@ namespace CodingGame.BlockCoding
         CommandDropZone gapZone;
         readonly List<Vector2> ghostOffsets = new List<Vector2>();
         readonly Vector3[] dragCorners = new Vector3[4];
-        readonly List<Image> tabDots = new List<Image>();
         CommandDropZone selected;
         int selectedIndex = -1;
         CommandDropZone snapTarget;
@@ -176,47 +176,12 @@ namespace CodingGame.BlockCoding
             {
                 int category = i;
                 categoryButtons[i].onClick.AddListener(() => { ShowCategory(category); CategoryChosen?.Invoke(category); });
-                // Tab names in Jalnan like the other labels, and on a paper tab a dot of its blocks' colour (비주얼_레퍼런스.md 3).
-                var label = categoryButtons[i].GetComponentInChildren<TMP_Text>(true);
-                if (label && UITheme.Display) { label.font = UITheme.Display; label.fontStyle &= ~FontStyles.Bold; label.fontSize = 16; label.margin = new Vector4(14, 0, 0, 0); }
-                var dot = new GameObject("Dot", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                dot.rectTransform.SetParent(categoryButtons[i].transform, false);
-                dot.rectTransform.anchorMin = dot.rectTransform.anchorMax = new Vector2(0, .5f);
-                dot.rectTransform.sizeDelta = new Vector2(9, 9); dot.rectTransform.anchoredPosition = new Vector2(14, 0);
-                dot.sprite = UITheme.Circle; dot.color = UITheme.BlockCategories[Mathf.Min(i, UITheme.BlockCategories.Length - 1)]; dot.raycastTarget = false;
-                tabDots.Add(dot);
             }
-            Breathe();
             // The shortcut line sits on the blue backdrop: bold, outlined and 18 px at least (3.7:1 bare white).
             if (UITheme.Bold && UITheme.Caption) { status.font = UITheme.Bold; status.fontSharedMaterial = UITheme.Caption; status.fontSize = Mathf.Max(18, status.fontSize); }
             selected = program;
             ShowCategory(0);
             Changed();
-        }
-        // Room to breathe (play feedback: no padding looked cramped; the palette's edge also clipped the blocks' outlines, which
-        // are drawn 3 px outside them): tabs squarer than pills and a little apart, the palette inset from its card with a
-        // margin round its blocks and one column the width of the card, and the code area plain paper without the grid.
-        void Breathe()
-        {
-            const float Inset = 12;
-            var tabs = categoryButtons.Length > 0 && categoryButtons[0] ? categoryButtons[0].transform.parent as RectTransform : null;
-            if (tabs)
-            {
-                tabs.sizeDelta = new Vector2(-2 * Inset, tabs.sizeDelta.y);
-                if (tabs.TryGetComponent<HorizontalLayoutGroup>(out var row)) row.spacing = 6;
-            }
-            var content = palette.Length > 0 && palette[0].view ? palette[0].view.transform.parent as RectTransform : null;
-            if (content && content.parent is RectTransform viewport)
-            {
-                viewport.sizeDelta = new Vector2(-2 * Inset, viewport.sizeDelta.y);
-                content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1);
-                content.sizeDelta = new Vector2(0, content.sizeDelta.y);
-                // Left and top room for the outlines and shadows; the counts take the right edge (CommandBlockView.LateUpdate).
-                if (content.TryGetComponent<VerticalLayoutGroup>(out var column)) { column.padding = new RectOffset(8, 0, 10, 24); column.spacing = 14; }
-            }
-            // Where a dragged block will land: a rounded sky bar between lines, or the block's own outline in an empty place.
-            if (snapMarker && snapMarker.TryGetComponent<Image>(out var mark) && UITheme.Fill)
-            { mark.sprite = UITheme.Fill; mark.type = Image.Type.Sliced; mark.color = new Color(UITheme.Sky.r, UITheme.Sky.g, UITheme.Sky.b, .6f); }
         }
         public void ShowCategory(int category)
         {
@@ -238,7 +203,7 @@ namespace CodingGame.BlockCoding
                 var label = categoryButtons[i].GetComponentInChildren<TMP_Text>(true);
                 // The dot's room on the left goes with the dot, so the chosen tab's name sits in its middle.
                 if (label) { label.color = chosen ? UITheme.Ink : new Color(.72f, .8f, .86f); label.margin = new Vector4(chosen ? 0 : 14, 0, 0, 0); }
-                if (i < tabDots.Count) tabDots[i].enabled = !chosen;
+                if (i < tabDots.Length && tabDots[i]) tabDots[i].enabled = !chosen;
                 categoryButtons[i].transform.localScale = Vector3.one * (chosen ? 1.06f : 1);
             }
         }
