@@ -131,13 +131,26 @@ namespace CodingGame.Defense.Editor
                 yield return PressEsc();
                 Debug.Log($"[ScreenTour] battle after a second Esc: hud.MenuOpen {hud.MenuOpen}, " + MenuState());
 
-                foreach (var (stage, wave, lesson) in new[] { (1, 1, true), (4, 1, false) })
+                // 4-1 has the curriculum's longest goal (87 characters), 4-3 and 4-2 the next (73, 72), 2-4 a middle one (57).
+                foreach (var (stage, wave, lesson) in new[] { (1, 1, true), (4, 1, false), (4, 3, false), (4, 2, false), (2, 4, false) })
                 {
                     DevTest.PlayDefense(stage, wave, true, lesson ? new DefenseTestOptions { tutorial = true, tutorialInput = true } : Sandbox);
                     yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
                     yield return Seconds(lesson ? 4 : 1.5);
                     Debug.Log($"[ScreenTour] goal {stage}-{wave}: \"{DevTest.Sim.Lesson?.goal}\"");
                     yield return Shot($"goal_{stage}-{wave}");
+                    var target = Object.FindFirstObjectByType<TargetController>(); var bar = target ? target.GetComponent<TargetView>() : null;
+                    if (bar && bar.Shown) Debug.Log($"[ScreenTour] goal bar {stage}-{wave}: {bar.Bar.rect.width:0} x {bar.Bar.rect.height:0}, stretched {bar.Stretched}, {bar.Line.textInfo.lineCount} line(s) at {bar.Line.fontSize:0.#}");
+                    // A goal longer than any in the curriculum (4-1's twice) wraps; the lesson's goal is put back right after.
+                    if (stage == 4 && wave == 1 && bar && DevTest.Sim.Lesson is WaveLesson lesson4)
+                    {
+                        string goal = lesson4.goal;
+                        lesson4.goal = goal + " · " + goal;
+                        yield return Seconds(.5);
+                        Debug.Log($"[ScreenTour] goal bar, 4-1's goal twice: {bar.Bar.rect.width:0} x {bar.Bar.rect.height:0}, {bar.Line.textInfo.lineCount} line(s) at {bar.Line.fontSize:0.#}");
+                        yield return Shot("goal_wrap_4-1_twice");
+                        lesson4.goal = goal;
+                    }
                 }
                 yield return HudModules();
             }
@@ -172,10 +185,16 @@ namespace CodingGame.Defense.Editor
             battle.SelectRobot(sim.Robots.First().Id);
             yield return Seconds(.6);
             yield return Pair("deck_2-1");
+            // The tooltip over a deck card, as a pointer resting on it shows it.
+            var card = Object.FindObjectsByType<DefenseHoverInfo>(FindObjectsSortMode.None).FirstOrDefault(h => h.isActiveAndEnabled && h.GetComponentInParent<DeckView>());
+            if (card) { card.OnPointerEnter(null); yield return Seconds(.3); yield return Pair("tooltip_2-1"); card.OnPointerExit(null); }
             battle.StartBattle();
             yield return Seconds(.7);
             yield return Pair("wavecall_2-1");
-            yield return Seconds(1.2);
+            // The code chips over the robots as they act.
+            yield return Seconds(.6);
+            yield return Pair("codechip_2-1");
+            yield return Seconds(.6);
             hud.ShowPlacementError("다른 로봇과 너무 가까워요");
             yield return Seconds(.6);
             yield return Pair("toast_2-1");
@@ -209,9 +228,25 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(4);
             yield return Pair("result_defeat_3-4");
 
+            // The prototype's last stage won (4-3): the black cover over the result.
+            DevTest.PlayDefense(DefenseBattle.PrototypeLastStage, 3, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, baseDamage = false });
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(.5);
+            Deploy(); DevTest.Battle.StartBattle(); DevTest.RunWave();
+            yield return Seconds(4);
+            DevTest.Battle.ContinueCampaign();
+            yield return Seconds(2);
+            Debug.Log($"[ScreenTour] prototype end: phase {DevTest.Sim.Phase}, ended {DevTest.Battle.PrototypeEnded}");
+            yield return Pair("prototype_end_4-3");
+
             // The rest of the battle scene's modules (phase 3): the code editor, inventory, block guide, team board, boss
             // warning and the tutorial's (ScreenTour.BattleModules). The prefab edits, if any, are already applied.
             yield return BattleModules(false);
+
+            // The scene change's fade, all the way over the screen, on the way to the stage map.
+            GameFlow.LoadScene(GameFlow.StageScene);
+            yield return Seconds(.4);
+            yield return Shot("fade_to_stage");
         }
         static IEnumerator Pair(string name)
         {

@@ -25,6 +25,8 @@ namespace CodingGame.Defense.Editor
     // The rest of the battle HUD (2026-11-29), each from the parts DefensePlayerHUD baked into Defense.unity: BuildWave (WaveUI),
     // BuildDeck (DeckUI), BuildConfirm (ConfirmUI), BuildResult (ResultUI), BuildGuide (GuideUI, out of ResultUI's card),
     // BuildFeedback (FeedbackUI). A prefab already there is kept; only its placement and UI.unity are done again.
+    // The rest of the HUD (phase 4, UIModules.Hud.cs): BuildHeader (HeaderUI), BuildTooltip (TooltipUI), BuildCodeChip
+    // (CodeChipUI), BuildPrototypeEnd (PrototypeEndUI) and BuildFade (FadeUI, every scene's, from Resources; UI.unity's Common).
     // After a merge took another branch's Defense.unity or UI.unity: PlaceAll puts every module back in both from the prefabs
     // (its earlier instance, or any baked part still there, gives way; references into and out of them follow).
     public static partial class UIModules
@@ -162,6 +164,8 @@ namespace CodingGame.Defense.Editor
             PlaceEscMenu("Defense", "PlayerCanvas");
             PlaceTarget();
             var scene = Open("Defense");
+            PlaceHeader(scene);
+            PlaceCodeChip(scene);
             PlaceFeedback(scene);
             PlaceDeck(scene);
             PlaceWave(scene);
@@ -169,6 +173,8 @@ namespace CodingGame.Defense.Editor
             PlaceGuide(scene);
             PlaceConfirm(scene);
             PlaceInventory(scene);
+            PlaceTooltip(scene);
+            PlacePrototypeEnd(scene);
             PlaceCodeEditor(scene);
             PlaceBlockHelp(scene);
             PlaceTutorial(scene);
@@ -236,8 +242,10 @@ namespace CodingGame.Defense.Editor
             module.transform.Find("Bar").gameObject.SetActive(false);
             var controller = module.GetComponent<TargetController>();
             Wire(controller, "battle", hud.FindProperty("battle").objectReferenceValue);
-            WireArray(controller, "beside", new Object[] { canvas.Find("Header/Info") });
-            Check(canvas.Find("Header/Info"), "TargetUI's neighbour, the i (Header/Info)");
+            var info = HeaderInfo(scene);
+            Check(info, "TargetUI's neighbour, the i (HeaderUI's Header/Info)");
+            WireArray(controller, "beside", new Object[] { info });
+            Wire(controller, "header", All<HeaderController>(scene).FirstOrDefault());
             foreach (var wave in All<WaveController>(scene)) Wire(wave, "goal", controller);
             Save(scene);
         }
@@ -669,7 +677,7 @@ namespace CodingGame.Defense.Editor
             var controller = module.GetComponent<FeedbackController>();
             Wire(controller, "battle", HudField(scene, "battle"));
             Wire(controller, "battleCamera", HudField(scene, "battleCamera"));
-            Wire(controller, "coinTarget", HudField(scene, "coinCounter") is TMP_Text count ? count.rectTransform : null);
+            Wire(controller, "coinTarget", CoinCount(scene));
             foreach (var hud in All<DefensePlayerHUD>(scene)) Wire(hud, "feedback", controller);
         }
 
@@ -756,10 +764,11 @@ namespace CodingGame.Defense.Editor
         // ---- the editing scene ----
         // The battle's modules in a Battle group box, in the battle's draw order (PlayerCanvas, the start check last); other
         // modules by name after it, the Esc menu last.
-        static readonly string[] Battle = { "FeedbackUI", "TargetUI", "DeckUI", "WaveUI", "TeamBoardUI", "ResultUI", "GuideUI", "InventoryUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI" };
+        static readonly string[] Battle = { "CodeChipUI", "FeedbackUI", "HeaderUI", "TargetUI", "DeckUI", "WaveUI", "TeamBoardUI", "ResultUI", "GuideUI", "InventoryUI", "TooltipUI", "PrototypeEndUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI" };
         // Off when UI.unity opens, so it shows the battle HUD as it prepares rather than every screen on top of each other:
-        // the title's and the map's groups, the full-screen overlays (the result, 디버 beside it, the start check), the Esc menu.
-        static readonly string[] OffAtOpen = { "Title", "StageMap", "ResultUI", "GuideUI", "InventoryUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI", "EscMenuUI" };
+        // the title's and the map's groups, the full-screen overlays (the result, 디버 beside it, the start check, the prototype's
+        // end), the hover card, the Esc menu and the scene change's fade.
+        static readonly string[] OffAtOpen = { "Title", "StageMap", "ResultUI", "GuideUI", "InventoryUI", "TooltipUI", "PrototypeEndUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI", "EscMenuUI", "FadeUI" };
         // Drawn on a canvas scaled from 1600×900 in the game (CodeEditorCanvas): shown here at that size, 1.2 times the
         // 1920×1080 canvas's units, centred.
         static readonly string[] Small = { "CodeEditorUI" };
@@ -791,7 +800,11 @@ namespace CodingGame.Defense.Editor
                 var rect = Stretch((RectTransform)module.transform);
                 if (Small.Contains(module.name)) { rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f); rect.sizeDelta = new Vector2(1600, 900); rect.localScale = Vector3.one * 1.2f; }
             }
-            foreach (var box in canvas.GetComponentsInChildren<RectTransform>(true).Where(r => OffAtOpen.Contains(r.name) && (r.parent == canvas.transform || r.parent == battle)))
+            // Modules of every scene that no scene holds (GameFlow makes the fade): a Common group before the Esc menu.
+            var common = Stretch(NewRect("Common", canvas.transform));
+            if (canvas.transform.Find("EscMenuUI") is Transform esc) common.SetSiblingIndex(esc.GetSiblingIndex());
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(FadePrefab) is GameObject fade) Stretch((RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(fade, common)).transform);
+            foreach (var box in canvas.GetComponentsInChildren<RectTransform>(true).Where(r => OffAtOpen.Contains(r.name) && (r.parent == canvas.transform || r.parent == battle || r.parent == common)))
                 box.gameObject.SetActive(false);
             EditorSceneManager.SaveScene(scene, EditingScene);
         }
