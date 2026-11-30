@@ -45,7 +45,10 @@ namespace CodingGame.Defense.Editor
                 var hud = Object.FindFirstObjectByType<DefensePlayerHUD>();
                 var canvas = Private<GameObject>(hud, "canvasRoot").transform;
                 string Box(string path) => canvas.Find(path) is RectTransform r && r.gameObject.activeInHierarchy ? R(r) : "-";
-                var info = (RectTransform)canvas.Find("Header/Info"); var c = new Vector3[4]; info.GetWorldCorners(c);
+                // The header is the HeaderUI module now (2026-11-29), not the canvas's old Header.
+                var info = (RectTransform)(canvas.Find("Header/Info") ?? canvas.GetComponentsInChildren<RectTransform>(true)
+                    .First(t => t.name == "Info" && t.GetComponentsInParent<Transform>(true).Any(p => p.name.StartsWith("Header"))));
+                var c = new Vector3[4]; info.GetWorldCorners(c);
                 var mark = Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y);
                 var core = Object.FindFirstObjectByType<DefenseCoreHealthBar>();
                 var b = core.Shown.bounds; var seen = Enumerable.Range(0, 8).Select(k => (Vector2)View.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, new Vector3(k & 1, (k >> 1) & 1, (k >> 2) & 1) * 2 - Vector3.one))).ToArray();
