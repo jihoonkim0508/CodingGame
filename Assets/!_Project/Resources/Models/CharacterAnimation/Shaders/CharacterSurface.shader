@@ -26,6 +26,8 @@ Shader "CodingGame/Art/Character Surface"
   _DissolveEdgeWidth("Dissolve Edge Width",Range(.001,.2))=.045
   [HDR] _DissolveEdgeColor("Dissolve Edge Color",Color)=(3,.28,.04,1)
   _BuildGlow("Build Glow",Range(0,1))=0
+  // A robot's copy (DefenseSeeBehind, 2026-11-30): 4 marks its pixels in stencil, so the desk props drawn after it never cover it.
+  [HideInInspector] _SeeMark("Robot stencil mark",Float)=0
  }
  SubShader
  {
@@ -184,6 +186,7 @@ Shader "CodingGame/Art/Character Surface"
   Pass
   {
    Name "CharacterForward" Tags {"LightMode"="UniversalForwardOnly"}
+   Stencil {Ref [_SeeMark] WriteMask [_SeeMark] Comp Always Pass Replace}
    HLSLPROGRAM
    #pragma target 3.0
    #pragma vertex Vert
@@ -202,6 +205,7 @@ Shader "CodingGame/Art/Character Surface"
    Name "CharacterOutline" Tags {"LightMode"="SRPDefaultUnlit"}
    // ZWrite On: drawn with the opaques, an outline that leaves no depth is painted over by the floor drawn after it.
    Cull Front ZWrite On ZTest LEqual
+   Stencil {Ref [_SeeMark] WriteMask [_SeeMark] Comp Always Pass Replace}
    HLSLPROGRAM
    #pragma target 3.0
    #pragma vertex OutlineVert
@@ -224,6 +228,7 @@ Shader "CodingGame/Art/Character Surface"
   Pass
   {
    Name "CharacterDepth" Tags {"LightMode"="DepthOnly"} ZWrite On ColorMask R
+   Stencil {Ref [_SeeMark] WriteMask [_SeeMark] Comp Always Pass Replace}
    HLSLPROGRAM
    #pragma target 3.0
    #pragma vertex Vert
@@ -234,6 +239,7 @@ Shader "CodingGame/Art/Character Surface"
   Pass
   {
    Name "CharacterNormals" Tags {"LightMode"="DepthNormalsOnly"} ZWrite On
+   Stencil {Ref [_SeeMark] WriteMask [_SeeMark] Comp Always Pass Replace}
    HLSLPROGRAM
    #pragma target 3.0
    #pragma vertex Vert

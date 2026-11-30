@@ -18,6 +18,10 @@ Shader "CodingGame/Art/Workshop Surface"
   [HideInInspector] _BumpMap("Normal",2D)="bump"{}
   [HideInInspector] _Cutoff("Cutoff",Float)=.5
   [HideInInspector] _Cull("Cull",Float)=2
+  // A desk prop's copy (DefenseSeeBehind, 2026-11-30): drawn after the robots, never over a robot's pixels (they mark stencil
+  // bit 4), its pixels in front of a robot near it dithered away (_SEE_BEHIND); _Flat draws a URP Unlit part's flat colour.
+  [HideInInspector] _SeeStencil("Robots on top (stencil compare)",Float)=8
+  [HideInInspector] _Flat("Flat colour",Float)=0
  }
  SubShader
  {
@@ -36,12 +40,48 @@ Shader "CodingGame/Art/Workshop Surface"
    half4 _BaseColor;
    float _GrainStrength,_LightSoftness,_ShadowStrength,_GradientStrength,_BevelHighlight,_MapTopY,_MapHeight,_BuildGlow;
    float _PurifyAmount,_PurifyScanY,_PurifyFlash;
+   float _Flat;
    CBUFFER_END
    struct A {float4 p:POSITION;float3 n:NORMAL;};
    struct V {float4 p:SV_POSITION;float3 w:TEXCOORD0;half3 n:TEXCOORD1;half fog:TEXCOORD2;};
    V Vert(A i){V o;VertexPositionInputs p=GetVertexPositionInputs(i.p.xyz);o.p=p.positionCS;o.w=p.positionWS;o.n=TransformObjectToWorldNormal(i.n);o.fog=ComputeFogFactor(p.positionCS.z);return o;}
+   // The robots a desk prop fades round (DefenseSeeBehind): xyz the model's middle, w its radius (world units), and how far
+   // each one's fade has come in (0..1, over 0.2 s as it goes behind a prop or comes out).
+   float4 _SeeUnits[8];
+   float _SeeFades[8];
+   float _SeeCount;
+   // The share of this pixel's neighbourhood to drop: the strongest circle round a robot it is inside, only where the prop is
+   // nearer the camera than that robot (so the desk and props behind it are never cut). Half the pixels at most: the prop
+   // still reads as there.
+   float SeeDrop(float3 world)
+   {
+    float drop=0;
+    float4 me=TransformWorldToHClip(world);
+    float aspect=_ScreenParams.x/_ScreenParams.y;
+    for(int k=0;k<(int)_SeeCount;k++)
+    {
+     float4 u=TransformWorldToHClip(_SeeUnits[k].xyz);
+     float radius=_SeeUnits[k].w;
+     if(u.w<=0)continue;
+     float front=smoothstep(radius*.2,radius*.7,u.w-me.w);
+     float2 d=me.xy/me.w-u.xy/u.w; d.x*=aspect;
+     float r=radius*abs(UNITY_MATRIX_P[1][1])/u.w;
+     drop=max(drop,(1-smoothstep(r*.55,r,length(d)))*front*_SeeFades[k]);
+    }
+    return drop*.5;
+   }
+   void SeeThrough(float4 positionCS,float3 world)
+   {
+    #if defined(_SEE_BEHIND)
+     uint2 q=uint2(positionCS.xy)%4; // 4x4 Bayer threshold of the pixel
+     const float bayer[16]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
+     clip((bayer[q.y*4+q.x]+.5)/16-SeeDrop(world)-.0001);
+    #endif
+   }
    half4 Frag(V i):SV_Target
    {
+    SeeThrough(i.p,i.w);
+    if(_Flat>0)return half4(MixFog(_BaseColor.rgb,i.fog),1);
     half3 n=normalize(i.n);float4 sc=TransformWorldToShadowCoord(i.w);
     #if defined(_MAIN_LIGHT_SHADOWS_SCREEN)
      sc=ComputeScreenPos(TransformWorldToHClip(i.w));
@@ -85,16 +125,18 @@ Shader "CodingGame/Art/Workshop Surface"
     #endif
     return o;
    }
-   half4 DepthFrag(V i):SV_Target{return 0;}
-   half4 NormalFrag(V i):SV_Target{return half4(normalize(i.n),0);}
+   half4 DepthFrag(V i):SV_Target{SeeThrough(i.p,i.w);return 0;}
+   half4 NormalFrag(V i):SV_Target{SeeThrough(i.p,i.w);return half4(normalize(i.n),0);}
   ENDHLSL
   Pass
   {
    Name "WorkshopForward"
    Tags {"LightMode"="UniversalForwardOnly"}
+   Stencil {Ref 4 ReadMask 4 Comp [_SeeStencil]}
    HLSLPROGRAM
    #pragma vertex Vert
    #pragma fragment Frag
+   #pragma multi_compile_local_fragment _ _SEE_BEHIND
    #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
    #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
    #pragma multi_compile _ _ADDITIONAL_LIGHTS
@@ -118,18 +160,22 @@ Shader "CodingGame/Art/Workshop Surface"
    Name "WorkshopDepth"
    Tags {"LightMode"="DepthOnly"}
    ZWrite On ColorMask R
+   Stencil {Ref 4 ReadMask 4 Comp [_SeeStencil]}
    HLSLPROGRAM
    #pragma vertex Vert
    #pragma fragment DepthFrag
+   #pragma multi_compile_local_fragment _ _SEE_BEHIND
    ENDHLSL
   }
   Pass
   {
    Name "WorkshopNormals"
    Tags {"LightMode"="DepthNormalsOnly"}
+   Stencil {Ref 4 ReadMask 4 Comp [_SeeStencil]}
    HLSLPROGRAM
    #pragma vertex Vert
    #pragma fragment NormalFrag
+   #pragma multi_compile_local_fragment _ _SEE_BEHIND
    ENDHLSL
   }
  }

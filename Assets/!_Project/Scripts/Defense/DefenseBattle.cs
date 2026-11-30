@@ -156,6 +156,7 @@ namespace CodingGame.Defense
             // Body texts are saved in Pretendard Bold (Tools/Optimize/126); no font pass at load.
             sounds = gameObject.AddComponent<DefenseSounds>();
             fx = gameObject.AddComponent<DefenseBattleFx>(); fx.Setup(this, battleCamera);
+            gameObject.AddComponent<DefenseSeeBehind>().Setup(this, hologram); // robots over the desk props, the props faded round them
             selectionCamera.Gate = CameraInput;
             developerRoot.SetActive(false);
             developerHint.SetActive(false); // PR #19's header puts the coin stat in this corner; F1 still works in developer mode

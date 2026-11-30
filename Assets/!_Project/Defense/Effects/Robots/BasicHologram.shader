@@ -26,6 +26,8 @@ Shader "CC0Shaders/Code/BasicHologram"
         _ScanlineScrollSpeed("Scanline Scroll Speed", Range(0.0, 0.2)) = 0.01
         _ScanlineStrength("Scanline Strength", Range(0.0, 1.0)) = 0.5
         [ToggleUI] _UseScreenPosition("Use Screen Position", Int) = 0
+        // CodingGame (2026-11-30): Always on the placement hologram, so no desk prop hides the robot being placed.
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest("Depth Test", Float) = 4
     }
     SubShader
     {
@@ -68,6 +70,7 @@ Shader "CC0Shaders/Code/BasicHologram"
             }
             
             Blend SrcAlpha OneMinusSrcAlpha
+            ZTest [_ZTest]
 
             HLSLPROGRAM
             #pragma vertex vert
