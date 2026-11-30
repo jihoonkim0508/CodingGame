@@ -21,7 +21,7 @@ namespace CodingGame.Defense
         public float Height { get; private set; }
         public bool Shown => root.gameObject.activeSelf;
 
-        public DefenseWorldBar(Transform owner, string name) { root = WorldShape.Make(owner, name, out mesh); }
+        public DefenseWorldBar(Transform owner, string name, bool onTop = true) { root = WorldShape.Make(owner, name, out mesh, onTop); }
 
         // The bar's bottom middle at `at`, width world units wide, turned as `facing` (the camera's rotation).
         public void Show(Vector3 at, Quaternion facing, float width, float health, float maximum, Color? fill = null, float thickness = 1)
@@ -97,22 +97,24 @@ namespace CodingGame.Defense
     // (like the battle's other made-up world shapes) with no shadows.
     static class WorldShape
     {
-        static Material material;
+        static Material onTopMaterial, plainMaterial;
         static readonly List<Vector3> points = new List<Vector3>();
         static readonly List<Color> colors = new List<Color>();
         static readonly List<int> triangles = new List<int>();
 
         // A child of owner at world scale, on its layer.
-        public static Transform Make(Transform owner, string name, out Mesh mesh)
+        public static Transform Make(Transform owner, string name, out Mesh mesh, bool onTop = true)
         {
             var made = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             made.layer = owner.gameObject.layer; made.transform.SetParent(owner, false);
             made.transform.localScale = Vector3.one / Mathf.Max(.01f, owner.lossyScale.x);
             mesh = new Mesh { name = name };
             made.GetComponent<MeshFilter>().sharedMesh = mesh;
-            // Drawn over everything (2026-11-30): no desk prop hides a robot's bar or tag; the enemies' bars ride along.
-            if (!material) material = new Material(Resources.Load<Shader>("Effects/WorldShapeOnTop")) { name = "World bars" };
-            var shown = made.GetComponent<MeshRenderer>(); shown.sharedMaterial = material;
+            // A robot's bar and tag draw over everything (2026-11-30): no desk prop hides them. Enemies' bars keep the depth
+            // test ('몬스터는 하지마').
+            if (!onTopMaterial) onTopMaterial = new Material(Resources.Load<Shader>("Effects/WorldShapeOnTop")) { name = "World bars (on top)" };
+            if (!plainMaterial) plainMaterial = new Material(Shader.Find("Sprites/Default")) { name = "World bars" };
+            var shown = made.GetComponent<MeshRenderer>(); shown.sharedMaterial = onTop ? onTopMaterial : plainMaterial;
             shown.shadowCastingMode = ShadowCastingMode.Off; shown.receiveShadows = false;
             return made.transform;
         }
