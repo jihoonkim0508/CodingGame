@@ -215,7 +215,7 @@ namespace CodingGame.Defense
             // Faces the way it walks (the monster model has a walk cycle).
             var step = position - transform.position; step.y = 0;
             // A tree legion's node sits up on its branch (DefenseTreeView), facing the way its root walks.
-            if (enemy.Node != null) { var tree = DefenseTreeView.Of(this); position = tree.Place(enemy, time, viewRotation); if (enemy.Node.Parent != null) step = Vector3.zero; }
+            if (enemy.Node != null) { var tree = DefenseTreeView.Of(this); position = tree.Place(enemy, time, position, viewRotation); if (enemy.Node.Parent != null) step = Vector3.zero; }
             if (step.sqrMagnitude > 1e-6f) transform.rotation = Quaternion.LookRotation(step);
             // Planted feet stay put at any speed (slowed, 1.0-1.95 by stage, the boss 1.65 times as big) and stand still while
             // it is stunned or blocked.

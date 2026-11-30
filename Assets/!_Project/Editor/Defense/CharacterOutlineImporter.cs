@@ -16,7 +16,8 @@ namespace CodingGame.Defense.Editor
             if (assetPath != folder + "Monster.fbx" && assetPath != folder + "AttackRobot.fbx" &&
                 assetPath != folder + "ShotRobot.fbx" && assetPath != folder + "TankRobot.fbx" &&
                 assetPath != monsters + "MonsterImp.fbx" && assetPath != monsters + "MonsterRaptor.fbx" &&
-                assetPath != monsters + "MonsterShieldBrute.fbx") return;
+                assetPath != monsters + "MonsterShieldBrute.fbx" &&
+                assetPath != "Assets/!_Project/Defense/Models/TreeLegion/TreeLegion.fbx" && assetPath != "Assets/!_Project/Defense/Models/TreeLegion/TreeLegionNode.fbx") return;
 
             var meshes = new HashSet<Mesh>();
             foreach (var renderer in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
