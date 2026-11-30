@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 860665906758437594}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.35999998, z: 0}
+  m_LocalPosition: {x: 0, y: 0.456, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -86,6 +86,12 @@ MonoBehaviour:
   muzzle: {fileID: 0}
   hover: {fileID: 0}
   thrusters: []
+  pulsePart: {fileID: 0}
+  parts: []
+  pileBase: 0
+  pileStep: 0
+  deathEffect: 
+  walkSpeed: 2.5064073
 --- !u!1 &3704844840181385708
 GameObject:
   m_ObjectHideFlags: 0
@@ -253,7 +259,7 @@ Transform:
   m_GameObject: {fileID: 8507037136144393138}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.45, z: 0}
+  m_LocalPosition: {x: 0, y: 0.57, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -268,12 +274,24 @@ PrefabInstance:
     m_TransformParent: {fileID: 3912722926898536473}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: ea07f88ccac6b5844af1b4fa2c6d07d8, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea07f88ccac6b5844af1b4fa2c6d07d8, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea07f88ccac6b5844af1b4fa2c6d07d8, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ea07f88ccac6b5844af1b4fa2c6d07d8, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea07f88ccac6b5844af1b4fa2c6d07d8, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.3
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ea07f88ccac6b5844af1b4fa2c6d07d8, type: 3}
       propertyPath: m_LocalPosition.z

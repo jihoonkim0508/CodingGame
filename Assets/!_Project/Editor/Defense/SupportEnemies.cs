@@ -8,7 +8,7 @@ namespace CodingGame.Defense.Editor
     // SupportMonsterArt.Apply). GameData apply puts them in the campaign when Balance.md uses them.
     // Also QueueCentipede.asset and StackCentipede.asset the same way (3-4), the Reflector (3-3, its model from SupportMonsterArt),
     // and TreeLegion.asset (3-3) with its own models: TreeLegion.prefab (the root) and TreeLegionNode.prefab (the nodes below it)
-    // from the Blender models in Defense/Models/TreeLegion (Art~/TreeLegion/tree_legion.py), each a copy of Enemy.prefab with its model swapped.
+    // from the Blender models in Defense/Models/TreeLegion (Art~/TreeLegion/tree_nature.py), each a copy of Enemy.prefab with its model swapped.
     public static class SupportEnemies
     {
         const string Folder = "Assets/!_Project/Defense/Data";
@@ -33,13 +33,22 @@ namespace CodingGame.Defense.Editor
             Make("TreeLegion", "군단 트리", "대장(뿌리) 아래로 가지가 갈라진 이진 트리. 자식이 살아 있는 마디는 피해를 받지 않으니 잎부터 쓰러뜨리세요. " +
                 "get_enemies()에는 대장만 나옵니다. e.left·e.right로 내려가세요.",
                 new EnemySpec { type = EnemyType.Tree, health = 14, speed = .9f, damage = 6, attackInterval = 1.2f });
+            Trees();
+        }
+        // The tree legion's two prefabs again, e.g. after tree_nature.py wrote new models:
+        //   Unity.exe -batchmode -nographics -projectPath . -executeMethod CodingGame.Defense.Editor.SupportEnemies.Trees -quit
+        // Bar heights in tree_nature.py's design units: over the root's sprout, just over a node's ball.
+        public static void Trees()
+        {
             var tree = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{Folder}/TreeLegion.asset");
-            tree.prefab = TreeModel("TreeLegion", 1.5f); tree.nodePrefab = TreeModel("TreeLegionNode", .45f);
+            tree.prefab = TreeModel("TreeLegion", 1.62f, true); tree.nodePrefab = TreeModel("TreeLegionNode", .38f, false);
             EditorUtility.SetDirty(tree);
             AssetDatabase.SaveAssets();
         }
-        // Enemy.prefab with its Model swapped for the tree model (one palette material), the health bar at barHeight.
-        static DefenseActorView TreeModel(string name, float barHeight)
+        // Enemy.prefab with its Model swapped for the tree model, DefenseTreeView.Unit to a design unit, its face forward; one
+        // palette material, the monsters' toon (a copy of Monster.mat: cel bands, thin smooth-normal outline); the health bar at
+        // barHeight. The root carries its DefenseTreeView with the tanker's footfall dust for its stone dust.
+        static DefenseActorView TreeModel(string name, float barHeight, bool root)
         {
             const string models = "Assets/!_Project/Defense/Models/TreeLegion";
             // The palette is 4x4 cells the UVs sit in: no filtering, mipmaps or compression to blend them.
@@ -49,31 +58,53 @@ namespace CodingGame.Defense.Editor
                 palette.filterMode = FilterMode.Point; palette.mipmapEnabled = false; palette.textureCompression = TextureImporterCompression.Uncompressed;
                 palette.SaveAndReimport();
             }
+            var toon = AssetDatabase.LoadAssetAtPath<Material>("Assets/!_Project/Resources/Models/CharacterAnimation/Materials/Monster.mat");
             var material = AssetDatabase.LoadAssetAtPath<Material>($"{models}/TreeLegion.mat");
-            if (!material)
-            {
-                material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "TreeLegion" };
-                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{models}/TreePalette.png"));
-                material.SetColor("_BaseColor", Color.white); material.SetFloat("_Smoothness", .35f);
-                AssetDatabase.CreateAsset(material, $"{models}/TreeLegion.mat");
-            }
-            var root = PrefabUtility.LoadPrefabContents("Assets/!_Project/Defense/Prefabs/Enemy.prefab");
+            if (!material) { material = new Material(toon); AssetDatabase.CreateAsset(material, $"{models}/TreeLegion.mat"); }
+            else if (material.shader != toon.shader) EditorUtility.CopySerialized(toon, material); // the old URP Lit one
+            material.name = "TreeLegion";
+            var colours = AssetDatabase.LoadAssetAtPath<Texture2D>($"{models}/TreePalette.png");
+            material.SetTexture("_BaseMap", colours); material.SetTexture("_MainTex", colours); material.SetColor("_BaseColor", Color.white);
+            material.SetColor("_AccentColor", new Color32(0x86, 0xd6, 0x5f, 255)); // rim light in the sprout's green
+            material.SetFloat("_TextureSaturation", 1);
+            material.SetFloat("_OutlineWidth", 1.8f); material.SetFloat("_OutlineUseSmoothNormals", 1); // as the monsters (CharacterOutlineImporter)
+            EditorUtility.SetDirty(material);
+            var prefab = PrefabUtility.LoadPrefabContents("Assets/!_Project/Defense/Prefabs/Enemy.prefab");
             try
             {
-                Object.DestroyImmediate(root.transform.Find("Model").gameObject);
-                var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{models}/{name}.fbx"), root.transform);
+                Object.DestroyImmediate(prefab.transform.Find("Model").gameObject);
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{models}/{name}.fbx"), prefab.transform);
                 model.name = "Model";
-                foreach (var r in model.GetComponentsInChildren<Renderer>()) r.sharedMaterial = material;
-                var view = root.GetComponent<DefenseActorView>();
+                model.transform.localScale = Vector3.one * DefenseTreeView.Unit;
+                foreach (var r in model.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = material; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; }
+                // The face (the eyes' palette cell, 5) looks along the prefab's forward, the way the view turns it to walk.
+                var eyes = model.GetComponentsInChildren<MeshFilter>().SelectMany(f =>
+                {
+                    var mesh = f.sharedMesh; var uv = mesh.uv; var at = mesh.vertices;
+                    return Enumerable.Range(0, at.Length).Where(i => Vector2.Distance(uv[i], new Vector2(.375f, .375f)) < .01f)
+                        .Select(i => prefab.transform.InverseTransformPoint(f.transform.TransformPoint(at[i])));
+                }).ToArray();
+                if (eyes.Length > 0 && eyes.Average(p => p.z) < 0) model.transform.localRotation = Quaternion.Euler(0, 180, 0) * model.transform.localRotation;
+                var view = prefab.GetComponent<DefenseActorView>();
                 var fields = new SerializedObject(view);
                 fields.FindProperty("body").objectReferenceValue = model.GetComponentsInChildren<Renderer>().OrderByDescending(r => r.bounds.size.sqrMagnitude).First();
                 fields.ApplyModifiedPropertiesWithoutUndo();
                 var bar = (Transform)fields.FindProperty("healthRoot").objectReferenceValue;
-                bar.localPosition = new Vector3(0, barHeight, 0);
-                ((Transform)fields.FindProperty("head").objectReferenceValue).localPosition = new Vector3(0, barHeight * .8f, 0);
-                return PrefabUtility.SaveAsPrefabAsset(root, $"Assets/!_Project/Defense/Prefabs/{name}.prefab").GetComponent<DefenseActorView>();
+                bar.localPosition = new Vector3(0, barHeight * DefenseTreeView.Unit, 0);
+                ((Transform)fields.FindProperty("head").objectReferenceValue).localPosition = new Vector3(0, barHeight * DefenseTreeView.Unit * .8f, 0);
+                if (root)
+                {
+                    var look = prefab.GetComponent<DefenseTreeView>(); if (!look) look = prefab.AddComponent<DefenseTreeView>();
+                    var tree = new SerializedObject(look);
+                    tree.FindProperty("dust").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ParticleSystem>("Assets/!_Project/Defense/Effects/TankerDust/TankerDust1_Kenney.prefab");
+                    tree.ApplyModifiedPropertiesWithoutUndo();
+                }
+                var size = model.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; }).size;
+                Debug.Log($"[SupportEnemies] {name}: {model.GetComponentsInChildren<MeshFilter>().Sum(f => f.sharedMesh.triangles.Length / 3)} triangles, " +
+                          $"eyes at z {(eyes.Length > 0 ? eyes.Average(p => p.z) : float.NaN):0.00} (model turned {model.transform.localEulerAngles}), {size} world units");
+                return PrefabUtility.SaveAsPrefabAsset(prefab, $"Assets/!_Project/Defense/Prefabs/{name}.prefab").GetComponent<DefenseActorView>();
             }
-            finally { PrefabUtility.UnloadPrefabContents(root); }
+            finally { PrefabUtility.UnloadPrefabContents(prefab); }
         }
         static void Make(string file, string name, string description, EnemySpec stats)
         {

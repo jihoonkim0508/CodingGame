@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 4094705631280125445}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.5, z: 0}
+  m_LocalPosition: {x: 0, y: 2.43, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41,6 +41,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3106343770122622295}
   - component: {fileID: 6560501988297179601}
+  - component: {fileID: 445610205450218287}
   m_Layer: 0
   m_Name: TreeLegion
   m_TagString: Untagged
@@ -86,6 +87,25 @@ MonoBehaviour:
   muzzle: {fileID: 0}
   hover: {fileID: 0}
   thrusters: []
+  pulsePart: {fileID: 0}
+  parts: []
+  pileBase: 0
+  pileStep: 0
+  deathEffect: 
+  walkSpeed: 2.5064073
+--- !u!114 &445610205450218287
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4899359814094636465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6452120aae4959e419f16db94dba6a4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.DefenseTreeView
+  dust: {fileID: 8160099606938073978, guid: 423dbd958c291bf45a1de67a526e59ad, type: 3}
 --- !u!1 &6108144019046275581
 GameObject:
   m_ObjectHideFlags: 0
@@ -111,7 +131,7 @@ Transform:
   m_GameObject: {fileID: 6108144019046275581}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.2, z: 0}
+  m_LocalPosition: {x: 0, y: 1.944, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -268,6 +288,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 3106343770122622295}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 715704bafb0016a418e406f2e5373ec2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 715704bafb0016a418e406f2e5373ec2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 715704bafb0016a418e406f2e5373ec2, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 715704bafb0016a418e406f2e5373ec2, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
       objectReference: {fileID: 0}
@@ -308,6 +340,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 715704bafb0016a418e406f2e5373ec2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f13de6669e0e0b04ab37ddb2a4eb9d53, type: 2}
+    - target: {fileID: -7406870009815306673, guid: 715704bafb0016a418e406f2e5373ec2, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f13de6669e0e0b04ab37ddb2a4eb9d53, type: 2}
