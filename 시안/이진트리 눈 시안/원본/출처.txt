@@ -1,0 +1,33 @@
+이진트리 눈 시안 - 외부 에셋 출처
+
+세 에셋 모두 모양(메시)만 가져와 다듬었고, 원래 재질과 텍스처는 쓰지 않았다.
+우리 셀 팔레트 색과 남색 외곽선(inverted hull)으로 다시 칠했다.
+CC-BY 에셋은 게임이나 자료에 쓸 때 아래 표기(제목, 만든이, 라이선스)를 크레딧에 남겨야 한다.
+
+1. Acorn
+   - 쓰는 시안: 5 도토리 모자 눈 (깍정이와 꼭지만 떼어 눈 위 모자로 씀, 색 #c79a68)
+   - 만든이: Poly by Google
+   - 라이선스: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+   - 페이지: https://poly.pizza/m/cBjPyNgvJ3Q
+   - 파일: https://static.poly.pizza/eb77cf4f-b7f6-414b-b2df-26c331625fff.glb
+     -> assets/acorn_polygoogle/acorn_polygoogle.glb
+   - 크레딧 표기: "Acorn" by Poly by Google, CC-BY 3.0, via Poly Pizza
+
+2. Rock Path Round Small
+   - 쓰는 시안: 6 조약돌 눈 (돌 여러 개 중 가장 고르게 둥근 하나만 골라 모서리를 닳게 다듬음, 색 #4f4e60)
+   - 만든이: Quaternius
+   - 라이선스: CC0 1.0 (표기 의무 없음)
+   - 페이지: https://poly.pizza/m/QnRnpe7dd0
+   - 파일: https://static.poly.pizza/b5dc8c0b-53cb-43c1-8c8f-43cbd7c16665.glb
+     -> assets/rock_path_round_small_quaternius/rock_path_round_small_quaternius.glb
+
+3. Squash seed
+   - 쓰는 시안: 7 씨앗 눈 (씨앗 하나를 매끈하게 다듬음, 색은 입과 같은 #4a2c1e)
+   - 만든이: apelab
+   - 라이선스: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+   - 페이지: https://poly.pizza/m/38V-C5r_Slx
+   - 파일: https://static.poly.pizza/14543ab7-70e3-43dc-bdf7-70ed60b468fc.glb
+     -> assets/squash_seed_apelab/squash_seed_apelab.glb
+   - 크레딧 표기: "Squash seed" by apelab, CC-BY 3.0, via Poly Pizza
+
+받은 날: 2026-11-30
