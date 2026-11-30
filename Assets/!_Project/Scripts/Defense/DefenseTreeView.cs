@@ -1,30 +1,33 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace CodingGame.Defense
 {
     // The look of a tree legion (Enemy.Tree) node on its DefenseActorView, in the approved 자연물 design (시안/이진트리 모델링
     // 2차 자연물 and 3차 VFX; models from Art~/TreeLegion/tree_nature.py). In the simulation every node stands where the root
-    // stands; here the root drags itself along the floor on its five roots and each node below it sits up on its branches:
-    // depth d at HeightOf(d), spread left to right by its slot as the camera sees it (so the tree always reads as a tree on
-    // screen), a quarter smaller per depth, swaying with the trunk's lean a little later the higher it sits. Each view draws
-    // the branches to its own children: bark while the child lives, withered (grey, drooping, short) once it died, with a
-    // puff of leaves that moment. The root is always as painted; a node that can be hit (no living children) glows yellow
-    // in a soft halo, one with living children (1 / 2^k of a hit) is leaf green.
+    // stands; here the root glides through a patch of mud on its five roots (시안/이진트리 애니메이션 진흙 속 이동) and each node
+    // below it sits up on its branches: depth d at HeightOf(d), spread along the trunk's side by its slot, a quarter smaller
+    // per depth, the whole tree one rigid model that leans and turns with the trunk (a tree walking across the screen shows
+    // its crown edge-on, as the 시안 does). Each view draws the branches to its own children: bark while the child lives,
+    // withered (grey, drooping, short) once it died, with a puff of leaves that moment. The root is always as painted; a
+    // node that can be hit (no living children) glows yellow in a soft halo, one with living children (1 / 2^k of a hit) is
+    // leaf green.
     // ponytail: hits, shots and death sparks still land at the root's feet (the simulation's position), not up on the branch.
     public sealed class DefenseTreeView : MonoBehaviour
     {
-        // One design unit of tree_nature.py in world units: the trunk (1.44) three quarters of the ranged robot (2.86), as in
-        // 시안 로봇과 크기 비교. SupportEnemies scales both models by it.
-        public const float Unit = 1.5f;
+        // One design unit of tree_nature.py in world units: the trunk (1.44, so 1.73 tall) three fifths of the ranged robot
+        // (2.86), 80% of the 1.5 in 시안 로봇과 크기 비교 ('몬스터 크기를 80%로'). SupportEnemies scales both models by it (run
+        // its Trees again after a change); every length here is in these units.
+        public const float Unit = 1.2f;
         // The 시안's layout: the depth-2 balls 1.55 up, each depth .62 higher, the slots spread 4 wide; the depth-2 branches
-        // leave the trunk's sides at shoulder height; the lean pivots on the front of the base.
+        // leave the trunk's sides at shoulder height.
         const float Width = 4 * Unit, FirstHeight = 1.55f * Unit, Step = .62f * Unit, Shoulder = 1.08f * Unit, ShoulderOut = .12f * Unit,
-            Pivot = .3f * Unit, Ball = .33f * Unit, Lag = .05f;
+            Ball = .33f * Unit;
         static readonly Color Leaf = new Color32(0x62, 0xc2, 0x5e, 255), Glow = new Color32(0xff, 0xd2, 0x3c, 255);
-        static readonly Vector2 BarkCell = new Vector2(.125f, .125f); // TreePalette.png cell 0
-        [SerializeField, Tooltip("뿌리를 끌 때 이는 돌먼지 (Defense/Effects/TankerDust 프리팹, SupportEnemies가 넣음)")] ParticleSystem dust;
-        static Material branchMaterial, spriteMaterial, haloNearMaterial, haloFarMaterial, dustMaterial;
+        static readonly Vector2 BarkCell = new Vector2(.125f, .125f), WhiteCell = new Vector2(.875f, .875f); // TreePalette.png cells 0 and 15
+        [SerializeField, Tooltip("진흙 뒤로 이는 돌먼지 (Defense/Effects/TankerDust 프리팹, SupportEnemies가 넣음)")] ParticleSystem dust;
+        static Material branchMaterial, spriteMaterial, haloNearMaterial, haloFarMaterial, dustMaterial, lineMaterial, trailMaterial;
         static Mesh branchMesh, haloMesh;
         EnemyState node;
         double now;
@@ -36,42 +39,40 @@ namespace CodingGame.Defense
         public static DefenseTreeView Of(DefenseActorView view) => view.TryGetComponent<DefenseTreeView>(out var tree) ? tree : view.gameObject.AddComponent<DefenseTreeView>();
         static float HeightOf(int depth) => FirstHeight + (depth - 2) * Step;
         static float ScaleOf(int depth) => depth <= 1 ? 1 : Mathf.Pow(.75f, depth - 2);
-        // Where a node stands at rest, from where its root stands: right and away are the camera's, level. A depth-3 tree's
-        // leaves arch into a crown (the inner two higher).
-        static Vector3 Spot(TreeNode n, Vector3 root, Vector3 right, Vector3 away)
+        // Where a node sits at rest in its root's own frame (at the feet, facing the walk), as binary_tree_vfx.py's spot():
+        // slots spread along the trunk's side, the left child on the tree's right, each depth a little further back; a
+        // depth-3 tree's leaves arch into a crown (the inner two higher). The 시안's x is the tree's left, its y the back.
+        static Vector3 Spot(TreeNode n)
         {
-            if (n.Parent == null) return root;
+            if (n.Parent == null) return Vector3.zero;
             float across = ((n.Slot + .5f) / (1 << (n.Depth - 1)) - .5f) * Width;
             float arch = n.Depth == 3 ? (n.Slot == 1 || n.Slot == 2 ? .1f : -.1f) * Unit : 0;
-            return root + right * across + Vector3.up * (HeightOf(n.Depth) + arch) + away * (.04f * Unit * (n.Depth - 1));
+            return new Vector3(-across, HeightOf(n.Depth) + arch, -.04f * Unit * (n.Depth - 1));
         }
+        // Each tree's root view, so the nodes pose from the trunk's own pose (DefenseSimulation adds a root before its nodes,
+        // so it is placed first each frame).
+        static readonly Dictionary<EnemyState, DefenseTreeView> Roots = new Dictionary<EnemyState, DefenseTreeView>();
+        void OnDisable() { if (node != null && Roots.TryGetValue(node, out var root) && root == this) Roots.Remove(node); }
 
-        // Called from DefenseActorView.SyncEnemy with where the simulation has it (every node rides at its root's feet, in
-        // the battle or the code preview's arena): where the node stands (the root walks its own way, the others face the camera).
-        public Vector3 Place(EnemyState enemy, double time, Vector3 feet, Quaternion viewRotation)
+        // Called from DefenseActorView.SyncEnemy, after it turned the root to its walk, with where the simulation has it (every
+        // node rides at its root's feet, in the battle or the code preview's arena): where the node stands.
+        public Vector3 Place(EnemyState enemy, double time, Vector3 feet)
         {
-            node = enemy; now = time;
+            node = enemy;
             var n = enemy.Node;
-            rootAt = feet;
-            Track(n.Root, time);
             transform.localScale = Vector3.one * ScaleOf(n.Depth);
-            var right = viewRotation * Vector3.right; right.y = 0; right = right.sqrMagnitude > 1e-6f ? right.normalized : Vector3.right;
-            var away = Vector3.Cross(right, Vector3.up);
-            var at = rootAt;
-            if (n.Parent == null) DragRoot(n.Root, time);
-            else
-            {
-                var drag = Lagged(n.Depth);
-                at = Posed(Spot(n, rootAt, right, away), drag);
-                transform.rotation = Turn(drag, walk) * Quaternion.LookRotation(-away); // the leaf faces look at the player
-            }
+            DefenseTreeView root = this;
+            if (n.Parent == null) { Roots[enemy] = this; now = time; rootAt = feet; Track(enemy, time); Walk(time); }
+            else if (!Roots.TryGetValue(n.Root, out root)) return feet;
+            var at = n.Parent == null ? feet : root.Posed(Spot(n));
+            if (n.Parent != null) transform.rotation = root.Pose;
             ShowHalo(n.Parent != null && n.Open, time);
             for (int side = 0; side < 2; side++)
             {
                 var child = side == 0 ? n.Left : n.Right;
                 if (child == null) continue;
-                var from = n.Parent == null ? Posed(rootAt + Vector3.up * Shoulder + right * ((side == 0 ? -1 : 1) * ShoulderOut), Lagged(1)) : at;
-                Branch(side, child, from, Posed(Spot(child.Node, rootAt, right, away), Lagged(child.Node.Depth)));
+                var from = n.Parent == null ? root.Posed(Vector3.up * Shoulder + Vector3.right * ((side == 0 ? 1 : -1) * ShoulderOut)) : at;
+                Branch(side, child, from, root.Posed(Spot(child.Node)));
             }
             return at;
         }
@@ -80,117 +81,241 @@ namespace CodingGame.Defense
         public static Color Tint(EnemyState enemy, double time) => enemy.Node.Parent == null ? Color.white
             : enemy.Node.Open ? Glow * (1.35f + .1f * Mathf.Sin((float)time * 4)) : Leaf;
 
-        // ---- The drag: the root hauls itself along the floor (T = 1.2 s). The lurch (u < .3) tips the trunk forward over the
-        // front of its base, stretched a little, its front roots reaching out; the drag slides the body forward to catch up
-        // while the lean eases back with a small overshoot, squashed a little at first, the front roots pulling back and the
-        // rear ones scraping. It rolls a little to alternate sides each cycle and wobbles its heading. Visual only: the slide
-        // ((g(u) - u) * speed * T) is bounded, so the view never drifts from the simulation. Still while blocked or stunned.
-        const float Period = 1.2f;
-        struct Drag { public float u, lean, roll, yaw, stretch, slide, reach, scrape; }
-        static Drag DragAt(EnemyState root, double time, float weight)
-        {
-            float cycles = (float)(time / Period) + root.Id * .618f, u = Mathf.Repeat(cycles, 1);
-            float g = u < .3f ? .15f * u / .3f : .15f + .85f * Ease((u - .3f) / .7f);
-            return new Drag
-            {
-                u = u,
-                slide = weight * (g - u) * root.Speed(time) * Period,
-                lean = weight * (u < .3f ? 14 * Ease(u / .3f) : 14 * (1 - Ease((u - .3f) / .4f)) - 3 * Bump((u - .6f) / .4f)),
-                stretch = 1 + weight * (u < .3f ? .03f * Mathf.Sin(Mathf.PI * u / .3f) : u < .6f ? -.03f * Mathf.Sin(Mathf.PI * (u - .3f) / .3f) : 0),
-                reach = weight * (u < .3f ? 18 * Ease(u / .3f) : u < .55f ? Mathf.Lerp(18, -8, Ease((u - .3f) / .25f)) : -8 * (1 - Ease((u - .55f) / .45f))),
-                scrape = weight * (u < .3f ? 0 : 2.5f * Mathf.Sin(12 * Mathf.PI * u) * Bump((u - .3f) / .7f)),
-                roll = weight * 3 * Mathf.Sin(Mathf.PI * cycles),
-                yaw = weight * 2 * Mathf.Sin(2 * Mathf.PI * cycles + 1),
-            };
-        }
-        static float Ease(float x) => Mathf.SmoothStep(0, 1, x); // clamped to 0..1
-        static float Bump(float x) { float s = Mathf.Sin(Mathf.PI * Mathf.Clamp01(x)); return s * s; }
-        // Leaned (about the side axis), rolled (about the walk) and turned (about up), in a frame whose forward is `forward`.
-        static Quaternion Turn(Drag d, Vector3 forward) =>
-            Quaternion.AngleAxis(d.yaw, Vector3.up) * Quaternion.AngleAxis(d.roll, forward) * Quaternion.AngleAxis(d.lean, Vector3.Cross(Vector3.up, forward));
-        // The drag as a node at this depth follows it: Lag later per depth below the root, so the crown sways.
-        Drag Lagged(int depth) => DragAt(node.Node.Root, now - Lag * (depth - 1), weight);
-        // A point of the tree at rest, moved with the trunk: turned about the front of the base, slid along the walk.
-        Vector3 Posed(Vector3 p, Drag d)
-        {
-            var pivot = rootAt + walk * Pivot;
-            return pivot + Turn(d, walk) * (p - pivot) + walk * d.slide;
-        }
+        // ---- The walk (T = 1.2 s): the simulation moves the root at a constant speed and the view stands exactly there. The
+        // whole tree is one rigid piece, leaned Lean° forward and turned Yaw° left and right once a beat, both about the
+        // trunk's centre on the floor, and sunk Sink so its base stays in the mud; only the five roots move, under the mud,
+        // each swinging Swing° forward and back (never sideways) about its hip, diagonal pairs out of step like a trot.
+        // Upright and still while blocked or stunned.
+        const float Period = 1.2f, Lean = 10, Yaw = 9, Swing = 15, Sink = .04f * Unit;
+        const float Road = .08f; // the road's top over the simulation's floor (as the battle's ground rings): the mud, trail and dust lie on it
+        // tree_nature.py's roots Leg0..Leg4: how far each runs out along the floor, and its beat.
+        static readonly float[] Reach = { .62f, .58f, .55f, .52f, .5f }, Phase = { 0, Mathf.PI, 0, Mathf.PI, Mathf.PI / 2 };
+        float Beat => 2 * Mathf.PI * Mathf.Repeat((float)(now / Period) + node.Node.Root.Id * .618f, 1);
+        float Yawed => -weight * Yaw * Mathf.Sin(Beat); // the 시안's +yaw turns toward the tree's left, Unity's toward its right
+        // In the root's own frame: leaned (about its side axis), then turned (about up).
+        Quaternion Turn => Quaternion.AngleAxis(Yawed, Vector3.up) * Quaternion.AngleAxis(weight * Lean, Vector3.right);
+        // The trunk's pose in the world (the root actor as DefenseActorView turned it, then the walk), and a point given in the
+        // root's frame moved with it: every part of the tree goes through these, so none ever parts from the trunk.
+        Quaternion Pose => transform.rotation * Turn;
+        Vector3 Posed(Vector3 local) => rootAt + Pose * local + Vector3.down * (weight * Sink);
 
-        // The walk's direction from the root's own steps (as DefenseActorView turns it), and how much of the drag shows: eased
-        // in and out over a fifth of a second as the root starts and stops (blocked, stunned).
-        Vector3 walk = Vector3.forward, lastRoot;
+        // How much of the walk shows: eased in and out over a fifth of a second as the root starts and stops (blocked, stunned).
         double lastTime = double.NaN;
         float weight;
         void Track(EnemyState root, double time)
         {
-            var step = rootAt - lastRoot; step.y = 0;
-            if (!double.IsNaN(lastTime) && step.sqrMagnitude > 1e-8f) walk = step.normalized;
             float dt = double.IsNaN(lastTime) ? 1 : Mathf.Max(0, (float)(time - lastTime));
             weight = Mathf.MoveTowards(weight, root.BlockedBy == 0 && !root.Stunned(time) ? 1 : 0, dt * 5);
-            lastRoot = rootAt; lastTime = time;
+            lastTime = time;
         }
 
         // The root's model (the trunk, its roots under it) posed in the actor's own frame, which faces the walk.
-        struct RootLeg { public Transform bone; public Quaternion rest; public Vector3 axis; public float lift; public bool front; }
+        struct RootLeg { public Transform bone; public Quaternion rest; public Vector3 axis, hip, from, tip, turn; public float phase; }
         Transform model;
-        Vector3 modelPosition, modelScale;
+        Vector3 modelPosition;
         Quaternion modelRotation;
         RootLeg[] legs;
-        float lastU = float.NaN;
-        void DragRoot(EnemyState root, double time)
+        void Walk(double time)
         {
             if (!model) Rig();
-            var d = DragAt(root, time, weight);
-            var turn = Turn(d, Vector3.forward);
-            var pivot = Vector3.forward * Pivot;
+            var turn = Turn;
             model.localRotation = turn * modelRotation;
-            model.localPosition = pivot + turn * (modelPosition - pivot) + Vector3.forward * d.slide;
-            float thin = 1 / Mathf.Sqrt(d.stretch);
-            model.localScale = Vector3.Scale(modelScale, new Vector3(thin, d.stretch, thin));
-            // Each root first keeps its tip on the floor as the trunk leans, then the front ones reach and the rest scrape.
-            foreach (var leg in legs)
-                leg.bone.localRotation = Quaternion.AngleAxis(-d.lean * leg.lift + (leg.front ? d.reach : d.scrape), leg.axis) * leg.rest;
-            if (puffs)
-            {
-                float pace = actor.Pace; var main = puffs.main;
-                if (main.simulationSpeed != pace) { main.simulationSpeed = pace; main = chips.main; main.simulationSpeed = pace; }
-            }
-            if (weight > .5f && (lastU < .3f || lastU > d.u) && d.u >= .3f) StoneDust(rootAt + walk * d.slide);
-            lastU = d.u;
+            model.localPosition = turn * modelPosition + Vector3.down * (weight * Sink);
+            float beat = Beat;
+            foreach (var leg in legs) leg.bone.localRotation = Quaternion.AngleAxis(SwingOf(leg, beat), leg.axis) * leg.rest;
+            Mud(beat);
+            Trail();
+            Dust(time);
         }
-        // Where each root leaves the trunk, which way raising its tip turns it, and how far it must turn to keep its tip down
-        // per degree of lean (its tip's distance behind the pivot over its length).
+        float SwingOf(RootLeg leg, float beat) => weight * Swing * Mathf.Sin(beat + leg.phase);
+        // Each root at rest in design units in the actor's frame: its hip, where its mud capsule starts, its tip, and the turn
+        // that swings its tip forward (also in its parent's frame, for the bone, whose origin is the hip).
         void Rig()
         {
             model = transform.Find("Model"); actor = GetComponent<DefenseActorView>();
-            modelPosition = model.localPosition; modelRotation = model.localRotation; modelScale = model.localScale;
+            modelPosition = model.localPosition; modelRotation = model.localRotation;
             var found = new List<RootLeg>();
             foreach (var t in model.GetComponentsInChildren<Transform>(true))
             {
                 if (!t.name.StartsWith("Leg")) continue;
-                var hip = transform.InverseTransformPoint(t.position); hip.y = 0;
-                var tip = hip * 4.6f; // tree_nature.py: a root leaves the trunk .12 out and runs out to .5-.62
+                int i = t.name[3] - '0';
+                var hip = (transform.InverseTransformPoint(t.position) - modelPosition) / Unit;
+                var way = new Vector3(hip.x, 0, hip.z) / .12f; // tree_nature.py: a root leaves the trunk .45 up at way * .12
+                var tip = way * Reach[i] + Vector3.up * .03f;
+                var turn = Vector3.Cross(tip - hip, Vector3.forward).normalized;
                 found.Add(new RootLeg
                 {
-                    bone = t, rest = t.localRotation, front = hip.normalized.z > .5f,
-                    axis = t.parent.InverseTransformDirection(transform.TransformDirection(Vector3.Cross(hip.normalized, Vector3.up))),
-                    lift = (Pivot - tip.z) / Mathf.Max(.01f, hip.magnitude * 3.6f),
+                    bone = t, rest = t.localRotation, hip = hip, from = way * .2f + Vector3.up * .03f, tip = tip, turn = turn, phase = Phase[i],
+                    axis = t.parent.InverseTransformDirection(transform.TransformDirection(turn)),
                 });
             }
             legs = found.ToArray();
         }
 
-        // ---- Stone dust (돌먼지) as each drag starts: a low grey-beige puff behind and beside the base, spreading along the
-        // floor, and three pebble chips tumbling out. The puffs reuse the tanker's footfall dust (its soft smoke texture).
+        // ---- The mud (진흙), rebuilt each frame in design units on the floor, turned with the body's yaw but not its lean:
+        // its edge a smooth union of the trunk's ellipse and a capsule along each posed root, the floor a little raised inside,
+        // a rounded lighter lip piled higher in front, a mound over each root tip while it pushes forward, and a flat dark ring
+        // just outside the edge as its outline (mud_anim.py's build_mud, at half its 120 segments).
+        const int Seg = 64;
+        static readonly float[] Rings = { 0, .25f, .45f, .6f, .7f, .76f, .79f, .82f, .85f, .88f, .91f, .935f, .955f, .97f, .985f, .995f, 1 };
+        static readonly Color MudColor = new Color32(0x5c, 0x43, 0x33, 255), LipColor = new Color32(0x87, 0x67, 0x4e, 255);
+        Transform mud;
+        Mesh mudMesh;
+        Vector3[] mudVertices;
+        readonly Vector2[] capFrom = new Vector2[5], capTo = new Vector2[5];
+        readonly float[] mound = new float[5], edges = new float[Seg];
+        void Mud(float beat)
+        {
+            if (!mud) mud = MakeMud();
+            mud.localRotation = Quaternion.AngleAxis(Yawed, Vector3.up);
+            var lean = Quaternion.AngleAxis(weight * Lean, Vector3.right);
+            for (int k = 0; k < legs.Length; k++)
+            {
+                var leg = legs[k]; var swing = Quaternion.AngleAxis(SwingOf(leg, beat), leg.turn);
+                capFrom[k] = Floor(lean * (leg.hip + swing * (leg.from - leg.hip)));
+                capTo[k] = Floor(lean * (leg.hip + swing * (leg.tip - leg.hip)));
+                mound[k] = .04f + .06f * weight * Mathf.Max(0, Mathf.Cos(beat + leg.phase));
+            }
+            for (int j = 0; j < Seg; j++) edges[j] = Edge(Way(j));
+            int v = 0;
+            for (int r = 0; r < Rings.Length; r++)
+                for (int j = 0; j < (r == 0 ? 1 : Seg); j++)
+                {
+                    float s = Rings[r];
+                    var way = Way(j);
+                    var p = way * (edges[j] * s);
+                    float rim = s <= .8f ? 1 : Mathf.Sqrt(Mathf.Max(0, 1 - Square((s - .8f) / .2f))); // rounded down to the floor
+                    float y = .04f + .08f * (1 + .8f * Mathf.Max(0, way.y)) * Mathf.Exp(-Square((s - .85f) / .08f));
+                    for (int k = 0; k < legs.Length; k++) y += mound[k] * Mathf.Exp(-(p - capTo[k]).sqrMagnitude / .02f);
+                    mudVertices[v++] = new Vector3(p.x, y * rim + .004f, p.y);
+                }
+            for (int j = 0; j < Seg; j++)
+            {
+                var edge = mudVertices[v - Seg]; edge.y = 0;
+                mudVertices[v++] = edge + edge.normalized * .028f + Vector3.up * .003f;
+            }
+            mudMesh.vertices = mudVertices;
+            mudMesh.RecalculateNormals(); mudMesh.RecalculateBounds();
+        }
+        static Vector2 Way(int j) => new Vector2(Mathf.Cos(2 * Mathf.PI * j / Seg), Mathf.Sin(2 * Mathf.PI * j / Seg));
+        static Vector2 Floor(Vector3 p) => new Vector2(p.x, p.z);
+        static float Square(float x) => x * x;
+        // How far the edge is from the trunk's centre along `way` (the patch is star-shaped round it).
+        float Edge(Vector2 way)
+        {
+            float lo = .3f, hi = .3f;
+            while (Inside(way * hi) < 0) { lo = hi; hi += .04f; }
+            for (int i = 0; i < 8; i++) { float mid = (lo + hi) / 2; if (Inside(way * mid) < 0) lo = mid; else hi = mid; }
+            return (lo + hi) / 2;
+        }
+        // Signed distance to the edge: the trunk's ellipse and the roots' capsules (.25 wide at the trunk, .15 at the tip), blended.
+        float Inside(Vector2 p)
+        {
+            float d = new Vector2(p.x, p.y / .9f).magnitude - .47f;
+            for (int k = 0; k < legs.Length; k++)
+            {
+                Vector2 a = capFrom[k], ba = capTo[k] - a, pa = p - a;
+                float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / ba.sqrMagnitude), e = (pa - ba * h).magnitude - Mathf.Lerp(.25f, .15f, h);
+                float blend = Mathf.Max(.12f - Mathf.Abs(d - e), 0) / .12f;
+                d = Mathf.Min(d, e) - blend * blend * .03f;
+            }
+            return d;
+        }
+        // The patch's mesh: a centre, a ring of Seg vertices per Rings step, the outline ring; the floor and the lip in the
+        // model's toon material on a white palette cell coloured per part, the outline unlit in the models' outline colour.
+        Transform MakeMud()
+        {
+            var go = new GameObject("Mud", typeof(MeshFilter), typeof(MeshRenderer));
+            go.layer = gameObject.layer; go.transform.SetParent(transform, false);
+            go.transform.localPosition = Vector3.up * Road; go.transform.localScale = Vector3.one * Unit;
+            int count = 1 + Rings.Length * Seg;
+            mudVertices = new Vector3[count];
+            var floor = new List<int>(); var lip = new List<int>(); var line = new List<int>();
+            for (int j = 0; j < Seg; j++) floor.AddRange(new[] { 0, 1 + (j + 1) % Seg, 1 + j });
+            for (int r = 1; r < Rings.Length; r++)
+            {
+                var into = r == Rings.Length - 1 ? line : Rings[r] >= .76f ? lip : floor;
+                int a = 1 + (r - 1) * Seg, b = a + Seg;
+                for (int j = 0; j < Seg; j++) { int k = (j + 1) % Seg; into.AddRange(new[] { a + j, a + k, b + k, a + j, b + k, b + j }); }
+            }
+            mudMesh = new Mesh { name = "Tree mud", subMeshCount = 3 };
+            mudMesh.MarkDynamic();
+            mudMesh.vertices = mudVertices;
+            mudMesh.uv = Enumerable.Repeat(WhiteCell, count).ToArray();
+            mudMesh.colors32 = Enumerable.Repeat(new Color32(255, 255, 255, 255), count).ToArray();
+            mudMesh.SetTriangles(floor, 0); mudMesh.SetTriangles(lip, 1); mudMesh.SetTriangles(line, 2);
+            go.GetComponent<MeshFilter>().sharedMesh = mudMesh;
+            var toon = model.GetComponentInChildren<Renderer>().sharedMaterial;
+            if (!lineMaterial)
+            {
+                var ink = toon.GetColor("_OutlineColor"); ink.a = 1;
+                lineMaterial = new Material(Shader.Find("Sprites/Default")) { name = "Tree mud outline", color = ink };
+            }
+            var look = go.GetComponent<MeshRenderer>();
+            look.sharedMaterials = new[] { toon, toon, lineMaterial };
+            look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var colour = new MaterialPropertyBlock(); colour.SetFloat("_OutlineWidth", 0); // the ring is its outline
+            colour.SetColor("_BaseColor", MudColor); look.SetPropertyBlock(colour, 0);
+            colour.SetColor("_BaseColor", LipColor); look.SetPropertyBlock(colour, 1);
+            return go.transform;
+        }
+
+        // ---- The wet trail (젖은 자국): a strip on the road from the trunk to 1.7 behind it, soft at the sides and fading out,
+        // as the 시안 lays it (mud_anim.py's build_trail); it fades away while the root stands.
+        // ponytail: it swings round with the trunk at the road's corners. A trail left on the road (TrailRenderer) folds this
+        // wide a ribbon over itself on those square turns, the overlaps darker; it would need a draw-once (stencil) shader.
+        static readonly Color WetColor = new Color32(0x8a, 0x73, 0x5f, 255);
+        static Mesh trailMesh;
+        Renderer trail;
+        MaterialPropertyBlock wet;
+        void Trail()
+        {
+            if (!trail)
+            {
+                var go = new GameObject("Wet trail", typeof(MeshFilter), typeof(MeshRenderer));
+                go.layer = gameObject.layer; go.transform.SetParent(transform, false);
+                go.transform.localPosition = Vector3.up * Road; go.transform.localScale = Vector3.one * Unit;
+                go.GetComponent<MeshFilter>().sharedMesh = trailMesh ? trailMesh : trailMesh = Strip();
+                trail = go.GetComponent<MeshRenderer>();
+                trail.sharedMaterial = trailMaterial ? trailMaterial : trailMaterial = new Material(Shader.Find("Sprites/Default")) { name = "Tree wet trail" };
+                trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; trail.receiveShadows = false;
+                wet = new MaterialPropertyBlock();
+            }
+            var shown = WetColor; shown.a = weight;
+            wet.SetColor("_Color", shown); trail.SetPropertyBlock(wet);
+        }
+        // Design units, back along -z: 16 rows of four columns, see-through at the outer two; its opacity in the colours.
+        static Mesh Strip()
+        {
+            float[] across = { -1.25f, -.7f, .7f, 1.25f };
+            var vertices = new List<Vector3>(); var colours = new List<Color32>(); var triangles = new List<int>();
+            for (int k = 0; k <= 16; k++)
+            {
+                float f = k / 16f, fade = .8f * Mathf.Pow(1 - f, 1.3f) * Mathf.Min(1, f / .1f + .4f);
+                for (int j = 0; j < 4; j++)
+                {
+                    vertices.Add(new Vector3(across[j] * .42f, .002f, -1.7f * f));
+                    colours.Add(new Color32(255, 255, 255, (byte)(j == 0 || j == 3 ? 0 : 255 * fade)));
+                    if (k > 0 && j < 3) { int a = 4 * (k - 1) + j, b = a + 4; triangles.AddRange(new[] { a, b, b + 1, a, b + 1, a + 1 }); }
+                }
+            }
+            var mesh = new Mesh { name = "Tree wet trail" };
+            mesh.SetVertices(vertices); mesh.SetColors(colours); mesh.SetTriangles(triangles, 0); mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        // ---- Stone dust (돌먼지): a puff every DustEvery off the mud's back edge while it walks, rising and spreading as it
+        // fades (the tanker's footfall dust, its soft smoke texture), on the battle's clock.
+        const float DustEvery = .1f, DustLife = .9f;
         DefenseActorView actor;
-        ParticleSystem puffs, chips;
-        void StoneDust(Vector3 at)
+        ParticleSystem puffs;
+        double dustAt;
+        void Dust(double time)
         {
             if (!dust) return;
             if (!puffs)
             {
-                puffs = Instantiate(dust, transform); chips = Chips();
+                puffs = Instantiate(dust, transform);
                 // Its own colour (the tanker's is brightened) and a short soft fade, so a puff low on the floor still shows.
                 var look = puffs.GetComponent<ParticleSystemRenderer>();
                 if (!dustMaterial)
@@ -201,44 +326,18 @@ namespace CodingGame.Defense
                 }
                 look.sharedMaterial = dustMaterial;
             }
-            int count = Random.Range(5, 8);
-            for (int i = 0; i < count; i++)
+            var main = puffs.main; main.simulationSpeed = actor.Pace;
+            if (time >= dustAt && time < dustAt + DustEvery) return;
+            dustAt = time;
+            if (weight < .5f) return;
+            Vector3 side = transform.right, walk = transform.forward; float x = Random.Range(-.45f, .45f);
+            puffs.Emit(new ParticleSystem.EmitParams
             {
-                var dir = Quaternion.AngleAxis(Mathf.Lerp(-105, 105, (i + Random.value * .6f) / count), Vector3.up) * -walk;
-                puffs.Emit(new ParticleSystem.EmitParams
-                {
-                    position = at + dir * (.38f * Unit) + Vector3.up * (.1f * Unit), velocity = dir * Random.Range(.45f, .85f) + Vector3.up * Random.Range(.04f, .16f),
-                    startSize = Random.Range(.5f, .75f) * Unit, startLifetime = Random.Range(.8f, 1f), rotation = Random.Range(0f, 360f),
-                    startColor = new Color32(0xb9, 0xb2, 0xa6, 140),
-                }, 1);
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                var dir = Quaternion.AngleAxis(Random.Range(-120f, 120f), Vector3.up) * -walk;
-                chips.Emit(new ParticleSystem.EmitParams
-                {
-                    position = at + dir * (.4f * Unit) + Vector3.up * .05f, velocity = dir * Random.Range(.5f, 1f) + Vector3.up * Random.Range(1.6f, 2.2f),
-                    startSize = Random.Range(.04f, .06f) * Unit, startLifetime = .5f, rotation = Random.Range(0f, 360f),
-                    startColor = new Color32(0x8d, 0x86, 0x7c, 255),
-                }, 1);
-            }
-        }
-        // Small grey chips that fall back and sink below the floor (it hides them) as they fade.
-        ParticleSystem Chips()
-        {
-            var go = new GameObject("Stone chips", typeof(ParticleSystem));
-            go.layer = gameObject.layer; go.transform.SetParent(transform, false);
-            var ps = go.GetComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main; main.loop = true; main.startSpeed = 0; main.gravityModifier = 1; main.maxParticles = 30;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-            var emission = ps.emission; emission.rateOverTime = 0;
-            var spin = ps.rotationOverLifetime; spin.enabled = true; spin.z = new ParticleSystem.MinMaxCurve(-12, 12);
-            var fade = new Gradient();
-            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0) }, new[] { new GradientAlphaKey(1, .7f), new GradientAlphaKey(0, 1) });
-            var color = ps.colorOverLifetime; color.enabled = true; color.color = fade;
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Sprites;
-            ps.Play();
-            return ps;
+                position = rootAt + (side * x - walk * Random.Range(.5f, .62f) + Vector3.up * .04f) * Unit + Vector3.up * Road,
+                velocity = (side * (x * .6f) - walk * .35f + Vector3.up * .16f) * (Unit / DustLife),
+                startSize = .4f * Unit, startLifetime = DustLife, rotation = Random.Range(0f, 360f),
+                startColor = new Color32(0xb3, 0xaa, 0x9b, 128),
+            }, 1);
         }
         static Material Sprites => spriteMaterial ? spriteMaterial : spriteMaterial = new Material(Shader.Find("Sprites/Default")) { name = "Tree particles" };
 
@@ -307,7 +406,7 @@ namespace CodingGame.Defense
             }
             var mesh = new Mesh { name = "Tree branch" };
             mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetTriangles(triangles, 0);
-            mesh.SetUVs(0, new List<Vector2>(System.Linq.Enumerable.Repeat(BarkCell, vertices.Count)));
+            mesh.SetUVs(0, Enumerable.Repeat(BarkCell, vertices.Count).ToList());
             mesh.SetTangents(normals.ConvertAll(n => new Vector4(n.x, n.y, n.z, 1)));
             mesh.RecalculateBounds();
             return mesh;
