@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
@@ -8,9 +9,11 @@ namespace CodingGame.Defense.Editor
     // 군단 트리 자연물 (2026-11-30): the tree legion in the approved 자연물 design on the 3-3 road at the battle camera's angle,
     // a full depth-3, a full depth-2 and a depth-1 tree (the wave cut to its trees, their seed picked for those shapes; the
     // robots hold their fire and the core takes no damage); the depth-3 tree walking through its mud (진흙 속 이동) at two more
-    // beats, turned to one side and the other, then from its side (walking across the screen, the crown edge-on), at an angle
+    // beats, turned to one side and the other, its dirt splash (흙 튀김) at the battle camera, two beats of its walk filmed for
+    // a GIF (walk/NNN.png at 20 fps; PIL makes the GIF), the splash close (clods in the air, the soil heaps), then from its
+    // side (walking across the screen, the crown edge-on), at an angle
     // and from in front (close), the crown turning with the trunk, and its mud close from behind and to its right (the
-    // patch's lip and outline, the wet trail, the stone dust), then stunned (upright and still, its mud kept); the depth-2
+    // patch's lip and outline, the wet trail, the stone dust), then stunned (upright and still, all of it purple, its mud kept); the depth-2
     // tree once a leaf is cut (withered branch, leaf puff): TestResults/Editor/treelook/NN_*.png, 1920x1080. Logs the
     // trunk's pose through one beat. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunTreeLook -logFile tree.log
@@ -74,6 +77,22 @@ namespace CodingGame.Defense.Editor
                     var at = new Vector3(tree.Position.X, 0, tree.Position.Y);
                     var root = Object.FindObjectsByType<DefenseTreeView>(FindObjectsSortMode.None).OrderBy(v => (v.transform.position - at).sqrMagnitude).First().transform;
                     float pitch = Mathf.Asin(-(view.transform.rotation * Vector3.forward).y);
+                    // The dirt splash (흙 튀김) at the battle camera, framed at the beat's start so it is centred when roots 1 and 3's
+                    // clods come down and root 4's fly up (u .87); two beats of the walk on the game's own fixed step at 20 fps, the camera
+                    // riding along (walk/NNN.png, a GIF's frames); the splash close, low from its right and a little ahead as roots 0 and
+                    // 2's clods top their arc (u .2): the clods in the air, the soil heaps.
+                    yield return Until(() => Cycle(tree) < .04f, 3);
+                    selection.FocusBoss(Centre(tree, depth)); yield return Seconds(.8);
+                    yield return Until(() => Mathf.Abs(Cycle(tree) - .87f) < .02f, 3);
+                    Debug.Log($"[ScreenTour] splash: {root.GetComponentsInChildren<Renderer>().Count(r => r.name == "Clod" && r.enabled)} clods up");
+                    yield return Shot("tree_splash");
+                    yield return Film("walk", 48, root, view);
+                    yield return Until(() => Mathf.Abs(Cycle(tree) - .2f) < .02f, 3);
+                    var low = new Vector3(tree.Position.X, .6f, tree.Position.Y);
+                    view.transform.position = low + ((root.right + root.forward * .35f).normalized * Mathf.Cos(.45f) + Vector3.up * Mathf.Sin(.45f)) * 6.5f;
+                    view.transform.rotation = Quaternion.LookRotation(low - view.transform.position);
+                    Debug.Log($"[ScreenTour] splash close: {root.GetComponentsInChildren<Renderer>().Count(r => r.name == "Clod" && r.enabled)} clods up");
+                    yield return Shot("tree_splash_close");
                     foreach (var (side, ahead, distance, height, name) in new[] { (1f, 0f, 11f, 2.45f, "tree_across"), (1f, 1f, 11f, 2.45f, "tree_angle"),
                                  (0f, 1f, 8.5f, 2.45f, "tree_close"), (1f, -.7f, 6f, .5f, "tree_mud") })
                     {
@@ -94,15 +113,20 @@ namespace CodingGame.Defense.Editor
                         Debug.Log($"[ScreenTour] walk u {Cycle(tree):0.00}: lean {Mathf.DeltaAngle(0, e.x):0.0}, yaw {Mathf.DeltaAngle(0, e.y):0.0}, " +
                                   $"sink {model.localPosition.y:0.000}, mud {root.Find("Mud").GetComponent<Renderer>().bounds.size}");
                     }
-                    // Stunned it stands upright and still: no dust, the trail faded, the mud kept (the stun's purple tint on it).
+                    // Stunned it stands upright and still: no dust or clods, the trail faded, the mud kept; the whole tree in the
+                    // stun's purple (trunk, roots, branches, balls), so the camera stands back to show all of it.
                     tree.Effects.Add(new MovementEffect { Source = -1, StunUntil = sim.Time + 3 });
                     yield return Seconds(1);
-                    var stopped = new Vector3(tree.Position.X, .5f, tree.Position.Y);
-                    view.transform.position = stopped + ((root.right - root.forward * .7f).normalized * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch)) * 6f;
+                    var stopped = new Vector3(tree.Position.X, 1.3f, tree.Position.Y);
+                    view.transform.position = stopped + ((root.right - root.forward * .7f).normalized * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch)) * 10f;
                     view.transform.rotation = Quaternion.LookRotation(stopped - view.transform.position);
                     var still = model.localEulerAngles;
                     Debug.Log($"[ScreenTour] stunned: lean {Mathf.DeltaAngle(0, still.x):0.0}, yaw {Mathf.DeltaAngle(0, still.y):0.0}, sink {model.localPosition.y:0.000}");
                     yield return Shot("tree_stopped");
+                    // Its own colours again once the stun is over.
+                    yield return Until(() => !tree.Stunned(sim.Time), 5); yield return Seconds(.2);
+                    var block = new MaterialPropertyBlock(); root.GetComponentsInChildren<Renderer>().First(r => r.name.StartsWith("Leg")).GetPropertyBlock(block);
+                    Debug.Log($"[ScreenTour] stun over: a root's colour {(block.isEmpty ? "cleared" : block.GetColor("_BaseColor").ToString())}");
                 }
                 if (depth == 2)
                 {
@@ -118,6 +142,40 @@ namespace CodingGame.Defense.Editor
                 selection.Restore(); DevTest.Speed(3);
             }
             Debug.Log($"[ScreenTour] tree look done: {sim.Phase}, {sim.Time:0.0} s");
+        }
+
+        // Frames on the game's own fixed step (Time.captureDeltaTime), the camera riding along with `follow` from where it is
+        // now: folder/name/NNN.png.
+        static IEnumerator Film(string name, int frames, Transform follow, Camera view)
+        {
+            bool filmed = false;
+            var host = new GameObject("ScreenTour film").AddComponent<Filming>();
+            (host.into, host.frames, host.follow, host.view, host.done) = (Path.Combine(folder, name), frames, follow, view, () => filmed = true);
+            yield return Until(() => filmed, 60);
+            if (!filmed) { Time.captureDeltaTime = 0; Debug.LogWarning("[ScreenTour] film not finished: " + host.into); }
+            if (host) Object.DestroyImmediate(host.gameObject);
+        }
+        [DefaultExecutionOrder(-50)] // after DefenseSelectionCamera, before the battle places its bars from the camera
+        sealed class Filming : MonoBehaviour
+        {
+            public string into; public int frames; public Transform follow; public Camera view; public System.Action done;
+            Vector3 offset;
+            void Update() => view.transform.position = follow.position + offset;
+            IEnumerator Start()
+            {
+                offset = view.transform.position - follow.position;
+                Directory.CreateDirectory(into); foreach (var old in Directory.GetFiles(into, "*.png")) File.Delete(old);
+                Time.captureDeltaTime = 1f / 20;
+                yield return null; // this frame's step was taken before
+                for (int i = 0; i < frames; i++)
+                {
+                    yield return new WaitForEndOfFrame();
+                    var image = ScreenCapture.CaptureScreenshotAsTexture();
+                    File.WriteAllBytes(Path.Combine(into, $"{i:000}.png"), image.EncodeToPNG());
+                    Destroy(image);
+                }
+                Time.captureDeltaTime = 0; done();
+            }
         }
     }
 }

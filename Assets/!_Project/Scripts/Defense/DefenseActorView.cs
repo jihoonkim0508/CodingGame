@@ -97,6 +97,7 @@ namespace CodingGame.Defense
         // The bar's width in the world: one unit at the actor's own scale (Heavy 1.3, Runner 0.8), as the cubes were.
         public float HealthWidth => transform.lossyScale.x;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        public static readonly Color StunTint = new Color(.8f, .4f, 1); // a tree legion paints its whole tree with it (DefenseTreeView)
         Color shownTint = new Color(-1, -1, -1, -1);
         void Awake()
         {
@@ -253,7 +254,8 @@ namespace CodingGame.Defense
             ShowsHealth = enemy.Chain == null || !enemy.Chain.Stack || open; // a pile shows one bar, its top layer's
             ShowOpenEnd(open, open ? enemy.Chain.Segments.Count : 0, viewRotation, (float)time);
             ShowMirror(enemy.Spec.type == EnemyType.Reflector, enemy.Reflecting, Math.Max(0, enemy.PhaseEnds - time), viewRotation);
-            Sync(position, enemy.Stunned(time), enemy.Speed(time) < enemy.Spec.speed, false);
+            // A tree legion's node shows its root's stun too: the whole tree stands.
+            Sync(position, enemy.Stunned(time) || enemy.Node != null && enemy.Node.Root.Stunned(time), enemy.Speed(time) < enemy.Spec.speed, false);
         }
         public bool ShowsHealth { get; private set; } = true;
         double bornAt = -1; bool landed; float popScale = 1, sinceCast = float.PositiveInfinity;
@@ -495,7 +497,7 @@ namespace CodingGame.Defense
         {
             transform.position = position;
             Color tint = flash > 0 ? Color.Lerp(new Color(1, .25f, .2f), Color.white, flash * 2) :
-                stunned ? new Color(.8f,.4f,1) : slowed ? new Color(.2f,.8f,1) : dimmed ? Color.Lerp(baseColor, new Color(.45f, .45f, .5f), .6f) : baseColor;
+                stunned ? StunTint : slowed ? new Color(.2f,.8f,1) : dimmed ? Color.Lerp(baseColor, new Color(.45f, .45f, .5f), .6f) : baseColor;
             // Set only when it changes (13차 134): this ran for every actor every frame.
             if (tint == shownTint) return;
             shownTint = tint; colors.SetColor(BaseColorId, tint); body.SetPropertyBlock(colors);
