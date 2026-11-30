@@ -48,6 +48,8 @@ namespace CodingGame.Defense
         [SerializeField] DefenseRangeRing rangeRing;
         [SerializeField] DefenseRangeRing effectRing;
         [SerializeField] Transform placementMarker;
+        // The robot being placed or moved, as a hologram over the marker (DefensePlacementHologram).
+        readonly DefensePlacementHologram hologram = new DefensePlacementHologram();
         [SerializeField] Transform blockDropPrefab;
         [SerializeField] Transform projectilePrefab;
         [SerializeField] DefenseHitVisuals hitEffects = new DefenseHitVisuals();
@@ -722,7 +724,7 @@ namespace CodingGame.Defense
             eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = screen }, hits);
             if (index >= 0 && hits.Count == 0 && PointerPosition(screen, out var point) && PlaceRobot(index, point)) return;
             // A short drag ending on the button is still a robot selection. Keep it armed for a map click.
-            placementMarker.gameObject.SetActive(false); rangeRing.Hide();
+            HideMarker(); rangeRing.Hide();
         }
         DefenseActorView SpawnRobotView(RobotState bot)
         {
@@ -949,6 +951,7 @@ namespace CodingGame.Defense
                         bool tutorialAllowed = !tutorial || tutorial.AllowsWorldPoint(point);
                         placementMarker.gameObject.SetActive(true); placementMarker.position = point + Vector3.up * .08f;
                         rangeRing.Show(point, bot != null ? bot.Range : robots[palette].stats.range, error == null ? RangeColor : new Color(.55f,.55f,.58f));
+                        hologram.Show(robots[bot != null ? bot.DefinitionIndex : palette].prefab, placementMarker.parent, point, battleCamera.transform.position, error == null);
                         if (mouse.leftButton.wasPressedThisFrame && tutorialAllowed) { if (bot != null) MoveRobot(point); else PlaceRobot(palette, point); }
                     }
                     else if (mouse.leftButton.wasPressedThisFrame)
@@ -958,7 +961,7 @@ namespace CodingGame.Defense
                         else if (!tutorialActive) { selected = 0; rangeRing.Hide(); if (bot == null) selectionCamera.GrabGround(); }
                     }
                 }
-                else if (Placing) { placementMarker.gameObject.SetActive(false); rangeRing.Hide(); }
+                else if (Placing) { HideMarker(); rangeRing.Hide(); }
             }
             MarkWave();
             double previous = Simulation.Time;
@@ -1020,7 +1023,8 @@ namespace CodingGame.Defense
             draggingRobot = false; HidePlacement(); rangeRing.Hide();
             Tell(move ? "이동 취소 · 로봇은 제자리에 있습니다." : "배치 취소 · 설치한 로봇을 클릭하면 상세 정보를 볼 수 있습니다.");
         }
-        void HidePlacement() { palette = -1; moving = 0; placementMarker.gameObject.SetActive(false); }
+        void HidePlacement() { palette = -1; moving = 0; HideMarker(); }
+        void HideMarker() { placementMarker.gameObject.SetActive(false); hologram.Hide(); }
         void ClearCombatVisuals()
         {
             effectRing.Hide();
