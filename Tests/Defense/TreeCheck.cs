@@ -5,7 +5,7 @@ using CodingGame.BlockCoding;
 using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
-// Tree legion (Enemy.Tree): one spawn is a whole binary tree of random shape and depth (at most 4), each node with its own HP.
+// Tree legion (Enemy.Tree): one spawn is a whole binary tree of random shape and depth (at most 3, both depth-2 nodes at depth 3), each node with its own HP.
 // Every node takes damage times 1 / 2^k, k its living descendants (a melee slash() cuts only the open ones, whole), and falls with its subtree; only the root is in get_enemies()/get_nearest_enemy(), the others are
 // reached through e.left / e.right; when the tree reaches the core every living node is a leak.
 static class TreeCheck
@@ -49,30 +49,32 @@ static class TreeCheck
         Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse(Snippet)) == "def robot():\n" + string.Concat(Snippet.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
             "the snippet compiles back to the same Python");
 
-        // Shapes: never deeper than 4, always as deep as rolled (one path reaches it), parents before children, every depth seen.
-        var seen = new int[5];
+        // Shapes: never deeper than 3, always as deep as rolled (one path reaches it), parents before children, every depth seen;
+        // a depth-3 tree has both depth-2 nodes (it never leans to one side).
+        var seen = new int[TreeNode.MaxDepth + 1];
         for (uint seed = 0; seed < 5000; seed++)
         {
             var shape = TreeNode.Roll(seed, out int depth);
-            Assert(depth >= 1 && depth <= TreeNode.MaxDepth && shape.Max(n => n.depth) == depth, $"seed {seed}: rolled depth {depth} reached, at most 4");
+            Assert(depth >= 1 && depth <= TreeNode.MaxDepth && shape.Max(n => n.depth) == depth, $"seed {seed}: rolled depth {depth} reached, at most 3");
             Assert(shape[0] == (1, 0) && shape.Skip(1).All(n => shape.IndexOf((n.depth - 1, n.slot >> 1)) is int p && p >= 0 && p < shape.IndexOf(n)) &&
                 shape.Distinct().Count() == shape.Count, $"seed {seed}: a tree, parents first");
             Assert(depth < 2 || shape.Count(n => n.depth == 2) >= 1, $"seed {seed}: the root has a child");
+            Assert(depth != 3 || shape.Count(n => n.depth == 2) == 2, $"seed {seed}: a depth-3 tree has both depth-2 nodes");
             seen[depth]++;
         }
-        Assert(seen.Skip(1).All(n => n > 800), "every depth 1-4 comes up: " + string.Join(", ", seen.Skip(1)));
+        Assert(seen.Skip(1).All(n => n > 1400), "every depth 1-3 comes up about as often: " + string.Join(", ", seen.Skip(1)));
         Assert(Enumerable.Range(0, 50).All(s => TreeNode.Roll((uint)s, out _).SequenceEqual(TreeNode.Roll((uint)s, out _))), "the same seed grows the same tree");
         Assert(Enumerable.Range(0, 50).Select(s => string.Join(";", TreeNode.Roll((uint)s, out _))).Distinct().Count() > 10, "different seeds grow different trees");
 
-        // A depth-4 tree on the road: one root, the rest ride on it; two simulations with the same seed spawn the same tree.
-        int deep = SeedOfDepth(4);
+        // A depth-3 tree on the road: one root, the rest ride on it; two simulations with the same seed spawn the same tree.
+        int deep = SeedOfDepth(3);
         var sim = Make(deep);
         sim.Start(); Seconds(sim, 2);
         var nodes = sim.Enemies.ToList(); var root = nodes[0];
         string Shape(DefenseSimulation s) => string.Join(";", s.Enemies.Select(e => $"{e.Node.Depth}/{e.Node.Slot}"));
         var twin = Make(deep); twin.Start(); Seconds(twin, 2);
-        Assert(nodes.All(e => e.Spec.type == EnemyType.Tree && e.Node?.Root == root) && root.Node.Parent == null && DepthOf(sim) == 4 &&
-            nodes.Count == TreeNode.Roll((uint)deep, out _).Count && Shape(sim) == Shape(twin), "one depth-4 tree, the same in a second run: " + Shape(sim));
+        Assert(nodes.All(e => e.Spec.type == EnemyType.Tree && e.Node?.Root == root) && root.Node.Parent == null && DepthOf(sim) == 3 &&
+            nodes.Count == TreeNode.Roll((uint)deep, out _).Count && Shape(sim) == Shape(twin), "one depth-3 tree, the same in a second run: " + Shape(sim));
         Assert(nodes.All(e => e.Position == root.Position) && root.Position.X > -15, "the whole tree walks as one");
         Assert(PythonTreeCompiler.EnemyTypes[(int)EnemyType.Tree] == "Tree", "Enemy.Tree names the kind");
 
@@ -102,8 +104,8 @@ static class TreeCheck
         // Leaves first still pays: a shot at a node with children is scaled, a leaf takes it whole; once both children die the parent is open.
         sim = Make(deep, health: 100); sim.Start(); Seconds(sim, 1);
         nodes = sim.Enemies.ToList(); root = nodes[0];
-        var inner = nodes.First(e => e.Node.Depth == 3 && !e.Node.Open);
-        Assert(nodes.Where(e => e.Node.Open).All(e => e.Node.Depth == 4 || e.Node.Left == null && e.Node.Right == null), "the open nodes are the leaves");
+        var inner = nodes.First(e => e.Node.Depth == 2 && !e.Node.Open);
+        Assert(nodes.Where(e => e.Node.Open).All(e => e.Node.Depth == 3 || e.Node.Left == null && e.Node.Right == null), "the open nodes are the leaves");
         string Walk(EnemyState n) { var path = ""; for (var p = n; p.Node.Parent != null; p = p.Node.Parent) path = ((p.Node.Slot & 1) == 0 ? ".left" : ".right") + path; return path; }
         // Shoot that inner node by its path from the root: a part of each shot; then each of its children, then it.
         RobotState Aim(string path) => Robot(sim, "while True:\n    n = get_nearest_enemy()\n" +
@@ -138,7 +140,7 @@ static class TreeCheck
         Assert(opened.Count > 0 && opened.All(e => !e.Active), "the next slash() cuts the nodes the first one opened");
 
         // The snippet kills the whole tree, root last, nothing leaks.
-        foreach (int depth in new[] { 1, 2, 3, 4 })
+        foreach (int depth in new[] { 1, 2, 3 })
         {
             sim = Make(SeedOfDepth(depth)); sim.Start(); Seconds(sim, 1);
             nodes = sim.Enemies.ToList(); root = nodes[0];

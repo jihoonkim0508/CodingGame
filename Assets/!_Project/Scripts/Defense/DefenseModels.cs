@@ -310,11 +310,12 @@ namespace CodingGame.Defense
         public bool Open => !(Left != null && Left.Active) && !(Right != null && Right.Active); // takes full damage
         public int LivingBelow => Living(Left) + Living(Right);
         static int Living(EnemyState e) => e == null ? 0 : (e.Active ? 1 : 0) + e.Node.LivingBelow;
-        public float DamageScale => 1f / (1 << LivingBelow); // at most 14 below the root of a depth-4 tree
-        public const int MaxDepth = 4;
+        public float DamageScale => 1f / (1 << LivingBelow); // at most 6 below the root of a depth-3 tree
+        public const int MaxDepth = 3; // at most 7 nodes
         // One tree's shape, (depth, slot) per node, root first and every parent before its children. The depth is 1..maxDepth,
-        // each equally likely; one random path from the root reaches it, every other child of a node above it grows with
-        // probability 1/2. The same seed gives the same tree (xorshift32, so Unity and the .NET checks agree).
+        // each equally likely; one random path from the root reaches it, every level above the last is full (a depth-3 tree
+        // has both depth-2 nodes, so it never leans to one side), every other child grows with probability 1/2.
+        // The same seed gives the same tree (xorshift32, so Unity and the .NET checks agree).
         public static List<(int depth, int slot)> Roll(uint seed, out int depth, int maxDepth = MaxDepth)
         {
             uint state = (seed ^ 0x9E3779B9u) * 2654435761u; if (state == 0) state = 1;
@@ -327,7 +328,7 @@ namespace CodingGame.Defense
                 var (d, s) = nodes[i];
                 if (d == depth) continue;
                 for (int side = 0; side < 2; side++)
-                    if (end >> (depth - d - 1) == 2 * s + side || Next(2) == 0) nodes.Add((d + 1, 2 * s + side));
+                    if (end >> (depth - d - 1) == 2 * s + side || d + 1 < depth || Next(2) == 0) nodes.Add((d + 1, 2 * s + side));
             }
             return nodes;
         }

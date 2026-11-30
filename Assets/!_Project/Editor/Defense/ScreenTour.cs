@@ -227,7 +227,7 @@ namespace CodingGame.Defense.Editor
             }
         }
         const string ReflectorSnippet = "while True:\n    for e in get_enemies():\n        if e.type == Enemy.Reflector and e.reflecting:\n            continue\n        shoot(e)\n        break";
-        // 3-3 with the tree legion: the leaf-finding snippet in the shooter's code editor, a depth-4 tree on the road with its
+        // 3-3 with the tree legion: the leaf-finding snippet in the shooter's code editor, a depth-3 tree on the road with its
         // leaves glowing (close up, before it walks into the shooter's range), then the same tree after the snippet cut some
         // leaves: TestResults/Editor/tree/NN_*.png. Batchmode without -nographics, like RunCentipedes.
         public static void RunTrees() => Start("TestResults/Editor/tree", Trees());
@@ -251,11 +251,11 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(.3);
             battle.StartBattle(); DevTest.Speed(3);
             EnemyState Deep() => sim.Enemies.FirstOrDefault(e => e.Active && e.Node != null && e.Node.Parent == null &&
-                sim.Enemies.Any(c => c.Active && c.Node?.Root == e && c.Node.Depth == 4));
+                sim.Enemies.Any(c => c.Active && c.Node?.Root == e && c.Node.Depth == 3));
             yield return Until(() => Deep() != null, 120);
             var tree = Deep();
             yield return Seconds(1.5); // a few steps onto the road
-            if (tree == null) { Debug.LogWarning("[ScreenTour] no depth-4 tree"); yield break; }
+            if (tree == null) { Debug.LogWarning("[ScreenTour] no depth-3 tree"); yield break; }
             string Nodes() => string.Join(", ", sim.Enemies.Where(e => e.Node?.Root == tree).Select(e => $"{e.Node.Depth}/{e.Node.Slot}{(e.Active ? e.Node.Open ? "*" : "" : " dead")}"));
             var camera = Object.FindAnyObjectByType<DefenseSelectionCamera>();
             DevTest.Speed(1);
@@ -263,8 +263,8 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(.8);
             camera.FocusBoss(new Vector3(tree.Position.X, 1.4f, tree.Position.Y)); // again: the battle's start may have turned it back
             yield return Seconds(1);
-            Debug.Log("[ScreenTour] depth-4 tree: " + Nodes());
-            yield return Shot("tree_depth4");
+            Debug.Log("[ScreenTour] depth-3 tree: " + Nodes());
+            yield return Shot("tree_depth3");
             // The shooter runs the snippet from the editor: leaves go first once the tree walks into its range.
             int nodes = sim.Enemies.Count(e => e.Node?.Root == tree);
             DevTest.Speed(3);
