@@ -1,0 +1,6 @@
+Workshop map props from Polyfork, picked on patch.gg (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). The game's credits: CREDITS.md at the repo root.
+
+Laptop by Polyfork (https://polyfork.dev/asset/laptop-e775ba), CC BY 4.0. Licence: https://creativecommons.org/licenses/by/4.0/. Changed by Patch: a compressed preview copy added for the viewer (web and src are as published).
+Graphite Pencil by Polyfork (https://polyfork.dev/asset/graphite-pencil-041893), CC BY 4.0. Licence: https://creativecommons.org/licenses/by/4.0/. Changed by Patch: a compressed preview copy added for the viewer (web and src are as published).
+
+Changed in this project: GLB converted to FBX with Blender 5.3; each vertex colour became one flat material (Materials/c_RRGGBB, the map's Workshop Surface shader) pulled toward the map's palette; scaled and placed on WorkshopMap.prefab (the laptop on the desk, the pencil on the lower-right memo).
