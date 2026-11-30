@@ -60,9 +60,18 @@ namespace CodingGame.Defense
             text = new GameObject("Status", typeof(TextMeshPro)).GetComponent<TextMeshPro>();
             text.gameObject.layer = root.gameObject.layer; text.transform.SetParent(root, false);
             if (UITheme.Bold) text.font = UITheme.Bold;
+            text.fontSharedMaterial = OnTop(text.font.material); // over the props, as its chip
             text.fontSize = FontSize; text.fontStyle = FontStyles.Bold; text.color = UITheme.Ink;
             text.alignment = TextAlignmentOptions.Center; text.textWrappingMode = TextWrappingModes.NoWrap;
             root.gameObject.SetActive(false);
+        }
+
+        static Material onTop;
+        // The font's material with the depth test off (TextMeshPro's shaders read it from unity_GUIZTestMode), one for every tag.
+        static Material OnTop(Material font)
+        {
+            if (!onTop) { onTop = new Material(font) { name = font.name + " (on top)" }; onTop.SetFloat("unity_GUIZTestMode", (float)CompareFunction.Always); }
+            return onTop;
         }
 
         // value null: no tag. Its bottom middle at `at`, turned as `facing`.
@@ -101,7 +110,8 @@ namespace CodingGame.Defense
             made.transform.localScale = Vector3.one / Mathf.Max(.01f, owner.lossyScale.x);
             mesh = new Mesh { name = name };
             made.GetComponent<MeshFilter>().sharedMesh = mesh;
-            if (!material) material = new Material(Shader.Find("Sprites/Default")) { name = "World bars" };
+            // Drawn over everything (2026-11-30): no desk prop hides a robot's bar or tag; the enemies' bars ride along.
+            if (!material) material = new Material(Resources.Load<Shader>("Effects/WorldShapeOnTop")) { name = "World bars" };
             var shown = made.GetComponent<MeshRenderer>(); shown.sharedMaterial = material;
             shown.shadowCastingMode = ShadowCastingMode.Off; shown.receiveShadows = false;
             return made.transform;

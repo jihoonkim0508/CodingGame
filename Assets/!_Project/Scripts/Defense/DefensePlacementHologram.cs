@@ -16,6 +16,8 @@ namespace CodingGame.Defense
         readonly Dictionary<DefenseActorView, Copy> copies = new Dictionary<DefenseActorView, Copy>();
         Material look;
         Copy shown;
+        // The copy while it shows (DefenseSeeBehind fades the desk props round it), else null.
+        public Transform Shown => shown != null && shown.root && shown.root.activeSelf ? shown.root.transform : null;
 
         public void Show(DefenseActorView robot, Transform parent, Vector3 at, Vector3 camera, bool fits)
         {
