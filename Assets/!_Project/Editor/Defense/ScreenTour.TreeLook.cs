@@ -7,9 +7,12 @@ namespace CodingGame.Defense.Editor
 {
     // 군단 트리 자연물 (2026-11-30): the tree legion in the approved 자연물 design on the 3-3 road at the battle camera's angle,
     // a full depth-3, a full depth-2 and a depth-1 tree (the wave cut to its trees, their seed picked for those shapes; the
-    // robots hold their fire and the core takes no damage), a close-up of the depth-3 tree from in front, its stone dust early
-    // in a drag, and the depth-2 tree once a leaf is cut (withered branch, leaf puff): TestResults/Editor/treelook/NN_*.png,
-    // 1920x1080. Logs the trunk's pose through one drag. Batchmode without -nographics:
+    // robots hold their fire and the core takes no damage); the depth-3 tree walking through its mud (진흙 속 이동) at two more
+    // beats, turned to one side and the other, then from its side (walking across the screen, the crown edge-on), at an angle
+    // and from in front (close), the crown turning with the trunk, and its mud close from behind and to its right (the
+    // patch's lip and outline, the wet trail, the stone dust), then stunned (upright and still, its mud kept); the depth-2
+    // tree once a leaf is cut (withered branch, leaf puff): TestResults/Editor/treelook/NN_*.png, 1920x1080. Logs the
+    // trunk's pose through one beat. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunTreeLook -logFile tree.log
     public static partial class ScreenTour
     {
@@ -41,7 +44,7 @@ namespace CodingGame.Defense.Editor
                 sim.Enemies.Where(c => c.Node?.Root == e).Max(c => c.Node.Depth) == depth);
             string Nodes(EnemyState tree) => string.Join(", ", sim.Enemies.Where(e => e.Node?.Root == tree).Select(e => $"{e.Node.Depth}/{e.Node.Slot}{(e.Active ? e.Node.Open ? "*" : "" : " dead")}"));
             Vector3 Centre(EnemyState tree, int depth) => new Vector3(tree.Position.X, .8f + .55f * depth, tree.Position.Y);
-            // The tree's drag cycle (DefenseTreeView: 1.2 s, its own phase by id).
+            // The tree's beat (DefenseTreeView: 1.2 s, its own phase by id); turned furthest at .25 and .75.
             float Cycle(EnemyState tree) => Mathf.Repeat((float)(sim.Time / 1.2) + tree.Id * .618f, 1);
             foreach (int depth in new[] { 3, 2, 1 })
             {
@@ -57,34 +60,49 @@ namespace CodingGame.Defense.Editor
                 yield return Shot("tree_depth" + depth);
                 if (depth == 3)
                 {
-                    // Close, from in front of it at the battle camera's pitch: the face, the crown spread out to the camera.
-                    var battleTurn = view.transform.rotation;
-                    var from = tree.Position; yield return Seconds(.3);
-                    var walk = new Vector3(tree.Position.X - from.X, 0, tree.Position.Y - from.Y).normalized;
-                    float pitch = Mathf.Asin(-(battleTurn * Vector3.forward).y);
-                    view.transform.position = Centre(tree, depth) + (walk * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch)) * 8.5f;
-                    view.transform.rotation = Quaternion.LookRotation(Centre(tree, depth) - view.transform.position);
-                    yield return Seconds(.4);
-                    yield return Shot("tree_close");
-                    // The stone dust a moment after a drag starts (u = .3), close to the trunk from behind and to its right at the
-                    // battle camera's pitch, so the lean and the dust behind and beside the base both show.
-                    yield return Until(() => Cycle(tree) > .9f, 3);
-                    var side = (Vector3.Cross(Vector3.up, walk) - walk * .7f).normalized;
-                    view.transform.position = Centre(tree, 1) + (side * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch)) * 6.5f;
-                    view.transform.rotation = Quaternion.LookRotation(Centre(tree, 1) - view.transform.position);
-                    yield return Until(() => Cycle(tree) > .48f && Cycle(tree) < .56f, 3);
-                    Debug.Log($"[ScreenTour] dust at u {Cycle(tree):0.00}, blocked {tree.BlockedBy}, stunned {tree.Stunned(sim.Time)}");
-                    yield return Shot("tree_dust");
-                    // The trunk's pose through one drag (the root's view stands at its feet, the nodes up on branches).
-                    var at = new Vector3(tree.Position.X, 0, tree.Position.Y);
-                    var model = Object.FindObjectsByType<DefenseTreeView>(FindObjectsSortMode.None).OrderBy(v => (v.transform.position - at).sqrMagnitude).First().transform.Find("Model");
-                    foreach (float u in new[] { .15f, .29f, .45f, .8f, .97f })
+                    // The walk at the battle camera, turned to one side and then the other (the lean shows in each).
+                    foreach (float u in new[] { .25f, .75f })
                     {
-                        yield return Until(() => Mathf.Abs(Cycle(tree) - u) < .025f, 2);
-                        var e = model.localEulerAngles;
-                        Debug.Log($"[ScreenTour] drag u {Cycle(tree):0.00}: lean {Mathf.DeltaAngle(0, e.x):0.0}, roll {Mathf.DeltaAngle(0, e.z):0.0}, yaw {Mathf.DeltaAngle(0, e.y):0.0}, " +
-                                  $"ahead {model.localPosition.z:0.00}, height x{model.localScale.y / DefenseTreeView.Unit:0.000}");
+                        selection.FocusBoss(Centre(tree, depth)); yield return Seconds(.8); // it walked on
+                        yield return Until(() => Mathf.Abs(Cycle(tree) - u) < .02f, 3);
+                        yield return Shot(u < .5f ? "tree_turn_a" : "tree_turn_b");
                     }
+                    // At the battle camera's pitch, turned to the root's own heading as it is at each shot: from its right (walking
+                    // across the screen, the crown edge-on), at an angle (front right), from in front (close: the face, the crown
+                    // face-on), and the mud close from behind and to its right, aimed low (the patch's lip and outline, the wet
+                    // trail behind it, the stone dust off its back edge).
+                    var at = new Vector3(tree.Position.X, 0, tree.Position.Y);
+                    var root = Object.FindObjectsByType<DefenseTreeView>(FindObjectsSortMode.None).OrderBy(v => (v.transform.position - at).sqrMagnitude).First().transform;
+                    float pitch = Mathf.Asin(-(view.transform.rotation * Vector3.forward).y);
+                    foreach (var (side, ahead, distance, height, name) in new[] { (1f, 0f, 11f, 2.45f, "tree_across"), (1f, 1f, 11f, 2.45f, "tree_angle"),
+                                 (0f, 1f, 8.5f, 2.45f, "tree_close"), (1f, -.7f, 6f, .5f, "tree_mud") })
+                    {
+                        yield return Seconds(.4);
+                        var toward = (root.right * side + root.forward * ahead).normalized;
+                        var aim = new Vector3(tree.Position.X, height, tree.Position.Y);
+                        view.transform.position = aim + (toward * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch)) * distance;
+                        view.transform.rotation = Quaternion.LookRotation(aim - view.transform.position);
+                        yield return Shot(name);
+                    }
+                    Debug.Log($"[ScreenTour] mud at u {Cycle(tree):0.00}, blocked {tree.BlockedBy}, stunned {tree.Stunned(sim.Time)}");
+                    // The trunk's pose through one beat (the root's view stands at its feet, the nodes up on branches).
+                    var model = root.Find("Model");
+                    foreach (float u in new[] { 0f, .25f, .5f, .75f })
+                    {
+                        yield return Until(() => Mathf.Abs(Mathf.DeltaAngle(Cycle(tree) * 360, u * 360)) < 9, 2);
+                        var e = model.localEulerAngles;
+                        Debug.Log($"[ScreenTour] walk u {Cycle(tree):0.00}: lean {Mathf.DeltaAngle(0, e.x):0.0}, yaw {Mathf.DeltaAngle(0, e.y):0.0}, " +
+                                  $"sink {model.localPosition.y:0.000}, mud {root.Find("Mud").GetComponent<Renderer>().bounds.size}");
+                    }
+                    // Stunned it stands upright and still: no dust, the trail faded, the mud kept (the stun's purple tint on it).
+                    tree.Effects.Add(new MovementEffect { Source = -1, StunUntil = sim.Time + 3 });
+                    yield return Seconds(1);
+                    var stopped = new Vector3(tree.Position.X, .5f, tree.Position.Y);
+                    view.transform.position = stopped + ((root.right - root.forward * .7f).normalized * Mathf.Cos(pitch) + Vector3.up * Mathf.Sin(pitch)) * 6f;
+                    view.transform.rotation = Quaternion.LookRotation(stopped - view.transform.position);
+                    var still = model.localEulerAngles;
+                    Debug.Log($"[ScreenTour] stunned: lean {Mathf.DeltaAngle(0, still.x):0.0}, yaw {Mathf.DeltaAngle(0, still.y):0.0}, sink {model.localPosition.y:0.000}");
+                    yield return Shot("tree_stopped");
                 }
                 if (depth == 2)
                 {
