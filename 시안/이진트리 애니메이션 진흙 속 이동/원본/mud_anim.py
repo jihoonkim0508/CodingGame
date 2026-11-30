@@ -1,7 +1,8 @@
 # 이진트리 몬스터 이동 애니메이션 2차 시안: the approved 3차 VFX tree (depth 3) gliding through mud at a constant speed.
 #   blender -b --factory-startup -P mud_anim.py -- <frames dir> [frame,frame..]      then      python gif.py <frames dir> <out dir>
 # The model is built by 시안/이진트리 모델링 3차 VFX/원본/binary_tree_vfx.py's own functions (run here, not copied) and moves
-# as one rigid piece at a constant speed: nothing above the mud bobs, leans or lags, so no branch bends out of the model.
+# as one rigid piece at a constant speed, leaning forward a steady LEAN degrees and yawing YAW degrees left and right on the
+# roots' beat (pivot: the trunk's centre on the floor); nothing bends or lags, so no branch leaves the model's shape.
 # Only the five roots move, under the mud: each turns about its hip so its tip goes forward and back along the walk (never
 # sideways), diagonal pairs out of step like a trot, period T.
 # The mud: a low patch round the base whose outline follows the trunk and the moving roots, with a rounded lip that piles
@@ -25,10 +26,17 @@ FWD = Vector((0, -1, 0))
 ROOTS = ((-120, .62), (-62, .58), (12, .55), (168, .52), (95, .5))   # build_legs(): angle (front = -90°), reach
 PHASE = (0, math.pi, 0, math.pi, math.pi / 2)            # front-left + right, then front-right + left; the back root between
 SWING = 15                                               # degrees each way
+LEAN, YAW, SINK = 10, 9, .04                             # forward tilt, yaw each way, how far it sits down so the tilt keeps its base in the mud
+POSE = Matrix.Translation((0, 0, -SINK)) @ Matrix.Rotation(math.radians(LEAN), 4, "X")   # +X turn tips the top toward -Y
 
 
 def pos(t):
     return START + DIR * SPEED * t
+
+
+def ground(t):
+    """The frame on the floor that turns with the body's yaw (the mud is laid out in it); the body is ground(t) @ POSE."""
+    return Matrix.Translation(pos(t)) @ RA @ Matrix.Rotation(math.radians(YAW * math.sin(2 * math.pi * t / T)), 4, "Z")
 
 
 def root_geom(i):
@@ -67,7 +75,7 @@ def footprint(t):
     caps = []
     for i in range(5):
         out, _, tip = root_geom(i)
-        S = swing(i, t)
+        S = POSE @ swing(i, t)
         caps.append(((S @ (Vector((0, 0, .03)) + out * .2)).to_2d(), (S @ tip).to_2d(), .25, .15))
     return caps
 
@@ -94,7 +102,7 @@ def edge(phi, caps):
 
 
 def build_mud(t):
-    M = Matrix.Translation(pos(t)) @ RA
+    M = ground(t)
     caps = footprint(t)
     tips = [(c[1], .04 + .06 * pushing(i, t)) for i, c in enumerate(caps)]
     bm = bmesh.new()
@@ -302,7 +310,7 @@ for f in ONLY or range(int(T * CYCLES * FPS)):
     for ob in dynamic:
         me = ob.data; bpy.data.objects.remove(ob)
         if me and me.users == 0: bpy.data.meshes.remove(me)
-    rig.matrix_world = Matrix.Translation(pos(t)) @ RA
+    rig.matrix_world = ground(t) @ POSE
     for i, leg in enumerate(legs):
         leg.matrix_basis = swing(i, t)
     mud = build_mud(t)
