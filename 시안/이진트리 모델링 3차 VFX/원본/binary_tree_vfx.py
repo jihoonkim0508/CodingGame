@@ -3,10 +3,10 @@
 #   blender -b --factory-startup -P binary_tree_vfx.py -- <out dir> [--depths 1,2,3]
 # Into <out dir>/깊이 N: 정면, 3-4 보기, 전투 카메라 각도, 로봇과 크기 비교 (battle camera, a crop shown 3x).
 # VFX (all render-side; the model is 2차's): the glowing foliage writes its light into a "glow" AOV that only the glow
-# objects write, so a compositor Bloom spreads light round them and nothing else (the robots' white does not bloom);
-# sparkle points write a "spark" AOV that a Streaks glare turns into four-point twinkles; floating pollen motes and two
-# soft halo shells round each leaf. BinaryTreeVFX.blend (depth 3, compositor included) is saved next to this script.
-import bpy, bmesh, math, os, random, sys
+# objects write, so a compositor Bloom spreads light round them and nothing else (the robots' white does not bloom),
+# and two soft halo shells round each leaf. No sparkles or motes round them (taken out at the user's word).
+# BinaryTreeVFX.blend (depth 3, compositor included) is saved next to this script.
+import bpy, bmesh, math, os, sys
 import numpy as np
 from mathutils import Vector, Matrix
 
@@ -436,33 +436,10 @@ def tris(objs):
     return sum(len(p.vertices) - 2 for o in objs for p in o.data.polygons)
 
 
-def vfx(c, R, seed):
-    """Round one glowing leaf node: pollen motes drifting up and out of it, and a few sparkle points on its rim."""
-    rng = random.Random(seed)
-    objs = []
-
-    def dot(at, r, mat, name):
-        bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=6, radius=r, matrix=Matrix.Translation(at))
-        for f in bm.faces: f.smooth = True
-        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(mat)
-        ob = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(ob)
-        objs.append(ob)
-
-    for _ in range(9):
-        d = Vector((rng.uniform(-1, 1), rng.uniform(-.6, .4), rng.uniform(-.2, 1))).normalized()
-        dot(c + d * R * rng.uniform(1.3, 2.2), rng.uniform(.014, .03), VFXMATS["mote"], "Mote")
-    for _ in range(3):
-        d = Vector((rng.uniform(-1, 1), rng.uniform(-.8, 0), rng.uniform(0, 1))).normalized()
-        dot(c + d * R * rng.uniform(.95, 1.25), .02, VFXMATS["spark"], "Spark")
-    return objs
-
-
 def compositor(sc):
-    """Image + Bloom(glow AOV) + Streaks(spark AOV)."""
+    """Image + Bloom(glow AOV)."""
     vl = sc.view_layers[0]
-    for name in ("glow", "spark"):
-        a = vl.aovs.add(); a.name = name; a.type = "COLOR"
+    a = vl.aovs.add(); a.name = "glow"; a.type = "COLOR"
     ng = bpy.data.node_groups.new("VFX", "CompositorNodeTree")
     ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
     N, L = ng.nodes, ng.links
@@ -483,8 +460,6 @@ def compositor(sc):
         return m.outputs[2]
 
     img = add(rl.outputs["Image"], glare("glow", "Bloom", Quality="High", Threshold=0.0, Strength=GLOW, Size=.62))
-    img = add(img, glare("spark", "Streaks", Quality="High", Threshold=0.0, Strength=1.0, Streaks=4,
-                         **{"Streaks Angle": math.radians(45), "Fade": .9}))
     L.new(img, out.inputs[0])
     sc.compositing_node_group = ng
     sc.render.use_compositing = True
@@ -498,8 +473,6 @@ for DEPTH in DEPTHS:
     sc = bpy.context.scene
     MATS = {k: cel(k, v, glow=k == "glow", aov=(("glow", 2.2),) if k == "glow" else ()) for k, v in COL.items()}
     HALOS = [cel("halo1", COL["glow"], alpha=.22), cel("halo2", COL["glow"], alpha=.08)]
-    VFXMATS = {"mote": cel("mote", "#fff3a8", aov=(("glow", 2.5),)),
-               "spark": cel("spark", "#ffffff", aov=(("glow", 2.0), ("spark", 6.0)))}
     tree = build_tree()
     root = bpy.data.objects.new("BinaryTreeVFX", None); sc.collection.objects.link(root)
     for o in tree:
@@ -514,7 +487,7 @@ for DEPTH in DEPTHS:
         hull(o)
     if DEPTH > 1:  # the root alone never glows
         for s in range(1 << (DEPTH - 1)):
-            for h in halo(spot(DEPTH, s), radius(DEPTH)) + vfx(spot(DEPTH, s), radius(DEPTH), seed=7 * DEPTH + s):
+            for h in halo(spot(DEPTH, s), radius(DEPTH)):
                 h.parent = root
     compositor(sc)
     if DEPTH == 3:
