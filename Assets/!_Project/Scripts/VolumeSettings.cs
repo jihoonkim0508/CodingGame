@@ -12,6 +12,8 @@ namespace CodingGame
     public static class VolumeSettings
     {
         public const float Max = 2;
+        // Every sound is played this much louder than its slider says (1.5x at 100%, asked 2026-12-01); 디버's voice under it too.
+        public const float Boost = 1.5f;
         const string SoundKey = "CodingGame.Sound.Volume", MutedKey = "CodingGame.Sound.Muted";
         const string VoiceKey = "CodingGame.Voice.Volume", VoiceOnKey = "CodingGame.Voice.On";
         // The mixer's exposed group volumes, in decibels.
@@ -48,7 +50,7 @@ namespace CodingGame
             float sound = Sound;
             AudioListener.volume = Mathf.Min(sound, 1);
             if (!Mixer) return;
-            Mixer.SetFloat(SoundParameter, Decibels(Mathf.Max(sound, 1)));
+            Mixer.SetFloat(SoundParameter, Decibels(Mathf.Max(sound, 1) * Boost));
             Mixer.SetFloat(VoiceParameter, Decibels(Voice));
         }
         // A source made in code joins its group (null, so straight to the listener, if the mixer is missing).
