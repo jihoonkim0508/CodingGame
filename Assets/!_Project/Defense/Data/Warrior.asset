@@ -19,7 +19,7 @@ MonoBehaviour:
     \uC57D\uD558\uAC8C \uC368\uC694."
   color: {r: 0.95, g: 0.73, b: 0.41, a: 1}
   stats:
-    role: 1
+    role: 0
     range: 3.6
     damage: 7
     interval: 1.6
@@ -28,7 +28,6 @@ MonoBehaviour:
     blockRadius: 1.1
     effectRadius: 2
     duration: 2
-    slowMultiplier: 0.5
     projectileSpeed: 15
     guard: 10
     knockback: 3

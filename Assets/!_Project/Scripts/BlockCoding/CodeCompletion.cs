@@ -20,7 +20,6 @@ namespace CodingGame.BlockCoding
         {
             ("get_nearest_enemy()", BlockKind.NearestEnemy, null), ("shoot(", BlockKind.Shot, null), ("wait(", BlockKind.Wait, null),
             ("slash()", BlockKind.Slash, null), ("block(", BlockKind.Block, null), ("boom(", BlockKind.Boom, null),
-            ("slow(", BlockKind.Slow, null),
             ("get_my_pos()", BlockKind.MyPos, null), ("get_pos_x()", BlockKind.PositionX, null), ("get_pos_y()", BlockKind.PositionY, null),
             ("my_attack_range()", BlockKind.MyAttackRange, null),
             ("if ", BlockKind.If, null), ("elif ", BlockKind.Elif, null), ("else:", BlockKind.Else, null),
@@ -72,7 +71,7 @@ namespace CodingGame.BlockCoding
         static readonly Dictionary<string, (string signature, BlockKind kind)> Signatures = new Dictionary<string, (string, BlockKind)>
         {
             ["wait"] = ("wait(초)", BlockKind.Wait), ["shoot"] = ("shoot(적)", BlockKind.Shot), ["block"] = ("block(적)", BlockKind.Block),
-            ["boom"] = ("boom(적)", BlockKind.Boom), ["slow"] = ("slow(적)", BlockKind.Slow), ["range"] = ("range(n)", BlockKind.For),
+            ["boom"] = ("boom(적)", BlockKind.Boom), ["range"] = ("range(n)", BlockKind.For),
             ["distance"] = ("distance(위치)", BlockKind.Distance),
         };
         // The hint for the call whose brackets the caret is in, e.g. "wait(초)  〔초〕 초 기다리기"; null outside one.

@@ -436,10 +436,10 @@ namespace CodingGame.Defense.Editor
             {
                 if (key == "1/B02")
                 {
-                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[1]; // the DeckUI module's card
-                    battle.BeginRobotDrag(1);
+                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[0]; // the DeckUI module's card
+                    battle.BeginRobotDrag(0);
                     battle.EndRobotDrag(RectTransformUtility.WorldToScreenPoint(null, button.transform.position));
-                    Require(Field<int>(battle, "palette") == 1 && sim.Robots.Count == 0,
+                    Require(Field<int>(battle, "palette") == 0 && sim.Robots.Count == 0,
                         "Releasing a slight drag over the robot button cleared the selected robot");
                 }
                 if (key == "1/B02")
@@ -552,7 +552,7 @@ namespace CodingGame.Defense.Editor
             Require(sim.StartError() == null, "1-2 free play must start with only the original robot: " + sim.StartError());
             string preserved = first.Program.Source;
             Require(battle.TutorialAllows(TutorialKeys.Start) && battle.TutorialAllows(TutorialKeys.Close), "Free play still restricts input");
-            battle.ChooseRobot(1); PlaceBest(battle, 1);
+            battle.ChooseRobot(0); PlaceBest(battle, 0);
             var second = sim.Robots.OrderBy(r => r.Id).Last();
             Require(second.Id != first.Id, "Practice warrior was not granted");
             Require(sim.StartError() == null, "1-2 free play must start with an uncoded new robot: " + sim.StartError());
@@ -656,7 +656,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // Every robot without code gets its own action in a loop, on a found enemy where the action needs one (block, attack,
-        // slow, boom); the stock is not counted (test only, as the screen tour does).
+        // boom); the stock is not counted (test only, as the screen tour does).
         // Every robot in stock on the map (AutoDeploy places one of each kind a call), the ones without code on loops.
         static void PlaceStock(DefenseSimulation sim)
         {

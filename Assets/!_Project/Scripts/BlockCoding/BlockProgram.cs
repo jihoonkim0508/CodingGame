@@ -37,7 +37,7 @@ namespace CodingGame.BlockCoding
         Index, // d[k]: a dict's value (or a list's item)
         GetRobots, // get_robots(): the placed robots
         Role, // r.role: a robot's member
-        RobotRoleName, // Robot.Melee / Robot.Ranged / Robot.Tank / Robot.Utility: Value is the name
+        RobotRoleName, // Robot.Melee / Robot.Ranged / Robot.Tank: Value is the name
         BuffRobot, // retired with Buff (2026-11-26): kept for the ints after it, nothing makes or compiles either
         WeakPoint // e.weak_point(): the part of the enemy that can be hit now
     }
@@ -45,7 +45,7 @@ namespace CodingGame.BlockCoding
     public static class BlockKinds
     {
         // The buff's blocks left the game (2026-11-26); their ints stay, nothing grants, lists, compiles or runs them.
-        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot;
+        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow;
     }
 
     [Serializable]

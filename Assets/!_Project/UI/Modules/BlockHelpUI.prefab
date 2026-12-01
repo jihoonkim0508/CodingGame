@@ -2731,9 +2731,7 @@ MonoBehaviour:
       \uD568\uC218\uC758 enemy\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uB2E4\uB978
       \uC801 \uBCC0\uC218\uB85C \uAD50\uCCB4\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uD568\uC218\uB294
       \uC6E8\uC774\uBE0C\uB9C8\uB2E4 1\uBC88 \uC2E4\uD589\uB429\uB2C8\uB2E4. \uC5EC\uB7EC
-      \uBC88 \uD558\uB824\uBA74 for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8
-      \uB85C\uBD07\uC774 \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00
-      \uC57D\uD574\uC694 (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
+      \uBC88 \uD558\uB824\uBA74 for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694."
     example: "def robot():\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
   - kind: 35
     button: {fileID: 5551317638669224536}
@@ -2743,9 +2741,7 @@ MonoBehaviour:
       \uC0AC\uAC70\uB9AC \uC548 \uC801\uC758 \uBCF4\uD638\uB9C9\uC744 \uBC14\uB85C
       \uC5C6\uC560\uACE0 \uCCB4\uB825\uC5D0 \uC57D\uAC04\uC758 \uD53C\uD574\uB97C
       \uC90D\uB2C8\uB2E4. shoot()\uACFC \uB530\uB85C \uC7AC\uC0AC\uC6A9 \uB300\uAE30(3\uCD08)\uB97C
-      \uAC00\uC9D1\uB2C8\uB2E4.\n\uC720\uD2F8 \uB85C\uBD07\uC774 \uACF5\uACA9 \uAE30\uC220\uC744
-      \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694 (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9
-      \uB300\uAE30 2\uBC30)"
+      \uAC00\uC9D1\uB2C8\uB2E4."
     example: "e = get_nearest_enemy()\nif e.shield > 0:\n    break_shield(e)\nelse:\n   
       shoot(e)"
   - kind: 19
@@ -2758,9 +2754,7 @@ MonoBehaviour:
       \uC0AC\uAC70\uB9AC \uC548\uC5D0 \uC801\uC774 \uC5C6\uC73C\uBA74 \uB4E4\uC5B4\uC62C
       \uB54C\uAE4C\uC9C0 \uAE30\uB2E4\uB9BD\uB2C8\uB2E4.\n\uD568\uC218\uB294 \uC6E8\uC774\uBE0C\uB9C8\uB2E4
       1\uBC88 \uC2E4\uD589\uB429\uB2C8\uB2E4. \uC5EC\uB7EC \uBC88 \uD558\uB824\uBA74
-      for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8 \uB85C\uBD07\uC774
-      \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694
-      (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
+      for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694."
     example: "def robot():\n    for i in range(5):\n        slash()"
   - kind: 20
     button: {fileID: 7339538819346143862}
@@ -2773,9 +2767,7 @@ MonoBehaviour:
       \uC801\uC740 \uAE30\uC808\uD574 \uC788\uB294 \uB3D9\uC548 \uAC00\uB4DC\uB97C
       \uAE4E\uC9C0 \uBABB\uD574\uC694.\n\uADFC\uC811\xB7\uC6D0\uAC70\uB9AC \uB85C\uBD07\uB3C4
       \uAC19\uC740 \uD798\uC73C\uB85C \uC4F8 \uC218 \uC788\uC5B4\uC694(\uBCF4\uD638\uB9C9\uC740
-      \uADF8\uB300\uB85C).\n\uC720\uD2F8 \uB85C\uBD07\uC774 \uACF5\uACA9 \uAE30\uC220\uC744
-      \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694 (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9
-      \uB300\uAE30 2\uBC30)"
+      \uADF8\uB300\uB85C)."
     example: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
   - kind: 21
     button: {fileID: 9086794913003538143}
@@ -2787,20 +2779,8 @@ MonoBehaviour:
       enemy\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uB2E4\uB978 \uC801 \uBCC0\uC218\uB85C
       \uAD50\uCCB4\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uD568\uC218\uB294 \uC6E8\uC774\uBE0C\uB9C8\uB2E4
       1\uBC88 \uC2E4\uD589\uB429\uB2C8\uB2E4. \uC5EC\uB7EC \uBC88 \uD558\uB824\uBA74
-      for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8 \uB85C\uBD07\uC774
-      \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694
-      (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
+      for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694."
     example: "def robot():\n    enemy = get_nearest_enemy()\n    boom(enemy)"
-  - kind: 23
-    button: {fileID: 3915201720148813823}
-    label: {fileID: 5312688616948958642}
-    title: "slow(enemy) \xB7 \uB290\uB9AC\uAC8C"
-    description: "\uC720\uD2F8 \uB85C\uBD07\uC758 \uC804\uBB38 \uAE30\uC220. \uC0AC\uAC70\uB9AC
-      \uC548\uC758 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C \uC8FC\uACE0 \uBA87 \uCD08
-      \uB3D9\uC548 \uB290\uB9AC\uAC8C \uD569\uB2C8\uB2E4.\n\uACF5\uACA9\uB958 \uB85C\uBD07\uC774
-      \uC720\uD2F8 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694
-      (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
-    example: "while True:\n    enemy = get_nearest_enemy()\n    slow(enemy)"
   - kind: 1
     button: {fileID: 5005557729589142959}
     label: {fileID: 7730388524302775046}
@@ -2925,7 +2905,7 @@ MonoBehaviour:
       for r in get_robots():\uB85C \uD558\uB098\uC529 \uBCF4\uBA70 r.hp(\uCCB4\uB825)\uC640
       r.role(\uC885\uB958)\uC744 \uC77D\uC744 \uC218 \uC788\uC5B4\uC694."
     example: "for r in get_robots():\n    if r.hp < 30:\n        e = get_nearest_enemy()\n       
-      slow(e)"
+      shoot(e)"
   - kind: 46
     button: {fileID: 644489600673995423}
     label: {fileID: 4868656440798136514}
@@ -3060,12 +3040,9 @@ MonoBehaviour:
     button: {fileID: 6339358731893860503}
     label: {fileID: 2332815070644753283}
     title: "robot.role \xB7 \uB85C\uBD07 \uC885\uB958"
-    description: "\uB85C\uBD07\uC758 \uC885\uB958\uC785\uB2C8\uB2E4. Robot.Melee(\uADFC\uC811),
-      Robot.Ranged(\uC6D0\uAC70\uB9AC), Robot.Tank(\uD0F1\uCEE4), Robot.Utility(\uC720\uD2F8)\uC640
-      \uBE44\uAD50\uD558\uC138\uC694. \uB85C\uBD07 \uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744
-      \uCC0D\uACE0 role\uC744 \uACE0\uB974\uC138\uC694(hp\uB3C4 \uC788\uC5B4\uC694)."
+    description: 
     example: "for r in get_robots():\n    if r.role == Robot.Tank and r.hp < 50:\n       
-      e = get_nearest_enemy()\n        slow(e)"
+      e = get_nearest_enemy()\n        shoot(e)"
   - kind: 42
     button: {fileID: 4340850575410139482}
     label: {fileID: 3663683350542067184}
@@ -3149,11 +3126,8 @@ MonoBehaviour:
     button: {fileID: 3358099779585243782}
     label: {fileID: 4254679484637443956}
     title: "Robot.Melee \xB7 \uB85C\uBD07 \uC885\uB958 \uC774\uB984"
-    description: "\uB85C\uBD07 \uC885\uB958\uC758 \uC774\uB984\uC785\uB2C8\uB2E4.
-      \uACE0\uB974\uB294 \uCE78\uC5D0\uC11C Melee(\uADFC\uC811), Ranged(\uC6D0\uAC70\uB9AC),
-      Tank(\uD0F1\uCEE4), Utility(\uC720\uD2F8)\uB97C \uACE0\uB974\uACE0 r.role\uACFC
-      \uBE44\uAD50\uD560 \uB54C \uC501\uB2C8\uB2E4."
-    example: "if r.role == Robot.Utility:\n    continue"
+    description: 
+    example: "if r.role == Robot.Tank:\n    continue"
   - kind: 8
     button: {fileID: 104421261965746959}
     label: {fileID: 4370065515056776294}
@@ -4013,7 +3987,6 @@ RectTransform:
   - {fileID: 2929234792338031178}
   - {fileID: 8129222716783458724}
   - {fileID: 299066599938657719}
-  - {fileID: 5074526948453084721}
   - {fileID: 8352301562545729886}
   - {fileID: 2688308633566906201}
   - {fileID: 7981015841996757794}
@@ -11371,143 +11344,6 @@ MonoBehaviour:
   border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
   shadow: 0
   fadeBorderWithFill: 1
---- !u!1 &5464862487544374913
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7242890167830831004}
-  - component: {fileID: 4838662836719943805}
-  - component: {fileID: 5312688616948958642}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &7242890167830831004
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5464862487544374913}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 5074526948453084721}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4838662836719943805
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5464862487544374913}
-  m_CullTransparentMesh: 1
---- !u!114 &5312688616948958642
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5464862487544374913}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: "slow() \xB7 \uAC10\uC18D"
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &5551533781933224158
 GameObject:
   m_ObjectHideFlags: 0
@@ -14605,166 +14441,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &7182625981261078362
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5074526948453084721}
-  - component: {fileID: 2887850939568802678}
-  - component: {fileID: 3293454787476623567}
-  - component: {fileID: 3915201720148813823}
-  - component: {fileID: 132324836438255777}
-  - component: {fileID: 5488631298368325488}
-  m_Layer: 0
-  m_Name: Slow
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &5074526948453084721
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7182625981261078362}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 7242890167830831004}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &2887850939568802678
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7182625981261078362}
-  m_CullTransparentMesh: 1
---- !u!114 &3293454787476623567
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7182625981261078362}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &3915201720148813823
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7182625981261078362}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 3293454787476623567}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &132324836438255777
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7182625981261078362}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &5488631298368325488
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7182625981261078362}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
 --- !u!1 &7185160418800110120
 GameObject:
   m_ObjectHideFlags: 0

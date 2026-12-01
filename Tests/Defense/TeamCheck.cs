@@ -22,7 +22,7 @@ static class TeamCheck
         "        if e.type == Enemy.Healer and e not in jobs:\n" +
         "            jobs.append(e)\n" +
         "    e = get_nearest_enemy()\n" +
-        "    slow(e)\n";
+        "    shoot(e)\n";
     // As asked but for `shoot(get_nearest_enemy().weak_point())`: a member goes after a variable in the block editor
     // (`name.` then the member), so the nearest enemy is named first.
     public const string Ranged =
@@ -73,7 +73,7 @@ static class TeamCheck
         Assert(Fault(() => PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse("e = get_nearest_enemy()"), out _)) != null, "the board takes no robot values");
         Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("x = 3\nx.append(1)"))) != null, "append() needs a list");
         Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    shoot(r)"))) != null, "shoot() takes no robot");
-        Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.role == Robot.Utility:\n        break")).Contains("if r.role == Robot.Utility:"), "r.role and Robot.Utility");
+        Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.role == Robot.Tank:\n        break")).Contains("if r.role == Robot.Tank:"), "r.role and Robot.Tank");
         Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
 
         Lists(); Dicts(); SharedBoard(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet(); Wave41();
@@ -112,7 +112,7 @@ static class TeamCheck
     {
         var sim = Make(Group(EnemyType.Healer, 2, interval: .001f), Group(EnemyType.Normal, 2, delay: .1f));
         sim.ApplyBoard(PythonTreeParser.Parse(Board));
-        var scout = Robot(sim, RobotRole.Utility, new Vector2(-3, 3), "for e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\nfor e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\n");
+        var scout = Robot(sim, RobotRole.Melee, new Vector2(-3, 3), "for e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\nfor e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\n");
         var taker = Robot(sim, RobotRole.Ranged, new Vector2(3, 3), "wait(1)\nif len(jobs) == 2:\n    target = jobs.pop(0)\n    shoot(target)\n");
         sim.Start(); Seconds(sim, .5);
         var jobs = sim.Board.Variables["jobs"].Items;
@@ -143,7 +143,7 @@ static class TeamCheck
     {
         var sim = Make(Group(EnemyType.Normal, 1));
         sim.ApplyBoard(PythonTreeParser.Parse(Board));
-        var bot = Robot(sim, RobotRole.Utility, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n");
+        var bot = Robot(sim, RobotRole.Melee, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n");
         sim.Start(); Seconds(sim, 1);
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("if e not in jobs:"), "an unguarded append loop faults within 1 s, pointing to the guard: " + bot.Program.Fault);
         Assert(sim.Board.Variables["jobs"].Items.Count == DefenseProgram.MaxListItems && sim.Board.NoteCount == DefenseProgram.MaxListItems && sim.Board.Notes.Count == DefenseTeamBoard.NoteLimit,
@@ -151,7 +151,7 @@ static class TeamCheck
 
         var spin = Make(Group(EnemyType.Normal, 1));
         spin.ApplyBoard(PythonTreeParser.Parse(Board));
-        var spinner = Robot(spin, RobotRole.Utility, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n    x = jobs.pop(0)\n");
+        var spinner = Robot(spin, RobotRole.Melee, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n    x = jobs.pop(0)\n");
         spin.Start(); Seconds(spin, 3);
         var last = spin.Board.Notes[spin.Board.Notes.Count - 1];
         Assert(spinner.Program.Fault == null && spin.Board.NoteCount > 1000 && spin.Board.Notes.Count == DefenseTeamBoard.NoteLimit &&
@@ -191,19 +191,20 @@ static class TeamCheck
         Seconds(tree, nodes * .5 + 3);
         Assert(!root.Active && tree.Events.Where(e => e.Kind == "projectile-hit").All(e => e.Amount == 30), $"shoot(e.weak_point()) fells the whole tree ({nodes} nodes), every shot at full damage");
     }
-    // get_robots(), r.hp, r.role: the utility looks over the team and slows the nearest enemy only while a robot is hurt.
+    // get_robots(), r.hp, r.role: a robot looks over the team and shoots the nearest enemy only while another robot is hurt.
     static void Robots()
     {
-        bool Slowed(bool hurt)
+        bool Shot(bool hurt)
         {
             var sim = Make(Group(EnemyType.Normal, 1));
-            var far = Robot(sim, RobotRole.Ranged, new Vector2(15, 8)); Robot(sim, RobotRole.Melee, new Vector2(-1, 3));
-            Robot(sim, RobotRole.Utility, new Vector2(-15, -8), "for r in get_robots():\n    if r.hp < 30 and r.role != Robot.Utility:\n        e = get_nearest_enemy()\n        slow(e)\n");
+            var far = Robot(sim, RobotRole.Ranged, new Vector2(15, 8)); var idle = Robot(sim, RobotRole.Melee, new Vector2(-1, 3));
+            far.AutoExecute = idle.AutoExecute = false;
+            Robot(sim, RobotRole.Melee, new Vector2(-15, -8), "for r in get_robots():\n    if r.hp < 30 and r.role != Robot.Melee:\n        e = get_nearest_enemy()\n        shoot(e)\n");
             if (hurt) far.Health = 20;
             sim.Start(); Seconds(sim, .5);
-            var e = sim.Enemies.Single(); return e.Speed(sim.Time) < e.Spec.speed;
+            var e = sim.Enemies.Single(); return e.Health < e.Spec.health;
         }
-        Assert(Slowed(true) && !Slowed(false), "get_robots() finds the hurt robot by r.hp and r.role anywhere on the map");
+        Assert(Shot(true) && !Shot(false), "get_robots() finds the hurt robot by r.hp and r.role anywhere on the map");
     }
     // The second snippet as written: one pass that shoots the most urgent kind's weak point, the nearer normal aside.
     static void PrioritySnippet()
@@ -221,7 +222,7 @@ static class TeamCheck
         Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Shielder).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
     }
 
-    // 4-1 as GameData has it (Balance.md rows, the enemy and robot assets, stage 4 scaling): the support scouting healers
+    // 4-1 as GameData has it (Balance.md rows, the enemy and robot assets, stage 4 scaling): the melee scout scouting healers
     // into jobs and the ranged robot popping them wins; the same ranged robot shooting the nearest alone loses the core.
     static string wave41;
     static void Wave41()
@@ -241,9 +242,9 @@ static class TeamCheck
         {
             var sim = Fresh();
             if (team) sim.ApplyBoard(PythonTreeParser.Parse(Board));
-            var ranged = sim.Place(Spec("Shooter"), 2, new Vector2(-6, 2.5f), out _);
+            var ranged = sim.Place(Spec("Shooter"), 1, new Vector2(-6, 2.5f), out _);
             sim.ApplyProgram(ranged.Id, "ranged", PythonTreeParser.Parse(team ? Ranged : Nearest));
-            if (team) { var scout = sim.Place(Spec("Buffer"), 0, new Vector2(-10, 2.5f), out _); sim.ApplyProgram(scout.Id, "support", PythonTreeParser.Parse(Support)); }
+            if (team) { var scout = sim.Place(Spec("Warrior"), 0, new Vector2(-10, 2.5f), out _); sim.ApplyProgram(scout.Id, "support", PythonTreeParser.Parse(Support)); }
             sim.Start();
             for (int i = 0; i < 60 * 240 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
             Assert(ranged.Program.Fault == null, "the ranged robot's code runs: " + ranged.Program.Fault);
@@ -269,7 +270,7 @@ static class TeamCheck
         Add(data.Awards.FirstOrDefault(a => a.Stage == 4 && a.Wave == 1));
         Covers("4-2", "jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n", Support, "while True:\n" + Python(Priority.Substring(Priority.IndexOf('\n') + 1)));
         Add(data.Awards.FirstOrDefault(a => a.Stage == 4 && a.Wave == 2));
-        Covers("4-3", Board, Support, Ranged, "while True:\n    for r in get_robots():\n        if r.role == Robot.Ranged and r.hp < 50:\n            e = get_nearest_enemy()\n            slow(e)\n");
+        Covers("4-3", Board, Support, Ranged, "while True:\n    for r in get_robots():\n        if r.role == Robot.Ranged and r.hp < 50:\n            e = get_nearest_enemy()\n            shoot(e)\n");
     }
     // An asset's `stats:` block (Assets/!_Project/Defense/Data/<name>.asset) into the spec's fields of the same names.
     static T Stats<T>(string root, string asset) where T : new()

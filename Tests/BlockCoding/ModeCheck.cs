@@ -30,7 +30,7 @@ static class ModeCheck
         CodeBlock If(CodeBlock condition) => Body(B(BlockKind.If, condition), B(BlockKind.Slash));
         switch (kind)
         {
-            case BlockKind.Attack: case BlockKind.Shot: case BlockKind.Block: case BlockKind.Boom: case BlockKind.Slow: case BlockKind.BreakShield:
+            case BlockKind.Attack: case BlockKind.Shot: case BlockKind.Block: case BlockKind.Boom: case BlockKind.BreakShield:
                 return L(e, B(kind, V("e")));
             case BlockKind.Wait: return L(B(BlockKind.Wait, N("0.5")));
             case BlockKind.While: return L(Body(B(BlockKind.While), B(BlockKind.Break)));
@@ -66,7 +66,7 @@ static class ModeCheck
             case BlockKind.Index: return L(priority, e, Set("p", B(BlockKind.Index, V("d"), B(BlockKind.EnemyTypeOf, V("e")))));
             case BlockKind.Role: case BlockKind.RobotRoleName:
                 return L(Body(new CodeBlock(BlockKind.ForEach, "r", B(BlockKind.GetRobots)),
-                    If(Op(BlockKind.Comparison, "==", B(BlockKind.Role, V("r")), new CodeBlock(BlockKind.RobotRoleName, "Utility")))));
+                    If(Op(BlockKind.Comparison, "==", B(BlockKind.Role, V("r")), new CodeBlock(BlockKind.RobotRoleName, "Tank")))));
             default: throw new Exception("no small program for " + kind + ": add one here");
         }
     }
@@ -83,7 +83,7 @@ static class ModeCheck
                 Body(B(BlockKind.If, B(BlockKind.IsDead, V("enemy"))), Set("enemy", B(BlockKind.NearestEnemy)), B(BlockKind.Continue)),
                 Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "<=", B(BlockKind.Distance, V("enemy"), B(BlockKind.MyPos)), V("r"))), B(BlockKind.Shot, V("enemy")), B(BlockKind.Slash)),
                 Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "==", B(BlockKind.EnemyTypeOf, V("enemy")), new CodeBlock(BlockKind.EnemyTypeName, "Tank"))), B(BlockKind.Block, V("enemy")), B(BlockKind.Boom, V("enemy"))),
-                Body(B(BlockKind.Else), B(BlockKind.Slow, V("enemy")), B(BlockKind.BreakShield, V("enemy"))),
+                Body(B(BlockKind.Else), B(BlockKind.Boom, V("enemy")), B(BlockKind.BreakShield, V("enemy"))),
                 Body(B(BlockKind.For, N("3")), Body(B(BlockKind.If, Op(BlockKind.Comparison, ">", B(BlockKind.Hp, V("enemy")), N("10"))), B(BlockKind.Break)),
                     B(BlockKind.Wait, N("0.5"))),
                 Body(B(BlockKind.If, B(BlockKind.True))), Body(B(BlockKind.If, B(BlockKind.False)), B(BlockKind.Wait, V("f")))),

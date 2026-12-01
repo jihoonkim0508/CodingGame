@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: StageOneCampaign
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.DefenseCampaignDefinition
   robots:
-  - {fileID: 11400000, guid: b76e43feb9140fb4c990f1a9cccda0c1, type: 2}
   - {fileID: 11400000, guid: 555b893354686a048b947ce173a1fe96, type: 2}
   - {fileID: 11400000, guid: 184c96b05a09845438c3febe6291b714, type: 2}
   - {fileID: 11400000, guid: 37b268531f66c7a49bd06e8896797a6f, type: 2}
@@ -32,7 +31,7 @@ MonoBehaviour:
   rules:
     maxLevel: 3
     upgradeMultiplier: 1.2
-    roleLimits: 01000000120000001200000002000000
+    roleLimits: 120000001200000002000000
     healthLinear: 0.045
     healthQuadratic: 0.0015
     speedLinear: 0.025
@@ -57,8 +56,6 @@ MonoBehaviour:
     - 1.15
     - 1
     stageProgress: 5
-    reducedStrength: 0.25
-    reducedIntervalMultiplier: 2
     threeStarCorePercent: 80
     twoStarCorePercent: 40
   progression:
@@ -72,7 +69,7 @@ MonoBehaviour:
       goal: "\uC804\uC0AC\uB97C \uBC30\uCE58\uD558\uACE0 slash()\uC640 '\uC2E4\uD589'\uC73C\uB85C
         \uC801 \uB9C9\uAE30"
       robots:
-      - role: 1
+      - role: 0
         count: 1
       blocks:
       - kind: 19
@@ -81,7 +78,7 @@ MonoBehaviour:
       - kind: 19
         count: 1
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: 100
       coinsPerKill: 5
@@ -111,7 +108,7 @@ MonoBehaviour:
       - kind: 2
         count: 1
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -128,7 +125,7 @@ MonoBehaviour:
       - kind: 2
         count: 1
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -153,9 +150,9 @@ MonoBehaviour:
       - kind: 19
         count: 1
       rewardRobots:
-      - role: 2
-        count: 1
       - role: 1
+        count: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -221,7 +218,7 @@ MonoBehaviour:
       - kind: 15
         count: 2
       rewardRobots:
-      - role: 3
+      - role: 2
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -272,7 +269,7 @@ MonoBehaviour:
       - kind: 22
         count: 1
       rewardRobots:
-      - role: 2
+      - role: 1
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -507,9 +504,9 @@ MonoBehaviour:
       - kind: 31
         count: 1
       rewardRobots:
-      - role: 2
-        count: 1
       - role: 1
+        count: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -540,11 +537,7 @@ MonoBehaviour:
         count: 1
       - kind: 15
         count: 1
-      - kind: 23
-        count: 1
       rewardRobots:
-      - role: 1
-        count: 1
       - role: 0
         count: 1
       startCoins: -1
@@ -552,10 +545,9 @@ MonoBehaviour:
     - stage: 4
       wave: 1
       topic: "\uD300 \uBCF4\uB4DC: \uD568\uAED8 \uC4F0\uB294 jobs \uD050"
-      goal: "\uD300 \uBCF4\uB4DC\uC5D0 jobs = [] \xB7 \uC720\uD2F8 \uB85C\uBD07\uC774
-        \uD790\uB7EC\uB97C jobs.append(e)\xB7\uAC00\uAE4C\uC6B4 \uC801\uC740 slow(e),
-        \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774 jobs.pop(0)\uC73C\uB85C \uAEBC\uB0B4
-        \uCC98\uCE58"
+      goal: "\uD300 \uBCF4\uB4DC\uC5D0 jobs = [] \xB7 \uADFC\uC811 \uB85C\uBD07\uC774
+        \uD790\uB7EC\uB97C jobs.append(e), \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774
+        jobs.pop(0)\uC73C\uB85C \uAEBC\uB0B4 \uCC98\uCE58"
       robots: []
       blocks: []
       rewards:
@@ -604,8 +596,6 @@ MonoBehaviour:
         count: 1
       - kind: 54
         count: 1
-      - kind: 23
-        count: 1
       - kind: 32
         count: 1
       - kind: 2
@@ -627,8 +617,9 @@ MonoBehaviour:
       wave: 3
       topic: "\uD300 \uC885\uD569: weak_point()\uC640 get_robots()"
       goal: "e.weak_point()\uB85C \uC9C0\uB124\xB7\uD2B8\uB9AC\uC758 \uC57D\uC810\uC744,
-        get_robots()\uB85C \uB2E4\uCE5C \uB85C\uBD07\uC744 \uCC3E\uC544 \uC720\uD2F8
-        \uB85C\uBD07\uC774 slow()\uB85C \uC801\uC744 \uB2A6\uCD94\uAE30"
+        get_robots()\uB85C \uB85C\uBD07\uC758 \uC885\uB958\uB97C \uAC00\uB824 \uADFC\uC811
+        \uB85C\uBD07\uACFC \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774 \uC5ED\uD560\uC744
+        \uB098\uB204\uAE30"
       robots: []
       blocks: []
       rewards: []
@@ -641,9 +632,6 @@ MonoBehaviour:
     - kind: 21
       firstWave: 1
       weight: 3
-    - kind: 23
-      firstWave: 1
-      weight: 2
     - kind: 22
       firstWave: 1
       weight: 2

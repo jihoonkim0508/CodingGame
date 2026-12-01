@@ -55,7 +55,6 @@ namespace CodingGame.Defense
             view.ClearClicked += RestoreAutomatic;
             view.HintClicked += ToggleHint;
             SetHint(null);
-            panel.ActionWarning = ActionWarning;
             panel.UseModeTabs();
             view.Show(false);
         }
@@ -112,19 +111,6 @@ namespace CodingGame.Defense
             panel.RefreshPalette();
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
             return blocks.Count == 0 ? "코드 없음 · 행동하지 않음" : "자동 적용됨";
-        }
-        // 에러 (Docs/코딩_모드_3탭.md): an action block that runs on this robot but will not work as meant, by Rules.Compatibility.
-        string ActionWarning(BlockKind kind)
-        {
-            var robot = HasCurrentSession ? editingSession.FindRobot(editingId) : null;
-            if (robot == null) return null;
-            foreach (RobotAction action in Enum.GetValues(typeof(RobotAction)))
-            {
-                if (DefenseProgression.ActionBlock(action) != DefenseProgression.Canonical(kind)) continue;
-                string call = (action == RobotAction.Attack ? "shoot" : action.ToString().ToLowerInvariant()) + "()";
-                if (editingSession.Compatibility(robot, action) == ActionCompatibility.Reduced) return call + "은(는) 이 로봇의 기술이 아니라 약하게 들어가요";
-            }
-            return null;
         }
         void OnBlockDropped(BlockKind kind, RectTransform source, RectTransform destination)
             => battle.ReportTutorialDrop(source, destination, "BlockDropped:" + DefenseProgression.Canonical(kind));

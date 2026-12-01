@@ -133,7 +133,7 @@ public static class BlockEditorAuditCheck
     {
         Open(a);
         // The line placed last sits in the middle of the program.
-        Load(new CodeBlock(BlockKind.Slash), new CodeBlock(BlockKind.Slow));
+        Load(new CodeBlock(BlockKind.Slash), new CodeBlock(BlockKind.Boom));
         var top = program.StartChain()[0];
         Require(program.PlaceFree(Palette(BlockKind.Wait), top.Rect.anchoredPosition + new Vector2(0, -top.preferredHeight)) && Program() == "Slash, Wait, Slow",
             "setup: wait() dropped between the two lines: " + Program());
@@ -191,8 +191,8 @@ public static class BlockEditorAuditCheck
         Open(a); Load(new CodeBlock(BlockKind.Slash));
         var first = program.StartChain()[0];
         // Under a chain the two agree today, which also proves the measuring.
-        var under = Carry(BlockKind.Slow, first.Rect.anchoredPosition + new Vector2(0, -first.preferredHeight));
-        Require(Program() == "Slash, Slow", "setup: slow() went under slash(): " + Program());
+        var under = Carry(BlockKind.Boom, first.Rect.anchoredPosition + new Vector2(0, -first.preferredHeight));
+        Require(Program() == "Slash, Boom", "setup: boom() went under slash(): " + Program());
         Require(Vector2.Distance(under.preview, under.landed) < 1, "guard: under a chain the preview was at " + under.preview + ", the block landed at " + under.landed);
         // On the chain's first line, a little above and to the right of it.
         var over = Carry(BlockKind.Wait, first.Rect.anchoredPosition + new Vector2(6, 10));

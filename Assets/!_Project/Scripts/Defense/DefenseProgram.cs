@@ -260,7 +260,6 @@ namespace CodingGame.Defense
                 case BlockKind.Block: return RobotAction.Block;
                 case BlockKind.Boom: return RobotAction.Boom;
                 case BlockKind.Attack: case BlockKind.Shot: return RobotAction.Attack;
-                case BlockKind.Slow: return RobotAction.Slow;
                 case BlockKind.BreakShield: return RobotAction.BreakShield;
                 default: throw new FormatException("지원하지 않는 전투 명령입니다: " + kind);
             }

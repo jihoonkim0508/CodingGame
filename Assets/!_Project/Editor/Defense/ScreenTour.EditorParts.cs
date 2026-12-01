@@ -65,11 +65,11 @@ namespace CodingGame.Defense.Editor
                 yield return Pair("menu");
                 panel.CloseMenu();
 
-                // A red line (an empty slot) and a yellow one (slow() is the utility robot's), each hovered.
+                // A red line (an empty slot), hovered.
                 panel.LoadProgram("robot_" + shooter, new[] { new CodeBlock(BlockKind.DeclareVariable, "enemy", new CodeBlock(BlockKind.NearestEnemy)),
-                    Lines(new CodeBlock(BlockKind.While), new CodeBlock(BlockKind.Slow, "0", new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
+                    Lines(new CodeBlock(BlockKind.While), new CodeBlock(BlockKind.Boom, "0", new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
                 yield return Seconds(1);
-                foreach (var (kind, name) in new[] { (BlockKind.Shot, "tip_error"), (BlockKind.Slow, "tip_warning") })
+                foreach (var (kind, name) in new[] { (BlockKind.Shot, "tip_error") })
                 {
                     var line = panel.Program.AllBlocks().First(b => b.Kind == kind);
                     line.OnPointerEnter(null);
@@ -98,8 +98,8 @@ namespace CodingGame.Defense.Editor
                 panel.CloseCompletion();
 
                 // Gutter marks: code that runs with 에러 (yellow), then an 오류 (red); the new problem's bubble fades first.
-                foreach (var (code, name) in new[] { ("enemy = get_nearest_enemy()\nwhile True:\n    slow(enemy)\n    shoot(enemy)\n", "python_gutter_running"),
-                    ("enemy = get_nearest_enemy()\nwhile True:\n    slow(enemy)\n    shoot(___)\n", "python_gutter_error") })
+                foreach (var (code, name) in new[] { ("enemy = get_nearest_enemy()\nwhile True:\n    boom(enemy)\n    shoot(enemy)\n", "python_gutter_running"),
+                    ("enemy = get_nearest_enemy()\nwhile True:\n    boom(enemy)\n    shoot(___)\n", "python_gutter_error") })
                 {
                     panel.TypePython(code); panel.ReadPython();
                     yield return Seconds(3.2);

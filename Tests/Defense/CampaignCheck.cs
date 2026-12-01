@@ -175,7 +175,7 @@ static class CampaignCheck
         var neededSetup=Setup();neededSetup.Waves[0][0].Count=5;
         var needed=new DefenseSimulation(neededSetup);var neededBot=Place(needed,RobotRole.Ranged);
         needed.ApplyProgram(neededBot.Id,"fire",new[]{new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy))});needed.Start();RunWave(needed);
-        Assert(needed.PendingDrops.Take(4).SequenceEqual(new[]{BlockKind.Block,BlockKind.Boom,BlockKind.Boom,BlockKind.Slow}),
+        Assert(needed.PendingDrops.Take(4).SequenceEqual(new[]{BlockKind.Block,BlockKind.Boom,BlockKind.Boom,BlockKind.If}),
             "drops fill missing native actions before surplus blocks: "+string.Join(",",needed.PendingDrops));
         // Play (play feedback 4): battle start calls each function once; Play calls it again, never while it runs.
         var runs=new DefenseSimulation(Setup());var caller=Place(runs,RobotRole.Melee);

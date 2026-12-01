@@ -37,7 +37,7 @@ namespace CodingGame.Defense
         {
             switch (evt.Kind)
             {
-                case "slash": case "shot": case "launch": case "stun": case "shield-break": case "slow": case "block":
+                case "slash": case "shot": case "launch": case "stun": case "shield-break": case "block":
                     actedAt[evt.Source] = Time.unscaledTime; break;
             }
         }

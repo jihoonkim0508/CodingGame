@@ -57,22 +57,13 @@ static class ProgramCheck
         delayed.TogglePause();Tick(delayed,32);
         Assert(delayedBot.Program.WaitRemaining(delayed.Time)==0,"wait completion clears wait display");
         Assert(!delayedBot.Program.IsEmpty&&new DefenseProgram("empty",Array.Empty<CodeBlock>()).IsEmpty,"empty program detection needs no block copies");
-        var sim=Make();var robot=Bot(sim,RobotRole.Utility);robot.AutoExecute=false;sim.Start();Tick(sim,6);
-        var target=sim.Enemies.Single();sim.RequestAction(robot.Id,RobotAction.Slash);Tick(sim,30); // the sword gets there after the wind-up
-        Assert(target.Health==9995,"the support robot's slash is 25 percent of its damage");
-        Tick(sim,6);sim.RequestAction(robot.Id,RobotAction.Slow);
-        Assert(Math.Abs(target.Speed(sim.Time)/target.Spec.speed-.5)<.00001,"the support robot's own slow is full strength");
-        var slowing=Make();var melee=Bot(slowing,RobotRole.Melee);melee.AutoExecute=false;slowing.Start();Tick(slowing,6);
-        var slowed=slowing.Enemies.Single();slowing.RequestAction(melee.Id,RobotAction.Slow);
-        Assert(Math.Abs(slowed.Speed(slowing.Time)/slowed.Spec.speed-.875)<.00001,"an attack robot's slow is 25 percent reduction strength, not 25 percent remaining speed");
-
-        sim=Make();robot=Bot(sim,RobotRole.Utility); var other=Bot(sim,RobotRole.Ranged,-7);other.AutoExecute=false;
+        var sim=Make();var robot=Bot(sim,RobotRole.Melee); var other=Bot(sim,RobotRole.Ranged,-7);other.AutoExecute=false;
         var attack=new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy));
         sim.ApplyProgram(robot.Id,"cross",new[]{attack});attack.Kind=BlockKind.Buff;
         Assert(!robot.AutoExecute&&robot.Program.Source.Contains("shoot(get_nearest_enemy())"),"apply freezes source and disables automatic actions");
         sim.Start();Tick(sim,6);
-        // The shot is in flight: it carries the support robot's 25 percent damage and lands on arrival.
-        Assert(robot.Executions==1&&sim.Projectiles.Single().Damage==5&&sim.Enemies.Single().Health==10000,"code uses the same 25 percent combat path without duplicate native attack");
+        // The shot is in flight: it carries the robot's damage and lands on arrival.
+        Assert(robot.Executions==1&&sim.Projectiles.Single().Damage==20&&sim.Enemies.Single().Health==10000,"code uses the same combat path without duplicate native attack");
         Assert(other.Program==null&&other.Executions==0,"apply only changes selected robot");
         var copied=robot.Program.CopyBlocks();copied[0].Kind=BlockKind.Buff;
         Assert(robot.Program.CopyBlocks()[0].Kind==BlockKind.Shot,"editing copy does not mutate applied program");

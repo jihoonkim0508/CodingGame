@@ -130,7 +130,7 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
     targetKeys:
-    - Battle.Robot.3
+    - Battle.Robot.2
     dim: 1
     undimmed: 0
     blockInput: 1
