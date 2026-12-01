@@ -49,8 +49,9 @@ namespace CodingGame.Defense
             if (develop) develop.onClick.AddListener(() => DevelopClicked?.Invoke());
             if (recall) recall.onClick.AddListener(() => RecallClicked?.Invoke());
             if (move) move.onClick.AddListener(() => MoveClicked?.Invoke());
-            plays.RemoveAll(b => !b);
-            foreach (var b in plays.ToArray()) { plays.Remove(b); AddPlay(b); }
+            // Emptied first: AddPlay's slot is the list's count, and re-adding in place gave every button the last slot (실행 called nothing).
+            var baked = plays.Where(b => b).ToArray(); plays.Clear();
+            foreach (var b in baked) AddPlay(b);
         }
 
         public void ShowNotice(string text) { if (notice) notice.text = text; }
