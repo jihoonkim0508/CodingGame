@@ -65,7 +65,7 @@ static class RoleCheck
         Assert(m.Damage == r2.Damage && m.Interval == r2.Interval && m.Range < r2.Range && data.Robots.Count == 3, "Balance.md: melee and ranged the same but for range");
         // Every serialized role in the campaign is one of the three.
         var roles = Regex.Matches(File.ReadAllText(Path.Combine(Root, "Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset")), @"- role: (\d+)").Select(x => int.Parse(x.Groups[1].Value)).ToArray();
-        Assert(roles.Length > 0 && roles.All(v => v >= 1 && v <= 3) && roles.Contains(3), "campaign roles are 1..3, the tank among them");
+        Assert(roles.Length > 0 && roles.All(v => v >= 0 && v <= 2) && roles.Contains(2), "campaign roles are 0..2, the tank among them");
         Console.WriteLine($"Role checks passed: {checks}");
     }
 }

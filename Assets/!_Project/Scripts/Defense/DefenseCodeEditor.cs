@@ -227,7 +227,7 @@ namespace CodingGame.Defense
         }
         const string Pass = "    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n",
             Aim = "        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n",
-            Jobs = "    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n",
+            Jobs = "    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            if target.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(target)\n",
             Leaf = "        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n",
             Shield = "        if target.shield > 0:\n            break_shield(target)\n";
         // The line a lesson's player builds, left out of its prepared code ("1/1/1" is the first line inside the first line

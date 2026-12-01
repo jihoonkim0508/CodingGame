@@ -26,10 +26,11 @@ namespace CodingGame.Defense.Editor
         // Stage 4, data structures: every shooter keeps 3-5's pass over get_enemies() and aims it. 4-1: a queue centipede is
         // hit only at its front; 4-3: a stack centipede only at its top (the target put in a box first, changed for a stack);
         // 4-5: the team board's queue, the tank looking out for healers (Tank45) and the shooters taking the first job out
-        // and shooting it until it falls (2-5's loop); 4-7: a shield broken before the shot; 4-9: down a tree to a leaf.
+        // and shooting it until it falls or leaves the range (2-5's loop with 3-1's break: a healer queued far off is let go
+        // and queued again by the tank); 4-7: a shield broken before the shot; 4-9: down a tree to a leaf.
         const string Pass = "    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n";
         const string Aim = "        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n";
-        const string Jobs = "    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n";
+        const string Jobs = "    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            if target.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(target)\n";
         const string Leaf = "        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n";
         const string Shield = "        if target.shield > 0:\n            break_shield(target)\n";
         public const string Code41 = "while True:\n" + Pass + "        shoot(enemy.front())";

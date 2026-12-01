@@ -22,6 +22,8 @@ static class Check
     static void Advance(DefenseSimulation sim, double seconds) { for (int i = 0; i < (int)(seconds * 60); i++) sim.Advance(1.0 / 60); }
     static void Main()
     {
+        // BALANCE_ONLY: just the balance table (tuning GameData/Balance.md)
+        if (Environment.GetEnvironmentVariable("BALANCE_ONLY") != null) { BalanceCheck.Run(); return; }
         var sim = new DefenseSimulation(Setup());
         Assert(sim.Place(Spec(RobotRole.Melee), 1, new Vector2(-8, 0), out _) == null, "ordinary robot cannot occupy path");
         var warrior = Place(sim, RobotRole.Melee, -8.123f, 2.123f);

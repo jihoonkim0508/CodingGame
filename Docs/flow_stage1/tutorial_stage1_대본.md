@@ -708,7 +708,7 @@ block()은 수업 없이 주어진다(3-1 보상). 근접 로봇과 탱커 로�
 
 ### 4-5 — 팀 보드 `jobs`: 한 로봇이 줄 세우고, 다른 로봇이 꺼낸다
 
-힐러가 처음 나온다. 원거리 로봇의 4-3 코드는 적을 하나씩 돌아가며 한 발씩 쏘므로 피해가 흩어지고, 힐러가 그 피해를 금방 채운다. 탱커 로봇은 길을 막고 서 있을 뿐 쏠 일이 없으니 길을 살피는 망보기를 맡는다: 힐러를 찾으면 팀 보드의 `jobs` 리스트 뒤에 넣는다(append). 원거리 로봇은 매 회차 처음에 `jobs`에 할 일이 있으면 맨 앞을 꺼내(pop(0)) 쓰러질 때까지 쏜다(2-5의 조건 반복). 먼저 넣은 일이 먼저 나오는 큐를 직접 만든다. 꺼낸 일은 리스트에서 빠지므로 다른 원거리 로봇은 다음 일을 꺼낸다. 이 수업만 블록이 여럿(`[]`, append, pop(0), len, not in, 숫자) 새로 나오지만 모두 "함께 쓰는 큐" 하나를 만드는 데 쓴다.
+힐러가 처음 나온다. 원거리 로봇의 4-3 코드는 적을 하나씩 돌아가며 한 발씩 쏘므로 피해가 흩어지고, 힐러가 그 피해를 금방 채운다. 탱커 로봇은 길을 막고 서 있을 뿐 쏠 일이 없으니 길을 살피는 망보기를 맡는다: 힐러를 찾으면 팀 보드의 `jobs` 리스트 뒤에 넣는다(append). 원거리 로봇은 매 회차 처음에 `jobs`에 할 일이 있으면 맨 앞을 꺼내(pop(0)) 쓰러질 때까지 쏜다(2-5의 조건 반복, 사거리를 벗어나면 3-1의 break로 놓아준다. 놓아준 힐러는 jobs에 없으니 탱커가 다시 넣는다). 먼저 넣은 일이 먼저 나오는 큐를 직접 만든다. 꺼낸 일은 리스트에서 빠지므로 다른 원거리 로봇은 다음 일을 꺼낸다. 이 수업만 블록이 여럿(`[]`, append, pop(0), len, not in, 숫자) 새로 나오지만 모두 "함께 쓰는 큐" 하나를 만드는 데 쓴다.
 
 ```text
 [4s- 5w| 팀 보드: 함께 쓰는 할 일 큐]
@@ -733,13 +733,13 @@ block()은 수업 없이 주어진다(3-1 보상). 근접 로봇과 탱커 로�
 [4-5.C08] 디버 : <b>‘닫기’</b>를 눌러 작업 공간을 닫아 줘.
 [4-5.D01] 디버 : 이번엔 꺼내는 쪽! <b>화살표가 가리키는 원거리 로봇</b>을 눌러 줘!
 [4-5.D02] 디버 : <b>‘개발’</b>을 눌러 줘!
-▶ 원거리 로봇에 준비 코드: 4-3 정답 위에 if len(jobs) > 0: / while not target.is_dead(): / shoot(target)를 얹은 코드(꺼내는 줄은 비움).
-[4-5.D03] 디버 : 맨 위에 새 줄을 넣어 놨어. <b>len(jobs)</b>는 jobs에 든 값의 <b>개수</b>야.\n0보다 크면, 할 일이 있다는 뜻이지!
+▶ 원거리 로봇에 준비 코드: 4-3 정답 위에 if len(jobs) > 0: / while not target.is_dead(): / if target.distance(get_my_pos()) > my_attack_range(): / break / shoot(target)를 얹은 코드(꺼내는 줄은 비움).
+[4-5.D03] 디버 : 맨 위에 새 줄을 넣어 놨어. <b>len(jobs)</b>는 jobs에 든 값의 <b>개수</b>야.\n0보다 크면 할 일이 있다는 뜻! 안쪽은 2-5·3-1에서 본 반복이야.
 [4-5.D04] 디버 : 할 일이 있으면 <b>맨 앞</b>을 꺼내 target에 담을 거야.\n<b>‘enemy = value’</b> 블록을 while 바로 위에 놓아 줘!
 [4-5.D05] 디버 : 상자 이름을 눌러 <b>target</b>으로 바꿔 줘!
 [4-5.D06] 디버 : 오른쪽 빈칸에 <b>‘variable’</b>을 넣고,\n이름을 <b>jobs.</b> 로 바꿔 줘. 끝에 점(.)도 꼭!
 [4-5.D07] 디버 : 목록에서 <b>pop(0)</b>을 골라 줘! 맨 앞(0번)을 <b>꺼내</b>,\n꺼낸 일은 jobs에서 빠져.
-▶ 정답(원거리): while True: / if len(jobs) > 0: / target = jobs.pop(0) / while not target.is_dead(): / shoot(target) / for enemy in get_enemies(): / if enemy.reflecting: / continue / target = enemy.front() / if enemy.type == Enemy.Stack: / target = enemy.top() / shoot(target).
+▶ 정답(원거리): while True: / if len(jobs) > 0: / target = jobs.pop(0) / while not target.is_dead(): / if target.distance(get_my_pos()) > my_attack_range(): / break / shoot(target) / for enemy in get_enemies(): / if enemy.reflecting: / continue / target = enemy.front() / if enemy.type == Enemy.Stack: / target = enemy.top() / shoot(target).
 [4-5.D08] 디버 : 완성! 탱커가 <b>뒤에 넣고</b>, 원거리 로봇이 <b>앞에서 꺼내</b>.\n먼저 들어온 일이 먼저 나가는 <b>큐</b>를 직접 만들었어!
 [4-5.D09] 디버 : 꺼낸 일은 jobs에서 빠지니, 다른 원거리 로봇은\n<b>다음 일</b>을 꺼내. 이 코드를 <b>복사</b>해서 넣어 두자!
 [4-5.E00] 디버 : <b>‘닫기’</b>를 눌러 작업 공간을 닫아 줘.

@@ -216,41 +216,23 @@ static class TeamCheck
         Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Shielder).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
     }
 
-    // 4-5 as GameData has it (Balance.md rows, the enemy and robot assets): the tank looking out for healers into jobs and two
-    // shooters popping them (the lesson's codes) heal the crowd less and leak no more than the same robots on 4-3's codes.
+    // 4-5's codes on the team board: the tank (looking out) appends the healers, the shooters pop them and shoot them until
+    // they fall (the outcome on the real field is BalanceCheck's): every pop is a shooter's, every append the tank's.
     static string wave45;
     static void Wave45()
     {
-        string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
-        var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "GameData/Award.md")), File.ReadAllText(Path.Combine(root, "GameData/Balance.md")), 1.2f);
-        var rows = data.Groups.Where(g => g.Stage == 4 && g.Wave == 5).ToList();
-        Assert(rows.Count > 0 && rows.Any(g => g.Enemy == "Healer"), "4-5 has healers in Balance.md");
-        SpawnGroup[] Wave() => rows.Select(g => { var spec = Stats<EnemySpec>(root, g.Enemy); spec.health = g.Health; spec.speed = g.Speed;
-            return new SpawnGroup { Enemy = spec, Count = g.Count, Delay = g.Delay, Interval = g.Interval }; }).ToArray();
-        DefenseSimulation Fresh() => new DefenseSimulation(new BattleSetup { Progression = FixtureProgression.Create(), Min = new Vector2(-20, -10), Max = new Vector2(20, 10),
-            ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
-            Routes = new[] { new Route(new[] { new Vector2(-18, 0), new Vector2(18, 0) }, 1) }, Waves = new[] { Wave() } });
-        RobotSpec Spec(string asset) => Stats<RobotSpec>(root, asset);
-        (BattlePhase phase, int leaks, int heals) Play(bool team)
-        {
-            var sim = Fresh(); int heals = 0;
-            sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
-            foreach (float x in new[] { -6f, 2f })
-            {
-                var ranged = sim.Place(Spec("Shooter"), (int)RobotRole.Ranged, new Vector2(x, 2.5f), out _);
-                sim.ApplyProgram(ranged.Id, "ranged", PythonTreeParser.Parse(team ? LessonCodes.Code45 : LessonCodes.Code43));
-            }
-            var tank = sim.Place(Spec("Tank"), (int)RobotRole.Tank, new Vector2(-10, 2.5f), out _);
-            sim.ApplyProgram(tank.Id, "tank", PythonTreeParser.Parse(team ? LessonCodes.Tank45 : LessonCodes.CodeBlock));
-            sim.Start();
-            for (int i = 0; i < 60 * 240 && sim.Phase == BattlePhase.Running; i++) { sim.Advance(1.0 / 60); heals += sim.Events.Count(e => e.Kind == "heal"); sim.Events.Clear(); }
-            Assert(sim.Robots.All(r => r.Program.Fault == null), "the codes run: " + string.Join(" ", sim.Robots.Select(r => r.Program.Fault)));
-            Assert(sim.Board.Notes.Count == sim.Board.NoteCount, $"a lesson's wave keeps every note ({sim.Board.NoteCount} of {DefenseTeamBoard.NoteLimit})");
-            return (sim.Phase, sim.Leaks, heals);
-        }
-        var won = Play(true); var before = Play(false);
-        wave45 = $"4-5 team {won.phase} leaks {won.leaks} heals {won.heals} · 4-3 codes {before.phase} leaks {before.leaks} heals {before.heals}";
-        Assert(won.heals < before.heals && won.leaks <= before.leaks, wave45);
+        var sim = Make(Group(EnemyType.Healer, 2, health: 30, speed: .3f, interval: 2), Group(EnemyType.Normal, 3, health: 30, speed: .3f, delay: .5f));
+        sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
+        var shooters = new[] { -6f, 2f }.Select(x => Robot(sim, RobotRole.Ranged, new Vector2(x, 3), LessonCodes.Code45, new RobotSpec { role = RobotRole.Ranged, range = 7, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 })).ToArray();
+        var tank = Robot(sim, RobotRole.Tank, new Vector2(-12, 3), LessonCodes.Tank45, new RobotSpec { role = RobotRole.Tank, range = 2.6f, damage = 2, interval = 2.5f, health = 100, blockRadius = .5f });
+        sim.Start();
+        for (int i = 0; i < 60 * 120 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
+        Assert(sim.Robots.All(r => r.Program.Fault == null), "the codes run: " + string.Join(" ", sim.Robots.Select(r => r.Program.Fault)));
+        var notes = sim.Board.Notes;
+        Assert(notes.Any(n => n.Kind == "append") && notes.Where(n => n.Kind == "append").All(n => n.Robot == tank.Id), "the tank appends the healers");
+        Assert(notes.Any(n => n.Kind == "pop") && notes.Where(n => n.Kind == "pop").All(n => shooters.Any(r => r.Id == n.Robot)), "the shooters pop them");
+        Assert(sim.Phase == BattlePhase.Victory && sim.Leaks == 0, "the two shooters and the tank hold this small wave: " + sim.Phase + " leaks " + sim.Leaks);
+        wave45 = $"4-5 codes: {notes.Count(n => n.Kind == "append")} appends by the tank, {notes.Count(n => n.Kind == "pop")} pops by the shooters";
     }
     // An asset's `stats:` block (Assets/!_Project/Defense/Data/<name>.asset) into the spec's fields of the same names.
     static T Stats<T>(string root, string asset) where T : new()
