@@ -158,9 +158,17 @@ namespace CodingGame.Defense
                 var robot = IsOpen && HasCurrentSession ? editingSession.FindRobot(editingId) : null;
                 var action = robot == null ? (BlockKind?)null : DefenseProgression.ActionBlock(robot.Spec.NativeAction);
                 string call = action == null ? null : PythonTreeCompiler.Method(action.Value) + "(";
-                return hints.LastOrDefault(c => call != null && c.Contains(call)) ?? hints.LastOrDefault() ?? "";
+                // The robot's hints: those with its action call; a tank's also those with no robot's call (4-5's scout).
+                // Of those, the one sharing the most lines with its own code (Stage 4's shooters run one job each), the
+                // latest on a tie.
+                bool scout = robot?.Spec.role == RobotRole.Tank;
+                var own = new HashSet<string>(Lines(robot?.Program?.Source));
+                return hints.Where(c => call != null && (c.Contains(call) || scout && !new[] { "slash(", "shoot(", "block(" }.Any(c.Contains)))
+                    .Select((c, i) => (c, i)).OrderBy(h => Lines(h.c).Count(own.Contains)).ThenBy(h => h.i).Select(h => h.c).LastOrDefault()
+                    ?? hints.LastOrDefault() ?? "";
             }
         }
+        static IEnumerable<string> Lines(string code) => (code ?? "").Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0);
         // The picture's Resources path for a hint code in a block tab (TutorialHintPictures saves it there): named by the code
         // itself, so an edited hint shows as text until the pictures are made again rather than as an old picture.
         public static string HintPicture(string code, CodingMode mode)
@@ -212,27 +220,27 @@ namespace CodingGame.Defense
                 case "3-1": return UntilDead + "        shoot(enemy)\n";
                 case "3-3": return UntilDead + "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)\n";
                 case "3-5": return "";
+                // 3-5b: the whole answer, put in once the player has built the for line.
+                case "3-5b": return "while True:\n    for enemy in get_enemies():\n" + Checks("enemy") + "        shoot(enemy)\n        break\n";
                 // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).
-                // 4-1: 3-5's answer; 4-3: 4-1's with the shot's enemy put in a box first; 4-5t, 4-5r: the tank's and the
-                // shooter's code with the line the player builds left out (ExampleHole); 4-7: 4-5's answer; 4-9: 4-7's; 4-9b:
-                // the whole answer, put in once the player has built the loop's line.
-                case "4-1": return "while True:\n" + Pass + "        shoot(enemy)\n";
-                case "4-3": return "while True:\n" + Pass + "        target = enemy.front()\n        shoot(target)\n";
-                case "4-5t": return "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Healer:\n            if enemy not in jobs:\n                jobs.append(enemy)\n    enemy = get_nearest_enemy()\n    block(enemy)\n";
-                case "4-5r": case "4-7": return "while True:\n" + Jobs + Pass + Aim + "        shoot(target)\n";
-                case "4-9": return "while True:\n" + Jobs + Pass + Aim + Shield + "        shoot(target)\n";
-                case "4-9b": return "while True:\n" + Jobs + Pass + Aim + Leaf + Shield + "        shoot(target)\n";
+                // 4-1: the first shooter's answer with its target line left out (ExampleHole); 4-3: 4-1's answer; 4-5t, 4-5r:
+                // the tank's and the second shooter's code with the line the player builds left out; 4-7: the third shooter's
+                // start (the nearest enemy shot); 4-9: 4-7's answer; 4-9b: the whole answer, put in once the player has built
+                // the loop's line.
+                case "4-1": case "4-3": return "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n" + Checks("target") + "        shoot(target)\n        break\n";
+                case "4-5t": return "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Healer:\n            continue\n        if enemy not in seen:\n            seen.append(enemy)\n            jobs.append(enemy)\n";
+                case "4-5r": return "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n";
+                case "4-7": return Nearest + "    shoot(target)\n";
+                case "4-9": return Nearest + Shield;
+                case "4-9b": return Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n" + Shield;
                 default: return null;
             }
         }
-        const string Pass = "    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n",
-            Aim = "        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n",
-            Jobs = "    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            if target.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(target)\n",
-            Leaf = "        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n",
-            Shield = "        if target.shield > 0:\n            break_shield(target)\n";
+        static string Checks(string name) => $"        if {name}.reflecting:\n            continue\n        if {name}.distance(get_my_pos()) > my_attack_range():\n            continue\n";
+        const string Nearest = "while True:\n    target = get_nearest_enemy()\n", Shield = "    if target.shield > 0:\n        break_shield(target)\n    shoot(target)\n";
         // The line a lesson's player builds, left out of its prepared code ("1/1/1" is the first line inside the first line
-        // inside line 1): 4-5's append on the tank and pop(0) on the shooter.
-        static string ExampleHole(string id) => id == "4-5t" ? "1/1/1/1/1" : id == "4-5r" ? "1/1/1" : null;
+        // inside line 1): 4-1's target on the first shooter, 4-5's append on the tank and pop(0) on the second shooter.
+        static string ExampleHole(string id) => id == "4-5t" ? "1/1/2/2" : id == "4-5r" || id == "4-1" ? "1/1/1" : null;
         public static CodeBlock[] ExampleBlocks(string id)
         {
             string code = ExampleCode(id);

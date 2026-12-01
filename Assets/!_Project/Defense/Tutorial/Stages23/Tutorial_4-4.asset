@@ -256,9 +256,11 @@ MonoBehaviour:
     expectedCode: 
     pointerKey: 
     autoSelectSlot: 
-    hintCode: "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n           
-      continue\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
-      target = enemy.top()\n        shoot(target)"
+    hintCode: "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
+      if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if
+      target.reflecting:\n            continue\n        if target.distance(get_my_pos())
+      > my_attack_range():\n            continue\n        shoot(target)\n       
+      break"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0

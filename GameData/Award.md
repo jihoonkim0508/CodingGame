@@ -20,11 +20,11 @@
 
 3-2는 3-1 보상의 block()을 근접·탱커 로봇이 씀
 
-3-4의 반사병: 3-3 보상의 reflecting으로 `if enemy.reflecting: continue`
+3-4의 반사병: 3-3 보상의 reflecting으로 쏘는 반복 안에서 `if enemy.reflecting: break`
 
-3-5는 3-4 보상의 for·get_enemies()로 `for enemy in get_enemies():`
+3-5는 3-4 보상의 for·get_enemies()로 `for enemy in get_enemies():` 찾기 반복(continue로 건너뛰고, 쏘면 break)
 
-4스테이지 '자료구조': 3-7 보상 front()로 4-1 큐 지네, 4-2 보상 top()으로 4-3 스택 지네, 4-4 보상(리스트 블록과 팀 보드)으로 4-5 팀 보드의 jobs 큐(탱커 로봇이 힐러를 넣고 원거리 로봇이 꺼냄), 4-6 보상 shield·break_shield()로 4-7 보호막병, 4-8 보상 left·right·or·else로 4-9 군단 트리
+4스테이지 '자료구조'(로봇 하나, 일 하나): 3-7 보상 front()로 4-1 큐 지네, 4-2 보상 top()으로 4-3 스택 지네(둘 다 첫 번째 원거리 로봇), 4-4 보상(리스트 블록과 팀 보드)으로 4-5 팀 보드의 jobs 큐(탱커 로봇이 힐러를 seen에 적고 jobs에 한 번씩 넣고, 두 번째 원거리 로봇이 꺼냄), 4-6 보상 shield·break_shield()로 4-7 보호막병, 4-8 보상 left·right·or·else로 4-9 군단 트리(둘 다 세 번째 원거리 로봇, 가장 가까운 적)
 
 캠페인에서 주지 않는 블록: { } 사전·d[k], get_robots()·role·Robot.Melee, weak_point(), and, elif, my_hp() 등 (꼭 필요한 쓰임이 있는 웨이브가 없음)
 

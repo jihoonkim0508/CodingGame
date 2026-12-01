@@ -102,7 +102,7 @@ static class BalanceCheck
                 if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
                 foreach (var bot in sim.Robots.ToArray())
                 {
-                    string code = bot.Spec.role == RobotRole.Ranged ? plan.Ranged : bot.Spec.role == RobotRole.Melee ? plan.Melee : plan.Tank;
+                    string code = plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id));
                     if (code != null) sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code));
                 }
                 if (levels) for (bool bought = true; bought;)

@@ -56,7 +56,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -109,7 +109,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 1
     placeWarrior: 0
@@ -135,7 +135,7 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
     targetKeys:
-    - Robot.Unit.101
+    - Robot.Unit.121
     dim: 0
     undimmed: 0
     blockInput: 1
@@ -154,14 +154,14 @@ MonoBehaviour:
     trigger: 
     skipIf: 
     expectedCode: 
-    pointerKey: Robot.Unit.101
+    pointerKey: Robot.Unit.121
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -212,7 +212,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -238,7 +238,7 @@ MonoBehaviour:
         \uC5C6\uB294 \uB9C8\uB514)\uC740 \uD53C\uD574\uB97C <b>\uADF8\uB300\uB85C</b>
         \uBC1B\uC544."
       focusKeys:
-      - Editor.Code.Line.1/2/2
+      - Editor.Code.Line.1/1
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -266,7 +266,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -291,7 +291,7 @@ MonoBehaviour:
         \uC624\uB978\uCABD \uC544\uB798 \uB9C8\uB514\uC57C.\n\uC5C6\uC73C\uBA74 <b>None</b>\uC774\uB77C
         \uC870\uAC74\uC5D0\uC120 \uAC70\uC9D3\uC774 \uB3FC."
       focusKeys:
-      - Editor.Code.Line.1/2/2
+      - Editor.Code.Line.1/1
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -319,7 +319,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -344,7 +344,7 @@ MonoBehaviour:
         \uD55C \uCE78\uC529 \uB0B4\uB824\uAC00\uBA74\n\uC5B8\uC820\uAC00 <b>\uC78E</b>\uC5D0
         \uB2FF\uC544!"
       focusKeys:
-      - Editor.Code.Line.1/2/4
+      - Editor.Code.Line.1/2
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -372,7 +372,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -398,7 +398,7 @@ MonoBehaviour:
         \uC918!"
       focusKeys:
       - Editor.Palette.WhileCondition
-      - Editor.Code.Before.1/2/4
+      - Editor.Code.Before.1/2
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -420,7 +420,7 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: 1/2/4:WhileCondition
+    expectedCode: 1/2:WhileCondition
     pointerKey: Editor.Palette.WhileCondition
     autoSelectSlot: 
     hintCode: 
@@ -428,7 +428,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -438,7 +438,7 @@ MonoBehaviour:
     restartPreview: 0
     introEntrance: 0
     alertCards: 0
-    dragDemo: Editor.Palette.WhileCondition>Editor.Code.Before.1/2/4
+    dragDemo: Editor.Palette.WhileCondition>Editor.Code.Before.1/2
     autoAdvance: 0
     dismissable: 0
     holdSeconds: 0
@@ -454,7 +454,7 @@ MonoBehaviour:
         \uCC38\uC774\uC57C!"
       focusKeys:
       - Editor.Palette.Or
-      - Editor.Code.Arg.1/2/4.0
+      - Editor.Code.Arg.1/2.0
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -476,15 +476,15 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: Editor.Code.Arg.1/2/4.0:Or
+    expectedCode: Editor.Code.Arg.1/2.0:Or
     pointerKey: Editor.Palette.Or
-    autoSelectSlot: Editor.Code.Arg.1/2/4.0
+    autoSelectSlot: Editor.Code.Arg.1/2.0
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -494,7 +494,7 @@ MonoBehaviour:
     restartPreview: 0
     introEntrance: 0
     alertCards: 0
-    dragDemo: Editor.Palette.Or>Editor.Code.Arg.1/2/4.0
+    dragDemo: Editor.Palette.Or>Editor.Code.Arg.1/2.0
     autoAdvance: 0
     dismissable: 0
     holdSeconds: 0
@@ -510,7 +510,7 @@ MonoBehaviour:
         \uC918. \uB05D\uC5D0 \uC810(.)\uB3C4 \uAF2D!"
       focusKeys:
       - Editor.Palette.Variable
-      - Editor.Code.Arg.1/2/4.0.0
+      - Editor.Code.Arg.1/2.0.0
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -532,15 +532,15 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: 1/2/4.0.0|target.
-    pointerKey: Editor.Code.Name.1/2/4.0.0|Editor.Palette.Variable
-    autoSelectSlot: Editor.Code.Arg.1/2/4.0.0
+    expectedCode: 1/2.0.0|target.
+    pointerKey: Editor.Code.Name.1/2.0.0|Editor.Palette.Variable
+    autoSelectSlot: Editor.Code.Arg.1/2.0.0
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -550,7 +550,7 @@ MonoBehaviour:
     restartPreview: 0
     introEntrance: 0
     alertCards: 0
-    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/2/4.0.0
+    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/2.0.0
     autoAdvance: 0
     dismissable: 0
     holdSeconds: 0
@@ -563,7 +563,7 @@ MonoBehaviour:
       speaker: "\uB514\uBC84"
       text: "\uBAA9\uB85D\uC5D0\uC11C <b>left</b>\uB97C \uACE8\uB77C \uC918!"
       focusKeys:
-      - Editor.Code.Option.1/2/4.0.0
+      - Editor.Code.Option.1/2.0.0
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -585,15 +585,15 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: Editor.Code.Arg.1/2/4.0.0:Left
-    pointerKey: Editor.Code.Option.1/2/4.0.0
+    expectedCode: Editor.Code.Arg.1/2.0.0:Left
+    pointerKey: Editor.Code.Option.1/2.0.0
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -619,7 +619,7 @@ MonoBehaviour:
         \uC918."
       focusKeys:
       - Editor.Palette.Variable
-      - Editor.Code.Arg.1/2/4.0.1
+      - Editor.Code.Arg.1/2.0.1
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -641,15 +641,15 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: 1/2/4.0.1|target.
-    pointerKey: Editor.Code.Name.1/2/4.0.1|Editor.Palette.Variable
-    autoSelectSlot: Editor.Code.Arg.1/2/4.0.1
+    expectedCode: 1/2.0.1|target.
+    pointerKey: Editor.Code.Name.1/2.0.1|Editor.Palette.Variable
+    autoSelectSlot: Editor.Code.Arg.1/2.0.1
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -659,7 +659,7 @@ MonoBehaviour:
     restartPreview: 0
     introEntrance: 0
     alertCards: 0
-    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/2/4.0.1
+    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/2.0.1
     autoAdvance: 0
     dismissable: 0
     holdSeconds: 0
@@ -673,7 +673,7 @@ MonoBehaviour:
       text: "\uC774\uBC88\uC5D4 \uBAA9\uB85D\uC5D0\uC11C <b>right</b>\uB97C \uACE8\uB77C
         \uC918!"
       focusKeys:
-      - Editor.Code.Option.1/2/4.0.1
+      - Editor.Code.Option.1/2.0.1
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -695,15 +695,15 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: Editor.Code.Arg.1/2/4.0.1:Right
-    pointerKey: Editor.Code.Option.1/2/4.0.1
+    expectedCode: Editor.Code.Arg.1/2.0.1:Right
+    pointerKey: Editor.Code.Option.1/2.0.1
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -728,7 +728,7 @@ MonoBehaviour:
         \uB3D9\uC548</b> \uBC18\uBCF5!\n\uC548\uCABD\uC5D0 \uD55C \uCE78 \uB0B4\uB824\uAC00\uB294
         \uCF54\uB4DC\uB97C \uB123\uC5B4 \uB458\uAC8C."
       focusKeys:
-      - Editor.Code.Line.1/2/4
+      - Editor.Code.Line.1/2
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -756,7 +756,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -782,7 +782,7 @@ MonoBehaviour:
         \uCE78 \uB0B4\uB824\uAC00. `target`\uC5D0 \uADF8 \uB9C8\uB514\uB97C \uB2E4\uC2DC
         \uB2F4\uB294 \uAC70\uC57C!"
       focusKeys:
-      - Editor.Code.Body.1/2/4
+      - Editor.Code.Body.1/2
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -810,7 +810,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -835,7 +835,7 @@ MonoBehaviour:
         \uC5C6\uC73C\uB2C8\n\uBC18\uBCF5\uC744 <b>\uAC74\uB108\uB6F0\uACE0</b> \uBC14\uB85C
         \uC3F4."
       focusKeys:
-      - Editor.Code.Line.1/2/4
+      - Editor.Code.Line.1/2
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -863,7 +863,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -884,9 +884,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uB2E4\uB978 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D0\uB3C4 \uC774 \uCF54\uB4DC\uB97C
-        \uB123\uC5B4 \uB450\uC790.\n\uB9E8 \uC717\uC904\uC744 <b>\uBCF5\uC0AC</b>\uD574\uC11C
-        <b>\uBD99\uC5EC\uB123\uC73C\uBA74</b> \uB3FC!"
+      text: "\uC774 \uB85C\uBD07\uC774 \uC774\uC81C <b>\uD2B8\uB9AC</b>\uB3C4 \uB9E1\uC544.\n\uC78E\uAE4C\uC9C0
+        \uB0B4\uB824\uAC00\uACE0, \uBCF4\uD638\uB9C9\uC740 \uAE68\uACE0, \uC3F4!"
       focusKeys:
       - Editor.Code.Head.1
       highlightKeys: []
@@ -916,7 +915,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -968,7 +967,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1019,7 +1018,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1065,20 +1064,15 @@ MonoBehaviour:
     expectedCode: 
     pointerKey: 
     autoSelectSlot: 
-    hintCode: "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n       
-      while not target.is_dead():\n            if target.distance(get_my_pos()) >
-      my_attack_range():\n                break\n            shoot(target)\n    for
-      enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n       
-      target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
-      target = enemy.top()\n        while target.left or target.right:\n           
-      if target.left:\n                target = target.left\n            else:\n               
-      target = target.right\n        if target.shield > 0:\n            break_shield(target)\n       
-      shoot(target)"
+    hintCode: "while True:\n    target = get_nearest_enemy()\n    while target.left
+      or target.right:\n        if target.left:\n            target = target.left\n       
+      else:\n            target = target.right\n    if target.shield > 0:\n       
+      break_shield(target)\n    shoot(target)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1129,7 +1123,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 121
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0

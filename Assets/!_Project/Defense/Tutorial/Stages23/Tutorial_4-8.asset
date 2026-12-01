@@ -129,8 +129,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740 <b>\uBAA8\uB450</b> 4-7 \uCF54\uB4DC\uB85C
-        \uB9DE\uCDB0 \uB450\uC790.\n<b>\uBCF5\uC0AC</b>\uC640 <b>\uBD99\uC5EC\uB123\uAE30</b>!"
+      text: "\uC6D0\uAC70\uB9AC \uB85C\uBD07\uB9C8\uB2E4 <b>\uD55C \uAC00\uC9C0 \uC77C</b>!\n\uC9C0\uB124,
+        `jobs`, \uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801. \uD0F1\uCEE4\uB294 \uB9DD\uBCF4\uAE30\uC57C."
       focusKeys: []
       highlightKeys: []
     targetKeys: []
@@ -255,13 +255,8 @@ MonoBehaviour:
     expectedCode: 
     pointerKey: 
     autoSelectSlot: 
-    hintCode: "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n       
-      while not target.is_dead():\n            if target.distance(get_my_pos()) >
-      my_attack_range():\n                break\n            shoot(target)\n    for
-      enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n       
-      target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
-      target = enemy.top()\n        if target.shield > 0:\n            break_shield(target)\n       
-      shoot(target)"
+    hintCode: "while True:\n    target = get_nearest_enemy()\n    if target.shield
+      > 0:\n        break_shield(target)\n    shoot(target)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0

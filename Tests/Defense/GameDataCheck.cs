@@ -36,7 +36,8 @@ static class GameDataCheck
                 // The team board's names, shared by every robot's code; each code reads back as the Python it was written as.
                 PythonTreeCompiler.Shared shared = null;
                 if (plan.Board != null) Require(PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(plan.Board), out shared) == plan.Board + "\n", $"{stage}-{wave}: the board's code does not read back");
-                foreach (var (role, code) in new (RobotRole?, string)[] { (RobotRole.Ranged, plan.Ranged), (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank), (null, plan.Board) })
+                foreach (var (role, code) in (plan.Ranged ?? new string[0]).Distinct().Select(c => ((RobotRole?)RobotRole.Ranged, c))
+                    .Concat(new (RobotRole?, string)[] { (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank), (null, plan.Board) }))
                 {
                     if (code == null) continue;
                     if (role != null) Require(sim.RobotAvailable(role.Value) > 0, $"{stage}-{wave}: no {role} robot in stock for its code");

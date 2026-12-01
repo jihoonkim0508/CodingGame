@@ -59,7 +59,7 @@ static class TeamCheck
     public static void Run()
     {
         // As blocks: each snippet reads into blocks and compiles back to the same Python (robots against the board's names).
-        var shared = Shared(Board);
+        var shared = Shared(LessonCodes.Board45 + "\n"); // jobs and 4-5's seen
         Assert(PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(Board), out _) == Board, "the board compiles to module-level Python");
         Assert(PythonTreeCompiler.Compile("support", PythonTreeParser.Parse(Support), shared) == "def support():\n" + Python(Support), "the support snippet compiles back");
         Assert(PythonTreeCompiler.Compile("ranged", PythonTreeParser.Parse(Ranged), shared) == "def ranged():\n" + Python(Ranged), "the ranged snippet compiles back");
@@ -216,23 +216,30 @@ static class TeamCheck
         Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Shielder).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
     }
 
-    // 4-5's codes on the team board: the tank (looking out) appends the healers, the shooters pop them and shoot them until
-    // they fall (the outcome on the real field is BalanceCheck's): every pop is a shooter's, every append the tank's.
+    // 4-5's codes on the team board: the tank (looking out) writes each healer into jobs once (seen), the second shooter (B)
+    // pops each once and shoots it until it falls, A and C (4-3's code and 3-5's search) take the rest (the outcome on the
+    // real field is BalanceCheck's). jobs' appends are the tank's, its pops B's, and both count the healers, one each.
     static string wave45;
     static void Wave45()
     {
-        var sim = Make(Group(EnemyType.Healer, 2, health: 30, speed: .3f, interval: 2), Group(EnemyType.Normal, 3, health: 30, speed: .3f, delay: .5f));
+        const int healers = 2;
+        var sim = Make(Group(EnemyType.Healer, healers, health: 30, speed: .3f, interval: 2), Group(EnemyType.Normal, 3, health: 30, speed: .3f, delay: .5f));
         sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
-        var shooters = new[] { -6f, 2f }.Select(x => Robot(sim, RobotRole.Ranged, new Vector2(x, 3), LessonCodes.Code45, new RobotSpec { role = RobotRole.Ranged, range = 7, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 })).ToArray();
+        var spec = new RobotSpec { role = RobotRole.Ranged, range = 7, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 };
+        // The shooters A, B, C on 4-5's plan (4-3's code, the jobs, 3-5's search), along the road.
+        var plan = LessonCodes.At(4, 5);
+        var b = new[] { -6f, 2f, 10f }.Select((x, n) => Robot(sim, RobotRole.Ranged, new Vector2(x, 3), plan.For(RobotRole.Ranged, n), spec)).ToArray()[1];
+        Assert(b.Program.Source.Contains("jobs.pop(0)"), "B runs the jobs code");
         var tank = Robot(sim, RobotRole.Tank, new Vector2(-12, 3), LessonCodes.Tank45, new RobotSpec { role = RobotRole.Tank, range = 2.6f, damage = 2, interval = 2.5f, health = 100, blockRadius = .5f });
         sim.Start();
         for (int i = 0; i < 60 * 120 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
         Assert(sim.Robots.All(r => r.Program.Fault == null), "the codes run: " + string.Join(" ", sim.Robots.Select(r => r.Program.Fault)));
-        var notes = sim.Board.Notes;
-        Assert(notes.Any(n => n.Kind == "append") && notes.Where(n => n.Kind == "append").All(n => n.Robot == tank.Id), "the tank appends the healers");
-        Assert(notes.Any(n => n.Kind == "pop") && notes.Where(n => n.Kind == "pop").All(n => shooters.Any(r => r.Id == n.Robot)), "the shooters pop them");
-        Assert(sim.Phase == BattlePhase.Victory && sim.Leaks == 0, "the two shooters and the tank hold this small wave: " + sim.Phase + " leaks " + sim.Leaks);
-        wave45 = $"4-5 codes: {notes.Count(n => n.Kind == "append")} appends by the tank, {notes.Count(n => n.Kind == "pop")} pops by the shooters";
+        var jobs = sim.Board.Notes.Where(n => sim.Board.NameOf(n.List) == "jobs").ToList();
+        int appends = jobs.Count(n => n.Kind == "append"), pops = jobs.Count(n => n.Kind == "pop");
+        Assert(jobs.Where(n => n.Kind == "append").All(n => n.Robot == tank.Id) && jobs.Where(n => n.Kind == "pop").All(n => n.Robot == b.Id), "the tank appends to jobs, B pops");
+        Assert(appends == healers && pops == healers, $"each healer queued once and popped once: {appends} appends, {pops} pops, {healers} healers");
+        Assert(sim.Phase == BattlePhase.Victory && sim.Leaks == 0, "the three shooters and the tank hold this small wave: " + sim.Phase + " leaks " + sim.Leaks);
+        wave45 = $"4-5 codes: {appends} appends to jobs by the tank, {pops} pops by B, {healers} healers";
     }
     // An asset's `stats:` block (Assets/!_Project/Defense/Data/<name>.asset) into the spec's fields of the same names.
     static T Stats<T>(string root, string asset) where T : new()

@@ -56,7 +56,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -109,7 +109,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -162,7 +162,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -215,7 +215,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -270,7 +270,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -324,7 +324,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -380,7 +380,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -395,6 +395,170 @@ MonoBehaviour:
     dismissable: 0
     holdSeconds: 0
     triggerDelay: 0
+  - stepId: B04a
+    kind: 1
+    dialoguePosition: 0
+    texts:
+    - textId: t1
+      speaker: "\uB514\uBC84"
+      text: "\uD558\uB098 \uB354! <b>\u2018`enemy` = value\u2019</b> \uBE14\uB85D\uC744
+        `jobs` \uC904 <b>\uC544\uB798</b>\uC5D0 \uB193\uC544 \uC918."
+      focusKeys:
+      - Editor.Palette.DeclareVariable
+      - Editor.Code.After.1
+      highlightKeys: []
+    targetKeys:
+    - Editor.ProgramDropZone
+    - Editor.BlockPalette
+    dim: 0
+    undimmed: 0
+    blockInput: 1
+    outline: 1
+    roundFocus: 0
+    completionMode: 3
+    completionSignal: CodeLinePlaced
+    requiredSlotBlock: 
+    sourceKey: 
+    destinationKey: 
+    pauseBattle: 1
+    slowBattle: 0
+    allowPreview: 0
+    rushTank: 0
+    highlightPadding: 10
+    trigger: 
+    skipIf: 
+    expectedCode: 2:DeclareVariable
+    pointerKey: Editor.Palette.DeclareVariable
+    autoSelectSlot: 
+    hintCode: 
+    pointerDelay: 0
+    closeEditor: 0
+    clearProgram: 0
+    openEditor: 0
+    robotIndex: 111
+    prepareDistanceExample: 0
+    placeShooter: 0
+    placeWarrior: 0
+    placeTank: 0
+    prepareBaselineExample: 0
+    prepareExample: 
+    restartPreview: 0
+    introEntrance: 0
+    alertCards: 0
+    dragDemo: Editor.Palette.DeclareVariable>Editor.Code.After.1
+    autoAdvance: 0
+    dismissable: 0
+    holdSeconds: 0
+    triggerDelay: 0
+  - stepId: B04b
+    kind: 1
+    dialoguePosition: 0
+    texts:
+    - textId: t1
+      speaker: "\uB514\uBC84"
+      text: "\uC774\uB984\uC740 <b>`seen`</b>\uC73C\uB85C \uBC14\uAFD4 \uC918.\n\uD0F1\uCEE4\uAC00
+        <b>\uC774\uBBF8 \uBCF8 \uD790\uB7EC</b>\uB97C \uC801\uC5B4 \uB458 \uC0C1\uC790\uC57C."
+      focusKeys:
+      - Editor.Code.Name.2
+      highlightKeys: []
+    targetKeys:
+    - Editor.ProgramDropZone
+    - Editor.BlockPalette
+    dim: 0
+    undimmed: 0
+    blockInput: 1
+    outline: 1
+    roundFocus: 0
+    completionMode: 3
+    completionSignal: DraftValueMatches
+    requiredSlotBlock: 
+    sourceKey: 
+    destinationKey: 
+    pauseBattle: 1
+    slowBattle: 0
+    allowPreview: 0
+    rushTank: 0
+    highlightPadding: 10
+    trigger: 
+    skipIf: 
+    expectedCode: 2|seen
+    pointerKey: Editor.Code.Name.2
+    autoSelectSlot: 
+    hintCode: 
+    pointerDelay: 0
+    closeEditor: 0
+    clearProgram: 0
+    openEditor: 0
+    robotIndex: 111
+    prepareDistanceExample: 0
+    placeShooter: 0
+    placeWarrior: 0
+    placeTank: 0
+    prepareBaselineExample: 0
+    prepareExample: 
+    restartPreview: 0
+    introEntrance: 0
+    alertCards: 0
+    dragDemo: 
+    autoAdvance: 0
+    dismissable: 0
+    holdSeconds: 0
+    triggerDelay: 0
+  - stepId: B04c
+    kind: 1
+    dialoguePosition: 0
+    texts:
+    - textId: t1
+      speaker: "\uB514\uBC84"
+      text: "\uC624\uB978\uCABD \uBE48\uCE78\uC5D0\uB3C4 <b>\u2018[]\u2019</b>\uB97C
+        \uB123\uC5B4 \uC918!"
+      focusKeys:
+      - Editor.Palette.EmptyList
+      - Editor.Code.Arg.2.0
+      highlightKeys: []
+    targetKeys:
+    - Editor.ProgramDropZone
+    - Editor.BlockPalette
+    dim: 0
+    undimmed: 0
+    blockInput: 1
+    outline: 1
+    roundFocus: 0
+    completionMode: 3
+    completionSignal: SlotFilled
+    requiredSlotBlock: 
+    sourceKey: 
+    destinationKey: 
+    pauseBattle: 1
+    slowBattle: 0
+    allowPreview: 0
+    rushTank: 0
+    highlightPadding: 10
+    trigger: 
+    skipIf: 
+    expectedCode: Editor.Code.Arg.2.0:EmptyList
+    pointerKey: Editor.Palette.EmptyList
+    autoSelectSlot: Editor.Code.Arg.2.0
+    hintCode: 
+    pointerDelay: 0
+    closeEditor: 0
+    clearProgram: 0
+    openEditor: 0
+    robotIndex: 111
+    prepareDistanceExample: 0
+    placeShooter: 0
+    placeWarrior: 0
+    placeTank: 0
+    prepareBaselineExample: 0
+    prepareExample: 
+    restartPreview: 0
+    introEntrance: 0
+    alertCards: 0
+    dragDemo: Editor.Palette.EmptyList>Editor.Code.Arg.2.0
+    autoAdvance: 0
+    dismissable: 0
+    holdSeconds: 0
+    triggerDelay: 0
   - stepId: B05
     kind: 0
     dialoguePosition: 0
@@ -402,9 +566,11 @@ MonoBehaviour:
     - textId: t1
       speaker: "\uB514\uBC84"
       text: "\uD300 \uBCF4\uB4DC \uC644\uC131! \uC6E8\uC774\uBE0C\uAC00 \uC2DC\uC791\uD560
-        \uB54C\uB9C8\uB2E4\n<b>\uBE48 `jobs`</b>\uAC00 \uC0C8\uB85C \uB9CC\uB4E4\uC5B4\uC838."
+        \uB54C\uB9C8\uB2E4\n<b>\uBE48 `jobs`</b>\uC640 <b>\uBE48 `seen`</b>\uC774
+        \uC0C8\uB85C \uB9CC\uB4E4\uC5B4\uC838."
       focusKeys:
       - Editor.Code.Line.1
+      - Editor.Code.Line.2
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -432,7 +598,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -484,7 +650,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -611,8 +777,8 @@ MonoBehaviour:
     - textId: t1
       speaker: "\uB514\uBC84"
       text: "\uCF54\uB4DC\uB97C \uBBF8\uB9AC \uC9DC \uB1A8\uC5B4. \uAE38 \uC704\uC758
-        \uC801\uC744 \uD558\uB098\uC529 \uBCF4\uB2E4\uAC00\n<b>\uD790\uB7EC</b>\uB97C
-        \uB9CC\uB098\uBA74 \uC548\uCABD\uC744 \uC2E4\uD589\uD574."
+        \uC801\uC744 \uD558\uB098\uC529 \uBCF4\uB2E4\uAC00\n<b>\uD790\uB7EC\uAC00
+        \uC544\uB2C8\uBA74</b> `continue`\uB85C \uAC74\uB108\uB6F0\uC5B4."
       focusKeys:
       - Editor.Code.Line.1/1/1
       highlightKeys: []
@@ -663,11 +829,11 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>`enemy` `not` in `jobs`</b>\uB294 \uADF8 \uD790\uB7EC\uAC00 `jobs`\uC5D0
-        <b>\uC544\uC9C1 \uC5C6\uC73C\uBA74</b> \uCC38\uC774\uC57C.\n\uAC19\uC740
-        \uD790\uB7EC\uB97C \uB450 \uBC88 \uC801\uC9C0 \uC54A\uAC8C!"
+      text: "<b>`seen`</b>\uC5D0 \uC5C6\uB294 \uD790\uB7EC\uB294 <b>\uCC98\uC74C
+        \uBCF8</b> \uD790\uB7EC\uC57C. `seen`\uC5D0 \uC801\uC5B4 \uB450\uB2C8\n\uAC19\uC740
+        \uD790\uB7EC\uB294 <b>\uD55C \uBC88\uB9CC</b> \uC54C\uB824!"
       focusKeys:
-      - Editor.Code.Line.1/1/1/1
+      - Editor.Code.Line.1/1/2
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -716,12 +882,12 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uADF8 \uC548\uCABD\uC5D0 \uBA85\uB839 \uD0ED\uC758 <b>\u2018.append()\u2019</b>
-        \uBE14\uB85D\uC744 \uB123\uC5B4 \uC918.\n\uB9AC\uC2A4\uD2B8 <b>\uB9E8 \uB4A4</b>\uC5D0
+      text: "`seen`.append \uC544\uB798\uC5D0 \uBA85\uB839 \uD0ED\uC758 <b>\u2018.append()\u2019</b>\uB97C
+        \uD558\uB098 \uB354 \uB123\uC5B4 \uC918.\n\uB9AC\uC2A4\uD2B8 <b>\uB9E8 \uB4A4</b>\uC5D0
         \uAC12\uC744 \uB123\uB294 \uBA85\uB839\uC774\uC57C."
       focusKeys:
       - Editor.Palette.Append
-      - Editor.Code.Body.1/1/1/1
+      - Editor.Code.After.1/1/2/1
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -743,9 +909,9 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: 1/1/1/1/1:Append
+    expectedCode: 1/1/2/2:Append
     pointerKey: Editor.Palette.Append
-    autoSelectSlot: Editor.Code.Body.1/1/1/1
+    autoSelectSlot: Editor.Code.Body.1/1/2
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
@@ -761,7 +927,7 @@ MonoBehaviour:
     restartPreview: 0
     introEntrance: 0
     alertCards: 0
-    dragDemo: Editor.Palette.Append>Editor.Code.Body.1/1/1/1
+    dragDemo: Editor.Palette.Append>Editor.Code.After.1/1/2/1
     autoAdvance: 0
     dismissable: 0
     holdSeconds: 0
@@ -777,7 +943,7 @@ MonoBehaviour:
         \uB123\uC744\uC9C0\uC57C."
       focusKeys:
       - Editor.Palette.Variable
-      - Editor.Code.Arg.1/1/1/1/1.0
+      - Editor.Code.Arg.1/1/2/2.0
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -799,9 +965,9 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: 1/1/1/1/1.0|jobs
-    pointerKey: Editor.Code.Name.1/1/1/1/1.0|Editor.Palette.Variable
-    autoSelectSlot: Editor.Code.Arg.1/1/1/1/1.0
+    expectedCode: 1/1/2/2.0|jobs
+    pointerKey: Editor.Code.Name.1/1/2/2.0|Editor.Palette.Variable
+    autoSelectSlot: Editor.Code.Arg.1/1/2/2.0
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
@@ -817,7 +983,7 @@ MonoBehaviour:
     restartPreview: 0
     introEntrance: 0
     alertCards: 0
-    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/1/1/1/1.0
+    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/1/2/2.0
     autoAdvance: 0
     dismissable: 0
     holdSeconds: 0
@@ -833,7 +999,7 @@ MonoBehaviour:
         \uB123\uB294 \uAC70\uC57C!"
       focusKeys:
       - Editor.Palette.Variable
-      - Editor.Code.Arg.1/1/1/1/1.1
+      - Editor.Code.Arg.1/1/2/2.1
       highlightKeys: []
     targetKeys:
     - Editor.ProgramDropZone
@@ -855,9 +1021,9 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: 1/1/1/1/1.1|enemy
-    pointerKey: Editor.Code.Name.1/1/1/1/1.1|Editor.Palette.Variable
-    autoSelectSlot: Editor.Code.Arg.1/1/1/1/1.1
+    expectedCode: 1/1/2/2.1|enemy
+    pointerKey: Editor.Code.Name.1/1/2/2.1|Editor.Palette.Variable
+    autoSelectSlot: Editor.Code.Arg.1/1/2/2.1
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
@@ -873,7 +1039,7 @@ MonoBehaviour:
     restartPreview: 0
     introEntrance: 0
     alertCards: 0
-    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/1/1/1/1.1
+    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/1/2/2.1
     autoAdvance: 0
     dismissable: 0
     holdSeconds: 0
@@ -911,8 +1077,8 @@ MonoBehaviour:
     pointerKey: Editor.Close
     autoSelectSlot: 
     hintCode: "while True:\n    for enemy in get_enemies():\n        if enemy.type
-      == Enemy.Healer:\n            if enemy not in jobs:\n                jobs.append(enemy)\n   
-      enemy = get_nearest_enemy()\n    block(enemy)"
+      != Enemy.Healer:\n            continue\n        if enemy not in seen:\n           
+      seen.append(enemy)\n            jobs.append(enemy)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
@@ -944,7 +1110,7 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
     targetKeys:
-    - Robot.Unit.101
+    - Robot.Unit.111
     dim: 0
     undimmed: 0
     blockInput: 1
@@ -963,16 +1129,16 @@ MonoBehaviour:
     trigger: 
     skipIf: 
     expectedCode: 
-    pointerKey: Robot.Unit.101
+    pointerKey: Robot.Unit.111
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
-    placeShooter: 0
+    placeShooter: 1
     placeWarrior: 0
     placeTank: 0
     prepareBaselineExample: 0
@@ -1021,7 +1187,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1042,10 +1208,10 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uB9E8 \uC704\uC5D0 \uC0C8 \uC904\uC744 \uB123\uC5B4 \uB1A8\uC5B4. <b>`len(jobs)`</b>\uB294
+      text: "\uC774 \uB85C\uBD07\uC740 <b>`jobs` \uC77C\uB9CC</b> \uD574. <b>`len(jobs)`</b>\uB294
         `jobs`\uC5D0 \uB4E0 \uAC12\uC758 <b>\uAC1C\uC218</b>\uC57C.\n0\uBCF4\uB2E4
         \uD06C\uBA74 \uD560 \uC77C\uC774 \uC788\uB2E4\uB294 \uB73B! \uC548\uCABD\uC740
-        2-5\xB73-1\uC5D0\uC11C \uBCF8 \uBC18\uBCF5\uC774\uC57C."
+        2-5\uC5D0\uC11C \uBCF8 \uBC18\uBCF5\uC774\uC57C."
       focusKeys:
       - Editor.Code.Line.1/1
       highlightKeys: []
@@ -1075,7 +1241,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1131,7 +1297,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1185,7 +1351,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1241,7 +1407,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1296,7 +1462,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1350,7 +1516,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1371,9 +1537,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uAEBC\uB0B8 \uC77C\uC740 `jobs`\uC5D0\uC11C \uBE60\uC9C0\uB2C8, \uB2E4\uB978
-        \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740\n<b>\uB2E4\uC74C \uC77C</b>\uC744 \uAEBC\uB0B4.
-        \uC774 \uCF54\uB4DC\uB97C <b>\uBCF5\uC0AC</b>\uD574\uC11C \uB123\uC5B4 \uB450\uC790!"
+      text: "\uC774 \uB85C\uBD07\uC740 \uC774\uC81C <b>`jobs` \uB2F4\uB2F9</b>\uC774\uC57C.\n\uC9C0\uB124\uB294
+        \uCCAB \uBC88\uC9F8 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774 \uADF8\uB300\uB85C
+        \uB9E1\uC544!"
       focusKeys:
       - Editor.Code.Head.1
       highlightKeys: []
@@ -1403,7 +1569,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1455,7 +1621,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1507,7 +1673,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1554,16 +1720,12 @@ MonoBehaviour:
     pointerKey: 
     autoSelectSlot: 
     hintCode: "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n       
-      while not target.is_dead():\n            if target.distance(get_my_pos()) >
-      my_attack_range():\n                break\n            shoot(target)\n    for
-      enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n       
-      target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
-      target = enemy.top()\n        shoot(target)"
+      while not target.is_dead():\n            shoot(target)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -1614,7 +1776,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 101
+    robotIndex: 111
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0

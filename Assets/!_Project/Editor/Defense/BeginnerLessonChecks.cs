@@ -590,9 +590,11 @@ namespace CodingGame.Defense.Editor
             }
         }
 
-        // The battle with the code the lessons taught so far on every robot (LessonCodes.At): the wave's own lesson on every
-        // shooter. A lesson that guided a shooter's code must have left its answer on that robot (Unit 0) by itself.
-        static readonly string[] ShooterLessons = { "2-1", "2-5", "3-1", "3-3", "3-5", "4-1", "4-3", "4-5", "4-7", "4-9" };
+        // The battle with the code the lessons taught so far on every robot (LessonCodes.At, a shooter's by its place among
+        // the shooters). A lesson that guided a shooter's code must have left its answer on that robot by itself: Unit 0 in
+        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 and 4-3, B 4-5, C 4-7 and 4-9).
+        static readonly System.Collections.Generic.Dictionary<string, int> ShooterLessons = new System.Collections.Generic.Dictionary<string, int> {
+            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-3"] = 0, ["3-5"] = 0, ["4-1"] = 0, ["4-3"] = 0, ["4-5"] = 1, ["4-7"] = 2, ["4-9"] = 2 };
         static void StartWave(DefenseBattle battle)
         {
             var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);
@@ -606,9 +608,11 @@ namespace CodingGame.Defense.Editor
                 var before = LessonCodes.At(planStage, planWave - 1);
                 plan = new LessonCodes.Plan { Ranged = before.Ranged ?? plan.Ranged, Melee = before.Melee ?? plan.Melee, Tank = before.Tank ?? plan.Tank, Board = before.Board ?? plan.Board };
             }
-            var taught = TutorialWatcher.Robot(sim, battle.Stage >= 3 ? TutorialKeys.FirstOf(RobotRole.Ranged) : 0);
-            if (!naive && ShooterLessons.Contains(wave))
-                Require(TutorialWatcher.Matches(taught.Program, plan.Ranged), wave + "'s lesson did not leave its answer on the taught robot: " + taught.Program?.Source);
+            if (!naive && ShooterLessons.TryGetValue(wave, out int nth))
+            {
+                var taught = TutorialWatcher.Robot(sim, battle.Stage >= 3 ? TutorialKeys.NthOf(RobotRole.Ranged, nth) : 0);
+                Require(TutorialWatcher.Matches(taught?.Program, plan.For(RobotRole.Ranged, nth)), wave + "'s lesson did not leave its answer on the taught robot: " + taught?.Program?.Source);
+            }
             // 4-5 leaves the board and the tank's code as its lesson built them.
             if (!naive && wave == "4-5")
                 Require(sim.Board.Source.Trim() == plan.Board && TutorialWatcher.Matches(TutorialWatcher.Robot(sim, TutorialKeys.FirstOf(RobotRole.Tank))?.Program, plan.Tank),
@@ -616,7 +620,7 @@ namespace CodingGame.Defense.Editor
             if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
             foreach (var bot in sim.Robots.ToArray())
             {
-                string code = bot.Spec.role == RobotRole.Ranged ? plan.Ranged : bot.Spec.role == RobotRole.Melee ? plan.Melee : plan.Tank;
+                string code = plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id));
                 // Within the stock, as a player: code with a block still locked is refused (the unlock table is wrong then).
                 if (code == null) continue;
                 try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
