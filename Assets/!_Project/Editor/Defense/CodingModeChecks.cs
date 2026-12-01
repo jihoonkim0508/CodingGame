@@ -41,7 +41,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Count == 0) run.Push(Steps());
                 var top = run.Peek();
                 if (top.MoveNext()) { if (top.Current is IEnumerator inner) run.Push(inner); }
-                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, completion, typed code"); }
+                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, completion, typed code, hint per tab"); }
             }
             catch (Exception error) { End("FAIL " + error); }
         }
@@ -293,7 +293,32 @@ namespace CodingGame.Defense.Editor
             editor.Close(false); editor.Open(shooter); yield return Wait(.2);
             Require(panel.Mode == CodingMode.Python && panel.PythonText == shown, "the Python tab and its text are kept on reopening");
             panel.SetMode(CodingMode.Block);
+
+            // The 예제 힌트 in the form of the tab, following a tab change while it is open: the picture of its blocks in that tab
+            // (TutorialHintPictures) in 블록 and 자연어, the code as coloured Python text in 파이썬; a code with no picture is text.
+            string hint = DevTest.Lessons.SelectMany(l => l.steps).Select(s => s.hintCode).FirstOrDefault(c => c != null && c.Contains("shoot(") && c.Contains("if "))
+                ?? throw new Exception("no lesson hint with shoot( and if");
+            var view = Field<CodeEditorView>(editor, "view");
+            Image picture = Field<Image>(view, "hintPicture"); TMP_Text text = Field<TMP_Text>(view, "hintText");
+            string Shown() => picture.gameObject.activeSelf ? "picture " + (picture.sprite ? picture.sprite.name : "none") : text.gameObject.activeSelf ? "text " + text.text : "nothing";
+            editor.SetHint(hint);
+            Field<Button>(view, "hint").onClick.Invoke();
+            foreach (var (mode, tab) in new[] { (CodingMode.Block, "블록"), (CodingMode.Natural, "자연어"), (CodingMode.Python, "파이썬") })
+            {
+                panel.SetMode(mode); yield return Wait(.5);
+                string expected = mode == CodingMode.Python ? "text " + PythonTreeParser.Colorize(hint) : "picture " + Path.GetFileName(DefenseCodeEditor.HintPicture(hint, mode));
+                var size = ((RectTransform)picture.transform.parent).rect.size;
+                Require(editor.HintOpen && Shown() == expected && text.richText && size.x > 120 && size.y > 90, $"예제 힌트 in the {tab} tab: {Shown()} in {size.x:0}x{size.y:0}");
+                yield return Shot("2026-12-01_예제 힌트 " + tab + " 탭");
+            }
+            panel.SetMode(CodingMode.Block);
+            string bare = "while True:\n    wait(1)\n    shoot(enemy)";
+            editor.SetHint(bare);
+            Require(Shown() == "text " + PythonTreeParser.Colorize(bare), "a hint with no picture is coloured text in the 블록 tab");
+            editor.SetHint(null);
+            Require(!Field<Button>(view, "hint").gameObject.activeSelf && !editor.HintOpen, "no hint: no hint button");
         }
+        static T Field<T>(object owner, string name) => (T)owner.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(owner);
 
         // lines: 1 exactly one line, 2 at least two, 0 any. The text's drawn bounds sit inside the bubble with even margins.
         static void BubbleFits(string what, int lines, bool error)

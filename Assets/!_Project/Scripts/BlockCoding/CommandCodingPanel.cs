@@ -825,6 +825,7 @@ namespace CodingGame.BlockCoding
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetMode() => chosenMode = CodingMode.Block;
         public CodingMode Mode { get; private set; } = CodingMode.Block;
+        public event Action ModeChanged; // after SetMode or UseMode (the host's hint follows the tab)
         // 에러 for an action block on the robot being edited (the host asks Rules.Compatibility); null when it works.
         public Func<BlockKind, string> ActionWarning { get; set; }
         readonly List<(CodeBlock statement, string message, bool error)> problems = new List<(CodeBlock, string, bool)>();
@@ -913,9 +914,10 @@ namespace CodingGame.BlockCoding
             Mode = chosenMode = mode;
             ShowTabs();
             Enter(fromPython);
+            ModeChanged?.Invoke();
         }
         // The tab the next LoadProgram/LoadHistory opens on, without leaving the current one (the editor is switching robots).
-        public void UseMode(CodingMode mode) { CloseCompletion(); Mode = chosenMode = mode; ShowTabs(); }
+        public void UseMode(CodingMode mode) { CloseCompletion(); Mode = chosenMode = mode; ShowTabs(); ModeChanged?.Invoke(); }
         public void FlushPython() { if (Mode == CodingMode.Python && pythonDirty) ReadPython(); CloseCompletion(); HideTip(); }
         void ShowTabs()
         {
