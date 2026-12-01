@@ -15,7 +15,7 @@ def old(sw,pos,kind,count,delay,interval,hp,sp,boss=False):
     h,s=f(pos[0],pos[1],kind); rows.append((sw,kind,count,delay,interval,hp*h,sp*s,boss))
 def eff(sw,kind,count,delay,interval,hp,sp,boss=False): rows.append((sw,kind,count,delay,interval,hp,sp,boss))
 B='졸개'
-# stage 1 and 2-1..2-5: where they were
+# stage 1 and 2-1..2-3: where they were (2-5, 2026-12-02: ten in a row on the two shooters, the tank comes after it)
 old('1-1',(1,1),'일반',2,1,2,14,1.4); old('1-1',(1,1),'일반',1,5,0.6,14,1.4); old('1-1',(1,1),'탱커병',1,9,2,500,1.6)
 old('1-2',(1,2),'일반',4,0,2,23.4,1.95)
 old('1-3',(1,3),'일반',8,0,1.2,22.8,1.81)
@@ -25,7 +25,7 @@ old('2-1',(2,1),'일반',6,0,2.5,12,1.95); old('2-1',(2,1),'탱커병',2,6,4,16,
 old('2-2',(2,2),'일반',5,0,2.5,11.5,1.88); old('2-2',(2,2),'탱커병',2,5,5,14,1.83); old('2-2',(2,2),'빠른 적',2,12,2.5,7,1.84)
 old('2-3',(2,3),'빠른 적',8,0,3.5,17,3.8); old('2-3',(2,3),'일반',2,29,3.5,18,2.1)
 eff('2-4','빠른 적',8,0,2.5,18,6.2); eff('2-4','일반',5,9,3,13.4,2.41)
-old('2-5',(2,5),'탱커병',5,0,4.62,12.5,1.01); old('2-5',(2,5),'일반',2,9,1.6,27,1.69)
+eff('2-5','일반',10,0,2,32,2)
 # 2-6 new free wave
 eff('2-6','빠른 적',4,0,2.4,64,1.3); eff('2-6','일반',3,6,2.5,28,1.9); eff('2-6','탱커병',4,15.5,3.6,45,1.7)
 # 2-7 boss, from 2-10

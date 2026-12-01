@@ -42,7 +42,7 @@ namespace CodingGame.Defense
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !view) return;
             view.ShowNotice(battle.StatusMessage);
-            // The tank's limit only once it is in the game (탱커 from 2-4). Strings only when a number changes.
+            // The tank's limit only once it is in the game (탱커 from 2-6). Strings only when a number changes.
             var placed = (sim.Robots.Count, sim.Setup.RobotLimit, sim.RobotUnlocked(RobotRole.Tank));
             if (placed != shownPlaced)
             {

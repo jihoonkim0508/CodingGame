@@ -173,8 +173,10 @@ static class BalanceCheck
                 throw new Exception($"Balance: {stage}-{t.wave} (학습) lets {t.leaks} through on its taught code without a level-up (at most 1)");
             if (levelled.Count != LessonCodes.Waves(stage) || levelled.Any(l => l.phase == BattlePhase.Defeat))
                 throw new Exception($"Balance: stage {stage} is not cleared with level-ups (stopped at {stage}-{levelled.Last().wave})");
-            // Felt: a lesson wave on the code before it lets 3 more through or is lost. Open: 2-5 and 4-9 (the melee robots'
-            // swings and the tank's hold decide them whatever the shooter runs; see the balance report).
+            // Felt: a lesson wave on the code before it lets 3 more through or is lost. Open: 2-5 (2 more at best: 2-1's code
+            // picks the nearest again each shot, which mostly is the one it shot already, and 2-5's loop stalls on an enemy that
+            // left its range alive) and 4-9 (the melee robots' swings cut every open leaf and the tank holds trees in their ring
+            // whatever the shooter runs; see the balance report).
             foreach (var (t, b) in taught.Where(t => lessonWaves.Contains((stage, t.wave)) && !Unfelt.Contains((stage, t.wave))).Select(t => (t, beforeRun.First(r => r.wave == t.wave))))
                 if (b.phase != BattlePhase.Defeat && b.leaks < t.leaks + 3)
                     throw new Exception($"Balance: {stage}-{t.wave}'s lesson is not felt: {b.leaks} through on the code before it, {t.leaks} on the taught code");
