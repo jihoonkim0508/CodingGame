@@ -8,7 +8,7 @@ using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
 // Three robots: melee and ranged do every attack action at full strength and differ only in range, the tank holds the
-// road. The utility robot (role 0) and its slow() left the game (2026-12-01); the roles keep their asset ints. The buff is gone.
+// road. The utility robot and its slow() left the game (2026-12-01): roles renumbered 0..2, slow kept as a retired int. The buff is gone.
 static class RoleCheck
 {
     static int checks;
