@@ -9,6 +9,57 @@ using CodingGame.Defense.Editor;
 static class GameDataCheck
 {
     static void Require(bool value, string message) { if (!value) throw new Exception(message); }
+    // Award.md against the lessons' code (LessonCodes): a session started at each wave as the game starts it (the stock the
+    // earlier clears gave, DefenseSimulation's own carry-over between stages) has every block and robot the wave's taught
+    // code uses, and from Stage 2 on a clear hands out no block the next wave's code does not use.
+    static void Unlocks(GameDataTables real)
+    {
+        RobotStock[] Robots(GameDataTables.Award a) => a.Robots.Select(r => new RobotStock { role = r.role, count = r.count }).ToArray();
+        BlockStock[] Blocks(GameDataTables.Award a) => a.Blocks.Select(b => new BlockStock { kind = b.kind, count = b.count }).ToArray();
+        var start = real.Awards.Single(a => a.Stage == 0);
+        var lessons = real.Awards.Where(a => a.Stage > 0).Select(a => new WaveLesson { stage = a.Stage, wave = a.Wave, topic = a.Stage + "-" + a.Wave,
+            robots = a.Stage == 1 && a.Wave == 1 ? Robots(start) : Array.Empty<RobotStock>(), blocks = a.Stage == 1 && a.Wave == 1 ? Blocks(start) : Array.Empty<BlockStock>(),
+            rewardRobots = Robots(a), rewards = Blocks(a) }).ToArray();
+        int waves = 0;
+        for (int stage = 1; stage <= DefenseCurriculum.StageCount; stage++)
+            for (int wave = 1; wave <= LessonCodes.Waves(stage); wave++, waves++)
+            {
+                Require(real.Groups.Any(g => g.Stage == stage && g.Wave == wave) && real.Groups.Where(g => g.Stage == stage).Max(g => g.Wave) == LessonCodes.Waves(stage),
+                    $"Balance.md: stage {stage} has {LessonCodes.Waves(stage)} waves");
+                var sim = new DefenseSimulation(new BattleSetup { PlayerFlow = true, Stage = stage, InitialWave = wave - 1, PreviousStageRewards = true,
+                    Progression = new DefenseProgression { lessons = lessons }, Min = new System.Numerics.Vector2(-20, -10), Max = new System.Numerics.Vector2(20, 10),
+                    ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
+                    Routes = new[] { new Route(new[] { new System.Numerics.Vector2(-10, 0), new System.Numerics.Vector2(10, 0) }, 1) },
+                    Waves = Enumerable.Range(0, wave).Select(_ => new[] { new SpawnGroup { Enemy = new EnemySpec(), Count = 1, Interval = 1 } }).ToArray() });
+                var plan = LessonCodes.At(stage, wave);
+                var used = new System.Collections.Generic.HashSet<BlockKind>();
+                foreach (var (role, code) in new[] { (RobotRole.Ranged, plan.Ranged), (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank), (RobotRole.Utility, plan.Utility) })
+                {
+                    if (code == null) continue;
+                    Require(sim.RobotAvailable(role) > 0, $"{stage}-{wave}: no {role} robot in stock for its code");
+                    foreach (var kind in DefenseProgression.Used(PythonTreeParser.Parse(code)))
+                    { used.Add(kind); Require(sim.Available(kind) > 0, $"{stage}-{wave}: {role}'s code uses {DefenseProgression.Label(kind)}, which is still locked"); }
+                }
+                // What the clear before this wave gave (the stage before's last clear for a stage's first wave).
+                var before = wave > 1 ? real.Awards.Single(a => a.Stage == stage && a.Wave == wave - 1) : stage > 1 ? real.Awards.Single(a => a.Stage == stage - 1 && a.Wave == LessonCodes.Waves(stage - 1)) : start;
+                if (stage > 1 && !(stage == 2 && wave == 1))
+                    foreach (var (kind, _) in before.Blocks)
+                        Require(used.Contains(DefenseProgression.Canonical(kind)), $"{stage}-{wave}: the clear before it gives {DefenseProgression.Label(kind)}, which this wave's code does not use");
+            }
+        Console.WriteLine($"GameData unlocks: {waves} waves, each wave's stock covers its taught code and each clear gives only what the next wave uses");
+    }
+    // The campaign's rules scale no enemy: Balance.md's health and speed are the game's (they were multiplied by a stage and
+    // wave curve the table did not show).
+    static void Unscaled(string asset)
+    {
+        var lines = File.ReadAllLines(asset).SkipWhile(l => l != "  rules:").Skip(1).TakeWhile(l => l.StartsWith("    ")).Select(l => l.Trim()).ToArray();
+        float Value(string name) => float.Parse(lines.Single(l => l.StartsWith(name + ": ")).Substring(name.Length + 2), System.Globalization.CultureInfo.InvariantCulture);
+        Require(new[] { "healthLinear", "healthQuadratic", "speedLinear", "speedQuadratic" }.All(n => Value(n) == 0) &&
+            new[] { "fastHealth", "tankHealth", "fastSpeed", "tankSpeed", "healerHealth", "shielderHealth", "healerSpeed", "shielderSpeed", "queueHealth", "stackHealth", "queueSpeed", "stackSpeed" }.All(n => Value(n) == 1) &&
+            lines.SkipWhile(l => l != "waveMultipliers:").Skip(1).TakeWhile(l => l.StartsWith("- ")).All(l => l == "- 1"),
+            "the campaign's rules scale enemies: Balance.md's numbers would not be the game's");
+        Console.WriteLine("GameData: the campaign scales no enemy (Balance.md's health and speed are the game's)");
+    }
     public static void Run()
     {
         const string award = "# 보상\r\n\r\n| S-W | 로봇 | 블록 | 해금 |\r\n|:-:|:-:|:-:|:-:|\r\n" +
@@ -49,6 +100,8 @@ static class GameDataCheck
             var real = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "Award.md")), File.ReadAllText(Path.Combine(root, "Balance.md")), 1.2f);
             Require(real.Errors.Count == 0, "GameData errors: " + string.Join(" / ", real.Errors));
             Console.WriteLine("GameData: " + real.Awards.Count + " award rows, " + real.Groups.Count + " groups, warnings: " + (real.Warnings.Count == 0 ? "none" : string.Join(" / ", real.Warnings)));
+            Unlocks(real);
+            Unscaled(Path.Combine(root, "../Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset"));
         }
         Console.WriteLine("GameData checks passed");
     }

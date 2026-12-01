@@ -819,6 +819,9 @@ namespace CodingGame.Defense
             if (!robotViews.TryGetValue(id, out var view) || !view) return;
             string unit = TutorialKeys.Unit(TutorialWatcher.RobotIndex(Simulation, id));
             if (!TutorialAllows(unit) && TutorialWatcher.Robot(Simulation, -1)?.Id == id) unit = TutorialKeys.Unit(-1);
+            // The first robot of its kind is also Robot.Unit.(RoleUnit + role), the key a Stage 3 or 4 lesson asks for.
+            string first = TutorialKeys.Unit(TutorialKeys.FirstOf(Simulation.FindRobot(id).Spec.role));
+            if (!TutorialAllows(unit) && TutorialWatcher.Robot(Simulation, TutorialKeys.FirstOf(Simulation.FindRobot(id).Spec.role))?.Id == id) unit = first;
             string key = TutorialAllows(unit) ? unit : TutorialAllows(TutorialKeys.SelectedRobot) ? TutorialKeys.SelectedRobot : "Battle.SelectRobot";
             if (!TutorialAllows(key)) return;
             var robot = Simulation.FindRobot(id);
@@ -1086,6 +1089,14 @@ namespace CodingGame.Defense
             // The newest robot as Robot.Unit.-1 too (2-3's warrior, see TutorialWatcher.Robot).
             if (bots.Count > 0 && robotViews.TryGetValue(bots[bots.Count - 1].Id, out var newest) && newest)
                 tutorial.RegisterWorldTarget(TutorialKeys.Unit(-1), newest.gameObject, RobotBounds(bots[bots.Count - 1], newest));
+            // The first robot of each kind as Robot.Unit.(RoleUnit + role) (Stage 3 on: "the shooter", whatever stands first).
+            foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
+            {
+                string key = TutorialKeys.Unit(TutorialKeys.FirstOf(role));
+                var first = bots.FirstOrDefault(b => b.Spec.role == role);
+                if (first != null && robotViews.TryGetValue(first.Id, out var firstView) && firstView) tutorial.RegisterWorldTarget(key, firstView.gameObject, RobotBounds(first, firstView));
+                else tutorial.UnregisterRuntimeTarget(key, null);
+            }
             var route = new List<Bounds>();
             // Clipped to the map, in case a route starts off it.
             var min = DefenseViews.World(Simulation.Setup.Min); var max = DefenseViews.World(Simulation.Setup.Max);

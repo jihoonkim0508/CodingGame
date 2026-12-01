@@ -210,20 +210,28 @@ namespace CodingGame.Defense
             LoadLesson(new[] { Loop(new CodeBlock(BlockKind.Slash)) }, "2-3 비교용 기본 베기 코드");
             RestartPreview();
         }
-        // 2-5: the enemy found once, before the loop; 2-6: a loop in the loop that never lets its enemy go; 2-8: 2-7's hint
-        // (break once the enemy is down or out of range).
+        // The code a lesson starts its robot on (TutorialStep.prepareExample, the wave's id), as Python: what the waves before
+        // it left the robot with, so the lesson's one new piece is all the player adds. 2-5: the loop finds an enemy (the
+        // player builds `while not enemy.is_dead():` and the shot under it); 3-1: 2-5's answer, which never lets a living enemy
+        // go; 3-3: 3-1's answer; 3-5: nothing (the for is built from the first line).
+        const string Find = "while True:\n    enemy = get_nearest_enemy()\n", UntilDead = Find + "    while not enemy.is_dead():\n";
+        public static string ExampleCode(string id)
+        {
+            switch (id)
+            {
+                case "2-5": return Find;
+                case "3-1": return UntilDead + "        shoot(enemy)\n";
+                case "3-3": return UntilDead + "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)\n";
+                case "3-5": return "";
+                default: return null;
+            }
+        }
         public void PrepareExample(string id)
         {
             if (!IsOpen || !HasCurrentSession) return;
-            CodeBlock Find() => new CodeBlock(BlockKind.DeclareVariable, "enemy", new CodeBlock(BlockKind.NearestEnemy));
-            CodeBlock Shoot() => new CodeBlock(BlockKind.Shot, "0", new CodeBlock(BlockKind.Variable, "enemy"));
-            CodeBlock Leave(CodeBlock condition) { var check = new CodeBlock(BlockKind.If, "0", condition); check.Body.Add(new CodeBlock(BlockKind.Break)); return check; }
-            var dead = new CodeBlock(BlockKind.IsDead, "0", new CodeBlock(BlockKind.Variable, "enemy"));
-            var away = new CodeBlock(BlockKind.Comparison, ">", new CodeBlock(BlockKind.Distance, "0", new CodeBlock(BlockKind.Variable, "enemy"),
-                new CodeBlock(BlockKind.MyPos)), new CodeBlock(BlockKind.MyAttackRange));
-            var code = id == "2-5" ? new[] { Find(), Loop(Shoot()) } :
-                new[] { Loop(Find(), id == "2-8" ? Loop(Leave(dead), Leave(away), Shoot()) : Loop(Shoot())) };
-            LoadLesson(code, id + " 준비 코드");
+            string code = ExampleCode(id);
+            if (code == null) { Debug.LogWarning("준비 코드가 없는 수업: " + id); return; }
+            LoadLesson(PythonTreeParser.Parse(code).ToArray(), id + " 준비 코드");
         }
         // The lesson's prepared code unlocks no block (GameData/Award.md gives the blocks, on wave clears only): with a block
         // still locked it stays unapplied in the editor and the lesson warns (no crash).

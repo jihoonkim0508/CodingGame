@@ -61,6 +61,10 @@ static class CampaignCheck
         var sim=new DefenseSimulation(Setup());var teacher=Place(sim,RobotRole.Melee);var second=Place(sim,RobotRole.Melee,-5);
         Assert(TutorialWatcher.TeachingRobot(sim)==teacher&&TutorialWatcher.Robot(sim,1)==second&&TutorialWatcher.Robot(sim,2)==null,"robot index counts warriors in placement order");
         Assert(new TutorialWatcher().Poll(sim,answer,1).Count==0,"robotIndex picks whose code is judged");
+        // Stage 3 on a lesson teaches "the first shooter", whatever the player placed before it.
+        var roles=new DefenseSimulation(Setup());Place(roles,RobotRole.Melee);var firstShooter=Place(roles,RobotRole.Ranged,-5);Place(roles,RobotRole.Ranged,-2);
+        Assert(TutorialWatcher.Robot(roles,TutorialKeys.FirstOf(RobotRole.Ranged))==firstShooter&&TutorialWatcher.Robot(roles,TutorialKeys.FirstOf(RobotRole.Tank))==null&&
+            TutorialKeys.IsRuntime(TutorialKeys.Unit(TutorialKeys.FirstOf(RobotRole.Ranged))),"a role index is the first placed robot of that kind");
         var watcher=new TutorialWatcher();
         Assert(watcher.Poll(sim,answer).Count==0,"no signals before the code matches or the wave runs");
         teacher.Program=program;

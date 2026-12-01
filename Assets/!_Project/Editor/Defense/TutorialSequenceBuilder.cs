@@ -1,7 +1,7 @@
-// Builds the tutorial sequences from Docs/flow_stage1/tutorial_stage1_대본.md, applies the campaign's waves and rewards from GameData/,
-// and wires the sequences into Defense.unity. Stages (13차 179): 1-1 melee, 1-2 free, 1-3 loops, 1-4 free, 1-5 boss;
-// 2-1 variables and the shooter, 2-2 free, 2-3 conditions, 2-4 the tank (path blocking), 2-5 is_dead() ... 2-10 boss; 3-1 the
-// melee robot's block(), 3-2 and 3-3 free, 3-4 boss.
+// Builds the tutorial sequences of every stage from Docs/flow_stage1/tutorial_stage1_대본.md, applies the campaign's waves and
+// rewards from GameData/, and wires the sequences into Defense.unity. Waves alternate 학습 (a scripted lesson, one new thing)
+// and 자유 (free play, a short opening): Stage 1 1-1 melee, 1-3 loops, 1-5 boss; Stage 2 2-1 variables, 2-3 conditions, 2-5
+// is_dead() in a while condition, 2-7 boss; Stage 3 3-1 break, 3-3 continue and enemy.type, 3-5 for over get_enemies(), 3-7 boss.
 // Run from Tools/Develop after editing the script document; Defense.unity must be the open scene.
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace CodingGame.Defense.Editor
     {
         public static void Menu() => Debug.Log(Run());
 
-        [MenuItem("Tools/Develop/Apply Stage 1 Tutorials 1-1 to 1-5")]
+        [MenuItem("Tools/Develop/Apply Tutorials (all stages)")]
         public static void ApplyAllFive()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play 종료 후 적용하세요.");
@@ -52,25 +52,16 @@ namespace CodingGame.Defense.Editor
         const string Start = TutorialKeys.Start, Develop = TutorialKeys.Develop, Drop = TutorialKeys.DropZone, Palette = TutorialKeys.Palette,
             Hint = TutorialKeys.Hint, Close = TutorialKeys.Close, Route = TutorialKeys.Route, Core = TutorialKeys.CoreHealth, Preview = TutorialKeys.Preview;
         static readonly string Unit0 = TutorialKeys.Unit(0), Range0 = TutorialKeys.Range(0), Range1 = TutorialKeys.Range(1);
+        // Stage 3 on, a lesson teaches the first shooter the player has, whatever was placed first (a stage begun from the map
+        // or carried on from the one before): Robot.Unit.(RoleUnit + Ranged), the step's robot the same index.
+        static readonly int ShooterIndex = TutorialKeys.FirstOf(RobotRole.Ranged);
+        static readonly string Shooter = TutorialKeys.Unit(ShooterIndex);
+        static List<S> OnShooter(IEnumerable<S> steps) => steps.Select(s => { if (s.Robot == 0) s.Robot = ShooterIndex; return s; }).ToList();
 
-        // The function runs when called: battle start calls it once, the robot's Play button again (play feedback 4).
-        // 1-1: one swing a call; 1-3: the loop, while True, swings on and on from one call (1-4 free play, the same with a third
-        // warrior); 3-1: the tank's loop. No for for the player (12차 121): every loop is while True.
-        const string Code11 = "slash()";
-        const string Code13 = "while True:\n    slash()";
-        const string Code31 = "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)";
-        // 2-4: the tank's shield bash on the nearest enemy, on and on (it holds the road without code; the bash stuns).
-        internal const string Code24 = Code31;
-        // 2-1: the found enemy kept in a variable; 2-3: the warrior slashes only once the nearest enemy is within its range,
-        // instead of slashing air and resting 1.6 s while an enemy walks in.
-        internal const string Code21 = "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)";
-        internal const string Code23 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
-        // 2-5: the enemy kept until is_dead() says it fell; 2-6: a loop in the loop that break leaves once its enemy is out of
-        // range; 2-7's hint also leaves it once the enemy is down; 2-8: continue skips every nearest enemy that is not a tank.
-        internal const string Code25 = "enemy = get_nearest_enemy()\nwhile True:\n    if enemy.is_dead():\n        enemy = get_nearest_enemy()\n    shoot(enemy)";
-        internal const string Code26 = "while True:\n    enemy = get_nearest_enemy()\n    while True:\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
-        internal const string Code27 = "while True:\n    enemy = get_nearest_enemy()\n    while True:\n        if enemy.is_dead():\n            break\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
-        internal const string Code28 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    while True:\n        if enemy.is_dead():\n            break\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
+        // The answers and hints (LessonCodes: each one grows out of the one before it by its wave's one new piece).
+        const string Code11 = LessonCodes.Code11, Code13 = LessonCodes.Code13, Code21 = LessonCodes.Code21, Code23 = LessonCodes.Code23,
+            Code25 = LessonCodes.Code25, Code31 = LessonCodes.Code31, Code33 = LessonCodes.Code33, Code34 = LessonCodes.Code34,
+            Code35 = LessonCodes.Code35, CodeBlock = LessonCodes.CodeBlock, CodeSlow = LessonCodes.CodeSlow;
         const string StagesFolder = "Assets/!_Project/Defense/Tutorial/Stages23";
 
         sealed class Line { public string Speaker, Text; }
@@ -325,163 +316,160 @@ namespace CodingGame.Defense.Editor
         static Action<S> Member(string path, string kind) => EditSignal(TutorialSignals.SlotFilled, "Editor.Code.Arg." + path + ":" + kind,
             "Editor.Code.Option." + path, "Editor.Code.Option." + path);
 
-        // 2-5 (원거리_집중공격_설계 4-5): the enemy found once before the loop is shot until it falls, then the shooter stands
-        // still; the player adds the if that finds a new one once enemy.is_dead().
+        // The lesson's last steps: 닫기, a line that leaves the setup to the player, then the wave (hidden) and the reward.
+        // Stage 3 on (a stage started from the map has most of its robots still in stock) and wherever other robots want the
+        // new code too; 2-5 keeps the pressed start (Battle), its robots stand already.
+        static S[] FreeBattle(string wave, string hint) => new[] {
+            L(wave + ".E00", CloseClick), L(wave + ".E01"),
+            L(wave + ".E02", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = hint; }),
+            L(wave + ".E03", Claim) };
+        // A free wave: its opening lines (the goal bar lit on the last), the wave, the reward.
+        static List<S> Free(string wave, string hint, int lines, int after = 0, Action<S> second = null)
+        {
+            var steps = new List<S> { L(wave + ".A01", s => s.Cards = true) };
+            for (int i = 2; i <= lines; i++) steps.Add(L(wave + ".A0" + i, i == 2 ? second : i == lines && after == 0 ? Focus(TutorialKeys.Goal) : null));
+            steps.Add(L(wave + ".B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = hint; }));
+            for (int i = 2; i <= 1 + after; i++) steps.Add(L(wave + ".B0" + i));
+            steps.Add(L(wave + ".B0" + (2 + after), Claim));
+            return steps;
+        }
+        // 2-2 and 2-4 (the tank, given: it holds the road without code), 2-6 (a second shooter to code alone), 2-7 the boss.
+        static List<S> TwoTwo() => Free("2-2", Code21, 4);
+        static List<S> TwoFour() => Free("2-4", Code23, 4);
+        static List<S> TwoSix() => Free("2-6", Code25, 4, 1);
+        static List<S> TwoSeven() => Free("2-7", null, 4, 1);
+        // 3-2 (block() given to the melee robot and the tank; every shooter on 3-1's code), 3-4 (the reflector: continue on
+        // enemy.reflecting), 3-6 (the utility robot and slow() given), 3-7 the boss.
+        static List<S> ThreeTwo() => Free("3-2", Code31, 4, 0, s => s.HintCode = CodeBlock);
+        static List<S> ThreeFour() => Free("3-4", Code34, 4);
+        static List<S> ThreeSix() => Free("3-6", Code35, 4, 1, s => s.HintCode = CodeSlow);
+        static List<S> ThreeSeven() => Free("3-7", null, 4, 1);
+
+        // 2-5: 2-1's loop finds an enemy and shoots it once a turn, so the target changes with every shot; the player puts the
+        // shot in `while not enemy.is_dead():` (the while with a condition, not, then enemy.is_dead() from the member picker).
         static List<S> TwoFive() => new List<S> {
             L("2-5.A01", s => s.Cards = true), L("2-5.A02"),
             L("2-5.A03", Click(Unit0, s => s.Pointer = Unit0)),
             L("2-5.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
-            // Held past the first hit until the first enemy is down (two shots, 2.4 s apart) and the shooter has stood still.
-            L("2-5.A05", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
-                s => { s.Example = "2-5"; s.RestartPreview = true; s.Preview = true; s.Hold = 10; }, Focus("Editor.Code.Line.1", Preview)))),
-            L("2-5.B01", With(Ed, Focus("Editor.Code.Line.1", Preview))), L("2-5.B02", With(Ed, Focus("Editor.Code.Line.1"))),
-            // In front of shoot(enemy), the loop's first line: dragged there, or clicked (a click goes where the demo drops it).
-            L("2-5.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "2/1:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.Before.2/1"),
-                s => s.Demo = "Editor.Palette.If>Editor.Code.Before.2/1")),
-            L("2-5.C02", EnemyIn("2/1.0", "enemy.")),
-            L("2-5.C03", Member("2/1.0", nameof(BlockKind.IsDead))),
-            L("2-5.C04", With(Ed, Focus("Editor.Code.Arg.2/1.0"))),
-            L("2-5.D01", With(EditSignal(TutorialSignals.CodeLinePlaced, "2/1/1:DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Code.Body.2/1"),
-                s => s.AutoSlot = "Editor.Code.Body.2/1")),
-            L("2-5.D02", With(EditSignal(TutorialSignals.ProgramMatches, Code25, "Editor.Palette.NearestEnemy", "Editor.Palette.NearestEnemy", "Editor.Code.Arg.2/1/1.0"),
-                s => { s.AutoSlot = "Editor.Code.Arg.2/1/1.0"; s.Demo = "Editor.Palette.NearestEnemy>Editor.Code.Arg.2/1/1.0"; })),
+            L("2-5.A05", With(Ed, s => s.Example = "2-5", Focus("Editor.Code.Line.1/1"))),
+            L("2-5.B01", With(Ed, Focus("Editor.Code.Line.1"))),
+            L("2-5.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2:WhileCondition", "Editor.Palette.WhileCondition", "Editor.Palette.WhileCondition", "Editor.Code.After.1/1"),
+                s => { s.AutoSlot = "Editor.Code.Body.1"; s.Demo = "Editor.Palette.WhileCondition>Editor.Code.After.1/1"; })),
+            L("2-5.C02", With(EditSignal(TutorialSignals.SlotFilled, "Editor.Code.Arg.1/2.0:Not", "Editor.Palette.Not", "Editor.Palette.Not", "Editor.Code.Arg.1/2.0"),
+                s => s.AutoSlot = "Editor.Code.Arg.1/2.0")),
+            L("2-5.C03", EnemyIn("1/2.0.0", "enemy.")),
+            L("2-5.C04", Member("1/2.0.0", nameof(BlockKind.IsDead))),
+            L("2-5.C05", With(Ed, Focus("Editor.Code.Arg.1/2.0"))),
+            L("2-5.D01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/1:Shot", "Editor.Palette.Shot", "Editor.Palette.Shot", "Editor.Code.Body.1/2"),
+                s => { s.AutoSlot = "Editor.Code.Body.1/2"; s.Demo = "Editor.Palette.Shot>Editor.Code.Body.1/2"; })),
+            L("2-5.D02", EnemyIn("1/2/1.0")),
             L("2-5.D03", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
-            L("2-5.D04", With(Ed, Focus("Editor.Code.Line.2/1"))),
+            L("2-5.D04", With(Ed, Focus("Editor.Code.Line.1/2"))),
         }.Concat(Battle("2-5", Code25)).ToList();
 
-        // 2-6 (게임 논리 검토): the loop in the loop keeps shooting its enemy after it ran out of range; break leaves the inner
-        // loop then, and the outer one finds the nearest again. Then a second shooter gets the code by copy and paste.
-        static List<S> TwoSix() => new List<S> {
-            L("2-6.A01", s => s.Cards = true), L("2-6.A02"),
-            L("2-6.A03", Click(Unit0, s => s.Pointer = Unit0)),
-            L("2-6.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+        // 3-1 (the old 2-6, now a stage's first wave: the lesson stands a shooter by the road when none stands, as a stage
+        // started from the map has none): 2-5's inner loop keeps shooting its enemy after it ran out of range; break leaves
+        // the loop then, and the outer one finds the nearest again. Then a second shooter gets the code by copy and paste.
+        static List<S> ThreeOne() => OnShooter(new List<S> {
+            L("3-1.A01", s => s.Cards = true), L("3-1.A02"), L("3-1.A02a", s => s.PlaceShooter = true),
+            L("3-1.A03", Click(Shooter, s => s.Pointer = Shooter)),
+            L("3-1.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
             // No line of its own for the demo: B01's '봤지?' waits on the preview until the second fast one has walked past.
-            L("2-6.B01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
-                s => { s.Example = "2-6"; s.RestartPreview = true; s.Preview = true; s.Hold = 11; }, Focus("Editor.Code.Line.1/2", Preview)))),
-            L("2-6.B02", With(Ed, Focus("Editor.Code.Line.1/2"))), L("2-6.B03", With(Ed, Focus("Editor.Code.Line.1/2"))),
-            L("2-6.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/1:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.Before.1/2/1"),
+            L("3-1.B01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
+                s => { s.Example = "3-1"; s.RestartPreview = true; s.Preview = true; s.Hold = 11; }, Focus("Editor.Code.Line.1/2", Preview)))),
+            L("3-1.B02", With(Ed, Focus("Editor.Code.Line.1/2"))), L("3-1.B03", With(Ed, Focus("Editor.Code.Line.1/2"))),
+            L("3-1.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/1:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.Before.1/2/1"),
                 s => s.Demo = "Editor.Palette.If>Editor.Code.Before.1/2/1")),
-            L("2-6.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2/1.0|>", "Editor.Code.Option.1/2/1.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2/1.0"),
+            L("3-1.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2/1.0|>", "Editor.Code.Option.1/2/1.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2/1.0"),
                 s => { s.AutoSlot = "Editor.Code.Arg.1/2/1.0"; s.Demo = "Editor.Palette.Comparison>Editor.Code.Arg.1/2/1.0"; })),
             // `enemy.` and distance( from its picker, then get_my_pos() in its brackets and my_attack_range() on the right.
-            L("2-6.C03", EnemyIn("1/2/1.0.0", "enemy.")),
-            L("2-6.C03a", Member("1/2/1.0.0", nameof(BlockKind.Distance))),
-            L("2-6.C03b", Signal(TutorialSignals.ConditionBuilt, new[] { Drop, Palette }, With(s => {
+            L("3-1.C03", EnemyIn("1/2/1.0.0", "enemy.")),
+            L("3-1.C03a", Member("1/2/1.0.0", nameof(BlockKind.Distance))),
+            L("3-1.C03b", Signal(TutorialSignals.ConditionBuilt, new[] { Drop, Palette }, With(s => {
                 s.Expected = "enemy.distance(get_my_pos()) > my_attack_range()"; s.AutoSlot = "Editor.Code.Arg.1/2/1.0.0";
                 // get_my_pos() first, then my_attack_range(): the arrow and the drag demo move on once the bracket is filled.
                 s.Pointer = "Editor.Palette.MyPos|Editor.Palette.MyAttackRange";
                 s.Demo = "Editor.Palette.MyPos>Editor.Code.Arg.1/2/1.0.0.0|Editor.Palette.MyAttackRange>Editor.Code.Arg.1/2/1.0.1"; },
                 Focus("Editor.Code.Arg.1/2/1.0.0", "Editor.Code.Arg.1/2/1.0.1")))),
-            L("2-6.C04", With(EditSignal(TutorialSignals.ProgramMatches, Code26, "Editor.Palette.Break", "Editor.Palette.Break", "Editor.Code.Body.1/2/1"),
+            L("3-1.C04", With(EditSignal(TutorialSignals.ProgramMatches, Code31, "Editor.Palette.Break", "Editor.Palette.Break", "Editor.Code.Body.1/2/1"),
                 s => { s.AutoSlot = "Editor.Code.Body.1/2/1"; s.Demo = "Editor.Palette.Break>Editor.Code.Body.1/2/1"; })),
-            L("2-6.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
-            L("2-6.D02", With(Ed, Focus("Editor.Code.Body.1/2/1"))),
+            L("3-1.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
+            L("3-1.D02", With(Ed, Focus("Editor.Code.Body.1/2/1"))),
             // The second shooter gets this code by copy and paste (the user, 2026-11-19: the right-click 복사 where a second robot
             // needs the first one's code). The right-click on the top line, while True, copies the loop with every line in it.
-            L("2-6.F01", With(Ed, Focus("Editor.Code.Line.1"))),
+            L("3-1.F01", With(Ed, Focus("Editor.Code.Line.1"))),
             // The arrow and the outline on while True's own row (Editor.Code.Head.1): round the whole loop they left the line no
-            // place clear of the row to right-click (2-8 F01, the longer code, put the line over it).
-            L("2-6.F02", Signal(TutorialSignals.CodeCopied, new[] { Drop }, With(s => { s.Pointer = "Editor.Code.Head.1"; s.Preview = true; }, Focus("Editor.Code.Head.1")))),
-            L("2-6.F02a", CloseClick),
-            L("2-6.F03", Click(TutorialKeys.RobotButton((int)RobotRole.Ranged), s => s.Dim = true)),
+            // place clear of the row to right-click.
+            L("3-1.F02", Signal(TutorialSignals.CodeCopied, new[] { Drop }, With(s => { s.Pointer = "Editor.Code.Head.1"; s.Preview = true; }, Focus("Editor.Code.Head.1")))),
+            L("3-1.F02a", CloseClick),
+            // 2-7's clear brought this shooter, so one is in stock however the stage began.
+            L("3-1.F03", Click(TutorialKeys.RobotButton((int)RobotRole.Ranged), s => s.Dim = true)),
             // Beside the road, so no road lit (play test 2026-11-20: the lit road drew the click onto it, where only a tank may
             // stand) and no dim: the whole map shows, and the placement ring greys over the road.
-            L("2-6.F04", Signal(TutorialSignals.RobotPlaced, new[] { TutorialKeys.Deployment }, s => s.Undimmed = true)),
-            L("2-6.F05", Click(Newest, s => { s.Pointer = Newest; s.Robot = -1; })),
-            L("2-6.F06", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; s.Robot = -1; })),
+            L("3-1.F04", Signal(TutorialSignals.RobotPlaced, new[] { TutorialKeys.Deployment }, s => s.Undimmed = true)),
+            L("3-1.F05", Click(Newest, s => { s.Pointer = Newest; s.Robot = -1; })),
+            L("3-1.F06", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; s.Robot = -1; })),
             // Pasted where it was clicked; near the start slot it snaps there.
-            L("2-6.F07", Signal(TutorialSignals.ProgramMatches, new[] { Drop }, With(s => { s.Expected = Code26; s.Pointer = "Editor.Code.Start"; s.Preview = true; s.Robot = -1; },
+            L("3-1.F07", Signal(TutorialSignals.ProgramMatches, new[] { Drop }, With(s => { s.Expected = Code31; s.Pointer = "Editor.Code.Start"; s.Preview = true; s.Robot = -1; },
                 Focus("Editor.Code.Start")))),
-            L("2-6.F08", With(Ed, s => s.Robot = -1, Focus(Palette))),
-        }.Concat(Battle("2-6", Code26)).ToList();
+            L("3-1.F08", With(Ed, s => s.Robot = -1, Focus(Palette))),
+        }.Concat(FreeBattle("3-1", Code31)));
 
-        // 2-8: 2-7's hint, then an if under enemy = get_nearest_enemy() that continues while the nearest enemy is no tank; a
-        // warrior stands by the road from the start for the small ones.
-        static List<S> TwoEight() => new List<S> {
-            L("2-8.A01", s => { s.Cards = true; s.PlaceWarrior = true; }), L("2-8.A02"),
-            L("2-8.A03", Click(Unit0, s => s.Pointer = Unit0)),
-            L("2-8.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
-            L("2-8.B01", With(Ed, s => s.Example = "2-8", Focus("Editor.Code.Line.1/1"))),
-            L("2-8.B02", With(Ed, Focus("Editor.Code.Line.1/2"))), L("2-8.B03", With(Ed, Focus("Editor.Code.Line.1"))),
-            L("2-8.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.After.1/1"),
+        // 3-3 (the old 2-8): 3-1's answer, then an if under enemy = get_nearest_enemy() that continues while the nearest enemy
+        // is no tank; a warrior stands by the road for the small ones (stood by the lesson when none does). The other shooters
+        // get the code from the player (a line says how): the old lesson pasted it onto the newest robot, which in a stage
+        // begun from the map can be any robot.
+        static List<S> ThreeThree() => OnShooter(new List<S> {
+            L("3-3.A01", s => { s.Cards = true; s.PlaceWarrior = true; }), L("3-3.A02"),
+            L("3-3.A03", Click(Shooter, s => s.Pointer = Shooter)),
+            L("3-3.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+            L("3-3.B01", With(Ed, s => s.Example = "3-3", Focus("Editor.Code.Line.1/1"))),
+            L("3-3.B02", With(Ed, Focus("Editor.Code.Line.1/2"))), L("3-3.B03", With(Ed, Focus("Editor.Code.Line.1"))),
+            L("3-3.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.After.1/1"),
                 s => s.Demo = "Editor.Palette.If>Editor.Code.After.1/1")),
             // The comparison put in the if and its sign turned to != (one line: the block, then its picker).
-            L("2-8.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0|!=", "Editor.Code.Option.1/2.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2.0"),
+            L("3-3.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0|!=", "Editor.Code.Option.1/2.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2.0"),
                 s => { s.AutoSlot = "Editor.Code.Arg.1/2.0"; s.Demo = "Editor.Palette.Comparison>Editor.Code.Arg.1/2.0"; })),
-            L("2-8.C03", EnemyIn("1/2.0.0", "enemy.")),
-            L("2-8.C03a", Member("1/2.0.0", nameof(BlockKind.EnemyTypeOf))),
-            L("2-8.C04", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0.1|Tank", "Editor.Code.Option.1/2.0.1|Editor.Palette.EnemyTypeName", "Editor.Palette.EnemyTypeName", "Editor.Code.Arg.1/2.0.1"),
+            L("3-3.C03", EnemyIn("1/2.0.0", "enemy.")),
+            L("3-3.C03a", Member("1/2.0.0", nameof(BlockKind.EnemyTypeOf))),
+            L("3-3.C04", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0.1|Tank", "Editor.Code.Option.1/2.0.1|Editor.Palette.EnemyTypeName", "Editor.Palette.EnemyTypeName", "Editor.Code.Arg.1/2.0.1"),
                 s => { s.AutoSlot = "Editor.Code.Arg.1/2.0.1"; s.Demo = "Editor.Palette.EnemyTypeName>Editor.Code.Arg.1/2.0.1"; })),
-            L("2-8.C05", With(EditSignal(TutorialSignals.ProgramMatches, Code28, "Editor.Palette.Continue", "Editor.Palette.Continue", "Editor.Code.Body.1/2"),
+            L("3-3.C05", With(EditSignal(TutorialSignals.ProgramMatches, Code33, "Editor.Palette.Continue", "Editor.Palette.Continue", "Editor.Code.Body.1/2"),
                 s => { s.AutoSlot = "Editor.Code.Body.1/2"; s.Demo = "Editor.Palette.Continue>Editor.Code.Body.1/2"; })),
-            L("2-8.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
-            L("2-8.D02", With(Ed, Focus("Editor.Code.Line.1/2"))),
-            // The second shooter (2-6's, the newest robot) still shoots the small ones with 2-6's or 2-7's code: it gets this one
-            // by copy and paste as in 2-6, its old code cleared first (2-7's clear holds a second set of the new blocks).
-            L("2-8.F01", Signal(TutorialSignals.CodeCopied, new[] { Drop }, With(s => { s.Pointer = "Editor.Code.Head.1"; s.Preview = true; }, Focus("Editor.Code.Head.1")))),
-            L("2-8.F02", CloseClick),
-            L("2-8.F03", Click(Newest, s => { s.Pointer = Newest; s.Robot = -1; })),
-            L("2-8.F04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; s.Robot = -1; })),
-            L("2-8.F05", With(Ed, s => { s.ClearProgram = true; s.Robot = -1; }, Focus(Drop))),
-            L("2-8.F06", Signal(TutorialSignals.ProgramMatches, new[] { Drop }, With(s => { s.Expected = Code28; s.Pointer = "Editor.Code.Start"; s.Preview = true; s.Robot = -1; },
-                Focus("Editor.Code.Start")))),
-            L("2-8.F07", With(Ed, s => s.Robot = -1, Focus("Editor.Code.Line.1/2"))),
-        }.Concat(Battle("2-8", Code28)).ToList();
+            L("3-3.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
+            L("3-3.D02", With(Ed, Focus("Editor.Code.Line.1/2"))),
+            L("3-3.F01", With(Ed, Focus("Editor.Code.Head.1"))),
+        }.Concat(FreeBattle("3-3", Code33)));
 
-        // 2-2, 2-4, 2-7, 2-9, 2-10: lines before free play (as 1-4, 1-5), the hint holding the code to build on. 2-2 had no line
-        // and 2-4 none either (play test 2026-11-20: '뭘 하라는 거지?'); each says what differs from the wave before and what
-        // to do, and the goal bar, where every wave's task is written, is lit on the line that says it.
-        static List<S> TwoTwo() => new List<S> {
-            L("2-2.A01", s => s.Cards = true), L("2-2.A02"), L("2-2.A03"), L("2-2.A04", Focus(TutorialKeys.Goal)),
-            L("2-2.B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code21; s.Battle = true; }),
-            L("2-2.B02", Claim),
-        };
-        // 2-4 (2026-11-26, the four robots): 2-3's clear brought the tank. The player picks its card and stands it beside the
-        // road (no lit road: 2-6 F04), hears what it holds, its guard and block(enemy), then free play with that hint.
-        static List<S> TwoFour() => new List<S> {
-            L("2-4.A01", s => s.Cards = true), L("2-4.A02"),
-            L("2-4.A03", Click(TutorialKeys.RobotButton((int)RobotRole.Tank), s => s.Dim = true)),
-            L("2-4.A04", Signal(TutorialSignals.RobotPlaced, new[] { TutorialKeys.Deployment }, s => s.Undimmed = true)),
-            L("2-4.A05", Focus(Newest)), L("2-4.A06", Focus(Newest)), L("2-4.A07"), L("2-4.A08", Focus(TutorialKeys.Goal)),
-            L("2-4.B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code24; s.Battle = true; }),
-            L("2-4.B02", Claim),
-        };
-        // 2-7: the one new thing is the is_dead() break (2-6's code lets a fallen enemy go already: its distance reads as
-        // infinite), so the lines and the goal name that line and where it goes, not '두 가지를 합쳐' (play test 2026-11-20).
-        static List<S> TwoSeven() => new List<S> {
-            L("2-7.A01", s => s.Cards = true), L("2-7.A02"), L("2-7.A03"), L("2-7.A04", Focus(TutorialKeys.Goal)),
-            L("2-7.B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code27; s.Battle = true; }),
-            L("2-7.B02", Claim),
-        };
-        static List<S> TwoNine() => new List<S> {
-            L("2-9.A01", s => s.Cards = true), L("2-9.A02"), L("2-9.A03"), L("2-9.A04"),
-            L("2-9.B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code28; s.Battle = true; }),
-            L("2-9.B02"), L("2-9.B03", Claim),
-        };
-        static List<S> TwoTen() => new List<S> {
-            L("2-10.A01", s => s.Cards = true), L("2-10.A02"), L("2-10.A03"), L("2-10.A04"),
-            L("2-10.B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.Battle = true; }),
-            L("2-10.B02"), L("2-10.B03", Claim),
-        };
+        // 3-5 (new): the shooter's code built again from the first line, around `for enemy in get_enemies():` (the list slot
+        // comes filled with get_enemies(); the loop's name, e, is renamed enemy): every enemy in turn, a reflecting one skipped.
+        static List<S> ThreeFive() => OnShooter(new List<S> {
+            L("3-5.A01", s => s.Cards = true), L("3-5.A02", s => s.PlaceShooter = true),
+            L("3-5.A03", Click(Shooter, s => s.Pointer = Shooter)),
+            L("3-5.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+            L("3-5.B01", With(Ed, s => s.ClearProgram = true, Focus(Drop))),
+            L("3-5.B02", EditSignal(TutorialSignals.CodeLinePlaced, "1:While", "Editor.Palette.While", "Editor.Palette.While", "Editor.Code.Start")),
+            L("3-5.B03", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1:ForEach", "Editor.Palette.ForEach", "Editor.Palette.ForEach", "Editor.Code.Body.1"),
+                s => s.AutoSlot = "Editor.Code.Body.1")),
+            L("3-5.B04", With(Ed, Focus("Editor.Code.Arg.1/1.0"))), L("3-5.B05", With(Ed, Focus("Editor.Code.Line.1/1"))),
+            L("3-5.B06", EditSignal(TutorialSignals.DraftValueMatches, "1/1|enemy", "Editor.Code.Name.1/1", "Editor.Code.Name.1/1")),
+            L("3-5.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/1:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.Body.1/1"),
+                s => s.AutoSlot = "Editor.Code.Body.1/1")),
+            L("3-5.C02", EnemyIn("1/1/1.0", "enemy.")),
+            L("3-5.C03", Member("1/1/1.0", nameof(BlockKind.Reflecting))),
+            L("3-5.C04", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/1/1:Continue", "Editor.Palette.Continue", "Editor.Palette.Continue", "Editor.Code.Body.1/1/1"),
+                s => { s.AutoSlot = "Editor.Code.Body.1/1/1"; s.Demo = "Editor.Palette.Continue>Editor.Code.Body.1/1/1"; })),
+            L("3-5.D01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/2:Shot", "Editor.Palette.Shot", "Editor.Palette.Shot", "Editor.Code.After.1/1/1"),
+                s => { s.AutoSlot = "Editor.Code.Body.1/1"; s.Demo = "Editor.Palette.Shot>Editor.Code.After.1/1/1"; })),
+            L("3-5.D02", EnemyIn("1/1/2.0")),
+            L("3-5.D03", With(Ed, Focus("Editor.Code.Line.1/1"))), L("3-5.D04", With(Ed, Focus("Editor.Code.Line.1/1"))),
+        }.Concat(FreeBattle("3-5", Code35)));
 
         static List<S> OneFour() => new List<S> {
             L("1-4.A01", s => s.Cards = true), L("1-4.A02"), L("1-4.A03"), L("1-4.A04"),
             L("1-4.B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code13; s.Battle = true; }),
             L("1-4.B03"),
             L("1-4.B04", Click("Battle.ClaimRewards", s => { s.Pointer = "Battle.ClaimRewards"; s.Top = true; })),
-        };
-
-        // 3-1: the melee robot gets block() (the tank's since 2-4); the player picks it and stands it by the road; its code is the
-        // player's (the hint holds the loop with block(enemy)), then the battle.
-        static List<S> ThreeOne() => new List<S> {
-            L("3-1.A01", s => s.Cards = true), L("3-1.A02"), L("3-1.A03"),
-            L("3-1.B01", Click(TutorialKeys.RobotButton((int)RobotRole.Melee), s => s.Dim = true)),
-            L("3-1.B02", Signal(TutorialSignals.RobotPlaced, new[] { TutorialKeys.Deployment }, With(s => s.Dim = true, Focus(Route)))),
-            L("3-1.B03"), L("3-1.B04"),
-            // The praise only for a wave held without a leak; otherwise E01a (shown on a leak) says what to change.
-            L("3-1.E01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code31; s.Battle = true; s.SkipIf = TutorialSignals.Leak; }),
-            L("3-1.E01a", s => s.Trigger = TutorialSignals.Leak),
-            L("3-1.E02", Click("Battle.ClaimRewards", s => { s.Pointer = "Battle.ClaimRewards"; s.Top = true; })),
         };
 
         static List<S> OneFive() => new List<S> {
@@ -493,8 +481,8 @@ namespace CodingGame.Defense.Editor
         // Script code names in the code colour (1-4 already has backticks).
         static readonly Regex CodeNames = new Regex(@"(?<![A-Za-z0-9_.`])(" + string.Join("|", new[] {
             "enemy.distance(get_my_pos())", ".distance(get_my_pos())", "enemy.distance()", "get_nearest_enemy()", "get_my_pos()", "my_attack_range()",
-            "enemy.is_dead()", "is_dead()", "enemy.type", "Enemy.Tank", "Enemy.", "Tank", "type", "break", "continue",
-            "enemy_distance", "while True", "slash()", "block()", "shoot()", ".hp", "enemy", "while", "if", "<=", "!=" }.Select(Regex.Escape)) + @")(?![A-Za-z0-9_(`])");
+            "enemy.is_dead()", "is_dead()", "enemy.reflecting", "reflecting", "get_enemies()", "enemy.type", "Enemy.Tank", "Enemy.", "Tank", "type", "break", "continue",
+            "enemy_distance", "while True", "slash()", "block()", "shoot()", ".hp", "enemy", "while", "for", "not", "if", "<=", "!=" }.Select(Regex.Escape)) + @")(?![A-Za-z0-9_(`])");
 
         static Dictionary<string, List<Line>> ParseScript(string path)
         {
@@ -571,8 +559,7 @@ namespace CodingGame.Defense.Editor
             }
             void Topic(int stage, int wave, string topic, string goal = "")
             { var lesson = Lesson(stage, wave); lesson.FindPropertyRelative("topic").stringValue = topic; lesson.FindPropertyRelative("goal").stringValue = goal; }
-            // 1-1 the swing and the Play button, 1-2 free, 1-3 the loop, 1-4 free, 1-5 the boss; the shooter and variables at 2-1,
-            // conditions at 2-3, the tank 2-4, is_dead() 2-5, break 2-6, continue 2-8, the boss 2-10; the melee block() at 3-1.
+            // What each wave teaches (학습) or asks for (자유): shown on the stage card and as the wave's goal bar.
             Topic(1, 1, "베기와 실행 버튼", "전사를 배치하고 slash()와 '실행'으로 적 막기");
             Topic(1, 2, "베기 자유 플레이", "새 전사를 배치하고 '실행'으로 베기");
             Topic(1, 3, "반복문", "반복문으로 slash()를 여러 번 실행해 적 8마리 막기");
@@ -581,17 +568,17 @@ namespace CodingGame.Defense.Editor
             Topic(2, 1, "변수: 찾은 적을 상자에 담기(원거리)", "찾은 적을 변수에 담아 원거리 로봇으로 공격하기");
             Topic(2, 2, "변수 자유 플레이", "2-1에서 만든 코드로 원거리 로봇과 근접 로봇이 함께 막기 · 빠른 적 첫 등장");
             Topic(2, 3, "조건문: 벨 때 고르기(근접 로봇)", "적이 공격 범위에 들어왔을 때만 베는 조건문으로 막기");
-            Topic(2, 4, "탱커 로봇: 길막기", "탱커 로봇을 길 바로 옆에 세워 적을 붙잡고 근접·원거리 로봇이 처치 · block(enemy)로 기절");
-            Topic(2, 5, "is_dead(): 한 적을 끝까지", "쓰러진 적이면 새로 찾는 is_dead()로 한 적씩 끝내기");
-            Topic(2, 6, "break: 사거리를 벗어나면 놓아주기", "빠른 적 등장 · 사거리 밖으로 나간 적은 break로 놓아주기 · 새 원거리 로봇엔 코드 복사");
-            Topic(2, 7, "자유 실습: 쓰러지면 break", "원거리 로봇 안쪽 반복 맨 위에 if enemy.is_dead(): break 넣기");
-            Topic(2, 8, "continue와 enemy.type", "단단한 적 등장 · 원거리 로봇은 continue로 단단한 적만, 작은 적은 근접 로봇이");
-            Topic(2, 9, "자유 종합", "모든 종류의 적 · is_dead(), break, continue로 로봇마다 맡을 적 나누기");
-            Topic(2, 10, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
-            Topic(3, 1, "block()으로 멈추기(근접 로봇)", "근접 로봇의 block()으로 적을 멈추고 다른 로봇으로 공격하기");
-            Topic(3, 2, "자유 플레이", "적이 두 번에 나눠 와요 · 끝까지 막기");
-            Topic(3, 3, "반사병: continue로 건너뛰기", "반사병 등장 · e.reflecting이면 continue로 건너뛰고 다른 적을 쏘기");
-            Topic(3, 4, "보스", "마지막 보스 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
+            Topic(2, 4, "자유: 탱커 로봇 길막기", "탱커 로봇을 길 바로 옆에 세워 적을 붙잡고, 다른 로봇으로 처치하기");
+            Topic(2, 5, "is_dead(): 한 적을 끝까지", "while not enemy.is_dead():로 고른 적을 쓰러질 때까지 쏘기");
+            Topic(2, 6, "자유 종합", "새 원거리 로봇에 코드를 짜 넣고, 배운 것(변수·조건문·is_dead())으로 모든 적 막기");
+            Topic(2, 7, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
+            Topic(3, 1, "break: 사거리를 벗어나면 놓아주기", "빠른 적 등장 · 사거리 밖으로 나간 적은 break로 놓아주기 · 새 원거리 로봇엔 코드 복사");
+            Topic(3, 2, "자유: break 응용과 block()", "원거리 로봇 모두에 break 코드 넣기 · 근접·탱커 로봇은 block(enemy)로 적 기절시키기");
+            Topic(3, 3, "continue와 enemy.type", "단단한 적 등장 · 원거리 로봇은 continue로 단단한 적만, 작은 적은 근접 로봇이");
+            Topic(3, 4, "자유: 반사병", "반사병 등장 · enemy.reflecting이면 continue로 건너뛰고, 빛이 꺼졌을 때 쏘기");
+            Topic(3, 5, "for: 여러 적을 하나씩", "for enemy in get_enemies():로 적을 하나씩 살펴보고, 반사 중이 아닌 적 쏘기");
+            Topic(3, 6, "자유 종합", "유틸 로봇의 slow(enemy)로 적 늦추기 · 두 번에 나눠 오는 적을 배운 것으로 모두 막기");
+            Topic(3, 7, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
             // Stage 4 (팀 플레이): the team board's shared names, each robot keeping its own code.
             Topic(4, 1, "팀 보드: 함께 쓰는 jobs 큐", "팀 보드에 jobs = [] · 유틸 로봇이 힐러를 jobs.append(e)·가까운 적은 slow(e), 원거리 로봇이 jobs.pop(0)으로 꺼내 처치");
             Topic(4, 2, "사전: 우선순위 표", "팀 보드에 priority = {Enemy.Healer: 0, ...} · priority[e.type]이 가장 작은 적부터 쏘기");
@@ -697,9 +684,17 @@ namespace CodingGame.Defense.Editor
             lines = ParseScript(Path.Combine(Directory.GetCurrentDirectory(), Script));
             log.AppendLine("lines " + lines.Count);
             var sequences = new[] { Write("1-1", 1, OneOne()), Write("1-2", 2, OneTwo()), Write("1-3", 3, OneThree()), Write("1-4", 4, OneFour()), Write("1-5", 5, OneFive()),
-                Write("2-1", 1, TwoOne(), 2), Write("2-3", 3, TwoThree(), 2), Write("2-5", 5, TwoFive(), 2), Write("2-6", 6, TwoSix(), 2),
-                Write("2-7", 7, TwoSeven(), 2), Write("2-8", 8, TwoEight(), 2), Write("2-9", 9, TwoNine(), 2), Write("2-10", 10, TwoTen(), 2),
-                Write("3-1", 1, ThreeOne(), 3), Write("2-2", 2, TwoTwo(), 2), Write("2-4", 4, TwoFour(), 2) };
+                Write("2-1", 1, TwoOne(), 2), Write("2-2", 2, TwoTwo(), 2), Write("2-3", 3, TwoThree(), 2), Write("2-4", 4, TwoFour(), 2), Write("2-5", 5, TwoFive(), 2),
+                Write("2-6", 6, TwoSix(), 2), Write("2-7", 7, TwoSeven(), 2),
+                Write("3-1", 1, ThreeOne(), 3), Write("3-2", 2, ThreeTwo(), 3), Write("3-3", 3, ThreeThree(), 3), Write("3-4", 4, ThreeFour(), 3), Write("3-5", 5, ThreeFive(), 3),
+                Write("3-6", 6, ThreeSix(), 3), Write("3-7", 7, ThreeSeven(), 3) };
+            // A lesson asset no wave has any more (2-8 to 2-10 after the stages were cut to 5/7/7/10) would still play: every
+            // enabled sequence in the project counts as a lesson (DevTest.Lessons).
+            foreach (var guid in AssetDatabase.FindAssets("t:TutorialSequence", new[] { Folder, StagesFolder }))
+            {
+                string stale = AssetDatabase.GUIDToAssetPath(guid);
+                if (Path.GetFileName(stale).StartsWith("Tutorial_") && !sequences.Any(q => AssetDatabase.GetAssetPath(q) == stale)) { AssetDatabase.DeleteAsset(stale); log.AppendLine("removed " + stale); }
+            }
             foreach (var s in sequences) log.AppendLine(s.sequenceId + ": " + s.steps.Length + " steps");
             log.AppendLine(Campaign());
             AssetDatabase.SaveAssets();

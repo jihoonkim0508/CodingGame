@@ -133,15 +133,15 @@ namespace CodingGame.Defense
             // 2-3's distance lesson (the old 1-3's) on a straight road: one enemy at a time walks in from beyond the shooter's
             // range, so a shot fired on entry leaves it reloading while the enemy passes close, and a shot held until close fells it.
             bool approach = live.Setup.Stage == 2 && live.WaveIndex == 2;
-            // One normal enemy for the shooter and for the break lessons (2-6, 2-7): in a crowd the player could not tell which
-            // enemy the code picked (the user, 2026-11-19). It starts in the picture, as the crowd did (the shooter's range runs
-            // past the picture's edge, so one walking in from beyond it was shot out of sight). 2-5 and 2-8 keep theirs: they
-            // teach the next enemy and the enemy's kind.
-            int wave = live.WaveIndex + 1; bool stageTwo = live.Setup.Stage == 2;
-            bool breakLesson = stageTwo && (wave == 6 || wave == 7);
-            bool single = breakLesson || selected.Spec.role == RobotRole.Ranged && !(stageTwo && (wave == 5 || wave == 8));
-            // 2-6's is the wave's fast one, which outlives the range (what break is for); a normal one fell inside it.
-            var kind = stageTwo && wave == 6 ? EnemyType.Fast : EnemyType.Normal;
+            // One normal enemy for the shooter and for the break waves (3-1's lesson, 3-2's free play on its code): in a crowd
+            // the player could not tell which enemy the code picked (the user, 2026-11-19). It starts in the picture, as the
+            // crowd did (the shooter's range runs past the picture's edge, so one walking in from beyond it was shot out of
+            // sight). 2-5 and 3-3 keep theirs: they teach the next enemy and the enemy's kind.
+            int wave = live.WaveIndex + 1, at = live.Setup.Stage;
+            bool breakLesson = at == 3 && (wave == 1 || wave == 2);
+            bool single = breakLesson || selected.Spec.role == RobotRole.Ranged && !(at == 2 && wave == 5 || at == 3 && wave == 3);
+            // 3-1's is the wave's fast one, which outlives the range (what break is for); a normal one fell inside it.
+            var kind = at == 3 && wave == 1 ? EnemyType.Fast : EnemyType.Normal;
             IReadOnlyList<SpawnGroup> groups = live.CurrentWave;
             if (single && groups.Any(g => g.Enemy.type == kind)) groups = groups.Where(g => g.Enemy.type == kind).ToArray();
             var demo = DefenseSimulation.PreviewWave(groups, approach || single ? 1 : 3);

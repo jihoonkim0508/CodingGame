@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2dc0f812db1cf4f4e9be40ce42a77156, type: 3}
-  m_Name: Tutorial_2-10
+  m_Name: Tutorial_3-7
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.TutorialSequence
-  sequenceId: 2-10
+  sequenceId: 3-7
   enabled: 1
-  stage: 2
-  wave: 10
+  stage: 3
+  wave: 7
   entryPhase: 0
   speakerPortrait: {fileID: 0}
   typeSpeed: 40
@@ -75,8 +75,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uB370\uC774\uD130 \uBD84\uAE30 \uAD6C\uC5ED\uC758 <b>\uBCF4\uC2A4</b>\uC57C!\n\uBA3C\uC800
-        \uC791\uC740 \uB140\uC11D\uB4E4\uC774 \uC55E\uC7A5\uC11C\uC11C \uC640."
+      text: "\uC790\uB3D9\uD654 \uC0DD\uC0B0 \uACF5\uC7A5\uC758 <b>\uBCF4\uC2A4</b>\uC57C!\n\uC774\uBC88\uC5D0\uB3C4
+        \uC791\uC740 \uB140\uC11D\uB4E4\uC774 \uBA3C\uC800 \uC640."
       focusKeys: []
       highlightKeys: []
     targetKeys: []
@@ -226,7 +226,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uD574\uB0C8\uB2E4! \uB370\uC774\uD130 \uBD84\uAE30 \uAD6C\uC5ED\uC744
+      text: "\uD574\uB0C8\uB2E4! \uC790\uB3D9\uD654 \uC0DD\uC0B0 \uACF5\uC7A5\uC744
         \uC9C0\uCF1C \uB0C8\uC5B4!"
       focusKeys: []
       highlightKeys: []
@@ -276,9 +276,10 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uB2E4\uC74C\uC740 <b>\uC790\uB3D9\uD654 \uC0DD\uC0B0 \uACF5\uC7A5</b>\uC774\uC57C.\n\uC0C8
-        \uCE5C\uAD6C <b>\uC720\uD2F8 \uB85C\uBD07</b>\uC774 \uC801\uC744 \uB290\uB9AC\uAC8C
-        \uD574 \uC904 \uAC70\uC57C!"
+      text: "\uB2E4\uC74C \uAD6C\uC5ED\uC5D4 <b>\uC904\uC9C0\uC5B4 \uB2E4\uB2C8\uB294</b>
+        \uC774\uC0C1\uD55C \uC801\uC774 \uC788\uB300.\n\uAC70\uAE30\uC120 \uAC12\uC744
+        \uBB36\uC5B4 \uB2E4\uB8E8\uB294 <b>\uC790\uB8CC\uAD6C\uC870</b>\uB97C \uBC30\uC6B8
+        \uAC70\uC57C!"
       focusKeys: []
       highlightKeys: []
     targetKeys: []

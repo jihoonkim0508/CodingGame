@@ -233,7 +233,7 @@ static class TeamCheck
         SpawnGroup[] Wave() => rows.Select(g => { var spec = Stats<EnemySpec>(root, g.Enemy); spec.health = g.Health; spec.speed = g.Speed;
             return new SpawnGroup { Enemy = spec, Count = g.Count, Delay = g.Delay, Interval = g.Interval }; }).ToArray();
         DefenseSimulation Fresh() => new DefenseSimulation(new BattleSetup { Progression = FixtureProgression.Create(), Min = new Vector2(-20, -10), Max = new Vector2(20, 10),
-            Stage = 4, RulesConfig = new DefenseBalanceRules(),
+            Stage = 0, // Balance.md holds the game's numbers (the campaign scales nothing)
             ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
             Routes = new[] { new Route(new[] { new Vector2(-18, 0), new Vector2(18, 0) }, 1) }, Waves = new[] { Wave() } });
         RobotSpec Spec(string asset) => Stats<RobotSpec>(root, asset);
@@ -258,11 +258,11 @@ static class TeamCheck
         // two robots; with 4-1's reward the priority board and robot as well; with 4-2's, weak_point() in all three snippets.
         var stock = new Dictionary<BlockKind, int>();
         void Add(GameDataTables.Award a) { if (a != null) foreach (var (kind, count) in a.Blocks) stock[DefenseProgression.Canonical(kind)] = stock.GetValueOrDefault(DefenseProgression.Canonical(kind)) + count; }
-        foreach (var a in data.Awards.Where(a => a.Stage == 2 || a.Stage == 3)) Add(a);
+        foreach (var a in data.Awards.Where(a => a.Stage == 2 || a.Stage == 3 || a.Stage == 1 && a.Wave == 5)) Add(a);
         void Covers(string wave, params string[] codes)
         {
             var need = codes.SelectMany(c => DefenseProgression.Used(PythonTreeParser.Parse(c))).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
-            var short_ = need.Where(n => stock.GetValueOrDefault(n.Key) < n.Value).Select(n => $"{n.Key} {stock.GetValueOrDefault(n.Key)}/{n.Value}").ToList();
+            var short_ = need.Where(n => stock.GetValueOrDefault(n.Key) < 1) /* a block is unlimited once unlocked */.Select(n => $"{n.Key} {stock.GetValueOrDefault(n.Key)}/{n.Value}").ToList();
             Assert(short_.Count == 0, wave + " stock lacks: " + string.Join(", ", short_));
         }
         Covers("4-1", Board, Support, Ranged);

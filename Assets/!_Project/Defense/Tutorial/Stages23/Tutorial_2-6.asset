@@ -26,7 +26,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uC2DC\uC2A4\uD15C"
-      text: "\uBE60\uB978 \uC624\uB958 \uCF54\uB4DC\uAC00 \uC811\uADFC \uC911\uC785\uB2C8\uB2E4!"
+      text: "\uC5EC\uB7EC \uC885\uB958\uC758 \uC624\uB958 \uCF54\uB4DC\uAC00 \uD55C\uAEBC\uBC88\uC5D0
+        \uC811\uADFC \uC911\uC785\uB2C8\uB2E4!"
       focusKeys: []
       highlightKeys: []
     targetKeys: []
@@ -75,9 +76,10 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC774\uBC88\uC5D4 \uBE60\uB978 \uB140\uC11D\uC774 \uC640. \uB178\uB9AC\uB358
-        \uC801\uC774 \uC0B4\uC544\uC11C\n<b>\uC0AC\uAC70\uB9AC \uBC16</b>\uC73C\uB85C
-        \uBE60\uC838\uB098\uAC00\uBA74 \uC5B4\uB5BB\uAC8C \uB420\uAE4C?"
+      text: "\uC791\uC740 \uC801, \uBE60\uB978 \uC801, \uB2E8\uB2E8\uD55C \uC801\uC774
+        \uB2E4 \uBAB0\uB824\uC640!\n<b>\uC6D0\uAC70\uB9AC \uB85C\uBD07</b>\uC744
+        \uD55C \uB300 \uB354 \uBC1B\uC558\uC73C\uB2C8 \uAE38 \uC606\uC5D0 \uC138\uC6CC
+        \uC918."
       focusKeys: []
       highlightKeys: []
     targetKeys: []
@@ -121,23 +123,23 @@ MonoBehaviour:
     holdSeconds: 0
     triggerDelay: 0
   - stepId: A03
-    kind: 1
+    kind: 0
     dialoguePosition: 0
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\uD654\uC0B4\uD45C\uAC00 \uAC00\uB9AC\uD0A4\uB294 \uC6D0\uAC70\uB9AC
-        \uB85C\uBD07</b>\uC744 \uB20C\uB7EC \uC918!"
+      text: "\uC0C8 \uB85C\uBD07\uC758 \uCF54\uB4DC\uB294 <b>\uD63C\uC790</b> \uC9DC
+        \uBCF4\uC790.\n\uC9C0\uAE08\uAE4C\uC9C0 \uBC30\uC6B4 \uAC78 \uBAA8\uB450
+        \uC368\uB3C4 \uC88B\uC544!"
       focusKeys: []
       highlightKeys: []
-    targetKeys:
-    - Robot.Unit.0
+    targetKeys: []
     dim: 0
     undimmed: 0
     blockInput: 1
     outline: 1
     roundFocus: 0
-    completionMode: 1
+    completionMode: 0
     completionSignal: 
     requiredSlotBlock: 
     sourceKey: 
@@ -150,7 +152,7 @@ MonoBehaviour:
     trigger: 
     skipIf: 
     expectedCode: 
-    pointerKey: Robot.Unit.0
+    pointerKey: 
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
@@ -172,35 +174,35 @@ MonoBehaviour:
     holdSeconds: 0
     triggerDelay: 0
   - stepId: A04
-    kind: 1
+    kind: 0
     dialoguePosition: 0
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uAC1C\uBC1C\u2019</b>\uC744 \uB20C\uB7EC \uC918!"
+      text: "\uB9C9\uD788\uBA74 <b>\u2018\uD78C\uD2B8\u2019</b>, \uC900\uBE44\uB418\uBA74
+        <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>!"
       focusKeys: []
       highlightKeys: []
-    targetKeys:
-    - Battle.Develop
+    targetKeys: []
     dim: 0
     undimmed: 0
     blockInput: 1
     outline: 1
     roundFocus: 0
-    completionMode: 3
-    completionSignal: EditorOpened
+    completionMode: 0
+    completionSignal: 
     requiredSlotBlock: 
     sourceKey: 
     destinationKey: 
     pauseBattle: 1
     slowBattle: 0
-    allowPreview: 1
+    allowPreview: 0
     rushTank: 0
     highlightPadding: 10
     trigger: 
     skipIf: 
     expectedCode: 
-    pointerKey: Battle.Develop
+    pointerKey: 
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
@@ -222,71 +224,14 @@ MonoBehaviour:
     holdSeconds: 0
     triggerDelay: 0
   - stepId: B01
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uBD24\uC9C0? \uBE60\uB978 \uC801\uC774 \uC0AC\uAC70\uB9AC \uBC16\uC73C\uB85C
-        \uB098\uAC14\uB294\uB370\uB3C4\n<b>\uC548\uCABD \uBC18\uBCF5</b>\uC740 <b>\uACC4\uC18D
-        \uADF8 \uC801\uB9CC</b> \uB178\uB824\uC11C \uB2E4\uC74C \uC801\uC744 \uADF8\uB0E5
-        \uBCF4\uB0C8\uC5B4!"
-      focusKeys:
-      - Editor.Code.Line.1/2
-      - Editor.Preview
-      highlightKeys: []
-    targetKeys:
-    - Editor.Preview
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: PreviewHit
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 2-6
-    restartPreview: 1
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 11
-    triggerDelay: 0
-  - stepId: B02
     kind: 0
     dialoguePosition: 0
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uBA40\uC5B4\uC9C4 \uC801\uC740 \uB193\uC544\uC8FC\uACE0 \uC548\uCABD
-        \uBC18\uBCF5\uC744 \uB05D\uB0B4\uC57C \uD574.\n\uADF8\uB54C \uC4F0\uB294
-        \uAC8C <b>`break`</b>\uC57C."
-      focusKeys:
-      - Editor.Code.Line.1/2
+      text: "\uD574\uB0C8\uB2E4! \uBC30\uC6B4 \uAC78 \uD63C\uC790\uC11C\uB3C4 \uB2E4
+        \uC368\uBA39\uC5C8\uC5B4!"
+      focusKeys: []
       highlightKeys: []
     targetKeys: []
     dim: 0
@@ -301,7 +246,59 @@ MonoBehaviour:
     destinationKey: 
     pauseBattle: 1
     slowBattle: 0
-    allowPreview: 1
+    allowPreview: 0
+    rushTank: 0
+    highlightPadding: 10
+    trigger: WaveCleared
+    skipIf: 
+    expectedCode: 
+    pointerKey: 
+    autoSelectSlot: 
+    hintCode: "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
+      shoot(enemy)"
+    pointerDelay: 0
+    closeEditor: 0
+    clearProgram: 0
+    openEditor: 0
+    robotIndex: 0
+    prepareDistanceExample: 0
+    placeShooter: 0
+    placeWarrior: 0
+    prepareBaselineExample: 0
+    prepareExample: 
+    restartPreview: 0
+    introEntrance: 0
+    alertCards: 0
+    dragDemo: 
+    autoAdvance: 0
+    dismissable: 0
+    holdSeconds: 0
+    triggerDelay: 0
+  - stepId: B02
+    kind: 0
+    dialoguePosition: 0
+    texts:
+    - textId: t1
+      speaker: "\uB514\uBC84"
+      text: "\uADF8\uB7F0\uB370 \uBD84\uAE30 \uAD6C\uC5ED \uAE4A\uC740 \uACF3\uC5D0\uC11C
+        <b>\uAC70\uB300\uD55C \uC2E0\uD638</b>\uAC00 \uC7A1\uD600.\n\uB2E8\uB2E8\uD788
+        \uC900\uBE44\uD558\uC790!"
+      focusKeys: []
+      highlightKeys: []
+    targetKeys: []
+    dim: 0
+    undimmed: 0
+    blockInput: 1
+    outline: 1
+    roundFocus: 0
+    completionMode: 0
+    completionSignal: 
+    requiredSlotBlock: 
+    sourceKey: 
+    destinationKey: 
+    pauseBattle: 1
+    slowBattle: 0
+    allowPreview: 0
     rushTank: 0
     highlightPadding: 10
     trigger: 
@@ -329,1109 +326,6 @@ MonoBehaviour:
     holdSeconds: 0
     triggerDelay: 0
   - stepId: B03
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>`break`</b>\uB294 \uC9C0\uAE08 \uC788\uB294 \uBC18\uBCF5 \uD558\uB098\uB97C
-        \uB05D\uB0B4\uACE0\n\uBC14\uB85C \uBC14\uAE65\uC73C\uB85C \uB098\uAC00. \uBC14\uAE65
-        \uBC18\uBCF5\uC740 \uC0C8 \uC801\uC744 \uB2F4\uC9C0!"
-      focusKeys:
-      - Editor.Code.Line.1/2
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: C01
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>`if`</b> \uBE14\uB85D\uC744 \uC548\uCABD \uBC18\uBCF5\uC758 \uCCAB
-        \uC904\uC5D0 \uB193\uC544 \uC918!"
-      focusKeys:
-      - Editor.Palette.If
-      - Editor.Code.Before.1/2/1
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    - Editor.BlockPalette
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: CodeLinePlaced
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 1/2/1:If
-    pointerKey: Editor.Palette.If
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: Editor.Palette.If>Editor.Code.Before.1/2/1
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: C02
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uC870\uAC74 \uCE78\uC5D0 <b>\uBE44\uAD50 \uBE14\uB85D</b>\uC744 \uB123\uACE0\n\uAC00\uC6B4\uB370
-        \uAE30\uD638\uB97C <b>></b>(\uD06C\uB2E4)\uB85C \uBC14\uAFD4 \uC918."
-      focusKeys:
-      - Editor.Palette.Comparison
-      - Editor.Code.Arg.1/2/1.0
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    - Editor.BlockPalette
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: DraftValueMatches
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 1/2/1.0|>
-    pointerKey: Editor.Code.Option.1/2/1.0|Editor.Palette.Comparison
-    autoSelectSlot: Editor.Code.Arg.1/2/1.0
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: Editor.Palette.Comparison>Editor.Code.Arg.1/2/1.0
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: C03
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uC67C\uCABD \uCE78\uC5D0 <b>\u2018variable\u2019</b>\uC744 \uAEBC\uB0B4
-        \uB123\uACE0,\n\uC774\uB984\uC744 <b>`enemy`.</b> \uB85C \uBC14\uAFD4 \uC918.
-        \uB05D\uC5D0 \uC810(.)\uB3C4 \uAF2D!"
-      focusKeys:
-      - Editor.Palette.Variable
-      - Editor.Code.Arg.1/2/1.0.0
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    - Editor.BlockPalette
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: DraftValueMatches
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 1/2/1.0.0|enemy.
-    pointerKey: Editor.Code.Name.1/2/1.0.0|Editor.Palette.Variable
-    autoSelectSlot: Editor.Code.Arg.1/2/1.0.0
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: Editor.Palette.Variable>Editor.Code.Arg.1/2/1.0.0
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: C03a
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uBAA9\uB85D\uC5D0\uC11C <b>distance()</b>\uB97C \uACE8\uB77C \uC918!"
-      focusKeys:
-      - Editor.Code.Option.1/2/1.0.0
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    - Editor.BlockPalette
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: SlotFilled
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: Editor.Code.Arg.1/2/1.0.0:Distance
-    pointerKey: Editor.Code.Option.1/2/1.0.0
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: C03b
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uAD04\uD638\uC5D4 <b>`get_my_pos()`</b>,\n\uC624\uB978\uCABD \uCE78\uC5D4
-        <b>`my_attack_range()`</b>\uB97C \uB123\uC5B4 \uC918!"
-      focusKeys:
-      - Editor.Code.Arg.1/2/1.0.0
-      - Editor.Code.Arg.1/2/1.0.1
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    - Editor.BlockPalette
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: ConditionBuilt
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: enemy.distance(get_my_pos()) > my_attack_range()
-    pointerKey: Editor.Palette.MyPos|Editor.Palette.MyAttackRange
-    autoSelectSlot: Editor.Code.Arg.1/2/1.0.0
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: Editor.Palette.MyPos>Editor.Code.Arg.1/2/1.0.0.0|Editor.Palette.MyAttackRange>Editor.Code.Arg.1/2/1.0.1
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: C04
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "`if` \uC548\uCABD\uC5D0 <b>\u2018`break`\u2019</b> \uBE14\uB85D\uC744
-        \uB123\uC5B4 \uC918!"
-      focusKeys:
-      - Editor.Palette.Break
-      - Editor.Code.Body.1/2/1
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    - Editor.BlockPalette
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: ProgramMatches
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: "while True:\n    enemy = get_nearest_enemy()\n    while True:\n       
-      if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-      shoot(enemy)"
-    pointerKey: Editor.Palette.Break
-    autoSelectSlot: Editor.Code.Body.1/2/1
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: Editor.Palette.Break>Editor.Code.Body.1/2/1
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: D01
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uC644\uC131! \uC67C\uCABD\uC744 \uBD10.\n\uC801\uC774 \uBA40\uC5B4\uC9C0\uBA74
-        `break`\uB85C \uB098\uAC00\uC11C \uC0C8 \uC801\uC744 \uCC3E\uC744 \uAC70\uC57C."
-      focusKeys:
-      - Editor.Preview
-      highlightKeys: []
-    targetKeys:
-    - Editor.Preview
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: PreviewHit
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 1
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 10
-    triggerDelay: 0
-  - stepId: D02
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uBD24\uC9C0? \uBA40\uC5B4\uC9C4 \uC801\uC740 <b>`break`</b>\uB85C \uB193\uC544\uC8FC\uACE0\n\uBC14\uAE65
-        \uBC18\uBCF5\uC774 <b>\uB2E4\uC74C \uC801</b>\uC744 \uC0C8\uB85C \uB2F4\uC544\uC11C
-        \uC408\uC5B4!"
-      focusKeys:
-      - Editor.Code.Body.1/2/1
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F01
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774 \uD558\uB098 \uB354 \uC654\uC5B4!
-        \uC0C8 \uB85C\uBD07\uC5D0\uB3C4 <b>\uAC19\uC740 \uCF54\uB4DC</b>\uAC00 \uD544\uC694\uD574.\n\uCC98\uC74C\uBD80\uD130
-        \uB2E4\uC2DC \uB9CC\uB4E4 \uD544\uC694 \uC5C6\uC774 <b>\uBCF5\uC0AC</b>\uD558\uC790."
-      focusKeys:
-      - Editor.Code.Line.1
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F02
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uB9E8 \uC717\uC904 <b>`while True`</b>\uB97C <b>\uB9C8\uC6B0\uC2A4
-        \uC624\uB978\uCABD \uBC84\uD2BC</b>\uC73C\uB85C \uB204\uB974\uACE0\n<b>\u2018\uBCF5\uC0AC\u2019</b>\uB97C
-        \uACE8\uB77C \uC918! \uC548\uCABD \uC904\uB3C4 \uD568\uAED8 \uBCF5\uC0AC\uB3FC."
-      focusKeys:
-      - Editor.Code.Head.1
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: CodeCopied
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: Editor.Code.Head.1
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F02a
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC \uC791\uC5C5 \uACF5\uAC04\uC744
-        \uB2EB\uC544 \uC918."
-      focusKeys: []
-      highlightKeys: []
-    targetKeys:
-    - Editor.Close
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 1
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: Editor.Close
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F03
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uC774\uC81C \uC0C8 \uB85C\uBD07\uC744 \uC138\uC6B0\uC790.\n\uC544\uB798\uC5D0\uC11C
-        <b>\uC6D0\uAC70\uB9AC\uD615</b>\uC744 \uACE8\uB77C \uC918!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys:
-    - Battle.Robot.2
-    dim: 1
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 1
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F04
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>\uAE38 \uC606 \uBE48\uC790\uB9AC</b>\uB97C \uB20C\uB7EC \uC138\uC6CC
-        \uC918!\n\uC6D0\uAC70\uB9AC\uD615\uC740 \uAE38 \uC704\uC5D0\uB294 \uC124
-        \uC218 \uC5C6\uC5B4."
-      focusKeys: []
-      highlightKeys: []
-    targetKeys:
-    - Battle.DeploymentArea
-    dim: 0
-    undimmed: 1
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: RobotPlaced
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F05
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>\uD654\uC0B4\uD45C\uAC00 \uAC00\uB9AC\uD0A4\uB294 \uC0C8 \uB85C\uBD07</b>\uC744
-        \uB20C\uB7EC \uC918!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys:
-    - Robot.Unit.-1
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 1
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: Robot.Unit.-1
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: -1
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F06
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uAC1C\uBC1C\u2019</b>\uC744 \uB20C\uB7EC \uC918!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys:
-    - Battle.Develop
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: EditorOpened
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: Battle.Develop
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: -1
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F07
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uCF54\uB4DC \uCE78\uC758 <b>\uBE48 \uACF3</b>\uC744 \uC624\uB978\uCABD
-        \uBC84\uD2BC\uC73C\uB85C \uB204\uB974\uACE0\n<b>\u2018\uBD99\uC5EC\uB123\uAE30\u2019</b>\uB97C
-        \uACE8\uB77C \uC918!"
-      focusKeys:
-      - Editor.Code.Start
-      highlightKeys: []
-    targetKeys:
-    - Editor.ProgramDropZone
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: ProgramMatches
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: "while True:\n    enemy = get_nearest_enemy()\n    while True:\n       
-      if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-      shoot(enemy)"
-    pointerKey: Editor.Code.Start
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: -1
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: F08
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uB611\uAC19\uC740 \uCF54\uB4DC\uAC00 \uB4E4\uC5B4\uAC14\uC5B4!\n\uBCF5\uC0AC\uD55C
-        \uCF54\uB4DC\uB3C4 \uBE14\uB85D\uC740 <b>\uC778\uBCA4\uD1A0\uB9AC\uC5D0\uC11C
-        \uD558\uB098\uC529</b> \uAC00\uC838\uB2E4 \uC368."
-      focusKeys:
-      - Editor.BlockPalette
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: -1
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: E00
-    kind: 1
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC \uC791\uC5C5 \uACF5\uAC04\uC744
-        \uB2EB\uC544 \uC918."
-      focusKeys: []
-      highlightKeys: []
-    targetKeys:
-    - Editor.Close
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 1
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 1
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: Editor.Close
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: E01
-    kind: 1
-    dialoguePosition: 1
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>\uC744 \uB20C\uB7EC \uC918!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys:
-    - Battle.Start
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 3
-    completionSignal: BattleStarted
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: "while True:\n    enemy = get_nearest_enemy()\n    while True:\n       
-      if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-      shoot(enemy)"
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: E02
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uD574\uB0C8\uB2E4! \uB450 \uACB9 \uBC18\uBCF5\uACFC <b>`break`</b>,
-        \uC644\uBCBD\uD574!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: WaveCleared
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: "while True:\n    enemy = get_nearest_enemy()\n    while True:\n       
-      if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-      shoot(enemy)"
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: E03
     kind: 1
     dialoguePosition: 1
     texts:

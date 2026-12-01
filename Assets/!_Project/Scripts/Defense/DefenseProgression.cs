@@ -25,7 +25,7 @@ namespace CodingGame.Defense
     [Serializable] public sealed class DefenseProgression
     {
         public int initialCoins = 100, coinsPerKill = 5, upgradeCost = 50;
-        public WaveLesson[] lessons = DefenseCurriculum.Create();
+        public WaveLesson[] lessons = Array.Empty<WaveLesson>(); // from GameData/Award.md (GameDataApply); no default curriculum
         public RobotStock[] robots = Array.Empty<RobotStock>();
         public BlockStock[] initial = Array.Empty<BlockStock>();
         public BlockDrop[] drops = {
@@ -49,7 +49,7 @@ namespace CodingGame.Defense
                 rewardRobots=(l.rewardRobots??Array.Empty<RobotStock>()).Select(r=>new RobotStock {role=r.role,count=r.count}).ToArray(),
                 startCoins=l.startCoins,coinsPerKill=l.coinsPerKill}).ToArray()
         };
-        // The longest stage: Stage 2 has ten waves (원거리_집중공격_설계 7).
+        // The longest stage: Stage 4 has ten waves.
         public const int MaxWaves = 10;
         public void Validate()
         {

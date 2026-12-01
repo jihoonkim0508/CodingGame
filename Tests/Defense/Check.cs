@@ -167,6 +167,7 @@ static class Check
         AuditCheck.Run();
         PlayLogCheck.Run();
         GameDataCheck.Run();
+        BalanceCheck.Run();
         ClassCheck.Run();
         ReflectorCheck.Run();
         TeamCheck.Run();
