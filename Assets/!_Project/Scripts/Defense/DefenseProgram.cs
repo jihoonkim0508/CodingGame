@@ -91,6 +91,10 @@ namespace CodingGame.Defense
             EndInvocation(); Running = true; return true;
         }
         public const int InstructionBudget = 64;
+        // How long a list may get: an append does not end the tick, so a loop that appends without `if e not in jobs:` would
+        // grow it (and the team board's notes and cards) by ~20 items a tick until memory ran out. No lesson needs more than
+        // the enemies on the road.
+        public const int MaxListItems = 100;
 
         public DefenseProgram(string name, IReadOnlyList<CodeBlock> program, PythonTreeCompiler.Shared shared = null)
         {
@@ -211,6 +215,7 @@ namespace CodingGame.Defense
                                 var into = Value(block.Arguments[0], sim, robot); var items = ItemsOf(into);
                                 var item = Value(block.Arguments[1], sim, robot);
                                 if (item.Kind == ValueKind.List || item.Kind == ValueKind.Dict) throw new FormatException("리스트 안에 리스트나 사전은 넣을 수 없어요.");
+                                if (items.Count >= MaxListItems) throw new FormatException(Receiver(block) + "에는 " + MaxListItems + "개까지만 넣을 수 있어요. 같은 적을 계속 다시 넣고 있지 않나요? 넣기 전에 if e not in " + Receiver(block) + ":으로 확인하세요.");
                                 items.Add(item); sim.Board.Record("append", items, item, robot.Id, sim.Time);
                                 pc++; break;
                             }

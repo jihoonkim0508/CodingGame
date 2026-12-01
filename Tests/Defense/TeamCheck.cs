@@ -76,7 +76,7 @@ static class TeamCheck
         Assert(PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("for r in get_robots():\n    if r.role == Robot.Utility:\n        break")).Contains("if r.role == Robot.Utility:"), "r.role and Robot.Utility");
         Assert(PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
 
-        Lists(); Dicts(); SharedBoard(); WeakPoints(); Robots(); PrioritySnippet(); Wave41();
+        Lists(); Dicts(); SharedBoard(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet(); Wave41();
         Console.WriteLine($"Team checks passed: {checks} ({wave41})");
     }
     static PythonTreeCompiler.Shared Shared(string board) { PythonTreeCompiler.CompileBoard(TutorialAnswers.Parse(board), out var shared); return shared; }
@@ -134,6 +134,18 @@ static class TeamCheck
         var r2 = Robot(swap, RobotRole.Ranged, new Vector2(3, 3), "wait(.5)\nif limit == 1:\n    shoot(get_nearest_enemy())\n");
         swap.Start(); Seconds(swap, 1);
         Assert(r2.Executions == 1, "assigning a board name writes the board's");
+    }
+    // 4-1 without `if e not in jobs:` in a loop that never waits: the append faults at the list's limit with a lesson, so the
+    // list and the board's notes (one card each) stop growing instead of ~20 a tick for ever.
+    static void Unguarded()
+    {
+        var sim = Make(Group(EnemyType.Normal, 1));
+        sim.ApplyBoard(TutorialAnswers.Parse(Board));
+        var bot = Robot(sim, RobotRole.Utility, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n");
+        sim.Start(); Seconds(sim, 1);
+        Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("if e not in jobs:"), "an unguarded append loop faults within 1 s, pointing to the guard: " + bot.Program.Fault);
+        Assert(sim.Board.Variables["jobs"].Items.Count == DefenseProgram.MaxListItems && sim.Board.Notes.Count == DefenseProgram.MaxListItems,
+            $"the board stays bounded: jobs {sim.Board.Variables["jobs"].Items.Count}, notes {sim.Board.Notes.Count}");
     }
     // e.weak_point(): queue front, stack top, a tree's leftmost living leaf, any other enemy itself.
     static void WeakPoints()
