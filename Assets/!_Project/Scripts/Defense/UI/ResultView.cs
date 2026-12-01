@@ -140,7 +140,7 @@ namespace CodingGame.Defense
                 LayoutRebuilder.ForceRebuildLayoutImmediate(preview.Rect);
                 var count = made.count; count.gameObject.SetActive(true);
                 count.rectTransform.anchoredPosition = new Vector2(x + w + 30, -y - h * .5f); count.rectTransform.sizeDelta = new Vector2(48, h);
-                count.text = "x" + n;
+                count.text = ""; // a block is unlimited once handed out (DefenseSimulation.Available): no count beside it
                 x += w + 60; rowHeight = Mathf.Max(rowHeight, h);
                 popping.Add(copy); popping.Add(count.rectTransform);
             }

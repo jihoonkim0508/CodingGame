@@ -1044,7 +1044,8 @@ MonoBehaviour:
       speaker: "\uB514\uBC84"
       text: "\uB9E8 \uC704\uC5D0 \uC0C8 \uC904\uC744 \uB123\uC5B4 \uB1A8\uC5B4. <b>`len(jobs)`</b>\uB294
         `jobs`\uC5D0 \uB4E0 \uAC12\uC758 <b>\uAC1C\uC218</b>\uC57C.\n0\uBCF4\uB2E4
-        \uD06C\uBA74, \uD560 \uC77C\uC774 \uC788\uB2E4\uB294 \uB73B\uC774\uC9C0!"
+        \uD06C\uBA74 \uD560 \uC77C\uC774 \uC788\uB2E4\uB294 \uB73B! \uC548\uCABD\uC740
+        2-5\xB73-1\uC5D0\uC11C \uBCF8 \uBC18\uBCF5\uC774\uC57C."
       focusKeys:
       - Editor.Code.Line.1/1
       highlightKeys: []
@@ -1553,9 +1554,11 @@ MonoBehaviour:
     pointerKey: 
     autoSelectSlot: 
     hintCode: "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n       
-      while not target.is_dead():\n            shoot(target)\n    for enemy in get_enemies():\n       
-      if enemy.reflecting:\n            continue\n        target = enemy.front()\n       
-      if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        shoot(target)"
+      while not target.is_dead():\n            if target.distance(get_my_pos()) >
+      my_attack_range():\n                break\n            shoot(target)\n    for
+      enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n       
+      target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
+      target = enemy.top()\n        shoot(target)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
