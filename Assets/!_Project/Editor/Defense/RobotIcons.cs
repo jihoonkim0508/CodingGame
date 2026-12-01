@@ -65,10 +65,6 @@ namespace CodingGame.Defense.Editor
             var actor = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             var cameraObject = new GameObject("Icon camera"); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(cameraObject, scene);
             var lightObject = new GameObject("Icon light"); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lightObject, scene);
-            var target = new RenderTexture(Size, Size, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
-            var image = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
-            var previous = RenderTexture.active;
-            Camera camera = null;
             try
             {
                 // The model only: the health bar (under "Health") and the attack beam are battle overlays, not the robot.
@@ -84,7 +80,7 @@ namespace CodingGame.Defense.Editor
                 foreach (var r in renderers) bounds.Encapsulate(r.bounds);
                 var light = lightObject.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.2f;
                 lightObject.transform.rotation = Quaternion.Euler(40, -25, 0);
-                camera = cameraObject.AddComponent<Camera>();
+                var camera = cameraObject.AddComponent<Camera>();
                 camera.scene = scene; camera.overrideSceneCullingMask = EditorSceneManager.GetSceneCullingMask(scene);
                 camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Color.clear;
                 camera.orthographic = true; camera.aspect = 1; camera.orthographicSize = Mathf.Max(bounds.extents.y, bounds.extents.x, bounds.extents.z * .8f) * 1.22f; // room for the tilted view: a tight fit cut off tall heads (and the long raptor)
@@ -92,18 +88,9 @@ namespace CodingGame.Defense.Editor
                 camera.transform.position = bounds.center + new Vector3(.45f, .4f, 1).normalized * (bounds.size.magnitude * 2);
                 camera.transform.LookAt(bounds.center);
                 camera.nearClipPlane = .01f; camera.farClipPlane = bounds.size.magnitude * 5;
-                camera.targetTexture = target; camera.Render();
-                RenderTexture.active = target;
-                image.ReadPixels(new Rect(0, 0, Size, Size), 0, 0); image.Apply();
-                return image.EncodeToPNG();
+                return EditorCapture.Render(camera, Size, Size, alpha: true, antiAliasing: 4);
             }
-            finally
-            {
-                RenderTexture.active = previous;
-                if (camera) camera.targetTexture = null;
-                target.Release(); Object.DestroyImmediate(target); Object.DestroyImmediate(image);
-                EditorSceneManager.ClosePreviewScene(scene);
-            }
+            finally { EditorSceneManager.ClosePreviewScene(scene); }
         }
     }
 }

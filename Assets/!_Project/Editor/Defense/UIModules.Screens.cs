@@ -47,7 +47,7 @@ namespace CodingGame.Defense.Editor
             Debug.Log("[UIScreenModules] stage map and title modules, UI.unity and the edit scenes built");
         }
 
-        static Scene Open(string name) => EditorSceneManager.OpenScene(Scenes + name + ".unity", OpenSceneMode.Single);
+        static Scene Open(string name) => DevTest.OpenSceneAlone(Scenes + name + ".unity");
         static void Save(Scene scene) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); }
         static T[] All<T>(Scene scene) where T : Component => scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).ToArray();
         static GameObject Load(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -243,7 +243,7 @@ namespace CodingGame.Defense.Editor
             finally { Object.DestroyImmediate(root.gameObject); }
         }
 
-        // 디버's box (UIRequests9.BuildGuideDialogue's) as a module: its view and controller; nested in the map's canvas it keeps
+        // 디버's box (a copy of the battle's dialogue box) as a module: its view and controller; nested in the map's canvas it keeps
         // its own drawing order (25, over the cards and badges).
         public static void GuideParts(GameObject root)
         {
@@ -362,7 +362,7 @@ namespace CodingGame.Defense.Editor
             Check(prefabs.Length > 0, "no prefabs for " + path);
             var defense = Open("Defense");
             Check(EditorSceneManager.SaveScene(defense, path, true), path + " not saved");
-            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var scene = DevTest.OpenSceneAlone(path);
             // The battle camera's rig (WorldModules.CameraPrefab) and the light stay, as plain objects.
             foreach (var root in scene.GetRootGameObjects().Where(g => !g.GetComponentsInChildren<Camera>(true).Any(c => c.CompareTag("MainCamera")) && g.name != "Directional Light")) Object.DestroyImmediate(root);
             foreach (var root in scene.GetRootGameObjects().Where(PrefabUtility.IsOutermostPrefabInstanceRoot)) PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);

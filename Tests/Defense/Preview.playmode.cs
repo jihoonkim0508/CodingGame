@@ -17,30 +17,41 @@ void Show(params CodingGame.BlockCoding.CodeBlock[] blocks)
 }
 void Status() => preview.SendMessage("RefreshStatus");
 void Advance(float seconds) => preview.SendMessage("AdvancePreview",seconds);
+// A robot of this role at the first free spot of the map.
+bool Place(CodingGame.Defense.RobotRole role)
+{
+    int index=Enumerable.Range(0,battle.RobotDefinitions.Count).First(i=>battle.DefinitionRole(i)==role);
+    var spec=battle.RobotDefinition(index).stats;
+    for(float x=-12;x<12;x+=.5f) for(float y=-8;y<8;y+=.5f)
+        if(battle.Simulation.PlacementError(spec,new System.Numerics.Vector2(x,y))==null&&battle.PlaceRobot(index,new UnityEngine.Vector3(x,0,y))) return true;
+    return false;
+}
 try
 {
     battle.EditorStartSession(2, 1, false, new CodingGame.Defense.DefenseTestOptions { tutorial = false, tutorialInput = false, inventoryLimit = false, unlockAll = true }); // sandbox: Stage 1 locks robots and placement for teaching
-    Check(battle.PlaceRobot(2,new UnityEngine.Vector3(-9.6f,0,0.8f)),"place authored tank");
+    Check(Place(CodingGame.Defense.RobotRole.Tank),"place tank");
     battle.SelectRobot(battle.SelectedId); battle.DevelopSelected();
-    battle.Simulation.GrantBlock(CodingGame.BlockCoding.BlockKind.Buff,1);
+    battle.Simulation.GrantBlock(CodingGame.BlockCoding.BlockKind.Block,1);
     string stock = Stock(); var time = battle.Simulation.Time; var baseHealth = battle.Simulation.BaseHealth;
     var actualTank = battle.Simulation.Robots.Single(); var health = actualTank.Health;
     Show(); Status();
-    Check(label.text.Contains("코드 없음")&&label.text.Contains("저지 비활성"),"empty tank status");
+    Check(label.text.Contains("코드 없음"),"empty tank status");
     Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
-    preview.PreviewSimulation.Advance(4.5); Status(); // the three enemies come 1.4 s apart
-    Check(label.text.Contains("저지 3/3")&&label.text.Contains("한도 도달"),"occupied capacity status");
-    Check(label.text.Contains("함수 끝"),"ended function named apart from body blocking");
-    Check(preview.PreviewSimulation.Enemies.All(e=>e.BlockedBy!=0&&e.Position.X>0),"authored preview enemies intercepted");
+    // The three enemies come 1.4 s apart; the tank holds the road by its role (the first at its shield, the others queued
+    // behind), and three held wear its guard of 10 for less than 10 s in all by 3.5 s (DefenseSimulation.Guard).
+    preview.PreviewSimulation.Advance(3.5); Status();
+    Check(label.text.Contains("함수 끝"),"ended function named apart from the tank's hold");
+    Check(preview.PreviewSimulation.Enemies.Count==3&&preview.PreviewSimulation.Enemies.All(e=>e.BlockedBy!=0&&e.Position.X>0),"preview enemies held in front of the tank");
     UnityEngine.Canvas.ForceUpdateCanvases(); label.ForceMeshUpdate();
     // preferred size ignores auto sizing; the rendered bounds are what must fit.
     Check(label.textBounds.size.y<=label.rectTransform.rect.height&&label.textBounds.size.x<=label.rectTransform.rect.width,"status fits authored panel");
     preview.SendMessage("ResetPreview"); Status();
-    Check(preview.PreviewSimulation.Robots.Count==1&&preview.PreviewSimulation.Enemies.Count==0&&label.text.Contains("저지 비활성"),"loop resets stance and actors");
-    preview.PreviewSimulation.Advance(4.5); Status();
-    Check(label.text.Contains("저지 3/3"),"loop restores blocking through code execution");
+    Check(preview.PreviewSimulation.Robots.Count==1&&preview.PreviewSimulation.Robots.Single().Executions==0&&preview.PreviewSimulation.Enemies.Count==0,"reset starts a clean robot without actors");
+    preview.PreviewSimulation.Advance(3.5);
+    var holder=preview.PreviewSimulation.Robots.Single();
+    Check(preview.PreviewSimulation.Enemies.Count(e=>e.BlockedBy==holder.Id)==3,"a restarted demo holds the road again");
     var held=preview.PreviewSimulation;
-    held.Robots.Single().Health=1e6f; // the preview's enemies hit as hard as the wave's; this check is about the reset, not the tank's death
+    holder.Spec.guard=1e6f; holder.Guard=holder.MaxGuard; // the guard would break and let them walk on; this check is about the reset
     for(int i=0;i<100;i++) Advance(.1f);
     Check(preview.PreviewSimulation==held&&held.Time>12&&held.Enemies.Count==3,"living blocked enemies are not reset after eight seconds");
     // Enemies spawn inside the tank's range, so a short wait still reaches the next command before anything walks out of reach.
@@ -48,7 +59,7 @@ try
         new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
     var waiting=preview.PreviewSimulation;
     for(int i=0;i<12;i++) Advance(.1f);
-    Check(preview.PreviewSimulation==waiting&&waiting.Robots.Single().BlockingEnabled,"wait reaches next command without forced reset");
+    Check(preview.PreviewSimulation==waiting&&waiting.Robots.Single().Program.CompletedRuns>0,"wait reaches next command without forced reset");
     Show();var empty=preview.PreviewSimulation;
     Advance(.01f);
     Check(preview.PreviewSimulation==empty&&empty.Spawned==0,"pending spawns do not start restart timer");
@@ -73,25 +84,18 @@ try
     Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Wait,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Number,"5")),
         new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
     preview.PreviewSimulation.Advance(.25); Status();
-    Check(label.text.Contains("wait")&&label.text.Contains("저지 비활성"),"wait before block reports inactive stance");
-    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Buff));
-    preview.PreviewSimulation.Advance(.25); Status();
-    Check(label.text.Contains("호환되지 않는 명령"),"incompatible command explained");
+    Check(label.text.Contains("wait"),"wait before block reports the wait");
     // The demo calls the function again whenever it ends (the user's choice), and new code starts the demo over.
     Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
     var once=preview.PreviewSimulation; once.Robots.Single().Health=1e6f;
     for(int i=0;i<40;i++) Advance(.1f);
     Check(preview.PreviewSimulation==once&&once.Robots.Single().Program.CompletedRuns>1,"function is called again whenever it ends");
     editor.Panel.LoadProgram("guard",new CodingGame.BlockCoding.CodeBlock[0]); Advance(.01f);
-    Check(preview.PreviewSimulation!=once&&!preview.PreviewSimulation.Robots.Single().BlockingEnabled&&preview.PreviewSimulation.Enemies.Count==0,"new code starts the demo over with a clean robot");
+    Check(preview.PreviewSimulation!=once&&preview.PreviewSimulation.Robots.Single().Executions==0&&preview.PreviewSimulation.Enemies.Count==0,"new code starts the demo over with a clean robot");
     Check(Stock()==stock&&battle.Simulation.Time==time&&battle.Simulation.BaseHealth==baseHealth&&actualTank.Health==health,
         "preview does not consume actual inventory, time or health");
     // A shooter's preview puts a yellow crosshair over the enemy its shot went at; a restart takes it away.
-    int shooterIndex=Enumerable.Range(0,battle.RobotDefinitions.Count).First(i=>battle.DefinitionRole(i)==CodingGame.Defense.RobotRole.Ranged);
-    var shooterSpec=battle.RobotDefinition(shooterIndex).stats; bool placed=false;
-    for(float x=-12;x<12&&!placed;x+=.5f) for(float y=-8;y<8&&!placed;y+=.5f)
-        placed=battle.Simulation.PlacementError(shooterSpec,new System.Numerics.Vector2(x,y))==null&&battle.PlaceRobot(shooterIndex,new UnityEngine.Vector3(x,0,y));
-    Check(placed,"place shooter");
+    Check(Place(CodingGame.Defense.RobotRole.Ranged),"place shooter");
     battle.SelectRobot(battle.SelectedId); battle.DevelopSelected();
     Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Attack,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
     var aiming=preview.PreviewSimulation;

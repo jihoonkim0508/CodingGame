@@ -68,7 +68,7 @@ namespace CodingGame.Defense.Editor
         static bool Named(string name, out BlockKind kind) { kind = 0; return name.Length > 0 && char.IsLetter(name[0]) && Enum.TryParse(name, out kind); }
         static void Check(List<string> failures, System.Text.StringBuilder log)
         {
-            EditorSceneManager.OpenScene("Assets/!_Project/Scenes/Defense.unity", OpenSceneMode.Single);
+            DevTest.OpenSceneAlone("Assets/!_Project/Scenes/Defense.unity");
             var panel = Object.FindObjectsByType<CommandCodingPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var seen = new HashSet<BlockKind>();
             foreach (var item in panel.Palette)

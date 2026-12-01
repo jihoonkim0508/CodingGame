@@ -130,13 +130,11 @@ namespace CodingGame.Defense.Editor
         {
             var pose = (camera.transform.position, camera.transform.rotation); var rect = camera.rect;
             camera.transform.SetPositionAndRotation(view.position, view.rotation); camera.rect = new Rect(0, 0, 1, 1);
-            var target = RenderTexture.GetTemporary(1920, 1080, 24);
-            camera.targetTexture = target; camera.Render(); RenderTexture.active = target;
-            var image = new Texture2D(1920, 1080, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); image.Apply();
-            RenderTexture.active = null; camera.targetTexture = null; RenderTexture.ReleaseTemporary(target);
-            camera.transform.SetPositionAndRotation(pose.Item1, pose.Item2); camera.rect = rect;
+            byte[] png;
+            try { png = EditorCapture.Render(camera, 1920, 1080); }
+            finally { camera.transform.SetPositionAndRotation(pose.Item1, pose.Item2); camera.rect = rect; }
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-            System.IO.File.WriteAllBytes(path, image.EncodeToPNG()); Object.DestroyImmediate(image);
+            System.IO.File.WriteAllBytes(path, png);
         }
 
         // The box corners of every renderer of the map but the blueprint backdrop (far larger than the map). Per renderer, not one

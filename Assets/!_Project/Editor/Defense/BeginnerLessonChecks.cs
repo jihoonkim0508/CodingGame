@@ -179,7 +179,7 @@ namespace CodingGame.Defense.Editor
             }
             if (result.StartsWith("FAIL")) Debug.LogError(result); else Debug.Log(result);
             // A batchmode run (a worktree without the open editor) ends with the result.
-            if (Application.isBatchMode) EditorApplication.Exit(result.StartsWith("FAIL") ? 1 : 0);
+            if (Application.isBatchMode) EditorApplication.Exit(result.StartsWith("PASS") ? 0 : 1); // INTERRUPTED is not a pass
         }
 
         static void Advance()
@@ -718,29 +718,8 @@ namespace CodingGame.Defense.Editor
 
         static void CaptureBoss(DefenseBattle battle, string path)
         {
-            var camera = Field<Camera>(battle, "battleCamera");
-            var priorTarget = camera.targetTexture;
-            var priorActive = RenderTexture.active;
-            var target = RenderTexture.GetTemporary(1920, 1080, 24);
-            Texture2D image = null;
-            try
-            {
-                camera.targetTexture = target;
-                camera.Render();
-                RenderTexture.active = target;
-                image = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-                image.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
-                image.Apply();
-                File.WriteAllBytes(path, image.EncodeToPNG());
-            }
+            try { File.WriteAllBytes(path, EditorCapture.Render(Field<Camera>(battle, "battleCamera"), 1920, 1080)); }
             catch (Exception error) { Log("Boss screenshot unavailable: " + error.Message); }
-            finally
-            {
-                camera.targetTexture = priorTarget;
-                RenderTexture.active = priorActive;
-                if (image) UnityEngine.Object.DestroyImmediate(image);
-                RenderTexture.ReleaseTemporary(target);
-            }
         }
 
         static void PlaceBest(DefenseBattle battle, int robot)

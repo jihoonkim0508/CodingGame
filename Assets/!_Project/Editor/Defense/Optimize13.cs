@@ -13,277 +13,35 @@ using Object = UnityEngine.Object;
 
 namespace CodingGame.Defense.Editor
 {
-    // 13차 optimizations (Docs/MDA_고도화.md 124~141), one commit each. Each Apply bakes its change into scenes, prefabs or
-    // import settings ahead of time (what the Inspector would do); Verify checks every item applied so far.
+    // 13차 optimizations (Docs/MDA_고도화.md 124~164), one commit each, baked into scenes, prefabs and import settings by
+    // one-off appliers (gone since; git history has them). Verify checks every item is still in place.
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.Optimize13.Verify   (exits 0 or 1)
     public static class Optimize13
     {
         const string TitleScene = "Assets/!_Project/Scenes/Title.unity", Log = "TestResults/Editor/optimize.log";
 
-        // Opens a scene beside whatever is open (the user's scene stays as it is), edits it, saves it and closes it again.
-        static void EditScene(string path, Action<Scene> edit)
-        {
-            var scene = SceneManager.GetSceneByPath(path);
-            bool opened = !scene.isLoaded;
-            if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-            else if (scene.isDirty) throw new InvalidOperationException(path + " has unsaved changes; save or revert them first.");
-            try { edit(scene); EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); }
-            finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
-        }
         static IEnumerable<T> All<T>(Scene scene) where T : Component =>
             scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true));
+        const string StageScene = "Assets/!_Project/Scenes/Stage.unity", DefenseScene = "Assets/!_Project/Scenes/Defense.unity";
+        const string BossAura = "Assets/!_Project/Resources/Effects/BossAura.prefab";
+        const string Modules = "Assets/!_Project/ArtScripts/MapPainter/Generated/Modules";
 
-        // 124: the title's embers re-mesh every frame; on their own canvas only they rebuild, not the whole title canvas.
-        // The title draws no meshes, so its camera needs no depth or colour copy and no shadows.
-        public static void Title124() => EditScene(TitleScene, scene =>
-        {
-            foreach (var embers in All<TitleAtmosphere>(scene))
-                if (!embers.GetComponent<Canvas>()) embers.gameObject.AddComponent<Canvas>();
-            foreach (var camera in All<Camera>(scene)) Lean(camera);
-        });
-
-        // 125: the stage map's UI (island cards, locks, seals, the "여기야!" pointer, the DEV line and 디버's box) saved in
-        // Stage.unity instead of built at load; since 2026-11-29 they are UI modules (UIScreenModules.BuildStageMap).
-        const string StageScene = "Assets/!_Project/Scenes/Stage.unity";
-        public static void StageMap125() => UIScreenModules.BuildStageMap();
-
-        // 126: the battle turned about 195 body texts into Pretendard Bold when it started (UITheme.BoldBody over the scene);
-        // the scene now saves them that way and the battle no longer re-meshes them at load.
-        const string DefenseScene = "Assets/!_Project/Scenes/Defense.unity";
-        public static void BodyFont126() => EditScene(DefenseScene, scene =>
-        {
-            foreach (var text in ToBold(scene))
-            {
-                text.font = UITheme.Bold; text.fontStyle &= ~TMPro.FontStyles.Bold;
-                EditorUtility.SetDirty(text);
-                if (PrefabUtility.IsPartOfPrefabInstance(text)) PrefabUtility.RecordPrefabInstancePropertyModifications(text);
-            }
-        });
-        // The texts UITheme.BoldBody would change.
+        // 126: the texts UITheme.BoldBody would change (the battle's body texts are saved in Pretendard Bold).
         static TMPro.TMP_Text[] ToBold(Scene scene) => All<TMPro.TMP_Text>(scene).Where(text => text.font && text.font != UITheme.Bold &&
             text.font != UITheme.Display && text.font != UITheme.Lines && text.fontSharedMaterial == text.font.material).ToArray();
-
-        // 132: the goal banner bobs every frame (DefensePlayerHUD.AnimateGoal); on its own canvas only it is rebuilt.
-        public static void HudCanvases132() => EditScene(DefenseScene, scene =>
-        {
-            var goal = GoalBanner(scene);
-            if (!goal.GetComponent<Canvas>()) goal.gameObject.AddComponent<Canvas>();
-        });
+        // 132: the goal banner (it bobs every frame) on its own canvas.
         static Transform GoalBanner(Scene scene) => All<TargetView>(scene).First().Bar; // the TargetUI module's bar (UIModules)
 
-        // 127/128: what the battle built or restyled when it started (UIRuntimeDiff: the core bar, the status line, next-wave label,
-        // goal banner and robot photos, the dock's layout, the code editor's top row, the preview frame, the tutorial pointer)
-        // is built here once and saved with the scene; at run time those components skip it.
-        public static void BattleUI128() => EditScene(DefenseScene, scene =>
-        {
-            // (The core bar it once placed over the scene's core is a world object since 2026-11-28, DefenseCoreHealthBar.)
-            var battle = All<DefenseBattle>(scene).First();
-            // What the HUD built the first time it needed it (the wave call, combat numbers, the leak glow, Play buttons,
-            // the result banner and stars, 디버's corner, debrief cards, the Esc menu, the stage-restart button).
-            SaveSprite("LeakEdgeGlow", FeedbackView.EdgeGlowTexture()); // the FeedbackUI module's leak glow
-            SaveSprite("PlayTriangle", CodeChipView.PlayTriangleTexture()); // the code chips' ▶ (CodeChipUI)
-            var guideSurprised = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/UI/Learning/GuideRobotSurprised.png"); // the boss warning's 디버
-            // 127: the system alarm (1-1's boot alert) and the boss warning, with their textures and the alarm's letter
-            // material as assets.
-            var alarmGlow = AlarmGlow();
-            var circle = SaveSprite("AlertCircle", TutorialSystemAlert.CircleTexture());
-            var sign = SaveSprite("AlertTriangle", TutorialSystemAlert.TriangleTexture());
-            var vignette = SaveSprite("AlertVignette", TutorialSystemAlert.VignetteTexture());
-            foreach (var alert in All<TutorialSystemAlert>(scene)) { alert.Bake(circle, sign, vignette, alarmGlow); EditorUtility.SetDirty(alert); }
-            var warning = All<DefenseBossWarning>(scene).FirstOrDefault();
-            if (!warning)
-            {
-                warning = new GameObject("BossWarning").AddComponent<DefenseBossWarning>();
-                SceneManager.MoveGameObjectToScene(warning.gameObject, scene);
-            }
-            warning.Bake(SaveTexture("BossHazard", DefenseBossWarning.HazardTexture()), guideSurprised);
-            EditorUtility.SetDirty(warning);
-            Wire(battle, "bossWarning", warning);
-            foreach (var dock in All<DefensePlacementDock>(scene)) dock.Layout();
-            foreach (var preview in All<DefenseAttackPreview>(scene)) preview.Bake();
-            foreach (var pointer in All<TutorialPointer>(scene)) pointer.Bake();
-            // Changes on prefab instances (the code editor, the tutorial overlay) are kept as overrides.
-            foreach (var component in All<Component>(scene).Where(c => c && PrefabUtility.IsPartOfPrefabInstance(c)))
-                PrefabUtility.RecordPrefabInstancePropertyModifications(component);
-        });
-
-        // (The pooled UI health bars it once baked into the battle and the code preview are world objects since 2026-11-28,
-        // DefenseWorldBar; the actors' prefabs keep only the bar's anchor.)
-        static void Wire(Object target, string field, Object value)
-        {
-            var so = new SerializedObject(target); so.FindProperty(field).objectReferenceValue = value; so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        // The stage map's lock barriers and purification fields (meshes and materials made per island at load) saved in
-        // Stage.unity with their meshes and materials in one asset; the boss's violet aura (motes, light, halo) as a prefab
-        // copied onto the boss. Rerunnable.
-        const string StageEffects = "Assets/!_Project/Resources/ArtScripts/StageSelection/StageEffects.asset", BossAura = "Assets/!_Project/Resources/Effects/BossAura.prefab";
-        public static void StageVisuals()
-        {
-            EditScene(StageScene, scene =>
-            {
-                var islands = All<Renderer>(scene).Where(r => r.gameObject.activeInHierarchy && r.gameObject.name == "Stage").OrderBy(r => r.transform.position.x).ToArray();
-                foreach (var island in islands)
-                {
-                    foreach (var old in island.GetComponentsInChildren<CodingGame.StageMap.StageLockVisual>(true)) Object.DestroyImmediate(old.gameObject);
-                    foreach (var old in island.GetComponentsInChildren<CodingGame.StageMap.StagePurificationVisual>(true)) Object.DestroyImmediate(old.gameObject);
-                }
-                AssetDatabase.DeleteAsset(StageEffects);
-                var palette = Resources.Load<CodingGame.StageMap.StageMaterialPalette>("StageMaterialPalette");
-                Object container = null;
-                void Keep(Object made, string name)
-                {
-                    made.name = name;
-                    if (!container) { AssetDatabase.CreateAsset(made, StageEffects); container = made; }
-                    else AssetDatabase.AddObjectToAsset(made, container);
-                }
-                for (int i = 0; i < islands.Length; i++)
-                {
-                    var node = NodeOf(islands[i]);
-                    node.Configure(i + 1, palette);
-                    var barrier = node.GetComponentInChildren<CodingGame.StageMap.StageLockVisual>(true);
-                    var field = node.GetComponentInChildren<CodingGame.StageMap.StagePurificationVisual>(true);
-                    var b = new SerializedObject(barrier); var f = new SerializedObject(field);
-                    Keep(b.FindProperty("wallMesh").objectReferenceValue, $"Stage {i + 1} lock wall");
-                    Keep(b.FindProperty("barrierMaterial").objectReferenceValue, $"Stage {i + 1} lock hologram");
-                    Keep(b.FindProperty("lineMaterial").objectReferenceValue, $"Stage {i + 1} lock outline");
-                    Keep(f.FindProperty("field").objectReferenceValue, $"Stage {i + 1} purified field");
-                    Keep(f.FindProperty("material").objectReferenceValue, $"Stage {i + 1} purified mint");
-                    barrier.MarkBaked(); field.MarkBaked();
-                    EditorUtility.SetDirty(barrier); EditorUtility.SetDirty(field);
-                }
-                static CodingGame.StageMap.StageNode NodeOf(Renderer r) => r.GetComponent<CodingGame.StageMap.StageNode>() ?? r.gameObject.AddComponent<CodingGame.StageMap.StageNode>();
-                AssetDatabase.SaveAssets();
-            });
-            if (!AssetDatabase.IsValidFolder("Assets/!_Project/Resources/Effects")) AssetDatabase.CreateFolder("Assets/!_Project/Resources", "Effects");
-            var root = new GameObject("BossAura");
-            try
-            {
-                DefenseBossAura.Build(root.transform, out _, out var halo, out var haloMaterial);
-                const string haloPath = "Assets/!_Project/Resources/Effects/BossAuraHalo.mat";
-                AssetDatabase.DeleteAsset(haloPath); AssetDatabase.CreateAsset(haloMaterial, haloPath);
-                halo.sharedMaterial = haloMaterial;
-                PrefabUtility.SaveAsPrefabAsset(root, BossAura);
-            }
-            finally { Object.DestroyImmediate(root); }
-            Debug.Log("[Optimize13] stage visuals and boss aura saved");
-        }
-
-        // The alarm banner's letters: the heading font's material with a red glow, outline and drop.
-        static Material AlarmGlow()
-        {
-            const string path = "Assets/!_Project/Resources/UI/AlarmGlow.mat";
-            var glow = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (!glow) { glow = new Material(UITheme.Display.material); AssetDatabase.CreateAsset(glow, path); }
-            TutorialSystemAlert.Glow(glow); EditorUtility.SetDirty(glow);
-            return glow;
-        }
-        // A tiling texture (the boss warning's hazard stripes scroll over it), saved once in Resources/LearningSkins.
-        static Texture2D SaveTexture(string name, Texture2D texture)
-        {
-            string path = "Assets/!_Project/Resources/LearningSkins/" + name + ".png";
-            File.WriteAllBytes(path, texture.EncodeToPNG());
-            AssetDatabase.ImportAsset(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.Default; importer.mipmapEnabled = false; importer.wrapMode = TextureWrapMode.Repeat;
-            importer.filterMode = FilterMode.Bilinear; importer.textureCompression = TextureImporterCompression.Uncompressed; importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        }
-        // A texture the game used to draw at load, saved once as a sprite in Resources/LearningSkins.
-        static Sprite SaveSprite(string name, Texture2D texture)
-        {
-            string path = "Assets/!_Project/Resources/LearningSkins/" + name + ".png";
-            File.WriteAllBytes(path, texture.EncodeToPNG()); Object.DestroyImmediate(texture);
-            AssetDatabase.ImportAsset(path);
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single; importer.mipmapEnabled = false;
-            importer.wrapMode = TextureWrapMode.Clamp; importer.alphaIsTransparency = true; importer.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        }
-
-        // 160: the battle maps (floor, road, props) cast no shadows; only robots and enemies do. The shadow map drew about 350
-        // map renderers in every cascade for shadows that mostly fall on the map itself. The modules too, so maps painted later
-        // keep it.
-        const string Modules = "Assets/!_Project/Resources/ArtScripts/MapPainter/Generated/Modules";
-        public static void MapShadows160()
-        {
-            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { Modules }))
-            {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                var root = PrefabUtility.LoadPrefabContents(path);
-                try { if (NoShadows(root.GetComponentsInChildren<Renderer>(true)) > 0) PrefabUtility.SaveAsPrefabAsset(root, path); }
-                finally { PrefabUtility.UnloadPrefabContents(root); }
-            }
-            EditScene(DefenseScene, scene => { foreach (var map in All<Art.MapPainter.ModularMapRoot>(scene)) NoShadows(map.GetComponentsInChildren<Renderer>(true)); });
-        }
-        static int NoShadows(IEnumerable<Renderer> renderers)
-        {
-            int changed = 0;
-            foreach (var renderer in renderers.Where(r => r.shadowCastingMode != ShadowCastingMode.Off))
-            {
-                renderer.shadowCastingMode = ShadowCastingMode.Off; changed++;
-                if (PrefabUtility.IsPartOfPrefabInstance(renderer)) PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
-                EditorUtility.SetDirty(renderer);
-            }
-            return changed;
-        }
-
-        // 138: the big textures compressed (BC7 on PC, a quarter of RGBA32). Block compression needs sides that are multiples of
-        // 4, so an image that is not is padded first by repeating its edge pixels (a sprite's 9-slice borders move with it; a
-        // sheet pads right and up so its sprite rects stay); a plain texture is scaled to a power of two instead, which keeps a
-        // tiling texture seamless. One wider than its import limit keeps its size. Images under 256 px stay as they are.
+        // 138: the big textures import compressed (BC7 on PC). Those that import uncompressed: set so, or set to compress with
+        // sides that are not multiples of 4. Not one with mipmaps whose sides are not powers of two: Unity keeps those
+        // uncompressed (CoreHealthSegmentFrame, 0.4 MB, mipmapped to stay smooth when drawn small). Images under 256 px stay.
         const int SmallTexture = 256;
-        public static void Textures138()
-        {
-            foreach (var path in UnpackedTextures().ToArray())
-            {
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                importer.GetSourceTextureWidthAndHeight(out int width, out int height);
-                int padX = (4 - width % 4) % 4, padY = (4 - height % 4) % 4;
-                if (importer.textureType != TextureImporterType.Sprite) importer.npotScale = TextureImporterNPOTScale.ToNearest;
-                else if (padX + padY > 0)
-                {
-                    bool sheet = importer.spriteImportMode == SpriteImportMode.Multiple;
-                    int left = sheet ? 0 : padX / 2, bottom = sheet ? 0 : padY / 2;
-                    PadImage(path, width, height, left, bottom, padX, padY);
-                    var border = importer.spriteBorder;
-                    if (!sheet && border != Vector4.zero) importer.spriteBorder = border + new Vector4(left, bottom, padX - left, padY - bottom);
-                    width += padX; height += padY;
-                }
-                if (Mathf.Max(width, height) > importer.maxTextureSize) importer.maxTextureSize = 4096;
-                importer.textureCompression = TextureImporterCompression.CompressedHQ;
-                importer.SaveAndReimport();
-            }
-        }
-        // Those that import uncompressed: set so, or set to compress with sides that are not multiples of 4. Not one with mipmaps
-        // whose sides are not powers of two: Unity keeps those uncompressed (CoreHealthSegmentFrame, 0.4 MB, mipmapped to stay
-        // smooth when drawn small).
         static IEnumerable<string> UnpackedTextures() => AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/!_Project" }).Select(AssetDatabase.GUIDToAssetPath)
             .Where(p => p.EndsWith(".png") && AssetImporter.GetAtPath(p) is TextureImporter i && !i.GetPlatformTextureSettings("Standalone").overridden
                 && SourceSize(i) >= SmallTexture && !(i.mipmapEnabled && !PowerOfTwo(i)) && AssetDatabase.LoadAssetAtPath<Texture2D>(p) is var t && t
                 && !UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(t.format));
         static bool PowerOfTwo(TextureImporter importer) { importer.GetSourceTextureWidthAndHeight(out int w, out int h); return Mathf.IsPowerOfTwo(w) && Mathf.IsPowerOfTwo(h); }
         static int SourceSize(TextureImporter importer) { importer.GetSourceTextureWidthAndHeight(out int w, out int h); return Mathf.Max(w, h); }
-        static void PadImage(string path, int width, int height, int left, int bottom, int padX, int padY)
-        {
-            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
-            source.LoadImage(File.ReadAllBytes(path));
-            if (source.width != width || source.height != height) throw new InvalidOperationException($"{path}: {source.width}x{source.height}, import says {width}x{height}");
-            var from = source.GetPixels32();
-            int w = width + padX, h = height + padY;
-            var to = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-            {
-                int row = Mathf.Clamp(y - bottom, 0, height - 1) * width;
-                for (int x = 0; x < w; x++) to[y * w + x] = from[row + Mathf.Clamp(x - left, 0, width - 1)];
-            }
-            var padded = new Texture2D(w, h, TextureFormat.RGBA32, false, true);
-            padded.SetPixels32(to); padded.Apply();
-            File.WriteAllBytes(path, padded.EncodeToPNG());
-            Object.DestroyImmediate(source); Object.DestroyImmediate(padded);
-        }
-
-        // (164's Esc menu with its anti-aliasing row is the EscMenuUI module now, UIModules.)
 
         // 162: how far the battle camera sees the ground of a map: the farthest cell corner from where the camera stands (URP fades
         // shadows by the distance from the camera, over the last cascadeBorder of the shadow distance).
@@ -297,15 +55,6 @@ namespace CodingGame.Defense.Editor
                     far = Mathf.Max(far, Vector3.Distance(eye, p));
                 }
             return far;
-        }
-
-        // A camera that needs neither the depth nor the opaque texture nor shadows (no shader samples them).
-        static void Lean(Camera camera)
-        {
-            var data = camera.GetUniversalAdditionalCameraData();
-            data.requiresDepthOption = CameraOverrideOption.Off; data.requiresColorOption = CameraOverrideOption.Off;
-            data.renderShadows = false;
-            EditorUtility.SetDirty(data);
         }
 
         // A UI module (UIModules) placed in the scene as an instance of its prefab.
