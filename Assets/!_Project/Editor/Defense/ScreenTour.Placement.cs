@@ -65,7 +65,6 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(1);
             DevTest.GrantAll();
             var battle = DevTest.Battle; var sim = battle.Simulation;
-            var marker = Private<Transform>(battle, "placementMarker");
             var views = Private<Dictionary<int, DefenseActorView>>(battle, "robotViews");
             var road = sim.Setup.Routes[0];
             foreach (RobotRole role in new[] { RobotRole.Melee, RobotRole.Ranged, RobotRole.Tank, RobotRole.Utility })
@@ -82,7 +81,6 @@ namespace CodingGame.Defense.Editor
                 battle.ChooseRobot(index);
                 InputSystem.QueueStateEvent(FakeMouse, new MouseState { position = ScreenOf(world) });
                 yield return Seconds(.5);
-                float pad = marker.GetComponentsInChildren<Renderer>().Select(r => r.bounds.size.x).DefaultIfEmpty(0).Max();
                 Debug.Log($"[ScreenTour] pad {role}: {(ScreenOf(world + View.transform.right * .5f) - ScreenOf(world - View.transform.right * .5f)).magnitude:0.0} px a unit across at {ScreenOf(world)}");
                 yield return Shot($"pad_{role}_placing");
                 battle.PlaceRobot(index, world);
@@ -107,7 +105,7 @@ namespace CodingGame.Defense.Editor
                     let d = Enforced(x => Beside(road, along, x * sign), "적 경로에는 로봇을 설치할 수 없습니다.")
                     where !float.IsNaN(d) select road.Distance(Beside(road, along, d * sign)) - road.HalfWidth).DefaultIfEmpty(float.NaN).Min();
                 sim.Options.deploymentLimit = limits;
-                Debug.Log($"[ScreenTour] pad {role}: marker {pad:0.00} (scale {marker.localScale.x:0.00}); model world box {box.x:0.00} x {box.y:0.00}, " +
+                Debug.Log($"[ScreenTour] pad {role}: model world box {box.x:0.00} x {box.y:0.00}, " +
                     $"own width {local.x:0.00} depth {local.y:0.00}, round it {circle:0.00}, lowest third {low.x:0.00} x {low.y:0.00}; rules: radius {stats.radius:0.00}, " +
                     $"a second {role} from {spacing:0.00} apart, the road's edge from {roadBody:0.00} off (a body of {2 * roadBody:0.00})");
                 // 이동 picks it up again: its marker right in front of it (one marker's width nearer the camera, clear of the

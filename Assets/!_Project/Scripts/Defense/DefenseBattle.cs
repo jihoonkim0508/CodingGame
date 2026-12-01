@@ -47,8 +47,7 @@ namespace CodingGame.Defense
         [SerializeField] EnemyDefinition[] enemies = Array.Empty<EnemyDefinition>();
         [SerializeField] DefenseRangeRing rangeRing;
         [SerializeField] DefenseRangeRing effectRing;
-        [SerializeField] Transform placementMarker;
-        // The robot being placed or moved, as a hologram over the marker (DefensePlacementHologram).
+        // The robot being placed or moved, as a hologram at its spot (DefensePlacementHologram); no pad under it (the user, 2026-12-01).
         readonly DefensePlacementHologram hologram = new DefensePlacementHologram();
         [SerializeField] Transform blockDropPrefab;
         [SerializeField] Transform projectilePrefab;
@@ -56,8 +55,6 @@ namespace CodingGame.Defense
         [SerializeField] GameObject developerRoot;
         [SerializeField, Tooltip("상단 바의 'F1 개발자' 안내(PR #19 상단 바 이후 숨김).")] GameObject developerHint;
         [SerializeField] TutorialDirector tutorial;
-        [SerializeField] Button hitRangeButton;
-        [SerializeField] TMP_Text hitRangeLabel;
         [SerializeField] DefensePlayerHUD playerHUD;
         [SerializeField] DefenseSelectionCamera selectionCamera;
         [SerializeField] DefenseInventoryUI inventoryUI;
@@ -102,7 +99,6 @@ namespace CodingGame.Defense
         public bool DeveloperMode { get; private set; }
         // The developer panel (F1) and the balance window (F2) are for the team only: developer rights (GameFlow.Developer).
         public static bool DeveloperTools => GameFlow.Developer;
-        public bool ShowHitRanges { get; private set; }
         public bool HelpOpen { get; internal set; }
         public bool HasDialogueBlockingWindow => HelpOpen || (inventoryUI && inventoryUI.IsOpen) || (codeEditor && codeEditor.HintOpen) || (playerHUD && playerHUD.MenuOpen);
         int palette = -1, selected, moving; // moving: the placed robot being moved (MoveSelected), 0 for none
@@ -164,8 +160,6 @@ namespace CodingGame.Defense
             pauseButton.onClick.AddListener(TogglePause);
             speedButton.onClick.AddListener(ToggleSpeed);
             resetButton.onClick.AddListener(Restart);
-            hitRangeButton.onClick.AddListener(ToggleHitRanges);
-            hitRangeLabel.text = "근접 피격범위: OFF";
             removeButton.onClick.AddListener(RemoveSelected);
             if (FromStageMap) stage = StageMap.StageProgress.SelectedStage;
             devWindow = DefenseDevWindow.Instance; // on GameFlow's root, in every scene
@@ -177,7 +171,7 @@ namespace CodingGame.Defense
         {
             if (!hitEffects.IsConfigured) throw new InvalidOperationException("피격 이펙트 프리팹을 Inspector에 연결하세요.");
             if (!selectionCamera || !inventoryUI || !attackPreview) throw new InvalidOperationException("선택 카메라·인벤토리·미리보기 참조를 연결하세요.");
-            if (!hitRangeButton || !hitRangeLabel || !projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !deploymentArea || !actorsRoot || !rangeRing || !effectRing || !placementMarker ||
+            if (!projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !deploymentArea || !actorsRoot || !rangeRing || !effectRing ||
                 !header || !selectionText || !message || !stateText || !resultText || !resultPanel || !startButton || !pauseButton ||
                 !speedButton || !resetButton || !removeButton || !pauseLabel || !speedLabel)
                 throw new InvalidOperationException("DefenseBattle의 필수 Inspector 참조가 누락되었습니다.");
@@ -677,14 +671,14 @@ namespace CodingGame.Defense
             if (!TutorialAllows(TutorialKeys.Pause)) return;
             Simulation.TogglePause(); RefreshHUD(); ReportTutorialAction(TutorialKeys.Pause, TutorialSignals.TargetClicked);
         }
-        public void ToggleHitRanges()
+        // F1 panel: granted the way a wave's supply grants blocks, so a recorded play replays it; a restart locks them again.
+        public string DeveloperUnlockBlocks()
         {
-            if (!TutorialAllows("Battle.ToggleHitRanges")) return;
-            ShowHitRanges = !ShowHitRanges;
-            hitRangeLabel.text = "근접 피격범위: " + (ShowHitRanges ? "ON" : "OFF");
-            hitEffects.SetHitRangesVisible(ShowHitRanges);
-            attackPreview.SetHitRangesVisible(ShowHitRanges);
-            ReportTutorialAction("Battle.ToggleHitRanges", "TargetClicked");
+            if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
+            int count = 0;
+            foreach (var kind in DefenseProgression.ItemKinds) if (Simulation.Available(kind) == 0) { Simulation.GrantBlock(kind, 1); count++; }
+            RefreshHUD();
+            return Notice(count == 0 ? "블록이 모두 해금되어 있습니다." : $"블록 {count}종 해금");
         }
         public void ToggleSpeed()
         {
@@ -702,10 +696,6 @@ namespace CodingGame.Defense
             string error = Simulation.DeploymentError(robots[index].stats.role);
             if (error != null) { palette = -1; RejectPlacement(index, error); return; }
             palette = index; selected = 0; moving = 0;
-            // The marker under the cursor is the robot's body as the placement rules see it (play feedback 3: a 0.9 disc under a
-            // 1.5 body made it hard to judge what fits).
-            float body = robots[index].stats.radius * 2;
-            placementMarker.localScale = new Vector3(body, placementMarker.localScale.y, body);
             Tell(robots[index].displayName + " 배치 · 허용 위치 클릭 / 우클릭 또는 ESC 취소");
             RefreshHUD();
             ReportTutorialAction(tutorialKey, "TargetClicked");
@@ -725,7 +715,7 @@ namespace CodingGame.Defense
             eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = screen }, hits);
             if (index >= 0 && hits.Count == 0 && PointerPosition(screen, out var point) && PlaceRobot(index, point)) return;
             // A short drag ending on the button is still a robot selection. Keep it armed for a map click.
-            HideMarker(); rangeRing.Hide();
+            hologram.Hide(); rangeRing.Hide();
         }
         DefenseActorView SpawnRobotView(RobotState bot)
         {
@@ -889,8 +879,6 @@ namespace CodingGame.Defense
             var bot = Simulation.FindRobot(selected);
             if (bot == null) return;
             codeEditor.Close(); palette = -1; moving = bot.Id;
-            float body = bot.Spec.radius * 2;
-            placementMarker.localScale = new Vector3(body, placementMarker.localScale.y, body);
             Tell(robots[bot.DefinitionIndex].displayName + " 이동 · 허용 위치 클릭 / 우클릭 또는 ESC 취소");
             RefreshHUD();
             ReportTutorialAction("Battle.Move", "TargetClicked");
@@ -950,9 +938,8 @@ namespace CodingGame.Defense
                         var spot = new Point(point.x, point.z); var bot = Simulation.FindRobot(moving);
                         string error = bot != null ? Simulation.MoveError(bot.Id, spot) : Simulation.PlacementError(robots[palette].stats, spot);
                         bool tutorialAllowed = !tutorial || tutorial.AllowsWorldPoint(point);
-                        placementMarker.gameObject.SetActive(true); placementMarker.position = point + Vector3.up * .08f;
                         rangeRing.Show(point, bot != null ? bot.Range : robots[palette].stats.range, error == null ? RangeColor : new Color(.55f,.55f,.58f));
-                        hologram.Show(robots[bot != null ? bot.DefinitionIndex : palette].prefab, placementMarker.parent, point, battleCamera.transform.position, error == null);
+                        hologram.Show(robots[bot != null ? bot.DefinitionIndex : palette].prefab, actorsRoot.parent, point, battleCamera.transform.position, error == null);
                         if (mouse.leftButton.wasPressedThisFrame && tutorialAllowed) { if (bot != null) MoveRobot(point); else PlaceRobot(palette, point); }
                     }
                     else if (mouse.leftButton.wasPressedThisFrame)
@@ -962,7 +949,7 @@ namespace CodingGame.Defense
                         else if (!tutorialActive) { selected = 0; rangeRing.Hide(); if (bot == null) selectionCamera.GrabGround(); }
                     }
                 }
-                else if (Placing) { HideMarker(); rangeRing.Hide(); }
+                else if (Placing) { hologram.Hide(); rangeRing.Hide(); }
             }
             MarkWave();
             double previous = Simulation.Time;
@@ -1024,8 +1011,7 @@ namespace CodingGame.Defense
             draggingRobot = false; HidePlacement(); rangeRing.Hide();
             Tell(move ? "이동 취소 · 로봇은 제자리에 있습니다." : "배치 취소 · 설치한 로봇을 클릭하면 상세 정보를 볼 수 있습니다.");
         }
-        void HidePlacement() { palette = -1; moving = 0; HideMarker(); }
-        void HideMarker() { placementMarker.gameObject.SetActive(false); hologram.Hide(); }
+        void HidePlacement() { palette = -1; moving = 0; hologram.Hide(); }
         void ClearCombatVisuals()
         {
             effectRing.Hide();

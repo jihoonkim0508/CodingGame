@@ -1,11 +1,8 @@
-// Run via Unity eval_file in paused Defense Play Mode.
+// Run via Unity eval_file in paused Defense Play Mode. The rings are the editor window's 피격 범위 option (no F1 toggle since 2026-12-01).
 if (!UnityEngine.Application.isPlaying) throw new System.Exception("Enter Play Mode first.");
 var battle = UnityEngine.Object.FindFirstObjectByType<CodingGame.Defense.DefenseBattle>();
 var preview = UnityEngine.Object.FindFirstObjectByType<CodingGame.Defense.DefenseAttackPreview>();
 var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-var button = (UnityEngine.UI.Button)new UnityEditor.SerializedObject(battle).FindProperty("hitRangeButton").objectReferenceValue;
-if (!button || !button.gameObject.activeInHierarchy) throw new System.Exception("Open developer mode: hit range button must be visible.");
-if (battle.ShowHitRanges) button.onClick.Invoke();
 foreach (var owner in new UnityEngine.Object[] { battle, preview })
 {
     var effects = owner.GetType().GetField("hitEffects", flags).GetValue(owner);
@@ -18,11 +15,12 @@ foreach (var owner in new UnityEngine.Object[] { battle, preview })
         Position = new System.Numerics.Vector2(3,5), Radius = 3 };
     object[] arguments = { evt, parent, offset, UnityEngine.Quaternion.identity, null, null };
     type.GetMethod("Clear").Invoke(effects, null);
+    type.GetMethod("SetHitRangesVisible").Invoke(effects, new object[] { false });
     type.GetMethod("Show").Invoke(effects, arguments);
     if (ranges.Count != 0) throw new System.Exception("OFF spawned a hit range.");
-    button.onClick.Invoke();
+    type.GetMethod("SetHitRangesVisible").Invoke(effects, new object[] { true });
     type.GetMethod("Show").Invoke(effects, arguments);
-    if (!battle.ShowHitRanges || ranges.Count != 1) throw new System.Exception("ON failed in " + owner.name);
+    if (ranges.Count != 1) throw new System.Exception("ON failed in " + owner.name);
     var pair = ((System.ValueTuple<CodingGame.Defense.DefenseRangeRing, float>)ranges[0]);
     var line = (UnityEngine.LineRenderer)new UnityEditor.SerializedObject(pair.Item1).FindProperty("line").objectReferenceValue;
     var center = offset + new UnityEngine.Vector3(4,.105f,5);
@@ -37,11 +35,11 @@ foreach (var owner in new UnityEngine.Object[] { battle, preview })
     type.GetMethod("Tick").Invoke(effects, new object[] { 0f });
     if (((System.ValueTuple<CodingGame.Defense.DefenseRangeRing, float>)ranges[0]).Item2 != pair.Item2)
         throw new System.Exception("Paused range expired.");
-    button.onClick.Invoke();
+    type.GetMethod("SetHitRangesVisible").Invoke(effects, new object[] { false });
     if (ranges.Count != 0 || line.enabled) throw new System.Exception("OFF did not immediately hide existing range.");
     type.GetMethod("Clear").Invoke(effects, null);
 }
 var slash = new UnityEditor.SerializedObject(UnityEngine.Object.FindFirstObjectByType<CodingGame.Defense.DefenseBattle>()).FindProperty("hitEffects.slashPrefab").objectReferenceValue;
 if (UnityEditor.AssetDatabase.GetAssetPath(slash) != "Assets/!_Project/Defense/Effects/SwordSlashFlat.prefab")
     throw new System.Exception("The slash effect must be SwordSlash_3 (planner).");
-return "PASS: visible developer toggle, battle/preview ON/OFF, robot pivot, damage range, pause and SwordSlash_3";
+return "PASS: battle/preview ON/OFF, robot pivot, damage range, pause and SwordSlash_3";
