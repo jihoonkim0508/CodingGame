@@ -17,7 +17,7 @@ static class SimultaneousHitCheck
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = health, speed = .01f }, Count = 1, Interval = 1 } } } });
     static RobotState Robot(DefenseSimulation sim, RobotRole role, float x)
     {
-        var bot = sim.Place(new RobotSpec { role = role, range = 3, damage = 7, interval = 1.6f }, Rules.RoleIndex(role), new Vector2(x, 2), out var error);
+        var bot = sim.Place(new RobotSpec { role = role, range = 3, damage = 7, interval = 1.6f }, (int)role, new Vector2(x, 2), out var error);
         Assert(bot != null, "placed: " + error);
         sim.ApplyProgram(bot.Id, "idle_" + bot.Id, new[] { new CodeBlock(BlockKind.Wait, "0", new CodeBlock(BlockKind.Number, "100")) });
         return bot;

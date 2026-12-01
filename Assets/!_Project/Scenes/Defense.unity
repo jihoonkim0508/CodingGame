@@ -3564,15 +3564,15 @@ MonoBehaviour:
     uiTarget: {fileID: 511801241}
     worldTarget: {fileID: 0}
     allowRuntimeTarget: 0
-  - key: Battle.Robot.1
+  - key: Battle.Robot.0
     uiTarget: {fileID: 511801246}
     worldTarget: {fileID: 0}
     allowRuntimeTarget: 0
-  - key: Battle.Robot.2
+  - key: Battle.Robot.1
     uiTarget: {fileID: 511801245}
     worldTarget: {fileID: 0}
     allowRuntimeTarget: 0
-  - key: Battle.Robot.3
+  - key: Battle.Robot.2
     uiTarget: {fileID: 511801247}
     worldTarget: {fileID: 0}
     allowRuntimeTarget: 0

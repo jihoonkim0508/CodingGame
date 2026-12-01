@@ -48,7 +48,7 @@ static class TeamCheck
         new SpawnGroup { Enemy = new EnemySpec { type = type, health = health, speed = speed }, Count = count, Interval = interval, Delay = delay };
     static RobotState Robot(DefenseSimulation sim, RobotRole role, Vector2 at, string code = null, RobotSpec spec = null)
     {
-        var bot = sim.Place(spec ?? new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 }, Rules.RoleIndex(role), at, out var error);
+        var bot = sim.Place(spec ?? new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 }, (int)role, at, out var error);
         Assert(bot != null, "robot placed: " + error);
         if (code != null) sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse(code));
         return bot;
@@ -237,10 +237,10 @@ static class TeamCheck
             sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
             foreach (float x in new[] { -6f, 2f })
             {
-                var ranged = sim.Place(Spec("Shooter"), Rules.RoleIndex(RobotRole.Ranged), new Vector2(x, 2.5f), out _);
+                var ranged = sim.Place(Spec("Shooter"), (int)RobotRole.Ranged, new Vector2(x, 2.5f), out _);
                 sim.ApplyProgram(ranged.Id, "ranged", PythonTreeParser.Parse(team ? LessonCodes.Code45 : LessonCodes.Code43));
             }
-            var tank = sim.Place(Spec("Tank"), Rules.RoleIndex(RobotRole.Tank), new Vector2(-10, 2.5f), out _);
+            var tank = sim.Place(Spec("Tank"), (int)RobotRole.Tank, new Vector2(-10, 2.5f), out _);
             sim.ApplyProgram(tank.Id, "tank", PythonTreeParser.Parse(team ? LessonCodes.Tank45 : LessonCodes.CodeBlock));
             sim.Start();
             for (int i = 0; i < 60 * 240 && sim.Phase == BattlePhase.Running; i++) { sim.Advance(1.0 / 60); heals += sim.Events.Count(e => e.Kind == "heal"); sim.Events.Clear(); }

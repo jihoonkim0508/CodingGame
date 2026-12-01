@@ -18,9 +18,9 @@ static class MoveCheck
     public static void Run()
     {
         var play = new DefenseSimulation(Setup(2));
-        var bot = play.Place(Spec(RobotRole.Ranged), Rules.RoleIndex(RobotRole.Ranged), new Vector2(0, 4), out var error);
-        var other = play.Place(Spec(RobotRole.Ranged), Rules.RoleIndex(RobotRole.Ranged), new Vector2(6, 4), out error);
-        var tank = play.Place(Spec(RobotRole.Melee), Rules.RoleIndex(RobotRole.Melee), new Vector2(-4, 4), out error);
+        var bot = play.Place(Spec(RobotRole.Ranged), (int)RobotRole.Ranged, new Vector2(0, 4), out var error);
+        var other = play.Place(Spec(RobotRole.Ranged), (int)RobotRole.Ranged, new Vector2(6, 4), out error);
+        var tank = play.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-4, 4), out error);
         Assert(bot != null && other != null && tank != null, "setup: robots placed: " + error);
         play.ApplyProgram(bot.Id, "fire", new[] { new CodeBlock(BlockKind.Shot, "0", new CodeBlock(BlockKind.NearestEnemy)) });
         play.SetCoins(500); Assert(play.UpgradeRobot(bot.Id), "setup: level-up");
@@ -50,7 +50,7 @@ static class MoveCheck
 
         // Recall's gate: Stage 1's first waves keep both locked.
         var first = new DefenseSimulation(Setup(1));
-        var lesson = first.Place(Spec(RobotRole.Ranged), Rules.RoleIndex(RobotRole.Ranged), new Vector2(0, 4), out _);
+        var lesson = first.Place(Spec(RobotRole.Ranged), (int)RobotRole.Ranged, new Vector2(0, 4), out _);
         Assert(!first.RecallUnlocked && !first.MoveRobot(lesson.Id, new Vector2(-8, 6), out error) && error == DefenseSimulation.MoveLocked, "locked while recall is");
         Console.WriteLine("MoveCheck: passed");
     }

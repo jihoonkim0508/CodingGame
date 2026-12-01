@@ -199,7 +199,7 @@ namespace CodingGame.Defense.Editor
             stale.OnPointerEnter(null);
             Require(panel.TipText != null && panel.TipText.Contains(CodeLint.StaleEnemy), "hovering the yellow line shows its message: " + panel.TipText);
             yield return Wait(.3);
-            yield return Shot("2026-11-25_블록 탭 오류·에러 테두리");
+            yield return Shot("2026-11-25_블록 탭 오류 테두리");
             yield return Wait(.2);
             stale.OnPointerExit(null);
             Require(panel.TipText == null, "the message goes when the pointer leaves");

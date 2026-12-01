@@ -16,7 +16,7 @@ static class DebriefCheck
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = health, speed = 1 }, Count = count, Interval = .1f } } } });
     static RobotState Bot(DefenseSimulation sim, RobotRole role, float x, float y, params CodeBlock[] code)
     {
-        var bot = sim.Place(Spec(role), Rules.RoleIndex(role), new Vector2(x, y), out var error);
+        var bot = sim.Place(Spec(role), (int)role, new Vector2(x, y), out var error);
         if (bot == null) throw new Exception(error);
         if (code.Length > 0) sim.ApplyProgram(bot.Id, "robot_" + bot.Id, code);
         return bot;

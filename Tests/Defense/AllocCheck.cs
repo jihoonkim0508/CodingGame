@@ -33,7 +33,7 @@ static class AllocCheck
         {
             bool melee = i % 2 == 0;
             var spec = new RobotSpec { role = melee ? RobotRole.Melee : RobotRole.Ranged, range = melee ? 3 : 7, damage = 4, interval = .5f, projectileSpeed = 12 };
-            var bot = sim.Place(spec, Rules.RoleIndex(spec.role), new Vector2(-9 + i * 5, 2.2f), out _);
+            var bot = sim.Place(spec, (int)spec.role, new Vector2(-9 + i * 5, 2.2f), out _);
             if (withCode) sim.ApplyProgram(bot.Id, "bot" + i, Code(melee)); else bot.AutoExecute = true;
         }
         sim.Start();

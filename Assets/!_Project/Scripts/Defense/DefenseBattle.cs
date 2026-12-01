@@ -561,7 +561,7 @@ namespace CodingGame.Defense
             foreach (var stock in sim.RobotInventory.OrderBy(p => p.Key))
             {
                 int n = Math.Min(stock.Value, room);
-                if (limits) n = Math.Min(n, sim.Setup.RulesConfig.roleLimits[Rules.RoleIndex(stock.Key)] - sim.Robots.Count(r => r.Spec.role == stock.Key));
+                if (limits) n = Math.Min(n, sim.Setup.RulesConfig.roleLimits[(int)stock.Key] - sim.Robots.Count(r => r.Spec.role == stock.Key));
                 if (n <= 0) continue;
                 room -= n; robotsLeft.Add($"{RoleName(stock.Key)} {n}대");
             }

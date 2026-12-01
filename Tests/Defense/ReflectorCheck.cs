@@ -27,7 +27,7 @@ static class ReflectorCheck
         Routes = new[] { new Route(new[] { new Vector2(-15, 0), new Vector2(15, 0) }, 1) }, Waves = new[] { new[] { group } } });
     static RobotState Robot(DefenseSimulation sim, RobotRole role = RobotRole.Ranged, float health = 100, string code = null)
     {
-        var bot = sim.Place(new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, health = health, projectileSpeed = 1000 }, Rules.RoleIndex(role), new Vector2(0, 3), out var error);
+        var bot = sim.Place(new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, health = health, projectileSpeed = 1000 }, (int)role, new Vector2(0, 3), out var error);
         Assert(bot != null, "robot placed: " + error);
         if (code != null) sim.ApplyProgram(bot.Id, "robot", PythonTreeParser.Parse(code));
         return bot;

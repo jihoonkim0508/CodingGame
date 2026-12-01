@@ -34,7 +34,7 @@ static class TreeCheck
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { type = EnemyType.Tree, health = health, speed = 1 }, Count = trees, Interval = 4 } } } });
     static RobotState Robot(DefenseSimulation sim, string code, Vector2 at, float damage = 30, float range = 30)
     {
-        var bot = sim.Place(new RobotSpec { role = RobotRole.Ranged, range = range, damage = damage, interval = 1, projectileSpeed = 1000 }, Rules.RoleIndex(RobotRole.Ranged), at, out _);
+        var bot = sim.Place(new RobotSpec { role = RobotRole.Ranged, range = range, damage = damage, interval = 1, projectileSpeed = 1000 }, (int)RobotRole.Ranged, at, out _);
         Assert(bot != null, "shooter placed");
         sim.ApplyProgram(bot.Id, "robot", PythonTreeParser.Parse(code));
         if (sim.Phase == BattlePhase.Running) sim.Invoke(bot.Id);
@@ -135,7 +135,7 @@ static class TreeCheck
         // touched, even the ones this swing opened; the next swing cuts those.
         sim = Make(deep, health: 20); sim.Start(); Seconds(sim, 1);
         nodes = sim.Enemies.ToList();
-        var warrior = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 3, damage = 20, interval = .5f }, Rules.RoleIndex(RobotRole.Melee), nodes[0].Position + new Vector2(1, 2), out _);
+        var warrior = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 3, damage = 20, interval = .5f }, (int)RobotRole.Melee, nodes[0].Position + new Vector2(1, 2), out _);
         var open = nodes.Where(e => e.Node.Open).ToList();
         Assert(warrior != null && open.Count < nodes.Count, "a warrior beside a tree with inner nodes");
         sim.RequestAction(warrior.Id, RobotAction.Slash); Seconds(sim, .6);

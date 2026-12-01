@@ -342,7 +342,7 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
     targetKeys:
-    - Battle.Robot.1
+    - Battle.Robot.0
     dim: 1
     undimmed: 0
     blockInput: 1

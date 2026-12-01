@@ -19,7 +19,7 @@ static class ProgramCheck
         });
     }
     static RobotState Bot(DefenseSimulation sim, RobotRole role=RobotRole.Melee,float x=-9)
-        => sim.Place(new RobotSpec{role=role,range=6,damage=20,interval=.1f},Rules.RoleIndex(role),new Vector2(x,2),out _);
+        => sim.Place(new RobotSpec{role=role,range=6,damage=20,interval=.1f},(int)role,new Vector2(x,2),out _);
     static void Tick(DefenseSimulation sim,int frames) { for(int i=0;i<frames;i++)sim.Advance(1.0/60); }
     // The attack preview fights the wave's own enemies: their type and numbers (damage too), every group shown, no boss wait.
     static void CheckPreviewWave()

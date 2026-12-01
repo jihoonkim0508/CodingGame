@@ -15,7 +15,7 @@ static class Check
     static RobotSpec Spec(RobotRole role) => new RobotSpec { role = role, range = 5, interval = .1f, damage = 5 };
     static RobotState Place(DefenseSimulation sim, RobotRole role, float x, float z)
     {
-        var bot = sim.Place(Spec(role), Rules.RoleIndex(role), new Vector2(x, z), out var error);
+        var bot = sim.Place(Spec(role), (int)role, new Vector2(x, z), out var error);
         if (bot == null) throw new Exception(error);
         bot.AutoExecute = true; return bot;
     }

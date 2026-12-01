@@ -56,7 +56,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -108,7 +108,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -160,7 +160,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 1
     placeWarrior: 0
@@ -186,7 +186,7 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
     targetKeys:
-    - Robot.Unit.102
+    - Robot.Unit.101
     dim: 0
     undimmed: 0
     blockInput: 1
@@ -205,14 +205,14 @@ MonoBehaviour:
     trigger: 
     skipIf: 
     expectedCode: 
-    pointerKey: Robot.Unit.102
+    pointerKey: Robot.Unit.101
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -263,7 +263,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -317,7 +317,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -370,7 +370,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -423,7 +423,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -477,7 +477,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -530,7 +530,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -582,7 +582,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -635,7 +635,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -687,7 +687,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -739,7 +739,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -791,7 +791,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
@@ -842,7 +842,7 @@ MonoBehaviour:
     closeEditor: 0
     clearProgram: 0
     openEditor: 0
-    robotIndex: 102
+    robotIndex: 101
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0

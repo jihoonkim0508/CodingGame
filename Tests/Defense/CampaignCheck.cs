@@ -16,7 +16,7 @@ static class CampaignCheck
     };
     // Shots land within one .1 s interval, so five program runs kill five enemies (real shooters fire every 1.2 s).
     static RobotSpec Spec(RobotRole role) => new RobotSpec{role=role,damage=100,range=8,interval=.1f,projectileSpeed=200};
-    static RobotState Place(DefenseSimulation sim, RobotRole role, float x=-8) => sim.Place(Spec(role),Rules.RoleIndex(role),new Vector2(x,2),out _);
+    static RobotState Place(DefenseSimulation sim, RobotRole role, float x=-8) => sim.Place(Spec(role),(int)role,new Vector2(x,2),out _);
     // A player who presses each robot's Play whenever its function has ended (play feedback 4).
     static void RunWave(DefenseSimulation sim) { for(int i=0;i<6000&&sim.Phase==BattlePhase.Running;i++){foreach(var r in sim.Robots)sim.Invoke(r.Id);sim.Advance(1.0/60);} }
     static void Reject(Action action,string label) { bool rejected=false;try{action();}catch(FormatException){rejected=true;}Assert(rejected,label); }

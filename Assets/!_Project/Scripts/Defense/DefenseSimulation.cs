@@ -382,7 +382,7 @@ namespace CodingGame.Defense
             if (Setup.PlayerFlow && !CanPrepare) return "로봇 배치는 웨이브 준비 중에만 가능합니다.";
             if (Options.deploymentLimit && Robots.Count >= Setup.RobotLimit) return "설치개수 초과 · 기존 로봇을 회수하세요";
             if (RobotAvailable(role) < 1) return "보유 로봇 없음";
-            if (Options.deploymentLimit && Robots.Count(bot => bot.Spec.role == role) >= Setup.RulesConfig.roleLimits[Rules.RoleIndex(role)]) return Rules.RoleName(role) + " 설치개수 초과 · 최대 " + Setup.RulesConfig.roleLimits[Rules.RoleIndex(role)] + "대";
+            if (Options.deploymentLimit && Robots.Count(bot => bot.Spec.role == role) >= Setup.RulesConfig.roleLimits[(int)role]) return Rules.RoleName(role) + " 설치개수 초과 · 최대 " + Setup.RulesConfig.roleLimits[(int)role] + "대";
             return null;
         }
         public string PlacementError(RobotSpec spec, Vector2 point) => PlacementError(spec, point, null);
@@ -511,7 +511,7 @@ namespace CodingGame.Defense
         public ActionResult RequestAction(int robotId, RobotAction action, int targetId = 0)
         {
             var bot = FindRobot(robotId);
-            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff) return ActionResult.Unavailable;
+            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow || action == RobotAction.Slow) return ActionResult.Unavailable;
             bool breaking = action == RobotAction.BreakShield; // its own cooldown, so it can go right before a shot
             if (Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
             var profile = bot.Spec;

@@ -37,7 +37,7 @@ static class Check
             Routes = new[] { new Route(new[] { new Vector2(-10, 0), new Vector2(10, 0) }, 1) },
             Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = 1000, speed = .01f }, Count = 1, Interval = 1 } } }
         });
-        var robot = sim.Place(Warrior(), Rules.RoleIndex(RobotRole.Melee), new Vector2(-9, 2), out var error); // 2.2 from the enemy: within range
+        var robot = sim.Place(Warrior(), (int)RobotRole.Melee, new Vector2(-9, 2), out var error); // 2.2 from the enemy: within range
         Require(robot != null, error);
         sim.ApplyProgram(robot.Id, "condition_example", Program(op)); sim.Start();
         for (int i = 0; i < 180; i++) sim.Advance(1.0 / 60);
@@ -53,7 +53,7 @@ static class Check
             Routes = new[] { new Route(new[] { new Vector2(12, 0), new Vector2(-25, 0) }, .75f) },
             Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = 10.7f, speed = 1.6f }, Count = 5, Delay = lag, Interval = 6.25f } } }
         });
-        var robot = sim.Place(Warrior(), Rules.RoleIndex(RobotRole.Melee), new Vector2(0, 2.6f), out var error);
+        var robot = sim.Place(Warrior(), (int)RobotRole.Melee, new Vector2(0, 2.6f), out var error);
         Require(robot != null, error);
         var code = guarded ? new[] { Loop(Program("<=")) } : new[] { Loop(new CodeBlock(BlockKind.Slash)) };
         sim.ApplyProgram(robot.Id, guarded ? "guarded" : "baseline", code); sim.Start();

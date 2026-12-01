@@ -18,7 +18,7 @@ MonoBehaviour:
     \uC9E7\uC2B5\uB2C8\uB2E4."
   color: {r: 0.95, g: 0.73, b: 0.41, a: 1}
   stats:
-    role: 1
+    role: 0
     range: 3.6
     damage: 7
     interval: 1.6

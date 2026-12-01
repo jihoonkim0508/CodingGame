@@ -65,7 +65,7 @@ MonoBehaviour:
       goal: "\uC804\uC0AC\uB97C \uBC30\uCE58\uD558\uACE0 slash()\uC640 '\uC2E4\uD589'\uC73C\uB85C
         \uC801 \uB9C9\uAE30"
       robots:
-      - role: 1
+      - role: 0
         count: 1
       blocks:
       - kind: 19
@@ -74,7 +74,7 @@ MonoBehaviour:
       - kind: 19
         count: 1
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: 100
       coinsPerKill: 5
@@ -104,7 +104,7 @@ MonoBehaviour:
       - kind: 2
         count: 1
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -121,7 +121,7 @@ MonoBehaviour:
       - kind: 2
         count: 1
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -146,9 +146,9 @@ MonoBehaviour:
       - kind: 19
         count: 1
       rewardRobots:
-      - role: 2
-        count: 1
       - role: 1
+        count: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -192,7 +192,7 @@ MonoBehaviour:
       blocks: []
       rewards: []
       rewardRobots:
-      - role: 3
+      - role: 2
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -222,7 +222,7 @@ MonoBehaviour:
       blocks: []
       rewards: []
       rewardRobots:
-      - role: 2
+      - role: 1
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -295,7 +295,7 @@ MonoBehaviour:
       blocks: []
       rewards: []
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -310,7 +310,7 @@ MonoBehaviour:
       - kind: 17
         count: 1
       rewardRobots:
-      - role: 2
+      - role: 1
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -1118,36 +1118,36 @@ MonoBehaviour:
         route: 0
         count: 10
         delay: 0
-        interval: 1.2
-        healthOverride: 30
-        speedOverride: 1.6
+        interval: 0.9
+        healthOverride: 60
+        speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
         route: 0
         count: 3
-        delay: 2
-        interval: 4
-        healthOverride: 28
-        speedOverride: 1.5
+        delay: 0.5
+        interval: 3
+        healthOverride: 20
+        speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 6
-        delay: 14
-        interval: 1.2
-        healthOverride: 30
-        speedOverride: 1.6
+        count: 8
+        delay: 16
+        interval: 0.9
+        healthOverride: 60
+        speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
         route: 0
-        count: 2
-        delay: 15
+        count: 3
+        delay: 16.5
         interval: 3
-        healthOverride: 28
-        speedOverride: 1.5
+        healthOverride: 20
+        speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
     - groups:

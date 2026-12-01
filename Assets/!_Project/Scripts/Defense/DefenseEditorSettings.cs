@@ -22,7 +22,7 @@ namespace CodingGame.Defense
     {
         public int maxLevel = 2;
         public float upgradeMultiplier = 1.2f;
-        public int[] roleLimits = { 18, 18, 2 }; // by Rules.RoleIndex: Melee, Ranged, Tank
+        public int[] roleLimits = { 18, 18, 2 }; // by RobotRole: Melee, Ranged, Tank
         public float healthLinear = .045f, healthQuadratic = .0015f;
         public float speedLinear = .025f, speedQuadratic = .0005f, speedCap = 1.7f;
         public float fastHealth = .75f, tankHealth = 1.5f, fastSpeed = 1.3f, tankSpeed = .75f;

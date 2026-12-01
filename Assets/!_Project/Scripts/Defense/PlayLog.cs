@@ -67,7 +67,7 @@ namespace CodingGame.Defense
     [Serializable] public sealed class PlayRestore
     {
         public int stage, wave, coins, core, kills, leaks;
-        public int[] robotStock; // by Rules.RoleIndex
+        public int[] robotStock; // by RobotRole
         public PlaySpawn[] groups;
         public PlayRobot[] robots;
     }
@@ -244,7 +244,7 @@ namespace CodingGame.Defense
         public static WaveCheckpoint Load(PlayRestore r, BattleSetup setup) => new WaveCheckpoint
         {
             Stage = r.stage, Wave = r.wave, Coins = r.coins, BaseHealth = r.core, Kills = r.kills, Leaks = r.leaks,
-            RobotStock = r.robotStock == null || r.robotStock.Length == 0 ? null : r.robotStock.Select((n, i) => (role: (RobotRole)(i + (int)RobotRole.Melee), n)).ToDictionary(p => p.role, p => p.n),
+            RobotStock = r.robotStock == null || r.robotStock.Length == 0 ? null : r.robotStock.Select((n, i) => (role: (RobotRole)i, n)).ToDictionary(p => p.role, p => p.n),
             Groups = r.groups.Select(g => new SpawnGroup { Enemy = g.enemy.Copy(), DefinitionIndex = g.definition, RouteIndex = g.route, Count = g.count, Delay = g.delay, Interval = g.interval, Boss = g.boss }).ToArray(),
             Robots = r.robots.Select(b => new RobotSnapshot { Spec = setup.ActionProfiles[b.definition].Copy(), DefinitionIndex = b.definition, Position = new Vector2(b.x, b.y),
                 Level = b.level, UpgradeCostPaid = b.upgradeCostPaid, Health = b.hasHealth ? b.health : (float?)null, Name = b.name, Code = b.code == null ? null : Unflatten(b.code) }).ToArray(),

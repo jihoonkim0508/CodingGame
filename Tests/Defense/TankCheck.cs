@@ -19,11 +19,11 @@ static class TankCheck
         Routes = new[] { new Route(new[] { new Vector2(-12, 0), new Vector2(12, 0) }, .8f) },
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { type = type, health = 1000, speed = 2 }, Count = count, Interval = .5f, Boss = boss } } } };
     static void Advance(DefenseSimulation sim, double seconds) { for (int i = 0; i < (int)Math.Round(seconds * 60); i++) sim.Advance(1.0 / 60); }
-    static RobotState Place(DefenseSimulation sim, Vector2 at) => sim.Place(Tank(), Rules.RoleIndex(RobotRole.Tank), at, out var error) ?? throw new Exception(error);
+    static RobotState Place(DefenseSimulation sim, Vector2 at) => sim.Place(Tank(), (int)RobotRole.Tank, at, out var error) ?? throw new Exception(error);
 
     public static void Run()
     {
-        Assert((int)RobotRole.Tank == 3 && Rules.RoleCount == 3, "three roles, Tank keeps 3");
+        Assert((int)RobotRole.Tank == 2 && Rules.RoleCount == 3, "three roles, Tank is 2");
         Assert(Rules.NativeAction(RobotRole.Tank) == RobotAction.Block && Rules.RoleName(RobotRole.Tank) == "탱커 로봇", "the tank bashes");
         // Placed like any robot: not on the road; just beside it.
         var held = new DefenseSimulation(Setup(3));
@@ -71,7 +71,7 @@ static class TankCheck
 
         // Two tanks at most (DefenseBalanceRules.roleLimits).
         var many = new DefenseSimulation(Setup(1)); Place(many, new Vector2(-6, 1.6f)); Place(many, new Vector2(6, 1.6f));
-        Assert(many.Place(Tank(), Rules.RoleIndex(RobotRole.Tank), new Vector2(0, -1.6f), out var limit) == null && limit.Contains("탱커 로봇"), "a third tank is refused: " + limit);
+        Assert(many.Place(Tank(), (int)RobotRole.Tank, new Vector2(0, -1.6f), out var limit) == null && limit.Contains("탱커 로봇"), "a third tank is refused: " + limit);
 
         // The buff is gone: no action, no word, no block.
         var plain = new DefenseSimulation(Setup(1)); var melee = plain.Place(Other(RobotRole.Melee), 0, new Vector2(0, 3), out _); plain.Start();

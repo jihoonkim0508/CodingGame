@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text.RegularExpressions;
+using CodingGame.BlockCoding;
 using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
@@ -19,16 +20,17 @@ static class RoleCheck
         Routes = new[] { new Route(new[] { new Vector2(-15, 0), new Vector2(15, 0) }, 1) },
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = 100000, speed = .01f }, Count = 1, Interval = 1 } } } });
     static RobotState Place(DefenseSimulation sim, RobotRole role, float x, float range = 30) =>
-        sim.Place(new RobotSpec { role = role, range = range, damage = 8, interval = 1, projectileSpeed = 1000 }, Rules.RoleIndex(role), new Vector2(x, 3), out _)
+        sim.Place(new RobotSpec { role = role, range = range, damage = 8, interval = 1, projectileSpeed = 1000 }, (int)role, new Vector2(x, 3), out _)
         ?? throw new Exception("RoleCheck: placed " + role);
     static string Root => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
 
     public static void Run()
     {
-        Assert(Rules.RoleCount == 3 && (int)RobotRole.Melee == 1 && (int)RobotRole.Ranged == 2 && (int)RobotRole.Tank == 3 && !Enum.IsDefined(typeof(RobotRole), 0),
-            "three roles keep their ints 1..3, 0 (utility) is gone");
-        Assert(Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(Rules.RoleIndex).SequenceEqual(new[] { 0, 1, 2 }), "RoleIndex: 0.. in role order");
-        Assert((int)RobotAction.Attack == 4 && (int)RobotAction.BreakShield == 6 && !Enum.IsDefined(typeof(RobotAction), 5), "actions keep their ints, 5 (slow) is gone");
+        Assert(Rules.RoleCount == 3 && (int)RobotRole.Melee == 0 && (int)RobotRole.Ranged == 1 && (int)RobotRole.Tank == 2,
+            "three roles, Melee 0, Ranged 1, Tank 2 (renumbered when the utility left)");
+        Assert(Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => (int)r).SequenceEqual(new[] { 0, 1, 2 }), "roles 0.. in role order (the role-indexed tables)");
+        Assert((int)RobotAction.Attack == 4 && (int)RobotAction.Slow == 5 && (int)RobotAction.BreakShield == 6 && (int)BlockKind.Slow == 23 && BlockKinds.Retired(BlockKind.Slow) &&
+            !DefenseProgression.ItemKinds.Contains(BlockKind.Slow), "actions and blocks keep their ints, slow (5, 23) retired");
         Assert(Rules.NativeAction(RobotRole.Melee) == RobotAction.Slash && Rules.NativeAction(RobotRole.Ranged) == RobotAction.Attack &&
             Rules.NativeAction(RobotRole.Tank) == RobotAction.Block, "native actions");
 
@@ -36,7 +38,10 @@ static class RoleCheck
         var melee = Place(sim, RobotRole.Melee, -2, 3.6f); var ranged = Place(sim, RobotRole.Ranged, 0, 7);
         Assert(melee.Damage == 8 && ranged.Damage == 8 && melee.Interval == 1 && ranged.Interval == 1, "melee and ranged on the same numbers");
         sim.Start();
-        Assert(sim.RequestAction(melee.Id, RobotAction.Buff) == ActionResult.Unavailable && sim.RequestAction(ranged.Id, RobotAction.Buff) == ActionResult.Unavailable, "no robot buffs any more");
+        Assert(sim.RequestAction(melee.Id, RobotAction.Buff) == ActionResult.Unavailable && sim.RequestAction(ranged.Id, RobotAction.Buff) == ActionResult.Unavailable &&
+            sim.RequestAction(ranged.Id, RobotAction.Slow) == ActionResult.Unavailable, "no robot buffs or slows any more");
+        bool refused = false; try { PythonTreeParser.Parse("slow(get_nearest_enemy())"); } catch (Exception) { refused = true; }
+        Assert(refused, "slow() is not Python the game reads");
 
         // Melee and ranged do every attack action and hit as hard; only the reach differs.
         foreach (var action in AttackActions)
@@ -51,8 +56,8 @@ static class RoleCheck
         string Stats(string file) => Regex.Match(File.ReadAllText(Path.Combine(Root, "Assets/!_Project/Defense/Data", file)), @"  stats:\n((?:    .*\n)+)").Groups[1].Value.Replace("\r", "");
         string Without(string stats, params string[] fields) => string.Join("\n", stats.Split('\n').Where(l => !fields.Any(f => l.TrimStart().StartsWith(f + ":"))));
         string warrior = Stats("Warrior.asset"), shooter = Stats("Shooter.asset");
-        Assert(Regex.IsMatch(warrior, @"role: 1\n") && Regex.IsMatch(shooter, @"role: 2\n") && Regex.IsMatch(Stats("Tank.asset"), @"role: 3\n"),
-            "robot assets carry Melee 1, Ranged 2, Tank 3");
+        Assert(Regex.IsMatch(warrior, @"role: 0\n") && Regex.IsMatch(shooter, @"role: 1\n") && Regex.IsMatch(Stats("Tank.asset"), @"role: 2\n"),
+            "robot assets carry Melee 0, Ranged 1, Tank 2");
         Assert(Without(warrior, "role", "range") == Without(shooter, "role", "range") && warrior.Contains("range: 3.6") && shooter.Contains("range: 7"), "melee and ranged assets differ only in range (and role)");
         foreach (var dropped in new[] { "Bomber.asset", "Utility.asset", "Buffer.asset" }) Assert(!File.Exists(Path.Combine(Root, "Assets/!_Project/Defense/Data", dropped)), "dropped robot gone: " + dropped);
         var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(Root, "GameData/Award.md")), File.ReadAllText(Path.Combine(Root, "GameData/Balance.md")), 1.2f);

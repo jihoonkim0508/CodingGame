@@ -29,7 +29,7 @@ static class EditorOptionsCheck
         var bot=sim.Place(new RobotSpec{role=RobotRole.Ranged,range=10},0,new Vector2(0,3),out var error);
         Require(bot!=null,error);sim.Advance(1.1);var target=sim.Enemies[0];float hp=target.Health;
         sim.RequestAction(bot.Id,RobotAction.Attack,target.Id);Require(target.Health==hp,"damage off keeps enemy health");
-        var changed=Make().Setup;changed.BaseHealth=25;changed.ActionProfiles[Rules.RoleIndex(RobotRole.Ranged)].damage=42;
+        var changed=Make().Setup;changed.BaseHealth=25;changed.ActionProfiles[(int)RobotRole.Ranged].damage=42;
         var liveRobots=changed.ActionProfiles.Select(p=>p.Copy()).ToArray();liveRobots[0]=bot.Spec.Copy();liveRobots[0].damage=42;
         var newEnemy=changed.Waves[0][0].Enemy;newEnemy.health=200;
         var phase=sim.Phase;var elapsed=sim.Time;var enemyPosition=target.Position;var spawned=sim.Spawned;

@@ -5,11 +5,11 @@ using System.Numerics;
 
 namespace CodingGame.Defense
 {
-    // Three robots: Melee and Ranged (the same but for range) and Tank (holds the road, bashes with block()). Assets store the
-    // ints, so they stay pinned: 0 was the utility robot (removed 2026-12-01 with slow()).
-    public enum RobotRole { Melee = 1, Ranged = 2, Tank = 3 }
-    // Buff stays only for its int (the buff left the game 2026-11-26: nothing parses, compiles or runs it). 5 was Slow.
-    public enum RobotAction { Buff = 0, Slash = 1, Block = 2, Boom = 3, Attack = 4, BreakShield = 6 }
+    // Three robots: Melee and Ranged (the same but for range) and Tank (holds the road, bashes with block()). The utility robot
+    // (slow) left the game 2026-12-01 and the ints were renumbered: assets store them, so a new role is appended.
+    public enum RobotRole { Melee, Ranged, Tank }
+    // Buff and Slow stay only for their ints (the buff left the game 2026-11-26, the slow 2026-12-01: nothing parses, compiles or runs them).
+    public enum RobotAction { Buff, Slash, Block, Boom, Attack, Slow, BreakShield }
     // EnemyDefinition assets store the int: append only (Reflector 7, Tree 8: the tree branch had Tree at 7, its asset was rewritten).
     public enum EnemyType { Normal, Fast, Tank, Healer, Shielder, Queue, Stack, Reflector, Tree }
     public enum BattlePhase { Ready, Running, Paused, Victory, Defeat, Reward }
@@ -78,8 +78,6 @@ namespace CodingGame.Defense
             enemies.OrderBy(e => Vector2.DistanceSquared(e.Position, from)).ThenBy(e => e.Id).FirstOrDefault();
         public static string RoleName(RobotRole role) => role == RobotRole.Melee ? "근접 로봇" : role == RobotRole.Ranged ? "원거리 로봇" : "탱커 로봇";
         public static readonly int RoleCount = Enum.GetValues(typeof(RobotRole)).Length;
-        // A role's slot in arrays by role (roleLimits, a play cache's robot stock): the ints start at 1 since 0 (utility) left.
-        public static int RoleIndex(RobotRole role) => (int)role - (int)RobotRole.Melee;
         // The action a robot does with no code (and the debrief calls its own): slash, shoot, the shield bash.
         public static RobotAction NativeAction(RobotRole role) => role == RobotRole.Melee ? RobotAction.Slash : role == RobotRole.Ranged ? RobotAction.Attack : RobotAction.Block;
         public static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)

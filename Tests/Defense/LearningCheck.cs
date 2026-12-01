@@ -19,14 +19,14 @@ static class LearningCheck
             Waves=Enumerable.Range(0,5).Select(_=>new[]{new SpawnGroup { Enemy=new EnemySpec(), Count=1, Interval=1 }}).ToArray() };
         var sim = new DefenseSimulation(setup);
         Require(sim.RobotAvailable(RobotRole.Ranged)==2 && sim.Inventory[BlockKind.Shot]==2 && !sim.Inventory.ContainsKey(BlockKind.For), "Only lesson 1-1 supplies");
-        var bot=sim.Place(profiles[Rules.RoleIndex(RobotRole.Ranged)],2,new Vector2(0,3),out _);
+        var bot=sim.Place(profiles[(int)RobotRole.Ranged],2,new Vector2(0,3),out _);
         Require(bot!=null,"Starting supplies playable");
         sim.ApplyProgram(bot.Id,"fire",new[]{new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy))});
         // Stage 1 starts 1-2 and 1-4 only with two warriors whose code finds an enemy and slashes it when the distance check passes.
         sim.Options.unlockAll=true; sim.Options.inventoryLimit=false;
         foreach(var x in new[]{-6f,6f})
         {
-            var warrior=sim.Place(profiles[Rules.RoleIndex(RobotRole.Melee)],1,new Vector2(x,3),out _);
+            var warrior=sim.Place(profiles[(int)RobotRole.Melee],1,new Vector2(x,3),out _);
             Require(warrior!=null,"Warrior placed for the 1-2 and 1-4 start goals");
             // Inside a loop, as 1-1 teaches: 1-2 needs a slash in a for, 1-4 the distance if (anywhere in the program).
             sim.ApplyProgram(warrior.Id,"guard",new[]{ new CodeBlock(BlockKind.For,"0",new CodeBlock(BlockKind.Number,"10")) { Body={
@@ -39,7 +39,7 @@ static class LearningCheck
         for(int stage=1;stage<=3;stage++)
         {
             Require(sim.Setup.Stage==stage,"Stage advances sequentially");
-            if(stage==3) { tank=sim.Place(profiles[Rules.RoleIndex(RobotRole.Melee)],1,new Vector2(0,-3),out _); tank.Health=37; }
+            if(stage==3) { tank=sim.Place(profiles[(int)RobotRole.Melee],1,new Vector2(0,-3),out _); tank.Health=37; }
             for(int wave=1;wave<=5;wave++)
             {
                 Require(sim.WaveIndex==wave-1 && sim.Lesson.stage==stage && sim.Lesson.wave==wave,"Correct lesson");
@@ -56,7 +56,7 @@ static class LearningCheck
         }
         setup.Stage=0; setup.PlayerFlow=false;
         var combat=new DefenseSimulation(setup);
-        var ranged=combat.Place(profiles[Rules.RoleIndex(RobotRole.Ranged)],2,new Vector2(0,2),out _);
+        var ranged=combat.Place(profiles[(int)RobotRole.Ranged],2,new Vector2(0,2),out _);
         combat.Start();ranged.NextAction=0;
         var target=new EnemyState { Id=999, Spec=new EnemySpec { health=1000 }, Health=1000, Position=new Vector2(0,0) };
         combat.Enemies.Add(target);
