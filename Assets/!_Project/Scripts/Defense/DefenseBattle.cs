@@ -193,8 +193,17 @@ namespace CodingGame.Defense
             foreach(var t in tiles){bounds.Encapsulate(new Vector3(t.Min.X,0,t.Min.Y));bounds.Encapsulate(new Vector3(t.Max.X,0,t.Max.Y));}
             if(map&&map.hasBase&&core)core.position=map.CellPosition(map.baseCell);
             selectionCamera.SetArea(bounds); // the player's pan keeps the view over this ground
+#if UNITY_EDITOR
+            var options = EditorOptions;
+#else
+            var options = new DefenseTestOptions();
+#endif
+            // A cleared stage played again from the map: its battles without the lessons' guided steps, in every session made
+            // for it (a restart and a wave retry alike; a retry with the lesson on would relaunch it and its steps could wipe code).
+            if (FromStageMap && StageMap.StageProgress.GetState(selectedStage) == StageMap.StageState.Cleared)
+            { options = options.Copy(); options.tutorial = false; }
             return new BattleSetup {
-                PlayerFlow=true, Stage=selectedStage, BaseHealth=content.baseHealth, RobotLimit=content.robotLimit,
+                PlayerFlow=true, Stage=selectedStage, BaseHealth=content.baseHealth, RobotLimit=content.robotLimit, TestOptions=options,
                 RulesConfig=JsonUtility.FromJson<DefenseBalanceRules>(JsonUtility.ToJson(content.rules)),
                 Progression=content.progression.Copy(),
                 Permissions=content.permissions.Select(p=>p.Copy()).ToArray(),
@@ -290,12 +299,6 @@ namespace CodingGame.Defense
             if (!TutorialAllows("Battle.Restart") && !(Simulation != null && Simulation.Phase == BattlePhase.Defeat && TutorialAllows("Battle.ContinueCampaign"))) return;
             var setup = MakeSetup(campaign, stage);
             setup.PreviousStageRewards = FromStageMap;
-#if UNITY_EDITOR
-            setup.TestOptions=EditorOptions;
-#endif
-            // A cleared stage played again from the map: its battles without the lessons' guided steps.
-            if (FromStageMap && StageMap.StageProgress.GetState(stage) == StageMap.StageState.Cleared)
-            { setup.TestOptions = setup.TestOptions.Copy(); setup.TestOptions.tutorial = false; }
             ResetSession(setup);
         }
         // A lost wave starts over as it began (robots, code, levels, coins, core health), so a defeat costs one wave, not the
@@ -309,9 +312,6 @@ namespace CodingGame.Defense
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;
-#if UNITY_EDITOR
-            setup.TestOptions=EditorOptions;
-#endif
             ResetSession(setup);
             try
             {
@@ -409,7 +409,7 @@ namespace CodingGame.Defense
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = sequence.wave - 1; setup.PreviousStageRewards = true;
 #if UNITY_EDITOR
-            setup.TestOptions = EditorOptions;
+            setup.TestOptions = EditorOptions; // a jump to a lesson's line shows it, on a cleared stage too
 #endif
             ResetSession(setup);
             tutorial.JumpWhenBegun(sequence.sequenceId, step);
@@ -435,7 +435,7 @@ namespace CodingGame.Defense
             if (mark != null) return Notice(ReplayTo(cache, mark, null, 0));
             var setup = MakeSetup(campaign, s); setup.InitialWave = w - 1; setup.PreviousStageRewards = true;
 #if UNITY_EDITOR
-            setup.TestOptions = EditorOptions;
+            setup.TestOptions = EditorOptions; // as a jump to a lesson's line (DeveloperJump)
 #endif
             ResetSession(setup);
             return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브") + ": Tools/Develop/캐시 제작으로 기록하세요");
