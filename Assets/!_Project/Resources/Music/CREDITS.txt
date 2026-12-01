@@ -1,7 +1,11 @@
 title.ogg: "A Legend Will Rise (Orchestral)" by CodeManu, CC0 1.0 (public domain, no attribution required),
 from OpenGameArt.org: https://opengameart.org/content/a-legend-will-rise-orchestral
 Trimmed to 68.4 s (the closing silence cut), 0.4 s fade in, 2.5 s fade out, levelled to -16 LUFS. A temporary title track.
-stage.ogg (the stage map and the battle) and boss.ogg (while a boss is out): "Stage 1" from "4 Chiptunes (Adventure)" and
+stage.ogg (the stage map) and boss.ogg (while a boss is out): "Stage 1" from "4 Chiptunes (Adventure)" and
 "Epic Boss Battle (seamlessly looping)", both by Juhani Junkala, CC0 1.0, from OpenGameArt.org:
 https://opengameart.org/content/4-chiptunes-adventure and https://opengameart.org/content/boss-battle-music
 Cut on the beat (96 and 288 beats at 140 BPM) so they loop without a gap, levelled to -16 LUFS like the title.
+battle.ogg (the battle): "Funk Game Loop" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+(CC BY: this credit must be shown with the game). Cut to its 96 beats at 105 BPM (54.857 s) so it loops without a gap,
+levelled to -16 LUFS like the others.

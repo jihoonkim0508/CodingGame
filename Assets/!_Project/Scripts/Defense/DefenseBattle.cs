@@ -1175,7 +1175,7 @@ namespace CodingGame.Defense
                 view.ShowHealth(enemy, battleCamera.transform.rotation);
             }
             bool boss = false; foreach (var e in Simulation.Enemies) boss |= e.Active && e.Boss;
-            if (boss != bossMusic) GameFlow.PlayMusic((bossMusic = boss) ? "boss" : "stage");
+            if (boss != bossMusic) GameFlow.PlayMusic((bossMusic = boss) ? "boss" : "battle");
         }
         string CompatibilityText(RobotState bot)
         {
