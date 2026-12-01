@@ -631,8 +631,11 @@ namespace CodingGame.BlockCoding
         /// <summary>One line of code as the Python tab writes it: a statement's own line (an if's or a loop's without its body)
         /// or an expression; hole stands in an empty slot.</summary>
         public static string PrintLine(CodeBlock block, string hole = Hole) =>
-            block == null ? hole : Header(block, block.Kind is BlockKind.ForEach or BlockKind.DeclareVariable ? PrintName(block.Value, hole) : null,
-                i => PrintSlot(block, i, hole)) ?? PrintExpression(block, hole);
+            block == null ? hole : Header(block, Named(block, hole), i => PrintSlot(block, i, hole)) ?? PrintExpression(block, hole);
+        /// <summary>A statement's line with slot(i) standing in slot i (the code chips put marks there and colour the line's own
+        /// words round them).</summary>
+        public static string PrintLine(CodeBlock block, Func<int, string> slot) => Header(block, Named(block, Hole), slot) ?? Write(block, slot);
+        static string Named(CodeBlock block, string hole) => block.Kind is BlockKind.ForEach or BlockKind.DeclareVariable ? PrintName(block.Value, hole) : null;
         public static string PrintExpression(CodeBlock block, string hole = Hole)
         {
             if (block == null) return hole;
