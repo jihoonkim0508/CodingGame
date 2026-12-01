@@ -79,6 +79,7 @@ namespace CodingGame.BlockCoding
         // runs; drawn only (no CommandBlockView), so it cannot be dragged off or deleted, and the Python text is as before. Its
         // header is the name row that sat over the code area.
         RectTransform titleBar;
+        TMP_Text defWord;
         float defMouth;
         public const float DefHeader = 52, DefEmptyMouth = 52;
         // The def block's top-left in the program's units: its spine and header round the start anchor.
@@ -249,6 +250,7 @@ namespace CodingGame.BlockCoding
             defBlock.Configure(BlockSlotKind.Statement, true, true);
             defBlock.HeaderHeight = DefHeader;
             titleBar = (RectTransform)functionName.transform.parent;
+            defWord = titleBar.Find("Def")?.GetComponent<TMP_Text>();
             defMouth = DefEmptyMouth;
             LayoutDef();
         }
@@ -964,6 +966,7 @@ namespace CodingGame.BlockCoding
                 finally { updating = false; }
             }
             foreach (var block in program.AllBlocks().Concat(palette.Select(p => p.view)).Append(variablePrefab)) block.ShowNatural(Mode == CodingMode.Natural);
+            if (defWord) defWord.text = Mode == CodingMode.Natural ? "함수" : "def"; // the def row's keyword in the tab's words, like the blocks'
             LayoutRebuilder.MarkLayoutForRebuild(program.Rect);
             Changed();
             if (fromPython && SyntaxError != null)

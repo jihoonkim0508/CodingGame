@@ -67,7 +67,8 @@ namespace CodingGame.Defense.Editor
             R("RobotCodeEditor/RobotStats/Recall", "ui_button", UITheme.Coral, White, true, White),
             R("RobotCodeEditor/Automatic", "ui_button", UITheme.Paper, Ink, icon: UITheme.Coral),
             R("RobotCodeEditor/CloseEditor", "ui_button", UITheme.Primary, Ink, true),
-            R("RobotCodeEditor/(LeftToggle|RightToggle|PreviewButton|Info)", "ui_button", UITheme.Paper, Ink),
+            R("RobotCodeEditor/(LeftToggle|RightToggle|PreviewButton)", "ui_button", UITheme.Paper, Ink),
+            R("RobotCodeEditor/Info", "ui_button", UITheme.Paper, Ink, true), // 블록 도감's text like 닫기's (2026-12-01)
             R("RobotCodeEditor/Python", "ui_card_flat", UITheme.Night),
             // Block help window (the editor's i button)
             R("BlockHelpCanvas/BlockHelpWindow", null, new Color(UITheme.Night.r, UITheme.Night.g, UITheme.Night.b, .8f)),

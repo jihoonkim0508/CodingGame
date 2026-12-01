@@ -115,6 +115,9 @@ namespace CodingGame.Defense.Editor
                 ((RectTransform)area.transform).offsetMax += new Vector2(0, freed);
             }
             titleBar.SetParent(rect, false);
+            // The name reads as part of the header, on the block's own colour (2026-12-01: no box or dark pill of its own).
+            foreach (var shape in functionName.GetComponentsInChildren<CommandBlockShape>(true)) shape.color = Color.clear;
+            functionName.GetComponent<CanvasRenderer>().cullTransparentMesh = false; // a culled clear box takes no clicks
             // Wide enough for any name (the panel fits the field to it); the block is as wide as what is shown.
             CommandBlockView.Place(titleBar, 14, 6, 600, CommandCodingPanel.DefHeader - 12);
             // Where the panel puts it round an empty program; it follows the code from then on.

@@ -417,7 +417,8 @@ namespace CodingGame.Defense.Editor
                 var teacher = TutorialWatcher.TeachingRobot(sim);
                 Require(battle.TutorialAllows(TutorialKeys.Play(0)) && director.EditorBridge.TryGetArea(TutorialKeys.Play(0), out _),
                     "The robot's Play button is not offered at " + key);
-                battle.PlayRobot(teacher.Id);
+                // The button itself, as the player presses it (its slot once called no robot, 2026-12-01); the teacher's is shown first.
+                UnityEngine.Object.FindFirstObjectByType<DeckView>().Plays.First(b => b.gameObject.activeInHierarchy).onClick.Invoke();
                 Require(teacher.Program.Running, "Play did not call the robot's function at " + key);
                 return;
             }
