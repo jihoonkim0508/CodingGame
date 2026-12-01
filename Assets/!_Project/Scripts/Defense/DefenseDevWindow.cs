@@ -8,7 +8,7 @@ namespace CodingGame.Defense
 {
     // Developer tools (developer rights only, GameFlow.Developer) in every scene, on GameFlow's persistent root. F1: boxes that
     // jump to a dialogue id ("1-3.C05") or to a stage-wave's start ("2-4"); in the battle they sit in the battle's own F1
-    // panel's bottom strip (the panel grants nothing: blocks are unlimited), elsewhere F1 shows them alone and Go starts the Defense scene for the id's stage, as the
+    // panel's bottom strip with 블록 해금 (every block for the session), elsewhere F1 shows them alone and Go starts the Defense scene for the id's stage, as the
     // stage map does, and makes the jump once the battle has started. F2: the balance window, where each enemy group's count,
     // timing, health, speed and core damage (as the campaign asset has them, before the stage's scaling) are changed for a
     // stage-wave until the game quits: in the battle the one on screen, elsewhere the one picked in the window.
@@ -49,7 +49,7 @@ namespace CodingGame.Defense
             }
             if (pending.HasValue && InBattle) { var (wave, id) = pending.Value; pending = null; message = Jump(wave, id); }
             float width = Screen.width / (Screen.height / 1080f);
-            jumpArea = new Rect(width / 2 - 640, 908, 920, 52);
+            jumpArea = new Rect(width / 2 - 640, 908, InBattle ? 1030 : 920, 52); // the battle's strip ends with 블록 해금
             var groups = balanceOpen ? Groups(out _, out _) : null;
             balanceArea = new Rect(width / 2 - 600, 180, 1200, 176 + 44 * (groups?.Length ?? 0));
             Block(ref jumpBlocker, JumpShown && GameFlow.Developer, jumpArea);
@@ -105,6 +105,7 @@ namespace CodingGame.Defense
             waveId = GUI.TextField(new Rect(area.x + 470, area.y + 8, 90, 36), waveId);
             if (GUI.Button(new Rect(area.x + 566, area.y + 8, 60, 36), "Go")) message = Jump(true, waveId);
             GUI.Label(new Rect(area.x + 640, area.y + 10, 280, 34), "예: 1-3.C05 · 1-3 / 2-4");
+            if (InBattle && GUI.Button(new Rect(area.x + 920, area.y + 8, 110, 36), "블록 해금")) message = Battle.DeveloperUnlockBlocks();
             // Notices run long ("캐시 없음: Tools/Develop/캐시 제작으로 기록하세요"): a line of their own over the strip.
             if (!string.IsNullOrEmpty(message)) GUI.Box(new Rect(area.x, area.y - 44, area.width, 38), message);
         }

@@ -10,8 +10,8 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense.Editor
 {
-    // Play feedback 3 (Docs/MDA_고도화.md 7차, items 71 to 84) measured on screen: follows 1-1's tutorial like ScreenTour, then a
-    // 2-1 sandbox for the placement marker, and writes one PASS/FAIL line per item to TestResults/Editor/feedback3.log with
+    // Play feedback 3 (Docs/MDA_고도화.md 7차, items 71 to 84) measured on screen: follows 1-1's tutorial like ScreenTour,
+    // and writes one PASS/FAIL line per item to TestResults/Editor/feedback3.log with
     // screenshots (TestResults/Editor/tour/s81_*.png). Needs the Game view (windowed Editor), at 1920x1080.
     public static class PlayFeedbackChecks
     {
@@ -182,24 +182,7 @@ namespace CodingGame.Defense.Editor
                     yield return EditorLayout(b);
                 }
             }
-
-            // 72: the placement marker is the robot's body, and the rules use the same size.
-            DevTest.PlayDefense(2, 1, true, new DefenseTestOptions { tutorial = false, tutorialInput = false });
-            yield return Until(() => DevTest.Ready);
-            yield return Seconds(1);
-            b = DevTest.Battle;
-            var marker = Field<Transform>(b, "placementMarker");
-            foreach (var role in new[] { RobotRole.Melee, RobotRole.Ranged })
-            {
-                int index = Enumerable.Range(0, Rules.RoleCount).First(i => b.DefinitionRole(i) == role);
-                if (b.Simulation.RobotAvailable(role) < 1) b.Simulation.GrantRobot(role, 1);
-                b.ChooseRobot(index);
-                float radius = b.RobotDefinition(index).stats.radius;
-                var model = b.RobotDefinition(index).prefab ? b.RobotDefinition(index).prefab.GetComponentsInChildren<Renderer>(true)
-                    .Where(r => r.name.Contains("Mesh") || r.name == "Body").Select(r => Mathf.Min(r.bounds.size.x, r.bounds.size.z)).DefaultIfEmpty(0).Max() : 0;
-                Check(Mathf.Abs(marker.localScale.x - radius * 2) < .01f && radius * 2 >= model * .9f, "72 placement marker " + role,
-                    $"marker {marker.localScale.x:0.00}, rule diameter {radius * 2:0.00}, body {model:0.00}");
-            }
+            // 72 (the placement marker's size) went with the marker: the placement hologram is the robot itself (2026-12-01).
         }
 
         // 81, 82, 83: the code blocks on screen in C08's loop of 100.
