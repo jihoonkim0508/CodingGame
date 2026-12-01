@@ -200,30 +200,44 @@ namespace CodingGame.Defense.Editor
             var sim = b.Simulation;
             var coded = new HashSet<int>(sim.Robots.Where(r => r.Program != null).Select(r => r.Id));
             var roles = new List<RobotRole>(); var dock = RobotRole.Melee;
+            // The team board (Stage 4 from 4-5): the waves after its lesson have it, 4-5 itself once the step that closes the
+            // board's editor is behind (a jump to 4-5 D07 showed B's prepared code failing on an empty board).
+            var board = LessonCodes.At(stage, wave)?.Board;
+            int boardOpened = current ? Array.FindIndex(current.steps, s => (s.targetKeys ?? Array.Empty<string>()).Contains(TutorialKeys.TeamBoard)) : -1;
+            bool boardBuilt = board != null && (LessonCodes.At(stage, wave - 1)?.Board != null || boardOpened >= 0 &&
+                current.steps.Skip(boardOpened + 1).Take(step - boardOpened - 1).Any(s => (s.targetKeys ?? Array.Empty<string>()).Contains(TutorialKeys.Close)));
+            if (boardBuilt && string.IsNullOrWhiteSpace(sim.Board.Source)) sim.ApplyBoard(PythonTreeParser.Parse(board));
             foreach (var s in done)
             {
                 var button = (s.targetKeys ?? Array.Empty<string>()).LastOrDefault(k => k.StartsWith(TutorialKeys.RobotButtonPrefix));
                 if (button != null && int.TryParse(button.Substring(TutorialKeys.RobotButtonPrefix.Length), out int i) && Enum.IsDefined(typeof(RobotRole), i)) dock = (RobotRole)i;
-                if (s.placeShooter) Place(b, roles, RobotRole.Ranged, false, true);
+                // A Stage 4 lesson's shooter B or C (TutorialKeys.NthOf): shooters by the road until there are that many.
+                int count = s.robotIndex >= TutorialKeys.RoleUnit ? TutorialKeys.NthIn(s.robotIndex) + 1 : 1;
+                if (s.placeShooter) Place(b, roles, RobotRole.Ranged, false, true, count);
                 if (s.placeWarrior) Place(b, roles, RobotRole.Melee, s.robotIndex < 0, true);
+                if (s.placeTank) Place(b, roles, RobotRole.Tank, false, true);
                 if (s.completionSignal == TutorialSignals.RobotPlaced) Place(b, roles, dock, true, false);
                 if (s.completionSignal != TutorialSignals.ProgramMatches) continue;
-                var bot = sim.Robots.OrderBy(r => r.Id).ElementAtOrDefault(s.robotIndex < 0 ? roles.Count + s.robotIndex : s.robotIndex);
+                var bot = s.robotIndex >= TutorialKeys.RoleUnit ? TutorialWatcher.Robot(sim, s.robotIndex)
+                    : sim.Robots.OrderBy(r => r.Id).ElementAtOrDefault(s.robotIndex < 0 ? roles.Count + s.robotIndex : s.robotIndex);
                 if (bot == null || coded.Contains(bot.Id)) continue;
                 try { sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse(s.expectedCode)); }
                 catch (FormatException e) { Debug.LogWarning($"튜토리얼 코드 복원 실패 ({stage}-{wave} 로봇 {bot.Id}): {e.Message}"); }
             }
         }
-        // The lesson's robot of the role, unless it stood already (another: one more); by the road as the lesson puts it, or
-        // at the best route coverage for one the player placed.
-        static void Place(DefenseBattle b, List<RobotRole> roles, RobotRole role, bool another, bool byRoad)
+        // The lesson's robots of the role until count of them stood (another: one more); by the road as the lesson puts them,
+        // or at the best route coverage for one the player placed.
+        static void Place(DefenseBattle b, List<RobotRole> roles, RobotRole role, bool another, bool byRoad, int count = 1)
         {
-            if (!another && roles.Contains(role)) return;
-            roles.Add(role);
+            if (!another && roles.Count(r => r == role) >= count) return;
             var sim = b.Simulation;
-            if (sim.Robots.Count >= roles.Count) return;
-            if (byRoad) { if (sim.RobotAvailable(role) < 1) sim.GrantRobot(role, 1); b.PlaceLessonRobot(role, true); }
-            if (sim.Robots.Count < roles.Count) PlaceTeachingRobot(b, role);
+            do
+            {
+                roles.Add(role);
+                if (sim.Robots.Count >= roles.Count) continue;
+                if (byRoad) { if (sim.RobotAvailable(role) < 1) sim.GrantRobot(role, 1); b.PlaceLessonRobot(role, true); }
+                if (sim.Robots.Count < roles.Count) PlaceTeachingRobot(b, role);
+            } while (!another && roles.Count(r => r == role) < count);
         }
         // Lifts the tutorial input lock just for this placement; the best route-coverage cell is used.
         internal static void PlaceTeachingRobot(DefenseBattle b, RobotRole role)
