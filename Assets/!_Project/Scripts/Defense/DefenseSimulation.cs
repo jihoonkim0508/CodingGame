@@ -56,10 +56,17 @@ namespace CodingGame.Defense
                 return left;
             }
         }
-        // The wave being fought, and how many of one enemy type are left in it (on the field plus not spawned yet).
+        // The wave being fought, and how many of one enemy type are left in it (on the field plus not spawned yet), in the unit
+        // its groups count: a tree legion is one (its root; the nodes riding it are not), a centipede's segment one (as authored).
+        // Read per wave card per frame: plain loops.
         public IReadOnlyList<SpawnGroup> CurrentWave => currentWave;
-        public int RemainingOf(int definition) => Enemies.Count(e => e.Active && e.DefinitionIndex == definition) +
-            currentWave.Select((g, i) => g.DefinitionIndex == definition ? g.Count - groupCounts[i] : 0).Sum();
+        public int RemainingOf(int definition)
+        {
+            int left = 0;
+            for (int i = 0; i < Enemies.Count; i++) if (Enemies[i].Active && Enemies[i].DefinitionIndex == definition && !Rides(Enemies[i])) left++;
+            for (int i = 0; i < currentWave.Length; i++) if (currentWave[i].DefinitionIndex == definition) left += currentWave[i].Count - groupCounts[i];
+            return left;
+        }
         public bool ObjectiveFailed { get; private set; }
         SpawnGroup[] currentWave, nextWave;
         public IReadOnlyList<SpawnGroup> UpcomingWave => Phase == BattlePhase.Ready ? currentWave :

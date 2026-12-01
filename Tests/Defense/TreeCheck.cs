@@ -77,6 +77,11 @@ static class TreeCheck
             nodes.Count == TreeNode.Roll((uint)deep, out _).Count && Shape(sim) == Shape(twin), "one depth-3 tree, the same in a second run: " + Shape(sim));
         Assert(nodes.All(e => e.Position == root.Position) && root.Position.X > -15, "the whole tree walks as one");
         Assert(PythonTreeCompiler.EnemyTypes[(int)EnemyType.Tree] == "Tree", "Enemy.Tree names the kind");
+        // The wave card counts trees like its group does (3-3 showed x3, then x9 once the first tree's 7 nodes were out);
+        // the wave still ends only when every node is gone.
+        var legion = Make(deep, trees: 3); legion.Start(); Seconds(legion, 1);
+        Assert(legion.Enemies.Count > 1 && legion.RemainingOf(0) == 3 && legion.RemainingEnemies == legion.Enemies.Count + 2,
+            $"the card counts trees ({legion.RemainingOf(0)} with {legion.Enemies.Count} nodes out), wave completion every node ({legion.RemainingEnemies})");
 
         // Only the root is listed: get_enemies() gives one enemy, and get_nearest_enemy() is the root.
         var bot = Robot(sim, "while True:\n    for e in get_enemies():\n        if e.type == Enemy.Tree:\n            shoot(e)", new Vector2(0, 2));
