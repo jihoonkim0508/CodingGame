@@ -243,7 +243,7 @@ namespace CodingGame.Defense.Editor
             finally { Object.DestroyImmediate(root.gameObject); }
         }
 
-        // 디버's box (UIRequests9.BuildGuideDialogue's) as a module: its view and controller; nested in the map's canvas it keeps
+        // 디버's box (a copy of the battle's dialogue box) as a module: its view and controller; nested in the map's canvas it keeps
         // its own drawing order (25, over the cards and badges).
         public static void GuideParts(GameObject root)
         {

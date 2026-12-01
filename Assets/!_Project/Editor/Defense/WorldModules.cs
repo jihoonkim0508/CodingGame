@@ -220,11 +220,7 @@ namespace CodingGame.Defense.Editor
         }
         static void Render(Camera camera, string file)
         {
-            var target = RenderTexture.GetTemporary(1920, 1080, 24); var was = camera.targetTexture;
-            camera.targetTexture = target; camera.Render(); RenderTexture.active = target;
-            var image = new Texture2D(1920, 1080, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); image.Apply();
-            RenderTexture.active = null; camera.targetTexture = was; RenderTexture.ReleaseTemporary(target);
-            File.WriteAllBytes(file, image.EncodeToPNG()); Object.DestroyImmediate(image);
+            File.WriteAllBytes(file, EditorCapture.Render(camera, 1920, 1080));
             Debug.Log("[WorldModules] " + file);
         }
 

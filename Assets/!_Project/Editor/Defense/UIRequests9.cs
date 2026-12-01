@@ -18,8 +18,8 @@ namespace CodingGame.Defense.Editor
 {
     // The requests after PR #19's UI (Docs/MDA_고도화.md 9차 98~108, 10차 109~114): the scene re-skinned by PR #19's builders while
     // the robot cards keep this branch's look, Jalnan for the title and the speaker, A2Z (에이투지체) for 디버's lines, no portrait
-    // badge; then no logo in the top bar and the block guide's i under the bar's right end. The one-off pass that applied it
-    // (Apply, over LearningUIBuilder and GeneratedUISkinBuilder) is gone: the UI modules' prefabs hold the result (2026-11-29).
+    // badge; then no logo in the top bar and the block guide's i under the bar's right end. The one-off passes that applied
+    // them are gone: the UI modules' prefabs and the scenes hold the result (2026-11-29). Verify checks it.
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.UIRequests9.Verify   (exits 0 or 1)
     public static class UIRequests9
     {
@@ -27,137 +27,8 @@ namespace CodingGame.Defense.Editor
             Overlay = UIModules.TutorialPrefab, Jalnan = "Assets/!_Project/Resources/UI/Jalnan2 SDF.asset",
             A2Z = "Assets/!_Project/Resources/UI/A2Z SDF.asset", Log = "TestResults/Editor/ui-requests.log";
 
-        public static void Apply10()
-        {
-            EditorSceneManager.OpenScene(Scene);
-            TopBar(Canvas("PlayerCanvas"));
-            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene()); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
-            Debug.Log("[UIRequests10] applied");
-        }
-
-        public static void Apply12()
-        {
-            if (SceneManager.GetActiveScene().path != Scene) EditorSceneManager.OpenScene(Scene);
-            DeckTooltips(Canvas("PlayerCanvas"));
-            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene()); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
-            Debug.Log("[UIRequests12] applied");
-        }
-
-        // 122: the robot cards under the map name their robot when hovered, from the scene's one tooltip, next to the card
-        // itself, as before PR #19. Restoring the cards over PR #19's builders (Preserve) loses these two references.
-        static void DeckTooltips(Transform canvas)
-        {
-            var tooltip = Object.FindFirstObjectByType<DefenseTooltip>(FindObjectsInactive.Include); // on DefenseBattle, not the canvas
-            foreach (var hover in canvas.Find("Deck/Robots").GetComponentsInChildren<DefenseHoverInfo>(true))
-            {
-                var so = new SerializedObject(hover);
-                so.FindProperty("tooltip").objectReferenceValue = tooltip;
-                so.FindProperty("descriptionAnchor").objectReferenceValue = hover.transform;
-                so.FindProperty("rightOfAnchor").boolValue = false;
-                so.ApplyModifiedPropertiesWithoutUndo();
-            }
-        }
-
-        // 142: the inventory window (TAB) has one slot per block kind; is_dead() and calculations (play feedback 4) never got
-        // theirs, so DefenseInventoryUI.Start threw "인벤토리 Inspector 참조를 연결하세요" on every battle. Each missing kind gets a
-        // copy of the last slot in the grid's next cell (three columns, rows going down); the label is filled from the kind.
-        public static void InventorySlots()
-        {
-            if (SceneManager.GetActiveScene().path != Scene) EditorSceneManager.OpenScene(Scene);
-            var ui = Object.FindFirstObjectByType<InventoryView>(FindObjectsInactive.Include);
-            var so = new SerializedObject(ui);
-            var slots = so.FindProperty("blockSlots");
-            RectTransform Cell(int i) => (RectTransform)((Component)slots.GetArrayElementAtIndex(i).FindPropertyRelative("label").objectReferenceValue).transform.parent;
-            var have = new HashSet<int>(Enumerable.Range(0, slots.arraySize).Select(i => slots.GetArrayElementAtIndex(i).FindPropertyRelative("kind").intValue));
-            var missing = DefenseProgression.ItemKinds.Where(kind => !have.Contains((int)kind)).ToArray();
-            if (missing.Length == 0) { Debug.Log("[UIRequests] inventory slots complete"); return; }
-            var columns = Enumerable.Range(0, slots.arraySize).Select(i => Cell(i).anchorMin.x).Distinct().OrderBy(x => x).ToArray();
-            float rowStep = Cell(0).anchorMin.y - Cell(columns.Length).anchorMin.y;
-            var last = Cell(slots.arraySize - 1);
-            int column = Array.IndexOf(columns, last.anchorMin.x); float row = last.anchorMin.y;
-            foreach (var kind in missing)
-            {
-                if (++column == columns.Length) { column = 0; row -= rowStep; }
-                var copy = (RectTransform)Object.Instantiate(last.gameObject, last.parent).transform;
-                copy.name = "Block" + kind;
-                var size = last.anchorMax - last.anchorMin;
-                copy.anchorMin = new Vector2(columns[column], row); copy.anchorMax = copy.anchorMin + size;
-                copy.offsetMin = last.offsetMin; copy.offsetMax = last.offsetMax;
-                int index = slots.arraySize; slots.arraySize++;
-                var slot = slots.GetArrayElementAtIndex(index);
-                slot.FindPropertyRelative("kind").intValue = (int)kind;
-                slot.FindPropertyRelative("label").objectReferenceValue = copy.Find("Label").GetComponent<TMP_Text>();
-            }
-            so.ApplyModifiedPropertiesWithoutUndo();
-            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene()); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
-            Debug.Log("[UIRequests] inventory slots added: " + string.Join(", ", missing));
-        }
-
-        // 112: no 'This is Coding' logo, the stage line starts at the bar's left. 113: the i sits just under the bar at its right
-        // end, as tall as the pause and speed buttons, which move left to make room.
-        const float InfoSize = 46, BarGap = 20, ControlsRight = 24, InfoGap = 10;
-        static void TopBar(Transform canvas)
-        {
-            var header = canvas.Find("Header");
-            var logo = header.Find("TitleLogo");
-            if (logo) Object.DestroyImmediate(logo.gameObject);
-            var counters = (RectTransform)header.Find("Counters");
-            counters.anchoredPosition = new Vector2(24, counters.anchoredPosition.y);
-            var info = (RectTransform)header.Find("Info");
-            info.anchorMin = info.anchorMax = new Vector2(1, 0); info.pivot = new Vector2(1, 1);
-            // The header ends 20 in from the screen's right, the controls 24.
-            info.anchoredPosition = new Vector2(20 - ControlsRight, -BarGap); info.sizeDelta = new Vector2(InfoSize, InfoSize);
-            var hud = Object.FindFirstObjectByType<DefensePlayerHUD>(FindObjectsInactive.Include);
-            var controls = (RectTransform)((GameObject)new SerializedObject(hud).FindProperty("combatControls").objectReferenceValue).transform;
-            controls.anchoredPosition = new Vector2(-(ControlsRight + InfoSize + InfoGap), controls.anchoredPosition.y);
-            foreach (var changed in new Object[] { counters, info, controls }) EditorUtility.SetDirty(changed);
-        }
-
-        // 11차 116, 117: the stage map's 디버 talks in the battle's dialogue box. A copy of the Defense scene's DialoguePanel (the
-        // speech bubble, 디버's picture, Jalnan name, A2Z line) on its own overlay canvas at the top middle, without the battle's
-        // view script, page arrows or hint; nothing on it takes clicks, so the map under it still does. Since 2026-11-29 it is the
-        // StageGuideUI module (its view and controller added here too).
+        // 116, 117: the stage map's 디버 talks in the battle's dialogue box (the StageGuideUI module).
         const string GuidePrefab = UIScreenModules.GuidePrefab;
-        public static void BuildGuideDialogue()
-        {
-            var defense = SceneManager.GetSceneByPath(Scene);
-            bool opened = !defense.isLoaded;
-            if (opened) defense = EditorSceneManager.OpenScene(Scene, OpenSceneMode.Additive);
-            try
-            {
-                var overlay = defense.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Canvas>(true)).First(c => c.name == "TutorialOverlay");
-                var source = overlay.GetComponentsInChildren<RectTransform>(true).First(t => t.name == "DialoguePanel");
-                var preview = EditorSceneManager.NewPreviewScene();
-                try
-                {
-                    var root = new GameObject("GuideDialogue", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
-                    SceneManager.MoveGameObjectToScene(root, preview);
-                    var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 25;
-                    EditorUtility.CopySerialized(overlay.GetComponent<CanvasScaler>(), root.GetComponent<CanvasScaler>());
-                    var group = root.GetComponent<CanvasGroup>(); group.interactable = false; group.blocksRaycasts = false;
-                    var panel = (RectTransform)Object.Instantiate(source.gameObject, root.transform).transform;
-                    panel.name = "DialoguePanel"; panel.gameObject.SetActive(true);
-                    foreach (var name in new[] { "Accent", "StageWave", "PreviousText", "NextText", "AdvanceHint" })
-                    { var extra = panel.Find(name); if (extra) Object.DestroyImmediate(extra.gameObject); }
-                    foreach (var behaviour in panel.GetComponentsInChildren<MonoBehaviour>(true).Where(b => !(b is Graphic)).ToArray())
-                        Object.DestroyImmediate(behaviour);
-                    foreach (var graphic in panel.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
-                    // At the top middle, as wide as in the battle.
-                    panel.anchorMin = new Vector2(source.anchorMin.x, 1); panel.anchorMax = new Vector2(source.anchorMax.x, 1);
-                    panel.pivot = new Vector2(.5f, 1); panel.anchoredPosition = new Vector2(0, -GuideTop); panel.sizeDelta = new Vector2(0, source.rect.height);
-                    var jalnan = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Jalnan);
-                    var speaker = panel.Find("SpeakerName").GetComponent<TMP_Text>();
-                    speaker.text = StageMap.StageMapController.GuideSpeaker; speaker.font = jalnan; speaker.fontSharedMaterial = jalnan.material; speaker.fontStyle = FontStyles.Normal;
-                    panel.Find("Dialogue").GetComponent<TMP_Text>().text = "오류 코드가 몰려오고 있어! 빛나는 섬을 눌러 줘!";
-                    root.name = "StageGuideUI"; UIScreenModules.GuideParts(root);
-                    PrefabUtility.SaveAsPrefabAsset(root, GuidePrefab);
-                }
-                finally { EditorSceneManager.ClosePreviewScene(preview); }
-            }
-            finally { if (opened) EditorSceneManager.CloseScene(defense, true); }
-            Debug.Log("[UIRequests11] " + GuidePrefab);
-        }
-        const float GuideTop = 16;
 
         // (The stage map's lock badges, Kenney's lock closed and open on a rounded badge with a soft glow, are the StageLocksUI
         // module's prefab since 2026-11-29; its sprites are set there.)
