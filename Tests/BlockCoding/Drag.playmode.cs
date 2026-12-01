@@ -22,7 +22,6 @@ internal class CommandScript : IRunCommand
         int checks = 0;
         void Check(bool condition, string message)
         { if (!condition) throw new Exception(message); checks++; }
-        var marker = (RectTransform)new SerializedObject(panel).FindProperty("snapMarker").objectReferenceValue;
         var program = panel.Program;
         var canvas = program.GetComponentInParent<Canvas>(true);
         Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;

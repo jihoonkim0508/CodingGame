@@ -202,7 +202,7 @@ namespace CodingGame.Defense.Editor
                 if (s.completionSignal != TutorialSignals.ProgramMatches) continue;
                 var bot = sim.Robots.OrderBy(r => r.Id).ElementAtOrDefault(s.robotIndex < 0 ? roles.Count + s.robotIndex : s.robotIndex);
                 if (bot == null || coded.Contains(bot.Id)) continue;
-                try { sim.ApplyProgram(bot.Id, "robot_" + bot.Id, TutorialAnswers.Parse(s.expectedCode)); }
+                try { sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse(s.expectedCode)); }
                 catch (FormatException e) { Debug.LogWarning($"튜토리얼 코드 복원 실패 ({stage}-{wave} 로봇 {bot.Id}): {e.Message}"); }
             }
         }

@@ -44,7 +44,7 @@ static class RangedFocusCheck
                 new SpawnGroup { Enemy = new EnemySpec { type = EnemyType.Normal, health = 50, speed = 1 }, Count = 2, Interval = 2 },
                 new SpawnGroup { Enemy = new EnemySpec { type = EnemyType.Tank, health = 100000, speed = 1 }, Count = 1, Interval = 1, Delay = 4 } } } });
         var bot = sim.Place(new RobotSpec { role = RobotRole.Ranged, range = 10, damage = 20, interval = .5f, projectileSpeed = 100 }, (int)RobotRole.Ranged, new Vector2(0, 2), out _);
-        sim.ApplyProgram(bot.Id, "ranged", TutorialAnswers.Parse(code));
+        sim.ApplyProgram(bot.Id, "ranged", PythonTreeParser.Parse(code));
         sim.Start();
         var run = new Run();
         var full = new Dictionary<int, float>();
@@ -73,16 +73,16 @@ static class RangedFocusCheck
     {
         Assert(PythonTreeCompiler.EnemyTypes.SequenceEqual(Enum.GetNames(typeof(EnemyType))), "Enemy.<name> lists the game's enemy kinds in their order");
 
-        var focus = TutorialAnswers.Parse(Focus);
+        var focus = PythonTreeParser.Parse(Focus);
         Assert(PythonTreeCompiler.Compile("robot", focus) == "def robot():\n" + string.Concat(Focus.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
             "the focus code compiles back to the same Python");
         Assert(!PythonTreeCompiler.HasStaleEnemyLoop(focus), "a loop that breaks on enemy.is_dead() is not warned as aiming at a gone target");
-        Assert(PythonTreeCompiler.HasStaleEnemyLoop(TutorialAnswers.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)")),
+        Assert(PythonTreeCompiler.HasStaleEnemyLoop(PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)")),
             "a loop that never looks at its target again is still warned");
         // 2-6: the inner loop breaks out to the outer one, which picks the enemy again; without the break it never does.
-        Assert(!PythonTreeCompiler.HasStaleEnemyLoop(TutorialAnswers.Parse("while True:\n    enemy = get_nearest_enemy()\n    while True:\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)")),
+        Assert(!PythonTreeCompiler.HasStaleEnemyLoop(PythonTreeParser.Parse("while True:\n    enemy = get_nearest_enemy()\n    while True:\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)")),
             "2-6's answer (break out to the loop that picks the enemy again) is not warned");
-        Assert(PythonTreeCompiler.HasStaleEnemyLoop(TutorialAnswers.Parse("while True:\n    enemy = get_nearest_enemy()\n    while True:\n        shoot(enemy)")),
+        Assert(PythonTreeCompiler.HasStaleEnemyLoop(PythonTreeParser.Parse("while True:\n    enemy = get_nearest_enemy()\n    while True:\n        shoot(enemy)")),
             "2-6's example (an inner loop that never leaves its enemy) is still warned");
 
         var enemy = B(BlockKind.DeclareVariable, "enemy", B(BlockKind.NearestEnemy));

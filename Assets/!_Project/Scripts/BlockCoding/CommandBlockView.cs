@@ -49,7 +49,10 @@ namespace CodingGame.BlockCoding
         static string NaturalMember(BlockKind member) => NaturalParts(PythonTreeCompiler.Natural(member))[1];
         static string[] NaturalParts(string template) => template == null ? new string[0] :
             System.Text.RegularExpressions.Regex.Split(template, @"\{[^}]*\}").Select(part => part.Trim()).ToArray();
-        public BlockKind Kind { get { int member = Array.IndexOf(Methods, Member); return member < 0 ? kind : MemberKinds[member]; } }
+        // The member chosen after `name.` (its index in Methods, -1: none), resolved from the picker's shown name when the picker,
+        // the name or the tab changes (RefreshVariableOptions), not on every read: Kind is read many times a frame while dragging.
+        int member = -1;
+        public BlockKind Kind => member < 0 ? kind : MemberKinds[member];
         public BlockKind BaseKind => kind;
         public CommandDropZone Body => body;
         public IReadOnlyList<CommandDropZone> Arguments => arguments;
@@ -317,6 +320,7 @@ namespace CodingGame.BlockCoding
             dropdown.AddOptions(options);
             dropdown.SetValueWithoutNotify(HasDot && chosen != null ? Mathf.Max(0, options.IndexOf(ShownMethod(chosen))) : 0);
             dropdown.RefreshShownValue();
+            member = Array.IndexOf(Methods, Member);
             dropdown.gameObject.SetActive(HasDot);
             // 자연어: "enemy 의 체력", the dot of `enemy.` not drawn.
             input.textComponent.maxVisibleCharacters = naturalShown && HasDot ? input.text.Length - 1 : 99999;
@@ -381,6 +385,7 @@ namespace CodingGame.BlockCoding
         public void PreparePreview()
         {
             readOnlyPreview=true; IsPalette=false; Panel=null; Owner=null;
+            if (kind == BlockKind.Variable) member = Array.IndexOf(Methods, Member); // a copy (Instantiate) shows its picker's member
             PrepareHeader();
             if(stockLabel)stockLabel.gameObject.SetActive(false);
             if(input){input.interactable=false;input.enabled=false;}

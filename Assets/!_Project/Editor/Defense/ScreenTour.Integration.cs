@@ -26,9 +26,9 @@ namespace CodingGame.Defense.Editor
             Deploy();
             Relaxed(() =>
             {
-                sim.ApplyBoard(TutorialAnswers.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
-                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Utility)) sim.ApplyProgram(bot.Id, "scout", TutorialAnswers.Parse(TeamSupport));
-                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "sniper_" + bot.Id, TutorialAnswers.Parse(TeamRanged));
+                sim.ApplyBoard(PythonTreeParser.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
+                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Utility)) sim.ApplyProgram(bot.Id, "scout", PythonTreeParser.Parse(TeamSupport));
+                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "sniper_" + bot.Id, PythonTreeParser.Parse(TeamRanged));
             });
             Relaxed(() => battle.CodeEditor.OpenBoard()); battle.CodeEditor.Panel.RefreshPalette();
             yield return Seconds(1.2);
@@ -84,7 +84,7 @@ namespace CodingGame.Defense.Editor
             Relaxed(() =>
             {
                 foreach (var bot in sim.Robots)
-                    sim.ApplyProgram(bot.Id, "robot_" + bot.Id, TutorialAnswers.Parse(bot.Spec.role == RobotRole.Melee
+                    sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse(bot.Spec.role == RobotRole.Melee
                         ? "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
                         : "while True:\n    shoot(get_nearest_enemy())"));
             });

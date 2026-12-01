@@ -401,9 +401,9 @@ namespace CodingGame.BlockCoding
             if (gapIndex < 0 && !gapAfter && gapHeight == 0 && socketRoom == Vector2.zero) return;
             gapIndex = -1; gapAfter = null; gapHeight = 0; socketRoom = Vector2.zero; LayoutRebuilder.MarkLayoutForRebuild(rect);
         }
-        public bool Preview(CommandBlockView source, PointerEventData e, out Rect preview)
+        // Whether source dropped here now would land (the snap preview's test).
+        public bool Preview(CommandBlockView source, PointerEventData e)
         {
-            preview = default;
             if (!source || !Panel.CanTake(source) || !Takes(source)) return false;
             var moved = Moving(source);
             if (moved.Any(b => transform.IsChildOf(b.transform))) return false;
@@ -411,29 +411,12 @@ namespace CodingGame.BlockCoding
             {
                 var position = Panel.DropPosition(e);
                 // Share the drop rule: the first-line anchor is a snap target only nearby.
-                // The empty start shows the block's own outline where it lands; a join between lines is a bar.
-                if (SnapsToFirstPosition(moved, position))
-                {
-                    preview = new Rect(FirstPosition.x, FirstPosition.y, source.preferredWidth, source.preferredHeight);
-                    return true;
-                }
+                if (SnapsToFirstPosition(moved, position)) return true;
                 FindSnap(moved, position, out var after, out var before);
-                var target = after ? after : before;
-                if (!target) return false;
-                var edge = target.Rect.anchoredPosition + (after ? new Vector2(0, -target.preferredHeight + BranchOverlap(target,source)) : Vector2.zero);
-                preview = new Rect(edge.x, edge.y + 3, Mathf.Max(target.preferredWidth, source.preferredWidth), 6);
-                return true;
+                return after || before;
             }
-            if (slot != BlockSlotKind.Statement)
-            {
-                if (blocks.Count != 0) return false;
-                preview = new Rect(0, 0, rect.rect.width, rect.rect.height); return true;
-            }
-            int index = PointerIndex(e);
-            if (!FitsStatements(source, moved, index, out _)) return false;
-            if (blocks.Count == 0) { preview = new Rect(0, 0, source.preferredWidth, source.preferredHeight); return true; }
-            float y = index < blocks.Count ? blocks[index].Rect.anchoredPosition.y : blocks.Last().Rect.anchoredPosition.y - blocks.Last().preferredHeight;
-            preview = new Rect(0, y + 4, Mathf.Max(source.preferredWidth, rect.rect.width), 8); return true;
+            if (slot != BlockSlotKind.Statement) return blocks.Count == 0;
+            return FitsStatements(source, moved, PointerIndex(e), out _);
         }
         int PointerIndex(PointerEventData e)
         {

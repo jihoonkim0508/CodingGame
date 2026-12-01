@@ -59,7 +59,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.ForEach: case BlockKind.BreakShield: case BlockKind.WhileCondition:
                 case BlockKind.Append:
                     return BlockSlotKind.Statement;
-                default: throw new FormatException("지원하지 않는 블록입니다.");
+                default: throw new FormatException(BlockKinds.Retired(kind) ? "더 이상 쓰지 않는 블록입니다. 빼고 다시 짜 주세요." : "지원하지 않는 블록입니다.");
             }
         }
 
@@ -279,8 +279,7 @@ namespace CodingGame.BlockCoding
                             var branch = current = blocks[index];
                             hasElse = branch.Kind == BlockKind.Else;
                             var state = new Dictionary<string, ValueType>(variables);
-                            Append(source, depth, hasElse ? "else:" :
-                                branch.Kind.ToString().ToLowerInvariant() + " " + Expression(branch.Arguments[0], variables) + ":");
+                            Append(source, depth, Header(branch, null, i => Expression(branch.Arguments[i], variables)));
                             EmitSuite(branch.Body, source, depth + 1, loopDepth, state);
                             outcomes.Add(state);
                             if (hasElse || index + 1 == blocks.Count || !IsBranch(blocks[index + 1].Kind)) break;
@@ -305,15 +304,14 @@ namespace CodingGame.BlockCoding
                             Require(block.Arguments[0], variables, ValueType.Integer, "range의 n은 정수여야 합니다.");
                             inner["i"] = ValueType.Integer;
                         }
-                        Append(source, depth, isFor ? "for i in range(" + Expression(block.Arguments[0], variables) + "):" :
-                            "while True:");
+                        Append(source, depth, Header(block, null, i => Expression(block.Arguments[i], variables)));
                         EmitSuite(block.Body, source, depth + 1, loopDepth + 1, inner);
                         // A loop can execute zero times; newly assigned names are not definite afterwards.
                         MergeOutcomes(variables, new[] { new Dictionary<string, ValueType>(variables), inner });
                         break;
                     case BlockKind.WhileCondition:
                         var turns = new Dictionary<string, ValueType>(variables);
-                        Append(source, depth, "while " + Expression(block.Arguments[0], variables) + ":");
+                        Append(source, depth, Header(block, null, i => Expression(block.Arguments[i], variables)));
                         EmitSuite(block.Body, source, depth + 1, loopDepth + 1, turns);
                         MergeOutcomes(variables, new[] { new Dictionary<string, ValueType>(variables), turns });
                         break;
@@ -322,20 +320,20 @@ namespace CodingGame.BlockCoding
                         string each = NormalizeIdentifier(block.Value);
                         Require(block.Arguments[0], variables, Lists, "for ... in 뒤에는 get_enemies(), get_robots() 같은 리스트를 넣어 주세요.");
                         var turn = new Dictionary<string, ValueType>(variables) { [each] = ItemOf(TypeOf(block.Arguments[0], variables)) };
-                        Append(source, depth, "for " + each + " in " + Expression(block.Arguments[0], variables) + ":");
+                        Append(source, depth, Header(block, each, i => Expression(block.Arguments[i], variables)));
                         EmitSuite(block.Body, source, depth + 1, loopDepth + 1, turn);
                         MergeOutcomes(variables, new[] { new Dictionary<string, ValueType>(variables), turn });
                         break;
                     case BlockKind.Break: case BlockKind.Continue:
                         if (loopDepth == 0) throw new FormatException("break/continue는 반복문 내부에만 배치할 수 있습니다.");
-                        Append(source, depth, block.Kind.ToString().ToLowerInvariant());
+                        Append(source, depth, Header(block, null, null));
                         break;
                     case BlockKind.DeclareVariable:
                         string name = NormalizeIdentifier(block.Value);
-                        string value = Expression(block.Arguments[0], variables);
-                        var type = TypeOf(block.Arguments[0], variables);
-                        variables[name] = type;
-                        Append(source, depth, name + " = " + value);
+                        // The value is read before the name is given its type: `x = x + 1` needs an x before it.
+                        string line = Header(block, name, i => Expression(block.Arguments[i], variables));
+                        variables[name] = TypeOf(block.Arguments[0], variables);
+                        Append(source, depth, line);
                         break;
                     default:
                         Append(source, depth, Expression(block, variables));
@@ -434,49 +432,15 @@ namespace CodingGame.BlockCoding
             }
         }
 
-        /// <summary>Python text of an expression block without type checks, e.g. a condition not yet connected to the program.</summary>
-        public static string ExpressionText(CodeBlock block)
-        {
-            if (block == null) return "";
-            string Arg(int index) => index < block.Arguments.Count ? ExpressionText(block.Arguments[index]) : "";
-            switch (block.Kind)
-            {
-                case BlockKind.Number: case BlockKind.Variable: return block.Value;
-                case BlockKind.Distance: return Arg(0) + ".distance(" + Arg(1) + ")";
-                case BlockKind.Hp: return Arg(0) + ".hp";
-                case BlockKind.Shield: return Arg(0) + ".shield";
-                case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.Left: case BlockKind.Right:
-                case BlockKind.Pop: case BlockKind.Role: case BlockKind.WeakPoint: return Arg(0) + Member(block.Kind);
-                case BlockKind.Or: return Arg(0) + " or " + Arg(1);
-                case BlockKind.Not: return "not " + Arg(0);
-                case BlockKind.In: return Arg(0) + " " + block.Value + " " + Arg(1);
-                case BlockKind.Len: return "len(" + Arg(0) + ")";
-                case BlockKind.Index: return Arg(0) + "[" + Arg(1) + "]";
-                case BlockKind.Append: return Arg(0) + ".append(" + Arg(1) + ")";
-                case BlockKind.RobotRoleName: return "Robot." + block.Value;
-                case BlockKind.DictLiteral: return "{" + string.Join(", ", Enumerable.Range(0, block.Arguments.Count / 2)
-                    .Where(i => block.Arguments[2 * i] != null || block.Arguments[2 * i + 1] != null).Select(i => Arg(2 * i) + ": " + Arg(2 * i + 1))) + "}";
-                case BlockKind.IsDead: return Arg(0) + ".is_dead()";
-                case BlockKind.Reflecting: return Arg(0) + ".reflecting";
-                case BlockKind.And: return (block.Arguments.Count > 0 && block.Arguments[0].Kind == BlockKind.Or ? "(" + Arg(0) + ")" : Arg(0)) + " and " +
-                        (block.Arguments.Count > 1 && block.Arguments[1].Kind == BlockKind.Or ? "(" + Arg(1) + ")" : Arg(1));
-                case BlockKind.EnemyTypeOf: return Arg(0) + ".type";
-                case BlockKind.EnemyTypeName: return "Enemy." + block.Value;
-                case BlockKind.Comparison: case BlockKind.Arithmetic: return Arg(0) + " " + block.Value + " " + Arg(1);
-                default: return Call(block.Kind) ?? block.Kind.ToString();
-            }
-        }
+        /// <summary>Python text of an expression block without type checks, e.g. a condition not yet connected to the program
+        /// (an empty slot is left empty).</summary>
+        public static string ExpressionText(CodeBlock block) => PrintExpression(block, "");
 
         static string Expression(CodeBlock block, IReadOnlyDictionary<string, ValueType> variables)
         {
-            string Arg(int index) => Expression(block.Arguments[index], variables);
             if (HasEnemyArgument(block.Kind))
-            {
-                var target = block.Arguments[0];
-                Require(target, variables, ValueType.Enemy, "공격 대상에는 Enemy 객체가 필요합니다.");
-                return Method(block.Kind) + "(" + Expression(target, variables) + ")";
-            }
-            switch (block.Kind)
+                Require(block.Arguments[0], variables, ValueType.Enemy, "공격 대상에는 Enemy 객체가 필요합니다.");
+            else switch (block.Kind)
             {
                 case BlockKind.Number: return NormalizeNumber(block.Value);
                 case BlockKind.Variable:
@@ -485,81 +449,73 @@ namespace CodingGame.BlockCoding
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.MyAttackRange: case BlockKind.MyPos: case BlockKind.NearestEnemy:
                 case BlockKind.MyHp: case BlockKind.GetEnemies: case BlockKind.True: case BlockKind.False: case BlockKind.Slash:
                 case BlockKind.GetRobots: case BlockKind.EmptyList:
-                    return Call(block.Kind);
+                    break;
                 case BlockKind.DictLiteral:
-                {
-                    var pairs = new List<string>();
                     for (int i = 0; i + 1 < block.Arguments.Count; i += 2)
                     {
                         if (block.Arguments[i] == null && block.Arguments[i + 1] == null) continue;
                         if (block.Arguments[i] == null || block.Arguments[i + 1] == null) throw new FormatException("{ } 사전: 키와 값을 짝으로 채워 주세요. 예: {Enemy.Healer: 0}");
                         Require(block.Arguments[i], variables, ValueType.EnemyType | ValueType.RobotRole | ValueType.Integer, "{ } 사전의 키는 Enemy.Healer 같은 종류나 정수예요.");
                         Require(block.Arguments[i + 1], variables, Numeric, "{ } 사전의 값은 숫자예요. 예: {Enemy.Healer: 0}");
-                        pairs.Add(Arg(i) + ": " + Arg(i + 1));
                     }
-                    return "{" + string.Join(", ", pairs) + "}";
-                }
+                    break;
                 case BlockKind.Append:
                     Require(block.Arguments[0], variables, Lists, "append()는 리스트에 씁니다. 예: jobs.append(e)");
                     Require(block.Arguments[1], variables, ValueType.Enemy | ValueType.Robot | Numeric | ValueType.EnemyType | ValueType.RobotRole | ValueType.Boolean,
                         "리스트에는 적, 로봇, 숫자를 넣을 수 있어요 (리스트 안에 리스트는 안 돼요).");
-                    return Arg(0) + ".append(" + Arg(1) + ")";
+                    break;
                 case BlockKind.Pop:
                     Require(block.Arguments[0], variables, Lists, "pop(0)은 리스트에서만 쓸 수 있어요. 예: target = jobs.pop(0)");
-                    return Arg(0) + ".pop(0)";
+                    break;
                 case BlockKind.Len:
                     Require(block.Arguments[0], variables, Lists | ValueType.Dict, "len()에는 리스트나 사전을 넣어 주세요. 예: len(jobs)");
-                    return "len(" + Arg(0) + ")";
+                    break;
                 case BlockKind.In:
                     if (block.Value != "in" && block.Value != "not in") throw new FormatException("in 블록은 in 또는 not in이에요.");
                     Require(block.Arguments[1], variables, Lists | ValueType.Dict, block.Value + "의 오른쪽에는 리스트나 사전을 넣어 주세요. 예: e not in jobs");
-                    return Arg(0) + " " + block.Value + " " + Arg(1);
-                case BlockKind.Not:
-                    return "not " + (block.Arguments[0].Kind == BlockKind.And || block.Arguments[0].Kind == BlockKind.Or ? "(" + Arg(0) + ")" : Arg(0));
+                    break;
+                case BlockKind.Not: case BlockKind.And: case BlockKind.Or: // their slots take only logic blocks (ValidateTree)
+                    break;
                 case BlockKind.Index:
                     Require(block.Arguments[0], variables, ValueType.Dict | Lists, "[ ]로는 사전의 값(priority[e.type])이나 리스트의 칸(jobs[0])을 꺼내요.");
                     if ((TypeOf(block.Arguments[0], variables) & ValueType.Dict) != 0)
                         Require(block.Arguments[1], variables, ValueType.EnemyType | ValueType.RobotRole | ValueType.Integer, "사전의 키는 Enemy.Healer 같은 종류나 정수예요. 예: priority[e.type]");
                     else Require(block.Arguments[1], variables, ValueType.Integer, "리스트의 칸 번호는 정수예요. 예: jobs[0]");
-                    return Arg(0) + "[" + Arg(1) + "]";
+                    break;
                 case BlockKind.Role:
                     Require(block.Arguments[0], variables, ValueType.Robot, "role은 로봇에서만 읽을 수 있어요. 예: for r in get_robots(): r.role");
-                    return Arg(0) + ".role";
+                    break;
                 case BlockKind.RobotRoleName:
                     if (!RobotRoles.Contains(block.Value)) throw new FormatException("로봇 종류는 " + string.Join(", ", RobotRoles.Select(t => "Robot." + t)) + " 중 하나입니다.");
-                    return "Robot." + block.Value;
+                    break;
                 case BlockKind.WeakPoint:
                     Require(block.Arguments[0], variables, ValueType.Enemy, "weak_point()는 Enemy 객체에서만 쓸 수 있어요. 예: e.weak_point()");
-                    return Arg(0) + ".weak_point()";
+                    break;
                 case BlockKind.Wait:
                     Require(block.Arguments[0], variables, Numeric, "wait에는 초 단위의 숫자가 필요합니다.");
-                    return "wait(" + Arg(0) + ")";
+                    break;
                 case BlockKind.Distance:
                     Require(block.Arguments[0], variables, ValueType.Enemy, "distance의 대상은 Enemy 객체여야 합니다.");
                     Require(block.Arguments[1], variables, ValueType.Vector2, "distance에는 위치(Vector2)가 필요합니다. 예: enemy.distance(get_my_pos())");
-                    return Arg(0) + ".distance(" + Arg(1) + ")";
+                    break;
                 case BlockKind.Hp:
                     Require(block.Arguments[0], variables, ValueType.Enemy | ValueType.Robot, "hp는 적이나 로봇에서만 읽을 수 있습니다.");
-                    return Arg(0) + ".hp";
+                    break;
                 case BlockKind.Shield:
                     Require(block.Arguments[0], variables, ValueType.Enemy, "shield는 Enemy 객체에서만 읽을 수 있습니다. 예: enemy.shield");
-                    return Arg(0) + ".shield";
+                    break;
                 case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.Left: case BlockKind.Right:
                     Require(block.Arguments[0], variables, ValueType.Enemy, Label(block.Kind) + "는 Enemy 객체에서만 쓸 수 있습니다. 예: e" + Member(block.Kind));
-                    return Arg(0) + Member(block.Kind);
+                    break;
                 case BlockKind.EnemyTypeOf:
                     Require(block.Arguments[0], variables, ValueType.Enemy, "type은 Enemy 객체에서만 읽을 수 있습니다. 예: enemy.type");
-                    return Arg(0) + ".type";
+                    break;
                 case BlockKind.Reflecting:
                     Require(block.Arguments[0], variables, ValueType.Enemy, "reflecting은 Enemy 객체에서만 읽을 수 있습니다. 예: e.reflecting");
-                    return Arg(0) + ".reflecting";
-                case BlockKind.And:
-                    // Both sides are conditions (the slots take only logic blocks); an `or` inside binds looser, so it gets brackets.
-                    string Side(int i) => block.Arguments[i].Kind == BlockKind.Or ? "(" + Arg(i) + ")" : Arg(i);
-                    return Side(0) + " and " + Side(1);
+                    break;
                 case BlockKind.EnemyTypeName:
                     if (!EnemyTypes.Contains(block.Value)) throw new FormatException("적 종류는 " + string.Join(", ", EnemyTypes.Select(t => "Enemy." + t)) + " 중 하나입니다.");
-                    return "Enemy." + block.Value;
+                    break;
                 case BlockKind.IsDead:
                     // A name not assigned yet reads as no enemy, which is dead: `while True: if enemy.is_dead(): enemy = ...`
                     // picks its first target on the first turn.
@@ -568,14 +524,12 @@ namespace CodingGame.BlockCoding
                     if (receiver.Kind == BlockKind.Variable && !variables.ContainsKey(NormalizeIdentifier(receiver.Value)))
                         return NormalizeIdentifier(receiver.Value) + ".is_dead()";
                     Require(receiver, variables, ValueType.Enemy, "is_dead()는 Enemy 객체에서만 쓸 수 있습니다. 예: enemy.is_dead()");
-                    return Arg(0) + ".is_dead()";
-                case BlockKind.Or: return Arg(0) + " or " + Arg(1); // `and` binds tighter than `or`, so an `and` side needs no brackets
+                    break;
                 case BlockKind.Arithmetic:
                     if (!Operators.Contains(block.Value)) throw new FormatException("지원하지 않는 계산 기호입니다.");
                     Require(block.Arguments[0], variables, Numeric, "계산에는 숫자가 필요합니다.");
                     Require(block.Arguments[1], variables, Numeric, "계산에는 숫자가 필요합니다.");
-                    string Operand(int index) => block.Arguments[index].Kind == BlockKind.Arithmetic ? "(" + Arg(index) + ")" : Arg(index);
-                    return Operand(0) + " " + block.Value + " " + Operand(1);
+                    break;
                 case BlockKind.Comparison:
                     if (!Comparisons.Contains(block.Value)) throw new FormatException("지원하지 않는 비교 연산자입니다.");
                     // An enemy's kind is compared only with a kind: `enemy.type != 3` says nothing in the game.
@@ -588,10 +542,72 @@ namespace CodingGame.BlockCoding
                         Require(block.Arguments[0], variables, Numeric, "대소 비교에는 숫자가 필요합니다.");
                         Require(block.Arguments[1], variables, Numeric, "대소 비교에는 숫자가 필요합니다.");
                     }
-                    return Arg(0) + " " + block.Value + " " + Arg(1);
+                    break;
                 default: throw new FormatException("이 블록은 식으로 사용할 수 없습니다.");
             }
+            return Write(block, i => Expression(block.Arguments[i], variables));
         }
+
+        // ---- Blocks as Python text: one writer for Compile (checked, names and numbers normalized), the Python tab (Print, ___ in
+        // an empty slot) and the loose-condition and code-chip text (ExpressionText, an empty slot left empty) ----
+
+        // The line of an if, elif, else, loop, break, continue or `name = value`, without its body (text(i): the block in
+        // slot i as text); null for any other block, which is its expression (Write).
+        static string Header(CodeBlock block, string name, Func<int, string> text) => block.Kind switch
+        {
+            BlockKind.If or BlockKind.Elif => block.Kind.ToString().ToLowerInvariant() + " " + text(0) + ":",
+            BlockKind.Else => "else:",
+            BlockKind.While => "while True:",
+            BlockKind.WhileCondition => "while " + text(0) + ":",
+            BlockKind.For => "for i in range(" + text(0) + "):",
+            BlockKind.ForEach => "for " + name + " in " + text(0) + ":",
+            BlockKind.Break or BlockKind.Continue => block.Kind.ToString().ToLowerInvariant(),
+            BlockKind.DeclareVariable => name + " = " + text(0),
+            _ => null,
+        };
+        // An expression block other than a number or a name. A slot's text is bracketed where Python would read it as another
+        // tree (PythonTreeParser reads it back the same): a calculation inside a calculation, an `or` inside `and`, `and` or
+        // `or` inside `not`, a right-hand `and`/`or` of its own kind, an operator before a member's dot.
+        static string Write(CodeBlock block, Func<int, string> text)
+        {
+            var arguments = block.Arguments ?? new List<CodeBlock>();
+            string Side(int i, int binds) => i < arguments.Count && arguments[i] is CodeBlock inner && Binding(inner) < binds ? "(" + text(i) + ")" : text(i);
+            if (HasEnemyArgument(block.Kind)) return Method(block.Kind) + "(" + text(0) + ")";
+            switch (block.Kind)
+            {
+                case BlockKind.Wait: return "wait(" + text(0) + ")";
+                case BlockKind.Len: return "len(" + text(0) + ")";
+                case BlockKind.Distance: return Side(0, Atom) + ".distance(" + text(1) + ")";
+                case BlockKind.Hp: return Side(0, Atom) + ".hp";
+                case BlockKind.Shield: return Side(0, Atom) + ".shield";
+                case BlockKind.IsDead: return Side(0, Atom) + ".is_dead()";
+                case BlockKind.EnemyTypeOf: return Side(0, Atom) + ".type";
+                case BlockKind.Reflecting: return Side(0, Atom) + ".reflecting";
+                case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.Left: case BlockKind.Right:
+                case BlockKind.Pop: case BlockKind.Role: case BlockKind.WeakPoint: return Side(0, Atom) + Member(block.Kind);
+                case BlockKind.Append: return Side(0, Atom) + ".append(" + text(1) + ")";
+                case BlockKind.Index: return Side(0, Atom) + "[" + text(1) + "]";
+                case BlockKind.EnemyTypeName: return "Enemy." + block.Value;
+                case BlockKind.RobotRoleName: return "Robot." + block.Value;
+                case BlockKind.Arithmetic: return Side(0, Atom) + " " + block.Value + " " + Side(1, Atom);
+                case BlockKind.Comparison: case BlockKind.In: return Side(0, 5) + " " + block.Value + " " + Side(1, 5);
+                case BlockKind.Not: return "not " + Side(0, 3);
+                case BlockKind.And: return Side(0, 2) + " and " + Side(1, 3);
+                case BlockKind.Or: return Side(0, 1) + " or " + Side(1, 2);
+                case BlockKind.DictLiteral: // a pair left empty is left out
+                    return "{" + string.Join(", ", Enumerable.Range(0, arguments.Count / 2).Where(i => arguments[2 * i] != null || arguments[2 * i + 1] != null)
+                        .Select(i => text(2 * i) + ": " + text(2 * i + 1))) + "}";
+                default: return Call(block.Kind) ?? Label(block.Kind);
+            }
+        }
+        // How tightly a block's text holds together: or 1, and 2, not 3, a comparison or in 4, + - 5, * / 6, anything else Atom.
+        const int Atom = 7;
+        static int Binding(CodeBlock block) => block.Kind switch
+        {
+            BlockKind.Or => 1, BlockKind.And => 2, BlockKind.Not => 3, BlockKind.Comparison or BlockKind.In => 4,
+            BlockKind.Arithmetic => block.Value == "*" || block.Value == "/" ? 6 : 5,
+            _ => Atom,
+        };
 
         // The Python tab's text: the tree printed without checks, so a draft with errors still reads. An empty slot is ___,
         // an empty if/while body pass (PythonTreeParser reads both back). lines: each line block's line number, from 1.
@@ -608,48 +624,34 @@ namespace CodingGame.BlockCoding
             foreach (var block in blocks.Where(b => b != null))
             {
                 if (lines != null) lines[block] = source.ToString().Count(c => c == '\n') + 1;
-                string Arg0() => PrintArgument(block, 0);
-                switch (block.Kind)
-                {
-                    case BlockKind.If: case BlockKind.Elif: Append(source, depth, block.Kind.ToString().ToLowerInvariant() + " " + Arg0() + ":"); break;
-                    case BlockKind.Else: Append(source, depth, "else:"); break;
-                    case BlockKind.While: Append(source, depth, "while True:"); break;
-                    case BlockKind.For: Append(source, depth, "for i in range(" + Arg0() + "):"); break;
-                    case BlockKind.Break: case BlockKind.Continue: Append(source, depth, block.Kind.ToString().ToLowerInvariant()); break;
-                    case BlockKind.DeclareVariable: Append(source, depth, PrintName(block.Value) + " = " + Arg0()); break;
-                    default: Append(source, depth, PrintExpression(block)); break;
-                }
-                if (HasBody(block.Kind)) PrintSuite(block.Body, source, depth + 1, lines);
+                Append(source, depth, PrintLine(block));
+                if (HasBody(block.Kind) && block.Body != null) PrintSuite(block.Body, source, depth + 1, lines);
             }
         }
-        static string PrintArgument(CodeBlock block, int index) => block.Arguments != null && index < block.Arguments.Count ? PrintExpression(block.Arguments[index]) : Hole;
-        static string PrintName(string name)
+        /// <summary>One line of code as the Python tab writes it: a statement's own line (an if's or a loop's without its body)
+        /// or an expression; hole stands in an empty slot.</summary>
+        public static string PrintLine(CodeBlock block, string hole = Hole) =>
+            block == null ? hole : Header(block, Named(block, hole), i => PrintSlot(block, i, hole)) ?? PrintExpression(block, hole);
+        /// <summary>A statement's line with slot(i) standing in slot i (the code chips put marks there and colour the line's own
+        /// words round them).</summary>
+        public static string PrintLine(CodeBlock block, Func<int, string> slot) => Header(block, Named(block, Hole), slot) ?? Write(block, slot);
+        static string Named(CodeBlock block, string hole) => block.Kind is BlockKind.ForEach or BlockKind.DeclareVariable ? PrintName(block.Value, hole) : null;
+        public static string PrintExpression(CodeBlock block, string hole = Hole)
         {
-            try { NormalizeIdentifier(name); return name; }
-            catch (FormatException) { return Hole; }
-        }
-        public static string PrintExpression(CodeBlock block)
-        {
-            if (block == null) return Hole;
-            string Receiver() => PrintName(block.Arguments.FirstOrDefault()?.Value);
-            // A calculation inside another is bracketed, as Compile writes it, so the text reads back as the same tree.
-            string Operand(int index) => index < block.Arguments.Count && block.Arguments[index] is CodeBlock inner &&
-                (inner.Kind == BlockKind.Arithmetic || inner.Kind == BlockKind.Comparison) ? "(" + PrintArgument(block, index) + ")" : PrintArgument(block, index);
-            if (HasEnemyArgument(block.Kind))
-                return (block.Kind == BlockKind.Shot || block.Kind == BlockKind.Attack ? "shoot" : block.Kind.ToString().ToLowerInvariant()) + "(" + PrintArgument(block, 0) + ")";
+            if (block == null) return hole;
             switch (block.Kind)
             {
-                case BlockKind.Number: return Number.IsMatch(block.Value ?? "") ? block.Value : Hole;
-                case BlockKind.Variable: return PrintName(block.Value);
-                case BlockKind.Distance: return Receiver() + ".distance(" + PrintArgument(block, 1) + ")";
-                case BlockKind.Hp: return Receiver() + ".hp";
-                case BlockKind.IsDead: return Receiver() + ".is_dead()";
-                case BlockKind.EnemyTypeOf: return Receiver() + ".type";
-                case BlockKind.EnemyTypeName: return "Enemy." + block.Value;
-                case BlockKind.Wait: return "wait(" + PrintArgument(block, 0) + ")";
-                case BlockKind.Comparison: case BlockKind.Arithmetic: return Operand(0) + " " + block.Value + " " + Operand(1);
-                default: return Call(block.Kind) ?? block.Kind.ToString();
+                case BlockKind.Number: return Number.IsMatch(block.Value ?? "") ? block.Value : hole;
+                case BlockKind.Variable: return PrintName(block.Value, hole);
+                default: return Write(block, i => PrintSlot(block, i, hole));
             }
+        }
+        static string PrintSlot(CodeBlock block, int index, string hole) =>
+            block.Arguments != null && index < block.Arguments.Count ? PrintExpression(block.Arguments[index], hole) : hole;
+        static string PrintName(string name, string hole)
+        {
+            try { NormalizeIdentifier(name); return name; }
+            catch (FormatException) { return hole; }
         }
 
         // The 자연어 tab's words for a block (Entry's way of saying it): {name} is a slot or field, in the block's own order.

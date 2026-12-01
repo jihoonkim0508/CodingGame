@@ -29,7 +29,7 @@ static class ReflectorCheck
     {
         var bot = sim.Place(new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, health = health, projectileSpeed = 1000 }, (int)role, new Vector2(0, 3), out var error);
         Assert(bot != null, "robot placed: " + error);
-        if (code != null) sim.ApplyProgram(bot.Id, "robot", TutorialAnswers.Parse(code));
+        if (code != null) sim.ApplyProgram(bot.Id, "robot", PythonTreeParser.Parse(code));
         return bot;
     }
     static void Seconds(DefenseSimulation sim, double s) { for (int i = 0; i < (int)Math.Round(s * 60); i++) sim.Advance(1.0 / 60); }
@@ -37,9 +37,9 @@ static class ReflectorCheck
     public static void Run()
     {
         // The code: `a and b`, e.reflecting and my_hp() read back as the Python the player sees.
-        Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse(Snippet)).Contains("if e.type == Enemy.Reflector and e.reflecting:"), "the snippet compiles");
-        Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse("while True:\n    if my_hp() < 50:\n        break")).Contains("if my_hp() < 50:"), "my_hp() compiles");
-        bool Rejects(string code) { try { PythonTreeCompiler.Compile("r", TutorialAnswers.Parse(code)); return false; } catch (FormatException) { return true; } }
+        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse(Snippet)).Contains("if e.type == Enemy.Reflector and e.reflecting:"), "the snippet compiles");
+        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse("while True:\n    if my_hp() < 50:\n        break")).Contains("if my_hp() < 50:"), "my_hp() compiles");
+        bool Rejects(string code) { try { PythonTreeCompiler.Compile("r", PythonTreeParser.Parse(code)); return false; } catch (FormatException) { return true; } }
         Assert(Rejects("x = 3\nif x.reflecting:\n    break"), "reflecting needs an Enemy");
 
         // The visible timer: 3 s normal, then 2 s reflecting, again and again.

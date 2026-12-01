@@ -18,7 +18,6 @@ namespace CodingGame.BlockCoding
         [SerializeField] CommandDropZone program;
         [SerializeField] RectTransform definitionPanel;
         [SerializeField] RectTransform dragLayer;
-        [SerializeField] RectTransform snapMarker;
         [SerializeField] PaletteItem[] palette = Array.Empty<PaletteItem>();
         [SerializeField] Button[] categoryButtons = Array.Empty<Button>();
         [SerializeField] RectTransform variablePalette;
@@ -106,7 +105,8 @@ namespace CodingGame.BlockCoding
         public EditHistory History { get; private set; } = new EditHistory();
         public bool CanUndo => History.index > 0;
         public bool CanRedo => History.index + 1 < History.states.Count;
-        public bool TextInputFocused => functionName.isFocused || program.AllBlocks().Any(b => b.TextInputFocused);
+        // Any field taking typed text, the Python tab's among them: its keys (Ctrl+Z) are the field's, not the block editor's.
+        public bool TextInputFocused => functionName.isFocused || PythonFocused || program.AllBlocks().Any(b => b.TextInputFocused);
         public Func<string, IReadOnlyList<CodeBlock>, string> ApplyToTarget { get; set; }
         public Func<BlockKind, bool> IsAvailable { get; set; }
         public Func<BlockKind, int> Remaining { get; set; }
@@ -134,8 +134,8 @@ namespace CodingGame.BlockCoding
         public CommandDropZone SelectedZone => selected;
 #if UNITY_EDITOR
         public CommandDropZone EditorSnapTarget => snapTarget;
-        // A snap preview is up: the marker (a slot) or the landing copies (a line).
-        public bool SnapPreviewShown => snapMarker && snapMarker.gameObject.activeSelf || landing.Any(mark => mark && mark.gameObject.activeSelf);
+        // A snap preview is up: the landing copies where the dragged blocks will go.
+        public bool SnapPreviewShown => landing.Any(mark => mark && mark.gameObject.activeSelf);
 #endif
         public IReadOnlyList<PaletteItem> Palette => palette;
         public CommandBlockView VariableTemplate => variablePrefab;
@@ -401,15 +401,6 @@ namespace CodingGame.BlockCoding
             finally { updating = false; }
             Changed();
         }
-        public void Apply()
-        {
-            try
-            {
-                var blocks = CompilePreview(out string source);
-                Publish(blocks, source);
-            }
-            catch (FormatException error) { IsApplied = false; AppliedSource = null; ClearTarget(); ShowMessage("미완성 · 로봇이 행동하지 않음 · " + error.Message); }
-        }
         // A draft with a syntax error is still saved: the robot gets no code (it stops) instead of keeping the last working one.
         void ClearTarget()
         {
@@ -549,7 +540,7 @@ namespace CodingGame.BlockCoding
                 var block=zone?zone.ParentBlock:null;
                 if(!block || block.Body!=zone || block.IsPalette || !block.gameObject.activeInHierarchy ||
                     ghosts.Any(g=>block.transform.IsChildOf(g.transform)) || landing.Any(g=>g&&block.transform.IsChildOf(g.transform)) || dragging.Any(b=>block.transform.IsChildOf(b.transform)))continue;
-                if(!zone.Preview(Dragged,e,out _))continue;
+                if(!zone.Preview(Dragged,e))continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(block.Rect,e.position,e.pressEventCamera,out var point);
                 float down=block.Rect.rect.yMax-point.y,left=point.x-block.Rect.rect.xMin;
                 var draggedBounds=DraggedBounds(block.Rect);
@@ -565,9 +556,7 @@ namespace CodingGame.BlockCoding
         }
         void UpdateSnapPreview(PointerEventData e)
         {
-            if (!snapMarker) return;
             UpdateBodyPreview(e);
-            snapMarker.gameObject.SetActive(false);
             snapTarget = null;
             zones.RemoveWhere(zone => !zone);
             CommandDropZone target = null;
@@ -584,7 +573,7 @@ namespace CodingGame.BlockCoding
                 var area = zone.Rect.rect;
                 bool pointerOver = (openingBody && zone==openingBody.Body) || RectTransformUtility.RectangleContainsScreenPoint(zone.Rect, e.position, e.pressEventCamera);
                 // Keep the original pointer hit area and also accept overlap anywhere on the block.
-                if ((!pointerOver && !bounds.Overlaps(area)) || !zone.Preview(Dragged, e, out _)) continue;
+                if ((!pointerOver && !bounds.Overlaps(area)) || !zone.Preview(Dragged, e)) continue;
                 float overlap = Mathf.Max(0, Mathf.Min(bounds.xMax, area.xMax) - Mathf.Max(bounds.xMin, area.xMin)) *
                     Mathf.Max(0, Mathf.Min(bounds.yMax, area.yMax) - Mathf.Max(bounds.yMin, area.yMin));
                 overlap /= Mathf.Max(1, Mathf.Min(bounds.width * bounds.height, area.width * area.height));
@@ -680,7 +669,6 @@ namespace CodingGame.BlockCoding
         {
             if(openingBody)openingBody.PreviewBody(false);
             openingBody=null;dragEvent=null;
-            if (snapMarker) snapMarker.gameObject.SetActive(false);
             foreach (var block in dragging) if (block) block.SetDragAppearance(false);
             dragging.Clear();
             Dragged = null;
@@ -1118,13 +1106,17 @@ namespace CodingGame.BlockCoding
         }
 
         // Enter keeps the line's indent (one more after a colon), Tab puts four spaces, both take the completion when it is up;
-        // Ctrl+Space opens it.
+        // Ctrl+Space opens it. The field hands every character here, a paste's too (Ctrl+V, one by one with Ctrl still down), so a
+        // command is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
         char ValidatePython(string text, int index, char c)
         {
-            if (c == ' ' && ControlHeld()) { RefreshCompletion(true); return '\0'; }
-            if ((c == '\n' || c == '\t') && completion.Count > 0) { AcceptCompletion(); return '\0'; }
-            if (c == '\t') { pendingInsert = "    "; return '\0'; }
-            if (c == '\n')
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            if (keys == null) return c;
+            bool tab = c == '\t' && Down(keys.tabKey), enter = c == '\n' && (Down(keys.enterKey) || Down(keys.numpadEnterKey));
+            if (c == ' ' && keys.ctrlKey.isPressed && Down(keys.spaceKey)) { RefreshCompletion(true); return '\0'; }
+            if ((enter || tab) && completion.Count > 0) { AcceptCompletion(); return '\0'; }
+            if (tab) { pendingInsert = "    "; return '\0'; }
+            if (enter)
             {
                 int start = text.LastIndexOf('\n', Math.Max(0, index - 1)) + 1;
                 if (index == 0) start = 0;
@@ -1136,7 +1128,8 @@ namespace CodingGame.BlockCoding
             return c;
         }
         string pendingInsert;
-        static bool ControlHeld() => UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.ctrlKey.isPressed;
+        // Held, or pressed and let go within this frame.
+        static bool Down(UnityEngine.InputSystem.Controls.KeyControl key) => key.isPressed || key.wasPressedThisFrame;
 
         // ---- Completion list and parameter hint ----
         List<CodeCompletion.Item> completion = new List<CodeCompletion.Item>();

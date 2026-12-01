@@ -12,8 +12,10 @@ namespace CodingGame.BlockCoding
         public string Text => Line + "번째 줄: " + Message;
     }
 
-    /// <summary>The Python tab's text back into blocks. Only what the blocks can say reads: if/elif/else, while True,
-    /// for i in range(n), break, continue, pass, name = value, the block functions and values, comparisons and + - * /.
+    /// <summary>The Python tab's text back into blocks. Every block the compiler takes reads, in the form PythonTreeCompiler.Print
+    /// writes it: if/elif/else, while True and while condition, for i in range(n) and for name in list, break, continue, pass,
+    /// name = value, the block functions and values, members after a name (e.hp, jobs.pop(0), jobs.append(e)), d[k], [], {k: v},
+    /// comparisons, in / not in, not, and, or, + - * / and brackets.
     /// ___ is an empty slot and pass an empty body (PythonTreeCompiler.Print writes them). Meaning (types, an elif with no
     /// if, an empty slot) is left to PythonTreeCompiler.Compile, as in the block tabs.</summary>
     public static class PythonTreeParser
@@ -40,13 +42,24 @@ namespace CodingGame.BlockCoding
         // Words the player may have meant, for "did you mean" on a typo (whlie).
         static readonly string[] Words = { "if", "elif", "else", "while", "for", "break", "continue", "pass", "True", "False", "range",
             "shoot", "wait", "slash", "block", "boom", "slow", "get_nearest_enemy", "get_pos_x", "get_pos_y", "get_my_pos",
-            "my_attack_range", "Enemy" };
+            "my_attack_range", "Enemy", "get_enemies", "get_robots", "my_hp", "break_shield", "len", "Robot", "and", "or", "not", "in" };
         internal static readonly Dictionary<string, BlockKind> Calls = new Dictionary<string, BlockKind>
         {
             ["get_nearest_enemy"] = BlockKind.NearestEnemy, ["get_pos_x"] = BlockKind.PositionX, ["get_pos_y"] = BlockKind.PositionY,
             ["get_my_pos"] = BlockKind.MyPos, ["my_attack_range"] = BlockKind.MyAttackRange,
             ["shoot"] = BlockKind.Shot, ["wait"] = BlockKind.Wait, ["slash"] = BlockKind.Slash,
             ["block"] = BlockKind.Block, ["boom"] = BlockKind.Boom, ["slow"] = BlockKind.Slow,
+            ["get_enemies"] = BlockKind.GetEnemies, ["get_robots"] = BlockKind.GetRobots, ["my_hp"] = BlockKind.MyHp,
+            ["break_shield"] = BlockKind.BreakShield, ["len"] = BlockKind.Len,
+        };
+        // After `name.`: the member's block and its brackets (null: none, "": empty, "0": pop's 0, "x": one value).
+        static readonly Dictionary<string, (BlockKind kind, string brackets)> Members = new Dictionary<string, (BlockKind, string)>
+        {
+            ["hp"] = (BlockKind.Hp, null), ["type"] = (BlockKind.EnemyTypeOf, null), ["shield"] = (BlockKind.Shield, null),
+            ["size"] = (BlockKind.Size, null), ["reflecting"] = (BlockKind.Reflecting, null), ["left"] = (BlockKind.Left, null),
+            ["right"] = (BlockKind.Right, null), ["role"] = (BlockKind.Role, null),
+            ["is_dead"] = (BlockKind.IsDead, ""), ["front"] = (BlockKind.Front, ""), ["top"] = (BlockKind.Top, ""), ["weak_point"] = (BlockKind.WeakPoint, ""),
+            ["pop"] = (BlockKind.Pop, "0"), ["distance"] = (BlockKind.Distance, "x"), ["append"] = (BlockKind.Append, "x"),
         };
         static readonly HashSet<string> Reserved = new HashSet<string> { "if", "elif", "else", "while", "for", "in", "break", "continue",
             "pass", "True", "False", "and", "or", "not", "def", "return", "None", "is", "import", "class", "lambda", "with", "try" };
@@ -103,16 +116,23 @@ namespace CodingGame.BlockCoding
                         Take(); block = new CodeBlock(BlockKind.Else); Colon("else"); opens = true; break;
                     case "while":
                         Take();
-                        if (Peek() != "True") throw Error("while은 while True: 모양으로만 쓸 수 있어요. 멈출 때는 안에서 break를 써요.");
-                        Take(); block = new CodeBlock(BlockKind.While); Colon("while"); opens = true; break;
+                        // `while True:` is the 계속 반복 block; any other condition the while-condition block.
+                        if (Peek() == "True" && Peek(1) == ":") { Take(); block = new CodeBlock(BlockKind.While); }
+                        else block = new CodeBlock(BlockKind.WhileCondition, "0", Expression());
+                        Colon("while"); opens = true; break;
                     case "for":
                         Take();
-                        if (Peek() != "i") throw Error("for 다음에는 i를 써요. 예: for i in range(3):");
-                        Take(); Expect("in", "for i 다음에는 in range(n)을 써요. 예: for i in range(3):");
-                        Expect("range", "for i in 다음에는 range(n)을 써요. 예: for i in range(3):");
-                        Expect("(", "range 다음에 여는 괄호 ( 가 필요해요.");
-                        block = new CodeBlock(BlockKind.For, "0", Expression());
-                        Expect(")", "range( 의 괄호를 ) 로 닫아 주세요.");
+                        string name = Peek();
+                        if (!IsName(name) || Reserved.Contains(name)) throw Error("for 다음에는 이름을 써요. 예: for i in range(3): 또는 for e in get_enemies():");
+                        Take(); Expect("in", $"for {name} 다음에는 in을 써요. 예: for {name} in get_enemies():");
+                        if (Peek() == "range" && Peek(1) == "(")
+                        {
+                            if (name != "i") throw Error("range로 셀 때는 i를 써요. 예: for i in range(3):");
+                            Take(); Take();
+                            block = new CodeBlock(BlockKind.For, "0", Expression());
+                            Expect(")", "range( 의 괄호를 ) 로 닫아 주세요.");
+                        }
+                        else block = new CodeBlock(BlockKind.ForEach, name == PythonTreeCompiler.Hole ? "" : name, Expression());
                         Colon("for"); opens = true; break;
                     case "break": case "continue":
                         Take(); block = new CodeBlock(first == "break" ? BlockKind.Break : BlockKind.Continue); break;
@@ -143,17 +163,37 @@ namespace CodingGame.BlockCoding
                 throw Error(Peek() == null ? keyword + " 줄 끝에 콜론(:)이 필요해요." : $"'{Peek()}' 자리에 콜론(:)이 와야 해요.");
             }
 
-            // comparison: sum [op sum] (one comparison, like the block)
+            // Python's order: or, and, not, then one comparison (or in / not in), + -, * /, a value.
             CodeBlock Expression()
+            {
+                var left = And();
+                while (Peek() == "or") { Take(); left = Allow(new CodeBlock(BlockKind.Or, "0", left, And())); }
+                return left;
+            }
+            CodeBlock And()
+            {
+                var left = Not();
+                while (Peek() == "and") { Take(); left = Allow(new CodeBlock(BlockKind.And, "0", left, Not())); }
+                return left;
+            }
+            CodeBlock Not()
+            {
+                if (Peek() != "not") return Comparison();
+                Take(); return Allow(new CodeBlock(BlockKind.Not, "0", Not()));
+            }
+            CodeBlock Comparison()
             {
                 var left = Sum();
                 if (Peek() == "=") throw Error("같은지 비교할 때는 = 대신 ==를 써요.");
-                if (Array.IndexOf(PythonTreeCompiler.Comparisons, Peek()) < 0) return left;
-                string sign = Take();
+                string sign = Sign();
+                if (sign == null) return left;
+                Take(); if (sign == "not in") Take();
                 var right = Sum();
-                if (Array.IndexOf(PythonTreeCompiler.Comparisons, Peek()) >= 0) throw Error("비교는 한 번에 하나만 할 수 있어요.");
-                return Allow(new CodeBlock(BlockKind.Comparison, sign, left, right));
+                if (Sign() != null) throw Error("비교는 한 번에 하나만 할 수 있어요.");
+                return Allow(new CodeBlock(sign == "in" || sign == "not in" ? BlockKind.In : BlockKind.Comparison, sign, left, right));
             }
+            string Sign() => Peek() == "in" ? "in" : Peek() == "not" && Peek(1) == "in" ? "not in" :
+                Array.IndexOf(PythonTreeCompiler.Comparisons, Peek()) >= 0 ? Peek() : null;
             CodeBlock Sum()
             {
                 var left = Product();
@@ -166,26 +206,62 @@ namespace CodingGame.BlockCoding
                 while (Peek() == "*" || Peek() == "/") { string sign = Take(); left = Allow(new CodeBlock(BlockKind.Arithmetic, sign, left, Primary())); }
                 return left;
             }
+            // A value, then any [key] after it (d[k], jobs[0]).
             CodeBlock Primary()
             {
                 string token = Peek();
                 if (token == null) throw Error("값이 빠졌어요. 채울 값을 모르면 ___를 써 두세요.");
+                CodeBlock value;
                 if (token == "(")
                 {
-                    Take(); var inner = Expression();
+                    Take(); value = Expression();
                     Expect(")", "여는 괄호 ( 를 ) 로 닫아 주세요.");
-                    return inner;
                 }
-                if ((token == "-" || token == "+") && IsNumber(Peek(1))) { Take(); return Allow(new CodeBlock(BlockKind.Number, (token == "-" ? "-" : "") + Take())); }
-                if (IsNumber(token)) return Allow(new CodeBlock(BlockKind.Number, Take()));
-                if (!IsName(token)) throw Error($"'{token}' 자리에 값이 와야 해요.");
-                Take();
-                if (token == "True" || token == "False") return Allow(new CodeBlock(token == "True" ? BlockKind.True : BlockKind.False));
-                if (token == "Enemy" && Peek() == ".")
+                else if ((token == "-" || token == "+") && IsNumber(Peek(1))) { Take(); value = Allow(new CodeBlock(BlockKind.Number, (token == "-" ? "-" : "") + Take())); }
+                else if (IsNumber(token)) value = Allow(new CodeBlock(BlockKind.Number, Take()));
+                else if (token == "[") { Take(); Expect("]", "리스트는 빈 리스트 [] 로만 만들어요. 채울 때는 append()를 써요."); value = Allow(new CodeBlock(BlockKind.EmptyList)); }
+                else if (token == "{") value = Dict();
+                else if (!IsName(token)) throw Error($"'{token}' 자리에 값이 와야 해요.");
+                else value = Named();
+                while (Peek() == "[")
                 {
-                    Take(); string type = Take();
-                    if (Array.IndexOf(PythonTreeCompiler.EnemyTypes, type) < 0) throw Error("Enemy. 다음에는 Normal, Fast, Tank 중 하나를 써요.");
-                    return Allow(new CodeBlock(BlockKind.EnemyTypeName, type));
+                    Take(); var key = Expression();
+                    Expect("]", "[ 를 ] 로 닫아 주세요.");
+                    value = Allow(new CodeBlock(BlockKind.Index, "0", value, key));
+                }
+                if (Peek() == ".") throw Error("점(.)은 변수 이름 바로 뒤에만 찍어요. 값을 변수에 담은 뒤 점을 찍어 주세요.");
+                return value;
+            }
+            // {k: v, ...}: the dict block's pairs in order, the ones not written left empty.
+            CodeBlock Dict()
+            {
+                Take();
+                var dict = new CodeBlock(BlockKind.DictLiteral);
+                if (Peek() != "}")
+                    while (true)
+                    {
+                        if (dict.Arguments.Count == 2 * PythonTreeCompiler.DictPairs) throw Error($"사전 블록에는 {PythonTreeCompiler.DictPairs}쌍까지 넣을 수 있어요.");
+                        dict.Arguments.Add(Expression());
+                        Expect(":", "사전의 키 다음에는 콜론(:)을 써요. 예: {Enemy.Healer: 0}");
+                        dict.Arguments.Add(Expression());
+                        if (Peek() != ",") break;
+                        Take();
+                    }
+                Expect("}", "여는 괄호 { 를 } 로 닫아 주세요.");
+                while (dict.Arguments.Count < 2 * PythonTreeCompiler.DictPairs) dict.Arguments.Add(null);
+                return Allow(dict);
+            }
+            // A word: True/False, Enemy.Kind, Robot.Role, a call, or a name with its member (enemy.hp, jobs.pop(0)).
+            CodeBlock Named()
+            {
+                string token = Take();
+                if (token == "True" || token == "False") return Allow(new CodeBlock(token == "True" ? BlockKind.True : BlockKind.False));
+                if ((token == "Enemy" || token == "Robot") && Peek() == ".")
+                {
+                    Take(); string kind = Take();
+                    var names = token == "Enemy" ? PythonTreeCompiler.EnemyTypes : PythonTreeCompiler.RobotRoles;
+                    if (Array.IndexOf(names, kind) < 0) throw Error($"{token}. 다음에는 {string.Join(", ", names)} 중 하나를 써요.");
+                    return Allow(new CodeBlock(token == "Enemy" ? BlockKind.EnemyTypeName : BlockKind.RobotRoleName, kind));
                 }
                 if (Peek() == "(")
                 {
@@ -207,28 +283,29 @@ namespace CodingGame.BlockCoding
                 if (Peek() != ".") return token == PythonTreeCompiler.Hole ? null : Allow(variable);
                 Take();
                 string member = Take();
-                switch (member)
+                if (!Members.TryGetValue(member, out var shape))
+                    throw Error($"'.{member}'는 쓸 수 없어요. 점 다음에는 {string.Join(", ", Members.Keys)} 중 하나가 와요.");
+                var made = new CodeBlock(shape.kind, "0", variable);
+                if (shape.brackets == null)
                 {
-                    case "hp": Allow(variable); return Allow(new CodeBlock(BlockKind.Hp, "0", variable));
-                    case "type": Allow(variable); return Allow(new CodeBlock(BlockKind.EnemyTypeOf, "0", variable));
-                    case "is_dead":
-                        Expect("(", "is_dead 다음에 괄호 ()가 필요해요."); Expect(")", "is_dead()의 괄호 안은 비워 둬요.");
-                        Allow(variable); return Allow(new CodeBlock(BlockKind.IsDead, "0", variable));
-                    case "distance":
-                        Expect("(", "distance 다음에 괄호 (위치)가 필요해요.");
-                        var position = Expression();
-                        Expect(")", "distance( 의 괄호를 ) 로 닫아 주세요.");
-                        Allow(variable); return Allow(new CodeBlock(BlockKind.Distance, "0", variable, position));
-                    default: throw Error($"'.{member}'는 쓸 수 없어요. 점 다음에는 hp, type, is_dead(), distance(위치)만 와요.");
+                    if (Peek() == "(") throw Error($"{member} 다음에는 괄호를 쓰지 않아요. 예: e.{member}");
                 }
+                else
+                {
+                    Expect("(", $"{member} 다음에 괄호 ()가 필요해요.");
+                    if (shape.brackets == "0") Expect("0", "pop의 괄호 안에는 0을 써요. 예: jobs.pop(0)");
+                    if (shape.brackets == "x") made.Arguments.Add(Expression());
+                    Expect(")", shape.brackets == "" ? $"{member}()의 괄호 안은 비워 둬요." : $"{member}( 의 괄호를 ) 로 닫아 주세요.");
+                }
+                Allow(variable); return Allow(made);
             }
 
-            // A block this stage has not handed out cannot be typed either (the palette does not show it).
+            // A block this stage has not handed out cannot be typed either (the palette does not show it). A member comes with
+            // what hands it out in the block tabs (CommandBlockView.RefreshVariableOptions).
             CodeBlock Allow(CodeBlock block)
             {
-                var kind = block.Kind == BlockKind.Distance || block.Kind == BlockKind.Hp ? BlockKind.Variable : block.Kind;
-                // type and is_dead() come with the blocks that hand them out (CommandBlockView.RefreshVariableOptions).
-                if (kind == BlockKind.EnemyTypeOf) kind = BlockKind.EnemyTypeName;
+                var kind = block.Kind == BlockKind.Distance || block.Kind == BlockKind.Hp ? BlockKind.Variable :
+                    block.Kind == BlockKind.EnemyTypeOf ? BlockKind.EnemyTypeName : block.Kind == BlockKind.Size ? BlockKind.Front : block.Kind;
                 if (!available(kind)) throw Error($"'{PythonTreeCompiler.Label(block.Kind)}' 블록은 아직 열리지 않았어요.");
                 return block;
             }
@@ -273,7 +350,7 @@ namespace CodingGame.BlockCoding
                         if (i < text.Length && (char.IsLetter(text[i]) || text[i] == '_')) throw Error($"숫자 '{text.Substring(start, i - start + 1)}…'에 글자가 붙어 있어요.");
                     }
                     else if (i + 1 < text.Length && "=!<>".IndexOf(c) >= 0 && text[i + 1] == '=') i += 2;
-                    else if ("=<>+-*/().:,".IndexOf(c) >= 0) i++;
+                    else if ("=<>+-*/().:,[]{}".IndexOf(c) >= 0) i++;
                     else if (c == '!') throw Error("다른지 비교할 때는 != 를 써요.");
                     else if (c == '"' || c == '\'') throw Error("글자(\"…\")는 블록에 없어서 쓸 수 없어요.");
                     else throw Error($"'{c}'는 쓸 수 없는 글자예요.");

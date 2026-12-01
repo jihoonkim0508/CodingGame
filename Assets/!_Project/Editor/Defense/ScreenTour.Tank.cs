@@ -89,7 +89,7 @@ namespace CodingGame.Defense.Editor
             Debug.Log("[ScreenTour] 2-4 robots: " + string.Join(", ", sim.Robots.Select(r => $"{r.Spec.role} at {r.Position.X:0.0},{r.Position.Y:0.0}")));
             battle.SelectRobot(tank.Id); battle.DevelopSelected();
             yield return Seconds(.6);
-            Program(TutorialAnswers.Parse(TutorialSequenceBuilder.Code24));
+            Program(PythonTreeParser.Parse(TutorialSequenceBuilder.Code24).ToArray());
             yield return Seconds(2.5);
             Debug.Log("[ScreenTour] tank code: " + battle.CodeEditor.Panel.AppliedSource);
             yield return Shot("tank_code_blocks");

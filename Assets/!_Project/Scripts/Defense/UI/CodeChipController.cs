@@ -109,26 +109,52 @@ namespace CodingGame.Defense
             actedAt.Clear();
         }
 
-        // One line of the function in Python, coloured like the code panel's text: keywords pink, calls yellow.
+        // One line of the function in Python, as the Python tab writes it (PythonTreeCompiler.PrintLine): the line's own keywords
+        // pink and its own call yellow (range, for e in get_enemies(), wait, shoot, slash()), what is in its slots plain and each
+        // cut to 25 characters. A condition being tested shows as its if. Called when a robot's line changes (HoldSeconds apart).
         internal static string Line(CodeBlock b)
         {
-            const string K = "<color=#FF8FC8>", F = "<color=#FFE066>", X = "</color>";
             string Short(string text) => text.Length > 26 ? text.Substring(0, 25) + "…" : text;
-            string E(int i) => i < b.Arguments.Count ? Short(PythonTreeCompiler.ExpressionText(b.Arguments[i])) : "";
-            switch (b.Kind)
-            {
-                case BlockKind.While: return K + "while" + X + " True:";
-                case BlockKind.For: return K + "for" + X + " i " + K + "in" + X + " " + F + "range" + X + "(" + E(0) + "):";
-                case BlockKind.ForEach: return K + "for" + X + " " + b.Value + " " + K + "in" + X + " " + F + "get_enemies" + X + "():";
-                case BlockKind.DeclareVariable: return b.Value + " = " + E(0);
-                case BlockKind.Wait: return F + "wait" + X + "(" + E(0) + ")";
-            }
-            string label = PythonTreeCompiler.Label(b.Kind);
-            if (PythonTreeCompiler.HasEnemyArgument(b.Kind)) return F + label.Replace("()", "") + X + "(" + E(0) + ")";
             bool condition;
-            try { condition = PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Condition; }
-            catch (System.FormatException) { condition = false; } // a block kind added later: shown by its label
-            return condition ? K + "if" + X + " " + Short(PythonTreeCompiler.ExpressionText(b)) + ":" : F + label + X;
+            try { condition = PythonTreeCompiler.Accepts(BlockSlotKind.Condition, b.Kind); }
+            catch (System.FormatException) { condition = false; } // a retired block: as the printer writes it
+            if (condition) return K + "if" + X + " " + Short(PythonTreeCompiler.PrintExpression(b)) + ":";
+            string line = PythonTreeCompiler.PrintLine(b, Mark);
+            var text = new System.Text.StringBuilder();
+            for (int i = 0; i < line.Length;)
+            {
+                char c = line[i];
+                if (c >= '\u0001' && c <= '\u0003') // a slot
+                {
+                    var slot = c - 1 < b.Arguments.Count ? b.Arguments[c - 1] : null;
+                    string inner = Short(PythonTreeCompiler.PrintExpression(slot));
+                    // A for-each's list call is the loop's own, yellow like range's.
+                    if (b.Kind == BlockKind.ForEach && slot != null && slot.Arguments.Count == 0 && inner.EndsWith("()"))
+                        text.Append(F).Append(inner, 0, inner.Length - 2).Append(X).Append("()");
+                    else text.Append(inner);
+                    i++;
+                    continue;
+                }
+                if (!char.IsLetter(c) && c != '_') { text.Append(c); i++; continue; }
+                int start = i;
+                while (i < line.Length && (char.IsLetterOrDigit(line[i]) || line[i] == '_')) i++;
+                string word = line.Substring(start, i - start);
+                if (i < line.Length && line[i] == '(')
+                {
+                    bool empty = i + 1 < line.Length && line[i + 1] == ')'; // slash(): its brackets too
+                    text.Append(F).Append(word);
+                    if (empty) { text.Append("()"); i += 2; }
+                    text.Append(X);
+                }
+                else if (System.Array.IndexOf(Keywords, word) >= 0) text.Append(K).Append(word).Append(X);
+                else text.Append(word);
+            }
+            return text.ToString();
         }
+        const string K = "<color=#FF8FC8>", F = "<color=#FFE066>", X = "</color>";
+        static readonly string[] Keywords = { "while", "for", "in", "if", "elif", "else", "break", "continue" };
+        // Slot i of a statement as a mark (a statement has three slots at most).
+        static readonly string[] Marks = { "\u0001", "\u0002", "\u0003" };
+        static readonly System.Func<int, string> Mark = i => i < Marks.Length ? Marks[i] : "";
     }
 }

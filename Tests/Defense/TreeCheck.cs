@@ -36,7 +36,7 @@ static class TreeCheck
     {
         var bot = sim.Place(new RobotSpec { role = RobotRole.Ranged, range = range, damage = damage, interval = 1, projectileSpeed = 1000 }, (int)RobotRole.Ranged, at, out _);
         Assert(bot != null, "shooter placed");
-        sim.ApplyProgram(bot.Id, "robot", TutorialAnswers.Parse(code));
+        sim.ApplyProgram(bot.Id, "robot", PythonTreeParser.Parse(code));
         if (sim.Phase == BattlePhase.Running) sim.Invoke(bot.Id);
         return bot;
     }
@@ -46,7 +46,7 @@ static class TreeCheck
     public static void RunAll()
     {
         // The snippet reads as blocks and compiles back to the same Python.
-        Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse(Snippet)) == "def robot():\n" + string.Concat(Snippet.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
+        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse(Snippet)) == "def robot():\n" + string.Concat(Snippet.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
             "the snippet compiles back to the same Python");
 
         // Shapes: never deeper than 3, always as deep as rolled (one path reaches it), parents before children, every depth seen;
@@ -129,7 +129,7 @@ static class TreeCheck
         bot = Aim(Walk(inner)); Seconds(sim, 2.2); sim.RemoveRobot(bot.Id);
         Assert(!inner.Active, "and then it takes damage");
         // e.left / e.right of a dead child, of a leaf and of a non-tree enemy read as None: `if n.left:` is false.
-        Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse("n = get_nearest_enemy()\nif n.left or n.right:\n    shoot(n.left)")).Contains("if n.left or n.right:"), "or and e.left compile");
+        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse("n = get_nearest_enemy()\nif n.left or n.right:\n    shoot(n.left)")).Contains("if n.left or n.right:"), "or and e.left compile");
 
         // A melee slash() over a tree cuts only its open nodes, at full damage (20 fells a 20 HP leaf); the inner nodes are not
         // touched, even the ones this swing opened; the next swing cuts those.
