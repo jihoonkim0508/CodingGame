@@ -77,7 +77,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uB2E8\uB2E8\uD55C \uC801\uC774 \uC11E\uC5EC \uC640! \uC791\uC740 \uB140\uC11D\uC740
+      text: "\uB2E8\uB2E8\uD55C \uC801\uC774 \uC11E\uC5EC \uC640! \uB290\uB9B0 \uB140\uC11D\uC740
         <b>\uADFC\uC811 \uB85C\uBD07 \uBAAB</b>,\n\uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740
         <b>\uB2E8\uB2E8\uD55C \uC801\uC774 \uC654\uC744 \uB54C\uB9CC</b> \uC3D8\uC790."
       focusKeys: []
@@ -723,7 +723,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC644\uC131! \uC67C\uCABD\uC744 \uBD10.\n\uC791\uC740 \uC801\uC740
+      text: "\uC644\uC131! \uC67C\uCABD\uC744 \uBD10.\n\uB290\uB9B0 \uC801\uC740
         \uB118\uAE30\uACE0, \uB2E8\uB2E8\uD55C \uC801\uC774 \uC624\uBA74 \uADF8\uB54C
         \uC3E0 \uAC70\uC57C."
       focusKeys:
@@ -934,7 +934,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC791\uC740 \uC801\uC740 <b>\uADFC\uC811 \uB85C\uBD07</b>\uC774 \uB9E1\uC544
+      text: "\uB290\uB9B0 \uC801\uC740 <b>\uADFC\uC811 \uB85C\uBD07</b>\uC774 \uB9E1\uC544
         \uC904 \uAC70\uC57C.\n\uC900\uBE44\uB418\uBA74 <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>!"
       focusKeys: []
       highlightKeys: []
@@ -986,7 +986,7 @@ MonoBehaviour:
     - textId: t1
       speaker: "\uB514\uBC84"
       text: "\uD574\uB0C8\uB2E4! \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740 \uB2E8\uB2E8\uD55C
-        \uC801\uC744,\n\uADFC\uC811 \uB85C\uBD07\uC740 \uC791\uC740 \uC801\uC744
+        \uC801\uC744,\n\uADFC\uC811 \uB85C\uBD07\uC740 \uB290\uB9B0 \uC801\uC744
         \uB9E1\uC558\uC5B4!"
       focusKeys: []
       highlightKeys: []

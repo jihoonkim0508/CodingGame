@@ -937,8 +937,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC774 \uB85C\uBD07\uC774 <b>\uB450 \uC9C0\uB124</b>\uB97C \uB2E4 \uB9E1\uC544.\n\uB2E4\uB978
-        \uC6D0\uAC70\uB9AC \uB85C\uBD07 \uCF54\uB4DC\uB294 \uADF8\uB300\uB85C \uB46C!"
+      text: "\uC774 \uCF54\uB4DC\uB3C4 <b>\uB2E4\uB978 \uC6D0\uAC70\uB9AC \uB85C\uBD07</b>\uC5D0
+        \uBCF5\uC0AC\uD574 \uB123\uC5B4 \uC918.\n\uC14B \uB2E4 <b>\uB450 \uC9C0\uB124</b>\uB97C
+        \uB9E1\uB294 \uAC70\uC57C!"
       focusKeys:
       - Editor.Code.Head.1
       highlightKeys: []

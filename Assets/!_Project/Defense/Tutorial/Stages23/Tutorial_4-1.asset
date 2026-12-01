@@ -770,9 +770,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC774 \uB85C\uBD07\uC740 \uC774\uC81C <b>\uC9C0\uB124 \uB2F4\uB2F9</b>\uC774\uC57C.\n\uB2E4\uB978
-        \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740 3-5 \uCF54\uB4DC\uB85C \uB098\uBA38\uC9C0
-        \uC801\uC744 \uB9E1\uC544!"
+      text: "\uC774 \uCF54\uB4DC\uB97C <b>\uB2E4\uB978 \uC6D0\uAC70\uB9AC \uB85C\uBD07</b>\uC5D0\uB3C4
+        \uBCF5\uC0AC\uD574 \uB123\uC5B4 \uC918.\n\uC9C0\uB124\uB294 <b>\uBAA8\uB450</b>\uAC00
+        \uB9E8 \uC55E \uB9C8\uB514\uBD80\uD130 \uB04A\uB294 \uAC70\uC57C!"
       focusKeys:
       - Editor.Code.Head.1
       highlightKeys: []
