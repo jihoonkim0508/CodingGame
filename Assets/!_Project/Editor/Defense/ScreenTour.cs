@@ -19,6 +19,7 @@ namespace CodingGame.Defense.Editor
         // Steps yield nested waits; the top of the stack is the one running.
         static readonly System.Collections.Generic.Stack<IEnumerator> tour = new System.Collections.Generic.Stack<IEnumerator>();
         static int shot;
+        static bool failed; // an exception or a picture not taken: a command-line run exits 1
 
         static string folder = Folder;
 
@@ -411,7 +412,7 @@ namespace CodingGame.Defense.Editor
             if (Directory.Exists(folder)) foreach (var old in Directory.GetFiles(folder, "*.png")) File.Delete(old);
             Directory.CreateDirectory(folder);
             PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "ScreenTour");
-            shot = 0; tour.Clear(); tour.Push(steps);
+            shot = 0; failed = false; tour.Clear(); tour.Push(steps);
             EditorApplication.update += Tick;
         }
 
@@ -438,7 +439,7 @@ namespace CodingGame.Defense.Editor
                 if (tour.Peek().MoveNext()) { if (tour.Peek().Current is IEnumerator inner) tour.Push(inner); }
                 else tour.Pop();
             }
-            catch (System.Exception error) { Debug.LogError("[ScreenTour] " + error); tour.Clear(); }
+            catch (System.Exception error) { Debug.LogError("[ScreenTour] " + error); tour.Clear(); failed = true; }
             if (tour.Count > 0) return;
             EditorApplication.update -= Tick;
             Debug.Log($"[ScreenTour] {shot} shots → {folder}");
@@ -449,7 +450,7 @@ namespace CodingGame.Defense.Editor
                 {
                     if (state != PlayModeStateChange.EnteredEditMode) return;
                     FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes");
-                    EditorApplication.delayCall += () => EditorApplication.Exit(0);
+                    EditorApplication.delayCall += () => EditorApplication.Exit(failed ? 1 : 0);
                 };
             EditorApplication.isPlaying = false;
         }
@@ -466,7 +467,7 @@ namespace CodingGame.Defense.Editor
             var host = new GameObject("ScreenTour").AddComponent<Capture>();
             host.path = Path.Combine(folder, $"{++shot:00}_{name}.png"); host.done = () => saved = true;
             yield return Until(() => saved, 10);
-            if (!saved) Debug.LogWarning("[ScreenTour] no frame captured for " + host.path); // the game view did not render (screen off?)
+            if (!saved) { Debug.LogWarning("[ScreenTour] no frame captured for " + host.path); failed = true; } // the game view did not render (screen off?)
             if (host) Object.DestroyImmediate(host.gameObject);
         }
         sealed class Capture : MonoBehaviour

@@ -193,13 +193,18 @@ namespace CodingGame.Defense.Editor
             Directory.CreateDirectory(into);
             var scenes = new Queue<string>(new[] { UIScreenModules.RobotsScene, UIScreenModules.EnemiesScene, MapsScene });
             var view = EditorWindow.GetWindow<SceneView>(); view.position = new Rect(0, 0, 1920, 1080);
-            Camera camera = null; int frames = 0; string name = null;
+            Camera camera = null; int frames = 0; string name = null; bool failed = false;
             EditorApplication.update += Step;
             void Step()
             {
+                try { Next(); }
+                catch (Exception error) { Debug.LogException(error); failed = true; camera = null; } // that scene has no pictures
+            }
+            void Next()
+            {
                 if (!camera)
                 {
-                    if (scenes.Count == 0) { EditorApplication.update -= Step; if (Application.isBatchMode) EditorApplication.Exit(0); return; }
+                    if (scenes.Count == 0) { EditorApplication.update -= Step; if (Application.isBatchMode) EditorApplication.Exit(failed ? 1 : 0); return; }
                     var path = scenes.Dequeue(); name = Path.GetFileNameWithoutExtension(path);
                     var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                     camera = All<Camera>(scene).First(c => c.CompareTag("MainCamera"));

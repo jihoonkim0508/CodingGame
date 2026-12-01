@@ -53,7 +53,7 @@ namespace CodingGame.Defense.Editor
             {
                 if (state != PlayModeStateChange.EnteredEditMode) return;
                 FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes");
-                EditorApplication.delayCall += () => EditorApplication.Exit(result.StartsWith("FAIL") ? 1 : 0);
+                EditorApplication.delayCall += () => EditorApplication.Exit(result.StartsWith("PASS") ? 0 : 1);
             };
             EditorApplication.isPlaying = false;
         }

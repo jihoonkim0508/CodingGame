@@ -179,7 +179,7 @@ namespace CodingGame.Defense.Editor
             }
             if (result.StartsWith("FAIL")) Debug.LogError(result); else Debug.Log(result);
             // A batchmode run (a worktree without the open editor) ends with the result.
-            if (Application.isBatchMode) EditorApplication.Exit(result.StartsWith("FAIL") ? 1 : 0);
+            if (Application.isBatchMode) EditorApplication.Exit(result.StartsWith("PASS") ? 0 : 1); // INTERRUPTED is not a pass
         }
 
         static void Advance()

@@ -18,13 +18,14 @@ namespace CodingGame.Defense.Editor
         const int Width = 1920, Height = 1080, Margin = 14;
         static readonly Stack<IEnumerator> run = new Stack<IEnumerator>();
         static readonly List<string> made = new List<string>();
+        static bool failed; // a batchmode run exits 1
 
         [MenuItem("Tools/Develop/예제 힌트 그림 만들기")]
         public static void Make()
         {
             var codes = DevTest.Lessons.SelectMany(l => l.steps).Select(s => s.hintCode).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToArray();
             Directory.CreateDirectory(Folder);
-            made.Clear(); run.Clear(); run.Push(Shoot(codes));
+            made.Clear(); run.Clear(); failed = false; run.Push(Shoot(codes));
             EditorApplication.update += Tick;
         }
         static void Tick()
@@ -34,7 +35,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Peek().MoveNext()) { if (run.Peek().Current is IEnumerator inner) run.Push(inner); }
                 else run.Pop();
             }
-            catch (System.Exception error) { Debug.LogError("[TutorialHintPictures] " + error); run.Clear(); }
+            catch (System.Exception error) { Debug.LogError("[TutorialHintPictures] " + error); run.Clear(); failed = true; }
             if (run.Count > 0) return;
             EditorApplication.update -= Tick;
             EditorApplication.playModeStateChanged += Finish;
@@ -53,7 +54,7 @@ namespace CodingGame.Defense.Editor
                 importer.textureCompression = TextureImporterCompression.Uncompressed; importer.SaveAndReimport();
             }
             Debug.Log($"[TutorialHintPictures] {made.Count} pictures in {Folder}");
-            if (Application.isBatchMode) EditorApplication.delayCall += () => { FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes"); EditorApplication.Exit(0); };
+            if (Application.isBatchMode) EditorApplication.delayCall += () => { FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes"); EditorApplication.Exit(failed ? 1 : 0); };
         }
 
         static IEnumerator Shoot(string[] codes)
@@ -83,7 +84,7 @@ namespace CodingGame.Defense.Editor
                 for (double end = EditorApplication.timeSinceStartup + .3; EditorApplication.timeSinceStartup < end;) yield return null;
                 Canvas.ForceUpdateCanvases();
                 var chain = panel.Program.StartChain();
-                if (chain.Count == 0) { Debug.LogError("[TutorialHintPictures] no blocks for: " + code); continue; }
+                if (chain.Count == 0) { Debug.LogError("[TutorialHintPictures] no blocks for: " + code); failed = true; continue; }
                 // A program taller or wider than the code area is drawn smaller, about its top-left corner, so all of it shows.
                 var bounds = Bounds(chain, camera); var area = Bounds(new[] { view }, camera);
                 float scale = Mathf.Min(1, (bounds.yMax - area.yMin - Margin) / bounds.height, (area.xMax - bounds.xMin - Margin) / bounds.width);
