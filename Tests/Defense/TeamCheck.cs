@@ -142,7 +142,7 @@ static class TeamCheck
     static void Unguarded()
     {
         var sim = Make(Group(EnemyType.Normal, 1));
-        sim.ApplyBoard(TutorialAnswers.Parse(Board));
+        sim.ApplyBoard(PythonTreeParser.Parse(Board));
         var bot = Robot(sim, RobotRole.Utility, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n");
         sim.Start(); Seconds(sim, 1);
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("if e not in jobs:"), "an unguarded append loop faults within 1 s, pointing to the guard: " + bot.Program.Fault);
@@ -150,7 +150,7 @@ static class TeamCheck
             $"the board stays bounded: jobs {sim.Board.Variables["jobs"].Items.Count}, notes {sim.Board.Notes.Count} of {sim.Board.NoteCount}");
 
         var spin = Make(Group(EnemyType.Normal, 1));
-        spin.ApplyBoard(TutorialAnswers.Parse(Board));
+        spin.ApplyBoard(PythonTreeParser.Parse(Board));
         var spinner = Robot(spin, RobotRole.Utility, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n    x = jobs.pop(0)\n");
         spin.Start(); Seconds(spin, 3);
         var last = spin.Board.Notes[spin.Board.Notes.Count - 1];
