@@ -256,7 +256,7 @@ public static class BlockEditorAuditCheck
     static CodeBlock Number(string value) => new CodeBlock(BlockKind.Number, value);
 
     // --- B9 ---
-    // 2-8's finished code (ten lines) is taller than the code area. A drag on its empty space pans it up (the wheel zooms since
+    // A ten-line code (the old 2-8's finished one) is taller than the code area. A drag on its empty space pans it up (the wheel zooms since
     // 2026-11-25, B11): its last line,
     // shoot(enemy), is then inside the area and a press there reaches it; a palette click still adds a line at the program's
     // end (93d7345 refused it once the code reached the area's bottom), and a drag under the last line lands where its
@@ -278,7 +278,7 @@ public static class BlockEditorAuditCheck
         outer.Body.Add(inner);
         Load(outer);
         var last = editor.Line("1/3/3");
-        Require(last && last.BaseKind == BlockKind.Shot, "setup: 2-8's code has shoot(enemy) as line 1/3/3: " + Program());
+        Require(last && last.BaseKind == BlockKind.Shot, "setup: the ten-line code has shoot(enemy) as line 1/3/3: " + Program());
         var scroll = program.GetComponentInParent<ScrollRect>();
         var view = scroll ? (scroll.viewport ? scroll.viewport : (RectTransform)scroll.transform) : (RectTransform)program.transform.parent;
         Require(Bottom(last.Rect) < Bottom(view) - 1, "setup: the code is taller than the code area (its last line is in view unscrolled)");

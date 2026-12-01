@@ -424,6 +424,7 @@ namespace CodingGame.Defense
             var robot = TutorialWatcher.Robot(session, step.robotIndex);
             if (step.placeShooter) battle.PlaceLessonShooter();
             if (step.placeWarrior) battle.PlaceLessonRobot(RobotRole.Melee, step.robotIndex < 0);
+            if (step.placeTank) battle.PlaceLessonRobot(RobotRole.Tank);
             if (step.closeEditor) Editor.Close(false);
             if (step.clearProgram && robot != null) Editor.ClearRobotProgram(robot.Id);
             if (step.openEditor && robot != null) { Editor.Close(false); Editor.Open(robot.Id); }

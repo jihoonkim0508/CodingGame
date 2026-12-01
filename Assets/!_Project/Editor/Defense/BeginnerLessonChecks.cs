@@ -96,6 +96,9 @@ namespace CodingGame.Defense.Editor
         const string Naive = "CodingGame.BeginnerLessons.Naive";
         public static void RunStageTwoNaive() { RunStage(2); SessionState.SetBool(Naive, true); }
         public static void RunStageThreeNaive() { RunStage(3); SessionState.SetBool(Naive, true); }
+        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-10")]
+        public static void RunStageFour() => RunStage(4);
+        public static void RunStageFourNaive() { RunStage(4); SessionState.SetBool(Naive, true); }
         static void RunStage(int stage)
         {
             SessionState.SetBool(Naive, false);
@@ -128,6 +131,7 @@ namespace CodingGame.Defense.Editor
         public static void RecordAllFiveForCheck() { RunAllFive(); SessionState.SetBool(Record, true); }
         public static void RecordStageTwoForCheck() { RunStageTwo(); SessionState.SetBool(Record, true); }
         public static void RecordStageThreeForCheck() { RunStageThree(); SessionState.SetBool(Record, true); }
+        public static void RecordStageFourForCheck() { RunStageFour(); SessionState.SetBool(Record, true); }
 
         static void Log(string value) => File.AppendAllText(LogPath, value + "\n");
         // What each tank did this wave: enemies its shield stopped, times its guard broke, where it stands.
@@ -400,6 +404,14 @@ namespace CodingGame.Defense.Editor
                 Require(!editor.IsOpen, "닫기 did not close the editor at " + key);
                 return;
             }
+            // The team board's 편집 (4-5): the button itself, as the player presses it.
+            if (step.targetKeys.Contains(TutorialKeys.TeamBoard))
+            {
+                Require(director.EditorBridge.TryGetArea(TutorialKeys.TeamBoard, out _), "The team board's 편집 is not offered at " + key);
+                Field<Button>(UnityEngine.Object.FindFirstObjectByType<DefenseTeamBoardView>(), "edit").onClick.Invoke();
+                Require(editor.EditingBoard, "편집 did not open the team board at " + key);
+                return;
+            }
             var robotButton = step.targetKeys.FirstOrDefault(k => k.StartsWith(TutorialKeys.RobotButtonPrefix, StringComparison.Ordinal));
             // The key names the role's int; ChooseRobot takes the robot's place in the campaign's robots.
             if (robotButton != null) { battle.ChooseRobot(Place(battle, (RobotRole)int.Parse(robotButton.Substring(TutorialKeys.RobotButtonPrefix.Length)))); return; }
@@ -482,8 +494,10 @@ namespace CodingGame.Defense.Editor
                 var slot = Slot(editor, step.expectedCode.Split(':')[0]);
                 if (slot.Blocks.Count == 0) { Select(panel, slot); Add(panel, BlockKind.Variable); return; }
                 var block = slot.Blocks[0];
-                if (block.VariableName != "enemy" || !block.OptionRect.gameObject.activeSelf)
-                { block.SetText("enemy."); return; }
+                // The name with its dot opens the picker: the one the step's line says (enemy., target., jobs.).
+                string named = Dotted(director, step);
+                if (block.VariableName != named.TrimEnd('.') || !block.OptionRect.gameObject.activeSelf)
+                { block.SetText(named); return; }
                 block.SelectOption(block.OptionRect.GetComponent<TMP_Dropdown>().options.FindIndex(o => o.text == member));
                 return;
             }
@@ -518,7 +532,16 @@ namespace CodingGame.Defense.Editor
         static readonly System.Collections.Generic.Dictionary<string, string> Members = new System.Collections.Generic.Dictionary<string, string> {
             [nameof(BlockKind.IsDead)] = "is_dead()", [nameof(BlockKind.Distance)] = "distance(", [nameof(BlockKind.EnemyTypeOf)] = "type",
             [nameof(BlockKind.Reflecting)] = "reflecting", [nameof(BlockKind.Front)] = "front()", [nameof(BlockKind.Top)] = "top()",
-            [nameof(BlockKind.Left)] = "left", [nameof(BlockKind.Right)] = "right", [nameof(BlockKind.WeakPoint)] = "weak_point()" };
+            [nameof(BlockKind.Left)] = "left", [nameof(BlockKind.Right)] = "right", [nameof(BlockKind.WeakPoint)] = "weak_point()",
+            [nameof(BlockKind.Pop)] = "pop(0)", [nameof(BlockKind.Shield)] = "shield" };
+        // The name a member step's variable takes: the dotted one the step before named (EnemyIn's DraftValueMatches), else enemy.
+        static string Dotted(TutorialDirector director, TutorialStep step)
+        {
+            var steps = director.Sequences.SelectMany(s => s.steps).ToList(); int at = steps.IndexOf(step);
+            var before = at > 0 ? steps[at - 1] : null;
+            string value = before?.completionSignal == TutorialSignals.DraftValueMatches ? before.expectedCode.Split('|').Last() : "";
+            return value.EndsWith(".") ? value : "enemy.";
+        }
 
         static void FreePlay(DefenseBattle battle)
         {
@@ -569,7 +592,7 @@ namespace CodingGame.Defense.Editor
 
         // The battle with the code the lessons taught so far on every robot (LessonCodes.At): the wave's own lesson on every
         // shooter. A lesson that guided a shooter's code must have left its answer on that robot (Unit 0) by itself.
-        static readonly string[] ShooterLessons = { "2-1", "2-5", "3-1", "3-3", "3-5" };
+        static readonly string[] ShooterLessons = { "2-1", "2-5", "3-1", "3-3", "3-5", "4-1", "4-3", "4-5", "4-7", "4-9" };
         static void StartWave(DefenseBattle battle)
         {
             var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);
@@ -586,6 +609,10 @@ namespace CodingGame.Defense.Editor
             var taught = TutorialWatcher.Robot(sim, battle.Stage >= 3 ? TutorialKeys.FirstOf(RobotRole.Ranged) : 0);
             if (!naive && ShooterLessons.Contains(wave))
                 Require(TutorialWatcher.Matches(taught.Program, plan.Ranged), wave + "'s lesson did not leave its answer on the taught robot: " + taught.Program?.Source);
+            // 4-5 leaves the board and the tank's code as its lesson built them.
+            if (!naive && wave == "4-5")
+                Require(sim.Board.Source.Trim() == plan.Board && TutorialWatcher.Matches(TutorialWatcher.Robot(sim, TutorialKeys.FirstOf(RobotRole.Tank))?.Program, plan.Tank),
+                    "4-5's lesson did not leave the team board or the tank as taught: " + sim.Board.Source);
             if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
             foreach (var bot in sim.Robots.ToArray())
             {
@@ -595,6 +622,12 @@ namespace CodingGame.Defense.Editor
                 try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
                 catch (FormatException error) { throw new InvalidOperationException(wave + ": the taught code does not apply to the " + bot.Spec.role + " robot: " + error.Message); }
             }
+            // The field as it is fought on, for Tests/Defense/BalanceCheck (BalanceField.txt holds these lines): the road and
+            // where each robot stands.
+            string N(float v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+            Log("FIELD " + wave + " bounds=" + N(sim.Setup.Min.X) + "," + N(sim.Setup.Min.Y) + ";" + N(sim.Setup.Max.X) + "," + N(sim.Setup.Max.Y) +
+                " routes=" + string.Join("|", sim.Setup.Routes.Select(r => N(r.HalfWidth) + ":" + string.Join(";", r.Points.Select(p => N(p.X) + "," + N(p.Y))))) +
+                " robots=" + string.Join(";", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + "@" + N(r.Position.X) + "," + N(r.Position.Y))));
             battle.StartBattle();
             Require(sim.Phase == BattlePhase.Running, wave + " did not start: " + sim.StartError());
             Log((naive ? "NAIVE " : "START ") + wave + " core=" + sim.BaseHealth + " kills=" + sim.Kills + " leaks=" + sim.Leaks + " coins=" + sim.Coins + " robots=" +

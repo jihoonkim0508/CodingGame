@@ -204,9 +204,12 @@ namespace CodingGame.BlockCoding
                     if (loop.Kind == BlockKind.ForEach) declared.Add(loop.Value); // its variable is a new enemy every turn
                     var stale = All(loop.Body).Where(b => b.Kind == BlockKind.Variable && enemies.Contains(b.Value)).Select(b => b.Value)
                         .Except(declared)
-                        // `if enemy.is_dead(): break` (or re-assign) watches the target: that loop is not stale.
-                        .Except(All(loop.Body).Where(b => b.Kind == BlockKind.IsDead && b.Arguments.FirstOrDefault()?.Kind == BlockKind.Variable).Select(b => b.Arguments[0].Value));
-                    if (Breaks(loop.Body)) stale = stale.Except(repicked);
+                        // `if enemy.is_dead(): break` (or re-assign) watches the target: that loop is not stale. So does a loop
+                        // whose own condition asks (`while not enemy.is_dead():`, 2-5's answer since 2026-12-01).
+                        .Except(All(loop.Body.Concat(loop.Kind == BlockKind.WhileCondition ? loop.Arguments : Enumerable.Empty<CodeBlock>()))
+                            .Where(b => b.Kind == BlockKind.IsDead && b.Arguments.FirstOrDefault()?.Kind == BlockKind.Variable).Select(b => b.Arguments[0].Value));
+                    // A loop that ends (a break, or a condition that turns false) hands back to the loop that picks again.
+                    if (Breaks(loop.Body) || loop.Kind == BlockKind.WhileCondition) stale = stale.Except(repicked);
                     if (stale.Any()) return loop;
                     inner = new HashSet<string>(repicked.Concat(declared));
                 }
@@ -693,7 +696,7 @@ namespace CodingGame.BlockCoding
         static string Member(BlockKind kind) => kind == BlockKind.Front ? ".front()" : kind == BlockKind.Top ? ".top()" : kind == BlockKind.Left ? ".left" : kind == BlockKind.Right ? ".right" :
             kind == BlockKind.Pop ? ".pop(0)" : kind == BlockKind.Role ? ".role" : kind == BlockKind.WeakPoint ? ".weak_point()" : ".size";
         // The Python name of an action that takes an enemy: shoot(enemy), break_shield(enemy), block(enemy) ...
-        static string Method(BlockKind kind) => kind == BlockKind.Shot || kind == BlockKind.Attack ? "shoot" : kind == BlockKind.BreakShield ? "break_shield" : kind.ToString().ToLowerInvariant();
+        internal static string Method(BlockKind kind) => kind == BlockKind.Shot || kind == BlockKind.Attack ? "shoot" : kind == BlockKind.BreakShield ? "break_shield" : kind.ToString().ToLowerInvariant();
         static readonly Regex Number = new Regex(@"\A[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)\z");
 
         public static string NormalizeNumber(string text)

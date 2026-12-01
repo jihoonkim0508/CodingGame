@@ -72,6 +72,7 @@ namespace CodingGame.Defense
         public bool prepareDistanceExample;
         [Tooltip("단계 진입 시 원거리 로봇을 입구 근처 길 옆에 세웁니다(1-3).")] public bool placeShooter;
         [Tooltip("단계 진입 시 전사형 로봇을 길 옆에 세우고 while True: slash()를 줍니다. 이미 서 있으면 그대로 두고(2-8), robotIndex가 -1이면 한 대 더 세웁니다(2-3).")] public bool placeWarrior;
+        [Tooltip("단계 진입 시 탱커 로봇을 길 옆에 세웁니다(4-5). 이미 서 있으면 그대로 둡니다.")] public bool placeTank;
         public bool prepareBaselineExample;
         [Tooltip("단계 진입 시 이 웨이브의 준비 코드를 넣습니다(2-5, 2-6, 2-8). 비우면 넣지 않습니다.")] public string prepareExample;
         public bool restartPreview;

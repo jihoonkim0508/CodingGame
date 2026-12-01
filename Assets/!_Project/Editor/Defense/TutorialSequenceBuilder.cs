@@ -1,7 +1,8 @@
 // Builds the tutorial sequences of every stage from Docs/flow_stage1/tutorial_stage1_대본.md, applies the campaign's waves and
 // rewards from GameData/, and wires the sequences into Defense.unity. Waves alternate 학습 (a scripted lesson, one new thing)
 // and 자유 (free play, a short opening): Stage 1 1-1 melee, 1-3 loops, 1-5 boss; Stage 2 2-1 variables, 2-3 conditions, 2-5
-// is_dead() in a while condition, 2-7 boss; Stage 3 3-1 break, 3-3 continue and enemy.type, 3-5 for over get_enemies(), 3-7 boss.
+// is_dead() in a while condition, 2-7 boss; Stage 3 3-1 break, 3-3 continue and enemy.type, 3-5 for over get_enemies(), 3-7 boss;
+// Stage 4 4-1 a queue's front(), 4-3 a stack's top(), 4-5 the team board's queue, 4-7 a shield broken, 4-9 a tree's leaf, 4-10 boss.
 // Run from Tools/Develop after editing the script document; Defense.unity must be the open scene.
 using System;
 using System.Collections.Generic;
@@ -61,7 +62,8 @@ namespace CodingGame.Defense.Editor
         // The answers and hints (LessonCodes: each one grows out of the one before it by its wave's one new piece).
         const string Code11 = LessonCodes.Code11, Code13 = LessonCodes.Code13, Code21 = LessonCodes.Code21, Code23 = LessonCodes.Code23,
             Code25 = LessonCodes.Code25, Code31 = LessonCodes.Code31, Code33 = LessonCodes.Code33, Code34 = LessonCodes.Code34,
-            Code35 = LessonCodes.Code35, CodeBlock = LessonCodes.CodeBlock;
+            Code35 = LessonCodes.Code35, CodeBlock = LessonCodes.CodeBlock, Code41 = LessonCodes.Code41, Code43 = LessonCodes.Code43,
+            Code45 = LessonCodes.Code45, Tank45 = LessonCodes.Tank45, Code47 = LessonCodes.Code47, Code49 = LessonCodes.Code49;
         const string StagesFolder = "Assets/!_Project/Defense/Tutorial/Stages23";
 
         sealed class Line { public string Speaker, Text; }
@@ -87,7 +89,7 @@ namespace CodingGame.Defense.Editor
             public string Demo;
             public bool Top;
             public float Hold, TriggerDelay;
-            public bool DistanceExample, BaselineExample, RestartPreview, PlaceShooter, PlaceWarrior;
+            public bool DistanceExample, BaselineExample, RestartPreview, PlaceShooter, PlaceWarrior, PlaceTank;
             public string Example;
         }
 
@@ -344,6 +346,13 @@ namespace CodingGame.Defense.Editor
         static List<S> ThreeFour() => Free("3-4", Code34, 4);
         static List<S> ThreeSix() => Free("3-6", Code35, 4, 1);
         static List<S> ThreeSeven() => Free("3-7", null, 4, 1);
+        // Stage 4's free waves: 4-2 (front() on every shooter, reflectors back), 4-4 (both centipedes), 4-6 (healers and
+        // centipedes on the team's queue), 4-8 (shielders and healers), 4-10 the boss.
+        static List<S> FourTwo() => Free("4-2", Code41, 4);
+        static List<S> FourFour() => Free("4-4", Code43, 4, 1);
+        static List<S> FourSix() => Free("4-6", Code45, 4);
+        static List<S> FourEight() => Free("4-8", Code47, 4, 1);
+        static List<S> FourTen() => Free("4-10", Code49, 4, 1);
 
         // 2-5: 2-1's loop finds an enemy and shoots it once a turn, so the target changes with every shot; the player puts the
         // shot in `while not enemy.is_dead():` (the while with a condition, not, then enemy.is_dead() from the member picker).
@@ -465,6 +474,126 @@ namespace CodingGame.Defense.Editor
             L("3-5.D03", With(Ed, Focus("Editor.Code.Line.1/1"))), L("3-5.D04", With(Ed, Focus("Editor.Code.Line.1/1"))),
         }.Concat(FreeBattle("3-5", Code35)));
 
+        // 4-1 (a stage's first wave: the lesson stands a shooter by the road when none stands): 3-5's pass shoots every segment
+        // of a queue centipede, and only its front takes the hit; shoot(enemy.front()) aims every shot at the front.
+        static List<S> FourOne() => OnShooter(new List<S> {
+            L("4-1.A01", s => s.Cards = true), L("4-1.A02"), L("4-1.A02a", s => s.PlaceShooter = true),
+            L("4-1.A03", Click(Shooter, s => s.Pointer = Shooter)),
+            L("4-1.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+            L("4-1.B01", With(Ed, s => s.Example = "4-1", Focus("Editor.Code.Line.1/1/2"))),
+            L("4-1.B02", With(Ed, Focus("Editor.Code.Line.1/1/2"))), L("4-1.B03", With(Ed, Focus("Editor.Code.Arg.1/1/2.0"))),
+            // The shot's enemy gets its dot (the field takes nothing after it), then front() from the picker the dot opens.
+            L("4-1.C01", EditSignal(TutorialSignals.DraftValueMatches, "1/1/2.0|enemy.", "Editor.Code.Name.1/1/2.0", "Editor.Code.Arg.1/1/2.0")),
+            L("4-1.C02", Member("1/1/2.0", nameof(BlockKind.Front))),
+            L("4-1.D01", With(Ed, Focus("Editor.Code.Line.1/1/2"))),
+            L("4-1.D02", With(Ed, Focus("Editor.Code.Head.1"))),
+        }.Concat(FreeBattle("4-1", Code41)));
+
+        // 4-3: 4-1's shot split in two lines (the target put in a box, then shot), then an if that puts the top in the box for
+        // a stack centipede (its front is the bottom, which takes nothing).
+        static List<S> FourThree() => OnShooter(new List<S> {
+            L("4-3.A01", s => s.Cards = true), L("4-3.A02", s => s.PlaceShooter = true),
+            L("4-3.A03", Click(Shooter, s => s.Pointer = Shooter)),
+            L("4-3.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+            L("4-3.B01", With(Ed, s => s.Example = "4-3", Focus("Editor.Code.Line.1/1/2", "Editor.Code.Line.1/1/3"))),
+            L("4-3.B02", With(Ed, Focus("Editor.Code.Arg.1/1/2.0"))), L("4-3.B03", With(Ed, Focus("Editor.Code.Line.1/1/2"))),
+            L("4-3.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/3:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.After.1/1/2"),
+                s => s.Demo = "Editor.Palette.If>Editor.Code.After.1/1/2")),
+            L("4-3.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/1/3.0|==", "Editor.Code.Option.1/1/3.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/1/3.0"),
+                s => { s.AutoSlot = "Editor.Code.Arg.1/1/3.0"; s.Demo = "Editor.Palette.Comparison>Editor.Code.Arg.1/1/3.0"; })),
+            L("4-3.C03", EnemyIn("1/1/3.0.0", "enemy.")),
+            L("4-3.C03a", Member("1/1/3.0.0", nameof(BlockKind.EnemyTypeOf))),
+            L("4-3.C04", With(EditSignal(TutorialSignals.DraftValueMatches, "1/1/3.0.1|Stack", "Editor.Code.Option.1/1/3.0.1|Editor.Palette.EnemyTypeName", "Editor.Palette.EnemyTypeName", "Editor.Code.Arg.1/1/3.0.1"),
+                s => { s.AutoSlot = "Editor.Code.Arg.1/1/3.0.1"; s.Demo = "Editor.Palette.EnemyTypeName>Editor.Code.Arg.1/1/3.0.1"; })),
+            L("4-3.C05", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/3/1:DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Code.Body.1/1/3"),
+                s => { s.AutoSlot = "Editor.Code.Body.1/1/3"; s.Demo = "Editor.Palette.DeclareVariable>Editor.Code.Body.1/1/3"; })),
+            L("4-3.C05a", EditSignal(TutorialSignals.DraftValueMatches, "1/1/3/1|target", "Editor.Code.Name.1/1/3/1", "Editor.Code.Name.1/1/3/1")),
+            L("4-3.C06", EnemyIn("1/1/3/1.0", "enemy.")),
+            L("4-3.C06a", Member("1/1/3/1.0", nameof(BlockKind.Top))),
+            L("4-3.D01", With(Ed, Focus("Editor.Code.Line.1/1/3"))),
+            L("4-3.D02", With(Ed, Focus("Editor.Code.Head.1"))),
+        }.Concat(FreeBattle("4-3", Code43)));
+
+        // 4-5: the team board's queue. The board gets jobs = [] (its 편집, then the declaration); the tank (stood by the road if
+        // none stands), whose code looks over the road for healers, gets the append; the shooter, whose code checks len(jobs)
+        // first, gets the line that takes the first job out. Each piece in a prepared code with only that line left out.
+        static readonly int TankIndex = TutorialKeys.FirstOf(RobotRole.Tank);
+        static readonly string TankUnit = TutorialKeys.Unit(TankIndex);
+        static Action<S> OnTank(Action<S> step) => With(step, s => s.Robot = TankIndex);
+        static List<S> FourFive() => OnShooter(new List<S> {
+            L("4-5.A01", s => s.Cards = true), L("4-5.A02"), L("4-5.A03"),
+            L("4-5.B01", Signal(TutorialSignals.EditorOpened, new[] { TutorialKeys.TeamBoard }, s => s.Pointer = TutorialKeys.TeamBoard)),
+            L("4-5.B02", EditSignal(TutorialSignals.CodeLinePlaced, "1:DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Code.Start")),
+            L("4-5.B03", EditSignal(TutorialSignals.DraftValueMatches, "1|jobs", "Editor.Code.Name.1", "Editor.Code.Name.1")),
+            L("4-5.B04", With(EditSignal(TutorialSignals.SlotFilled, "Editor.Code.Arg.1.0:EmptyList", "Editor.Palette.EmptyList", "Editor.Palette.EmptyList", "Editor.Code.Arg.1.0"),
+                s => s.AutoSlot = "Editor.Code.Arg.1.0")),
+            L("4-5.B05", With(Ed, Focus("Editor.Code.Line.1"))),
+            L("4-5.B06", CloseClick),
+            L("4-5.C01", OnTank(Click(TankUnit, s => { s.Pointer = TankUnit; s.PlaceTank = true; }))),
+            L("4-5.C02", OnTank(Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; }))),
+            L("4-5.C03", OnTank(With(Ed, s => s.Example = "4-5t", Focus("Editor.Code.Line.1/1/1")))),
+            L("4-5.C04", OnTank(With(Ed, Focus("Editor.Code.Line.1/1/1/1")))),
+            L("4-5.C05", OnTank(With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/1/1/1:Append", "Editor.Palette.Append", "Editor.Palette.Append", "Editor.Code.Body.1/1/1/1"),
+                s => { s.AutoSlot = "Editor.Code.Body.1/1/1/1"; s.Demo = "Editor.Palette.Append>Editor.Code.Body.1/1/1/1"; }))),
+            L("4-5.C06", OnTank(EnemyIn("1/1/1/1/1.0", "jobs"))),
+            L("4-5.C07", OnTank(EnemyIn("1/1/1/1/1.1"))),
+            L("4-5.C08", OnTank(With(CloseClick, s => s.HintCode = Tank45))),
+            L("4-5.D01", Click(Shooter, s => s.Pointer = Shooter)),
+            L("4-5.D02", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+            L("4-5.D03", With(Ed, s => s.Example = "4-5r", Focus("Editor.Code.Line.1/1"))),
+            L("4-5.D04", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/1:DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Code.Before.1/1/1"),
+                s => s.Demo = "Editor.Palette.DeclareVariable>Editor.Code.Before.1/1/1")),
+            L("4-5.D05", EditSignal(TutorialSignals.DraftValueMatches, "1/1/1|target", "Editor.Code.Name.1/1/1", "Editor.Code.Name.1/1/1")),
+            L("4-5.D06", EnemyIn("1/1/1.0", "jobs.")),
+            L("4-5.D07", Member("1/1/1.0", nameof(BlockKind.Pop))),
+            L("4-5.D08", With(Ed, Focus("Editor.Code.Line.1/1"))),
+            L("4-5.D09", With(Ed, Focus("Editor.Code.Head.1"))),
+        }.Concat(FreeBattle("4-5", Code45)));
+
+        // 4-7: 4-5's answer, then `if target.shield > 0: break_shield(target)` right above the pass's shot.
+        static List<S> FourSeven() => OnShooter(new List<S> {
+            L("4-7.A01", s => s.Cards = true), L("4-7.A02", s => s.PlaceShooter = true),
+            L("4-7.A03", Click(Shooter, s => s.Pointer = Shooter)),
+            L("4-7.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+            L("4-7.B01", With(Ed, s => s.Example = "4-7", Focus("Editor.Code.Line.1/2/4"))),
+            L("4-7.B02", With(Ed, Focus("Editor.Code.Line.1/2/4"))),
+            L("4-7.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/4:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.Before.1/2/4"),
+                s => s.Demo = "Editor.Palette.If>Editor.Code.Before.1/2/4")),
+            L("4-7.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2/4.0|>", "Editor.Code.Option.1/2/4.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2/4.0"),
+                s => { s.AutoSlot = "Editor.Code.Arg.1/2/4.0"; s.Demo = "Editor.Palette.Comparison>Editor.Code.Arg.1/2/4.0"; })),
+            L("4-7.C03", EnemyIn("1/2/4.0.0", "target.")),
+            L("4-7.C03a", Member("1/2/4.0.0", nameof(BlockKind.Shield))),
+            L("4-7.C04", With(EditSignal(TutorialSignals.SlotFilled, "Editor.Code.Arg.1/2/4.0.1:Number", "Editor.Palette.Number", "Editor.Palette.Number", "Editor.Code.Arg.1/2/4.0.1"),
+                s => s.AutoSlot = "Editor.Code.Arg.1/2/4.0.1")),
+            L("4-7.C05", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/4/1:BreakShield", "Editor.Palette.BreakShield", "Editor.Palette.BreakShield", "Editor.Code.Body.1/2/4"),
+                s => { s.AutoSlot = "Editor.Code.Body.1/2/4"; s.Demo = "Editor.Palette.BreakShield>Editor.Code.Body.1/2/4"; })),
+            L("4-7.C06", EnemyIn("1/2/4/1.0", "target")),
+            L("4-7.D01", With(Ed, Focus("Editor.Code.Line.1/2/4"))),
+            L("4-7.D02", With(Ed, Focus("Editor.Code.Head.1"))),
+        }.Concat(FreeBattle("4-7", Code47)));
+
+        // 4-9: 4-7's answer, then `while target.left or target.right:` above the shield check, built by the player; its body
+        // (one step down, left when there is one, else right) is put in with the whole answer and told about.
+        static List<S> FourNine() => OnShooter(new List<S> {
+            L("4-9.A01", s => s.Cards = true), L("4-9.A02", s => s.PlaceShooter = true),
+            L("4-9.A03", Click(Shooter, s => s.Pointer = Shooter)),
+            L("4-9.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
+            L("4-9.B01", With(Ed, s => s.Example = "4-9", Focus("Editor.Code.Line.1/2/2"))),
+            L("4-9.B02", With(Ed, Focus("Editor.Code.Line.1/2/2"))), L("4-9.B03", With(Ed, Focus("Editor.Code.Line.1/2/4"))),
+            L("4-9.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/4:WhileCondition", "Editor.Palette.WhileCondition", "Editor.Palette.WhileCondition", "Editor.Code.Before.1/2/4"),
+                s => s.Demo = "Editor.Palette.WhileCondition>Editor.Code.Before.1/2/4")),
+            L("4-9.C02", With(EditSignal(TutorialSignals.SlotFilled, "Editor.Code.Arg.1/2/4.0:Or", "Editor.Palette.Or", "Editor.Palette.Or", "Editor.Code.Arg.1/2/4.0"),
+                s => s.AutoSlot = "Editor.Code.Arg.1/2/4.0")),
+            L("4-9.C03", EnemyIn("1/2/4.0.0", "target.")),
+            L("4-9.C03a", Member("1/2/4.0.0", nameof(BlockKind.Left))),
+            L("4-9.C04", EnemyIn("1/2/4.0.1", "target.")),
+            L("4-9.C04a", Member("1/2/4.0.1", nameof(BlockKind.Right))),
+            L("4-9.C05", With(Ed, s => s.Example = "4-9b", Focus("Editor.Code.Line.1/2/4"))),
+            L("4-9.D01", With(Ed, Focus("Editor.Code.Body.1/2/4"))),
+            L("4-9.D02", With(Ed, Focus("Editor.Code.Line.1/2/4"))),
+            L("4-9.D03", With(Ed, Focus("Editor.Code.Head.1"))),
+        }.Concat(FreeBattle("4-9", Code49)));
+
         static List<S> OneFour() => new List<S> {
             L("1-4.A01", s => s.Cards = true), L("1-4.A02"), L("1-4.A03"), L("1-4.A04"),
             L("1-4.B01", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code13; s.Battle = true; }),
@@ -482,6 +611,8 @@ namespace CodingGame.Defense.Editor
         static readonly Regex CodeNames = new Regex(@"(?<![A-Za-z0-9_.`])(" + string.Join("|", new[] {
             "enemy.distance(get_my_pos())", ".distance(get_my_pos())", "enemy.distance()", "get_nearest_enemy()", "get_my_pos()", "my_attack_range()",
             "enemy.is_dead()", "is_dead()", "enemy.reflecting", "reflecting", "get_enemies()", "enemy.type", "Enemy.Tank", "Enemy.", "Tank", "type", "break", "continue",
+            "enemy.front()", "front()", "enemy.top()", "top()", "jobs.append()", "jobs.pop(0)", "pop(0)", "len(jobs)", "target.shield", "break_shield(target)",
+            "break_shield()", "target.left", "target.right", "jobs", "target",
             "enemy_distance", "while True", "slash()", "block()", "shoot()", ".hp", "enemy", "while", "for", "not", "if", "<=", "!=" }.Select(Regex.Escape)) + @")(?![A-Za-z0-9_(`])");
 
         static Dictionary<string, List<Line>> ParseScript(string path)
@@ -522,7 +653,7 @@ namespace CodingGame.Defense.Editor
                     highlightPadding = s.Padding, trigger = s.Trigger, expectedCode = s.Expected,
                     pointerKey = s.Pointer, autoSelectSlot = s.AutoSlot, hintCode = s.HintCode, pointerDelay = s.PointerDelay,
                     closeEditor = false, clearProgram = s.ClearProgram, openEditor = s.OpenEditor, robotIndex = s.Robot,
-                    prepareDistanceExample = s.DistanceExample, prepareBaselineExample = s.BaselineExample, prepareExample = s.Example, restartPreview = s.RestartPreview, placeShooter = s.PlaceShooter, placeWarrior = s.PlaceWarrior,
+                    prepareDistanceExample = s.DistanceExample, prepareBaselineExample = s.BaselineExample, prepareExample = s.Example, restartPreview = s.RestartPreview, placeShooter = s.PlaceShooter, placeWarrior = s.PlaceWarrior, placeTank = s.PlaceTank,
                     introEntrance = s.Intro, undimmed = s.Undimmed, alertCards = s.Cards, autoAdvance = s.Auto, dismissable = s.Dismissable, holdSeconds = s.Hold, triggerDelay = s.TriggerDelay, dragDemo = s.Demo };
             }).ToArray();
             EditorUtility.SetDirty(sequence);
@@ -579,10 +710,17 @@ namespace CodingGame.Defense.Editor
             Topic(3, 5, "for: 여러 적을 하나씩", "for enemy in get_enemies():로 적을 하나씩 살펴보고, 반사 중이 아닌 적 쏘기");
             Topic(3, 6, "자유 종합", "두 번에 나눠 오는 적을 3스테이지에서 배운 것(break·continue·for)으로 모두 막기");
             Topic(3, 7, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
-            // Stage 4 (팀 플레이): the team board's shared names, each robot keeping its own code.
-            Topic(4, 1, "팀 보드: 함께 쓰는 jobs 큐", "팀 보드에 jobs = [] · 유틸 로봇이 힐러를 jobs.append(e)·가까운 적은 slow(e), 원거리 로봇이 jobs.pop(0)으로 꺼내 처치");
-            Topic(4, 2, "사전: 우선순위 표", "팀 보드에 priority = {Enemy.Healer: 0, ...} · priority[e.type]이 가장 작은 적부터 쏘기");
-            Topic(4, 3, "팀 종합: weak_point()와 get_robots()", "e.weak_point()로 지네·트리의 약점을, get_robots()로 다친 로봇을 찾아 유틸 로봇이 slow()로 적을 늦추기");
+            // Stage 4 (자료구조): queue, stack, the team board's shared queue, shields, a tree.
+            Topic(4, 1, "큐: front()로 맨 앞 마디", "큐 지네 등장 · shoot(enemy.front())로 어느 마디를 꺼내든 맨 앞 마디 쏘기");
+            Topic(4, 2, "자유: 큐 지네와 반사병", "원거리 로봇 모두에 front() 코드 넣기 · 반사 중인 적은 건너뛰기");
+            Topic(4, 3, "스택: top()으로 맨 위 마디", "스택 지네 등장 · target에 front()를 담고, 스택 지네면 top()으로 바꿔 담아 쏘기");
+            Topic(4, 4, "자유: 큐 지네와 스택 지네", "두 지네를 front()와 top()으로 · 탱커와 근접 로봇이 앞을 지키기");
+            Topic(4, 5, "팀 보드: 함께 쓰는 jobs 큐", "힐러 등장 · 팀 보드에 jobs = [] · 탱커가 힐러를 jobs.append(enemy), 원거리 로봇이 jobs.pop(0)으로 꺼내 처치");
+            Topic(4, 6, "자유: 힐러와 지네", "탱커의 망보기와 원거리 로봇의 pop(0)으로 힐러부터 처치 · 원거리 로봇 모두에 4-5 코드");
+            Topic(4, 7, "보호막: shield와 break_shield()", "보호막병 등장 · 쏘기 전에 target.shield > 0이면 break_shield(target)");
+            Topic(4, 8, "자유: 보호막병과 힐러", "힐러는 jobs로, 보호막은 break_shield로 · 원거리 로봇 모두에 4-7 코드");
+            Topic(4, 9, "트리: left·right로 잎까지", "군단 트리 등장 · while target.left or target.right:로 잎까지 내려가 쏘기");
+            Topic(4, 10, "보스", "보스 등장 · 작은 적을 모두 막고 거대한 반사병 보스를 쓰러뜨리기");
             void Stock(SerializedProperty list, string field, IList<(int value, int count)> items)
             {
                 list.arraySize = items.Count;
@@ -687,7 +825,10 @@ namespace CodingGame.Defense.Editor
                 Write("2-1", 1, TwoOne(), 2), Write("2-2", 2, TwoTwo(), 2), Write("2-3", 3, TwoThree(), 2), Write("2-4", 4, TwoFour(), 2), Write("2-5", 5, TwoFive(), 2),
                 Write("2-6", 6, TwoSix(), 2), Write("2-7", 7, TwoSeven(), 2),
                 Write("3-1", 1, ThreeOne(), 3), Write("3-2", 2, ThreeTwo(), 3), Write("3-3", 3, ThreeThree(), 3), Write("3-4", 4, ThreeFour(), 3), Write("3-5", 5, ThreeFive(), 3),
-                Write("3-6", 6, ThreeSix(), 3), Write("3-7", 7, ThreeSeven(), 3) };
+                Write("3-6", 6, ThreeSix(), 3), Write("3-7", 7, ThreeSeven(), 3),
+                Write("4-1", 1, FourOne(), 4), Write("4-2", 2, FourTwo(), 4), Write("4-3", 3, FourThree(), 4), Write("4-4", 4, FourFour(), 4),
+                Write("4-5", 5, FourFive(), 4), Write("4-6", 6, FourSix(), 4), Write("4-7", 7, FourSeven(), 4), Write("4-8", 8, FourEight(), 4),
+                Write("4-9", 9, FourNine(), 4), Write("4-10", 10, FourTen(), 4) };
             // A lesson asset no wave has any more (2-8 to 2-10 after the stages were cut to 5/7/7/10) would still play: every
             // enabled sequence in the project counts as a lesson (DevTest.Lessons).
             foreach (var guid in AssetDatabase.FindAssets("t:TutorialSequence", new[] { Folder, StagesFolder }))

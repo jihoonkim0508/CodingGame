@@ -191,27 +191,26 @@ public static class TutorialAuditCheck
         }
         Check(Click, wrong.Count == 0 && tried > 0, tried + " demo steps clicked; " + string.Join("; ", wrong));
 
-        // Prep: 2-8's prepared code, once with the second shooter on 2-7's code (two breaks) and once with it emptied. The lesson
+        // Prep: 3-3's prepared code, once with the second shooter on 3-2's code (3-1's answer, a break) and once with it emptied. The lesson
         // supplies its own code's blocks: what the preparation adds to the stock (owned, and free) is the same both times.
         var runs = new List<string>();
         foreach (bool holding in new[] { true, false })
         {
-            Open(battle, 2, 8, RobotRole.Ranged, true);
+            Open(battle, 3, 3, RobotRole.Ranged, true);
             var sim = battle.Simulation; var teacher = sim.Robots[0];
             int second = Place(battle, RobotRole.Ranged);
-            sim.ApplyProgram(second, "second", holding ? CodingGame.BlockCoding.PythonTreeParser.Parse(Code27).ToArray() : new CodeBlock[0]);
+            sim.ApplyProgram(second, "second", holding ? CodingGame.BlockCoding.PythonTreeParser.Parse(Code32).ToArray() : new CodeBlock[0]);
             battle.SelectRobot(teacher.Id); battle.DevelopSelected();
             yield return null;
             int owned = sim.Owned(BlockKind.Break), spare = sim.Available(BlockKind.Break);
-            editor.PrepareExample("2-8");
+            editor.PrepareExample("3-3");
             runs.Add($"owned +{sim.Owned(BlockKind.Break) - owned} free {sim.Available(BlockKind.Break) - spare:+0;-0;0}");
         }
-        Check(Prep, runs[0] == runs[1], "2-8's preparation with the second shooter on 2-7's code: " + runs[0] + "; with it emptied: " + runs[1]);
+        Check(Prep, runs[0] == runs[1], "3-3's preparation with the second shooter on 3-2's code: " + runs[0] + "; with it emptied: " + runs[1]);
         editor.Close(false);
     }
 
-    const string Code27 = "while True:\n    enemy = get_nearest_enemy()\n    while True:\n        if enemy.is_dead():\n            break\n" +
-        "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
+    const string Code32 = CodingGame.Defense.Editor.LessonCodes.Code31; // 3-2 is fought on 3-1's answer
     static void Set(object target, string name, object value) => target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
     // A session at the lesson's wave, the tutorial off, one robot of the role standing and its editor open.
     static void Open(DefenseBattle battle, int stage, int wave, RobotRole role, bool stock)

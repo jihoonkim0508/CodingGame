@@ -157,7 +157,7 @@ namespace CodingGame.Defense
             {
                 var robot = IsOpen && HasCurrentSession ? editingSession.FindRobot(editingId) : null;
                 var action = robot == null ? (BlockKind?)null : DefenseProgression.ActionBlock(robot.Spec.NativeAction);
-                string call = action == null ? null : (action == BlockKind.Shot ? "shoot" : action.ToString().ToLowerInvariant()) + "(";
+                string call = action == null ? null : PythonTreeCompiler.Method(action.Value) + "(";
                 return hints.LastOrDefault(c => call != null && c.Contains(call)) ?? hints.LastOrDefault() ?? "";
             }
         }
@@ -212,15 +212,45 @@ namespace CodingGame.Defense
                 case "3-1": return UntilDead + "        shoot(enemy)\n";
                 case "3-3": return UntilDead + "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)\n";
                 case "3-5": return "";
+                // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).
+                // 4-1: 3-5's answer; 4-3: 4-1's with the shot's enemy put in a box first; 4-5t, 4-5r: the tank's and the
+                // shooter's code with the line the player builds left out (ExampleHole); 4-7: 4-5's answer; 4-9: 4-7's; 4-9b:
+                // the whole answer, put in once the player has built the loop's line.
+                case "4-1": return "while True:\n" + Pass + "        shoot(enemy)\n";
+                case "4-3": return "while True:\n" + Pass + "        target = enemy.front()\n        shoot(target)\n";
+                case "4-5t": return "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Healer:\n            if enemy not in jobs:\n                jobs.append(enemy)\n    enemy = get_nearest_enemy()\n    block(enemy)\n";
+                case "4-5r": case "4-7": return "while True:\n" + Jobs + Pass + Aim + "        shoot(target)\n";
+                case "4-9": return "while True:\n" + Jobs + Pass + Aim + Shield + "        shoot(target)\n";
+                case "4-9b": return "while True:\n" + Jobs + Pass + Aim + Leaf + Shield + "        shoot(target)\n";
                 default: return null;
             }
+        }
+        const string Pass = "    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n",
+            Aim = "        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n",
+            Jobs = "    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n",
+            Leaf = "        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n",
+            Shield = "        if target.shield > 0:\n            break_shield(target)\n";
+        // The line a lesson's player builds, left out of its prepared code ("1/1/1" is the first line inside the first line
+        // inside line 1): 4-5's append on the tank and pop(0) on the shooter.
+        static string ExampleHole(string id) => id == "4-5t" ? "1/1/1/1/1" : id == "4-5r" ? "1/1/1" : null;
+        public static CodeBlock[] ExampleBlocks(string id)
+        {
+            string code = ExampleCode(id);
+            if (code == null) return null;
+            var blocks = PythonTreeParser.Parse(code).ToArray();
+            string hole = ExampleHole(id);
+            if (hole == null) return blocks;
+            IList<CodeBlock> lines = blocks; var path = hole.Split('/').Select(int.Parse).ToArray();
+            foreach (int number in path.Take(path.Length - 1)) lines = lines[number - 1].Body;
+            lines.RemoveAt(path[path.Length - 1] - 1);
+            return blocks;
         }
         public void PrepareExample(string id)
         {
             if (!IsOpen || !HasCurrentSession) return;
-            string code = ExampleCode(id);
+            var code = ExampleBlocks(id);
             if (code == null) { Debug.LogWarning("준비 코드가 없는 수업: " + id); return; }
-            LoadLesson(PythonTreeParser.Parse(code).ToArray(), id + " 준비 코드");
+            LoadLesson(code, id + " 준비 코드");
         }
         // The lesson's prepared code unlocks no block (GameData/Award.md gives the blocks, on wave clears only): with a block
         // still locked it stays unapplied in the editor and the lesson warns (no crash).
@@ -228,8 +258,10 @@ namespace CodingGame.Defense
         {
             panel.LoadProgram(panel.FunctionName, code);
             if (panel.IsApplied) return;
-            var locked = DefenseProgression.Used(code).Distinct().Where(k => editingSession.Available(k) < 1).Select(DefenseProgression.Label);
-            Debug.LogWarning(what + ": 해금되지 않은 블록이 있어 적용되지 않음 (" + string.Join(", ", locked) + ")");
+            // A prepared code with its line left out may not compile yet (4-5: target used before the player takes it out):
+            // only a locked block is a mistake in the tables.
+            var locked = DefenseProgression.Used(code).Distinct().Where(k => editingSession.Available(k) < 1).Select(DefenseProgression.Label).ToArray();
+            if (locked.Length > 0) Debug.LogWarning(what + ": 해금되지 않은 블록이 있어 적용되지 않음 (" + string.Join(", ", locked) + ")");
         }
         static CodeBlock Loop(params CodeBlock[] body)
         {

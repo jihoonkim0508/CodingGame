@@ -23,6 +23,22 @@ namespace CodingGame.Defense.Editor
         public const string Melee34 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
         // 3-5: every enemy in turn instead of the nearest one.
         public const string Code35 = "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n        shoot(enemy)";
+        // Stage 4, data structures: every shooter keeps 3-5's pass over get_enemies() and aims it. 4-1: a queue centipede is
+        // hit only at its front; 4-3: a stack centipede only at its top (the target put in a box first, changed for a stack);
+        // 4-5: the team board's queue, the tank looking out for healers (Tank45) and the shooters taking the first job out
+        // and shooting it until it falls (2-5's loop); 4-7: a shield broken before the shot; 4-9: down a tree to a leaf.
+        const string Pass = "    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n";
+        const string Aim = "        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n";
+        const string Jobs = "    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n";
+        const string Leaf = "        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n";
+        const string Shield = "        if target.shield > 0:\n            break_shield(target)\n";
+        public const string Code41 = "while True:\n" + Pass + "        shoot(enemy.front())";
+        public const string Code43 = "while True:\n" + Pass + Aim + "        shoot(target)";
+        public const string Board45 = "jobs = []";
+        public const string Tank45 = "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Healer:\n            if enemy not in jobs:\n                jobs.append(enemy)\n    enemy = get_nearest_enemy()\n    block(enemy)";
+        public const string Code45 = "while True:\n" + Jobs + Pass + Aim + "        shoot(target)";
+        public const string Code47 = "while True:\n" + Jobs + Pass + Aim + Shield + "        shoot(target)";
+        public const string Code49 = "while True:\n" + Jobs + Pass + Aim + Leaf + Shield + "        shoot(target)";
         // Given without a lesson: block() to the melee robot and the tank (3-2).
         public const string CodeBlock = "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)";
 
@@ -36,8 +52,10 @@ namespace CodingGame.Defense.Editor
             if (stage == 3) return new Plan {
                 Ranged = wave < 3 ? Code31 : wave == 3 ? Code33 : wave == 4 ? Code34 : Code35,
                 Melee = wave < 4 ? Code23 : Melee34, Tank = wave < 2 ? null : CodeBlock };
-            return null; // stage 4: phase 2
+            return new Plan {
+                Ranged = wave < 3 ? Code41 : wave < 5 ? Code43 : wave < 7 ? Code45 : wave < 9 ? Code47 : Code49,
+                Melee = Melee34, Tank = wave < 5 ? CodeBlock : Tank45, Board = wave < 5 ? null : Board45 };
         }
-        public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 ? 7 : stage == 3 ? 7 : 0;
+        public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 || stage == 3 ? 7 : 10;
     }
 }

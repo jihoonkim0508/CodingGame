@@ -33,12 +33,19 @@ static class GameDataCheck
                     Waves = Enumerable.Range(0, wave).Select(_ => new[] { new SpawnGroup { Enemy = new EnemySpec(), Count = 1, Interval = 1 } }).ToArray() });
                 var plan = LessonCodes.At(stage, wave);
                 var used = new System.Collections.Generic.HashSet<BlockKind>();
-                foreach (var (role, code) in new[] { (RobotRole.Ranged, plan.Ranged), (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank) })
+                // The team board's names, shared by every robot's code; each code reads back as the Python it was written as.
+                PythonTreeCompiler.Shared shared = null;
+                if (plan.Board != null) Require(PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(plan.Board), out shared) == plan.Board + "\n", $"{stage}-{wave}: the board's code does not read back");
+                foreach (var (role, code) in new (RobotRole?, string)[] { (RobotRole.Ranged, plan.Ranged), (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank), (null, plan.Board) })
                 {
                     if (code == null) continue;
-                    Require(sim.RobotAvailable(role) > 0, $"{stage}-{wave}: no {role} robot in stock for its code");
-                    foreach (var kind in DefenseProgression.Used(PythonTreeParser.Parse(code)))
-                    { used.Add(kind); Require(sim.Available(kind) > 0, $"{stage}-{wave}: {role}'s code uses {DefenseProgression.Label(kind)}, which is still locked"); }
+                    if (role != null) Require(sim.RobotAvailable(role.Value) > 0, $"{stage}-{wave}: no {role} robot in stock for its code");
+                    var blocks = PythonTreeParser.Parse(code);
+                    if (role != null) Require(PythonTreeCompiler.Compile("robot", blocks, shared) == "def robot():\n" + string.Concat(code.Split('\n').Select(l => "    " + l + "\n")), $"{stage}-{wave}: {role}'s code does not read back as written");
+                    // A taught answer is never warned as aiming at a gone target (PythonTreeCompiler.StaleLoop).
+                    if (role != null) Require(!PythonTreeCompiler.HasStaleEnemyLoop(blocks), $"{stage}-{wave}: {role}'s taught code is warned as a stale-target loop");
+                    foreach (var kind in DefenseProgression.Used(blocks))
+                    { used.Add(kind); Require(sim.Available(kind) > 0, $"{stage}-{wave}: {(role?.ToString() ?? "the board")}'s code uses {DefenseProgression.Label(kind)}, which is still locked"); }
                 }
                 // What the clear before this wave gave (the stage before's last clear for a stage's first wave).
                 var before = wave > 1 ? real.Awards.Single(a => a.Stage == stage && a.Wave == wave - 1) : stage > 1 ? real.Awards.Single(a => a.Stage == stage - 1 && a.Wave == LessonCodes.Waves(stage - 1)) : start;

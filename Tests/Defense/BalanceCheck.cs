@@ -91,9 +91,10 @@ static class BalanceCheck
                 foreach (var (role, at) in field.Robots.Where(f => !sim.Robots.Any(r => r.Spec.role == f.role && Vector2.Distance(f.at, r.Position) < .05f)))
                     if (sim.Place(profiles[Rules.RoleIndex(role)], Rules.RoleIndex(role), at, out string error) == null) throw new Exception($"Balance {stage}-{wave}: {role} at {at}: {error}");
                 var plan = LessonCodes.At(stage, wave);
-                if (before && wave > 1)
+                // A stage's first wave (3-1, 4-1) against the stage before's last code.
+                if (before && (wave > 1 || stage > 2))
                 {
-                    var last = LessonCodes.At(stage, wave - 1);
+                    var last = wave > 1 ? LessonCodes.At(stage, wave - 1) : LessonCodes.At(stage - 1, LessonCodes.Waves(stage - 1));
                     plan = new LessonCodes.Plan { Ranged = last.Ranged ?? plan.Ranged, Melee = last.Melee ?? plan.Melee, Tank = last.Tank ?? plan.Tank, Board = last.Board ?? plan.Board };
                 }
                 if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
@@ -113,6 +114,10 @@ static class BalanceCheck
                 for (int i = 0; i < 60 * 900 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
                 string fault = sim.Robots.Select(r => r.Program?.Fault).FirstOrDefault(f => f != null);
                 if (fault != null) throw new Exception($"Balance {stage}-{wave}: a robot's code stopped: {fault}");
+                // BALANCE_DETAIL: who did the damage (tuning: a wave the shooters' code should decide)
+                if (Environment.GetEnvironmentVariable("BALANCE_DETAIL") != null)
+                    Console.WriteLine($"    {stage}-{wave} {(levels ? "+level" : before ? "before" : "taught")} damage " + string.Join(" ", sim.Robots.GroupBy(r => r.Spec.role)
+                        .Select(g => $"{g.Key} {g.Sum(r => r.DamageThisWave):0}/{g.Sum(r => r.KillsThisWave)}")) + $" coins {sim.Coins}");
                 result.Add((wave, sim.Leaks - leaks, total, sim.BaseHealth, sim.Time - from, sim.Phase));
                 if (sim.Phase != BattlePhase.Reward) break;
                 sim.ClaimRewards();

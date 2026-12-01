@@ -60,6 +60,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -112,6 +113,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 1
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -163,6 +165,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -213,6 +216,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -265,6 +269,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -319,6 +324,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -373,6 +379,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -424,6 +431,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -476,6 +484,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -530,6 +539,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -584,6 +594,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -639,6 +650,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -691,6 +703,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -746,6 +759,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -801,6 +815,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -855,6 +870,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -907,6 +923,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -959,6 +976,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -1010,6 +1028,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -1061,6 +1080,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -1112,6 +1132,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -1162,6 +1183,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0

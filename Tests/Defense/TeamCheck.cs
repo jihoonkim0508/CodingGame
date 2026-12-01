@@ -16,13 +16,8 @@ static class TeamCheck
     static int checks;
     static void Assert(bool ok, string name) { if (!ok) throw new Exception("TeamCheck: " + name); checks++; }
     public const string Board = "jobs = []\n";
-    public const string Support =
-        "while True:\n" +
-        "    for e in get_enemies():\n" +
-        "        if e.type == Enemy.Healer and e not in jobs:\n" +
-        "            jobs.append(e)\n" +
-        "    e = get_nearest_enemy()\n" +
-        "    block(e)\n";
+    // 4-5's tank, looking out for healers on the road.
+    public const string Support = LessonCodes.Tank45 + "\n";
     // As asked but for `shoot(get_nearest_enemy().weak_point())`: a member goes after a variable in the block editor
     // (`name.` then the member), so the nearest enemy is named first.
     public const string Ranged =
@@ -76,8 +71,8 @@ static class TeamCheck
         Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.role == Robot.Tank:\n        break")).Contains("if r.role == Robot.Tank:"), "r.role and Robot.Tank");
         Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
 
-        Lists(); Dicts(); SharedBoard(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet(); Wave41();
-        Console.WriteLine($"Team checks passed: {checks} ({wave41})");
+        Lists(); Dicts(); SharedBoard(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet(); Wave45();
+        Console.WriteLine($"Team checks passed: {checks} ({wave45})");
     }
     static PythonTreeCompiler.Shared Shared(string board) { PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(board), out var shared); return shared; }
 
@@ -221,55 +216,41 @@ static class TeamCheck
         Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Shielder).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
     }
 
-    // 4-1 as GameData has it (Balance.md rows, the enemy and robot assets, stage 4 scaling): the tank scouting healers
-    // into jobs and the ranged robot popping them wins; the same ranged robot shooting the nearest alone loses the core.
-    static string wave41;
-    static void Wave41()
+    // 4-5 as GameData has it (Balance.md rows, the enemy and robot assets): the tank looking out for healers into jobs and two
+    // shooters popping them (the lesson's codes) heal the crowd less and leak no more than the same robots on 4-3's codes.
+    static string wave45;
+    static void Wave45()
     {
         string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.."));
         var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "GameData/Award.md")), File.ReadAllText(Path.Combine(root, "GameData/Balance.md")), 1.2f);
-        var rows = data.Groups.Where(g => g.Stage == 4 && g.Wave == 1).ToList();
-        Assert(rows.Count > 0 && rows.Any(g => g.Enemy == "Healer"), "4-1 has healers in Balance.md");
+        var rows = data.Groups.Where(g => g.Stage == 4 && g.Wave == 5).ToList();
+        Assert(rows.Count > 0 && rows.Any(g => g.Enemy == "Healer"), "4-5 has healers in Balance.md");
         SpawnGroup[] Wave() => rows.Select(g => { var spec = Stats<EnemySpec>(root, g.Enemy); spec.health = g.Health; spec.speed = g.Speed;
             return new SpawnGroup { Enemy = spec, Count = g.Count, Delay = g.Delay, Interval = g.Interval }; }).ToArray();
         DefenseSimulation Fresh() => new DefenseSimulation(new BattleSetup { Progression = FixtureProgression.Create(), Min = new Vector2(-20, -10), Max = new Vector2(20, 10),
-            Stage = 0, // Balance.md holds the game's numbers (the campaign scales nothing)
             ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
             Routes = new[] { new Route(new[] { new Vector2(-18, 0), new Vector2(18, 0) }, 1) }, Waves = new[] { Wave() } });
         RobotSpec Spec(string asset) => Stats<RobotSpec>(root, asset);
-        (BattlePhase phase, int core, int leaks, int kills) Play(bool team)
+        (BattlePhase phase, int leaks, int heals) Play(bool team)
         {
-            var sim = Fresh();
-            if (team) sim.ApplyBoard(PythonTreeParser.Parse(Board));
-            var ranged = sim.Place(Spec("Shooter"), Rules.RoleIndex(RobotRole.Ranged), new Vector2(-6, 2.5f), out _);
-            sim.ApplyProgram(ranged.Id, "ranged", PythonTreeParser.Parse(team ? Ranged : Nearest));
-            if (team) { var scout = sim.Place(Spec("Tank"), Rules.RoleIndex(RobotRole.Tank), new Vector2(-10, 2.5f), out _); sim.ApplyProgram(scout.Id, "support", PythonTreeParser.Parse(Support)); }
+            var sim = Fresh(); int heals = 0;
+            sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
+            foreach (float x in new[] { -6f, 2f })
+            {
+                var ranged = sim.Place(Spec("Shooter"), Rules.RoleIndex(RobotRole.Ranged), new Vector2(x, 2.5f), out _);
+                sim.ApplyProgram(ranged.Id, "ranged", PythonTreeParser.Parse(team ? LessonCodes.Code45 : LessonCodes.Code43));
+            }
+            var tank = sim.Place(Spec("Tank"), Rules.RoleIndex(RobotRole.Tank), new Vector2(-10, 2.5f), out _);
+            sim.ApplyProgram(tank.Id, "tank", PythonTreeParser.Parse(team ? LessonCodes.Tank45 : LessonCodes.CodeBlock));
             sim.Start();
-            for (int i = 0; i < 60 * 240 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
-            Assert(ranged.Program.Fault == null, "the ranged robot's code runs: " + ranged.Program.Fault);
+            for (int i = 0; i < 60 * 240 && sim.Phase == BattlePhase.Running; i++) { sim.Advance(1.0 / 60); heals += sim.Events.Count(e => e.Kind == "heal"); sim.Events.Clear(); }
+            Assert(sim.Robots.All(r => r.Program.Fault == null), "the codes run: " + string.Join(" ", sim.Robots.Select(r => r.Program.Fault)));
             Assert(sim.Board.Notes.Count == sim.Board.NoteCount, $"a lesson's wave keeps every note ({sim.Board.NoteCount} of {DefenseTeamBoard.NoteLimit})");
-            return (sim.Phase, sim.BaseHealth, sim.Leaks, sim.Kills);
+            return (sim.Phase, sim.Leaks, heals);
         }
-        var won = Play(true); var lost = Play(false);
-        wave41 = $"4-1 team {won.phase} core {won.core} leaks {won.leaks} kills {won.kills} · lone nearest {lost.phase} core {lost.core} leaks {lost.leaks} kills {lost.kills}";
-        Assert(won.phase == BattlePhase.Victory && lost.phase == BattlePhase.Defeat, wave41);
-
-        // The stock: what a stage-4 start holds (every stage 2 and 3 clear reward, PreviousStageRewards) covers 4-1's board and
-        // two robots; with 4-1's reward the priority board and robot as well; with 4-2's, weak_point() in all three snippets.
-        var stock = new Dictionary<BlockKind, int>();
-        void Add(GameDataTables.Award a) { if (a != null) foreach (var (kind, count) in a.Blocks) stock[DefenseProgression.Canonical(kind)] = stock.GetValueOrDefault(DefenseProgression.Canonical(kind)) + count; }
-        foreach (var a in data.Awards.Where(a => a.Stage == 2 || a.Stage == 3 || a.Stage == 1 && a.Wave == 5)) Add(a);
-        void Covers(string wave, params string[] codes)
-        {
-            var need = codes.SelectMany(c => DefenseProgression.Used(PythonTreeParser.Parse(c))).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
-            var short_ = need.Where(n => stock.GetValueOrDefault(n.Key) < 1) /* a block is unlimited once unlocked */.Select(n => $"{n.Key} {stock.GetValueOrDefault(n.Key)}/{n.Value}").ToList();
-            Assert(short_.Count == 0, wave + " stock lacks: " + string.Join(", ", short_));
-        }
-        Covers("4-1", Board, Support, Ranged);
-        Add(data.Awards.FirstOrDefault(a => a.Stage == 4 && a.Wave == 1));
-        Covers("4-2", "jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n", Support, "while True:\n" + Python(Priority.Substring(Priority.IndexOf('\n') + 1)));
-        Add(data.Awards.FirstOrDefault(a => a.Stage == 4 && a.Wave == 2));
-        Covers("4-3", Board, Support, Ranged, "while True:\n    for r in get_robots():\n        if r.role == Robot.Ranged and r.hp < 50:\n            e = get_nearest_enemy()\n            block(e)\n");
+        var won = Play(true); var before = Play(false);
+        wave45 = $"4-5 team {won.phase} leaks {won.leaks} heals {won.heals} · 4-3 codes {before.phase} leaks {before.leaks} heals {before.heals}";
+        Assert(won.heals < before.heals && won.leaks <= before.leaks, wave45);
     }
     // An asset's `stats:` block (Assets/!_Project/Defense/Data/<name>.asset) into the spec's fields of the same names.
     static T Stats<T>(string root, string asset) where T : new()
