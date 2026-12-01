@@ -26,7 +26,7 @@ namespace CodingGame.UI
         [SerializeField, Tooltip("Fill of the anti-aliasing level in use; the others keep the colour the prefab gives them")] Color msaaChosen = new Color(1f, .8f, .42f);
         [SerializeField, Tooltip("Battle note: leaving mid-stage loses it")] GameObject note;
 
-        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen;
+        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, SoundReleased; // SoundReleased: the 전체 음량 slider let go
         public event Action<float> SoundChanged, VoiceChanged;
         public event Action<int> MsaaChosen; // index into msaa
 
@@ -47,6 +47,12 @@ namespace CodingGame.UI
             if (quit) quit.onClick.AddListener(() => QuitChosen?.Invoke());
             if (sound) sound.onValueChanged.AddListener(v => { ShowPercent(soundPercent, v); SoundChanged?.Invoke(v); });
             if (voice) voice.onValueChanged.AddListener(v => { ShowPercent(voicePercent, v); VoiceChanged?.Invoke(v); });
+            if (sound)
+            {
+                var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+                up.callback.AddListener(_ => SoundReleased?.Invoke());
+                sound.gameObject.AddComponent<EventTrigger>().triggers.Add(up);
+            }
             for (int i = 0; i < msaa.Length; i++) { int index = i; if (msaa[i]) msaa[i].onClick.AddListener(() => MsaaChosen?.Invoke(index)); }
             msaaPlain = msaa.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
             // The title buttons' hover sound, heard though the menu silences the rest.
