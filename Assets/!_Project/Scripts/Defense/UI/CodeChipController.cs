@@ -109,26 +109,18 @@ namespace CodingGame.Defense
             actedAt.Clear();
         }
 
-        // One line of the function in Python, coloured like the code panel's text: keywords pink, calls yellow.
+        // One line of the function as the Python tab writes it (PythonTreeCompiler.PrintLine), coloured like the code panel's
+        // text: keywords pink, calls yellow. A condition being tested shows as its if.
         internal static string Line(CodeBlock b)
         {
-            const string K = "<color=#FF8FC8>", F = "<color=#FFE066>", X = "</color>";
-            string Short(string text) => text.Length > 26 ? text.Substring(0, 25) + "…" : text;
-            string E(int i) => i < b.Arguments.Count ? Short(PythonTreeCompiler.ExpressionText(b.Arguments[i])) : "";
-            switch (b.Kind)
-            {
-                case BlockKind.While: return K + "while" + X + " True:";
-                case BlockKind.For: return K + "for" + X + " i " + K + "in" + X + " " + F + "range" + X + "(" + E(0) + "):";
-                case BlockKind.ForEach: return K + "for" + X + " " + b.Value + " " + K + "in" + X + " " + F + "get_enemies" + X + "():";
-                case BlockKind.DeclareVariable: return b.Value + " = " + E(0);
-                case BlockKind.Wait: return F + "wait" + X + "(" + E(0) + ")";
-            }
-            string label = PythonTreeCompiler.Label(b.Kind);
-            if (PythonTreeCompiler.HasEnemyArgument(b.Kind)) return F + label.Replace("()", "") + X + "(" + E(0) + ")";
             bool condition;
             try { condition = PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Condition; }
-            catch (System.FormatException) { condition = false; } // a block kind added later: shown by its label
-            return condition ? K + "if" + X + " " + Short(PythonTreeCompiler.ExpressionText(b)) + ":" : F + label + X;
+            catch (System.FormatException) { condition = false; } // a retired block: as the printer writes it
+            string text = condition ? "if " + PythonTreeCompiler.PrintExpression(b) + ":" : PythonTreeCompiler.PrintLine(b);
+            if (text.Length > 30) text = text.Substring(0, 29) + "…";
+            return Paint.Replace(text, m => (m.Groups[1].Success ? "<color=#FF8FC8>" : "<color=#FFE066>") + m.Value + "</color>");
         }
+        static readonly System.Text.RegularExpressions.Regex Paint =
+            new System.Text.RegularExpressions.Regex(@"\b(if|elif|else|while|for|in|not|and|or|break|continue)\b|\b[A-Za-z_]\w*(?=\()");
     }
 }

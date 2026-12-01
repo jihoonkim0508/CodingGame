@@ -83,12 +83,12 @@ namespace CodingGame.Defense.Editor
             var shooter = sim.Robots.FirstOrDefault(r => r.Spec.role == RobotRole.Ranged) ?? sim.Robots[0];
             battle.SelectRobot(shooter.Id); battle.DevelopSelected();
             yield return Seconds(.6);
-            Program(TutorialAnswers.Parse(pick));
+            Program(PythonTreeParser.Parse(pick).ToArray());
             yield return Seconds(1);
             Debug.Log("[ScreenTour] editor code: " + battle.CodeEditor.Panel.FunctionName + " applied " + battle.CodeEditor.Panel.IsApplied);
             yield return Shot("foreach_editor");
             battle.CodeEditor.Close();
-            Relaxed(() => { foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "pick_healer", TutorialAnswers.Parse(pick)); });
+            Relaxed(() => { foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "pick_healer", PythonTreeParser.Parse(pick)); });
             yield return Seconds(.3);
             battle.StartBattle(); DevTest.Speed(2);
             yield return Until(() => sim.Enemies.Any(e => e.Active && e.Spec.type == EnemyType.Healer && sim.Time - e.LastAbility < .05), 60);
@@ -156,13 +156,13 @@ namespace CodingGame.Defense.Editor
                     var shooter = sim.Robots.FirstOrDefault(r => r.Spec.role == RobotRole.Ranged) ?? sim.Robots[0];
                     battle.SelectRobot(shooter.Id); battle.DevelopSelected();
                     yield return Seconds(.6);
-                    Program(TutorialAnswers.Parse(StackQueue));
+                    Program(PythonTreeParser.Parse(StackQueue).ToArray());
                     yield return Seconds(1);
                     Debug.Log("[ScreenTour] editor code: " + battle.CodeEditor.Panel.FunctionName + " applied " + battle.CodeEditor.Panel.IsApplied);
                     yield return Shot("centipede_editor");
                     battle.CodeEditor.Close();
                 }
-                if (code != null) Relaxed(() => { foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "stack_queue", TutorialAnswers.Parse(code)); });
+                if (code != null) Relaxed(() => { foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "stack_queue", PythonTreeParser.Parse(code)); });
                 yield return Seconds(.3);
                 battle.StartBattle(); DevTest.Speed(3);
                 if (code == null)
@@ -210,7 +210,7 @@ namespace CodingGame.Defense.Editor
                 Deploy();
                 yield return Seconds(3);
                 if (code == plain) yield return Shot("robot_dock");
-                Relaxed(() => { foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "aim", TutorialAnswers.Parse(code)); });
+                Relaxed(() => { foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "aim", PythonTreeParser.Parse(code)); });
                 yield return Seconds(.3);
                 battle.StartBattle(); DevTest.Speed(2);
                 if (code == plain)
@@ -243,7 +243,7 @@ namespace CodingGame.Defense.Editor
             var shooter = sim.Robots.FirstOrDefault(r => r.Spec.role == RobotRole.Ranged) ?? sim.Robots[0];
             battle.SelectRobot(shooter.Id); battle.DevelopSelected();
             yield return Seconds(.6);
-            Program(TutorialAnswers.Parse(Leaf));
+            Program(PythonTreeParser.Parse(Leaf).ToArray());
             yield return Seconds(1);
             Debug.Log("[ScreenTour] editor code: " + battle.CodeEditor.Panel.FunctionName + " applied " + battle.CodeEditor.Panel.IsApplied);
             yield return Shot("tree_code");
@@ -294,9 +294,9 @@ namespace CodingGame.Defense.Editor
             Deploy();
             Relaxed(() =>
             {
-                sim.ApplyBoard(TutorialAnswers.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
-                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Utility)) sim.ApplyProgram(bot.Id, "scout", TutorialAnswers.Parse(TeamSupport));
-                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "sniper_" + bot.Id, TutorialAnswers.Parse(TeamRanged));
+                sim.ApplyBoard(PythonTreeParser.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
+                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Utility)) sim.ApplyProgram(bot.Id, "scout", PythonTreeParser.Parse(TeamSupport));
+                foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged)) sim.ApplyProgram(bot.Id, "sniper_" + bot.Id, PythonTreeParser.Parse(TeamRanged));
             });
             Debug.Log("[ScreenTour] team: " + string.Join(", ", sim.Robots.Select(r => $"{r.Spec.role} {r.Program?.Name}")) + " · board " + sim.Board.Source.Replace("\n", " / "));
             // Opened with the stock lifted, like the code above: the editor applies what it loads, and 4-1 holds no dict yet
@@ -566,7 +566,7 @@ namespace CodingGame.Defense.Editor
                 "    r = my_attack_range()", "    if d <= r:\n        shoot(enemy)" };
             for (int n = 1; n <= lines.Length; n++)
             {
-                Program(TutorialAnswers.Parse(string.Join("\n", lines.Take(n))));
+                Program(PythonTreeParser.Parse(string.Join("\n", lines.Take(n)) + "\n    pass").ToArray()); // pass: the while's body still being built
                 yield return Seconds(1);
             }
             yield return Seconds(2.5);
@@ -732,7 +732,7 @@ namespace CodingGame.Defense.Editor
                 {
                     if (bot.Spec.NativeAction == RobotAction.Slash) // only with an enemy in reach, or it swings at nothing
                     {
-                        sim.ApplyProgram(bot.Id, "robot_" + bot.Id, TutorialAnswers.Parse("while True:\n    enemy = get_nearest_enemy()\n" +
+                        sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse("while True:\n    enemy = get_nearest_enemy()\n" +
                             "    d = enemy.distance(get_my_pos())\n    r = my_attack_range()\n    if d <= r:\n        slash()"));
                         continue;
                     }

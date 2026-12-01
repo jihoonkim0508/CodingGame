@@ -160,8 +160,8 @@ namespace CodingGame.Defense.Editor
                 var sequence = director.Sequences.Single(s => s.sequenceId == "1-3");
                 director.EditorStop();
                 battle.SelectRobot(TutorialWatcher.TeachingRobot(DevTest.Sim).Id); battle.DevelopSelected();
-                battle.CodeEditor.Panel.LoadProgram("condition_example", TutorialAnswers.Parse(
-                    "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():"));
+                battle.CodeEditor.Panel.LoadProgram("condition_example", PythonTreeParser.Parse(
+                    "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        pass"));
                 director.EditorRun(sequence, Array.FindIndex(sequence.steps, s => s.stepId == "D02"));
             }
             if (!SessionState.GetBool(Running, false)) return;
@@ -558,7 +558,7 @@ namespace CodingGame.Defense.Editor
             Require(sim.StartError() == null, "1-2 free play must start with an uncoded new robot: " + sim.StartError());
             battle.SelectRobot(second.Id); battle.DevelopSelected();
             var panel = battle.CodeEditor.Panel;
-            panel.LoadProgram("practice", TutorialAnswers.Parse("slash()"));
+            panel.LoadProgram("practice", PythonTreeParser.Parse("slash()"));
             Require(panel.IsApplied, "The new warrior's slash() did not compile");
             var hint = Field<Button>(Field<CodeEditorView>(battle.CodeEditor, "view"), "hint");
             Require(hint.gameObject.activeSelf, "Optional hint unavailable"); hint.onClick.Invoke();
@@ -568,7 +568,7 @@ namespace CodingGame.Defense.Editor
             battle.CodeEditor.Close(); Require(!battle.CodeEditor.IsOpen, "Incomplete draft cannot close in free play");
             battle.DevelopSelected();
             Require(!panel.IsApplied, "Incomplete draft not preserved on reopen");
-            panel.LoadProgram("practice", TutorialAnswers.Parse("slash()"));
+            panel.LoadProgram("practice", PythonTreeParser.Parse("slash()"));
             Require(panel.IsApplied && first.Program.Source == preserved, "Free practice changed the original robot");
             battle.CodeEditor.Close(); battle.StartBattle();
             Require(sim.Phase == BattlePhase.Running, "Free play cannot start battle");
@@ -592,7 +592,7 @@ namespace CodingGame.Defense.Editor
                 while (sim.RobotAvailable(role) > 0) { battle.ChooseRobot(index); PlaceBest(battle, index); }
             }
             foreach (var bot in sim.Robots.Where(r => r.Program == null || r.Program.IsEmpty).ToArray())
-                sim.ApplyProgram(bot.Id, "free_" + bot.Id, TutorialAnswers.Parse(bot.Spec.role == RobotRole.Ranged ? TutorialSequenceBuilder.Code21 :
+                sim.ApplyProgram(bot.Id, "free_" + bot.Id, PythonTreeParser.Parse(bot.Spec.role == RobotRole.Ranged ? TutorialSequenceBuilder.Code21 :
                     bot.Spec.role == RobotRole.Tank ? TutorialSequenceBuilder.Code24 : "while True:\n    slash()"));
         }
 
@@ -617,7 +617,7 @@ namespace CodingGame.Defense.Editor
         }
         static void Apply(DefenseSimulation sim, RobotState bot, string code)
         {
-            try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, TutorialAnswers.Parse(code)); }
+            try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
             catch (FormatException error) { Log("KEEP " + bot.Spec.role + " " + bot.Id + "'s code (wave " + (sim.WaveIndex + 1) + "): " + error.Message); }
         }
         static void StageTwoStart(DefenseBattle battle)
@@ -646,7 +646,7 @@ namespace CodingGame.Defense.Editor
             var learner = sim.Robots.OrderBy(r => r.Id).Last();
             Require(learner.Spec.role == RobotRole.Melee, "1-4's new robot is not a warrior");
             battle.SelectRobot(learner.Id); battle.DevelopSelected();
-            battle.CodeEditor.Panel.LoadProgram("loop_practice", TutorialAnswers.Parse("while True:\n    slash()"));
+            battle.CodeEditor.Panel.LoadProgram("loop_practice", PythonTreeParser.Parse("while True:\n    slash()"));
             Require(battle.CodeEditor.Panel.IsApplied, "1-4 warrior code was not applied: " +
                 Field<TMP_Text>(battle.CodeEditor.Panel, "status").text);
             battle.CodeEditor.Close();
@@ -707,7 +707,7 @@ namespace CodingGame.Defense.Editor
             battle.ChooseRobot(warrior); PlaceBest(battle, warrior);
             var fourth = sim.Robots.OrderBy(r => r.Id).Last();
             battle.SelectRobot(fourth.Id); battle.DevelopSelected();
-            battle.CodeEditor.Panel.LoadProgram("loop_practice", TutorialAnswers.Parse("while True:\n    slash()"));
+            battle.CodeEditor.Panel.LoadProgram("loop_practice", PythonTreeParser.Parse("while True:\n    slash()"));
             Require(battle.CodeEditor.Panel.IsApplied, "1-5 fourth warrior code was not applied: " + Field<TMP_Text>(battle.CodeEditor.Panel, "status").text);
             battle.CodeEditor.Close();
             Require(sim.Robots.Count(r => r.Spec.role == RobotRole.Melee && r.Program != null && !r.Program.IsEmpty) == 4, "1-5 starts with four coded warriors");

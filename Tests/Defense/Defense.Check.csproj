@@ -27,7 +27,7 @@
     <Compile Include="TreeCheck.cs" />
     <Compile Include="TeamCheck.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Defense/DefenseTeamBoard.cs" />
-    <Compile Include="../../Assets/!_Project/Editor/Defense/TutorialAnswers.cs" />
+    <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/PythonTreeParser.cs" />
     <Compile Include="AllocCheck.cs" />
     <Compile Include="PlacementCheck.cs" />
     <Compile Include="MoveCheck.cs" />

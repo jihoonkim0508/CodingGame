@@ -78,10 +78,13 @@ static class TreeCheck
 
         foreach (BlockKind kind in Enum.GetValues(typeof(BlockKind)))
         {
+            if (BlockKinds.Retired(kind)) { Reject(new CodeBlock(kind)); continue; } // kept only for the ints after them
             var output = PythonTreeCompiler.OutputSlot(kind);
             Assert(PythonTreeCompiler.Accepts(output, kind), "Matching socket rejected.");
+            // e.left / e.right are Enemy values that may be None, so they also stand as a condition (`while n.left or n.right:`).
+            bool alsoCondition = kind == BlockKind.Left || kind == BlockKind.Right;
             foreach (BlockSlotKind slot in Enum.GetValues(typeof(BlockSlotKind)))
-                if (slot != output) Assert(!PythonTreeCompiler.Accepts(slot, kind), "Mismatched socket accepted.");
+                if (slot != output) Assert(PythonTreeCompiler.Accepts(slot, kind) == (alsoCondition && slot == BlockSlotKind.Condition), "Mismatched socket accepted: " + kind + " in " + slot);
         }
         foreach (string op in PythonTreeCompiler.Comparisons)
             PythonTreeCompiler.Compile("compare", new[] { Body(B(BlockKind.If, Compare(op, N("1"), N("2"))), wait) });

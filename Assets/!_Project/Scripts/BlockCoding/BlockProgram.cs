@@ -42,6 +42,12 @@ namespace CodingGame.BlockCoding
         WeakPoint // e.weak_point(): the part of the enemy that can be hit now
     }
 
+    public static class BlockKinds
+    {
+        // The buff's blocks left the game (2026-11-26); their ints stay, nothing grants, lists, compiles or runs them.
+        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot;
+    }
+
     [Serializable]
     public sealed class CodeBlock
     {

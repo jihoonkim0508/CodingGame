@@ -358,7 +358,7 @@ namespace CodingGame.Defense.Editor
             Check(Director.EditorStep.completionSignal == TutorialSignals.CodeLinePlaced && Director.EditorStep.expectedCode == "1/2:If", "C01: 반복 안 둘째 줄에 if 놓기 단계");
         }
 
-        static void Load(string code) => Battle.CodeEditor.Panel.LoadProgram(Battle.CodeEditor.Panel.FunctionName, TutorialAnswers.Parse(code));
+        static void Load(string code) => Battle.CodeEditor.Panel.LoadProgram(Battle.CodeEditor.Panel.FunctionName, PythonTreeParser.Parse(code));
         static IEnumerator NextUntil(string id)
         {
             for (int tries = 0; StepId != id && tries < 12; tries++) { Director.EditorFinishTyping(); Director.EditorNext(); yield return .15f; }
@@ -540,7 +540,7 @@ namespace CodingGame.Defense.Editor
             DevTest.PlaceTeachingRobot(Battle, RobotRole.Ranged);
             foreach (var bot in sim.Robots)
                 sim.ApplyProgram(bot.Id, "robot_" + bot.Id, bot.Spec.role == RobotRole.Melee
-                    ? TutorialAnswers.Parse("while True:\n    slash()")
+                    ? PythonTreeParser.Parse("while True:\n    slash()").ToArray()
                     : new[] { new CodeBlock(BlockKind.Shot, "0", new CodeBlock(BlockKind.NearestEnemy)) });
             yield return .5f;
             var robots = Field<IDictionary>(Battle, "robotViews");
@@ -609,7 +609,7 @@ namespace CodingGame.Defense.Editor
             DevTest.PlaceTeachingRobot(Battle, RobotRole.Melee);
             var bot = Battle.Simulation.Robots[0];
             DevTest.GrantAll(); // 1-1 hands out no while
-            Battle.Simulation.ApplyProgram(bot.Id, "robot_" + bot.Id, TutorialAnswers.Parse("while True:\n    slash()"));
+            Battle.Simulation.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse("while True:\n    slash()"));
             DevTest.StartWave(); Time.timeScale = 3;
             // Real time from just before the first enemy comes in range, so the frames between effect and strike are seen.
             yield return Wait(() => Battle.Simulation.Enemies.Any(e => System.Numerics.Vector2.Distance(e.Position, bot.Position) < bot.Range + 1), "적 접근", 60);

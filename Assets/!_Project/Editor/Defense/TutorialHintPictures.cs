@@ -79,7 +79,7 @@ namespace CodingGame.Defense.Editor
             foreach (var code in codes)
             {
                 program.localScale = Vector3.one; program.localPosition = home;
-                panel.LoadProgram(panel.FunctionName, TutorialAnswers.Parse(code));
+                panel.LoadProgram(panel.FunctionName, PythonTreeParser.Parse(code));
                 for (double end = EditorApplication.timeSinceStartup + .3; EditorApplication.timeSinceStartup < end;) yield return null;
                 Canvas.ForceUpdateCanvases();
                 var chain = panel.Program.StartChain();

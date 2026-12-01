@@ -55,7 +55,7 @@ static class TeamCheck
     {
         var bot = sim.Place(spec ?? new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 }, (int)role, at, out var error);
         Assert(bot != null, "robot placed: " + error);
-        if (code != null) sim.ApplyProgram(bot.Id, "robot_" + bot.Id, TutorialAnswers.Parse(code));
+        if (code != null) sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse(code));
         return bot;
     }
     static void Seconds(DefenseSimulation sim, double s) { for (int i = 0; i < (int)Math.Round(s * 60); i++) sim.Advance(1.0 / 60); }
@@ -65,21 +65,21 @@ static class TeamCheck
     {
         // As blocks: each snippet reads into blocks and compiles back to the same Python (robots against the board's names).
         var shared = Shared(Board);
-        Assert(PythonTreeCompiler.CompileBoard(TutorialAnswers.Parse(Board), out _) == Board, "the board compiles to module-level Python");
-        Assert(PythonTreeCompiler.Compile("support", TutorialAnswers.Parse(Support), shared) == "def support():\n" + Python(Support), "the support snippet compiles back");
-        Assert(PythonTreeCompiler.Compile("ranged", TutorialAnswers.Parse(Ranged), shared) == "def ranged():\n" + Python(Ranged), "the ranged snippet compiles back");
-        Assert(PythonTreeCompiler.Compile("ranged", TutorialAnswers.Parse(Priority)) == "def ranged():\n" + Python(Priority), "the priority snippet compiles back");
-        Assert(Fault(() => PythonTreeCompiler.Compile("r", TutorialAnswers.Parse(Ranged))) is string missing && missing.Contains("jobs"), "without the board, jobs is not declared");
-        Assert(Fault(() => PythonTreeCompiler.CompileBoard(TutorialAnswers.Parse("e = get_nearest_enemy()"), out _)) != null, "the board takes no robot values");
-        Assert(Fault(() => PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("x = 3\nx.append(1)"))) != null, "append() needs a list");
-        Assert(Fault(() => PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("for r in get_robots():\n    shoot(r)"))) != null, "shoot() takes no robot");
-        Assert(PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("for r in get_robots():\n    if r.role == Robot.Utility:\n        break")).Contains("if r.role == Robot.Utility:"), "r.role and Robot.Utility");
-        Assert(PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
+        Assert(PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(Board), out _) == Board, "the board compiles to module-level Python");
+        Assert(PythonTreeCompiler.Compile("support", PythonTreeParser.Parse(Support), shared) == "def support():\n" + Python(Support), "the support snippet compiles back");
+        Assert(PythonTreeCompiler.Compile("ranged", PythonTreeParser.Parse(Ranged), shared) == "def ranged():\n" + Python(Ranged), "the ranged snippet compiles back");
+        Assert(PythonTreeCompiler.Compile("ranged", PythonTreeParser.Parse(Priority)) == "def ranged():\n" + Python(Priority), "the priority snippet compiles back");
+        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse(Ranged))) is string missing && missing.Contains("jobs"), "without the board, jobs is not declared");
+        Assert(Fault(() => PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse("e = get_nearest_enemy()"), out _)) != null, "the board takes no robot values");
+        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("x = 3\nx.append(1)"))) != null, "append() needs a list");
+        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    shoot(r)"))) != null, "shoot() takes no robot");
+        Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.role == Robot.Utility:\n        break")).Contains("if r.role == Robot.Utility:"), "r.role and Robot.Utility");
+        Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
 
         Lists(); Dicts(); SharedBoard(); WeakPoints(); Robots(); PrioritySnippet(); Wave41();
         Console.WriteLine($"Team checks passed: {checks} ({wave41})");
     }
-    static PythonTreeCompiler.Shared Shared(string board) { PythonTreeCompiler.CompileBoard(TutorialAnswers.Parse(board), out var shared); return shared; }
+    static PythonTreeCompiler.Shared Shared(string board) { PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(board), out var shared); return shared; }
 
     // A list: append keeps order, pop(0) takes the first (FIFO), len counts, in/not in look, for walks a copy, an empty pop faults.
     static void Lists()
@@ -111,7 +111,7 @@ static class TeamCheck
     static void SharedBoard()
     {
         var sim = Make(Group(EnemyType.Healer, 2, interval: .001f), Group(EnemyType.Normal, 2, delay: .1f));
-        sim.ApplyBoard(TutorialAnswers.Parse(Board));
+        sim.ApplyBoard(PythonTreeParser.Parse(Board));
         var scout = Robot(sim, RobotRole.Utility, new Vector2(-3, 3), "for e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\nfor e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\n");
         var taker = Robot(sim, RobotRole.Ranged, new Vector2(3, 3), "wait(1)\nif len(jobs) == 2:\n    target = jobs.pop(0)\n    shoot(target)\n");
         sim.Start(); Seconds(sim, .5);
@@ -129,7 +129,7 @@ static class TeamCheck
         apart.Start(); Seconds(apart, 2);
         Assert(b.Executions == 1, "names not on the board stay each robot's own");
         // A board name the robot assigns is the board's: one robot's `jobs = [...]` is what the other reads.
-        var swap = Make(Group(EnemyType.Normal, 1)); swap.ApplyBoard(TutorialAnswers.Parse("jobs = []\nlimit = 3\n"));
+        var swap = Make(Group(EnemyType.Normal, 1)); swap.ApplyBoard(PythonTreeParser.Parse("jobs = []\nlimit = 3\n"));
         Robot(swap, RobotRole.Ranged, new Vector2(-3, 3), "limit = 1\n");
         var r2 = Robot(swap, RobotRole.Ranged, new Vector2(3, 3), "wait(.5)\nif limit == 1:\n    shoot(get_nearest_enemy())\n");
         swap.Start(); Seconds(swap, 1);
@@ -192,7 +192,7 @@ static class TeamCheck
         Assert(bot.Program.Fault == null && healer.Health < 1000 && normal.Health == 1000 && bot.Program.CompletedRuns == 1, "priority[e.type] min-search shoots the healer once");
         // With the dict on the team board and the search in while True, it keeps to the rule.
         var team = Make(Group(EnemyType.Normal, 2, interval: .001f), Group(EnemyType.Shielder, 1));
-        team.ApplyBoard(TutorialAnswers.Parse("priority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
+        team.ApplyBoard(PythonTreeParser.Parse("priority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
         Robot(team, RobotRole.Ranged, new Vector2(0, 3), "while True:\n" + Python(Priority.Substring(Priority.IndexOf('\n') + 1)));
         team.Start(); Seconds(team, 1);
         Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Shielder).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
@@ -217,10 +217,10 @@ static class TeamCheck
         (BattlePhase phase, int core, int leaks, int kills) Play(bool team)
         {
             var sim = Fresh();
-            if (team) sim.ApplyBoard(TutorialAnswers.Parse(Board));
+            if (team) sim.ApplyBoard(PythonTreeParser.Parse(Board));
             var ranged = sim.Place(Spec("Shooter"), 2, new Vector2(-6, 2.5f), out _);
-            sim.ApplyProgram(ranged.Id, "ranged", TutorialAnswers.Parse(team ? Ranged : Nearest));
-            if (team) { var scout = sim.Place(Spec("Buffer"), 0, new Vector2(-10, 2.5f), out _); sim.ApplyProgram(scout.Id, "support", TutorialAnswers.Parse(Support)); }
+            sim.ApplyProgram(ranged.Id, "ranged", PythonTreeParser.Parse(team ? Ranged : Nearest));
+            if (team) { var scout = sim.Place(Spec("Buffer"), 0, new Vector2(-10, 2.5f), out _); sim.ApplyProgram(scout.Id, "support", PythonTreeParser.Parse(Support)); }
             sim.Start();
             for (int i = 0; i < 60 * 240 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
             Assert(ranged.Program.Fault == null, "the ranged robot's code runs: " + ranged.Program.Fault);
@@ -237,7 +237,7 @@ static class TeamCheck
         foreach (var a in data.Awards.Where(a => a.Stage == 2 || a.Stage == 3)) Add(a);
         void Covers(string wave, params string[] codes)
         {
-            var need = codes.SelectMany(c => DefenseProgression.Used(TutorialAnswers.Parse(c))).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
+            var need = codes.SelectMany(c => DefenseProgression.Used(PythonTreeParser.Parse(c))).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
             var short_ = need.Where(n => stock.GetValueOrDefault(n.Key) < n.Value).Select(n => $"{n.Key} {stock.GetValueOrDefault(n.Key)}/{n.Value}").ToList();
             Assert(short_.Count == 0, wave + " stock lacks: " + string.Join(", ", short_));
         }
