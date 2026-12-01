@@ -84,7 +84,7 @@ namespace CodingGame.Defense
                 }
             // Robots rewarded (GameData/Award.md) as a line above the blocks, like a block with no palette item.
             if (reward && sim.PendingRobots.Count > 0)
-                text = string.Join("\n", sim.PendingRobots.GroupBy(r => r).Select(g => battle.RoleName(g.Key) + " 로봇   x" + g.Count())) + "\n" + text;
+                text = string.Join("\n", sim.PendingRobots.GroupBy(r => r).Select(g => battle.RoleName(g.Key) + "   x" + g.Count())) + "\n" + text;
             view.ShowTexts(title, text);
             view.ShowBlocks(blocks);
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
