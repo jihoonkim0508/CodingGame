@@ -54,9 +54,14 @@ namespace CodingGame.Defense
         // The index-th placed robot (by id, from 0, any role) and its attack range circle; DefenseBattle registers them.
         // TutorialStep.robotIndex counts warriors only; the two agree while Stage 1 has only warriors.
         public static string Unit(int index) => UnitPrefix + index;
-        // Unit(RoleUnit + (int)role): the first placed robot of that kind, whatever was placed before it (TutorialWatcher.Robot).
+        // Unit(RoleUnit + (int)role): the first placed robot of that kind, whatever was placed before it (TutorialWatcher.Robot);
+        // NthOf(role, n): the n-th (from 0) placed robot of that kind (Stage 4's shooters A, B, C: one robot, one job).
         public const int RoleUnit = 100;
-        public static int FirstOf(RobotRole role) => RoleUnit + (int)role;
+        public static int FirstOf(RobotRole role) => NthOf(role, 0);
+        public static int NthOf(RobotRole role, int n) => RoleUnit + (int)role + 10 * n;
+        // A role index's kind and place among its kind (NthOf read back).
+        public static RobotRole RoleOf(int index) => (RobotRole)((index - RoleUnit) % 10);
+        public static int NthIn(int index) => index >= RoleUnit ? (index - RoleUnit) / 10 : 0;
         public static string Range(int index) => RangePrefix + index;
         // The index-th robot's Play button under it (the HUD registers it while it shows).
         public static string Play(int index) => PlayPrefix + index;

@@ -728,13 +728,14 @@ namespace CodingGame.Defense
         // 2-1 and 2-3: the tutorial stands the lesson's robot by the road, far enough past the entrance (8) that the enemies walk
         // into its range and close enough to the road (2 to 2.8) that a warrior's range reaches them.
         public void PlaceLessonShooter() => PlaceLessonRobot(RobotRole.Ranged);
-        // A robot of the role by the road unless one stands already (another one for a lesson that teaches the newest, 2-3);
-        // a warrior comes with while True: slash() (2-3's code to compare, 2-8's for the small ones).
-        public void PlaceLessonRobot(RobotRole role, bool another = false)
+        // Robots of the role by the road until count of them stand (another: one more, for a lesson that teaches the newest,
+        // 2-3; count 3 for a lesson on Stage 4's third shooter); a warrior comes with while True: slash() (2-3's code to
+        // compare, 2-8's for the small ones). Stops when the stock or the field's limit runs out.
+        public void PlaceLessonRobot(RobotRole role, bool another = false, int count = 1)
         {
             int index = Array.FindIndex(robots, r => r.stats.role == role);
             var sim = Simulation;
-            if (index < 0 || sim == null || !sim.CanEdit || !another && sim.Robots.Any(r => r.Spec.role == role) || sim.DeploymentError(role) != null) return;
+            if (index < 0 || sim == null || !sim.CanEdit || !another && sim.Robots.Count(r => r.Spec.role == role) >= count || sim.DeploymentError(role) != null) return;
             var groups = sim.Setup.Waves[sim.WaveIndex];
             var road = sim.Setup.Routes[groups.Length > 0 ? groups[0].RouteIndex : 0].Points;
             for (float along = 8; along < 20; along += .5f)
@@ -754,6 +755,7 @@ namespace CodingGame.Defense
                             catch (FormatException error) { Debug.LogWarning("수업 전사형 코드를 넣지 못함: " + error.Message); }
                         }
                         sounds.Play("place"); SyncViews(0); RefreshHUD();
+                        if (!another) PlaceLessonRobot(role, false, count);
                         return;
                     }
             throw new InvalidOperationException("수업 로봇을 세울 길 옆 자리가 없습니다.");
@@ -820,9 +822,10 @@ namespace CodingGame.Defense
             if (!robotViews.TryGetValue(id, out var view) || !view) return;
             string unit = TutorialKeys.Unit(TutorialWatcher.RobotIndex(Simulation, id));
             if (!TutorialAllows(unit) && TutorialWatcher.Robot(Simulation, -1)?.Id == id) unit = TutorialKeys.Unit(-1);
-            // The first robot of its kind is also Robot.Unit.(RoleUnit + role), the key a Stage 3 or 4 lesson asks for.
-            string first = TutorialKeys.Unit(TutorialKeys.FirstOf(Simulation.FindRobot(id).Spec.role));
-            if (!TutorialAllows(unit) && TutorialWatcher.Robot(Simulation, TutorialKeys.FirstOf(Simulation.FindRobot(id).Spec.role))?.Id == id) unit = first;
+            // The n-th robot of its kind is also Robot.Unit.(NthOf role, n), the key a Stage 3 or 4 lesson asks for.
+            var role = Simulation.FindRobot(id).Spec.role;
+            string nth = TutorialKeys.Unit(TutorialKeys.NthOf(role, Simulation.Robots.Count(r => r.Spec.role == role && r.Id < id)));
+            if (!TutorialAllows(unit)) unit = nth;
             string key = TutorialAllows(unit) ? unit : TutorialAllows(TutorialKeys.SelectedRobot) ? TutorialKeys.SelectedRobot : "Battle.SelectRobot";
             if (!TutorialAllows(key)) return;
             var robot = Simulation.FindRobot(id);
@@ -1090,13 +1093,18 @@ namespace CodingGame.Defense
             // The newest robot as Robot.Unit.-1 too (2-3's warrior, see TutorialWatcher.Robot).
             if (bots.Count > 0 && robotViews.TryGetValue(bots[bots.Count - 1].Id, out var newest) && newest)
                 tutorial.RegisterWorldTarget(TutorialKeys.Unit(-1), newest.gameObject, RobotBounds(bots[bots.Count - 1], newest));
-            // The first robot of each kind as Robot.Unit.(RoleUnit + role) (Stage 3 on: "the shooter", whatever stands first).
+            // The n-th robot of each kind as Robot.Unit.(NthOf role, n) (Stage 3 on: "the shooter", whatever stands first;
+            // Stage 4's shooters A, B, C). n stays below 10, the key's encoding.
             foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
             {
-                string key = TutorialKeys.Unit(TutorialKeys.FirstOf(role));
-                var first = bots.FirstOrDefault(b => b.Spec.role == role);
-                if (first != null && robotViews.TryGetValue(first.Id, out var firstView) && firstView) tutorial.RegisterWorldTarget(key, firstView.gameObject, RobotBounds(first, firstView));
-                else tutorial.UnregisterRuntimeTarget(key, null);
+                var ofRole = bots.Where(b => b.Spec.role == role).ToList();
+                for (int n = 0; n < 10; n++)
+                {
+                    string key = TutorialKeys.Unit(TutorialKeys.NthOf(role, n));
+                    var bot = n < ofRole.Count ? ofRole[n] : null;
+                    if (bot != null && robotViews.TryGetValue(bot.Id, out var botView) && botView) tutorial.RegisterWorldTarget(key, botView.gameObject, RobotBounds(bot, botView));
+                    else tutorial.UnregisterRuntimeTarget(key, null);
+                }
             }
             var route = new List<Bounds>();
             // Clipped to the map, in case a route starts off it.

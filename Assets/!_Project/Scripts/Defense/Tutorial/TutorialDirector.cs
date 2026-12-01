@@ -422,7 +422,8 @@ namespace CodingGame.Defense
         {
             if (!Editor) return;
             var robot = TutorialWatcher.Robot(session, step.robotIndex);
-            if (step.placeShooter) battle.PlaceLessonShooter();
+            // As many shooters as the step's robot needs (NthOf: Stage 4's second or third shooter).
+            if (step.placeShooter) battle.PlaceLessonRobot(RobotRole.Ranged, false, TutorialKeys.NthIn(step.robotIndex) + 1);
             if (step.placeWarrior) battle.PlaceLessonRobot(RobotRole.Melee, step.robotIndex < 0);
             if (step.placeTank) battle.PlaceLessonRobot(RobotRole.Tank);
             if (step.closeEditor) Editor.Close(false);

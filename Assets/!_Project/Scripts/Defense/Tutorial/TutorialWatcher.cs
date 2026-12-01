@@ -24,11 +24,12 @@ namespace CodingGame.Defense
             sim == null ? Array.Empty<RobotState>() : sim.Robots.OrderBy(robot => robot.Id).ToArray();
         // A negative index counts from the newest (-1: 2-3's warrior, stood by the road by the lesson itself).
         // From TutorialKeys.RoleUnit on: the first placed robot of that kind (RoleUnit + (int)RobotRole), for a lesson that
-        // teaches "the shooter" in a stage where the player chose what to place first (Stage 3 on).
+        // teaches "the shooter" in a stage where the player chose what to place first (Stage 3 on); NthOf the n-th of that kind.
         public static RobotState Robot(DefenseSimulation sim, int index)
         {
             var robots = OrderedRobots(sim);
-            if (index >= TutorialKeys.RoleUnit) return robots.FirstOrDefault(robot => (int)robot.Spec.role == index - TutorialKeys.RoleUnit);
+            if (index >= TutorialKeys.RoleUnit)
+                return robots.Where(robot => robot.Spec.role == TutorialKeys.RoleOf(index)).ElementAtOrDefault(TutorialKeys.NthIn(index));
             return robots.ElementAtOrDefault(index < 0 ? robots.Count + index : index);
         }
         public static int RobotIndex(DefenseSimulation sim, int id) =>
