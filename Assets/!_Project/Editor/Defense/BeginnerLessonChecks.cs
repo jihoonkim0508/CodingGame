@@ -600,13 +600,14 @@ namespace CodingGame.Defense.Editor
             var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);
             bool naive = SessionState.GetBool(Naive, false);
             int planStage = battle.Stage, planWave = sim.WaveIndex + 1;
-            // A stage's first wave has no wave before it to fall back on (its robots are new); a kind of robot that had no code
-            // the wave before keeps this wave's.
+            // Naive: a kind of robot that had no code the wave before keeps this wave's.
             var plan = LessonCodes.At(planStage, planWave) ?? new LessonCodes.Plan();
-            if (naive && planWave > 1)
+            // A stage's first wave falls back on the stage before's last code (BalanceCheck's "code before"); 2-1's shooter had
+            // none (Stage 1 taught slash() only), so its lesson's answer is taken off.
+            if (naive)
             {
-                var before = LessonCodes.At(planStage, planWave - 1);
-                plan = new LessonCodes.Plan { Ranged = before.Ranged ?? plan.Ranged, Melee = before.Melee ?? plan.Melee, Tank = before.Tank ?? plan.Tank, Board = before.Board ?? plan.Board };
+                var before = planWave > 1 ? LessonCodes.At(planStage, planWave - 1) : LessonCodes.At(planStage - 1, LessonCodes.Waves(planStage - 1));
+                plan = new LessonCodes.Plan { Ranged = before.Ranged ?? (planWave > 1 ? plan.Ranged : null), Melee = before.Melee ?? plan.Melee, Tank = before.Tank ?? plan.Tank, Board = before.Board ?? plan.Board };
             }
             if (!naive && ShooterLessons.TryGetValue(wave, out int nth))
             {
@@ -622,7 +623,7 @@ namespace CodingGame.Defense.Editor
             {
                 string code = plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id));
                 // Within the stock, as a player: code with a block still locked is refused (the unlock table is wrong then).
-                if (code == null) continue;
+                if (code == null) { if (naive) sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse("")); continue; }
                 try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
                 catch (FormatException error) { throw new InvalidOperationException(wave + ": the taught code does not apply to the " + bot.Spec.role + " robot: " + error.Message); }
             }
