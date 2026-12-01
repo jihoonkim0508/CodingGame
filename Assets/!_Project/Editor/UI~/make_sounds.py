@@ -1,4 +1,5 @@
-"""Synthesizes alarm.ogg (one short low 'jing' warning) and hover.ogg (soft low marimba tap). make_sounds.py <out folder>"""
+"""Synthesizes alarm.ogg (one short low 'jing' warning), hover.ogg (soft low marimba tap) and volume.ogg (the Esc menu's
+'띠링'). make_sounds.py <out folder>"""
 import sys, os, subprocess, wave
 import numpy as np
 
@@ -55,4 +56,14 @@ a = np.exp(-2 * np.pi * 3000 / SR); acc = 0.
 for i, v in enumerate(tick): acc = (1 - a) * v + a * acc; tick[i] = acc
 tick = np.concatenate([tick / np.abs(tick).max() * .7 / .89, np.zeros(int(.03 * SR))])
 write("hover", tick)
+
+# volume (the Esc menu's sound slider, 2026-12-01): "띠링", a short B5 bell then E6 ringing out, each a sine with a quiet
+# inharmonic 2.76x partial so it reads as a small bell, not a beep.
+def bell(f, length, decay):
+    t = np.arange(int(length * SR)) / SR
+    return (np.sin(2 * np.pi * f * t) + .25 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t / .04)) * np.exp(-t / decay) * np.clip(t / .003, 0, 1)
+ding = np.zeros(int(.6 * SR))
+first = bell(988, .09, .05); ding[:len(first)] += first
+second = bell(1319, .51, .16); ding[int(.08 * SR):int(.08 * SR) + len(second)] += second
+write("volume", ding)
 print("ok")

@@ -70,14 +70,18 @@ namespace CodingGame.Defense.Editor
         static string DotEnv(string name) => File.Exists(".env") ? File.ReadAllLines(".env").Select(line => line.Trim())
             .Where(line => line.StartsWith(name + "=")).Select(line => line.Substring(name.Length + 1).Trim().Trim('"')).FirstOrDefault() : null;
 
-        // stage 0: every lesson line and 디버's stage-map lines (a full run keeps only these clips).
+        // stage 0: every lesson line, 디버's stage-map lines and the Esc menu's voice check (a full run keeps only these clips).
         static List<TutorialText> Lines(int stage = 0) => AssetDatabase.FindAssets("t:TutorialSequence").Select(AssetDatabase.GUIDToAssetPath)
             .Select(AssetDatabase.LoadAssetAtPath<TutorialSequence>).Where(s => s && s.enabled && (stage == 0 || s.stage == stage))
-            .SelectMany(s => s.steps).SelectMany(step => step.texts).Concat(stage == 0 ? MapLines() : Enumerable.Empty<TutorialText>())
+            .SelectMany(s => s.steps).SelectMany(step => step.texts).Concat(stage == 0 ? MapLines().Append(VoiceCheckLine) : Enumerable.Empty<TutorialText>())
             .Where(t => !string.IsNullOrWhiteSpace(t.text) && GuideSpeech.Speakable(t.text).Length > 0)
             .GroupBy(t => GuideSpeech.Key(t.text)).Select(g => g.First()).ToList();
         static IEnumerable<TutorialText> MapLines() =>
             CodingGame.StageMap.StageMapController.GuideLines.Select(line => new TutorialText { speaker = CodingGame.StageMap.StageMapController.GuideSpeaker, text = line });
+        static TutorialText VoiceCheckLine => new TutorialText { speaker = CodingGame.StageMap.StageMapController.GuideSpeaker, text = CodingGame.UI.EscMenuController.VoiceCheck };
+
+        // Just the Esc menu's voice check, in the Typecast voice (Unity.exe ... -executeMethod ...GuideVoice.BuildVoiceCheck).
+        public static void BuildVoiceCheck() => Build("typecast", new List<TutorialText> { VoiceCheckLine });
 
         // The stage map's lines only, in the Typecast voice (missing ones; delete a clip to record it again).
         public static void BuildTypecastStageMap()

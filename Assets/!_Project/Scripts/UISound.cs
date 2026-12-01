@@ -29,12 +29,13 @@ namespace CodingGame
         {
             source = VolumeSettings.Route(gameObject.AddComponent<AudioSource>());
             source.playOnAwake = false; source.spatialBlend = 0;
-            source.ignoreListenerPause = true; // the Esc menu pauses the battle's sounds, not its own clicks
+            source.ignoreListenerPause = true; // for what plays evenPaused (the Esc menu's hover); Play keeps the rest out
             foreach (var clip in Resources.LoadAll<AudioClip>("Sounds")) clips[clip.name] = clip;
         }
 
-        public static void Play(string kind, float volume = 1)
+        public static void Play(string kind, float volume = 1, bool evenPaused = false)
         {
+            if (AudioListener.pause && !evenPaused) return; // the Esc menu is open: silent, clicks too, but its buttons' hover
             if (instance && instance.clips.TryGetValue(kind, out var clip)) instance.source.PlayOneShot(clip, volume);
         }
 

@@ -7,13 +7,17 @@ namespace CodingGame.UI
     // The Esc menu's controller, on the EscMenuUI module in each scene (Title, Stage, Defense; UI.unity for editing). It opens
     // and closes its view, keeps it in step with the settings (VolumeSettings, GraphicsOptions) and leaves for the stage map,
     // the title or the desktop. The scene's own code reads Esc, after what comes first there (the code editor, the inventory,
-    // the start check, the title's intro skip), and calls Toggle. The rows follow the scene: the battle has 스테이지 선택 and
-    // 타이틀로, the map 타이틀로, the title 게임 종료, UI.unity all of them. The game's clock stands still while it is open
-    // (GameClock), except on the title, where nothing runs and the music lets the player hear the sound slider.
+    // the start check, the title's intro skip), and calls Toggle. 게임 종료 is in every scene; the other rows follow it: the
+    // battle has 스테이지 선택 and 타이틀로, the map 타이틀로. The game's clock stands still while it is open
+    // (GameClock), except on the title, where nothing runs. No sound plays while it is open, the title's music included
+    // (AudioListener.pause), but its buttons' hover and a slider's own check: 띠링 for the sound, 디버 asking how it sounds for his voice.
     // A module switched off in the scene (its root inactive) neither opens nor reports open.
     public sealed class EscMenuController : MonoBehaviour
     {
+        // 디버's line for the voice slider (Resources/Voice/<GuideSpeech.Key>, recorded with his other lines by GuideVoice).
+        public const string VoiceCheck = "지금 소리는 어때?";
         [SerializeField] EscMenuView view;
+        AudioSource check;
         // After it opens (true) or closes (false); the battle pauses and resumes its wave here.
         public event Action<bool> Toggled;
         public bool IsOpen => isActiveAndEnabled && view && view.IsOpen;
@@ -25,19 +29,29 @@ namespace CodingGame.UI
         void Awake()
         {
             if (!view) return;
-            view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, !Battle && Scene != GameFlow.StageScene);
+            view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, true);
             view.Show(false, Battle); // the prefab keeps it open for editing; the game starts with it closed
             view.Resumed += () => Show(false);
             view.StageSelectChosen += () => GameFlow.LoadScene(GameFlow.StageScene);
             view.TitleChosen += () => GameFlow.LoadScene(GameFlow.TitleScene);
             view.QuitChosen += GameFlow.QuitGame;
-            view.SoundChanged += v => VolumeSettings.Sound = v;
-            view.VoiceChanged += v => VolumeSettings.Voice = v;
+            view.SoundChanged += v => { VolumeSettings.Sound = v; Check("Sounds/volume", false); };
+            view.VoiceChanged += v => { VolumeSettings.Voice = v; Check("Voice/" + Defense.GuideSpeech.Key(VoiceCheck), true); };
             view.MsaaChosen += i => { GraphicsOptions.Msaa = GraphicsOptions.MsaaLevels[i]; view.ShowMsaa(i); };
         }
         // Switched off (or unloaded) while open: closed, and the clock runs again. No Toggled here: on unload the battle behind
         // it may be gone already (a wave the menu paused stays paused until its pause button).
-        void OnDisable() { if (view && view.IsOpen) { view.Show(false, Battle); if (PausesGame) GameClock.Pause(false); } }
+        void OnDisable() { if (view && view.IsOpen) { view.Show(false, Battle); Pause(false); } }
+        void Pause(bool pause) { if (PausesGame) GameClock.Pause(pause); else AudioListener.pause = pause; }
+
+        // Through the slider's own group, so it sounds at the level just set; a check while one plays starts it over.
+        void Check(string clip, bool voice)
+        {
+            if (!check) { check = gameObject.AddComponent<AudioSource>(); check.playOnAwake = false; check.spatialBlend = 0; check.ignoreListenerPause = true; }
+            check.Stop();
+            VolumeSettings.Route(check, voice).clip = Resources.Load<AudioClip>(clip);
+            check.Play();
+        }
 
         public void Toggle() => Show(!IsOpen);
         public void Show(bool open)
@@ -49,7 +63,7 @@ namespace CodingGame.UI
                 view.ShowMsaa(Array.IndexOf(GraphicsOptions.MsaaLevels, GraphicsOptions.Msaa));
             }
             view.Show(open, Battle);
-            if (PausesGame) GameClock.Pause(open);
+            Pause(open);
             Toggled?.Invoke(open);
         }
     }

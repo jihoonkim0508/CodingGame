@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CodingGame.UI
@@ -48,6 +49,13 @@ namespace CodingGame.UI
             if (voice) voice.onValueChanged.AddListener(v => { ShowPercent(voicePercent, v); VoiceChanged?.Invoke(v); });
             for (int i = 0; i < msaa.Length; i++) { int index = i; if (msaa[i]) msaa[i].onClick.AddListener(() => MsaaChosen?.Invoke(index)); }
             msaaPlain = msaa.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
+            // The title buttons' hover sound, heard though the menu silences the rest.
+            foreach (var b in new[] { resume, stageSelect, toTitle, quit }.Concat(msaa).Where(b => b))
+            {
+                var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+                enter.callback.AddListener(_ => { if (b.IsInteractable()) UISound.Play("hover", .6f, true); });
+                b.gameObject.AddComponent<EventTrigger>().triggers.Add(enter);
+            }
             if (card)
             {
                 rows = card.Cast<Transform>().OfType<RectTransform>().ToArray();
