@@ -7,7 +7,7 @@ namespace CodingGame.Defense.Editor
 {
     // The rest of the battle scene's UI (2026-11-29, phase 3), each at a moment it shows, as the game shows it and with the
     // world cameras drawing nothing (_ui, for a pixel-by-pixel before/after comparison): the code editor on a robot (block
-    // and Python tabs, the hint popup), the inventory and the block guide at 2-1; the team board and its lines in the editor
+    // and Python tabs, the hint popup in each tab), the inventory and the block guide at 2-1; the team board and its lines in the editor
     // and the boss warning at 4-1; 1-1's lesson (the system alert, a line with the spotlight, a pointer into the editor).
     // Only calls that were there before the modules, so the same tour runs on both sides. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunBattleModules -logFile battle.log
@@ -100,6 +100,14 @@ namespace CodingGame.Defense.Editor
                     yield return Seconds(.6);
                     Debug.Log($"[ScreenTour] hint 1-{hinted.w} step {hinted.i}: editor open {DevTest.Battle.CodeEditor.IsOpen}, hint open {DevTest.Battle.CodeEditor.HintOpen}");
                     yield return Pair($"editor_hint_1-{hinted.w}");
+                    // The same hint open while the tab changes: its 자연어 picture, then its coloured Python text.
+                    foreach (var (mode, tab) in new[] { (CodingMode.Natural, "natural"), (CodingMode.Python, "python") })
+                    {
+                        DevTest.Battle.CodeEditor.Panel.SetMode(mode);
+                        yield return Seconds(.6);
+                        yield return Pair($"editor_hint_{tab}_1-{hinted.w}");
+                    }
+                    DevTest.Battle.CodeEditor.Panel.SetMode(CodingMode.Block);
                 }
             }
             finally { restore?.Invoke(); }

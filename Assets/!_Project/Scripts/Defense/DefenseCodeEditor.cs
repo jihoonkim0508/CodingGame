@@ -54,6 +54,7 @@ namespace CodingGame.Defense
             view.CloseClicked += () => Close();
             view.ClearClicked += RestoreAutomatic;
             view.HintClicked += ToggleHint;
+            panel.ModeChanged += ShowHint;
             SetHint(null);
             panel.ActionWarning = ActionWarning;
             panel.UseModeTabs();
@@ -145,7 +146,8 @@ namespace CodingGame.Defense
         }
         // Code shown by the hint button; null or empty hides the button. earlier: the hint codes before it in play order. The
         // robot being edited gets the last of them that uses its own action (play feedback: in 2-7 the warrior was shown the
-        // shooter's shoot(enemy) code), as a picture of its blocks when TutorialHintPictures has made one (text code read hard).
+        // shooter's shoot(enemy) code), in the form of the tab: in 블록 and 자연어 a picture of its blocks in that tab when
+        // TutorialHintPictures has made one (text code read hard), else and in 파이썬 the code as coloured Python text.
         string[] hints = Array.Empty<string>();
         public void SetHint(string code, IEnumerable<string> earlier = null)
         {
@@ -173,19 +175,20 @@ namespace CodingGame.Defense
                 return hints.LastOrDefault(c => call != null && c.Contains(call)) ?? hints.LastOrDefault() ?? "";
             }
         }
-        // The picture's Resources path for a hint code (TutorialHintPictures saves it there): named by the code itself, so an
-        // edited hint shows as text until the pictures are made again rather than as an old picture.
-        public static string HintPicture(string code)
+        // The picture's Resources path for a hint code in a block tab (TutorialHintPictures saves it there): named by the code
+        // itself, so an edited hint shows as text until the pictures are made again rather than as an old picture.
+        public static string HintPicture(string code, CodingMode mode)
         {
             uint hash = 2166136261;
             foreach (char c in (code ?? "").Replace("\r", "").Trim()) hash = (hash ^ c) * 16777619;
-            return "TutorialHints/hint_" + hash.ToString("x8");
+            return "TutorialHints/hint_" + hash.ToString("x8") + (mode == CodingMode.Natural ? "_natural" : "");
         }
         void ShowHint()
         {
             if (!view) return;
             string code = HintCode;
-            var sprite = code.Length > 0 ? Resources.Load<Sprite>(HintPicture(code)) : null;
+            var mode = panel ? panel.Mode : CodingMode.Block;
+            var sprite = code.Length > 0 && mode != CodingMode.Python ? Resources.Load<Sprite>(HintPicture(code, mode)) : null;
             view.SetHint(code, sprite, IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
         }
         // Empties a robot's code; through the editor when it is open on that robot.
