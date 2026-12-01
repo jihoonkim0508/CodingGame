@@ -685,7 +685,7 @@ namespace CodingGame.Defense
         {
             if (!SpeedUnlocked || !TutorialAllows(TutorialKeys.Speed)) return;
             if (Simulation.Phase != BattlePhase.Running && Simulation.Phase != BattlePhase.Paused) return;
-            // 1x, 2x, 3x; developer mode adds 5x (GameFlow.FastSpeed: not a development build's default developer mode).
+            // 1x, 2x, 3x; developer mode adds 5x (GameFlow.FastSpeed).
             BattleSpeed = BattleSpeed < 3 ? BattleSpeed + 1 : BattleSpeed == 3 && GameFlow.FastSpeed ? 5 : 1; RefreshHUD();
             ReportTutorialAction(TutorialKeys.Speed, TutorialSignals.TargetClicked);
         }

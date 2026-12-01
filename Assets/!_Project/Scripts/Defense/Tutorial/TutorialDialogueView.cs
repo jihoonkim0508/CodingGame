@@ -131,7 +131,7 @@ namespace CodingGame.Defense
             StopTyping(); dialogue.maxVisibleCharacters = int.MaxValue;
         }
 
-        // With developer rights (the Editor, development builds): the line's id (e.g. "1-1.A04b") in the panel's top-right
+        // With developer rights (GameFlow.Developer): the line's id (e.g. "1-1.A04b") in the panel's top-right
         // corner, to match playtest notes to the script and to jump there from the F1 panel.
         TMP_Text idLabel;
         public void SetDebugId(string id)
