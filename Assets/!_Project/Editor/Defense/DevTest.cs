@@ -393,7 +393,7 @@ namespace CodingGame.Defense.Editor
                 s.robotStock = sim.RobotInventory.Select(p => $"{p.Key}:{p.Value}").ToArray();
                 s.blockStock = sim.Inventory.Select(p => $"{p.Key}:{p.Value}").ToArray();
                 s.robots = sim.Robots.Select(r => new RobotInfo { id = r.Id, level = r.Level, role = r.Spec.role.ToString(), health = r.Health ?? -1, x = r.Position.X, y = r.Position.Y,
-                    attacks = r.AttacksThisWave, lastResult = r.LastResult.ToString(), fault = r.Program?.Fault, code = r.Program?.Source }).ToArray();
+                    attacks = r.ActionsThisWave, lastResult = r.LastResult.ToString(), fault = r.Program?.Fault, code = r.Program?.Source }).ToArray();
             }
             return JsonUtility.ToJson(s, true);
         }

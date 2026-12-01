@@ -236,7 +236,7 @@ namespace CodingGame.Defense.Editor
             else Buttons(("저장", SaveToAsset), ("설정 검사", () => { c.ValidateContent(); feedback.text = "설정 검사 통과"; }));
 
             Heading("공통");
-            Property(c, "baseHealth", "robotLimit", "rules", "permissions", "progression");
+            Property(c, "baseHealth", "robotLimit", "rules", "progression");
             Heading("로봇");
             foreach (var r in c.robots) StatsFoldout(r, r.displayName);
             Heading("적");
@@ -333,7 +333,7 @@ namespace CodingGame.Defense.Editor
             live.text = $"튜토리얼 step: {(battle.Tutorial ? battle.Tutorial.EditorStep?.stepId : null) ?? "-"}\n" +
                 $"로봇 재고: {string.Join(", ", sim.RobotInventory.Select(p => $"{p.Key} {p.Value}"))}\n" +
                 $"블록 재고: {string.Join(", ", sim.Inventory.Select(p => $"{p.Key} {p.Value}"))}\n" +
-                string.Join("\n", sim.Robots.Select(r => $"#{r.Id} {r.Spec.role} Lv{r.Level} HP {r.Health?.ToString("0") ?? "-"} 공격 {r.AttacksThisWave} {r.LastResult}{(r.Program?.Fault != null ? " 오류: " + r.Program.Fault : "")}"));
+                string.Join("\n", sim.Robots.Select(r => $"#{r.Id} {r.Spec.role} Lv{r.Level} HP {r.Health?.ToString("0") ?? "-"} 공격 {r.ActionsThisWave} {r.LastResult}{(r.Program?.Fault != null ? " 오류: " + r.Program.Fault : "")}"));
         }
         void PlayChanged(PlayModeStateChange state)
         {

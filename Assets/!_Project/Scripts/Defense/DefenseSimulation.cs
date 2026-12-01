@@ -157,7 +157,7 @@ namespace CodingGame.Defense
             nextWave = WaveIndex + 1 < Setup.Waves.Length ? ScaledWave(WaveIndex + 1) : Array.Empty<SpawnGroup>();
             groupCounts = new int[currentWave.Length]; groupChains = new Centipede[currentWave.Length]; spawnElapsed = 0;
             waveLeaksAtStart = Leaks; ObjectiveFailed = false;
-            foreach (var bot in Robots) { bot.AttacksThisWave = bot.ActionsThisWave = bot.KillsThisWave = bot.LoopTurnsThisWave = bot.HeldThisWave = bot.KnockedThisWave = 0; bot.DamageThisWave = 0; bot.SawEnemyThisWave = false; }
+            foreach (var bot in Robots) { bot.ActionsThisWave = bot.KillsThisWave = bot.LoopTurnsThisWave = bot.HeldThisWave = bot.KnockedThisWave = 0; bot.DamageThisWave = 0; bot.SawEnemyThisWave = false; }
             if (Setup.PlayerFlow && Lesson != null && Lesson.startCoins >= 0) Coins = Lesson.startCoins;
             if (Setup.PlayerFlow && Lesson != null) GrantSupply(Lesson);
         }
@@ -180,7 +180,7 @@ namespace CodingGame.Defense
             if(replacement.Length!=authoredGroups||replacement.Where((g,i)=>g.DefinitionIndex!=Setup.Waves[WaveIndex][i].DefinitionIndex||g.RouteIndex!=Setup.Waves[WaveIndex][i].RouteIndex).Any())
                 throw new ArgumentException("현재 웨이브의 스폰 항목 추가·삭제·경로 변경은 재시작이 필요합니다.");
             Setup.BaseHealth=incoming.BaseHealth;Setup.RobotLimit=incoming.RobotLimit;Setup.RulesConfig=incoming.RulesConfig;
-            Setup.Progression=incoming.Progression;Setup.Permissions=incoming.Permissions;Setup.ActionProfiles=incoming.ActionProfiles;
+            Setup.Progression=incoming.Progression;Setup.ActionProfiles=incoming.ActionProfiles;
             Setup.Waves=incoming.Waves;Setup.CampaignWaves=incoming.CampaignWaves;
             BaseHealth=Setup.BaseHealth;Projectiles.Clear();strikes.Clear();
             foreach(var bot in Robots)
@@ -189,7 +189,7 @@ namespace CodingGame.Defense
                 bot.Level=Math.Min(bot.Level,bot.LevelCap);bot.Health=bot.MaxHealth;
                 bot.Guard=bot.MaxGuard;bot.KnockedUntil=0;bot.NextAction=Time;
             }
-            foreach(var enemy in Enemies){enemy.Spec=Setup.RulesConfig.Scale(enemies[enemy.DefinitionIndex],Setup.Stage,WaveIndex);enemy.Health=enemy.Spec.health;enemy.NextAttack=Time;}
+            foreach(var enemy in Enemies){enemy.Spec=Setup.RulesConfig.Scale(enemies[enemy.DefinitionIndex],Setup.Stage,WaveIndex);enemy.Health=enemy.Spec.health;}
             for(int i=0;i<authoredGroups;i++){currentWave[i].Count=Math.Max(groupCounts[i],replacement[i].Count);currentWave[i].Delay=replacement[i].Delay;currentWave[i].Interval=replacement[i].Interval;}
             foreach(var group in currentWave)group.Enemy=Setup.RulesConfig.Scale(enemies[group.DefinitionIndex],Setup.Stage,WaveIndex);
             nextWave=WaveIndex+1<Setup.Waves.Length?ScaledWave(WaveIndex+1):Array.Empty<SpawnGroup>();
@@ -508,18 +508,14 @@ namespace CodingGame.Defense
         // Every action runs on the robot's own numbers (melee and ranged share them but for range); one of the other class
         // runs at reducedStrength and reducedIntervalMultiplier times the cooldown.
         float Strength(RobotState bot, RobotAction action) => Compatibility(bot, action) == ActionCompatibility.Native ? 1 : Setup.RulesConfig.reducedStrength;
+        // No distance: the shooter's inverse-distance bonus was dropped (design decision 2026-11-18).
         public float ActionDamage(RobotState bot, RobotAction action) => bot.Damage * Strength(bot, action);
-        // Distance does not change damage: the shooter's inverse-distance bonus was dropped (design decision 2026-11-18).
-        public float ActionDamage(RobotState bot, RobotAction action, float distance) => ActionDamage(bot, action);
         public float ActionInterval(RobotState bot, RobotAction action) => bot.Interval *
             (Compatibility(bot, action) == ActionCompatibility.Native ? 1 : Setup.RulesConfig.reducedIntervalMultiplier);
         public ActionResult RequestAction(int robotId, RobotAction action, int targetId = 0)
         {
             var bot = FindRobot(robotId);
             if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff) return ActionResult.Unavailable;
-            var compatibility = Compatibility(bot, action);
-            if (compatibility == ActionCompatibility.Ineffective) return bot.LastResult = ActionResult.Ineffective;
-            if (compatibility == ActionCompatibility.Undecided) return bot.LastResult = ActionResult.Undecided;
             bool breaking = action == RobotAction.BreakShield; // its own cooldown, so it can go right before a shot
             if (Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
             float strength = Strength(bot, action);
@@ -538,7 +534,7 @@ namespace CodingGame.Defense
             if (breaking) bot.NextShieldBreak = Time + bot.Spec.shieldBreakInterval; else bot.NextAction = Time + ActionInterval(bot, action);
             bot.Executions++;
             bool whiff = action == RobotAction.Slash && !Enemies.Any(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range);
-            if (!whiff) { bot.ActionsThisWave++; bot.AttacksThisWave++; }
+            if (!whiff) bot.ActionsThisWave++;
             return bot.LastResult = ActionResult.Executed;
         }
         // break_shield(): the shield is gone at once, then a little damage to health (a laser like the shot's, no flight).
@@ -580,7 +576,7 @@ namespace CodingGame.Defense
                 var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration * strength);
                 if (bot.Spec.role == RobotRole.Tank && e.Shield > 0 && !e.Reflecting) { e.Shield = 0; Emit("shield-break", bot.Id, e.Id, e.Position); }
             }
-            Hit(target, ActionDamage(bot, RobotAction.Block, Vector2.Distance(bot.Position, target.Position)), bot.Id, meleeSource: bot);
+            Hit(target, ActionDamage(bot, RobotAction.Block), bot.Id, meleeSource: bot);
             Emit("stun", bot.Id, target.Id, bot.Position, 0, bot.Range);
         }
         void Launch(RobotState bot, RobotSpec profile, float strength, EnemyState target)
@@ -625,7 +621,7 @@ namespace CodingGame.Defense
         }
         void Shoot(RobotState bot, RobotAction action, RobotSpec profile, float strength, EnemyState target)
         {
-            float distance = Vector2.Distance(bot.Position, target.Position), damage = ActionDamage(bot, action, distance);
+            float distance = Vector2.Distance(bot.Position, target.Position), damage = ActionDamage(bot, action);
             if (action == RobotAction.Attack)
             {
                 // 사격형 탄은 날아가서 도착할 때 피해를 줍니다(기획). 도착 시점에 같은 적을 맞힙니다.
@@ -804,7 +800,7 @@ namespace CodingGame.Defense
                 {
                     var spec = g.Enemy.Copy();
                     var e = new EnemyState { Id = nextId++, DefinitionIndex = g.DefinitionIndex, Spec = spec, Health = spec.health, Boss = g.Boss,
-                        Position = Setup.Routes[g.RouteIndex].Points[0], RouteIndex = g.RouteIndex, NextAttack = Time + spec.attackInterval,
+                        Position = Setup.Routes[g.RouteIndex].Points[0], RouteIndex = g.RouteIndex,
                         SpawnedAt = Time, PhaseEnds = Time + spec.reflectOff,
                         NextAbility = Time + spec.abilityInterval * (IsCentipede(spec.type) ? 1 : .5) };
                     if (IsCentipede(spec.type)) (e.Chain = groupChains[i] ??= new Centipede { Stack = spec.type == EnemyType.Stack }).Segments.Add(e);
@@ -825,7 +821,7 @@ namespace CodingGame.Defense
             {
                 var parent = placed[(depth - 1, slot >> 1)]; var spec = root.Spec.Copy();
                 var e = new EnemyState { Id = nextId++, DefinitionIndex = root.DefinitionIndex, Spec = spec, Health = spec.health, Boss = root.Boss,
-                    Position = root.Position, RouteIndex = root.RouteIndex, NextAttack = Time + spec.attackInterval };
+                    Position = root.Position, RouteIndex = root.RouteIndex };
                 e.Node = new TreeNode { Root = root, Parent = parent, Depth = depth, Slot = slot };
                 if ((slot & 1) == 0) parent.Node.Left = e; else parent.Node.Right = e;
                 placed[(depth, slot)] = e; Enemies.Add(e); Spawned++;
@@ -866,7 +862,7 @@ namespace CodingGame.Defense
             if (head.Chain.Segments.Count >= head.Spec.segmentCap) return;
             var tail = head.Chain.Top; var spec = tail.Spec.Copy();
             var e = new EnemyState { Id = nextId++, DefinitionIndex = tail.DefinitionIndex, Spec = spec, Health = spec.health, Position = tail.Position,
-                RouteIndex = tail.RouteIndex, NextPoint = tail.NextPoint, NextAttack = Time + spec.attackInterval, Chain = head.Chain };
+                RouteIndex = tail.RouteIndex, NextPoint = tail.NextPoint, Chain = head.Chain };
             head.Chain.Segments.Add(e); Enemies.Add(e); Spawned++;
             Emit("push", head.Id, e.Id, e.Position, head.Chain.Segments.Count);
         }

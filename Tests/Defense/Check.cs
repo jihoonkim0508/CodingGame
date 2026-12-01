@@ -82,7 +82,7 @@ static class Check
         {
             var direct=new DefenseSimulation(Setup(speed:8));var attacker=Place(direct,role,-8,3);attacker.AutoExecute=false;
             direct.Start();Advance(direct,.2);direct.RequestAction(attacker.Id,attacker.Spec.NativeAction);
-            float expected=100-direct.ActionDamage(attacker,attacker.Spec.NativeAction,Vector2.Distance(attacker.Position,direct.Enemies[0].Position));
+            float expected=100-direct.ActionDamage(attacker,attacker.Spec.NativeAction);
             Assert(direct.Enemies[0].Health==100,"damage waits for the shot to arrive or the sword to pass: "+role);
             Advance(direct,1);
             Assert(direct.Projectiles.Count==0&&Math.Abs(direct.Enemies[0].Health-expected)<.001f,"direct action still hits a fast target that moved on: "+role);
@@ -111,14 +111,10 @@ static class Check
         var reduced = new DefenseSimulation(setup); var trainee = Place(reduced, RobotRole.Utility, -8, 2); trainee.AutoExecute = false;
         reduced.Start(); Advance(reduced, .2); reduced.RequestAction(trainee.Id, RobotAction.Attack); Advance(reduced, 1); // the shot lands on arrival
         Assert(reduced.Enemies[0].Health == 98.75f, "cross-class action uses 25 percent of the damage");
-        bool rejected = false;
-        setup.Permissions = new[] { new ActionPermission { role = RobotRole.Melee, action = RobotAction.Slow, strength = .5f } };
-        try { new DefenseSimulation(setup); } catch (ArgumentException) { rejected = true; }
-        Assert(rejected, "permission rows are no longer taken");
         Assert(Rules.SegmentDistance(new Vector2(0,2), new Vector2(-1,0), new Vector2(1,0)) == 2, "continuous segment distance");
 
         var invalidBounds = Setup(); invalidBounds.Min.X = float.NaN;
-        rejected = false;
+        bool rejected = false;
         try { new DefenseSimulation(invalidBounds); } catch (ArgumentException) { rejected = true; }
         Assert(rejected, "non-finite placement bounds rejected");
         var obstructed = Setup(); obstructed.Obstacles = new[] { new PlacementObstacle { Min = new Vector2(-4,2), Max = new Vector2(-2,4) } };
@@ -170,10 +166,10 @@ static class Check
         TankCheck.Run();
         AuditCheck.Run();
         PlayLogCheck.Run();
-        StageProgressCheck.Run();
         GameDataCheck.Run();
         ClassCheck.Run();
         ReflectorCheck.Run();
         TeamCheck.Run();
+        StageProgressCheck.Run();
     }
 }
