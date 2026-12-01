@@ -8,7 +8,7 @@ namespace CodingGame.Defense
     // minions' kind): between waves the next wave's, while fighting the wave being fought, counting down as its enemies die.
     // The pause and speed buttons show while a wave is fought (speed once the battle allows it). The wave's start (Ready to
     // Running, not a resume) is called over the map with a horn. While the goal bar shows, the panel and the buttons keep
-    // below it (TargetController.Drop).
+    // below it where it reaches over them (TargetController.Drop).
     [DefaultExecutionOrder(1)] // after the goal bar's controller, so the panel keeps below the bar in the same frame
     public sealed class WaveController : MonoBehaviour
     {
@@ -45,7 +45,8 @@ namespace CodingGame.Defense
             if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed(speed + "x"); }
             RefreshCards(sim, fighting);
             bool clear = goal && goal.isActiveAndEnabled;
-            view.Lower(clear ? goal.Drop(view.NextWave, view.NextWaveDrop) : 0, clear ? goal.Drop(view.Combat, view.CombatDrop) : 0);
+            // Both stay up under the header (the user, 2026-12-01) unless a long goal's bar reaches over them.
+            view.Lower(clear ? goal.Drop(view.NextWave, view.NextWaveDrop, true) : 0, clear ? goal.Drop(view.Combat, view.CombatDrop, true) : 0);
         }
 
         void RefreshCards(DefenseSimulation sim, bool fighting)
