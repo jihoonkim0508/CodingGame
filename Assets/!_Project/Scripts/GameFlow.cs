@@ -14,7 +14,8 @@ namespace CodingGame
         // The FadeUI module (UI/Modules/Common/Resources/FadeUI.prefab), made under this canvas before the first scene.
         UI.FadeView fade;
         // The music (Resources/Music, sources and licences in Resources/Music/CREDITS.txt), under the interface sounds, fading
-        // with the screen: title on the title, stage on the map, battle in battle, boss while a boss is out.
+        // with the screen: title on the title, battle on the stage map and in battle (it plays on through the change between
+        // them), boss while a boss is out.
         AudioSource music;
         const float MusicVolume = .55f;
         bool changingScene;
@@ -65,7 +66,7 @@ namespace CodingGame
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name == StageScene) StageMap.StageMapBootstrap.Install(); // the title's buttons: TitleMenuUI's controller
-            PlayMusic(scene.name == TitleScene ? "title" : scene.name == DefenseScene ? "battle" : "stage");
+            PlayMusic(scene.name == TitleScene ? "title" : "battle");
             blackOnly = BlackOnly(scene.name);
             StartCoroutine(FadeInAfterLoad());
         }
