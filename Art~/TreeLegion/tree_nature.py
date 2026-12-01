@@ -10,6 +10,7 @@
 #                        green); the bark and the face stay as painted. Bark is cell 0 (the view's branches use it).
 # Branches are drawn in Unity (DefenseTreeView), parent to child.
 import bpy, bmesh, math, os
+import numpy as np
 from mathutils import Vector, Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,7 +23,7 @@ COL = {  # sRGB hex, the 2차 colours; palette cell = index here
     "groove": "#7c4d33",    # bark groove floors
     "heart": "#4a2c1e",     # knot holes, mouth
     "sprout": "#86d65f",    # the sprout on the head
-    "eye": "#1c1824",
+    "eye": "#4a2c1e",       # the seed eyes, the mouth's colour (their own cell: SupportEnemies finds the face by it)
     "shine": "#ffffff",
     "foliage": "#ffffff",   # tinted in Unity (open #ffd23c, closed #62c25e)
 }
@@ -209,16 +210,131 @@ def on_trunk(z, deg, out=0.0):
     return p + n * out, n
 
 
+# ---------------------------------------------------------------- the seed eyes (시안/이진트리 눈 시안, 7 씨앗 눈: eye_options.py's o7)
+# Each eye is the Poly Pizza "Squash seed" (apelab, CC-BY 3.0, see CREDITS.md) welded and smoothed, round end up, point
+# down, turned 8° so the points lean in; one white shine top-left on it. Modelled in a local face frame (u across, h out of
+# the bark, w up) and wrapped onto the trunk's smooth curve.
+def r_smooth(z):
+    t = (z - TRUNK_BASE) / (TRUNK_SIDE - TRUNK_BASE)
+    return .29 + .1 * math.exp(-t * 7) - .015 * math.sin(math.pi * t)
+
+
+def wrap(me, z0, deg0):
+    """Local (u across, h out, w up) -> on the trunk round the eye centre (z0, deg0). The curve is the trunk's smooth one, sunk
+    by the bark grooves' mean depth at the two eye spots (the same for both, so the eyes match), so eye shapes stay clean."""
+    th0 = math.radians(deg0)
+    off = sum(trunk_radius(z0, math.radians(-90 + s * (deg0 + 90))) for s in (1, -1)) / 2 - r_smooth(z0)
+    rr = r_smooth(z0) + off
+    bm = bmesh.new(); bm.from_mesh(me)
+    for v in bm.verts:
+        u, h, w = v.co
+        th = th0 + u / rr
+        n = Vector((math.cos(th), math.sin(th) / .9, 0)).normalized()
+        v.co = trunk_point(z0 + w, th, r_smooth(z0 + w) + off) + n * h
+    bmesh.ops.reverse_faces(bm, faces=bm.faces[:])   # local (u, h, w) -> world (x, -y, z) is a mirror
+    bm.to_mesh(me); bm.free()
+    return me
+
+
+def load_glb(path):
+    """The glb's meshes as one bmesh (its materials unused: part() repaints every face), welded, largest extent 1."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in before]
+    bm = bmesh.new()
+    for o in new:
+        if o.type == "MESH":
+            me = o.data.copy(); me.transform(o.matrix_world); bm.from_mesh(me); bpy.data.meshes.remove(me)
+    for o in new:
+        bpy.data.objects.remove(o)
+    size = max(max(v.co[i] for v in bm.verts) - min(v.co[i] for v in bm.verts) for i in range(3))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=size * 1e-4)
+    bmesh.ops.transform(bm, matrix=Matrix.Scale(1 / size, 4), verts=bm.verts[:])
+    return bm
+
+
+def islands(bm):
+    seen, out = set(), []
+    for v in bm.verts:
+        if v in seen:
+            continue
+        grp, st = [v], [v]; seen.add(v)
+        while st:
+            x = st.pop()
+            for e in x.link_edges:
+                y = e.other_vert(x)
+                if y not in seen:
+                    seen.add(y); st.append(y); grp.append(y)
+        out.append(grp)
+    return out
+
+
+def subsurf(bm, levels):
+    """A Catmull-Clark subdivision of the bmesh (Blender's modifier); returns a new bmesh."""
+    me = bpy.data.meshes.new("t"); bm.to_mesh(me)
+    for p in me.polygons:
+        p.use_smooth = True
+    ob = bpy.data.objects.new("t", me); bpy.context.scene.collection.objects.link(ob)
+    mod = ob.modifiers.new("m", "SUBSURF"); mod.levels = mod.render_levels = levels
+    out = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
+    bm2 = bmesh.new(); bm2.from_mesh(out); bpy.data.meshes.remove(out)
+    return bm2
+
+
+def tmpl_seed():
+    """Poly Pizza 'Squash seed': one seed, round end up, point down, smoothed, centred on its box, half-extents 1."""
+    bm = load_glb(os.path.join(HERE, "assets", "squash_seed_apelab", "squash_seed_apelab.glb"))
+    keep = set(max(islands(bm), key=len))
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in keep], context="VERTS")
+    P = np.array([v.co[:] for v in bm.verts]); c = P.mean(0)
+    _, V = np.linalg.eigh(np.cov((P - c).T))
+    W, N = Vector(V[:, 1]), Vector(V[:, 0])   # middle and shortest axes
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(-Vector(c)), verts=bm.verts[:])
+    bmesh.ops.transform(bm, matrix=Matrix((W, N, W.cross(N))).to_4x4(), verts=bm.verts[:])   # long axis -> w (up), thin -> h
+    zs = [v.co.z for v in bm.verts]; z0, z1 = min(zs), max(zs)
+
+    def width(a, b):
+        x = [v.co.x for v in bm.verts if a <= v.co.z <= b]
+        return (max(x) - min(x)) if len(x) > 1 else 0
+    if width(z1 - .25 * (z1 - z0), z1) < width(z0, z0 + .25 * (z1 - z0)):   # the point is the narrow end: put it down
+        bmesh.ops.transform(bm, matrix=Matrix.Rotation(math.pi, 4, "Y"), verts=bm.verts[:])
+    bm2 = subsurf(bm, 2); bm.free()
+    lo = Vector([min(v.co[i] for v in bm2.verts) for i in range(3)]); hi = Vector([max(v.co[i] for v in bm2.verts) for i in range(3)])
+    k = (hi - lo) / 2
+    bmesh.ops.transform(bm2, matrix=Matrix.Diagonal((1 / k.x, 1 / k.y, 1 / k.z, 1)) @ Matrix.Translation(-(lo + hi) / 2), verts=bm2.verts[:])
+    return bm2
+
+
+def seed_eye(s, seed):
+    """The eye at -90 + s*17° (s = 1: the viewer's right): the seed (mirrored for the left) and its shine, on the trunk."""
+    bm = seed.copy()
+    M = Matrix.Translation((0, -.004, 0)) @ Matrix.Rotation(math.radians(8), 4, "Y") @ Matrix.Diagonal((.042, .02, .074, 1))
+    if s < 0:
+        M = Matrix.Diagonal((-1, 1, 1, 1)) @ M
+    bmesh.ops.transform(bm, matrix=M, verts=bm.verts[:])
+    if s < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    for f in bm.faces:
+        f.material_index = MAT_KEYS.index("eye"); f.smooth = True
+    me = bpy.data.meshes.new("seed"); bm.to_mesh(me); bm.free()
+    c = Vector((-.014 + s * .004, .012, .03))   # as eye_options.py's E(c, r, "shine", 12, 6): turned 12°, 6 segments, 12 rings
+    shine = sphere(c, (.016, .006, .018), "shine", 6, 12)
+    shine.transform(Matrix.Translation(c) @ Matrix.Rotation(math.radians(-12), 4, "Y") @ Matrix.Translation(-c))
+    return [wrap(me, 1.05, -90 + s * 17), wrap(shine, 1.05, -90 + s * 17)]
+
+
 def build_root():
-    """The trunk with its face (big round eyes with a shine, bark brows, a small mouth), knots, a sprout on top."""
+    """The trunk with its face (seed eyes with a shine, bark brows, a small mouth), knots, a sprout on top."""
     m = [trunk()]
+    seed = tmpl_seed()
     for s in (1, -1):
         deg = -90 + s * 17
-        e, n = on_trunk(1.05, deg, -.012)
-        m.append(sphere(e, (.052, .035, .082), "eye", 24, 12))
-        m.append(sphere(e + n * .032 + Vector((-.018, 0, .03)), (.019, .012, .022), "shine", 12, 6))
+        _, n = on_trunk(1.05, deg, -.012)
+        m += seed_eye(s, seed)
         b, _ = on_trunk(1.16, -90 + s * 19, .0)
         m.append(leaf(b - Vector((s * .06, 0, -.02)), Vector((s, 0, .3)), .13, .035, "barkdark", up=n, bend=0))
+    seed.free()
     mo, n = on_trunk(.93, -90, -.01)
     m.append(sphere(mo, (.04, .02, .022), "heart", 16, 8))
     for z, deg, size in ((.66, -20, .9), (.82, 160, .8), (.5, 70, .7)):   # knots

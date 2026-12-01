@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace CodingGame.Defense
@@ -69,8 +68,8 @@ namespace CodingGame.Defense
             battleCamera.fieldOfView = Mathf.Lerp(fromFov, fov, t);
         }
 
-        // The player's camera (2026-11-25): the mouse wheel dollies toward the cursor, WASD, the arrows and the screen's edges
-        // pan over the ground. Targets move at once; the camera follows them a hair behind (SmoothDamp .1 s; the zoom .11 s,
+        // The player's camera (2026-11-25): the mouse wheel dollies toward the cursor, WASD and the arrows pan over the ground
+        // (the screen's edges no longer pan, 2026-12-01). Targets move at once; the camera follows them a hair behind (SmoothDamp .1 s; the zoom .11 s,
         // 2026-11-28: '줌 러프 어지럽다 0.11초로') on unscaled time,
         // so pause and 2x/3x do not change it. Zoomed all the way out it is the authored view, which frames the whole map; the
         // centre of the view may wander as far over the map as the zoom shows less of it.
@@ -79,11 +78,11 @@ namespace CodingGame.Defense
         // A drag is not smoothed ('러프 없애봐'): the ground stays under the cursor every frame and nothing glides after release.
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
         // text fields, menus, the lesson's locks and the pointer over UI); drag: nothing blocks a held drag.
-        public Func<(bool keys, bool wheel, bool edge, bool drag)> Gate;
-        // Recordings (ScreenTour) lock out the real mouse and keyboard, whose pointer may rest on the Game view's edge.
+        public Func<(bool keys, bool wheel, bool drag)> Gate;
+        // Recordings (ScreenTour) lock out the real mouse and keyboard.
         public static bool InputLocked;
         public const float MinDistance = .42f, MaxDistance = 1f; // of the home view's distance to the ground
-        const float SmoothSeconds = .1f, ZoomSeconds = .11f, EdgePixels = 16, WheelStep = .88f, PanSpeed = .85f;
+        const float SmoothSeconds = .1f, ZoomSeconds = .11f, WheelStep = .88f, PanSpeed = .85f;
         public const float DragPixels = 7;
         Vector3 pan, panTarget, panVelocity;
         float dolly, dollyTarget, dollyVelocity;
@@ -101,7 +100,7 @@ namespace CodingGame.Defense
         public bool Panned => pan.sqrMagnitude > .01f || dolly > .05f;
         void Steer()
         {
-            var (keys, wheelOn, edge, drag) = Gate != null && !InputLocked ? Gate() : (!InputLocked, !InputLocked, !InputLocked, !InputLocked);
+            var (keys, wheelOn, drag) = Gate != null && !InputLocked ? Gate() : (!InputLocked, !InputLocked, !InputLocked);
             float dt = Time.unscaledDeltaTime;
             var keyboard = Keyboard.current; var mouse = Mouse.current;
             Vector2 move = Vector2.zero;
@@ -118,11 +117,6 @@ namespace CodingGame.Defense
                 DragPan(mouse, at, wheelOn, drag);
                 if (at.x >= 0 && at.y >= 0 && at.x <= Screen.width && at.y <= Screen.height)
                 {
-                    if (edge && Application.isFocused && held == null) // a pointer left on the edge while the game is in the background stays put
-                    {
-                        if (at.x <= EdgePixels) move.x -= 1; else if (at.x >= Screen.width - EdgePixels) move.x += 1;
-                        if (at.y <= EdgePixels) move.y -= 1; else if (at.y >= Screen.height - EdgePixels) move.y += 1;
-                    }
                     float wheel = mouse.scroll.ReadValue().y;
                     if (wheelOn && Mathf.Abs(wheel) > .01f) ZoomAt(at, wheel > 0 ? WheelStep : 1 / WheelStep); // a notch a step, whatever its units
                 }
@@ -193,18 +187,6 @@ namespace CodingGame.Defense
                 return lo > hi ? 0 : Mathf.Clamp(c + v, lo, hi) - c;
             }
             return new Vector3(Axis(centre.x, value.x, half.x, area.min.x, area.max.x), 0, Axis(centre.z, value.z, half.z, area.min.z, area.max.z));
-        }
-        // UI the pointer is over that takes the pointer itself (buttons, fields, scroll views, the code area): the wheel and
-        // the edge pan leave it alone. Plain HUD plates (the top bar along the screen's edge) do not count for the edge.
-        static readonly System.Collections.Generic.List<RaycastResult> hits = new System.Collections.Generic.List<RaycastResult>();
-        public static bool PointerOnInteractiveUI(Vector2 screen)
-        {
-            var events = EventSystem.current; if (!events) return false;
-            hits.Clear(); events.RaycastAll(new PointerEventData(events) { position = screen }, hits);
-            foreach (var hit in hits)
-                if (hit.gameObject.GetComponentInParent<UnityEngine.UI.Selectable>() || hit.gameObject.GetComponentInParent<UnityEngine.UI.ScrollRect>() ||
-                    hit.gameObject.GetComponentInParent<IScrollHandler>() != null || hit.gameObject.GetComponentInParent<IDragHandler>() != null) return true;
-            return false;
         }
     }
 }

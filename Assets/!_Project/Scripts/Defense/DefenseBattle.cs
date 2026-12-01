@@ -995,9 +995,9 @@ namespace CodingGame.Defense
             RefreshHUD();
         }
         // The player's camera (DefenseSelectionCamera): the keys pan unless something takes the keyboard (the code panel, a
-        // text field, a menu, the start check, a lesson's lock); the wheel zooms unless the pointer is on UI; the screen's edges
-        // pan unless the pointer is on UI that takes it (buttons, the code area, scroll views); a drag goes on over anything.
-        (bool keys, bool wheel, bool edge, bool drag) CameraInput()
+        // text field, a menu, the start check, a lesson's lock); the wheel zooms unless the pointer is on UI; a drag goes on
+        // over anything.
+        (bool keys, bool wheel, bool drag) CameraInput()
         {
             if (Simulation == null || HelpOpen || DeveloperMode || inventoryUI.IsOpen || playerHUD.MenuOpen || playerHUD.ConfirmOpen ||
                 TutorialBlocksInput || tutorial && tutorial.DialogueInputCaptured) return default;
@@ -1006,7 +1006,7 @@ namespace CodingGame.Defense
             bool typing = focus && focus.TryGetComponent<TMP_InputField>(out var field) && field.isFocused;
             var mouse = Mouse.current; var at = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
             bool onDev = devWindow && devWindow.HasPointer(at);
-            return (!typing, !onDev && !eventSystem.IsPointerOverGameObject(), !onDev && !DefenseSelectionCamera.PointerOnInteractiveUI(at), true);
+            return (!typing, !onDev && !eventSystem.IsPointerOverGameObject(), true);
         }
         void CancelPlacement()
         {
