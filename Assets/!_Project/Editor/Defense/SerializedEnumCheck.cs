@@ -15,7 +15,7 @@ namespace CodingGame.Defense.Editor
     // both appended) silently turns one block or enemy into another. This reads them back by what they show:
     // - each palette block's header text holds its kind's Python (`shoot(`, `while`, `or` ...), and a block or inventory row
     //   PaletteBlocks named after its kind is that kind;
-    // - each 도감 entry's title names its kind;
+    // - each 도감 entry's title names its kind, its example compiles, and the entries are the blocks the campaign hands out;
     // - each EnemyDefinition asset's type is the one its file name says;
     // - each campaign lesson's clear reward is GameData/Award.md's row for that wave.
     // Batchmode: -executeMethod CodingGame.Defense.Editor.SerializedEnumCheck.Run (TestResults/Editor/serialized-enums.log).
@@ -88,15 +88,29 @@ namespace CodingGame.Defense.Editor
             }
             var help = Object.FindObjectsByType<DefenseBlockHelp>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var entries = new SerializedObject(help).FindProperty("entries");
+            var helped = new List<BlockKind>();
+            // Each 도감 example must read in the Python tab and compile: as a robot's code beside a team board with jobs and
+            // priority, or as the board itself when it starts `# 팀 보드`.
+            PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}"), out var board);
             for (int i = 0; i < entries.arraySize; i++)
             {
                 var entry = entries.GetArrayElementAtIndex(i);
                 var kind = (BlockKind)entry.FindPropertyRelative("kind").intValue; string title = entry.FindPropertyRelative("title").stringValue;
                 var button = entry.FindPropertyRelative("button").objectReferenceValue as Component;
                 log.AppendLine($"help {(int)kind,2} {kind,-15} {title}");
+                helped.Add(kind);
                 if (!Enum.IsDefined(typeof(BlockKind), kind)) failures.Add($"help: '{title}' has no kind ({(int)kind})");
                 if (Titled.TryGetValue(kind, out var token) && !title.Contains(token)) failures.Add($"help: {kind} ({(int)kind}) is titled '{title}'");
                 if (button && Named(button.name, out var named) && named != kind) failures.Add($"help: button '{button.name}' holds {kind}");
+                string example = entry.FindPropertyRelative("example").stringValue;
+                try
+                {
+                    var blocks = PythonTreeParser.Parse(example);
+                    if (example.StartsWith("# 팀 보드", StringComparison.Ordinal)) PythonTreeCompiler.CompileBoard(blocks, out _);
+                    else PythonTreeCompiler.Compile("example", blocks, board);
+                    log.AppendLine($"help {kind} example compiles ({example.Split('\n').Length} lines)");
+                }
+                catch (Exception error) { failures.Add($"help: {kind} example does not compile: {error.Message}\n{example}"); }
             }
             var inventory = Object.FindObjectsByType<InventoryView>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var slots = new SerializedObject(inventory).FindProperty("blockSlots");
@@ -127,6 +141,11 @@ namespace CodingGame.Defense.Editor
                 string asset = Of(lesson.rewards.Select(b => (b.kind, b.count))), table = Of(award?.Blocks ?? new List<(BlockKind, int)>());
                 if (asset != table) failures.Add($"campaign {lesson.stage}-{lesson.wave}: rewards {asset} but Award.md says {table}");
             }
+            // The 도감 has an entry for every block the campaign hands out and none for a block it never does (the guide lists
+            // only blocks the player owns, so such an entry would never show).
+            var given = new HashSet<BlockKind>(campaign.progression.lessons.SelectMany(l => l.blocks.Concat(l.rewards)).Select(b => DefenseProgression.Canonical(b.kind)));
+            foreach (var kind in given.Except(helped.Select(DefenseProgression.Canonical))) failures.Add($"help: no entry for {kind}, which the campaign hands out");
+            foreach (var kind in helped.Where(k => !given.Contains(DefenseProgression.Canonical(k)))) failures.Add($"help: an entry for {kind}, which the campaign never hands out");
             // The tutorial's bindings as TutorialInputBridge.Initialize takes them: a bad one turns the whole tutorial off.
             foreach (var bridge in Object.FindObjectsByType<TutorialInputBridge>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
