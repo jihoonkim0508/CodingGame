@@ -94,6 +94,7 @@ namespace CodingGame.Defense
         readonly List<Transform> dropViews = new List<Transform>();
         readonly DefenseProjectileVisuals projectileViews = new DefenseProjectileVisuals();
         bool bossEntranceStarted, bossCameraRestored;
+        bool bossMusic; // the boss track plays while a boss is on the map
         readonly HashSet<int> liveIds = new HashSet<int>();
         readonly List<int> goneIds = new List<int>();
         [SerializeField, HideInInspector] DefenseBossWarning bossWarning; // baked in the scene (Tools/Optimize/128 Bake Battle UI)
@@ -1187,6 +1188,8 @@ namespace CodingGame.Defense
                 view.TickVisual(elapsed); view.SetPace(pace);
                 view.ShowHealth(enemy, battleCamera.transform.rotation);
             }
+            bool boss = false; foreach (var e in Simulation.Enemies) boss |= e.Active && e.Boss;
+            if (boss != bossMusic) GameFlow.PlayMusic((bossMusic = boss) ? "boss" : "stage");
         }
         string CompatibilityText(RobotState bot)
         {

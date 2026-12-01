@@ -13,8 +13,8 @@ namespace CodingGame
         static GameFlow instance;
         // The FadeUI module (UI/Modules/Common/Resources/FadeUI.prefab), made under this canvas before the first scene.
         UI.FadeView fade;
-        // The title's music (Resources/Music/title, CC0: Resources/Music/CREDITS.txt), under the interface sounds; it plays only on
-        // the title and fades with the screen.
+        // The music (Resources/Music, CC0: Resources/Music/CREDITS.txt), under the interface sounds, fading with the screen: title
+        // on the title, stage on the map and in battle (it plays on through the change between them), boss while a boss is out.
         AudioSource music;
         const float MusicVolume = .55f;
         bool changingScene;
@@ -51,7 +51,6 @@ namespace CodingGame
             fade = module ? Instantiate(module, transform, false).GetComponent<UI.FadeView>() : null;
             music = VolumeSettings.Route(gameObject.AddComponent<AudioSource>());
             music.loop = true; music.playOnAwake = false; music.spatialBlend = 0; music.volume = 0;
-            music.clip = Resources.Load<AudioClip>("Music/title");
 
             // Subscribed before the first scene loads, so this also fires for it.
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -66,10 +65,17 @@ namespace CodingGame
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name == StageScene) StageMap.StageMapBootstrap.Install(); // the title's buttons: TitleMenuUI's controller
-            if (scene.name != TitleScene) music.Stop();
-            else if (music.clip && !music.isPlaying) music.Play();
+            PlayMusic(scene.name == TitleScene ? "title" : "stage");
             blackOnly = BlackOnly(scene.name);
             StartCoroutine(FadeInAfterLoad());
+        }
+
+        // From the start of the track named, unless it is the one playing already.
+        public static void PlayMusic(string name)
+        {
+            var clip = instance ? Resources.Load<AudioClip>("Music/" + name) : null;
+            if (!clip || instance.music.clip == clip) return;
+            instance.music.clip = clip; instance.music.Play();
         }
 
         // Loading screen: true while the screen is covered for a scene change. Intros that run on their own clock (the map's
