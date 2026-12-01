@@ -109,6 +109,14 @@ namespace CodingGame.Defense.Editor
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Play 중에는 편집용으로 열 수 없습니다. Play 종료 후 다시 시도하세요.");
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(path);
         }
+        // Opening a scene alone (OpenSceneMode.Single, or a new scene) drops the open scenes' unsaved edits without asking. The
+        // editor tools that do so call this first: outside batchmode the user saves them, or cancels and the tool stops here.
+        public static void SaveSceneEdits(string opening)
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                throw new OperationCanceledException("취소: 저장하지 않은 씬 편집을 그대로 두고 " + opening + "을(를) 열지 않았습니다.");
+        }
+        public static Scene OpenSceneAlone(string path) { SaveSceneEdits(path); return EditorSceneManager.OpenScene(path, OpenSceneMode.Single); }
         public static void Stop() => EditorApplication.isPlaying = false;
         // Back to a fresh install: every saved value lives in PlayerPrefs (cleared stages), so all of it goes.
         public static void ResetSaveData()

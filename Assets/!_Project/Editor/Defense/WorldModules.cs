@@ -35,7 +35,7 @@ namespace CodingGame.Defense.Editor
 
         public static void PlaceAll()
         {
-            var scene = EditorSceneManager.OpenScene(DefenseScene, OpenSceneMode.Single);
+            var scene = DevTest.OpenSceneAlone(DefenseScene);
             var battle = All<DefenseBattle>(scene).Single();
             PlaceCamera(scene, battle);
             PlaceCore(scene, battle);
@@ -156,9 +156,9 @@ namespace CodingGame.Defense.Editor
         // sits on its map here.
         public static void BuildMapsScene()
         {
-            var defense = EditorSceneManager.OpenScene(DefenseScene, OpenSceneMode.Single);
+            var defense = DevTest.OpenSceneAlone(DefenseScene);
             Check(EditorSceneManager.SaveScene(defense, MapsScene, true), MapsScene + " not saved");
-            var scene = EditorSceneManager.OpenScene(MapsScene, OpenSceneMode.Single);
+            var scene = DevTest.OpenSceneAlone(MapsScene);
             var modules = new[] { ("BattleCamera", CameraPrefab), ("Map", WorkshopPrefab), ("Stage1Map", StageOnePrefab), ("Core", CorePrefab) };
             var placed = modules.Select(m => All<Transform>(scene).Single(t => Instance(t.gameObject, m.Item2))).ToArray();
             var boxes = new List<GameObject>();
@@ -190,6 +190,7 @@ namespace CodingGame.Defense.Editor
         public static void ShootEditScenes()
         {
             const string into = "TestResults/Editor/edit-mode";
+            DevTest.SaveSceneEdits("the edit scenes"); // each is opened alone below
             Directory.CreateDirectory(into);
             var scenes = new Queue<string>(new[] { UIScreenModules.RobotsScene, UIScreenModules.EnemiesScene, MapsScene });
             var view = EditorWindow.GetWindow<SceneView>(); view.position = new Rect(0, 0, 1920, 1080);

@@ -23,7 +23,7 @@ namespace CodingGame.Defense.Editor
         public static void Add()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play 종료 후 실행하세요.");
-            var scene = EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
+            var scene = DevTest.OpenSceneAlone(Scene);
             var panel = Object.FindObjectsByType<CommandCodingPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var so = new SerializedObject(panel);
             var palette = so.FindProperty("palette");

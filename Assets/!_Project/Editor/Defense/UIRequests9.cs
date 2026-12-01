@@ -69,7 +69,7 @@ namespace CodingGame.Defense.Editor
             }
             finally { PrefabUtility.UnloadPrefabContents(prefab); }
 
-            EditorSceneManager.OpenScene(TitleScene);
+            DevTest.OpenSceneAlone(TitleScene);
             var titles = Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Check(titles.Length > 0 && titles.All(t => t.font == jalnan && (t.fontStyle & FontStyles.Bold) == 0), "104 title texts in Jalnan, not bold");
             var titleButtons = Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -87,7 +87,7 @@ namespace CodingGame.Defense.Editor
             StageProgress.ResetAll(3);
             Check(StageProgress.GetState(2) == StageState.Locked && StageProgress.BestStars(1) == 0, "110 a new run starts from stage 1");
 
-            EditorSceneManager.OpenScene(Scene);
+            DevTest.OpenSceneAlone(Scene);
             var robots = Canvas("PlayerCanvas").Find("Deck/Robots").GetComponentsInChildren<Button>(true);
             Check(robots.Length == Rules.RoleCount && robots.All(b => b.GetComponent<LearningRobotBadge>() && b.image.sprite &&
                 b.image.sprite.name == "RobotCardBlue"), "99 robot cards use the updated art frames and role badges");

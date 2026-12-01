@@ -34,7 +34,7 @@ namespace CodingGame.Defense.Editor
         const string Scenes = "Assets/!_Project/Scenes/", Mixer = "Assets/!_Project/Resources/Audio/GameMixer.mixer";
         public const string EscMenuPrefab = Folder + "/EscMenuUI.prefab", TargetPrefab = Folder + "/TargetUI.prefab";
 
-        static Scene Open(string name) => EditorSceneManager.OpenScene(Scenes + name + ".unity", OpenSceneMode.Single);
+        static Scene Open(string name) => DevTest.OpenSceneAlone(Scenes + name + ".unity");
         static void Save(Scene scene) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); }
         static T[] All<T>(Scene scene) where T : Component => scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).ToArray();
         static RectTransform Stretch(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, .5f); r.anchoredPosition = Vector2.zero; r.sizeDelta = Vector2.zero; return r; }
@@ -366,6 +366,7 @@ namespace CodingGame.Defense.Editor
         // from their subfolders, UIScreenModules, behind the rest; Battle), each still its own box.
         public static void BuildEditingScene()
         {
+            DevTest.SaveSceneEdits(EditingScene);
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             camera.tag = "MainCamera"; camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(.12f, .16f, .24f); camera.orthographic = true;

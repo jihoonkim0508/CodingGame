@@ -24,7 +24,7 @@ namespace CodingGame.Defense.Editor
         public static void ApplyAllFive()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play 종료 후 적용하세요.");
-            EditorSceneManager.OpenScene("Assets/!_Project/Scenes/Defense.unity", OpenSceneMode.Single);
+            DevTest.OpenSceneAlone("Assets/!_Project/Scenes/Defense.unity"); // the Verify menus come through here too
             Debug.Log(Run());
         }
 
