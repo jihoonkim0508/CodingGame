@@ -10,7 +10,7 @@ using Point = System.Numerics.Vector2;
 
 public static class CampaignFiveStagesCheck
 {
-    static BlockKind Action(RobotRole role) => new[] { BlockKind.Buff, BlockKind.Slash, BlockKind.Block, BlockKind.Boom, BlockKind.Shot, BlockKind.Slow }[(int)role];
+    static BlockKind Action(RobotRole role) => DefenseProgression.ActionBlock(Rules.NativeAction(role));
     static float Coverage(DefenseSimulation sim, RobotSpec spec, Point p)
     {
         float score=0;

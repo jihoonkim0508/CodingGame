@@ -64,7 +64,7 @@ static class AuditCheck
         sim.Start();
         var early = new List<string>();
         for (int i = 0; i < 120; i++) { sim.Advance(1.0 / 60); early.AddRange(watcher.Poll(sim)); }
-        Assert(other.AttacksThisWave > 0 && teacher.AttacksThisWave == 0, "setup: only the other robot attacked");
+        Assert(other.ActionsThisWave > 0 && teacher.ActionsThisWave == 0, "setup: only the other robot attacked");
         Assert(!early.Contains(TutorialSignals.FirstAttack), "FirstAttack fired for another robot's attack");
         var result = sim.RequestAction(teacher.Id, RobotAction.Attack);
         Assert(result == ActionResult.Executed, "setup: the teaching robot attacks: " + result);

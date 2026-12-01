@@ -109,6 +109,14 @@ namespace CodingGame.Defense.Editor
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Play 중에는 편집용으로 열 수 없습니다. Play 종료 후 다시 시도하세요.");
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(path);
         }
+        // Opening a scene alone (OpenSceneMode.Single, or a new scene) drops the open scenes' unsaved edits without asking. The
+        // editor tools that do so call this first: outside batchmode the user saves them, or cancels and the tool stops here.
+        public static void SaveSceneEdits(string opening)
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                throw new OperationCanceledException("취소: 저장하지 않은 씬 편집을 그대로 두고 " + opening + "을(를) 열지 않았습니다.");
+        }
+        public static Scene OpenSceneAlone(string path) { SaveSceneEdits(path); return EditorSceneManager.OpenScene(path, OpenSceneMode.Single); }
         public static void Stop() => EditorApplication.isPlaying = false;
         // Back to a fresh install: every saved value lives in PlayerPrefs (cleared stages), so all of it goes.
         public static void ResetSaveData()
@@ -202,7 +210,7 @@ namespace CodingGame.Defense.Editor
                 if (s.completionSignal != TutorialSignals.ProgramMatches) continue;
                 var bot = sim.Robots.OrderBy(r => r.Id).ElementAtOrDefault(s.robotIndex < 0 ? roles.Count + s.robotIndex : s.robotIndex);
                 if (bot == null || coded.Contains(bot.Id)) continue;
-                try { sim.ApplyProgram(bot.Id, "robot_" + bot.Id, TutorialAnswers.Parse(s.expectedCode)); }
+                try { sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse(s.expectedCode)); }
                 catch (FormatException e) { Debug.LogWarning($"튜토리얼 코드 복원 실패 ({stage}-{wave} 로봇 {bot.Id}): {e.Message}"); }
             }
         }
@@ -393,7 +401,7 @@ namespace CodingGame.Defense.Editor
                 s.robotStock = sim.RobotInventory.Select(p => $"{p.Key}:{p.Value}").ToArray();
                 s.blockStock = sim.Inventory.Select(p => $"{p.Key}:{p.Value}").ToArray();
                 s.robots = sim.Robots.Select(r => new RobotInfo { id = r.Id, level = r.Level, role = r.Spec.role.ToString(), health = r.Health ?? -1, x = r.Position.X, y = r.Position.Y,
-                    attacks = r.AttacksThisWave, lastResult = r.LastResult.ToString(), fault = r.Program?.Fault, code = r.Program?.Source }).ToArray();
+                    attacks = r.ActionsThisWave, lastResult = r.LastResult.ToString(), fault = r.Program?.Fault, code = r.Program?.Source }).ToArray();
             }
             return JsonUtility.ToJson(s, true);
         }

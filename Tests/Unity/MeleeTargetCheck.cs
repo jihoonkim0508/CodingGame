@@ -19,9 +19,9 @@ foreach (var kind in kinds)
     catch (System.FormatException) { rejected = true; }
     check(rejected, "Reject numeric target: " + kind);
 }
-System.Func<int, CodingGame.Defense.DefenseSimulation> make = limit => {
+System.Func<CodingGame.Defense.DefenseSimulation> make = () => {
     var sim = new CodingGame.Defense.DefenseSimulation(new CodingGame.Defense.BattleSetup {
-        FunctionRepeatLimit = limit, Min = new System.Numerics.Vector2(-20,-20), Max = new System.Numerics.Vector2(20,20),
+        Min = new System.Numerics.Vector2(-20,-20), Max = new System.Numerics.Vector2(20,20),
         ActionProfiles = System.Enum.GetValues(typeof(CodingGame.Defense.RobotRole)).Cast<CodingGame.Defense.RobotRole>()
             .Select(role => new CodingGame.Defense.RobotSpec { role=role, range=3, damage=10, interval=.1f }).ToArray(),
         Routes = new[] { new CodingGame.Defense.Route(new[] { new System.Numerics.Vector2(-10,0), new System.Numerics.Vector2(10,0) }, 1) },
@@ -31,7 +31,7 @@ System.Func<int, CodingGame.Defense.DefenseSimulation> make = limit => {
         Spec = new CodingGame.Defense.RobotSpec { role = CodingGame.Defense.RobotRole.Melee, range = 3, damage = 10, interval = .1f } });
     sim.Start(); return sim;
 };
-var battle = make(5);
+var battle = make();
 var points = new[] { new System.Numerics.Vector2(2,0), new System.Numerics.Vector2(1,1), new System.Numerics.Vector2(0,3),
     new System.Numerics.Vector2(-1,0), new System.Numerics.Vector2(4,0) };
 for (int i=0;i<points.Length;i++) battle.Enemies.Add(new CodingGame.Defense.EnemyState { Id=200+i, Position=points[i], Health=100, Spec=new CodingGame.Defense.EnemySpec() });
@@ -41,29 +41,19 @@ check(battle.Enemies.Take(4).All(e=>e.Health==90),"Same damage all the way round
 check(battle.Enemies[4].Health==100,"Outside range untouched");
 check(battle.Events.Count(e=>e.Kind=="slash")==1 && battle.Events.Count(e=>e.Kind=="hit")==4,"One slash visual, one hit per victim");
 check(battle.Events.Single(e=>e.Kind=="slash").Origin==System.Numerics.Vector2.Zero,"Robot-centered slash origin");
-foreach (int limit in new[]{5,1})
-{
-    var sim=make(limit); var bot=sim.Robots[0];
-    sim.Enemies.Add(new CodingGame.Defense.EnemyState { Id=200,Position=new System.Numerics.Vector2(2,0),Health=10000,Spec=new CodingGame.Defense.EnemySpec() });
-    bot.Program=new CodingGame.Defense.DefenseProgram("robot",new[]{new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Slash)});
-    for(int i=0;i<600;i++) { bot.NextAction=0; bot.Program.Tick(sim,bot); }
-    check(bot.Executions==limit && bot.Program.CompletedRuns==limit,"Function execution limit "+limit);
-}
-var unlock=make(5);unlock.Setup.PlayerFlow=true;unlock.Setup.Stage=1; // player-flow limit comes from the stage: round(1 * 5.25)
-check(unlock.FunctionRepeatLimit==5,"Before loop unlock");unlock.GrantBlock(CodingGame.BlockCoding.BlockKind.For,1);
-check(unlock.FunctionRepeatLimit==1,"After loop unlock");
-var loopSim=make(1);var loopBot=loopSim.Robots[0];
+var loopSim=make();var loopBot=loopSim.Robots[0];
 loopSim.Enemies.Add(new CodingGame.Defense.EnemyState { Id=200,Position=new System.Numerics.Vector2(2,0),Health=10000,Spec=new CodingGame.Defense.EnemySpec() });
 var loop=new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.For,"",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Number,"10"));
 loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Slash));
 loopBot.Program=new CodingGame.Defense.DefenseProgram("robot",new[]{loop});
+check(loopBot.Program.Invoke(),"The function is called"); // a function runs only when called (2026-11-05)
 for(int i=0;i<600;i++){loopBot.NextAction=0;loopBot.Program.Tick(loopSim,loopBot);}
 check(loopBot.Executions==10 && loopBot.Program.CompletedRuns==1,"User loop runs ten attacks in one function invocation");
-var turned=make(5);turned.Robots[0].Position=new System.Numerics.Vector2(4,5);
+var turned=make();turned.Robots[0].Position=new System.Numerics.Vector2(4,5);
 turned.Enemies.Add(new CodingGame.Defense.EnemyState { Id=200,Position=new System.Numerics.Vector2(4,3),Health=100,Spec=new CodingGame.Defense.EnemySpec() });
 turned.Enemies.Add(new CodingGame.Defense.EnemyState { Id=201,Position=new System.Numerics.Vector2(4,7),Health=100,Spec=new CodingGame.Defense.EnemySpec() });
 turned.RequestAction(100,CodingGame.Defense.RobotAction.Slash,200); turned.Advance(.1);
 check(turned.Enemies[0].Health==90 && turned.Enemies[1].Health==90,"The spin cuts enemies on both sides of a moved robot");
 check(turned.Events.Single(e=>e.Kind=="slash").Origin==turned.Robots[0].Position,"Moved robot remains slash pivot");
 if(failures.Count>0)throw new System.Exception(string.Join("; ",failures));
-return "PASS: four target signatures/type checks, 360-degree equal-damage spin, visual event, 5/1 function limits";
+return "PASS: four target signatures/type checks, 360-degree equal-damage spin, visual event, a user loop in one call";

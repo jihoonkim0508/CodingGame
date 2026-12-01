@@ -42,7 +42,7 @@ static class Check
         sim.ApplyProgram(robot.Id, "condition_example", Program(op)); sim.Start();
         for (int i = 0; i < 180; i++) sim.Advance(1.0 / 60);
         Require(robot.Program.Fault == null, robot.Program.Fault);
-        return robot.AttacksThisWave;
+        return robot.ActionsThisWave;
     }
     // 2-3's road: enemies of 13 health (two swings), 2.7/s, 3 s apart, pass a warrior 2.6 off the road; the first one enters
     // `lag` seconds later, so the swings at air fall at a different moment. Returns the kills.

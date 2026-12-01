@@ -237,20 +237,22 @@ public static class BattleAuditCheck
         Require(preview.PreviewSimulation != demo, "the demo did not start over once the enemies were past");
     }
 
-    // A3b. New code starts the demo robot clean, as applying code does in the battle: a tank that was blocking under
-    // block(enemy) stops when its code is emptied. (The program was swapped in place and the old code's state stayed.)
+    // A3b. New code starts the demo robot clean, as applying code does in the battle: a tank that has run block(enemy) on
+    // the enemies it holds starts a new demo when its code is emptied, with no run counted and nobody held. (The program was
+    // swapped in place and the old code's state stayed.) The tank holds the road by its role (DefenseSimulation.TryBlock).
     static Task NewCodeStartsDemoClean(DefenseBattle battle)
     {
-        var preview = OpenPreview(battle, RobotRole.Melee, new CodeBlock(BlockKind.Block, "0", new CodeBlock(BlockKind.NearestEnemy)));
+        var preview = OpenPreview(battle, RobotRole.Tank, new CodeBlock(BlockKind.Block, "0", new CodeBlock(BlockKind.NearestEnemy)));
         var demo = preview.PreviewSimulation; var tank = demo.Robots[0];
-        Play(preview, demo, 6, () => tank.BlockingEnabled && demo.Enemies.Any(e => e.BlockedBy == tank.Id));
-        Require(preview.PreviewSimulation == demo && tank.BlockingEnabled && demo.Enemies.Any(e => e.BlockedBy == tank.Id), "setup: the demo tank never held an enemy");
+        Play(preview, demo, 6, () => tank.Executions > 0 && demo.Enemies.Any(e => e.BlockedBy == tank.Id));
+        Require(preview.PreviewSimulation == demo && tank.Executions > 0 && demo.Enemies.Any(e => e.BlockedBy == tank.Id),
+            "setup: the demo tank never held an enemy and ran block(enemy)");
         battle.Simulation.ApplyProgram(battle.SelectedId, "robot_" + battle.SelectedId, Array.Empty<CodeBlock>());
         Step(preview);
         var now = preview.PreviewSimulation; var bot = now.Robots[0];
         int held = now.Enemies.Count(e => e.BlockedBy == bot.Id);
-        Require((bot.Program == null || bot.Program.IsEmpty) && !bot.BlockingEnabled && held == 0,
-            $"with its code emptied the demo tank still blocks ({held} enemies held): the old code's state outlives the change");
+        Require(now != demo && (bot.Program == null || bot.Program.IsEmpty) && bot.Executions == 0 && held == 0,
+            $"with its code emptied the demo tank kept the old demo ({bot.Executions} block() runs, {held} enemies held): the old code's state outlives the change");
         return Task.CompletedTask;
     }
 

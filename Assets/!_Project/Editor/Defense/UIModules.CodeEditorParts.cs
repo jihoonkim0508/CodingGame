@@ -80,7 +80,7 @@ namespace CodingGame.Defense.Editor
                     var buttons = so.FindProperty("categoryButtons");
                     var tabs = Enumerable.Range(0, buttons.arraySize).Select(i => (Button)buttons.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
                     var first = (CommandBlockView)so.FindProperty("palette").GetArrayElementAtIndex(0).FindPropertyRelative("view").objectReferenceValue;
-                    var dots = Palette(tabs, (RectTransform)first.transform.parent, Field<RectTransform>("snapMarker"));
+                    var dots = Palette(tabs, (RectTransform)first.transform.parent);
                     var p = so.FindProperty("tabDots"); p.arraySize = dots.Length;
                     for (int i = 0; i < dots.Length; i++) p.GetArrayElementAtIndex(i).objectReferenceValue = dots[i];
                 }
@@ -337,8 +337,8 @@ namespace CodingGame.Defense.Editor
         // The block list as the panel once set it on start (play feedback: no padding looked cramped; the list's edge clipped the
         // blocks' outlines, drawn 3 px outside them): tab names in Jalnan with a dot of their blocks' colour (비주얼_레퍼런스.md 3),
         // the tabs squarer than pills and a little apart, the list inset 12 px from its card with room round its blocks in one
-        // column the card's width, and the snap marker a rounded sky bar. Returns the dots.
-        static Image[] Palette(Button[] tabs, RectTransform content, RectTransform snapMarker)
+        // column the card's width. Returns the dots.
+        static Image[] Palette(Button[] tabs, RectTransform content)
         {
             const float Inset = 12;
             var dots = new Image[tabs.Length];
@@ -366,8 +366,6 @@ namespace CodingGame.Defense.Editor
                 // Left and top room for the outlines and shadows; the counts take the right edge (CommandBlockView.LateUpdate).
                 if (content.TryGetComponent<VerticalLayoutGroup>(out var column)) { column.padding = new RectOffset(8, 0, 10, 24); column.spacing = 14; }
             }
-            if (snapMarker && snapMarker.TryGetComponent<Image>(out var mark) && UITheme.Fill)
-            { mark.sprite = UITheme.Fill; mark.type = Image.Type.Sliced; mark.color = new Color(UITheme.Sky.r, UITheme.Sky.g, UITheme.Sky.b, .6f); }
             return dots;
         }
         static void MenuText(Transform parent, string text, float size, Color color)

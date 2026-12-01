@@ -106,7 +106,7 @@ namespace CodingGame.Defense.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, path);
                 PrefabUtility.UnloadPrefabContents(root);
             }
-            var scene = EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
+            var scene = DevTest.OpenSceneAlone(Scene);
             changed += Restyle(scene.GetRootGameObjects(), display, bold);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

@@ -9,6 +9,8 @@ namespace CodingGame
     // the gain goes through Resources/Audio/GameMixer: every game sound plays into its Sound group, 디버's lines into Voice
     // under it (the voice follows the sound slider too, as it did through the listener). Sound up to 100% stays on
     // AudioListener.volume as before, which also reaches a source left off the mixer; the mixer adds only what is above it.
+    // The mixer's Master group ends in a Compressor set as a limiter (threshold -1 dB, attack 10 ms, release 100 ms): above
+    // 100%, or with many sounds at once, the mix is held under full scale instead of clipping.
     public static class VolumeSettings
     {
         public const float Max = 2;

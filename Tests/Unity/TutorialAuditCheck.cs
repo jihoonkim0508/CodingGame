@@ -168,7 +168,7 @@ public static class TutorialAuditCheck
             {
                 var ends = step.dragDemo.Split('|')[0].Split('>').Select(e => e.Trim()).ToArray();
                 string where = sequence.sequenceId + " " + step.stepId + " " + step.dragDemo;
-                var code = TutorialAnswers.Parse(answer).ToArray();
+                var code = CodingGame.BlockCoding.PythonTreeParser.Parse(answer).ToArray();
                 var place = ends[1].Substring(TutorialKeys.CodePrefix.Length).Split('.');
                 if (place[0] == "Start") code = new CodeBlock[0];
                 else if (place[0] == "Arg" && !Empty(code, place)) { wrong.Add(where + ": the answer has no such slot"); continue; }
@@ -199,7 +199,7 @@ public static class TutorialAuditCheck
             Open(battle, 2, 8, RobotRole.Ranged, true);
             var sim = battle.Simulation; var teacher = sim.Robots[0];
             int second = Place(battle, RobotRole.Ranged);
-            sim.ApplyProgram(second, "second", holding ? TutorialAnswers.Parse(Code27).ToArray() : new CodeBlock[0]);
+            sim.ApplyProgram(second, "second", holding ? CodingGame.BlockCoding.PythonTreeParser.Parse(Code27).ToArray() : new CodeBlock[0]);
             battle.SelectRobot(teacher.Id); battle.DevelopSelected();
             yield return null;
             int owned = sim.Owned(BlockKind.Break), spare = sim.Available(BlockKind.Break);

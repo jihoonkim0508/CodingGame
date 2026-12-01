@@ -19,6 +19,57 @@ static class ModeCheck
         a.Kind == b.Kind && (a.Value ?? "0") == (b.Value ?? "0") && Same(a.Arguments, b.Arguments) && Same(a.Body, b.Body);
     static string Why(IReadOnlyList<CodeBlock> blocks) { try { PythonTreeCompiler.Compile("t", blocks); return null; } catch (FormatException e) { return e.Message; } }
     static int SyntaxLine(string text) { try { PythonTreeParser.Parse(text); return 0; } catch (PythonSyntaxError e) { return e.Line; } }
+    static IEnumerable<CodeBlock> All(IEnumerable<CodeBlock> blocks) => blocks.Where(b => b != null).SelectMany(b => new[] { b }.Concat(All(b.Arguments)).Concat(All(b.Body)));
+    // The smallest program that compiles with kind in it (Attack: the old shot block).
+    static List<CodeBlock> Minimal(BlockKind kind)
+    {
+        var e = Set("e", B(BlockKind.NearestEnemy));
+        var jobs = Set("jobs", B(BlockKind.EmptyList));
+        var priority = Set("d", new CodeBlock(BlockKind.DictLiteral, "0", new CodeBlock(BlockKind.EnemyTypeName, "Healer"), N("0"), null, null, null, null));
+        List<CodeBlock> L(params CodeBlock[] blocks) => blocks.ToList();
+        CodeBlock If(CodeBlock condition) => Body(B(BlockKind.If, condition), B(BlockKind.Slash));
+        switch (kind)
+        {
+            case BlockKind.Attack: case BlockKind.Shot: case BlockKind.Block: case BlockKind.Boom: case BlockKind.Slow: case BlockKind.BreakShield:
+                return L(e, B(kind, V("e")));
+            case BlockKind.Wait: return L(B(BlockKind.Wait, N("0.5")));
+            case BlockKind.While: return L(Body(B(BlockKind.While), B(BlockKind.Break)));
+            case BlockKind.Break: case BlockKind.Continue: return L(Body(B(BlockKind.While), B(kind)));
+            case BlockKind.WhileCondition: return L(Set("n", N("0")), Body(B(BlockKind.WhileCondition, Op(BlockKind.Comparison, "<", V("n"), N("3"))), Set("n", Op(BlockKind.Arithmetic, "+", V("n"), N("1")))));
+            case BlockKind.For: return L(Body(B(BlockKind.For, N("3")), B(BlockKind.Slash)));
+            case BlockKind.If: case BlockKind.True: return L(If(B(BlockKind.True)));
+            case BlockKind.Elif: case BlockKind.False: return L(If(B(BlockKind.True)), Body(B(BlockKind.Elif, B(BlockKind.False)), B(BlockKind.Slash)));
+            case BlockKind.Else: return L(If(B(BlockKind.True)), Body(B(BlockKind.Else), B(BlockKind.Slash)));
+            case BlockKind.Slash: return L(B(BlockKind.Slash));
+            case BlockKind.NearestEnemy: case BlockKind.DeclareVariable: return L(e);
+            case BlockKind.Variable: return L(e, Set("f", V("e")));
+            case BlockKind.Number: return L(Set("n", N("-2.5")));
+            case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.MyAttackRange: case BlockKind.MyPos: case BlockKind.MyHp:
+            case BlockKind.GetEnemies: case BlockKind.GetRobots: case BlockKind.EmptyList:
+                return L(Set("x", B(kind)));
+            case BlockKind.Distance: return L(e, Set("x", B(BlockKind.Distance, V("e"), B(BlockKind.MyPos))));
+            case BlockKind.Hp: case BlockKind.Shield: case BlockKind.Size: case BlockKind.EnemyTypeOf: case BlockKind.Left: case BlockKind.Right:
+                return L(e, Set("x", B(kind, V("e"))));
+            case BlockKind.Front: case BlockKind.Top: case BlockKind.WeakPoint: return L(e, B(BlockKind.Shot, B(kind, V("e"))));
+            case BlockKind.IsDead: case BlockKind.Reflecting: return L(e, If(B(kind, V("e"))));
+            case BlockKind.Comparison: return L(If(Op(BlockKind.Comparison, ">=", N("2"), N("1"))));
+            case BlockKind.Arithmetic: return L(Set("x", Op(BlockKind.Arithmetic, "/", N("1"), N("2"))));
+            case BlockKind.EnemyTypeName: return L(Set("t", new CodeBlock(BlockKind.EnemyTypeName, "Tree")));
+            case BlockKind.And: case BlockKind.Or: return L(If(Op(kind, "0", B(BlockKind.True), B(BlockKind.False))));
+            case BlockKind.Not: return L(If(B(BlockKind.Not, B(BlockKind.False))));
+            case BlockKind.ForEach: return L(Body(new CodeBlock(BlockKind.ForEach, "e", B(BlockKind.GetEnemies)), B(BlockKind.Shot, V("e"))));
+            case BlockKind.DictLiteral: return L(priority);
+            case BlockKind.Append: return L(jobs, e, B(BlockKind.Append, V("jobs"), V("e")));
+            case BlockKind.Pop: return L(jobs, Set("x", B(BlockKind.Pop, V("jobs"))));
+            case BlockKind.Len: return L(jobs, Set("n", B(BlockKind.Len, V("jobs"))));
+            case BlockKind.In: return L(jobs, e, If(new CodeBlock(BlockKind.In, "not in", V("e"), V("jobs"))));
+            case BlockKind.Index: return L(priority, e, Set("p", B(BlockKind.Index, V("d"), B(BlockKind.EnemyTypeOf, V("e")))));
+            case BlockKind.Role: case BlockKind.RobotRoleName:
+                return L(Body(new CodeBlock(BlockKind.ForEach, "r", B(BlockKind.GetRobots)),
+                    If(Op(BlockKind.Comparison, "==", B(BlockKind.Role, V("r")), new CodeBlock(BlockKind.RobotRoleName, "Utility")))));
+            default: throw new Exception("no small program for " + kind + ": add one here");
+        }
+    }
 
     public static void Run()
     {
@@ -32,7 +83,7 @@ static class ModeCheck
                 Body(B(BlockKind.If, B(BlockKind.IsDead, V("enemy"))), Set("enemy", B(BlockKind.NearestEnemy)), B(BlockKind.Continue)),
                 Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "<=", B(BlockKind.Distance, V("enemy"), B(BlockKind.MyPos)), V("r"))), B(BlockKind.Shot, V("enemy")), B(BlockKind.Slash)),
                 Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "==", B(BlockKind.EnemyTypeOf, V("enemy")), new CodeBlock(BlockKind.EnemyTypeName, "Tank"))), B(BlockKind.Block, V("enemy")), B(BlockKind.Boom, V("enemy"))),
-                Body(B(BlockKind.Else), B(BlockKind.Slow, V("enemy")), B(BlockKind.Buff)),
+                Body(B(BlockKind.Else), B(BlockKind.Slow, V("enemy")), B(BlockKind.BreakShield, V("enemy"))),
                 Body(B(BlockKind.For, N("3")), Body(B(BlockKind.If, Op(BlockKind.Comparison, ">", B(BlockKind.Hp, V("enemy")), N("10"))), B(BlockKind.Break)),
                     B(BlockKind.Wait, N("0.5"))),
                 Body(B(BlockKind.If, B(BlockKind.True))), Body(B(BlockKind.If, B(BlockKind.False)), B(BlockKind.Wait, V("f")))),
@@ -49,6 +100,49 @@ static class ModeCheck
         // The Python tab and the compiler agree on the code (the printer writes the compiler's body).
         Assert(PythonTreeCompiler.Compile("t", all).Replace("def t():\n", "").Split('\n').Select(l => l.Length >= 4 ? l.Substring(4) : l)
             .SequenceEqual(text.Split('\n')), "printed text is the compiled body:\n" + text);
+
+        // Every block the compiler takes, in a small program of its own: the Python tab prints it and reads it back as the same
+        // tree, which compiles to the same Python (Attack is written as shoot(), so it reads back as Shot).
+        foreach (BlockKind kind in Enum.GetValues(typeof(BlockKind)))
+        {
+            if (BlockKinds.Retired(kind)) continue;
+            var program = Minimal(kind);
+            Assert(Why(program) == null && All(program).Any(b => b.Kind == kind), kind + ": the fixture compiles and holds it: " + Why(program));
+            string printed = PythonTreeCompiler.Print(program);
+            List<CodeBlock> reread;
+            try { reread = PythonTreeParser.Parse(printed); }
+            catch (PythonSyntaxError e) { throw new Exception(kind + " does not read back: " + e.Text + "\n" + printed); }
+            var expected = kind == BlockKind.Attack ? Minimal(BlockKind.Shot) : program;
+            Assert(Same(expected, reread), kind + ": 블록 → 파이썬 → 블록 keeps the tree:\n" + printed);
+            Assert(PythonTreeCompiler.Compile("t", reread) == PythonTreeCompiler.Compile("t", program), kind + ": same Python both ways:\n" + printed);
+        }
+        // Brackets: the tree a bracket keeps comes back, and the printer and the compiler write the same text.
+        var cases = new (CodeBlock condition, string text)[]
+        {
+            (Op(BlockKind.And, "0", B(BlockKind.True), Op(BlockKind.Or, "0", B(BlockKind.False), B(BlockKind.True))), "True and (False or True)"),
+            (Op(BlockKind.And, "0", Op(BlockKind.Or, "0", B(BlockKind.False), B(BlockKind.True)), B(BlockKind.True)), "(False or True) and True"),
+            (Op(BlockKind.Or, "0", B(BlockKind.True), Op(BlockKind.Or, "0", B(BlockKind.False), B(BlockKind.True))), "True or (False or True)"),
+            (Op(BlockKind.Or, "0", Op(BlockKind.Or, "0", B(BlockKind.True), B(BlockKind.False)), B(BlockKind.True)), "True or False or True"),
+            (Op(BlockKind.And, "0", B(BlockKind.True), Op(BlockKind.And, "0", B(BlockKind.False), B(BlockKind.True))), "True and (False and True)"),
+            (B(BlockKind.Not, Op(BlockKind.And, "0", B(BlockKind.True), B(BlockKind.False))), "not (True and False)"),
+            (Op(BlockKind.And, "0", B(BlockKind.Not, B(BlockKind.True)), B(BlockKind.False)), "not True and False"),
+            (B(BlockKind.Not, Op(BlockKind.Comparison, "<", N("1"), N("2"))), "not 1 < 2"),
+            (Op(BlockKind.Comparison, "<", Op(BlockKind.Arithmetic, "+", N("1"), N("2")), Op(BlockKind.Arithmetic, "*", N("3"), N("4"))), "1 + 2 < 3 * 4"),
+            (Op(BlockKind.Comparison, "==", Op(BlockKind.Arithmetic, "*", Op(BlockKind.Arithmetic, "+", N("1"), N("2")), N("3")), N("9")), "(1 + 2) * 3 == 9"),
+            (Op(BlockKind.Comparison, ">", Op(BlockKind.Arithmetic, "-", N("9"), Op(BlockKind.Arithmetic, "-", N("2"), N("1"))), N("0")), "9 - (2 - 1) > 0"),
+        };
+        foreach (var (condition, written) in cases)
+        {
+            var program = new List<CodeBlock> { Body(B(BlockKind.If, condition), B(BlockKind.Slash)) };
+            string printed = PythonTreeCompiler.Print(program);
+            Assert(printed == "if " + written + ":\n    slash()\n", "printed: " + printed);
+            Assert(PythonTreeCompiler.Compile("t", program) == "def t():\n    if " + written + ":\n        slash()\n", "compiled: " + PythonTreeCompiler.Compile("t", program));
+            Assert(Same(program, PythonTreeParser.Parse(printed)), "read back: " + written);
+            Assert(PythonTreeCompiler.ExpressionText(condition) == written, "loose text: " + PythonTreeCompiler.ExpressionText(condition));
+        }
+        // An and with an empty slot prints (it threw on the empty side before).
+        Assert(PythonTreeCompiler.ExpressionText(Op(BlockKind.And, "0", null, B(BlockKind.True))) == " and True" &&
+            PythonTreeCompiler.PrintExpression(Op(BlockKind.Or, "0", B(BlockKind.True), null)) == "True or ___", "empty slots print");
 
         // Errors in meaning print (___, unpaired elif) and come back with the same message.
         var broken = new List<CodeBlock>[]
@@ -76,7 +170,15 @@ static class ModeCheck
         Assert(SyntaxLine("while True:\n    slash(\n") == 2, "missing bracket");
         Assert(SyntaxLine("while True:\n        slash()\n    slash()") == 3, "broken indentation");
         Assert(SyntaxLine("while True:\nslash()") == 1, "missing body");
-        Assert(SyntaxLine("while enemy:\n    slash()") == 1, "only while True");
+        // while <condition> is the while-condition block (stage 3): it reads, and an undeclared name is the compiler's 오류.
+        Assert(PythonTreeParser.Parse("while enemy:\n    slash()").Single().Kind == BlockKind.WhileCondition &&
+            Why(PythonTreeParser.Parse("while enemy:\n    slash()")) != null, "while <condition> reads; its meaning is the compiler's");
+        Assert(SyntaxLine("for x in range(3):\n    slash()") == 1, "range counts with i");
+        Assert(SyntaxLine("e = get_nearest_enemy().hp") == 1, "a member only after a name");
+        Assert(SyntaxLine("jobs = [1]") == 1, "a list starts empty");
+        Assert(SyntaxLine("jobs = []\nx = jobs.pop()") == 2, "pop takes 0");
+        Assert(SyntaxLine("d = {Enemy.Tank: 1, Enemy.Fast: 2, Enemy.Normal: 3, Enemy.Healer: 4}") == 1, "three pairs at most");
+        Assert(SyntaxLine("if 1 < 2 < 3:\n    slash()") == 1, "one comparison at a time");
         Assert(SyntaxLine("get_nearest_enemy()") == 1, "a value alone is no line");
         Assert(SyntaxLine("x = 3\nif x = 3:\n    slash()") == 2, "= in a condition");
         try { PythonTreeParser.Parse("while True:\n    get_pos_x()", k => k != BlockKind.PositionX); throw new Exception("locked block typed"); }

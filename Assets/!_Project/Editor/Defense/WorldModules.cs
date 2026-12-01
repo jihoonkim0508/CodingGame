@@ -35,7 +35,7 @@ namespace CodingGame.Defense.Editor
 
         public static void PlaceAll()
         {
-            var scene = EditorSceneManager.OpenScene(DefenseScene, OpenSceneMode.Single);
+            var scene = DevTest.OpenSceneAlone(DefenseScene);
             var battle = All<DefenseBattle>(scene).Single();
             PlaceCamera(scene, battle);
             PlaceCore(scene, battle);
@@ -156,9 +156,9 @@ namespace CodingGame.Defense.Editor
         // sits on its map here.
         public static void BuildMapsScene()
         {
-            var defense = EditorSceneManager.OpenScene(DefenseScene, OpenSceneMode.Single);
+            var defense = DevTest.OpenSceneAlone(DefenseScene);
             Check(EditorSceneManager.SaveScene(defense, MapsScene, true), MapsScene + " not saved");
-            var scene = EditorSceneManager.OpenScene(MapsScene, OpenSceneMode.Single);
+            var scene = DevTest.OpenSceneAlone(MapsScene);
             var modules = new[] { ("BattleCamera", CameraPrefab), ("Map", WorkshopPrefab), ("Stage1Map", StageOnePrefab), ("Core", CorePrefab) };
             var placed = modules.Select(m => All<Transform>(scene).Single(t => Instance(t.gameObject, m.Item2))).ToArray();
             var boxes = new List<GameObject>();
@@ -190,16 +190,22 @@ namespace CodingGame.Defense.Editor
         public static void ShootEditScenes()
         {
             const string into = "TestResults/Editor/edit-mode";
+            DevTest.SaveSceneEdits("the edit scenes"); // each is opened alone below
             Directory.CreateDirectory(into);
             var scenes = new Queue<string>(new[] { UIScreenModules.RobotsScene, UIScreenModules.EnemiesScene, MapsScene });
             var view = EditorWindow.GetWindow<SceneView>(); view.position = new Rect(0, 0, 1920, 1080);
-            Camera camera = null; int frames = 0; string name = null;
+            Camera camera = null; int frames = 0; string name = null; bool failed = false;
             EditorApplication.update += Step;
             void Step()
             {
+                try { Next(); }
+                catch (Exception error) { Debug.LogException(error); failed = true; camera = null; } // that scene has no pictures
+            }
+            void Next()
+            {
                 if (!camera)
                 {
-                    if (scenes.Count == 0) { EditorApplication.update -= Step; if (Application.isBatchMode) EditorApplication.Exit(0); return; }
+                    if (scenes.Count == 0) { EditorApplication.update -= Step; if (Application.isBatchMode) EditorApplication.Exit(failed ? 1 : 0); return; }
                     var path = scenes.Dequeue(); name = Path.GetFileNameWithoutExtension(path);
                     var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                     camera = All<Camera>(scene).First(c => c.CompareTag("MainCamera"));
@@ -215,11 +221,7 @@ namespace CodingGame.Defense.Editor
         }
         static void Render(Camera camera, string file)
         {
-            var target = RenderTexture.GetTemporary(1920, 1080, 24); var was = camera.targetTexture;
-            camera.targetTexture = target; camera.Render(); RenderTexture.active = target;
-            var image = new Texture2D(1920, 1080, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0); image.Apply();
-            RenderTexture.active = null; camera.targetTexture = was; RenderTexture.ReleaseTemporary(target);
-            File.WriteAllBytes(file, image.EncodeToPNG()); Object.DestroyImmediate(image);
+            File.WriteAllBytes(file, EditorCapture.Render(camera, 1920, 1080));
             Debug.Log("[WorldModules] " + file);
         }
 

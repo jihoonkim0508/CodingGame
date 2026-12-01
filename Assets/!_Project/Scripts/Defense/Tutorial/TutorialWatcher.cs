@@ -84,7 +84,7 @@ namespace CodingGame.Defense
             }
             if (!killSwingEnded && killSwingEnds >= 0 && sim.Time + 1e-6 >= killSwingEnds) { killSwingEnded = true; signals.Add(TutorialSignals.KillSwingEnded); }
             // The line is about the lesson's robot (the step's: robot 0 but in 2-3), not another robot swinging first.
-            if (!firstAttack && Robot(sim, robotIndex)?.AttacksThisWave > 0)
+            if (!firstAttack && Robot(sim, robotIndex)?.ActionsThisWave > 0)
             { firstAttack = true; signals.Add(TutorialSignals.FirstAttack); }
             if (sim.Leaks > leaks) { leaks = sim.Leaks; signals.Add(TutorialSignals.Leak); }
             // An enemy on the road last poll, now off it with health left, reached the core (a killed one has none).

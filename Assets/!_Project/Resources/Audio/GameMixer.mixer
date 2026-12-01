@@ -1,5 +1,27 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!244 &-8468949832933255468
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 2de606344eba4ab4f8810f1567c7b73e
+  m_EffectName: Compressor
+  m_MixLevel: 76c61b3472a090f49a10803704fc99ff
+  m_Parameters:
+  - m_ParameterName: Threshold
+    m_GUID: a77a5bf9e1193b141bb3fac0d749195d
+  - m_ParameterName: Attack
+    m_GUID: 51963f479914a7343a79758b1bb7b55b
+  - m_ParameterName: Release
+    m_GUID: 03428242b6397e345a76e4cfb8ed1279
+  - m_ParameterName: Make up gain
+    m_GUID: c06e40a1e236418408cef316cb487c80
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!243 &-4773250146810975337
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
@@ -83,6 +105,7 @@ AudioMixerGroupController:
   m_Send: 00000000000000000000000000000000
   m_Effects:
   - {fileID: 24400004}
+  - {fileID: -8468949832933255468}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
@@ -110,7 +133,11 @@ AudioMixerSnapshotController:
   m_Name: Snapshot
   m_AudioMixer: {fileID: 24100000}
   m_SnapshotID: 8bd4e0e7d6b7d634abefa2226816fda1
-  m_FloatValues: {}
+  m_FloatValues:
+    c06e40a1e236418408cef316cb487c80: 0
+    03428242b6397e345a76e4cfb8ed1279: 100
+    51963f479914a7343a79758b1bb7b55b: 10
+    a77a5bf9e1193b141bb3fac0d749195d: -1
   m_TransitionOverrides: {}
 --- !u!244 &1330402446209549852
 AudioMixerEffectController:

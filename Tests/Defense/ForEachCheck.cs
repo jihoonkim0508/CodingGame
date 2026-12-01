@@ -40,7 +40,7 @@ static class ForEachCheck
         // Stands by the road's front: the first enemy is always the nearest one.
         var bot = sim.Place(new RobotSpec { role = RobotRole.Ranged, range = 30, damage = 20, interval = 1, projectileSpeed = 1000 }, (int)RobotRole.Ranged, new Vector2(5, 2), out _);
         Assert(bot != null, "shooter placed");
-        sim.ApplyProgram(bot.Id, "robot", TutorialAnswers.Parse(code));
+        sim.ApplyProgram(bot.Id, "robot", PythonTreeParser.Parse(code));
         if (sim.Phase == BattlePhase.Running) sim.Invoke(bot.Id); // placed mid-battle: start its function as Play does
         return bot;
     }
@@ -48,13 +48,13 @@ static class ForEachCheck
 
     public static void RunAll()
     {
-        var parsed = TutorialAnswers.Parse(PickHealer);
+        var parsed = PythonTreeParser.Parse(PickHealer);
         Assert(PythonTreeCompiler.Compile("robot", parsed) == "def robot():\n" + string.Concat(PickHealer.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
             "the pasted loop compiles back to the same Python");
-        Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse(BreakThenShoot)).Contains("break_shield(e)") &&
-            PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse("for e in get_enemies():\n    x = e.shield")).Contains("x = e.shield"), "shield and break_shield() compile");
+        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse(BreakThenShoot)).Contains("break_shield(e)") &&
+            PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse("for e in get_enemies():\n    x = e.shield")).Contains("x = e.shield"), "shield and break_shield() compile");
         Assert(!PythonTreeCompiler.HasStaleEnemyLoop(parsed), "a for-each's variable is a new enemy every turn: not a stale aim");
-        bool Rejects(string code) { try { PythonTreeCompiler.Compile("r", TutorialAnswers.Parse(code)); return false; } catch (FormatException) { return true; } }
+        bool Rejects(string code) { try { PythonTreeCompiler.Compile("r", PythonTreeParser.Parse(code)); return false; } catch (FormatException) { return true; } }
         Assert(Rejects("for e in get_enemies():\n    x = 1\nshoot(e)"), "the loop variable is not definite after the loop");
         Assert(Rejects("for e in get_nearest_enemy():\n    shoot(e)"), "for-each takes get_enemies() only");
 

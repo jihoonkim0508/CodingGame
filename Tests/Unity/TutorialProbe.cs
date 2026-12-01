@@ -75,7 +75,7 @@ public static class TutorialProbe
     public static string Load(string code)
     {
         var panel = Battle.CodeEditor.Panel;
-        var blocks = CodingGame.Defense.Editor.TutorialAnswers.Parse(code);
+        var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(code);
         panel.LoadProgram(panel.FunctionName, blocks);
         return "applied " + panel.IsApplied + " | " + State();
     }

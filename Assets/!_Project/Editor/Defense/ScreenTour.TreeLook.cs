@@ -170,9 +170,7 @@ namespace CodingGame.Defense.Editor
                 for (int i = 0; i < frames; i++)
                 {
                     yield return new WaitForEndOfFrame();
-                    var image = ScreenCapture.CaptureScreenshotAsTexture();
-                    File.WriteAllBytes(Path.Combine(into, $"{i:000}.png"), image.EncodeToPNG());
-                    Destroy(image);
+                    EditorCapture.SaveScreen(Path.Combine(into, $"{i:000}.png"));
                 }
                 Time.captureDeltaTime = 0; done();
             }

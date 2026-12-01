@@ -241,12 +241,7 @@ namespace CodingGame.Defense.Editor
 
         static void Shoot(Camera camera, string path)
         {
-            var target = new RenderTexture(480, 480, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
-            camera.targetTexture = target; camera.Render();
-            var previous = RenderTexture.active; RenderTexture.active = target;
-            var image = new Texture2D(480, 480, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, 480, 480), 0, 0); image.Apply();
-            File.WriteAllBytes(path, image.EncodeToPNG());
-            RenderTexture.active = previous; camera.targetTexture = null; Object.DestroyImmediate(target); Object.DestroyImmediate(image);
+            File.WriteAllBytes(path, EditorCapture.Render(camera, 480, 480, antiAliasing: 4));
         }
     }
 }

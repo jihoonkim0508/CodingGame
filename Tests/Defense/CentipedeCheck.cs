@@ -30,7 +30,7 @@ static class CentipedeCheck
         ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
         Routes = new[] { new Route(new[] { new Vector2(-15, 0), new Vector2(15, 0) }, 1) }, Waves = new[] { wave } });
     static RobotState Robot(DefenseSimulation sim, string code, Vector2 at, RobotRole role = RobotRole.Ranged, float damage = 30, float range = 30) =>
-        Robot(sim, TutorialAnswers.Parse(code), at, role, damage, range);
+        Robot(sim, PythonTreeParser.Parse(code).ToArray(), at, role, damage, range);
     static RobotState Robot(DefenseSimulation sim, CodeBlock[] code, Vector2 at, RobotRole role, float damage, float range = 30)
     {
         var bot = sim.Place(new RobotSpec { role = role, range = range, damage = damage, interval = 1, projectileSpeed = 1000, effectRadius = 30 }, (int)role, at, out _);
@@ -44,9 +44,9 @@ static class CentipedeCheck
 
     public static void RunAll()
     {
-        Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse(Snippet)) == "def robot():\n" + string.Concat(Snippet.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
+        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse(Snippet)) == "def robot():\n" + string.Concat(Snippet.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
             "the snippet compiles back to the same Python");
-        Assert(PythonTreeCompiler.Compile("robot", TutorialAnswers.Parse("e = get_nearest_enemy()\nn = e.size\nshoot(e.front())")).Contains("n = e.size"), "e.size compiles");
+        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse("e = get_nearest_enemy()\nn = e.size\nshoot(e.front())")).Contains("n = e.size"), "e.size compiles");
 
         // Queue: five segments one behind another, the head first in line.
         var sim = Make(C(EnemyType.Queue, 5));

@@ -45,17 +45,24 @@ namespace CodingGame.StageMap
         // Developer previews unlock stages without counting as a real clear (no stars recorded).
         public static void MarkClearedForPreview(int number)
         {
-            if(!IsCleared(number)) PendingPurification=number;
-            if(!IsCleared(number) && GetState(number+1)==StageState.Locked) PendingUnlock = number+1;
+            QueueForMap(number);
             previewClears.Add(number);
         }
 
         // A real clear always counts, also after a developer preview (the preview list only adds what the map shows).
         public static void MarkCleared(int number)
         {
-            if(!IsCleared(number)) PendingPurification=number;
-            if(!IsCleared(number) && GetState(number+1)==StageState.Locked) PendingUnlock = number+1;
+            QueueForMap(number);
             cleared.Add(number);
+        }
+
+        // A first clear's purification and unlock wait for the map. The first one since the map last looked keeps its place: a
+        // later clear before the map is back (stage 3 runs on into stage 4, which has no island) does not overwrite it.
+        static void QueueForMap(int number)
+        {
+            if (IsCleared(number) || PendingPurification != 0) return;
+            PendingPurification = number;
+            if (GetState(number + 1) == StageState.Locked) PendingUnlock = number + 1;
         }
 
         // Best star result per stage (0: none yet). Developer previews record none.

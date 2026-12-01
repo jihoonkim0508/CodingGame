@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -132,7 +133,10 @@ namespace CodingGame.Defense.Editor
             {
                 if (state != PlayModeStateChange.EnteredEditMode) return;
                 FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes");
-                EditorApplication.delayCall += () => EditorApplication.Exit(0);
+                // The log is the result (statics do not outlive the reload): 0 only with a PASS line and no FAIL.
+                var lines = File.ReadAllLines(Log);
+                int code = lines.Any(l => l.StartsWith("PASS")) && !lines.Any(l => l.StartsWith("FAIL")) ? 0 : 1;
+                EditorApplication.delayCall += () => EditorApplication.Exit(code);
             };
             EditorApplication.isPlaying = false;
         }

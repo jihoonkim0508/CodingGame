@@ -53,7 +53,7 @@ namespace CodingGame.Defense.Editor
             {
                 if (state != PlayModeStateChange.EnteredEditMode) return;
                 FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes");
-                EditorApplication.delayCall += () => EditorApplication.Exit(result.StartsWith("FAIL") ? 1 : 0);
+                EditorApplication.delayCall += () => EditorApplication.Exit(result.StartsWith("PASS") ? 0 : 1);
             };
             EditorApplication.isPlaying = false;
         }
@@ -327,23 +327,11 @@ namespace CodingGame.Defense.Editor
         {
             bool saved = false;
             Directory.CreateDirectory("Report");
-            var host = new GameObject("CodingModesShot").AddComponent<ShotHost>();
-            host.path = Path.Combine("Report", name + ".png"); host.done = () => saved = true;
+            var host = EditorCapture.Screen(Path.Combine("Report", name + ".png"), () => saved = true);
             for (double end = EditorApplication.timeSinceStartup + 30; !saved && EditorApplication.timeSinceStartup < end;) yield return null;
-            if (host) UnityEngine.Object.DestroyImmediate(host.gameObject);
+            if (host) UnityEngine.Object.DestroyImmediate(host);
             if (!saved) throw new Exception("no frame captured for " + name);
             Log("shot Report/" + name + ".png at " + Screen.width + "x" + Screen.height);
-        }
-        sealed class ShotHost : MonoBehaviour
-        {
-            public string path; public Action done;
-            IEnumerator Start()
-            {
-                yield return new WaitForEndOfFrame();
-                var image = ScreenCapture.CaptureScreenshotAsTexture();
-                File.WriteAllBytes(path, image.EncodeToPNG());
-                Destroy(image); done();
-            }
         }
     }
 }

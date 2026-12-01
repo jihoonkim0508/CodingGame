@@ -81,7 +81,7 @@ namespace CodingGame.Defense
         }
         public void Hide(Chip c) { if (c.rect.gameObject.activeSelf) c.rect.gameObject.SetActive(false); }
 
-        // A right-pointing triangle, antialiased (saved as Resources/LearningSkins/PlayTriangle by the editor, Optimize13).
+        // A right-pointing triangle, antialiased (saved as Resources/LearningSkins/PlayTriangle).
         public static Texture2D PlayTriangleTexture()
         {
             var texture = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
