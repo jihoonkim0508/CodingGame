@@ -677,7 +677,6 @@ MonoBehaviour:
     - kind: 18
       firstWave: 3
       weight: 1
-  permissions: []
   stages:
   - waves:
     - groups:

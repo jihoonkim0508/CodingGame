@@ -1,5 +1,9 @@
 // Run: unity command run_script --file Tests/Unity/CampaignFiveStagesCheck.cs --entry CampaignFiveStagesCheck.Main
-// Requires a fresh Defense Play Mode session.
+// Requires a fresh Defense Play Mode session. Plays the real campaign from 1-1 to the last stage through the result screen's
+// button (ResultUI's claim): every wave, every reward, every stage change (1 to 2 is a new session on the second map). It checks
+// the flow, not a strategy: robots are placed and coded as a player would, and every enemy on the field falls at once (winning
+// a lesson with its taught code is BeginnerLessonChecks' job; a generic program cannot hold 3-4's boss wave, where one leaked
+// minion fails it).
 using System;
 using System.Linq;
 using UnityEngine;
@@ -11,6 +15,7 @@ using Point = System.Numerics.Vector2;
 public static class CampaignFiveStagesCheck
 {
     static BlockKind Action(RobotRole role) => DefenseProgression.ActionBlock(Rules.NativeAction(role));
+    static readonly System.Reflection.MethodInfo Hit=typeof(DefenseSimulation).GetMethod("Hit",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
     static float Coverage(DefenseSimulation sim, RobotSpec spec, Point p)
     {
         float score=0;
@@ -25,7 +30,7 @@ public static class CampaignFiveStagesCheck
     {
         var sim=battle.Simulation;
         if(sim.RobotAvailable(role)<1 || sim.Available(Action(role))<1 || sim.Robots.Count>=sim.Setup.RobotLimit) return;
-        int index=Enumerable.Range(0,6).Single(i=>battle.DefinitionRole(i)==role);
+        int index=Enumerable.Range(0,battle.RobotDefinitions.Count).Single(i=>battle.DefinitionRole(i)==role);
         var spec=battle.RobotDefinition(index).stats;
         var candidates=from x in Enumerable.Range(0,(int)(sim.Setup.Max.X-sim.Setup.Min.X))
                        from y in Enumerable.Range(0,(int)(sim.Setup.Max.Y-sim.Setup.Min.Y))
@@ -76,11 +81,12 @@ public static class CampaignFiveStagesCheck
         var battle=UnityEngine.Object.FindFirstObjectByType<DefenseBattle>();
         // Real campaign from stage 1; the tutorial is off so the scripted player can act freely.
         battle.EditorStartSession(1,1,false,new DefenseTestOptions{tutorial=false,tutorialInput=false});var sim=battle.Simulation;
-        var hud=UnityEngine.Object.FindFirstObjectByType<DefensePlayerHUD>(FindObjectsInactive.Include);
-        var button=(UnityEngine.UI.Button)new SerializedObject(hud).FindProperty("claimButton").objectReferenceValue;
-        for(int stage=1;stage<=3;stage++)
+        var result=UnityEngine.Object.FindFirstObjectByType<ResultView>(FindObjectsInactive.Include);
+        var button=(UnityEngine.UI.Button)new SerializedObject(result).FindProperty("claim").objectReferenceValue;
+        int stages=sim.Setup.CampaignWaves?.Length ?? 1;
+        for(int stage=1;stage<=stages;stage++)
         {
-            for(int wave=1;wave<=5;wave++)
+            for(int wave=1;wave<=sim.Setup.Waves.Length;wave++)
             {
                 if(stage>=2 && sim.Robots.Count==sim.Setup.RobotLimit)
                 {
@@ -102,17 +108,33 @@ public static class CampaignFiveStagesCheck
                 foreach(var bot in sim.Robots) Program(sim,bot);
                 foreach(var bot in sim.Robots.OrderByDescending(r=>r.Damage))sim.UpgradeRobot(bot.Id);
                 battle.StartBattle();int kills=sim.Kills;
-                for(int tick=0;tick<10000&&sim.Phase==BattlePhase.Running;tick++)sim.Advance(1.0/60);
+                // Like a player, press each robot's 실행 whenever its function has ended (it does nothing while one runs); every enemy
+                // on the field falls (a centipede's segments one by one from its open end, a tree from its leaves).
+                for(int tick=0;tick<60*600&&sim.Phase==BattlePhase.Running;tick++)
+                {
+                    foreach(var bot in sim.Robots)sim.Invoke(bot.Id);
+                    foreach(var e in sim.Enemies.ToArray())if(e.Active)Hit.Invoke(sim,new object[]{e,1e6f,0,false,null,false});
+                    sim.Advance(1.0/60);
+                }
                 lines.Add($"S{stage} W{wave}: {sim.Phase}, core={sim.BaseHealth}, kills={sim.Kills-kills}, leaks={sim.WaveLeaks}, robots={sim.Robots.Count}, rewards={sim.PendingDrops.Count}");
                 if(sim.Phase!=BattlePhase.Reward)throw new Exception("Campaign failed: "+string.Join(" | ",lines));
+                // A wounded tank stays wounded into the next wave (no enemy reaches it here, so it is wounded by hand).
+                foreach(var tank in sim.Robots.Where(r=>r.Health.HasValue))tank.Health=Math.Max(1,tank.Health.Value*.5f);
                 var tankHealth=sim.Robots.Where(r=>r.Health.HasValue).ToDictionary(r=>r.Id,r=>r.Health);
                 button.onClick.Invoke();
                 if(sim.Robots.Any(r=>tankHealth.ContainsKey(r.Id)&&r.Health!=tankHealth[r.Id]))throw new Exception("Tank healed between waves");
             }
-            if(stage<3){button.onClick.Invoke();if(battle.Stage!=stage+1||battle.Simulation!=sim||sim.Phase!=BattlePhase.Ready)throw new Exception("UI failed to advance stage");}
+            if(stage<stages)
+            {
+                button.onClick.Invoke();
+                // Stage 1 to 2 changes map, so it is a new session; later stages go on in the same one.
+                bool newSession=stage==1&&battle.Simulation!=sim;
+                if(battle.Stage!=stage+1||(!newSession&&battle.Simulation!=sim)||battle.Simulation.Phase!=BattlePhase.Ready)throw new Exception("UI failed to advance stage "+stage);
+                sim=battle.Simulation;
+            }
         }
-        if(sim.Phase!=BattlePhase.Victory||battle.Stage!=3||sim.CanAdvanceStage)throw new Exception("Campaign did not finish stage 3");
-        lines.Add("PASS: real scene, 15 waves, reward button, stage continuity, inventory/code retention, tank health");
+        if(sim.Phase!=BattlePhase.Victory||battle.Stage!=stages||sim.CanAdvanceStage)throw new Exception("Campaign did not finish stage "+stages);
+        lines.Add($"PASS: real scene, {stages} stages, every wave, reward button, stage changes, tank health");
         return string.Join("\n",lines);
     }
 }

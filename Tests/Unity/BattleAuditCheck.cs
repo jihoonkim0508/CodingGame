@@ -152,15 +152,22 @@ public static class BattleAuditCheck
     static async Task WonStageIsRecorded(DefenseBattle battle)
     {
         const int stage = 2;
-        // Wins the stage: no enemies and a core that takes no damage, so the last wave ends on its timer with the core whole.
+        // Wins the stage with the core whole: a wave ends only when all its enemies are gone (no time limit since 2026-11-19), so
+        // every enemy falls the tick it is on the field (a perfect defense; a leaked minion would keep a boss wave's boss away).
         async Task Win()
         {
             StageProgress.SelectedStage = stage;
-            var options = Sandbox; options.enemySpawn = false; options.baseDamage = false;
+            var options = Sandbox; options.baseDamage = false;
             battle.EditorStartSession(stage, battle.EditorCampaign.stages[stage - 1].waves.Length, true, options);
             var sim = battle.Simulation;
-            Place(battle, RobotRole.Melee); battle.StartBattle();
-            for (int i = 0; i < 600 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1);
+            var robot = Place(battle, RobotRole.Melee); battle.StartBattle();
+            var hit = typeof(DefenseSimulation).GetMethod("Hit", Any);
+            for (int i = 0; i < 60 * 600 && sim.Phase == BattlePhase.Running; i++)
+            {
+                foreach (var e in sim.Enemies.ToArray())
+                    if (e.Active) hit.Invoke(sim, new object[] { e, e.Health + e.Shield + 1, robot.Id, false, null, false });
+                sim.Advance(1.0 / 60);
+            }
             Require(sim.Phase == BattlePhase.Reward, "setup: the last wave did not end in its reward (" + sim.Phase + ")");
             await Frames(2); // the reward screen is up, as when the player clicks
             battle.ContinueCampaign(); // the result button claims the last reward: the stage is won
@@ -175,7 +182,7 @@ public static class BattleAuditCheck
             // Won again over an earlier one-star clear: the result screen still calls it a new record.
             StageProgress.ResetAll(0); StageProgress.RecordStars(stage, 1); StageProgress.MarkCleared(stage);
             await Win();
-            string card = Field<TMPro.TMP_Text>(Object.FindFirstObjectByType<DefensePlayerHUD>(), "rewardItems").text;
+            string card = Field<TMPro.TMP_Text>(Object.FindFirstObjectByType<ResultView>(FindObjectsInactive.Include), "items").text;
             Require(StageProgress.BestStars(stage) == 3 && card.Contains("새 기록"), $"three stars over an earlier one-star clear: {StageProgress.BestStars(stage)} stars kept, result card says '{card.Split('\n')[0]}'");
         }
     }
@@ -401,7 +408,7 @@ public static class BattleAuditCheck
         var director = battle.Tutorial; var sim = battle.Simulation;
         Require(message == null && sim.Phase == BattlePhase.Reward && director.EditorStep.stepId == "E07",
             $"the jump to 1-1.E07 shows step {director.EditorStep.stepId} in phase {sim.Phase} (wave {sim.WaveIndex + 1}, {sim.Robots.Count} robots, {sim.Kills} kills), not the won wave's reward" + (message != null ? $" ({message})" : ""));
-        Require(Field<GameObject>(Object.FindFirstObjectByType<DefensePlayerHUD>(), "rewardPanel").activeInHierarchy, "1-1.E07: the reward panel is not shown");
+        Require(Object.FindFirstObjectByType<ResultView>(FindObjectsInactive.Include).Shown, "1-1.E07: the reward panel is not shown");
         for (int i = 0; i < 20 && director.EditorStep?.stepId != "E09"; i++) { director.EditorFinishTyping(); director.EditorNext(); await Frames(2); }
         Require(director.EditorStep?.stepId == "E09", $"next from 1-1.E07 does not reach E09 (at {director.EditorStep?.stepId})");
         await Frames(3);
