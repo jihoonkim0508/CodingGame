@@ -15,10 +15,13 @@ namespace CodingGame.Defense.Editor
     {
         public static void RunStages1201() => Start("TestResults/Editor/stages1201", Stages1201());
 
+        // 2026-12-02: the lessons whose lines or steps changed since 0bd0ab2c (근접/원거리 로봇 names, 2-4 and 2-6 swapped,
+        // 2-5's copy line, 3-3 to 4-9's short programs): the first screen and the step of the new piece.
         static readonly (int stage, int wave, string step)[] StageShots = {
-            (3, 6, "A02"), (4, 1, "A02a"), (4, 1, "C02"), (4, 2, "A02"), (4, 3, "A02"), (4, 3, "C06a"), (4, 4, "A02"),
-            (4, 5, "A02"), (4, 5, "B01"), (4, 5, "C05"), (4, 5, "D07"), (4, 6, "A02"), (4, 7, "A02"), (4, 7, "C05"),
-            (4, 8, "A02"), (4, 9, "A02"), (4, 9, "C05"), (4, 10, "A04") };
+            (1, 1, "B01"), (1, 1, "E09"), (1, 2, "A00b"), (2, 1, "A03"), (2, 3, "A01"), (2, 4, "A02"), (2, 5, "A02"),
+            (2, 5, "C04"), (2, 5, "E01"), (2, 6, "A02"), (3, 3, "A02"), (3, 3, "C05"), (3, 4, "A02"), (3, 5, "A02"),
+            (3, 5, "C01"), (4, 1, "A02"), (4, 1, "C02a"), (4, 3, "A02"), (4, 3, "C06a"), (4, 5, "A02"), (4, 5, "B01"),
+            (4, 5, "C05"), (4, 5, "D07"), (4, 7, "A02"), (4, 7, "C05"), (4, 9, "A02"), (4, 9, "C05") };
 
         static IEnumerator Stages1201()
         {
@@ -37,6 +40,19 @@ namespace CodingGame.Defense.Editor
                 Debug.Log($"[Stages1201] {stage}-{wave} {step}: {DevTest.LastJump}, editor {(DevTest.Battle.CodeEditor.IsOpen ? "open" : "shut")}, robots {DevTest.Sim.Robots.Count}");
                 yield return Shot($"{stage}-{wave}_{step}");
             }
+            // The F1 jump with no recording of the line (DevTest.RestoreTutorialWork): 4-5 D07 with the board, the tank and B.
+            DevTest.CacheFolder = "TestResults/Editor/NoPlayCache";
+            DevTest.PlayDefense(4, 5, true, new DefenseTestOptions { tutorial = true, tutorialInput = true });
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(1);
+            DevTest.JumpTutorial(4, 5, System.Array.FindIndex(DevTest.Sequence(4, 5).steps, s => s.stepId == "D07"));
+            yield return Seconds(5);
+            DevTest.Battle.Tutorial.EditorFinishTyping();
+            yield return Seconds(.5);
+            Debug.Log($"[Stages1201] 4-5 D07 no cache: {DevTest.LastJump}, board '{DevTest.Sim.Board.Source.Trim().Replace("\n", "; ")}', robots " +
+                string.Join(",", TutorialWatcher.OrderedRobots(DevTest.Sim).Select(r => r.Spec.role)) + $", status '{DevTest.Battle.StatusMessage}'");
+            yield return Shot("4-5_D07_nocache");
+            DevTest.CacheFolder = null;
             DevTest.PlayDefense(2, 1, true, Sandbox);
             yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
             yield return Seconds(1);
