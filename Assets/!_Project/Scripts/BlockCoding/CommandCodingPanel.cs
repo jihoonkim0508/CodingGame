@@ -1332,6 +1332,7 @@ namespace CodingGame.BlockCoding
             if (fresh.key == null || quietProblems || loading || restoringHistory) return;
             Canvas.ForceUpdateCanvases();
             if (fresh.where() is Vector3 world) Bubble(fresh.text, world, fresh.error);
+            if (fresh.error) Feedback?.Invoke("code-error"); // a new 오류 (not a warning) is heard too
         }
         // The line block's ! clicked.
         public void ReshowProblem(CommandBlockView view) { if (view && view.Problem != null) Bubble(view.Problem, BesideLine(view), view.ProblemIsError); }

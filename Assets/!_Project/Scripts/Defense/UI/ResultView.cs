@@ -42,6 +42,7 @@ namespace CodingGame.Defense
 
         public event Action Claimed, Restarted;
         public event Action<int> StarRang; // the n-th earned star landed (1 to 3)
+        public event Action CoinRang; // after the stars
         public bool Shown => panel && panel.activeInHierarchy;
         public float Fade => fade ? fade.alpha : 1;
         public Vector2 CardOffset => card && ready ? card.anchoredPosition - cardRest : Vector2.zero;
@@ -263,6 +264,8 @@ namespace CodingGame.Defense
                 stars[i].rectTransform.localEulerAngles = new Vector3(0, 0, (1 - p) * (1 - p) * 360);
                 if (p > 0 && StarTurn[i] < starsEarned && (starsRung & 1 << i) == 0) { starsRung |= 1 << i; StarRang?.Invoke(++starsChimed); }
             }
+            // A coin one step after the three stars (bit 3 of starsRung marks it rung).
+            if (starRow && starRow.gameObject.activeInHierarchy && t >= StarsFrom + stars.Count * StarStagger && (starsRung & 1 << 3) == 0) { starsRung |= 1 << 3; CoinRang?.Invoke(); }
             // Blocks come in pairs with their counts.
             for (int i = 0; i < popping.Count; i++)
             {

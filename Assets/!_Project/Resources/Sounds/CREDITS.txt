@@ -8,5 +8,8 @@ Each <kind>.ogg here is one of those files trimmed, faded and levelled.
 star1.ogg, star2.ogg, star3.ogg: "Pleasing Bell Sound Effect" by Spring Spring, CC0, https://opengameart.org/content/pleasing-bell-sound-effect
   (pleasing-bell.wav, trimmed, levelled and pitched 0, +2 and +4 semitones: one bell a step higher for each earned star).
 The game plays a file by its name (DefenseSounds, UISound), so renaming one changes which sound plays where.
-alarm.ogg, hover.ogg: made in this project, not from a pack (Editor/UI~/make_sounds.py): the alarm is one short low 98 Hz buzzing
+alarm.ogg, hover.ogg, volume.ogg: made in this project, not from a pack (Editor/UI~/make_sounds.py): the alarm is one short low 98 Hz buzzing
 pulse ("징", .45 s), the hover a soft 160 ms G4 marimba tap (picked from HoverSounds/ candidates).
+volume.ogg is the Esc menu's sound-slider check, a .6 s "띠링" (a B5 bell, then E6 ringing out).
+code-error.ogg (the code editor's new 오류), shot.ogg (the ranged shot) and coin-get.ogg (the coin after a stage clear's stars),
+2026-12-01: Kenney's error_001 (Interface Sounds), laserSmall_000 (Sci-Fi Sounds) and pepSound1 (Digital Sound Effects), CC0.

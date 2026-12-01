@@ -12,8 +12,8 @@ namespace CodingGame
     public static class VolumeSettings
     {
         public const float Max = 2;
-        // Every sound is played this much louder than its slider says (1.5x at 100%, asked 2026-12-01); 디버's voice under it too.
-        public const float Boost = 1.5f;
+        // Every sound plays at this much of what its slider says (0.8x at 100%; 2026-12-01 the 1.5x was rolled back to this); 디버's voice under it too.
+        public const float Boost = .8f;
         const string SoundKey = "CodingGame.Sound.Volume", MutedKey = "CodingGame.Sound.Muted";
         const string VoiceKey = "CodingGame.Voice.Volume", VoiceOnKey = "CodingGame.Voice.On";
         // The mixer's exposed group volumes, in decibels.

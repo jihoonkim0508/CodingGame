@@ -29,6 +29,7 @@ namespace CodingGame.Defense
             view.Claimed += () => { if (battle) battle.ContinueCampaign(); };
             view.Restarted += () => { if (battle) battle.Restart(); };
             view.StarRang += n => { if (battle) battle.PlaySound("star" + n); };
+            view.CoinRang += () => { if (battle) battle.PlaySound("coin-get"); };
         }
 
         void LateUpdate()
