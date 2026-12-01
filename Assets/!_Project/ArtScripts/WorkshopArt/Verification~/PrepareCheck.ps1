@@ -3,9 +3,9 @@ $project='C:/Fork/CodingGame'
 $sandbox=Join-Path $PSScriptRoot 'UnitySandbox'
 if(Test-Path -LiteralPath $sandbox){throw 'Sandbox already exists.'}
 $target="$sandbox/Assets/!_Project/Resources"
-New-Item -ItemType Directory -Path "$target/ArtScripts/MapPainter","$target/ArtScripts/WorkshopArt","$target/ArtPrefabs","$target/Models/MonsterBase","$sandbox/Packages" -Force | Out-Null
-foreach($folder in @('Runtime','Editor','Shaders','Generated')){Copy-Item -LiteralPath "$project/Assets/!_Project/Resources/ArtScripts/MapPainter/$folder" -Destination "$target/ArtScripts/MapPainter/$folder" -Recurse}
-Copy-Item -LiteralPath "$project/Assets/!_Project/Resources/ArtScripts/WorkshopArt/Editor" -Destination "$target/ArtScripts/WorkshopArt/Editor" -Recurse
+New-Item -ItemType Directory -Path "$sandbox/Assets/!_Project/ArtScripts/MapPainter","$sandbox/Assets/!_Project/ArtScripts/WorkshopArt","$target/ArtPrefabs","$target/Models/MonsterBase","$sandbox/Packages" -Force | Out-Null
+foreach($folder in @('Runtime','Editor','Shaders','Generated')){Copy-Item -LiteralPath "$project/Assets/!_Project/ArtScripts/MapPainter/$folder" -Destination "$sandbox/Assets/!_Project/ArtScripts/MapPainter/$folder" -Recurse}
+Copy-Item -LiteralPath "$project/Assets/!_Project/ArtScripts/WorkshopArt/Editor" -Destination "$sandbox/Assets/!_Project/ArtScripts/WorkshopArt/Editor" -Recurse
 Copy-Item -LiteralPath "$project/Assets/!_Project/Resources/Models/Stage01_Prop" -Destination "$target/Models/Stage01_Prop" -Recurse
 Copy-Item -LiteralPath "$project/Assets/!_Project/Resources/Map" -Destination "$target/Map" -Recurse
 foreach($file in @('Stage01.prefab','Stage01.prefab.meta')){Copy-Item -LiteralPath "$project/Assets/!_Project/Resources/ArtPrefabs/$file" -Destination "$target/ArtPrefabs/$file"}

@@ -24,7 +24,7 @@ namespace CodingGame.Defense.Editor
             scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<T>(true));
         const string StageScene = "Assets/!_Project/Scenes/Stage.unity", DefenseScene = "Assets/!_Project/Scenes/Defense.unity";
         const string BossAura = "Assets/!_Project/Resources/Effects/BossAura.prefab";
-        const string Modules = "Assets/!_Project/Resources/ArtScripts/MapPainter/Generated/Modules";
+        const string Modules = "Assets/!_Project/ArtScripts/MapPainter/Generated/Modules";
 
         // 126: the texts UITheme.BoldBody would change (the battle's body texts are saved in Pretendard Bold).
         static TMPro.TMP_Text[] ToBold(Scene scene) => All<TMPro.TMP_Text>(scene).Where(text => text.font && text.font != UITheme.Bold &&

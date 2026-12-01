@@ -3,9 +3,9 @@ $project='C:/Fork/CodingGame'
 $sandbox=Join-Path $PSScriptRoot 'UnitySandbox'
 if(Test-Path -LiteralPath $sandbox){throw 'Sandbox exists; inspect before recreation.'}
 $target="$sandbox/Assets/!_Project/Resources"
-New-Item -ItemType Directory -Path "$target/ArtScripts/CharacterAnimation","$target/Models/CharacterAnimation/Reports~","$sandbox/Packages" -Force | Out-Null
-Copy-Item -LiteralPath "$project/Assets/!_Project/Resources/ArtScripts/CharacterAnimation/Editor" -Destination "$target/ArtScripts/CharacterAnimation/Editor" -Recurse
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PlaybackHarness.cs') -Destination "$target/ArtScripts/CharacterAnimation/Editor/PlaybackHarness.cs"
+New-Item -ItemType Directory -Path "$sandbox/Assets/!_Project/ArtScripts/CharacterAnimation","$target/Models/CharacterAnimation/Reports~","$sandbox/Packages" -Force | Out-Null
+Copy-Item -LiteralPath "$project/Assets/!_Project/ArtScripts/CharacterAnimation/Editor" -Destination "$sandbox/Assets/!_Project/ArtScripts/CharacterAnimation/Editor" -Recurse
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PlaybackHarness.cs') -Destination "$sandbox/Assets/!_Project/ArtScripts/CharacterAnimation/Editor/PlaybackHarness.cs"
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'AnimationPlaybackProbe.cs') -Destination "$sandbox/Assets/AnimationPlaybackProbe.cs"
 foreach($folder in @('FBX','Textures','Shaders')){Copy-Item -LiteralPath "$project/Assets/!_Project/Resources/Models/CharacterAnimation/$folder" -Destination "$target/Models/CharacterAnimation/$folder" -Recurse}
 Copy-Item -LiteralPath "$project/Assets/Settings" -Destination "$sandbox/Assets/Settings" -Recurse

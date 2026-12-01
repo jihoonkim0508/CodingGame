@@ -11,5 +11,5 @@
 - 시작 가능한 섬 위에 **클릭! ▼**만 표시합니다. 도우미·대화창·도움말은 사용하지 않으며, 카메라 이동과 정화·해금 연출 중에는 클릭 안내와 상태 카드를 숨깁니다.
 - 상태 UI는 Pretendard/uGUI와 1920×1080 Canvas Scaler를 사용합니다. 처음 클리어하면 근접 화면에서 섬을 정화한 뒤 도로의 에너지가 다음 섬의 봉인을 해제합니다. 카메라는 낮은 근접·상승·부감·길 추적·봉인 근접·전체 보기 순으로 움직입니다. 마지막 섬도 정화 연출을 재생합니다. 제어 코드는 `Scripts/Stage/UI`(맵 UI 모듈), `StagePurificationVisual.cs`, `StageUnlockEffect.cs`, `StageMapController.cs`에 있습니다.
 - 섬의 미세한 부유와 허브 회전은 화면 연출입니다. 클릭 판정과 선택 지점은 움직이지 않습니다.
-- 새 코드는 `Resources/ArtScripts/StageSelection`에 있으며, 기존 StageMap 코드에는 선택 대상 탐색·테마 상태 표시·카메라 구도·이름 표시를 연결했습니다.
+- 새 코드는 `ArtScripts/StageSelection`에 있으며(런타임이 경로로 읽는 셰이더만 `Resources/ArtScripts/StageSelection/Shaders`), 기존 StageMap 코드에는 선택 대상 탐색·테마 상태 표시·카메라 구도·이름 표시를 연결했습니다.
 - 자동 검증용 Play probe는 `Verification~`에 보관되어 게임이나 일반 에디터 컴파일에 포함되지 않습니다. 검증 사본은 별도 회사/제품 이름으로 PlayerPrefs를 분리합니다.

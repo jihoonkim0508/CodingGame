@@ -14,7 +14,7 @@ namespace CodingGame.Art.CharacterAnimation
  public static class CharacterAnimationSetup
  {
   public const string Root="Assets/!_Project/Resources/Models/CharacterAnimation";
-  const string Request="Assets/!_Project/Resources/ArtScripts/CharacterAnimation/SetupCharacterAnimations.request.txt";
+  const string Request="Assets/!_Project/ArtScripts/CharacterAnimation/SetupCharacterAnimations.request.txt";
   static double next;
   static CharacterAnimationSetup(){next=EditorApplication.timeSinceStartup+3;EditorApplication.update+=Poll;}
   static void Poll()

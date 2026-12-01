@@ -10,7 +10,7 @@ namespace CodingGame.Art.MapPainter.Editor
 {
     public static class MapPainterAssets
     {
-        public const string Root = "Assets/!_Project/Resources/ArtScripts/MapPainter";
+        public const string Root = "Assets/!_Project/ArtScripts/MapPainter";
         public const string Generated = Root + "/Generated";
         public const string PalettePath = Generated + "/ModularMapPalette.asset";
         public const string MapPrefabs = "Assets/!_Project/Resources/ArtPrefabs";

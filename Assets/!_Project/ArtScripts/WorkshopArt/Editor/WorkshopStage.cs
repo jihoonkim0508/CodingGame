@@ -15,7 +15,7 @@ namespace CodingGame.Art.Workshop
  [InitializeOnLoad]
  public static class WorkshopStage
  {
-  public const string ScriptRoot="Assets/!_Project/Resources/ArtScripts/WorkshopArt";
+  public const string ScriptRoot="Assets/!_Project/ArtScripts/WorkshopArt";
   public const string Output="Assets/!_Project/Resources/ArtPrefabs/Stage01_Workshop.prefab";
   const string Request=ScriptRoot+"/ApplyWorkshop.request.txt";
   const string VerifyRequest=ScriptRoot+"/VerifyWorkshop.request.txt";

@@ -95,8 +95,8 @@
 
 ## 파일 위치와 검증
 
-- 모든 코드: `Resources/ArtScripts/MapPainter`.
-- 팔레트·정렬된 모듈·보완 메시: `Resources/ArtScripts/MapPainter/Generated`.
+- 모든 코드: `ArtScripts/MapPainter`.
+- 팔레트·정렬된 모듈·보완 메시: `ArtScripts/MapPainter/Generated`.
 - 저장된 완성 맵: `Resources/ArtPrefabs`.
 - `Tools > Art > Validate Modular Map Painter`는 별도 Preview Scene에서 모델 치수, 규칙, 로컬 갱신, 경로 데이터, 프리팹 저장/복원, 카메라 렌더를 검증합니다. 사용자 Scene의 맵을 시험용으로 칠하지 않습니다.
 - 결과는 `Logs/MapPainter/Validation.txt`, 원본 모델 조사 결과는 `Logs/MapPainter/ModelAudit.txt`, 렌더는 `Logs/MapPainter/FloorPreview.png`입니다.

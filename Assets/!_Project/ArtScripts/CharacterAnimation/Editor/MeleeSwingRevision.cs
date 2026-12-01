@@ -13,7 +13,7 @@ namespace CodingGame.Art.CharacterAnimation
  public static class MeleeSwingRevision
  {
   const string Root="Assets/!_Project/Resources/Models/CharacterAnimation";
-  const string Request="Assets/!_Project/Resources/ArtScripts/CharacterAnimation/UpdateMeleeSwing.request.txt";
+  const string Request="Assets/!_Project/ArtScripts/CharacterAnimation/UpdateMeleeSwing.request.txt";
   static double next;
   static MeleeSwingRevision(){next=EditorApplication.timeSinceStartup+3;EditorApplication.update+=Poll;}
   static void Poll()
