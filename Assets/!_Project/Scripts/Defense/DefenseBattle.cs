@@ -193,11 +193,19 @@ namespace CodingGame.Defense
             foreach(var t in tiles){bounds.Encapsulate(new Vector3(t.Min.X,0,t.Min.Y));bounds.Encapsulate(new Vector3(t.Max.X,0,t.Max.Y));}
             if(map&&map.hasBase&&core)core.position=map.CellPosition(map.baseCell);
             selectionCamera.SetArea(bounds); // the player's pan keeps the view over this ground
+#if UNITY_EDITOR
+            var options = EditorOptions;
+#else
+            var options = new DefenseTestOptions();
+#endif
+            // A cleared stage played again from the map: its battles without the lessons' guided steps, in every session made
+            // for it (a restart and a wave retry alike; a retry with the lesson on would relaunch it and its steps could wipe code).
+            if (FromStageMap && StageMap.StageProgress.GetState(selectedStage) == StageMap.StageState.Cleared)
+            { options = options.Copy(); options.tutorial = false; }
             return new BattleSetup {
-                PlayerFlow=true, Stage=selectedStage, BaseHealth=content.baseHealth, RobotLimit=content.robotLimit,
+                PlayerFlow=true, Stage=selectedStage, BaseHealth=content.baseHealth, RobotLimit=content.robotLimit, TestOptions=options,
                 RulesConfig=JsonUtility.FromJson<DefenseBalanceRules>(JsonUtility.ToJson(content.rules)),
                 Progression=content.progression.Copy(),
-                Permissions=content.permissions.Select(p=>p.Copy()).ToArray(),
                 ActionProfiles=content.robots.Select(r=>r.stats.Copy()).ToArray(),
                 Min=new Point(bounds.min.x,bounds.min.z), Max=new Point(bounds.max.x,bounds.max.z),
                 Routes=routes.Select(r=>r.Read()).ToArray(),
@@ -290,12 +298,6 @@ namespace CodingGame.Defense
             if (!TutorialAllows("Battle.Restart") && !(Simulation != null && Simulation.Phase == BattlePhase.Defeat && TutorialAllows("Battle.ContinueCampaign"))) return;
             var setup = MakeSetup(campaign, stage);
             setup.PreviousStageRewards = FromStageMap;
-#if UNITY_EDITOR
-            setup.TestOptions=EditorOptions;
-#endif
-            // A cleared stage played again from the map: its battles without the lessons' guided steps.
-            if (FromStageMap && StageMap.StageProgress.GetState(stage) == StageMap.StageState.Cleared)
-            { setup.TestOptions = setup.TestOptions.Copy(); setup.TestOptions.tutorial = false; }
             ResetSession(setup);
         }
         // A lost wave starts over as it began (robots, code, levels, coins, core health), so a defeat costs one wave, not the
@@ -309,9 +311,6 @@ namespace CodingGame.Defense
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;
-#if UNITY_EDITOR
-            setup.TestOptions=EditorOptions;
-#endif
             ResetSession(setup);
             try
             {
@@ -409,7 +408,7 @@ namespace CodingGame.Defense
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = sequence.wave - 1; setup.PreviousStageRewards = true;
 #if UNITY_EDITOR
-            setup.TestOptions = EditorOptions;
+            setup.TestOptions = EditorOptions; // a jump to a lesson's line shows it, on a cleared stage too
 #endif
             ResetSession(setup);
             tutorial.JumpWhenBegun(sequence.sequenceId, step);
@@ -435,7 +434,7 @@ namespace CodingGame.Defense
             if (mark != null) return Notice(ReplayTo(cache, mark, null, 0));
             var setup = MakeSetup(campaign, s); setup.InitialWave = w - 1; setup.PreviousStageRewards = true;
 #if UNITY_EDITOR
-            setup.TestOptions = EditorOptions;
+            setup.TestOptions = EditorOptions; // as a jump to a lesson's line (DeveloperJump)
 #endif
             ResetSession(setup);
             return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브") + ": Tools/Develop/캐시 제작으로 기록하세요");
@@ -685,7 +684,7 @@ namespace CodingGame.Defense
         {
             if (!SpeedUnlocked || !TutorialAllows(TutorialKeys.Speed)) return;
             if (Simulation.Phase != BattlePhase.Running && Simulation.Phase != BattlePhase.Paused) return;
-            // 1x, 2x, 3x; developer mode adds 5x (GameFlow.FastSpeed: not a development build's default developer mode).
+            // 1x, 2x, 3x; developer mode adds 5x (GameFlow.FastSpeed).
             BattleSpeed = BattleSpeed < 3 ? BattleSpeed + 1 : BattleSpeed == 3 && GameFlow.FastSpeed ? 5 : 1; RefreshHUD();
             ReportTutorialAction(TutorialKeys.Speed, TutorialSignals.TargetClicked);
         }
@@ -1177,16 +1176,8 @@ namespace CodingGame.Defense
             bool boss = false; foreach (var e in Simulation.Enemies) boss |= e.Active && e.Boss;
             if (boss != bossMusic) GameFlow.PlayMusic((bossMusic = boss) ? "boss" : "stage");
         }
-        string CompatibilityText(RobotState bot)
-        {
-            switch (Simulation.Compatibility(bot, bot.Action))
-            {
-                case ActionCompatibility.Native: return "전문 행동 · 정상 실행";
-                case ActionCompatibility.Reduced: return "다른 계열 기술 · " + DefenseRobotStatsCard.ClassNote(bot.Spec.role, Simulation.Setup.RulesConfig);
-                case ActionCompatibility.Ineffective: return "실행 무효 · 이 로봇에서는 " + ActionName(bot.Action) + "이 동작하지 않습니다.";
-                default: return "호환 미정 · 효과를 실행하지 않습니다. 기획 확정 후 데이터에 등록하세요.";
-            }
-        }
+        string CompatibilityText(RobotState bot) => Simulation.Compatibility(bot, bot.Action) == ActionCompatibility.Native ? "전문 행동 · 정상 실행" :
+            "다른 계열 기술 · " + DefenseRobotStatsCard.ClassNote(bot.Spec.role, Simulation.Setup.RulesConfig);
         void RefreshHUD()
         {
             if (Simulation == null) return;
@@ -1214,7 +1205,7 @@ namespace CodingGame.Defense
                 string health = $"HP {bot.Health:0}/{bot.MaxHealth:0}";
                 string control = bot.Program == null || bot.Program.IsEmpty ? "빈 로봇 · 코드 필요" : bot.Program.Fault == null ? "코드: " + bot.Program.Name : "코드 중지: " + bot.Program.Fault;
                 if (bot.Program != null && !bot.Program.IsEmpty) control += bot.Program.Running ? " · 실행 중" : $" · 실행 {bot.Program.CompletedRuns}번 끝";
-                string attacks = $"공격 {bot.AttacksThisWave}회";
+                string attacks = $"공격 {bot.ActionsThisWave}회";
                 selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n{health}\n사거리 {bot.Range:0.00}    피해 {Simulation.ActionDamage(bot, bot.Action):0.##}\n공격 간격 {Simulation.ActionInterval(bot, bot.Action):0.00}s\n\n{ActionName(bot.Action)}\n{CompatibilityText(bot)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
             }
             else if (palette >= 0) selectionText.text = robots[palette].displayName + "\n\n자유 배치 중\n초록: 설치 가능\n빨강: 설치 불가\n\n로봇: 경로 밖\n\n클릭 설치 / 우클릭 취소";

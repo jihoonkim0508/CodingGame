@@ -122,12 +122,7 @@ namespace CodingGame.Defense
             {
                 if (DefenseProgression.ActionBlock(action) != DefenseProgression.Canonical(kind)) continue;
                 string call = (action == RobotAction.Attack ? "shoot" : action.ToString().ToLowerInvariant()) + "()";
-                switch (editingSession.Compatibility(robot, action))
-                {
-                    case ActionCompatibility.Ineffective: return "이 로봇은 " + call + "을(를) 해도 효과가 없어요";
-                    case ActionCompatibility.Undecided: return call + "은(는) 이 로봇에게 허락되지 않아 동작하지 않아요";
-                    case ActionCompatibility.Reduced: return call + "은(는) 이 로봇의 기술이 아니라 약하게 들어가요";
-                }
+                if (editingSession.Compatibility(robot, action) == ActionCompatibility.Reduced) return call + "은(는) 이 로봇의 기술이 아니라 약하게 들어가요";
             }
             return null;
         }

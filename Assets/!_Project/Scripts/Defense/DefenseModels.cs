@@ -12,9 +12,9 @@ namespace CodingGame.Defense
     public enum RobotAction { Buff, Slash, Block, Boom, Attack, Slow, BreakShield }
     // EnemyDefinition assets store the int: append only (Reflector 7, Tree 8: the tree branch had Tree at 7, its asset was rewritten).
     public enum EnemyType { Normal, Fast, Tank, Healer, Shielder, Queue, Stack, Reflector, Tree }
-    public enum ActionCompatibility { Native, Reduced, Ineffective, Undecided }
+    public enum ActionCompatibility { Native, Reduced }
     public enum BattlePhase { Ready, Running, Paused, Victory, Defeat, Reward }
-    public enum ActionResult { Executed, CoolingDown, NoTarget, Ineffective, Undecided, Unavailable }
+    public enum ActionResult { Executed, CoolingDown, NoTarget, Unavailable }
 
     [Serializable]
     public sealed class RobotSpec
@@ -66,15 +66,6 @@ namespace CodingGame.Defense
                 !Rules.Positive(abilityInterval) || !Rules.Positive(abilityRadius) || !Rules.Nonnegative(abilityAmount) || segmentCap < 1 ||
                 !Rules.Positive(reflectOn) || !Rules.Positive(reflectOff)) throw new ArgumentException("적 수치가 올바르지 않습니다.");
         }
-    }
-
-    [Serializable]
-    public sealed class ActionPermission
-    {
-        public RobotRole role;
-        public RobotAction action;
-        public float strength = .5f;
-        public ActionPermission Copy() => (ActionPermission)MemberwiseClone();
     }
 
     public static class Rules
@@ -167,7 +158,6 @@ namespace CodingGame.Defense
         public int BaseHealth = 12, RobotLimit = 18;
         public bool PlayerFlow;
         public DefenseProgression Progression = new DefenseProgression();
-        public ActionPermission[] Permissions = Array.Empty<ActionPermission>();
         public RobotSpec[] ActionProfiles = Array.Empty<RobotSpec>();
         public PlacementObstacle[] Obstacles = Array.Empty<PlacementObstacle>();
         // The map's floor and road tiles; a robot must stand on them. Empty: only Min/Max applies (tests, preview).
@@ -179,7 +169,7 @@ namespace CodingGame.Defense
             if (Stage < 0) throw new ArgumentException("스테이지는 0 이상이어야 합니다.");
             if (PlayerFlow) { if (Progression == null) throw new ArgumentException("보상 설정 누락"); Progression.Validate(); }
             if (!Rules.ValidBox(Min, Max) || BaseHealth < 1 || RobotLimit < 1 || Routes == null || Routes.Length == 0 ||
-                Routes.Any(r => r == null) || Waves == null || Waves.Length == 0 || Permissions == null || Obstacles == null)
+                Routes.Any(r => r == null) || Waves == null || Waves.Length == 0 || Obstacles == null)
                 throw new ArgumentException("전장 영역·경로·웨이브·제한 설정을 확인하세요.");
             foreach (var area in Obstacles)
                 if (area == null || !Rules.ValidBox(area.Min, area.Max))
@@ -207,8 +197,6 @@ namespace CodingGame.Defense
                     if (stageWaves == null || stageWaves.Length == 0 || stageWaves.Any(w => w == null || w.Length == 0 || w.Any(g => g == null || g.RouteIndex < 0 || g.RouteIndex >= Routes.Length)))
                         throw new ArgumentException("캠페인 경로·웨이브 설정 오류");
             }
-            // Every other-class action works weakly by the rules: there is no combination left for a permission row to open.
-            if (Permissions.Length > 0) throw new ArgumentException("허용표는 쓰지 않습니다: 다른 계열의 기술은 모두 약하게 동작합니다 (reducedStrength).");
         }
     }
 
@@ -253,7 +241,7 @@ namespace CodingGame.Defense
         public double LastReflected = double.NegativeInfinity; // when a reflector last sent a hit back (the view flashes)
         public int Job; // the enemy this robot last took out of a list with pop(0) (the team board's line to it), 0 for none
         public ActionResult LastResult;
-        public int Executions, AttacksThisWave;
+        public int Executions;
         // This wave's record for the result debrief (reset when a wave is prepared).
         public int ActionsThisWave, KillsThisWave, LoopTurnsThisWave, HeldThisWave, KnockedThisWave; // held, knocked back: the tank's
         public float DamageThisWave;
@@ -272,7 +260,7 @@ namespace CodingGame.Defense
         public Vector2 Position;
         public EnemySpec Spec;
         public float Health, Shield;
-        public double NextAttack, NextAbility, LastAbility = double.NegativeInfinity; // Healer/Shielder pulses
+        public double NextAbility, LastAbility = double.NegativeInfinity; // Healer/Shielder pulses
         public bool Active = true;
         public Centipede Chain; // a Queue/Stack segment's centipede, else null
         public double SpawnedAt;

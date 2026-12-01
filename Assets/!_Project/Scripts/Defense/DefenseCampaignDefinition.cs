@@ -18,7 +18,6 @@ namespace CodingGame.Defense
         public int baseHealth = 12, robotLimit = 18;
         public DefenseBalanceRules rules = new DefenseBalanceRules();
         public DefenseProgression progression = new DefenseProgression();
-        public ActionPermission[] permissions = Array.Empty<ActionPermission>();
         public DefenseCampaignStage[] stages = Array.Empty<DefenseCampaignStage>();
 
         public SpawnGroup[][] ReadWaves(int stage)
@@ -35,7 +34,7 @@ namespace CodingGame.Defense
         }
         public void ValidateContent()
         {
-            if (rules == null || progression == null || permissions == null) throw new ArgumentException("캠페인 규칙·보급 설정 누락");
+            if (rules == null || progression == null) throw new ArgumentException("캠페인 규칙·보급 설정 누락");
             rules.Validate(); progression.Validate();
             if (baseHealth < 1 || robotLimit < 1 || robots == null || enemies == null || stages == null || stages.Length == 0 ||
                 robots.Length != Rules.RoleCount || robots.Any(r => !r || !r.prefab) || robots.Select(r => r.stats.role).Distinct().Count() != Rules.RoleCount ||

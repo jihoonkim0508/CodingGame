@@ -57,7 +57,7 @@ namespace CodingGame.Defense
         {
             var live = battle.Simulation;
             setup.ActionProfiles = live.Setup.ActionProfiles.Select(p => p.Copy()).ToArray();
-            setup.RulesConfig = live.Setup.RulesConfig; setup.Permissions = live.Setup.Permissions;
+            setup.RulesConfig = live.Setup.RulesConfig;
         }
         public DefenseSimulation PreviewSimulation => simulation;
         public bool IsShowing => selected != null && previewPanel.activeSelf;
@@ -384,7 +384,6 @@ namespace CodingGame.Defense
             if (program == null || program.IsEmpty) state = "코드 없음 · 대기";
             else if (program.Fault != null) state = program.Fault;
             // Explain a wasted command before "completed", or a one-run function hides why nothing happened.
-            else if (bot.LastResult == ActionResult.Ineffective) state = "호환되지 않는 명령 · 이 로봇에서는 동작하지 않아요";
             else if (program.WaitRemaining(simulation.Time) is double wait && wait > 0) state = $"wait() · {wait:0.0}초 기다리는 중";
             // The function has ended and, as in a wave, is not called again: say so, or the robot just seems to stop.
             else if (!program.Running) state = "함수 끝 · " + (bot.LastResult == ActionResult.NoTarget ? "대상이 사거리 밖 · 빗나감" : $"명령 {bot.Executions}회 실행");
@@ -393,7 +392,6 @@ namespace CodingGame.Defense
                 case ActionResult.CoolingDown:
                     state = $"재사용 대기 · {Math.Max(0, bot.NextAction - simulation.Time):0.0}초"; break;
                 case ActionResult.NoTarget: state = "대상이 사거리 밖 · 빗나감"; break;
-                case ActionResult.Undecided: state = "호환 미정 명령"; break;
                 default: state = $"코드 시연 · {bot.Executions}회"; break;
             }
             status.text = state;

@@ -76,7 +76,7 @@ static class TeamCheck
         Assert(PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("for r in get_robots():\n    if r.role == Robot.Utility:\n        break")).Contains("if r.role == Robot.Utility:"), "r.role and Robot.Utility");
         Assert(PythonTreeCompiler.Compile("r", TutorialAnswers.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
 
-        Lists(); Dicts(); SharedBoard(); WeakPoints(); Robots(); PrioritySnippet(); Wave41();
+        Lists(); Dicts(); SharedBoard(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet(); Wave41();
         Console.WriteLine($"Team checks passed: {checks} ({wave41})");
     }
     static PythonTreeCompiler.Shared Shared(string board) { PythonTreeCompiler.CompileBoard(TutorialAnswers.Parse(board), out var shared); return shared; }
@@ -120,7 +120,8 @@ static class TeamCheck
         Seconds(sim, 1);
         Assert(jobs.Count == 1 && taker.Executions == 1 && taker.Job != 0 && sim.Board.Notes.Count(n => n.Kind == "pop" && n.Robot == taker.Id) == 1,
             "the other robot saw 2, popped one: the scout's list lost it too (one object)");
-        Assert(sim.Board.Notes.Count(n => n.Kind == "append" && n.Robot == scout.Id) == 2 && sim.Board.NameOf(sim.Board.Notes[0].List) == "jobs", "notes name the board's list");
+        Assert(sim.Board.Notes.Count(n => n.Kind == "append" && n.Robot == scout.Id) == 2 && sim.Board.NameOf(sim.Board.Notes[0].List) == "jobs" &&
+            sim.Board.NoteCount == 3 && sim.Board.Notes.Count == 3, "notes name the board's list, all three of the wave kept");
         Assert(sim.Board.IndexOf(jobs[0].Enemy, out var list) == 0 && list == "jobs", "the reticle's number: place in the list");
         // A robot's own name is its own: two robots with `mine = []` do not share.
         var apart = Make(Group(EnemyType.Normal, 1));
@@ -134,6 +135,28 @@ static class TeamCheck
         var r2 = Robot(swap, RobotRole.Ranged, new Vector2(3, 3), "wait(.5)\nif limit == 1:\n    shoot(get_nearest_enemy())\n");
         swap.Start(); Seconds(swap, 1);
         Assert(r2.Executions == 1, "assigning a board name writes the board's");
+    }
+    // 4-1 without `if e not in jobs:` in a loop that never waits: the append faults at the list's limit with a lesson, so the
+    // list stops growing instead of ~20 a tick for ever. The board's notes keep only the newest NoteLimit, also when a loop
+    // appends and pops for ever (the list stays short, the operations do not stop).
+    static void Unguarded()
+    {
+        var sim = Make(Group(EnemyType.Normal, 1));
+        sim.ApplyBoard(TutorialAnswers.Parse(Board));
+        var bot = Robot(sim, RobotRole.Utility, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n");
+        sim.Start(); Seconds(sim, 1);
+        Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("if e not in jobs:"), "an unguarded append loop faults within 1 s, pointing to the guard: " + bot.Program.Fault);
+        Assert(sim.Board.Variables["jobs"].Items.Count == DefenseProgram.MaxListItems && sim.Board.NoteCount == DefenseProgram.MaxListItems && sim.Board.Notes.Count == DefenseTeamBoard.NoteLimit,
+            $"the board stays bounded: jobs {sim.Board.Variables["jobs"].Items.Count}, notes {sim.Board.Notes.Count} of {sim.Board.NoteCount}");
+
+        var spin = Make(Group(EnemyType.Normal, 1));
+        spin.ApplyBoard(TutorialAnswers.Parse(Board));
+        var spinner = Robot(spin, RobotRole.Utility, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n    x = jobs.pop(0)\n");
+        spin.Start(); Seconds(spin, 3);
+        var last = spin.Board.Notes[spin.Board.Notes.Count - 1];
+        Assert(spinner.Program.Fault == null && spin.Board.NoteCount > 1000 && spin.Board.Notes.Count == DefenseTeamBoard.NoteLimit &&
+            spin.Time - last.Time <= DefenseSimulation.TickDuration + 1e-9 && spin.Board.Variables["jobs"].Items.Count <= 1,
+            $"an append-pop loop for 3 s: notes {spin.Board.Notes.Count} kept of {spin.Board.NoteCount}, the newest at {last.Time:0.00} s of {spin.Time:0.00}");
     }
     // e.weak_point(): queue front, stack top, a tree's leftmost living leaf, any other enemy itself.
     static void WeakPoints()
@@ -224,6 +247,7 @@ static class TeamCheck
             sim.Start();
             for (int i = 0; i < 60 * 240 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
             Assert(ranged.Program.Fault == null, "the ranged robot's code runs: " + ranged.Program.Fault);
+            Assert(sim.Board.Notes.Count == sim.Board.NoteCount, $"a lesson's wave keeps every note ({sim.Board.NoteCount} of {DefenseTeamBoard.NoteLimit})");
             return (sim.Phase, sim.BaseHealth, sim.Leaks, sim.Kills);
         }
         var won = Play(true); var lost = Play(false);

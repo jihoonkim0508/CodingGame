@@ -19,7 +19,12 @@ namespace CodingGame.Defense
         readonly List<string> names = new List<string>();
         public IReadOnlyList<string> Names => names;
         public readonly Dictionary<string, DefenseProgram.Val> Variables = new Dictionary<string, DefenseProgram.Val>();
+        // Only the last NoteLimit notes of the wave, oldest first, and how many there have been (NoteCount): a loop that appends
+        // and pops for ever would log every operation, and the view replayed every one. The limit is well over what a lesson's
+        // wave makes (4-1's team: 16), so counting the kept notes still counts the wave's; the view goes by NoteCount.
+        public const int NoteLimit = 64;
         public readonly List<Note> Notes = new List<Note>();
+        public int NoteCount { get; private set; }
         public bool IsEmpty => Blocks.Count == 0;
         // Compiles first, so a board that does not compile leaves the last one as it was.
         internal void Apply(IReadOnlyList<CodeBlock> blocks)
@@ -33,13 +38,15 @@ namespace CodingGame.Defense
         // Fresh objects every wave: last wave's jobs do not carry over.
         internal void Run(DefenseSimulation sim)
         {
-            Variables.Clear(); Notes.Clear();
+            Variables.Clear(); Notes.Clear(); NoteCount = 0;
             if (Blocks.Count > 0) DefenseProgram.RunBoard(Blocks, sim, Variables);
         }
         // Only the board's own lists: a robot's `mine = []` in a loop would otherwise pile up notes all wave.
         internal void Record(string kind, object list, DefenseProgram.Val item, int robot, double time)
         {
-            if (NameOf(list) != null) Notes.Add(new Note { Kind = kind, List = list, Item = item, Robot = robot, Time = time });
+            if (NameOf(list) == null) return;
+            if (Notes.Count == NoteLimit) Notes.RemoveAt(0);
+            Notes.Add(new Note { Kind = kind, List = list, Item = item, Robot = robot, Time = time }); NoteCount++;
         }
         // The board name a list or dict object has, or null (a robot's own list).
         public string NameOf(object value)

@@ -23,7 +23,7 @@ namespace CodingGame
         static void ResetSession()
         {
             if (instance) SceneManager.sceneLoaded -= instance.OnSceneLoaded;
-            instance = null; Loading = false; Developer = Debug.isDebugBuild; developerByHand = false; // the Editor and development builds start with it
+            instance = null; Loading = false; Developer = Application.isEditor; // only the Editor starts with it; a build needs the corner clicks
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -102,13 +102,12 @@ namespace CodingGame
         }
 
         // Developer rights (the F1 jump panel and F2 balance window in every scene, the battle's F1 panel, 5x speed, the dialogue ids, the stage map's Z/Q keys):
-        // on from the start in the Editor and development builds; in a release build ten clicks in a row on the screen's
-        // top-left corner, in any scene, turn them on, ten more off. They last while the game runs, shown by "Dev" in the bottom-left corner.
+        // on from the start in the Editor only; in any build, development builds included (their play testers met the map's Q
+        // wiping progress and 5x speed, play feedback 2-9), ten clicks in a row on the screen's top-left corner, in any scene,
+        // turn them on, ten more off. They last while the game runs, shown by "Dev" in the bottom-left corner.
         public static bool Developer { get; private set; }
-        // 5x battle speed: in the Editor, or once developer mode is turned on by hand (the corner clicks). A development build
-        // starts with developer rights for its tools, and its play testers met 5x where players stop at 3x (play feedback 2-9).
-        public static bool FastSpeed => Developer && (Application.isEditor || developerByHand);
-        static bool developerByHand;
+        // 5x battle speed: whenever developer rights are on.
+        public static bool FastSpeed => Developer;
         TMPro.TextMeshProUGUI devMark;
         const int DeveloperClicks = 10;
         const float DeveloperCorner = 120, DeveloperClickGap = 1; // 1080p pixels from the corner; seconds between clicks
@@ -137,7 +136,7 @@ namespace CodingGame
             cornerClicks = !inCorner ? 0 : Time.unscaledTime - lastCornerClick <= DeveloperClickGap ? cornerClicks + 1 : 1;
             lastCornerClick = Time.unscaledTime;
             if (cornerClicks < DeveloperClicks) return;
-            cornerClicks = 0; Developer = developerByHand = !Developer;
+            cornerClicks = 0; Developer = !Developer;
             ShowToast(Developer ? "개발자 모드 켜짐" : "개발자 모드 꺼짐");
         }
         void ShowToast(string text)

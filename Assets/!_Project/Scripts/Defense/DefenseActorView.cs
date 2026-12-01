@@ -365,32 +365,6 @@ namespace CodingGame.Defense
             segmentCount.text = count.ToString();
             segmentCount.transform.SetPositionAndRotation(arrow.position + Vector3.up * .85f, viewRotation);
         }
-        // A see-through primitive on this actor: white vertex colours (the particle shader multiplies them) on the beam's shader.
-        internal Renderer Shell(string name, PrimitiveType shape, ref Mesh mesh, ref Material material, Color color)
-        {
-            if (!mesh)
-            {
-                var probe = GameObject.CreatePrimitive(shape);
-                mesh = Instantiate(probe.GetComponent<MeshFilter>().sharedMesh); Destroy(probe);
-                mesh.colors = Enumerable.Repeat(Color.white, mesh.vertexCount).ToArray();
-            }
-            if (!material)
-            {
-                material = new Material(beam.sharedMaterial) { name = name, renderQueue = 3000 };
-                material.SetOverrideTag("RenderType", "Transparent");
-                material.SetFloat("_Surface", 1); material.SetFloat("_ZWrite", 0);
-                material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                material.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One); material.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-                material.SetColor(BaseColorId, color);
-            }
-            var shell = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            shell.layer = gameObject.layer; shell.transform.SetParent(transform, false);
-            shell.GetComponent<MeshFilter>().sharedMesh = mesh;
-            var shown = shell.GetComponent<MeshRenderer>(); shown.sharedMaterial = material;
-            shown.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; shown.receiveShadows = false;
-            return shown;
-        }
         // The healer stands out among the grey spider-bots (2026-11-25): it is a little bigger, a mint plus with an ink rim
         // bobs over its health bar facing the camera, and a mint ring breathes at its feet.
         Transform beacon, beaconRing;
