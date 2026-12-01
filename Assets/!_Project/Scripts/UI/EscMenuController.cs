@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,7 +11,7 @@ namespace CodingGame.UI
     // the start check, the title's intro skip), and calls Toggle. 게임 종료 is in every scene; the other rows follow it: the
     // battle has 스테이지 선택 and 타이틀로, the map 타이틀로. The game's clock stands still while it is open
     // (GameClock), except on the title, where nothing runs. No sound plays while it is open, the title's music included
-    // (AudioListener.pause), but its buttons' hover and a slider's own check: 띠링 for the sound, 디버 asking how it sounds for his voice.
+    // (AudioListener.pause), but its buttons' hover and a slider's own check once it stops moving: 띠링 for 전체 음량, 디버 asking how it sounds for his voice.
     // A module switched off in the scene (its root inactive) neither opens nor reports open.
     public sealed class EscMenuController : MonoBehaviour
     {
@@ -44,9 +45,21 @@ namespace CodingGame.UI
         void OnDisable() { if (view && view.IsOpen) { view.Show(false, Battle); Pause(false); } }
         void Pause(bool pause) { if (PausesGame) GameClock.Pause(pause); else AudioListener.pause = pause; }
 
-        // Through the slider's own group, so it sounds at the level just set; a check while one plays starts it over.
+        // The check waits until the slider has stood still this long, so a drag rings once at its end, not on every step.
+        // 0.3 s (real time: the menu stops the clock) is the usual UI debounce (200-500 ms; Algolia's guide prefers 200 and
+        // finds over 300 sluggish, many debounce hooks default to 300), and longer than KDE KMix's 150 ms volume-feedback timer.
+        const float CheckDelay = .3f;
+        Coroutine pending;
         void Check(string clip, bool voice)
         {
+            if (pending != null) StopCoroutine(pending);
+            pending = StartCoroutine(CheckAfterDelay(clip, voice));
+        }
+        // Through the slider's own group, so it sounds at the level just set; a check while one plays starts it over.
+        IEnumerator CheckAfterDelay(string clip, bool voice)
+        {
+            yield return new WaitForSecondsRealtime(CheckDelay);
+            pending = null;
             if (!check) { check = gameObject.AddComponent<AudioSource>(); check.playOnAwake = false; check.spatialBlend = 0; check.ignoreListenerPause = true; }
             check.Stop();
             VolumeSettings.Route(check, voice).clip = Resources.Load<AudioClip>(clip);
