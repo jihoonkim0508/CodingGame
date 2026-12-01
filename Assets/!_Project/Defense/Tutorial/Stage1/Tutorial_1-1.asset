@@ -336,7 +336,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC544\uB798\uCABD <b>\uC804\uC0AC\uD615</b> \uB85C\uBD07 \uBC84\uD2BC\uC744
+      text: "\uC544\uB798\uCABD <b>\uADFC\uC811 \uB85C\uBD07</b> \uBC84\uD2BC\uC744
         \uB20C\uB7EC \uC918!\n\uAC00\uAE4C\uC774 \uBD99\uC5B4\uC11C \uCE7C\uB85C
         \uBCA0\uB294 \uB85C\uBD07\uC774\uC57C."
       focusKeys: []
@@ -1766,8 +1766,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uBCF4\uC0C1\uC73C\uB85C <b>\uBCA0\uAE30 \uBE14\uB85D</b>\uC744 \uBC1B\uC558\uC5B4!\n<b>\u2018\uBCF4\uC0C1
-        \uC218\uB839\u2019</b>\uC744 \uB20C\uB7EC \uCC59\uAE30\uC790."
+      text: "\uBCF4\uC0C1\uC73C\uB85C <b>\uADFC\uC811 \uB85C\uBD07</b>\uC744 \uD55C
+        \uB300 \uB354 \uBC1B\uC558\uC5B4!\n<b>\u2018\uBCF4\uC0C1 \uC218\uB839\u2019</b>\uC744
+        \uB20C\uB7EC \uCC59\uAE30\uC790."
       focusKeys: []
       highlightKeys: []
     targetKeys:

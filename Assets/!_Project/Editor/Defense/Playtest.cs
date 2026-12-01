@@ -434,7 +434,7 @@ namespace CodingGame.Defense.Editor
             yield return .5f;
             var view = Object.FindFirstObjectByType<TutorialDialogueView>(FindObjectsInactive.Include);
             Check(!view.IsVisible && !Battle.TutorialBlocksInput, "B01: 대사 숨김, 조작 가능");
-            Check(Battle.Simulation.RobotAvailable(RobotRole.Melee) == 1, "새 전사 1대 지급 (" + Battle.Simulation.RobotAvailable(RobotRole.Melee) + ")");
+            Check(Battle.Simulation.RobotAvailable(RobotRole.Melee) == 1, "새 근접 로봇 1대 지급 (" + Battle.Simulation.RobotAvailable(RobotRole.Melee) + ")");
             Check(Field<UnityEngine.UI.Button>(Field<CodeEditorView>(Battle.CodeEditor, "view"), "hint").gameObject.activeSelf, "힌트 버튼 보임");
             Shot(); yield return .1f;
         }
@@ -584,7 +584,7 @@ namespace CodingGame.Defense.Editor
                 if (attacked.Count == 1 && !shotTaken) { shotTaken = true; Shot(); }
                 return attacked.Count == 2;
             }, "두 로봇의 공격 동작", 60);
-            Check(attacked.Contains(RobotRole.Melee), "전사형(AttackRobot): 공격할 때 Attack 재생");
+            Check(attacked.Contains(RobotRole.Melee), "근접 로봇(AttackRobot): 공격할 때 Attack 재생");
             Check(attacked.Contains(RobotRole.Ranged), "사격형(ShotRobot): 공격할 때 Attack 재생");
             foreach (var line in attackSpeeds) checks.Add("ℹ " + line);
             Battle.TogglePause();

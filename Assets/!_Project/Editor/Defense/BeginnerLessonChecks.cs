@@ -169,7 +169,7 @@ namespace CodingGame.Defense.Editor
                 battle.SelectRobot(TutorialWatcher.TeachingRobot(DevTest.Sim).Id); battle.DevelopSelected();
                 battle.CodeEditor.Panel.LoadProgram("condition_example", PythonTreeParser.Parse(
                     "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        pass"));
-                director.EditorRun(sequence, Array.FindIndex(sequence.steps, s => s.stepId == "D02"));
+                director.EditorRun(sequence, Array.FindIndex(sequence.steps, s => s.stepId == "E01"));
             }
             if (!SessionState.GetBool(Running, false)) return;
             try { Advance(); }
@@ -284,7 +284,7 @@ namespace CodingGame.Defense.Editor
                         "1-1 must send two basic enemies, then one more, and one tank-bodied strong enemy");
                 }
                 if (key == "3/A01") { coreAtThirdWave = sim.BaseHealth; killsAtThirdWave = sim.Kills; leaksAtThirdWave = sim.Leaks; }
-                if (key == "5/A01") killsAtFifthWave = sim.Kills;
+                if (key == "5/A02") killsAtFifthWave = sim.Kills;
                 Log("STEP " + key + " " + step.completionSignal + " " + step.trigger);
                 return; // Wait for layout and target registration.
             }
@@ -555,7 +555,7 @@ namespace CodingGame.Defense.Editor
         {
             var sim = battle.Simulation; var first = TutorialWatcher.TeachingRobot(sim);
             var goal = UnityEngine.Object.FindFirstObjectByType<TargetView>().Line; // the TargetUI module's bar
-            Require(goal.transform.parent.gameObject.activeSelf && goal.text.Contains("새 전사를 배치하고 '실행'으로 베기"),
+            Require(goal.transform.parent.gameObject.activeSelf && goal.text.Contains("새 근접 로봇을 배치하고 '실행'으로 베기"),
                 "1-2 free-play goal is not visible at the top of the HUD");
             Require(sim.StartError() == null, "1-2 free play must start with only the original robot: " + sim.StartError());
             string preserved = first.Program.Source;
@@ -738,7 +738,7 @@ namespace CodingGame.Defense.Editor
                     var p = new System.Numerics.Vector2(x, z);
                     if (sim.PlacementError(spec, p) == null) candidates.Add(p);
                 }
-            // A tank stands where its shield holds the road the other robots cover most (as the 2-4 lesson tells the player).
+            // A tank stands where its shield holds the road the other robots cover most (as the 2-6 lines tell the player).
             float Score(System.Numerics.Vector2 p) => spec.role != RobotRole.Tank ? samples.Count(q => System.Numerics.Vector2.Distance(p, q) <= spec.range) :
                 samples.Where(q => System.Numerics.Vector2.Distance(p, q) <= spec.blockRadius)
                     .Sum(q => sim.Robots.Count(r => r.Spec.role != RobotRole.Tank && System.Numerics.Vector2.Distance(r.Position, q) <= r.Range));

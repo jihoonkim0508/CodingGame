@@ -62,17 +62,15 @@ MonoBehaviour:
     - stage: 1
       wave: 1
       topic: "\uBCA0\uAE30\uC640 \uC2E4\uD589 \uBC84\uD2BC"
-      goal: "\uC804\uC0AC\uB97C \uBC30\uCE58\uD558\uACE0 slash()\uC640 '\uC2E4\uD589'\uC73C\uB85C
-        \uC801 \uB9C9\uAE30"
+      goal: "\uADFC\uC811 \uB85C\uBD07\uC744 \uBC30\uCE58\uD558\uACE0 slash()\uC640
+        '\uC2E4\uD589'\uC73C\uB85C \uC801 \uB9C9\uAE30"
       robots:
       - role: 0
         count: 1
       blocks:
       - kind: 19
         count: 1
-      rewards:
-      - kind: 19
-        count: 1
+      rewards: []
       rewardRobots:
       - role: 0
         count: 1
@@ -81,13 +79,13 @@ MonoBehaviour:
     - stage: 1
       wave: 2
       topic: "\uBCA0\uAE30 \uC790\uC720 \uD50C\uB808\uC774"
-      goal: "\uC0C8 \uC804\uC0AC\uB97C \uBC30\uCE58\uD558\uACE0 '\uC2E4\uD589'\uC73C\uB85C
+      goal: "\uC0C8 \uADFC\uC811 \uB85C\uBD07\uC744 \uBC30\uCE58\uD558\uACE0 '\uC2E4\uD589'\uC73C\uB85C
         \uBCA0\uAE30"
       robots: []
       blocks: []
       rewards:
       - kind: 2
-        count: 2
+        count: 1
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 5
@@ -98,11 +96,7 @@ MonoBehaviour:
         \uC801 8\uB9C8\uB9AC \uB9C9\uAE30"
       robots: []
       blocks: []
-      rewards:
-      - kind: 19
-        count: 1
-      - kind: 2
-        count: 1
+      rewards: []
       rewardRobots:
       - role: 0
         count: 1
@@ -111,15 +105,11 @@ MonoBehaviour:
     - stage: 1
       wave: 4
       topic: "\uBC18\uBCF5 \uC790\uC720 \uD50C\uB808\uC774"
-      goal: "\uC0C8 \uC804\uC0AC\uC640 \uBC18\uBCF5\uBB38\uC73C\uB85C \uBAB0\uB824\uC624\uB294
-        \uC801 \uB9C9\uAE30"
+      goal: "\uC0C8 \uADFC\uC811 \uB85C\uBD07\uACFC \uBC18\uBCF5\uBB38\uC73C\uB85C
+        \uBAB0\uB824\uC624\uB294 \uC801 \uB9C9\uAE30"
       robots: []
       blocks: []
-      rewards:
-      - kind: 19
-        count: 1
-      - kind: 2
-        count: 1
+      rewards: []
       rewardRobots:
       - role: 0
         count: 1
@@ -134,7 +124,7 @@ MonoBehaviour:
       blocks: []
       rewards:
       - kind: 2
-        count: 2
+        count: 1
       - kind: 22
         count: 1
       - kind: 14
@@ -192,15 +182,15 @@ MonoBehaviour:
       blocks: []
       rewards: []
       rewardRobots:
-      - role: 2
+      - role: 1
         count: 1
       startCoins: -1
       coinsPerKill: 5
     - stage: 2
       wave: 4
-      topic: "\uC790\uC720: \uD0F1\uCEE4 \uB85C\uBD07 \uAE38\uB9C9\uAE30"
-      goal: "\uD0F1\uCEE4 \uB85C\uBD07\uC744 \uAE38 \uBC14\uB85C \uC606\uC5D0 \uC138\uC6CC
-        \uC801\uC744 \uBD99\uC7A1\uACE0, \uB2E4\uB978 \uB85C\uBD07\uC73C\uB85C \uCC98\uCE58\uD558\uAE30"
+      topic: "\uC790\uC720: \uB450 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC \uB85C\uBD07"
+      goal: "\uC0C8 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D0 \uD63C\uC790 \uCF54\uB4DC\uB97C
+        \uC9DC \uB123\uACE0, \uBE60\uB978 \uC801\uAE4C\uC9C0 \uBAA8\uB450 \uB9C9\uAE30"
       robots: []
       blocks: []
       rewards:
@@ -222,7 +212,7 @@ MonoBehaviour:
       blocks: []
       rewards: []
       rewardRobots:
-      - role: 1
+      - role: 2
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -288,10 +278,9 @@ MonoBehaviour:
       coinsPerKill: 4
     - stage: 2
       wave: 6
-      topic: "\uC790\uC720 \uC885\uD569"
-      goal: "\uC0C8 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D0 \uCF54\uB4DC\uB97C \uC9DC
-        \uB123\uACE0, \uBC30\uC6B4 \uAC83(\uBCC0\uC218\xB7\uC870\uAC74\uBB38\xB7is_dead())\uC73C\uB85C
-        \uBAA8\uB4E0 \uC801 \uB9C9\uAE30"
+      topic: "\uC790\uC720: \uD0F1\uCEE4 \uB85C\uBD07 \uAE38\uB9C9\uAE30"
+      goal: "\uD0F1\uCEE4 \uB85C\uBD07\uC744 \uAE38 \uBC14\uB85C \uC606\uC5D0 \uC138\uC6CC
+        \uC801\uC744 \uBD99\uC7A1\uACE0, \uB2E4\uB978 \uB85C\uBD07\uC73C\uB85C \uCC98\uCE58\uD558\uAE30"
       robots: []
       blocks: []
       rewards: []
@@ -700,22 +689,13 @@ MonoBehaviour:
         leakDamageOverride: 0
         boss: 0
     - groups:
-      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
-        route: 0
-        count: 5
-        delay: 0
-        interval: 4.62
-        healthOverride: 28.62
-        speedOverride: 0.96
-        leakDamageOverride: 0
-        boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 2
-        delay: 9
-        interval: 1.6
-        healthOverride: 41.22
-        speedOverride: 2.14
+        count: 10
+        delay: 0
+        interval: 2
+        healthOverride: 32
+        speedOverride: 2
         leakDamageOverride: 0
         boss: 0
     - groups:

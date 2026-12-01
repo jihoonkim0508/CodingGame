@@ -20,57 +20,6 @@ MonoBehaviour:
   speakerPortrait: {fileID: 0}
   typeSpeed: 40
   steps:
-  - stepId: A01
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uC2DC\uC2A4\uD15C"
-      text: "\uC624\uB958 \uCF54\uB4DC \uBB34\uB9AC\uAC00 \uB2E4\uC2DC \uC811\uADFC
-        \uC911\uC785\uB2C8\uB2E4!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    placeTank: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 1
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
   - stepId: A02
     kind: 0
     dialoguePosition: 0

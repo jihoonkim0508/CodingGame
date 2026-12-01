@@ -20,56 +20,6 @@ MonoBehaviour:
   speakerPortrait: {fileID: 0}
   typeSpeed: 40
   steps:
-  - stepId: A01
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uC2DC\uC2A4\uD15C"
-      text: "\uC624\uB958 \uCF54\uB4DC\uAC00 \uC904\uC9C0\uC5B4 \uC811\uADFC \uC911\uC785\uB2C8\uB2E4!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    placeTank: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 1
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
   - stepId: A02
     kind: 0
     dialoguePosition: 0
@@ -875,24 +825,24 @@ MonoBehaviour:
     holdSeconds: 0
     triggerDelay: 0
   - stepId: E01
-    kind: 1
-    dialoguePosition: 1
+    kind: 0
+    dialoguePosition: 0
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC774\uC81C \uC2E4\uC804\uC774\uC57C! <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>\uC744
-        \uB20C\uB7EC \uC918!"
+      text: "\uB2E4\uB978 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D0\uB3C4 <b>\uBCF5\uC0AC</b>\uD574\uC11C
+        \uB123\uC5B4 \uB450\uBA74 \uC88B\uC544.\n\uC900\uBE44\uB418\uBA74 <b>\u2018\uC804\uD22C
+        \uC2DC\uC791\u2019</b>!"
       focusKeys: []
       highlightKeys: []
-    targetKeys:
-    - Battle.Start
+    targetKeys: []
     dim: 0
     undimmed: 0
     blockInput: 1
     outline: 1
     roundFocus: 0
-    completionMode: 3
-    completionSignal: BattleStarted
+    completionMode: 0
+    completionSignal: 
     requiredSlotBlock: 
     sourceKey: 
     destinationKey: 
@@ -906,8 +856,7 @@ MonoBehaviour:
     expectedCode: 
     pointerKey: 
     autoSelectSlot: 
-    hintCode: "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-      shoot(enemy)"
+    hintCode: 
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0

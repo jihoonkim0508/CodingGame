@@ -752,7 +752,7 @@ namespace CodingGame.Defense
                             var loop = new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.While); loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Slash));
                             // Without the blocks in stock (GameData/Award.md gives none) the warrior stands without code.
                             try { sim.ApplyProgram(bot.Id, "warrior_" + bot.Id, new[] { loop }); }
-                            catch (FormatException error) { Debug.LogWarning("수업 전사형 코드를 넣지 못함: " + error.Message); }
+                            catch (FormatException error) { Debug.LogWarning("수업 근접 로봇 코드를 넣지 못함: " + error.Message); }
                         }
                         sounds.Play("place"); SyncViews(0); RefreshHUD();
                         if (!another) PlaceLessonRobot(role, false, count);
