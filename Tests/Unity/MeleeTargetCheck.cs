@@ -3,7 +3,7 @@ var failures = new System.Collections.Generic.List<string>();
 System.Action<bool, string> check = (ok, name) => { if (!ok) failures.Add(name); };
 // slash() takes no target (it cuts all round), so it is not in this list.
 var kinds = new[] { CodingGame.BlockCoding.BlockKind.Block,
-    CodingGame.BlockCoding.BlockKind.Boom, CodingGame.BlockCoding.BlockKind.Shot, CodingGame.BlockCoding.BlockKind.Slow };
+    CodingGame.BlockCoding.BlockKind.Boom, CodingGame.BlockCoding.BlockKind.Shot };
 foreach (var kind in kinds)
 {
     bool empty = false;

@@ -401,15 +401,17 @@ namespace CodingGame.Defense.Editor
                 return;
             }
             var robotButton = step.targetKeys.FirstOrDefault(k => k.StartsWith(TutorialKeys.RobotButtonPrefix, StringComparison.Ordinal));
-            if (robotButton != null) { battle.ChooseRobot(int.Parse(robotButton.Substring(TutorialKeys.RobotButtonPrefix.Length))); return; }
+            // The key names the role's int; ChooseRobot takes the robot's place in the campaign's robots.
+            if (robotButton != null) { battle.ChooseRobot(Place(battle, (RobotRole)int.Parse(robotButton.Substring(TutorialKeys.RobotButtonPrefix.Length)))); return; }
             if (step.completionSignal == TutorialSignals.RobotPlaced)
             {
                 if (key == "1/B02")
                 {
-                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[1]; // the DeckUI module's card
-                    battle.BeginRobotDrag(1);
+                    int melee = Place(battle, RobotRole.Melee);
+                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[melee]; // the DeckUI module's card
+                    battle.BeginRobotDrag(melee);
                     battle.EndRobotDrag(RectTransformUtility.WorldToScreenPoint(null, button.transform.position));
-                    Require(Field<int>(battle, "palette") == 1 && sim.Robots.Count == 0,
+                    Require(Field<int>(battle, "palette") == melee && sim.Robots.Count == 0,
                         "Releasing a slight drag over the robot button cleared the selected robot");
                 }
                 if (key == "1/B02")
@@ -527,7 +529,7 @@ namespace CodingGame.Defense.Editor
             Require(sim.StartError() == null, "1-2 free play must start with only the original robot: " + sim.StartError());
             string preserved = first.Program.Source;
             Require(battle.TutorialAllows(TutorialKeys.Start) && battle.TutorialAllows(TutorialKeys.Close), "Free play still restricts input");
-            battle.ChooseRobot(1); PlaceBest(battle, 1);
+            int warrior = Place(battle, RobotRole.Melee); battle.ChooseRobot(warrior); PlaceBest(battle, warrior);
             var second = sim.Robots.OrderBy(r => r.Id).Last();
             Require(second.Id != first.Id, "Practice warrior was not granted");
             Require(sim.StartError() == null, "1-2 free play must start with an uncoded new robot: " + sim.StartError());
@@ -550,18 +552,17 @@ namespace CodingGame.Defense.Editor
             Log("PASS free play: one slash() for the extra warrior, optional hint, close/reopen unfinished draft, original code retained, battle start");
         }
 
+        static int Place(DefenseBattle battle, RobotRole role) => Enumerable.Range(0, battle.Simulation.Setup.ActionProfiles.Length).First(i => battle.DefinitionRole(i) == role);
         static BlockKind PaletteKind(string pointer) => (BlockKind)Enum.Parse(typeof(BlockKind),
             pointer.Split('|').Last().Substring(TutorialKeys.PalettePrefix.Length));
-        // Every robot in stock on the map, as a player places what they have (the lessons stand their own first). The field
-        // holds six: when the utility robot comes (3-6) a warrior makes room for it.
+        // Every robot in stock on the map, as a player places what they have (the lessons stand their own first), up to the
+        // field's limit.
         static void FreeSetup(DefenseBattle battle)
         {
             var sim = battle.Simulation;
-            foreach (var role in new[] { RobotRole.Utility, RobotRole.Ranged, RobotRole.Melee, RobotRole.Tank })
+            foreach (var role in new[] { RobotRole.Ranged, RobotRole.Melee, RobotRole.Tank })
             {
                 int index = Enumerable.Range(0, sim.Setup.ActionProfiles.Length).First(i => battle.DefinitionRole(i) == role);
-                if (role == RobotRole.Utility && sim.RobotAvailable(role) > 0 && sim.Robots.Count >= sim.Setup.RobotLimit)
-                    sim.RemoveRobot(sim.Robots.Last(r => r.Spec.role == RobotRole.Melee).Id);
                 while (sim.RobotAvailable(role) > 0 && sim.DeploymentError(role) == null) { battle.ChooseRobot(index); PlaceBest(battle, index); }
             }
         }
@@ -580,7 +581,7 @@ namespace CodingGame.Defense.Editor
             if (naive && planWave > 1)
             {
                 var before = LessonCodes.At(planStage, planWave - 1);
-                plan = new LessonCodes.Plan { Ranged = before.Ranged ?? plan.Ranged, Melee = before.Melee ?? plan.Melee, Tank = before.Tank ?? plan.Tank, Utility = before.Utility ?? plan.Utility, Board = before.Board ?? plan.Board };
+                plan = new LessonCodes.Plan { Ranged = before.Ranged ?? plan.Ranged, Melee = before.Melee ?? plan.Melee, Tank = before.Tank ?? plan.Tank, Board = before.Board ?? plan.Board };
             }
             var taught = TutorialWatcher.Robot(sim, battle.Stage >= 3 ? TutorialKeys.FirstOf(RobotRole.Ranged) : 0);
             if (!naive && ShooterLessons.Contains(wave))
@@ -588,7 +589,7 @@ namespace CodingGame.Defense.Editor
             if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
             foreach (var bot in sim.Robots.ToArray())
             {
-                string code = bot.Spec.role == RobotRole.Ranged ? plan.Ranged : bot.Spec.role == RobotRole.Melee ? plan.Melee : bot.Spec.role == RobotRole.Tank ? plan.Tank : plan.Utility;
+                string code = bot.Spec.role == RobotRole.Ranged ? plan.Ranged : bot.Spec.role == RobotRole.Melee ? plan.Melee : plan.Tank;
                 // Within the stock, as a player: code with a block still locked is refused (the unlock table is wrong then).
                 if (code == null) continue;
                 try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
@@ -621,7 +622,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // Every robot without code gets its own action in a loop, on a found enemy where the action needs one (block, attack,
-        // slow, boom); the stock is not counted (test only, as the screen tour does).
+        // boom); the stock is not counted (test only, as the screen tour does).
         public static void Loops(DefenseSimulation sim)
         {
             var setup = sim.Setup; var options = setup.TestOptions;

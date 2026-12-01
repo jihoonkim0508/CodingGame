@@ -61,7 +61,7 @@ namespace CodingGame.Defense.Editor
         // The answers and hints (LessonCodes: each one grows out of the one before it by its wave's one new piece).
         const string Code11 = LessonCodes.Code11, Code13 = LessonCodes.Code13, Code21 = LessonCodes.Code21, Code23 = LessonCodes.Code23,
             Code25 = LessonCodes.Code25, Code31 = LessonCodes.Code31, Code33 = LessonCodes.Code33, Code34 = LessonCodes.Code34,
-            Code35 = LessonCodes.Code35, CodeBlock = LessonCodes.CodeBlock, CodeSlow = LessonCodes.CodeSlow;
+            Code35 = LessonCodes.Code35, CodeBlock = LessonCodes.CodeBlock;
         const string StagesFolder = "Assets/!_Project/Defense/Tutorial/Stages23";
 
         sealed class Line { public string Speaker, Text; }
@@ -114,7 +114,7 @@ namespace CodingGame.Defense.Editor
         static Action<S> Intro => s => { s.Intro = true; s.Dim = true; };
         static List<S> OneOne() => new List<S> {
             L("1-1.A01", s => s.Cards = true), L("1-1.A02", Intro), L("1-1.A03", Intro), L("1-1.A04a", Focus(Route)), L("1-1.A04b", Focus(Core)), L("1-1.A05"),
-            L("1-1.B01", Click(TutorialKeys.RobotButton(1), s => s.Dim = true)),
+            L("1-1.B01", Click(TutorialKeys.RobotButton((int)RobotRole.Melee), s => s.Dim = true)),
             L("1-1.B02", Signal(TutorialSignals.RobotPlaced, new[] { TutorialKeys.Deployment }, With(s => { s.Dim = true; s.Round = true; }, Focus(TutorialKeys.Floor)))),
             L("1-1.B03", Click(Unit0, s => s.Pointer = Unit0)),
             // The range itself is the highlight (tinted inside), not a dimmed screen with a round hole: seen in perspective
@@ -339,10 +339,10 @@ namespace CodingGame.Defense.Editor
         static List<S> TwoSix() => Free("2-6", Code25, 4, 1);
         static List<S> TwoSeven() => Free("2-7", null, 4, 1);
         // 3-2 (block() given to the melee robot and the tank; every shooter on 3-1's code), 3-4 (the reflector: continue on
-        // enemy.reflecting), 3-6 (the utility robot and slow() given), 3-7 the boss.
+        // enemy.reflecting), 3-6 (the whole stage together), 3-7 the boss.
         static List<S> ThreeTwo() => Free("3-2", Code31, 4, 0, s => s.HintCode = CodeBlock);
         static List<S> ThreeFour() => Free("3-4", Code34, 4);
-        static List<S> ThreeSix() => Free("3-6", Code35, 4, 1, s => s.HintCode = CodeSlow);
+        static List<S> ThreeSix() => Free("3-6", Code35, 4, 1);
         static List<S> ThreeSeven() => Free("3-7", null, 4, 1);
 
         // 2-5: 2-1's loop finds an enemy and shoots it once a turn, so the target changes with every shot; the player puts the
@@ -577,7 +577,7 @@ namespace CodingGame.Defense.Editor
             Topic(3, 3, "continue와 enemy.type", "단단한 적 등장 · 원거리 로봇은 continue로 단단한 적만, 작은 적은 근접 로봇이");
             Topic(3, 4, "자유: 반사병", "반사병 등장 · enemy.reflecting이면 continue로 건너뛰고, 빛이 꺼졌을 때 쏘기");
             Topic(3, 5, "for: 여러 적을 하나씩", "for enemy in get_enemies():로 적을 하나씩 살펴보고, 반사 중이 아닌 적 쏘기");
-            Topic(3, 6, "자유 종합", "유틸 로봇의 slow(enemy)로 적 늦추기 · 두 번에 나눠 오는 적을 배운 것으로 모두 막기");
+            Topic(3, 6, "자유 종합", "두 번에 나눠 오는 적을 3스테이지에서 배운 것(break·continue·for)으로 모두 막기");
             Topic(3, 7, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
             // Stage 4 (팀 플레이): the team board's shared names, each robot keeping its own code.
             Topic(4, 1, "팀 보드: 함께 쓰는 jobs 큐", "팀 보드에 jobs = [] · 유틸 로봇이 힐러를 jobs.append(e)·가까운 적은 slow(e), 원거리 로봇이 jobs.pop(0)으로 꺼내 처치");

@@ -19,13 +19,12 @@ static class TankCheck
         Routes = new[] { new Route(new[] { new Vector2(-12, 0), new Vector2(12, 0) }, .8f) },
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { type = type, health = 1000, speed = 2 }, Count = count, Interval = .5f, Boss = boss } } } };
     static void Advance(DefenseSimulation sim, double seconds) { for (int i = 0; i < (int)Math.Round(seconds * 60); i++) sim.Advance(1.0 / 60); }
-    static RobotState Place(DefenseSimulation sim, Vector2 at) => sim.Place(Tank(), (int)RobotRole.Tank, at, out var error) ?? throw new Exception(error);
+    static RobotState Place(DefenseSimulation sim, Vector2 at) => sim.Place(Tank(), Rules.RoleIndex(RobotRole.Tank), at, out var error) ?? throw new Exception(error);
 
     public static void Run()
     {
-        Assert((int)RobotRole.Utility == 0 && (int)RobotRole.Tank == 3 && Rules.RoleCount == 4, "four roles, Utility keeps 0, Tank appended at 3");
-        Assert(Rules.NativeAction(RobotRole.Tank) == RobotAction.Block && Rules.NativeAction(RobotRole.Utility) == RobotAction.Slow &&
-            Rules.AttackClass(RobotRole.Tank) && Rules.RoleName(RobotRole.Tank) == "탱커 로봇" && Rules.RoleName(RobotRole.Utility) == "유틸 로봇", "tank bashes (공격류), utility slows");
+        Assert((int)RobotRole.Tank == 3 && Rules.RoleCount == 3, "three roles, Tank keeps 3");
+        Assert(Rules.NativeAction(RobotRole.Tank) == RobotAction.Block && Rules.RoleName(RobotRole.Tank) == "탱커 로봇", "the tank bashes");
         // Placed like any robot: not on the road; just beside it.
         var held = new DefenseSimulation(Setup(3));
         Assert(held.PlacementError(Tank(), new Vector2(0, .5f)) != null, "the tank is not placed on the road");
@@ -72,11 +71,11 @@ static class TankCheck
 
         // Two tanks at most (DefenseBalanceRules.roleLimits).
         var many = new DefenseSimulation(Setup(1)); Place(many, new Vector2(-6, 1.6f)); Place(many, new Vector2(6, 1.6f));
-        Assert(many.Place(Tank(), (int)RobotRole.Tank, new Vector2(0, -1.6f), out var limit) == null && limit.Contains("탱커 로봇"), "a third tank is refused: " + limit);
+        Assert(many.Place(Tank(), Rules.RoleIndex(RobotRole.Tank), new Vector2(0, -1.6f), out var limit) == null && limit.Contains("탱커 로봇"), "a third tank is refused: " + limit);
 
         // The buff is gone: no action, no word, no block.
-        var plain = new DefenseSimulation(Setup(1)); var utility = plain.Place(Other(RobotRole.Utility), 0, new Vector2(0, 3), out _); plain.Start();
-        Assert(plain.RequestAction(utility.Id, RobotAction.Buff) == ActionResult.Unavailable, "RequestAction(Buff) does nothing");
+        var plain = new DefenseSimulation(Setup(1)); var melee = plain.Place(Other(RobotRole.Melee), 0, new Vector2(0, 3), out _); plain.Start();
+        Assert(plain.RequestAction(melee.Id, RobotAction.Buff) == ActionResult.Unavailable, "RequestAction(Buff) does nothing");
         bool refused = false; try { PythonTreeCompiler.Compile("r", new[] { new CodeBlock(BlockKind.Buff) }); } catch (FormatException) { refused = true; }
         Assert(refused && !DefenseProgression.ItemKinds.Contains(BlockKind.Buff) && !DefenseProgression.ItemKinds.Contains(BlockKind.BuffRobot), "a buff block does not compile and is no item");
         Console.WriteLine($"Tank checks passed: {checks} (guard broke {broke:0.0} s into the wave)");

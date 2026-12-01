@@ -23,7 +23,7 @@
     <Compile Include="RangedFocusCheck.cs" />
     <Compile Include="ForEachCheck.cs" />
     <Compile Include="CentipedeCheck.cs" />
-    <Compile Include="ClassCheck.cs" />
+    <Compile Include="RoleCheck.cs" />
     <Compile Include="ReflectorCheck.cs" />
     <Compile Include="TreeCheck.cs" />
     <Compile Include="TeamCheck.cs" />

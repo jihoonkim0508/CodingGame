@@ -260,7 +260,6 @@ namespace CodingGame.Defense
                 case BlockKind.Block: return RobotAction.Block;
                 case BlockKind.Boom: return RobotAction.Boom;
                 case BlockKind.Attack: case BlockKind.Shot: return RobotAction.Attack;
-                case BlockKind.Slow: return RobotAction.Slow;
                 case BlockKind.BreakShield: return RobotAction.BreakShield;
                 default: throw new FormatException("지원하지 않는 전투 명령입니다: " + kind);
             }
@@ -294,8 +293,10 @@ namespace CodingGame.Defense
         }
         static int EnemyId(Val value) => value.Kind == ValueKind.Enemy ? value.Enemy : throw new FormatException("Enemy 객체가 필요합니다.");
         static string Shown(Val v) => v.Kind == ValueKind.Kind ? "Enemy." + (v.Number >= 0 && v.Number < PythonTreeCompiler.EnemyTypes.Length ? PythonTreeCompiler.EnemyTypes[(int)v.Number] : "?") :
-            v.Kind == ValueKind.Role ? "Robot." + (v.Number >= 0 && v.Number < PythonTreeCompiler.RobotRoles.Length ? PythonTreeCompiler.RobotRoles[(int)v.Number] : "?") :
+            v.Kind == ValueKind.Role ? "Robot." + RoleShown(v.Number) :
             v.Kind == ValueKind.Number ? v.Number.ToString(CultureInfo.InvariantCulture) : v.Kind.ToString();
+        // A Role value holds the RobotRole's own int (1..3), not an index into PythonTreeCompiler.RobotRoles: the names map by name.
+        public static string RoleShown(double role) => Enum.IsDefined(typeof(RobotRole), (int)role) ? ((RobotRole)(int)role).ToString() : "?";
         Val Value(CodeBlock block, DefenseSimulation sim, RobotState robot)
         {
             Val Arg(int i) => Value(block.Arguments[i], sim, robot);
@@ -378,9 +379,9 @@ namespace CodingGame.Defense
                     var bot = sim.FindRobot(who.Enemy); return Val.RoleOf(bot == null ? -1 : (int)bot.Spec.role);
                 }
                 case BlockKind.RobotRoleName:
-                    int role = Array.IndexOf(PythonTreeCompiler.RobotRoles, block.Value);
-                    if (role < 0) throw new FormatException("알 수 없는 로봇 종류입니다: Robot." + block.Value);
-                    return Val.RoleOf(role);
+                    if (!PythonTreeCompiler.RobotRoles.Contains(block.Value) || !Enum.TryParse(block.Value, out RobotRole role))
+                        throw new FormatException("알 수 없는 로봇 종류입니다: Robot." + block.Value);
+                    return Val.RoleOf((int)role);
                 // The part that can be hit now: a centipede's open end, a tree's leftmost living leaf, any other enemy itself.
                 case BlockKind.WeakPoint:
                 {

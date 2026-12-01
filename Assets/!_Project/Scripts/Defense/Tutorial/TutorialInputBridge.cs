@@ -424,13 +424,13 @@ namespace CodingGame.Defense
             return Acting && Array.Exists(currentStep.targetKeys, key => Hits(key, point));
         }
 
-        public bool AllowsRobotChoice(int index)
+        public bool AllowsRobotChoice(string robotKey)
         {
             if (!IsGuiding) return true;
             if (!Acting) return false;
             bool hasRobotTarget = Array.Exists(currentStep.targetKeys, key =>
                 !string.IsNullOrEmpty(key) && key.StartsWith(TutorialKeys.RobotButtonPrefix, StringComparison.Ordinal));
-            return !hasRobotTarget || ContainsKey(TutorialKeys.RobotButton(index));
+            return !hasRobotTarget || ContainsKey(robotKey);
         }
 
         public bool TargetsAvailable(TutorialStep step)

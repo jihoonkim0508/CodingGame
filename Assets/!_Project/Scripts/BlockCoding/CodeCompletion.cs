@@ -12,7 +12,6 @@ namespace CodingGame.BlockCoding
         {
             public string Text;    // shown and inserted
             public string Label;   // the 자연어 words beside it
-            public string Warning; // 에러 this robot would get from it (shown grey with ⚠), or null
         }
 
         // (inserted text, block it needs, Korean words when the block has none)
@@ -20,7 +19,6 @@ namespace CodingGame.BlockCoding
         {
             ("get_nearest_enemy()", BlockKind.NearestEnemy, null), ("shoot(", BlockKind.Shot, null), ("wait(", BlockKind.Wait, null),
             ("slash()", BlockKind.Slash, null), ("block(", BlockKind.Block, null), ("boom(", BlockKind.Boom, null),
-            ("slow(", BlockKind.Slow, null),
             ("get_my_pos()", BlockKind.MyPos, null), ("get_pos_x()", BlockKind.PositionX, null), ("get_pos_y()", BlockKind.PositionY, null),
             ("my_attack_range()", BlockKind.MyAttackRange, null),
             ("if ", BlockKind.If, null), ("elif ", BlockKind.Elif, null), ("else:", BlockKind.Else, null),
@@ -33,7 +31,7 @@ namespace CodingGame.BlockCoding
         static readonly Regex Assigned = new Regex(@"^[ \t]*([^\W\d]\w*)[ \t]*=(?!=)", RegexOptions.Multiline);
 
         // start: where the word being typed begins (the completion replaces text[start..caret]).
-        public static List<Item> Candidates(string text, int caret, Func<BlockKind, bool> available, Func<BlockKind, string> warning, out int start)
+        public static List<Item> Candidates(string text, int caret, Func<BlockKind, bool> available, out int start)
         {
             text ??= ""; caret = Math.Max(0, Math.Min(caret, text.Length));
             available ??= _ => true;
@@ -62,7 +60,7 @@ namespace CodingGame.BlockCoding
             }
             foreach (var (word, kind, label) in Words)
                 if (available(kind) && Match(word))
-                    result.Add(new Item { Text = word, Label = label ?? PythonTreeCompiler.NaturalText(kind), Warning = warning?.Invoke(kind) });
+                    result.Add(new Item { Text = word, Label = label ?? PythonTreeCompiler.NaturalText(kind) });
             if (available(BlockKind.Variable))
                 foreach (string name in Assigned.Matches(text).Cast<Match>().Select(m => m.Groups[1].Value).Distinct())
                     if (name != PythonTreeCompiler.Hole && Match(name) && !result.Any(r => r.Text == name)) result.Add(new Item { Text = name, Label = "변수" });
@@ -72,7 +70,7 @@ namespace CodingGame.BlockCoding
         static readonly Dictionary<string, (string signature, BlockKind kind)> Signatures = new Dictionary<string, (string, BlockKind)>
         {
             ["wait"] = ("wait(초)", BlockKind.Wait), ["shoot"] = ("shoot(적)", BlockKind.Shot), ["block"] = ("block(적)", BlockKind.Block),
-            ["boom"] = ("boom(적)", BlockKind.Boom), ["slow"] = ("slow(적)", BlockKind.Slow), ["range"] = ("range(n)", BlockKind.For),
+            ["boom"] = ("boom(적)", BlockKind.Boom), ["range"] = ("range(n)", BlockKind.For),
             ["distance"] = ("distance(위치)", BlockKind.Distance),
         };
         // The hint for the call whose brackets the caret is in, e.g. "wait(초)  〔초〕 초 기다리기"; null outside one.

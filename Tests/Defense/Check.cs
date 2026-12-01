@@ -15,7 +15,7 @@ static class Check
     static RobotSpec Spec(RobotRole role) => new RobotSpec { role = role, range = 5, interval = .1f, damage = 5 };
     static RobotState Place(DefenseSimulation sim, RobotRole role, float x, float z)
     {
-        var bot = sim.Place(Spec(role), (int)role, new Vector2(x, z), out var error);
+        var bot = sim.Place(Spec(role), Rules.RoleIndex(role), new Vector2(x, z), out var error);
         if (bot == null) throw new Exception(error);
         bot.AutoExecute = true; return bot;
     }
@@ -32,8 +32,6 @@ static class Check
         // old line (half-width + radius) the body still stood on the drawn road (play test).
         Assert(sim.PlacementError(Spec(RobotRole.Melee), new Vector2(-5, 1.5f)) == "적 경로에는 로봇을 설치할 수 없습니다.", "robot body on the drawn road edge rejected");
         Assert(sim.PlacementError(Spec(RobotRole.Melee), new Vector2(-5, 2.05f)) == null, "robot clear of the drawn road allowed");
-        Place(sim, RobotRole.Utility, 0, 3);
-        Assert(sim.Place(Spec(RobotRole.Utility), 0, new Vector2(5, 3), out _) == null, "one utility robot limit");
         // A map that is not a rectangle: robots stand only on its tiles, with the whole body on them.
         var floored = Setup(); floored.Floor = new[] { new PlacementObstacle { Min = new Vector2(-10, 1), Max = new Vector2(0, 5) } };
         var floorSim = new DefenseSimulation(floored);
@@ -82,14 +80,14 @@ static class Check
         {
             var direct=new DefenseSimulation(Setup(speed:8));var attacker=Place(direct,role,-8,3);attacker.AutoExecute=false;
             direct.Start();Advance(direct,.2);direct.RequestAction(attacker.Id,attacker.Spec.NativeAction);
-            float expected=100-direct.ActionDamage(attacker,attacker.Spec.NativeAction);
+            float expected=100-attacker.Damage;
             Assert(direct.Enemies[0].Health==100,"damage waits for the shot to arrive or the sword to pass: "+role);
             Advance(direct,1);
             Assert(direct.Projectiles.Count==0&&Math.Abs(direct.Enemies[0].Health-expected)<.001f,"direct action still hits a fast target that moved on: "+role);
         }
-        var crossBomb=new DefenseSimulation(Setup());var crossThrower=Place(crossBomb,RobotRole.Utility,-8,3);crossThrower.AutoExecute=false;
-        crossBomb.Start();Advance(crossBomb,.2);crossBomb.RequestAction(crossThrower.Id,RobotAction.Boom);crossBomb.RemoveRobot(crossThrower.Id);Advance(crossBomb,1);
-        Assert(crossBomb.Enemies[0].Health==98.75f,"cross-class projectile keeps 25 percent damage after source removal");
+        var lobbed=new DefenseSimulation(Setup());var lobber=Place(lobbed,RobotRole.Melee,-8,3);lobber.AutoExecute=false;
+        lobbed.Start();Advance(lobbed,.2);lobbed.RequestAction(lobber.Id,RobotAction.Boom);lobbed.RemoveRobot(lobber.Id);Advance(lobbed,1);
+        Assert(lobbed.Enemies[0].Health==95,"a bomb in flight keeps its damage after its robot is removed");
 
         var win = new DefenseSimulation(Setup(health: 1));
         var winner = Place(win, RobotRole.Ranged, -8, 2); win.Start(); Advance(win, 1);
@@ -107,10 +105,6 @@ static class Check
         var clean = new DefenseSimulation(normal.Setup);
         Assert(clean.Time == 0 && clean.Robots.Count == 0 && clean.Enemies.Count == 0 && clean.Kills == 0 && clean.Phase == BattlePhase.Ready, "new session clears runtime state");
 
-        var setup = Setup();
-        var reduced = new DefenseSimulation(setup); var trainee = Place(reduced, RobotRole.Utility, -8, 2); trainee.AutoExecute = false;
-        reduced.Start(); Advance(reduced, .2); reduced.RequestAction(trainee.Id, RobotAction.Attack); Advance(reduced, 1); // the shot lands on arrival
-        Assert(reduced.Enemies[0].Health == 98.75f, "cross-class action uses 25 percent of the damage");
         Assert(Rules.SegmentDistance(new Vector2(0,2), new Vector2(-1,0), new Vector2(1,0)) == 2, "continuous segment distance");
 
         var invalidBounds = Setup(); invalidBounds.Min.X = float.NaN;
@@ -139,12 +133,6 @@ static class Check
         var multiSim = new DefenseSimulation(multi); Place(multiSim, RobotRole.Ranged,-8,2); multiSim.Start(); Advance(multiSim, 3); // shots in flight add time
         Assert(multiSim.Phase == BattlePhase.Victory && multiSim.Spawned == 3 && multiSim.Kills == 3 && multiSim.WaveIndex == 2, "three waves finish without duplicate spawns");
 
-        var slowSim = new DefenseSimulation(Setup(health: 1000)); var utility = Place(slowSim,RobotRole.Utility,-8,2); utility.AutoExecute = false;
-        slowSim.Start(); Advance(slowSim,.2); slowSim.RequestAction(utility.Id,RobotAction.Slow);
-        var slowed = slowSim.Enemies.Single();
-        Assert(slowed.Health == 995 && slowed.Speed(slowSim.Time) == .5f, "slow command deals sample damage and reduces speed");
-        Advance(slowSim,2.1);
-        Assert(slowed.Speed(slowSim.Time) == 1 && slowed.Effects.Count == 0, "slow expires and restores original speed");
 
         Console.WriteLine($"Defense checks passed: {checks}");
         ProgramCheck.Run();
@@ -168,7 +156,7 @@ static class Check
         PlayLogCheck.Run();
         GameDataCheck.Run();
         BalanceCheck.Run();
-        ClassCheck.Run();
+        RoleCheck.Run();
         ReflectorCheck.Run();
         TeamCheck.Run();
         StageProgressCheck.Run();

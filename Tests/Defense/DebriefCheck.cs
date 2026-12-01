@@ -16,7 +16,7 @@ static class DebriefCheck
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = health, speed = 1 }, Count = count, Interval = .1f } } } });
     static RobotState Bot(DefenseSimulation sim, RobotRole role, float x, float y, params CodeBlock[] code)
     {
-        var bot = sim.Place(Spec(role), (int)role, new Vector2(x, y), out var error);
+        var bot = sim.Place(Spec(role), Rules.RoleIndex(role), new Vector2(x, y), out var error);
         if (bot == null) throw new Exception(error);
         if (code.Length > 0) sim.ApplyProgram(bot.Id, "robot_" + bot.Id, code);
         return bot;
@@ -58,11 +58,6 @@ static class DebriefCheck
         Assert(DefenseDebrief.Diagnose(tough, tired) == DefenseDebrief.Issue.OutOfRuns &&
             DefenseDebrief.Advice(tough, tired, DefenseDebrief.Issue.OutOfRuns).Contains("'실행'"), "an ended function's advice is Play or a loop");
 
-        var weak = Sim(.4f, 1);
-        var offRole = Bot(weak, RobotRole.Utility, -8, 2, Slash());
-        RunToEnd(weak);
-        Assert(weak.WaveLeaks == 0 && DefenseDebrief.Diagnose(weak, offRole) == DefenseDebrief.Issue.Reduced, "the other class's action is flagged");
-        Assert(DefenseDebrief.Report(weak, bot => "R").Contains("25%"), "a cleared wave still leads with the reduced-strength advice");
         var clean = Sim(.4f, 1);
         Bot(clean, RobotRole.Melee, -8, 2, Slash());
         RunToEnd(clean);

@@ -59,8 +59,8 @@ static class BalanceCheck
         }
         var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "GameData/Award.md")), File.ReadAllText(Path.Combine(root, "GameData/Balance.md")), 1.2f);
         var enemies = data.Groups.Select(g => g.Enemy).Distinct().ToList();
-        var profiles = new[] { "Buffer", "Warrior", "Shooter", "Tank" }.Select(a => Stats<RobotSpec>(root, a)).ToArray(); // by RobotRole
-        foreach (var stats in data.Robots) { var p = profiles[(int)stats.Role]; p.damage = stats.Damage; p.interval = stats.Interval; p.range = stats.Range; }
+        var profiles = new[] { "Warrior", "Shooter", "Tank" }.Select(a => Stats<RobotSpec>(root, a)).ToArray(); // by Rules.RoleIndex
+        foreach (var stats in data.Robots) { var p = profiles[Rules.RoleIndex(stats.Role)]; p.damage = stats.Damage; p.interval = stats.Interval; p.range = stats.Range; }
         RobotStock[] Robots(GameDataTables.Award a) => a.Robots.Select(r => new RobotStock { role = r.role, count = r.count }).ToArray();
         BlockStock[] Blocks(GameDataTables.Award a) => a.Blocks.Select(b => new BlockStock { kind = b.kind, count = b.count }).ToArray();
         var start = data.Awards.Single(a => a.Stage == 0);
@@ -89,17 +89,17 @@ static class BalanceCheck
                 // The field's robots: the ones gone are recalled, the new ones stood where the runner stood them.
                 foreach (var gone in sim.Robots.Where(r => !field.Robots.Any(f => f.role == r.Spec.role && Vector2.Distance(f.at, r.Position) < .05f)).ToArray()) sim.RemoveRobot(gone.Id);
                 foreach (var (role, at) in field.Robots.Where(f => !sim.Robots.Any(r => r.Spec.role == f.role && Vector2.Distance(f.at, r.Position) < .05f)))
-                    if (sim.Place(profiles[(int)role], (int)role, at, out string error) == null) throw new Exception($"Balance {stage}-{wave}: {role} at {at}: {error}");
+                    if (sim.Place(profiles[Rules.RoleIndex(role)], Rules.RoleIndex(role), at, out string error) == null) throw new Exception($"Balance {stage}-{wave}: {role} at {at}: {error}");
                 var plan = LessonCodes.At(stage, wave);
                 if (before && wave > 1)
                 {
                     var last = LessonCodes.At(stage, wave - 1);
-                    plan = new LessonCodes.Plan { Ranged = last.Ranged ?? plan.Ranged, Melee = last.Melee ?? plan.Melee, Tank = last.Tank ?? plan.Tank, Utility = last.Utility ?? plan.Utility, Board = last.Board ?? plan.Board };
+                    plan = new LessonCodes.Plan { Ranged = last.Ranged ?? plan.Ranged, Melee = last.Melee ?? plan.Melee, Tank = last.Tank ?? plan.Tank, Board = last.Board ?? plan.Board };
                 }
                 if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
                 foreach (var bot in sim.Robots.ToArray())
                 {
-                    string code = bot.Spec.role == RobotRole.Ranged ? plan.Ranged : bot.Spec.role == RobotRole.Melee ? plan.Melee : bot.Spec.role == RobotRole.Tank ? plan.Tank : plan.Utility;
+                    string code = bot.Spec.role == RobotRole.Ranged ? plan.Ranged : bot.Spec.role == RobotRole.Melee ? plan.Melee : plan.Tank;
                     if (code != null) sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code));
                 }
                 if (levels) for (bool bought = true; bought;)

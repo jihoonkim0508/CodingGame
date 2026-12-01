@@ -38,7 +38,6 @@ namespace CodingGame.BlockCoding
         [SerializeField] CodeSquiggles squiggles;
         [SerializeField, Tooltip("The completion list under the word being typed (PythonInput/Completion) and its row, cloned per item: the template's colour is the chosen row's, its text's an item that works")] RectTransform completionBox;
         [SerializeField] Image completionItem;
-        [SerializeField, Tooltip("An item's text when it would not work on this robot (its 에러)")] Color completionWarningText = UITheme.Hex(0x808080);
         [SerializeField, Tooltip("The call's parameter hint under the caret (PythonInput/ParameterHint) and its text")] RectTransform hintBox;
         [SerializeField] TMP_Text hintLabel;
         [SerializeField, Tooltip("The ! on a Python line with a problem (PythonInput/Text Area/Text/GutterMark), cloned per line at its x: it looks like an 오류's")] Button gutterMark;
@@ -826,8 +825,6 @@ namespace CodingGame.BlockCoding
         static void ResetMode() => chosenMode = CodingMode.Block;
         public CodingMode Mode { get; private set; } = CodingMode.Block;
         public event Action ModeChanged; // after SetMode or UseMode (the host's hint follows the tab)
-        // 에러 for an action block on the robot being edited (the host asks Rules.Compatibility); null when it works.
-        public Func<BlockKind, string> ActionWarning { get; set; }
         readonly List<(CodeBlock statement, string message, bool error)> problems = new List<(CodeBlock, string, bool)>();
         public IReadOnlyList<(CodeBlock statement, string message, bool error)> Problems => problems;
         int ErrorCount => problems.Count(p => p.error) + (Mode == CodingMode.Python && SyntaxError != null ? 1 : 0);
@@ -857,7 +854,7 @@ namespace CodingGame.BlockCoding
             catch (CodeError error) { problems.Add((error.Statement, error.Message, true)); }
             catch (FormatException) { } // the function name: the status line says it
             // 에러 shows beside an 오류 on another line (it reads the lines, not the compiled code); on the same line red wins.
-            foreach (var (statement, message) in CodeLint.Check(History.commit, ActionWarning)) problems.Add((statement, message, false));
+            foreach (var (statement, message) in CodeLint.Check(History.commit)) problems.Add((statement, message, false));
             foreach (var block in program.AllBlocks()) block.SetProblem(null, false);
             MarkBlocks(History.commit, program.StartChain());
             ShowSquiggles();
@@ -1146,7 +1143,7 @@ namespace CodingGame.BlockCoding
         {
             if (!pythonInput) return;
             string text = pythonInput.text; int caret = pythonInput.caretPosition;
-            var items = CodeCompletion.Candidates(text, caret, IsAvailable, ActionWarning, out completionStart);
+            var items = CodeCompletion.Candidates(text, caret, IsAvailable, out completionStart);
             bool member = completionStart > 0 && text[completionStart - 1] == '.';
             completion = forced || member || caret - completionStart >= 2 ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
             completionIndex = 0;
@@ -1185,11 +1182,9 @@ namespace CodingGame.BlockCoding
                 row.name = completionItem.name; row.gameObject.SetActive(true);
                 // The chosen row in the template's colour, the others clear (they still take the click off the page).
                 row.color = i == completionIndex ? completionItem.color : Color.clear;
-                // ! for ⚠: the code font has no warning sign.
                 var label = row.GetComponentInChildren<TMP_Text>(true);
-                FitRow(label, (item.Warning != null ? "<color=#FFC81A>!</color> " : "") + item.Text + "   <size=80%><color=#9D9D9D>" +
-                    item.Label + (item.Warning != null ? " · " + item.Warning : "") + "</color></size>");
-                label.color = item.Warning != null ? completionWarningText : ink;
+                FitRow(label, item.Text + "   <size=80%><color=#9D9D9D>" + item.Label + "</color></size>");
+                label.color = ink;
             }
             completionBox.anchoredPosition = at;
             if (hintBox.gameObject.activeSelf)

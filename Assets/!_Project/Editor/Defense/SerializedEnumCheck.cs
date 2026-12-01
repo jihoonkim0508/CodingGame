@@ -28,7 +28,7 @@ namespace CodingGame.Defense.Editor
             [BlockKind.Elif] = "elif", [BlockKind.Else] = "else", [BlockKind.NearestEnemy] = "get_nearest_enemy()", [BlockKind.PositionX] = "get_pos_x()",
             [BlockKind.PositionY] = "get_pos_y()", [BlockKind.True] = "True", [BlockKind.False] = "False", [BlockKind.DeclareVariable] = "=",
             [BlockKind.For] = "for", [BlockKind.Break] = "break", [BlockKind.Continue] = "continue", [BlockKind.Slash] = "slash()",
-            [BlockKind.Block] = "block(", [BlockKind.Boom] = "boom(", [BlockKind.Slow] = "slow(", [BlockKind.Buff] = "buff(",
+            [BlockKind.Block] = "block(", [BlockKind.Boom] = "boom(", [BlockKind.Buff] = "buff(",
             [BlockKind.MyAttackRange] = "my_attack_range()", [BlockKind.MyPos] = "get_my_pos()", [BlockKind.EnemyTypeName] = "Enemy.",
             [BlockKind.ForEach] = "in", [BlockKind.GetEnemies] = "get_enemies()", [BlockKind.BreakShield] = "break_shield(",
             [BlockKind.And] = "and", [BlockKind.MyHp] = "my_hp()", [BlockKind.WhileCondition] = "while", [BlockKind.Or] = "or",
@@ -44,7 +44,7 @@ namespace CodingGame.Defense.Editor
             [BlockKind.EmptyList] = "[]", [BlockKind.DictLiteral] = "{", [BlockKind.Append] = "append", [BlockKind.Pop] = "pop(0)", [BlockKind.Len] = "len(",
             [BlockKind.In] = " in ", [BlockKind.Not] = "not", [BlockKind.Index] = "[", [BlockKind.GetRobots] = "get_robots()", [BlockKind.Role] = "role",
             [BlockKind.RobotRoleName] = "Robot.", [BlockKind.BuffRobot] = "buff(r)", [BlockKind.WeakPoint] = "weak_point()",
-            [BlockKind.Shot] = "shoot", [BlockKind.Slash] = "slash", [BlockKind.Buff] = "buff", [BlockKind.Slow] = "slow", [BlockKind.Block] = "block",
+            [BlockKind.Shot] = "shoot", [BlockKind.Slash] = "slash", [BlockKind.Buff] = "buff", [BlockKind.Block] = "block",
             [BlockKind.Boom] = "boom", [BlockKind.While] = "while", [BlockKind.If] = "if", [BlockKind.IsDead] = "is_dead" };
         // EnemyDefinition file name → its kind.
         static readonly Dictionary<string, EnemyType> Enemies = new Dictionary<string, EnemyType> {

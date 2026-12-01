@@ -150,7 +150,7 @@ namespace CodingGame.Defense
         }
         static string Number(DefenseProgram.Val v) => v.Kind == DefenseProgram.ValueKind.Number ? v.Number.ToString("0.##") : Key(v);
         static string Key(DefenseProgram.Val v) => v.Kind == DefenseProgram.ValueKind.Kind ? "Enemy." + Name(PythonTreeCompiler.EnemyTypes, v.Number) :
-            v.Kind == DefenseProgram.ValueKind.Role ? "Robot." + Name(PythonTreeCompiler.RobotRoles, v.Number) : v.Number.ToString("0.##");
+            v.Kind == DefenseProgram.ValueKind.Role ? "Robot." + DefenseProgram.RoleShown(v.Number) : v.Number.ToString("0.##");
         static string Name(string[] names, double i) => i >= 0 && i < names.Length ? names[(int)i] : "?";
 
         // A note as it happened: an append's card starts at the robot that appended, a pop's leaves for the robot that popped.

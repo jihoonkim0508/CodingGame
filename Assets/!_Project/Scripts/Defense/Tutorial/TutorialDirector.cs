@@ -571,7 +571,7 @@ namespace CodingGame.Defense
             if (view.IsVisible) view.Nudge();
         }
         public bool AllowsWorldPoint(Vector3 point) => Unrestricted || bridge.AllowsWorldPoint(point);
-        public bool AllowsRobotChoice(int index) => Unrestricted || bridge.AllowsRobotChoice(index);
+        public bool AllowsRobotChoice(string robotKey) => Unrestricted || bridge.AllowsRobotChoice(robotKey);
         public void ReportSuccess(string key, string signal, GameObject target = null)
         {
             if (!initialized) return;

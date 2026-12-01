@@ -33,7 +33,7 @@ static class CentipedeCheck
         Robot(sim, PythonTreeParser.Parse(code).ToArray(), at, role, damage, range);
     static RobotState Robot(DefenseSimulation sim, CodeBlock[] code, Vector2 at, RobotRole role, float damage, float range = 30)
     {
-        var bot = sim.Place(new RobotSpec { role = role, range = range, damage = damage, interval = 1, projectileSpeed = 1000, effectRadius = 30 }, (int)role, at, out _);
+        var bot = sim.Place(new RobotSpec { role = role, range = range, damage = damage, interval = 1, projectileSpeed = 1000, effectRadius = 30 }, Rules.RoleIndex(role), at, out _);
         Assert(bot != null, role + " placed");
         sim.ApplyProgram(bot.Id, "robot", code);
         if (sim.Phase == BattlePhase.Running) sim.Invoke(bot.Id);

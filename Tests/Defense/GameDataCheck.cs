@@ -33,7 +33,7 @@ static class GameDataCheck
                     Waves = Enumerable.Range(0, wave).Select(_ => new[] { new SpawnGroup { Enemy = new EnemySpec(), Count = 1, Interval = 1 } }).ToArray() });
                 var plan = LessonCodes.At(stage, wave);
                 var used = new System.Collections.Generic.HashSet<BlockKind>();
-                foreach (var (role, code) in new[] { (RobotRole.Ranged, plan.Ranged), (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank), (RobotRole.Utility, plan.Utility) })
+                foreach (var (role, code) in new[] { (RobotRole.Ranged, plan.Ranged), (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank) })
                 {
                     if (code == null) continue;
                     Require(sim.RobotAvailable(role) > 0, $"{stage}-{wave}: no {role} robot in stock for its code");

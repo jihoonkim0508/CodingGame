@@ -382,7 +382,7 @@ namespace CodingGame.Defense
             if (Setup.PlayerFlow && !CanPrepare) return "로봇 배치는 웨이브 준비 중에만 가능합니다.";
             if (Options.deploymentLimit && Robots.Count >= Setup.RobotLimit) return "설치개수 초과 · 기존 로봇을 회수하세요";
             if (RobotAvailable(role) < 1) return "보유 로봇 없음";
-            if (Options.deploymentLimit && Robots.Count(bot => bot.Spec.role == role) >= Setup.RulesConfig.roleLimits[(int)role]) return Rules.RoleName(role) + " 설치개수 초과 · 최대 " + Setup.RulesConfig.roleLimits[(int)role] + "대";
+            if (Options.deploymentLimit && Robots.Count(bot => bot.Spec.role == role) >= Setup.RulesConfig.roleLimits[Rules.RoleIndex(role)]) return Rules.RoleName(role) + " 설치개수 초과 · 최대 " + Setup.RulesConfig.roleLimits[Rules.RoleIndex(role)] + "대";
             return null;
         }
         public string PlacementError(RobotSpec spec, Vector2 point) => PlacementError(spec, point, null);
@@ -393,8 +393,8 @@ namespace CodingGame.Defense
             if (error != null) return error;
             // The whole body, the disc the placement marker shows (2026-11-28, the user: the marker and the placed robot did not
             // match). 9차 102 checked 60% of a .75 body against the map's edge and props and 90% against neighbours, so the 1.5
-            // marker hung past them. The bodies are .7 now (Defense/Data, the models' legs ~1.47 across; the utility's old
-            // model .45), which keeps the road limit where the lean and the .25 clearance had it: half-width + .7.
+            // marker hung past them. The bodies are .7 now (Defense/Data, the models' legs ~1.47 across), which keeps the road
+            // limit where the lean and the .25 clearance had it: half-width + .7.
             float r = spec.radius;
             if (float.IsNaN(point.X) || float.IsNaN(point.Y) || point.X - r < Setup.Min.X || point.X + r > Setup.Max.X ||
                 point.Y - r < Setup.Min.Y || point.Y + r > Setup.Max.Y) return "설치 허용 영역 밖입니다.";
@@ -506,34 +506,27 @@ namespace CodingGame.Defense
             if (bot == null) return;
             bot.Program = null; bot.AutoExecute = true; bot.Action = bot.Spec.NativeAction;
         }
-        public ActionCompatibility Compatibility(RobotState bot, RobotAction action) => Rules.Compatibility(bot.Spec.role, action);
-        // Every action runs on the robot's own numbers (melee and ranged share them but for range); one of the other class
-        // runs at reducedStrength and reducedIntervalMultiplier times the cooldown.
-        float Strength(RobotState bot, RobotAction action) => Compatibility(bot, action) == ActionCompatibility.Native ? 1 : Setup.RulesConfig.reducedStrength;
+        // Every action runs on the robot's own numbers (bot.Damage, bot.Interval; melee and ranged share them but for range).
         // No distance: the shooter's inverse-distance bonus was dropped (design decision 2026-11-18).
-        public float ActionDamage(RobotState bot, RobotAction action) => bot.Damage * Strength(bot, action);
-        public float ActionInterval(RobotState bot, RobotAction action) => bot.Interval *
-            (Compatibility(bot, action) == ActionCompatibility.Native ? 1 : Setup.RulesConfig.reducedIntervalMultiplier);
         public ActionResult RequestAction(int robotId, RobotAction action, int targetId = 0)
         {
             var bot = FindRobot(robotId);
             if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff) return ActionResult.Unavailable;
             bool breaking = action == RobotAction.BreakShield; // its own cooldown, so it can go right before a shot
             if (Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
-            float strength = Strength(bot, action);
             var profile = bot.Spec;
             var targets = Enemies.Where(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range).ToList();
             var target = targetId == 0 ? Rules.Nearest(targets, bot.Position) : targets.FirstOrDefault(e => e.Id == targetId);
             if (target == null && action != RobotAction.Slash) return bot.LastResult = ActionResult.NoTarget;
             switch (action)
             {
-                case RobotAction.Block: Stun(bot, profile, strength, targets, target); break;
-                case RobotAction.Boom: Launch(bot, profile, strength, target); break;
+                case RobotAction.Block: Stun(bot, profile, targets, target); break;
+                case RobotAction.Boom: Launch(bot, profile, target); break;
                 case RobotAction.Slash: Slash(bot, target, targets); break;
                 case RobotAction.BreakShield: BreakShield(bot, target); break;
-                default: Shoot(bot, action, profile, strength, target); break;
+                default: Shoot(bot, profile, target); break;
             }
-            if (breaking) bot.NextShieldBreak = Time + bot.Spec.shieldBreakInterval; else bot.NextAction = Time + ActionInterval(bot, action);
+            if (breaking) bot.NextShieldBreak = Time + bot.Spec.shieldBreakInterval; else bot.NextAction = Time + bot.Interval;
             bot.Executions++;
             bool whiff = action == RobotAction.Slash && !Enemies.Any(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range);
             if (!whiff) bot.ActionsThisWave++;
@@ -544,7 +537,7 @@ namespace CodingGame.Defense
         {
             if (!target.Reflecting) target.Shield = 0;
             Emit("shield-break", bot.Id, target.Id, target.Position);
-            Hit(target, bot.Spec.shieldBreakDamage * bot.DamageMultiplier * Strength(bot, RobotAction.BreakShield), bot.Id);
+            Hit(target, bot.Spec.shieldBreakDamage * bot.DamageMultiplier, bot.Id);
         }
         // Healer and Shielder pulse on their own clock on every other active enemy within their radius; a shield does not
         // stack, a new one tops it up to the amount.
@@ -571,22 +564,22 @@ namespace CodingGame.Defense
         }
         // block(): every enemy in range stunned, the target hit. The tank's is a shield bash that also knocks their shields off
         // (a shielder's pulse would otherwise keep the line it holds alive for ever, 2-4).
-        void Stun(RobotState bot, RobotSpec profile, float strength, List<EnemyState> targets, EnemyState target)
+        void Stun(RobotState bot, RobotSpec profile, List<EnemyState> targets, EnemyState target)
         {
             foreach (var e in targets)
             {
-                var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration * strength);
+                var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration);
                 if (bot.Spec.role == RobotRole.Tank && e.Shield > 0 && !e.Reflecting) { e.Shield = 0; Emit("shield-break", bot.Id, e.Id, e.Position); }
             }
-            Hit(target, ActionDamage(bot, RobotAction.Block), bot.Id, meleeSource: bot);
+            Hit(target, bot.Damage, bot.Id, meleeSource: bot);
             Emit("stun", bot.Id, target.Id, bot.Position, 0, bot.Range);
         }
-        void Launch(RobotState bot, RobotSpec profile, float strength, EnemyState target)
+        void Launch(RobotState bot, RobotSpec profile, EnemyState target)
         {
             // 발사 시점의 위치와 피해를 저장합니다. 투사체는 움직이는 적을 추적하지 않습니다.
             Projectiles.Add(new ProjectileState { Id = nextId++, Source = bot.Id, Origin = bot.Position, Destination = target.Position,
                 LaunchedAt = Time, ImpactAt = Time + Math.Max(TickDuration, Vector2.Distance(bot.Position, target.Position) / profile.projectileSpeed),
-                Damage = profile.damage * bot.DamageMultiplier * strength, Radius = profile.effectRadius });
+                Damage = profile.damage * bot.DamageMultiplier, Radius = profile.effectRadius });
             Emit("launch", bot.Id, target.Id, target.Position);
         }
         void Slash(RobotState bot, EnemyState target, List<EnemyState> inRing)
@@ -595,12 +588,12 @@ namespace CodingGame.Defense
             var direction = target == null ? Vector2.UnitY : target.Position - bot.Position;
             if (direction.LengthSquared() < .000001f) direction = Vector2.UnitY;
             direction = Vector2.Normalize(direction);
-            double strike = ActionInterval(bot, RobotAction.Slash) * bot.Spec.strikeShare;
+            double strike = bot.Interval * bot.Spec.strikeShare;
             Events.Add(new CombatEvent { Kind = "slash", Source = bot.Id, Target = target?.Id ?? 0,
                 Origin = bot.Position, Position = bot.Position + direction, Radius = bot.Range, Seconds = (float)strike });
             // A spin all the way round; who it hits is decided when the sword gets there (ResolveStrikes). The event still
             // faces the nearest enemy, where the spin starts.
-            strikes.Add((Time + strike, bot, ActionDamage(bot, RobotAction.Slash), inRing));
+            strikes.Add((Time + strike, bot, bot.Damage, inRing));
         }
         // A robot recalled before its sword gets there does not hit. The strike hits the enemies inside the range ring both
         // when the swing started and when it lands: landing alone let a blind `while True: slash()` at an empty ring cut
@@ -621,24 +614,13 @@ namespace CodingGame.Defense
                     Hit(enemy, strike.damage, strike.bot.Id, meleeSource: strike.bot);
             }
         }
-        void Shoot(RobotState bot, RobotAction action, RobotSpec profile, float strength, EnemyState target)
+        // shoot(): 사격형 탄은 날아가서 도착할 때 피해를 줍니다(기획). 도착 시점에 같은 적을 맞힙니다.
+        void Shoot(RobotState bot, RobotSpec profile, EnemyState target)
         {
-            float distance = Vector2.Distance(bot.Position, target.Position), damage = ActionDamage(bot, action);
-            if (action == RobotAction.Attack)
-            {
-                // 사격형 탄은 날아가서 도착할 때 피해를 줍니다(기획). 도착 시점에 같은 적을 맞힙니다.
-                double flight = Math.Max(TickDuration, distance / profile.projectileSpeed);
-                Projectiles.Add(new ProjectileState { Id = nextId++, Source = bot.Id, Target = target.Id, Origin = bot.Position, Destination = target.Position,
-                    LaunchedAt = Time, ImpactAt = Time + flight, Damage = damage, Reflect = target.Reflecting });
-                Events.Add(new CombatEvent { Kind = "shot", Source = bot.Id, Target = target.Id, Position = target.Position, Seconds = (float)flight });
-                return;
-            }
-            Hit(target, damage, bot.Id);
-            if (action == RobotAction.Slow && target.Active)
-            {
-                var effect = Effect(target, bot.Id); effect.SlowUntil = Time + profile.duration;
-                effect.Multiplier = 1 - (1 - profile.slowMultiplier) * strength;
-            }
+            double flight = Math.Max(TickDuration, Vector2.Distance(bot.Position, target.Position) / profile.projectileSpeed);
+            Projectiles.Add(new ProjectileState { Id = nextId++, Source = bot.Id, Target = target.Id, Origin = bot.Position, Destination = target.Position,
+                LaunchedAt = Time, ImpactAt = Time + flight, Damage = bot.Damage, Reflect = target.Reflecting });
+            Events.Add(new CombatEvent { Kind = "shot", Source = bot.Id, Target = target.Id, Position = target.Position, Seconds = (float)flight });
         }
         MovementEffect Effect(EnemyState e, int source)
         {

@@ -303,24 +303,8 @@ namespace CodingGame.Defense.Editor
             Help(BlockKind.MyHp, BlockKind.MyAttackRange, "my_hp() · 내 체력",
                 "이 로봇의 지금 체력입니다. 반사병에게 공격이 튕겨 오면 줄고, 0이 되면 로봇이 이번 웨이브에서 쓰러집니다(재도전하면 돌아옴).",
                 "enemy = get_nearest_enemy()\nif my_hp() > 30:\n    shoot(enemy)");
-            // Who does what best (2026-11-26): attack actions belong to 공격류 (근접·원거리·탱커), slow to 유틸류; the other
-            // class's work weakly. Appended to the entries once. (The 도감's live text is BlockHelpUI.prefab, edited with
-            // Tools > Develop > blockDict; Help keeps an entry it finds, so these texts only seed a missing one.)
-            var rules = AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>("Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset").rules;
-            string penalty = $" (효과 {rules.reducedStrength:0%}, 재사용 대기 {rules.reducedIntervalMultiplier:0.#}배)";
-            foreach (var (kind, note) in new[] {
-                (BlockKind.Slow, "공격류 로봇이 유틸 기술을 쓰면 효과가 약해요" + penalty),
-                (BlockKind.Shot, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty), (BlockKind.Slash, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty),
-                (BlockKind.Block, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty),
-                (BlockKind.BreakShield, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty) })
-                for (int i = 0; i < entries.arraySize; i++)
-                {
-                    var entry = entries.GetArrayElementAtIndex(i);
-                    if (entry.FindPropertyRelative("kind").intValue != (int)kind) continue;
-                    var text = entry.FindPropertyRelative("description");
-                    if (!text.stringValue.Contains(note.Substring(0, 12))) text.stringValue += "\n" + note;
-                    log += "help " + kind + " class note; ";
-                }
+            // (The 도감's live text is BlockHelpUI.prefab, edited with Tools > Develop > blockDict; Help keeps an entry it finds,
+            // so these texts only seed a missing one.)
             // The team (stage 4): lists (the pop(0) entry points back to the queue centipede's front), the dict, robots as
             // objects and weak_point(), its 도감 saying it is the tree walk the player first did by hand.
             Help(BlockKind.EmptyList, BlockKind.GetEnemies, "[] · 빈 리스트",
@@ -347,13 +331,13 @@ namespace CodingGame.Defense.Editor
                 "best = get_nearest_enemy()\nfor e in get_enemies():\n    if priority[e.type] < priority[best.type]:\n        best = e\nshoot(best)");
             Help(BlockKind.GetRobots, BlockKind.GetEnemies, "get_robots() · 로봇 목록",
                 "배치된 모든 로봇의 리스트입니다. for bot in get_robots():로 하나씩 보며 bot.hp(체력)와 bot.role(종류)을 읽을 수 있어요.",
-                "for bot in get_robots():\n    if bot.hp < 30:\n        enemy = get_nearest_enemy()\n        slow(enemy)");
+                "for bot in get_robots():\n    if bot.hp < 30:\n        enemy = get_nearest_enemy()\n        shoot(enemy)");
             Help(BlockKind.Role, BlockKind.Top, "robot.role · 로봇 종류",
-                "로봇의 종류입니다. Robot.Melee(근접), Robot.Ranged(원거리), Robot.Tank(탱커), Robot.Utility(유틸)와 비교하세요. 로봇 변수 뒤에 점을 찍고 role을 고르세요(hp도 있어요).",
-                "for bot in get_robots():\n    if bot.role == Robot.Tank and bot.hp < 50:\n        enemy = get_nearest_enemy()\n        slow(enemy)");
+                "로봇의 종류입니다. Robot.Melee(근접), Robot.Ranged(원거리), Robot.Tank(탱커)와 비교하세요. 로봇 변수 뒤에 점을 찍고 role을 고르세요(hp도 있어요).",
+                "for bot in get_robots():\n    if bot.role == Robot.Tank and bot.hp < 50:\n        enemy = get_nearest_enemy()\n        shoot(enemy)");
             Help(BlockKind.RobotRoleName, BlockKind.EnemyTypeName, "Robot.Melee · 로봇 종류 이름",
-                "로봇 종류의 이름입니다. 고르는 칸에서 Melee(근접), Ranged(원거리), Tank(탱커), Utility(유틸)를 고르고 bot.role과 비교할 때 씁니다.",
-                "for bot in get_robots():\n    if bot.role == Robot.Melee and bot.hp < 50:\n        enemy = get_nearest_enemy()\n        slow(enemy)");
+                "로봇 종류의 이름입니다. 고르는 칸에서 Melee(근접), Ranged(원거리), Tank(탱커)를 고르고 bot.role과 비교할 때 씁니다.",
+                "for bot in get_robots():\n    if bot.role == Robot.Melee and bot.hp < 50:\n        enemy = get_nearest_enemy()\n        shoot(enemy)");
             Help(BlockKind.WeakPoint, BlockKind.Right, "enemy.weak_point() · 약점",
                 "지금 가장 잘 맞는 부분을 돌려줍니다: 큐 지네는 맨 앞(front()), 스택 지네는 맨 위(top()), 군단 트리는 왼쪽부터 내려가 닿는 살아 있는 잎(피해를 그대로 받음), 그 밖의 적은 자기 자신.\n" +
                 "군단 트리에서 left·right와 while로 손수 내려가 본 그 순회를 한 번에 해 주는 추상화예요.",

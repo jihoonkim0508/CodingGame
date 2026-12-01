@@ -68,7 +68,6 @@ namespace CodingGame.Defense.Editor
             try { DevTest.AutoDeploy(); } catch (System.FormatException) { } // runs out of blocks part-way; one robot is enough
             battle.CodeEditor.Open(battle.Simulation.Robots[0].Id);
             var panel = battle.CodeEditor.Panel;
-            panel.ActionWarning = null; // the picture is any robot's: no yellow 에러 for an action this robot lacks (shoot() on a warrior)
             var target = new RenderTexture(Width, Height, 24);
             var camera = Camera.main;
             camera.targetTexture = target;

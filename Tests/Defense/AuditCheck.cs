@@ -22,7 +22,7 @@ static class AuditCheck
         new SpawnGroup { Count = count, Interval = .2f, Delay = delay, Boss = boss, Enemy = new EnemySpec { health = 30, speed = speed } };
     static RobotState Place(DefenseSimulation sim, RobotRole role, float x, float z)
     {
-        var bot = sim.Place(Spec(role), (int)role, new Vector2(x, z), out var error);
+        var bot = sim.Place(Spec(role), Rules.RoleIndex(role), new Vector2(x, z), out var error);
         if (bot == null) throw new Exception("place: " + error);
         return bot;
     }

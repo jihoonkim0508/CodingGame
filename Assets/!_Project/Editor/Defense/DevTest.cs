@@ -203,7 +203,7 @@ namespace CodingGame.Defense.Editor
             foreach (var s in done)
             {
                 var button = (s.targetKeys ?? Array.Empty<string>()).LastOrDefault(k => k.StartsWith(TutorialKeys.RobotButtonPrefix));
-                if (button != null && int.TryParse(button.Substring(TutorialKeys.RobotButtonPrefix.Length), out int i) && i >= 0 && i < sim.Setup.ActionProfiles.Length) dock = b.DefinitionRole(i);
+                if (button != null && int.TryParse(button.Substring(TutorialKeys.RobotButtonPrefix.Length), out int i) && Enum.IsDefined(typeof(RobotRole), i)) dock = (RobotRole)i;
                 if (s.placeShooter) Place(b, roles, RobotRole.Ranged, false, true);
                 if (s.placeWarrior) Place(b, roles, RobotRole.Melee, s.robotIndex < 0, true);
                 if (s.completionSignal == TutorialSignals.RobotPlaced) Place(b, roles, dock, true, false);
