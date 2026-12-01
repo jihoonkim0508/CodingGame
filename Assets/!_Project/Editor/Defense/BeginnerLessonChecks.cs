@@ -99,9 +99,17 @@ namespace CodingGame.Defense.Editor
         [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-10")]
         public static void RunStageFour() => RunStage(4);
         public static void RunStageFourNaive() { RunStage(4); SessionState.SetBool(Naive, true); }
+        // One wave on the code before it, the waves before it as taught (NAIVE_AT=S-W, e.g. 3-5): a later lesson's cost
+        // without the earlier lessons' leaks (BalanceCheck's "code before" column).
+        const string NaiveAt = "CodingGame.BeginnerLessons.NaiveAt";
+        public static void RunNaiveAt()
+        {
+            var at = Environment.GetEnvironmentVariable("NAIVE_AT").Split('-');
+            RunStage(int.Parse(at[0])); SessionState.SetInt(NaiveAt, int.Parse(at[0]) * 100 + int.Parse(at[1]));
+        }
         static void RunStage(int stage)
         {
-            SessionState.SetBool(Naive, false);
+            SessionState.SetBool(Naive, false); SessionState.SetInt(NaiveAt, 0);
             TutorialSequenceBuilder.ApplyAllFive();
             Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
             File.WriteAllText(LogPath, $"START stage {stage} lessons {stage}-1 to {stage}-{LessonCodes.Waves(stage)} integration check\n");
@@ -598,8 +606,8 @@ namespace CodingGame.Defense.Editor
         static void StartWave(DefenseBattle battle)
         {
             var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);
-            bool naive = SessionState.GetBool(Naive, false);
             int planStage = battle.Stage, planWave = sim.WaveIndex + 1;
+            bool naive = SessionState.GetBool(Naive, false) || SessionState.GetInt(NaiveAt, 0) == planStage * 100 + planWave;
             // Naive: a kind of robot that had no code the wave before keeps this wave's.
             var plan = LessonCodes.At(planStage, planWave) ?? new LessonCodes.Plan();
             // A stage's first wave falls back on the stage before's last code (BalanceCheck's "code before"); 2-1's shooter had
