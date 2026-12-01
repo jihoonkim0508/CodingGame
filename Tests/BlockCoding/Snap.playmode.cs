@@ -22,8 +22,6 @@ try
     battle.SelectRobot(battle.SelectedId); battle.DevelopSelected();
     var panel = editor.Panel;
     var program = panel.Program;
-    var marker = (UnityEngine.RectTransform)typeof(CodingGame.BlockCoding.CommandCodingPanel)
-        .GetField("snapMarker", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(panel);
     var palette = panel.Palette.First(p => p.view.BaseKind == CodingGame.BlockCoding.BlockKind.Shot).view;
     UnityEngine.EventSystems.PointerEventData Begin(CodingGame.BlockCoding.CommandBlockView block)
     {
