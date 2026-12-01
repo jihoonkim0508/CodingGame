@@ -27,6 +27,9 @@ namespace CodingGame.Defense
         readonly List<Card> flying = new List<Card>(), spare = new List<Card>();
         readonly Dictionary<int, EnemyType> kinds = new Dictionary<int, EnemyType>();
         int notesSeen;
+        // A lesson's burst is a few notes (the scout's healers); a loop that appends and pops for ever makes ~24 a tick, whose
+        // cards would pile up in flight.
+        const int PlaysPerFrame = 8;
         const float Width = 380, CardWidth = 52, CardGap = 6, CardHeight = 60;
 
         DefenseSimulation Sim => battle ? battle.Simulation : null;
@@ -102,9 +105,12 @@ namespace CodingGame.Defense
             if (shownSource != board.Source || rowViews.Count != board.Names.Count) Rebuild();
             edit.interactable = Sim.CanEdit;
             hint.gameObject.SetActive(board.IsEmpty);
-            // A new wave runs the board again: its notes start over.
-            if (board.Notes.Count < notesSeen) notesSeen = 0;
-            for (; notesSeen < board.Notes.Count; notesSeen++) Play(board.Notes[notesSeen]);
+            // A new wave runs the board again: its notes start over. Counted by NoteCount; when more came since the last frame
+            // than PlaysPerFrame (or than the board keeps), only the newest play and the cards redraw as the list stands.
+            if (board.NoteCount < notesSeen) notesSeen = 0;
+            int first = board.NoteCount - board.Notes.Count; // the count at the oldest note kept
+            for (notesSeen = Mathf.Max(notesSeen, Mathf.Max(first, board.NoteCount - PlaysPerFrame)); notesSeen < board.NoteCount; notesSeen++)
+                Play(board.Notes[notesSeen - first]);
             float y = 0, dt = Time.unscaledDeltaTime;
             foreach (var row in rowViews)
             {
