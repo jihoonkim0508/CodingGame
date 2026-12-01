@@ -14,7 +14,7 @@ using CodingGame.Defense.Editor;
 // BeginnerLessonChecks stood each robot, copied from its FIELD log lines). Every wave is fought three ways:
 //   taught  the code the lessons taught so far (LessonCodes), level-1 robots, no level-up
 //   +level  the same, the coins spent on level-ups as they come (shooters first)
-//   before  the code of the wave before it (what ignoring the wave's lesson costs)
+//   before  each wave on the code of the wave before it, the waves before it as taught (what ignoring the wave's lesson costs)
 // Checks: the taught code clears every wave without a level-up, and no 학습 wave goes better on the code before it.
 static class BalanceCheck
 {
@@ -77,7 +77,8 @@ static class BalanceCheck
             healerHealth = 1, shielderHealth = 1, healerSpeed = 1, shielderSpeed = 1, queueHealth = 1, stackHealth = 1, queueSpeed = 1, stackSpeed = 1, waveMultipliers = new[] { 1f } };
 
         // One stage played through; a line per wave: leaks/enemies, the core, seconds. Stops at a defeat.
-        List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase)> Play(int stage, bool levels, bool before)
+        // beforeAt: the wave fought on the code before it (the run ends after it); 0 for none.
+        List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase)> Play(int stage, bool levels, int beforeAt = 0)
         {
             var result = new List<(int, int, int, int, double, BattlePhase)>();
             if (!fields.ContainsKey((stage, 1))) return result;
@@ -92,6 +93,7 @@ static class BalanceCheck
                     if (sim.Place(profiles[Rules.RoleIndex(role)], Rules.RoleIndex(role), at, out string error) == null) throw new Exception($"Balance {stage}-{wave}: {role} at {at}: {error}");
                 var plan = LessonCodes.At(stage, wave);
                 // A stage's first wave (3-1, 4-1) against the stage before's last code.
+                bool before = wave == beforeAt;
                 if (before && (wave > 1 || stage > 2))
                 {
                     var last = wave > 1 ? LessonCodes.At(stage, wave - 1) : LessonCodes.At(stage - 1, LessonCodes.Waves(stage - 1));
@@ -119,7 +121,7 @@ static class BalanceCheck
                     Console.WriteLine($"    {stage}-{wave} {(levels ? "+level" : before ? "before" : "taught")} damage " + string.Join(" ", sim.Robots.GroupBy(r => r.Spec.role)
                         .Select(g => $"{g.Key} {g.Sum(r => r.DamageThisWave):0}/{g.Sum(r => r.KillsThisWave)}")) + $" coins {sim.Coins}");
                 result.Add((wave, sim.Leaks - leaks, total, sim.BaseHealth, sim.Time - from, sim.Phase));
-                if (sim.Phase != BattlePhase.Reward) break;
+                if (sim.Phase != BattlePhase.Reward || before) break;
                 sim.ClaimRewards();
             }
             return result;
@@ -127,7 +129,8 @@ static class BalanceCheck
         var lessonWaves = new HashSet<(int, int)> { (2, 1), (2, 3), (2, 5), (3, 1), (3, 3), (3, 5), (4, 1), (4, 3), (4, 5), (4, 7), (4, 9) };
         for (int stage = 2; stage <= 4; stage++)
         {
-            var taught = Play(stage, false, false); var levelled = Play(stage, true, false); var beforeRun = Play(stage, false, true);
+            var taught = Play(stage, false); var levelled = Play(stage, true);
+            var beforeRun = Enumerable.Range(1, LessonCodes.Waves(stage)).SelectMany(w => Play(stage, false, w).Where(r => r.wave == w)).ToList();
             if (taught.Count == 0) continue;
             string Cell(List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase)> run, int wave)
             {
