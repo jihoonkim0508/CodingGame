@@ -1,13 +1,11 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using CodingGame.UI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Audio;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -20,7 +18,7 @@ namespace CodingGame.Defense.Editor
     // instances of the same prefabs, so an edit to the prefab shows everywhere. Each prefab was built once from what the scenes
     // had (those builders are gone with the baked parts they read; git history has them); the Build* entries place it again:
     //   Unity.exe -batchmode -nographics -projectPath . -executeMethod CodingGame.Defense.Editor.UIModules.BuildEscMenu -quit
-    // BuildEscMenu: the game mixer (Resources/Audio/GameMixer), EscMenuUI's instances in Title, Stage and Defense, UI.unity.
+    // BuildEscMenu: EscMenuUI's instances in Title, Stage and Defense, UI.unity.
     // BuildTarget: TargetUI in its place in Defense.unity, and in UI.unity.
     // The rest of the battle HUD (2026-11-29): BuildWave (WaveUI), BuildDeck (DeckUI), BuildConfirm (ConfirmUI), BuildResult
     // (ResultUI), BuildGuide (GuideUI), BuildFeedback (FeedbackUI): each placed in Defense.unity and UI.unity.
@@ -31,7 +29,7 @@ namespace CodingGame.Defense.Editor
     public static partial class UIModules
     {
         public const string Folder = "Assets/!_Project/UI/Modules", EditingScene = "Assets/!_Project/Scenes/UI.unity";
-        const string Scenes = "Assets/!_Project/Scenes/", Mixer = "Assets/!_Project/Resources/Audio/GameMixer.mixer";
+        const string Scenes = "Assets/!_Project/Scenes/";
         public const string EscMenuPrefab = Folder + "/EscMenuUI.prefab", TargetPrefab = Folder + "/TargetUI.prefab";
 
         static Scene Open(string name) => DevTest.OpenSceneAlone(Scenes + name + ".unity");
@@ -56,7 +54,6 @@ namespace CodingGame.Defense.Editor
         // ---- Esc menu ----
         public static void BuildEscMenu()
         {
-            BuildMixer();
             PlaceEscMenu("Defense", "PlayerCanvas");
             PlaceEscMenu("Stage", "StageMapCanvas");
             PlaceEscMenu("Title", "Title Presentation");
@@ -391,62 +388,6 @@ namespace CodingGame.Defense.Editor
             foreach (var box in canvas.GetComponentsInChildren<RectTransform>(true).Where(r => OffAtOpen.Contains(r.name) && (r.parent == canvas.transform || r.parent == battle || r.parent == common)))
                 box.gameObject.SetActive(false);
             EditorSceneManager.SaveScene(scene, EditingScene);
-        }
-
-        // ---- the game mixer ----
-        // Master > Sound > Voice, with Sound's and Voice's volumes exposed (VolumeSettings), on unscaled time so a slider moved
-        // in the Esc menu (time stopped) takes effect at once. Unity has no public API to make a mixer, so its editor's own
-        // (UnityEditor.Audio.AudioMixerController) is called by reflection.
-        static void BuildMixer()
-        {
-            if (AssetDatabase.LoadAssetAtPath<AudioMixer>(Mixer) is AudioMixer had && had.FindMatchingGroups("Master/Sound/Voice").Length == 1) return;
-            AssetDatabase.DeleteAsset(Mixer);
-            Directory.CreateDirectory(Path.GetDirectoryName(Mixer));
-            const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-            var editor = typeof(UnityEditor.Editor).Assembly;
-            var controllerType = editor.GetType("UnityEditor.Audio.AudioMixerController");
-            var groupType = editor.GetType("UnityEditor.Audio.AudioMixerGroupController");
-            object Call(object target, string name, params object[] args)
-            {
-                var type = target as Type ?? target.GetType();
-                var method = type.GetMethods(Any).FirstOrDefault(m => m.Name == name && m.GetParameters().Length == args.Length);
-                Check(method != null, $"no {type.Name}.{name}({args.Length}); has: " + string.Join(", ", type.GetMethods(Any).Select(m => m.Name).Distinct()));
-                return method.Invoke(target is Type ? null : target, args);
-            }
-            var mixer = Call(controllerType, "CreateMixerControllerAtPath", Mixer);
-            var master = controllerType.GetProperty("masterGroup", Any).GetValue(mixer);
-            object Group(string name, object parent)
-            {
-                var group = Call(mixer, "CreateNewGroup", name, false);
-                Call(mixer, "AddChildToParent", group, parent);
-                return group;
-            }
-            var sound = Group("Sound", master);
-            var voice = Group("Voice", sound);
-            var exposedType = editor.GetType("UnityEditor.Audio.ExposedAudioParameter");
-            var exposed = Array.CreateInstance(exposedType, 2);
-            foreach (var (i, group, name) in new[] { (0, sound, VolumeSettings.SoundParameter), (1, voice, VolumeSettings.VoiceParameter) })
-            {
-                var parameter = Activator.CreateInstance(exposedType);
-                exposedType.GetField("guid", Any).SetValue(parameter, Call(group, "GetGUIDForVolume"));
-                exposedType.GetField("name", Any).SetValue(parameter, name);
-                exposed.SetValue(parameter, i);
-            }
-            controllerType.GetProperty("exposedParameters", Any).SetValue(mixer, exposed);
-            // One group view (the mixer window's strip) holding the three groups.
-            var viewsProperty = controllerType.GetProperty("views", Any);
-            var viewType = viewsProperty.PropertyType.GetElementType();
-            var view = Activator.CreateInstance(viewType);
-            var guids = new[] { master, sound, voice }.Select(g => groupType.GetProperty("groupID", Any).GetValue(g)).ToArray();
-            var guidArray = Array.CreateInstance(guids[0].GetType(), guids.Length); for (int i = 0; i < guids.Length; i++) guidArray.SetValue(guids[i], i);
-            viewType.GetField("guids", Any).SetValue(view, guidArray); viewType.GetField("name", Any).SetValue(view, "View");
-            var views = Array.CreateInstance(viewType, 1); views.SetValue(view, 0);
-            viewsProperty.SetValue(mixer, views);
-            ((AudioMixer)mixer).updateMode = AudioMixerUpdateMode.UnscaledTime;
-            EditorUtility.SetDirty((Object)mixer);
-            AssetDatabase.SaveAssets();
-            var made = AssetDatabase.LoadAssetAtPath<AudioMixer>(Mixer);
-            Check(made && made.FindMatchingGroups("Master/Sound/Voice").Length == 1, "GameMixer groups: " + string.Join(", ", made ? made.FindMatchingGroups("").Select(g => g.name) : new string[0]));
         }
     }
 }

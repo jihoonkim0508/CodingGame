@@ -27,7 +27,7 @@ namespace CodingGame.Defense
             root = new GameObject("Battle FX").transform;
             BuildLook(); BuildBursts();
         }
-        // Off: the battle as it looked before (the frame-time comparison in ScreenTour.RunBattleFx).
+        // Off: the battle as it looked before.
         public bool Shown
         {
             get => root && root.gameObject.activeSelf;
