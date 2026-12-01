@@ -33,6 +33,8 @@
     <Compile Include="MoveCheck.cs" />
     <Compile Include="TankCheck.cs" />
     <Compile Include="AuditCheck.cs" />
+    <Compile Include="StageProgressCheck.cs" />
+    <Compile Include="../../Assets/!_Project/Scripts/Stage/StageProgress.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Defense/Tutorial/GuideSpeech.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Defense/Tutorial/GuideMood.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Defense/DefenseDebrief.cs" />

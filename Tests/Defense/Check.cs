@@ -170,6 +170,7 @@ static class Check
         TankCheck.Run();
         AuditCheck.Run();
         PlayLogCheck.Run();
+        StageProgressCheck.Run();
         GameDataCheck.Run();
         ClassCheck.Run();
         ReflectorCheck.Run();
