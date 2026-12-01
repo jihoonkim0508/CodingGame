@@ -132,7 +132,9 @@ namespace CodingGame.Defense
         {
             if (!initialized || Paused || GameFlow.Loading) return; // the first line and its voice start when the scene shows
             bridge.SetInputLimited(InputLimited);
-            if (battle.Simulation != null && !battle.Simulation.Options.tutorial) { Finish(); return; }
+            // Lessons off (the default): a lesson still loaded (turned off mid-way) is finished once, then nothing runs per frame.
+            // Every step's UI, hint and bridge step is set only while a lesson is loaded, so none is left without one.
+            if (battle.Simulation != null && !battle.Simulation.Options.tutorial) { if (active) Finish(); return; }
             if (session != battle.Simulation)
             {
                 Finish(); session = battle.Simulation; launched.Clear(); rejected.Clear(); duplicateEntries.Clear(); visitedText.Clear(); completedStep.Clear();
