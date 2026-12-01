@@ -434,143 +434,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &236039653812944212
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5310364851540792330}
-  - component: {fileID: 6672344219055615213}
-  - component: {fileID: 7727993917521751980}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &5310364851540792330
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 236039653812944212}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 299066599938657719}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &6672344219055615213
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 236039653812944212}
-  m_CullTransparentMesh: 1
---- !u!114 &7727993917521751980
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 236039653812944212}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: "Boom() \xB7 \uBC94\uC704 \uACF5\uACA9"
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &272176962911241549
 GameObject:
   m_ObjectHideFlags: 0
@@ -708,303 +571,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &313998656637116725
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1555250839464812507}
-  - component: {fileID: 2742374959734887682}
-  - component: {fileID: 4370065515056776294}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1555250839464812507
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 313998656637116725}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2502618179132524941}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &2742374959734887682
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 313998656637116725}
-  m_CullTransparentMesh: 1
---- !u!114 &4370065515056776294
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 313998656637116725}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: get_pos_x()
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &315301920708965185
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 378257109777676863}
-  - component: {fileID: 5989293641928167116}
-  - component: {fileID: 6147612125012749759}
-  - component: {fileID: 2454061523654835543}
-  - component: {fileID: 5675520449867238069}
-  - component: {fileID: 4578724083913177896}
-  m_Layer: 0
-  m_Name: For
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &378257109777676863
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 315301920708965185}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 3211264720810915966}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &5989293641928167116
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 315301920708965185}
-  m_CullTransparentMesh: 1
---- !u!114 &6147612125012749759
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 315301920708965185}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &2454061523654835543
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 315301920708965185}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 6147612125012749759}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &5675520449867238069
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 315301920708965185}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &4578724083913177896
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 315301920708965185}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
 --- !u!1 &425810310454379157
 GameObject:
   m_ObjectHideFlags: 0
@@ -1904,143 +1470,6 @@ MonoBehaviour:
   border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
   shadow: 0
   fadeBorderWithFill: 1
---- !u!1 &1214897261031658159
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2681525588801267148}
-  - component: {fileID: 2398098180813834619}
-  - component: {fileID: 7730388524302775046}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2681525588801267148
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1214897261031658159}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8352301562545729886}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &2398098180813834619
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1214897261031658159}
-  m_CullTransparentMesh: 1
---- !u!114 &7730388524302775046
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1214897261031658159}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: "wait(seconds) \xB7 \uB300\uAE30"
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &1446434606598768244
 GameObject:
   m_ObjectHideFlags: 0
@@ -2628,40 +2057,68 @@ MonoBehaviour:
   view: {fileID: 248222111351952061}
   infoButtons: []
   entries:
-  - kind: 16
-    button: {fileID: 2454061523654835543}
-    label: {fileID: 1325128626840271117}
-    title: "for \xB7 \uD69F\uC218 \uBC18\uBCF5"
-    description: "\uC815\uC218 n\uB9CC\uD07C \uC548\uCABD \uBA85\uB839\uC744 \uBC18\uBCF5\uD569\uB2C8\uB2E4.
-      i\uB294 0\uBD80\uD130 n-1\uAE4C\uC9C0 \uBC14\uB01D\uB2C8\uB2E4.\n\n\uC22B\uC790
-      \uBE14\uB85D\uC774 \uB0A8\uC544 \uC788\uC73C\uBA74 \uBC30\uCE58\uD560 \uB54C
-      10\uC744 \uC790\uB3D9\uC73C\uB85C \uB123\uC2B5\uB2C8\uB2E4. \uC22B\uC790\uB97C
-      \uD074\uB9AD\uD574 \uD69F\uC218\uB97C \uBC14\uAFB8\uC138\uC694.\n\uC785\uB825:
-      \uC815\uC218 \uC22B\uC790 1\uAC1C \xB7 \uC548\uCABD: \uC2E4\uD589\uD560 \uBA85\uB839"
-    example: "for i in range(10):\n    shoot(get_nearest_enemy())"
   - kind: 2
     button: {fileID: 7918781874427908475}
     label: {fileID: 6986784455053454941}
     title: "while \xB7 \uACC4\uC18D \uBC18\uBCF5"
-    description: "\uC548\uCABD \uBA85\uB839\uC744 \uACC4\uC18D \uBC18\uBCF5\uD569\uB2C8\uB2E4.
-      \uD604\uC7AC \uBE14\uB85D\uC740 while True \uD615\uC2DD\uC785\uB2C8\uB2E4.\n\n\uD0C8\uCD9C\uD558\uB824\uBA74
-      if \uC548\uC5D0 break\uB97C \uB123\uC73C\uC138\uC694. continue\uB294 \uB0A8\uC740
-      \uBA85\uB839\uC744 \uAC74\uB108\uB6F0\uACE0 \uB2E4\uC74C \uBC18\uBCF5\uC73C\uB85C
-      \uC774\uB3D9\uD569\uB2C8\uB2E4.\n\uC785\uB825: \uC5C6\uC74C \xB7 \uC548\uCABD:
+    description: "\uC548\uCABD \uBA85\uB839\uC744 \uB05D\uC5C6\uC774 \uBC18\uBCF5\uD569\uB2C8\uB2E4(while
+      True:).\n\uB85C\uBD07\uC758 \uCF54\uB4DC\uB294 \uC6E8\uC774\uBE0C\uAC00 \uC2DC\uC791\uD560
+      \uB54C\uB098 '\uC2E4\uD589'\uC744 \uB204\uB97C \uB54C \uD55C \uBC88\uB9CC \uC2E4\uD589\uB3FC\uC694.
+      \uACC4\uC18D \uACF5\uACA9\uD558\uAC8C \uD558\uB824\uBA74 \uACF5\uACA9\uC744
+      while \uC548\uC5D0 \uB123\uC73C\uC138\uC694.\n\uC785\uB825: \uC5C6\uC74C \xB7
+      \uC548\uCABD: \uBC18\uBCF5\uD560 \uBA85\uB839"
+    example: "while True:\n    slash()"
+  - kind: 3
+    button: {fileID: 1376695427634223441}
+    label: {fileID: 189895597400878993}
+    title: "if \xB7 \uC870\uAC74"
+    description: "\uC870\uAC74\uC774 \uCC38\uC77C \uB54C\uB9CC \uC548\uCABD \uBA85\uB839\uC744
+      \uC2E4\uD589\uD569\uB2C8\uB2E4.\n\uB9C8\uB984\uBAA8 \uBE48\uCE78\uC5D0\uB294
+      \uBE44\uAD50 \uAC19\uC740 \uC870\uAC74 \uBE14\uB85D\uC744 \uB123\uC73C\uC138\uC694.\n\uC785\uB825:
+      \uC870\uAC74 \xB7 \uC548\uCABD: \uC870\uAC74\uC774 \uCC38\uC77C \uB54C \uC2E4\uD589\uD560
+      \uBA85\uB839"
+    example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) < my_attack_range():\n   
+      shoot(enemy)"
+  - kind: 4
+    button: {fileID: 7020030286557488275}
+    label: {fileID: 4154342650252934139}
+    title: "elif \xB7 \uB2E4\uB978 \uC870\uAC74"
+    description: "if(\uB610\uB294 \uB2E4\uB978 elif) \uBC14\uB85C \uC544\uB798\uC5D0
+      \uBD99\uC785\uB2C8\uB2E4. \uC704\uC758 \uC870\uAC74\uC774 \uBAA8\uB450 \uAC70\uC9D3\uC774\uACE0
+      \uC774 \uC870\uAC74\uC774 \uCC38\uC77C \uB54C\uB9CC \uC548\uCABD \uBA85\uB839\uC744
+      \uC2E4\uD589\uD569\uB2C8\uB2E4.\n\uC785\uB825: \uC870\uAC74 \xB7 \uC548\uCABD:
       \uC2E4\uD589\uD560 \uBA85\uB839"
-    example: "while True:\n    shoot(get_nearest_enemy())\n    wait(1)"
-  - kind: 45
-    button: {fileID: 4323707029386350444}
-    label: {fileID: 6591280656006052481}
-    title: "while \uC870\uAC74: \xB7 \uC870\uAC74 \uBC18\uBCF5"
-    description: "\uC870\uAC74\uC774 \uCC38\uC778 \uB3D9\uC548 \uC548\uCABD \uBA85\uB839\uC744
-      \uBC18\uBCF5\uD569\uB2C8\uB2E4. \uB9E4\uBC88 \uBC18\uBCF5\uD558\uAE30 \uC804\uC5D0
-      \uC870\uAC74\uC744 \uB2E4\uC2DC \uD655\uC778\uD558\uACE0, \uAC70\uC9D3\uC774
-      \uB418\uBA74 \uBC18\uBCF5\uC744 \uB05D\uB0B4\uACE0 \uC544\uB798\uB85C \uB118\uC5B4\uAC11\uB2C8\uB2E4.\nwhile
-      True:\uC640 \uB2EC\uB9AC \uC2A4\uC2A4\uB85C \uBA48\uCDA5\uB2C8\uB2E4. \uD2B8\uB9AC\uC758
-      \uC78E\uAE4C\uC9C0 \uB0B4\uB824\uAC08 \uB54C \uC501\uB2C8\uB2E4."
-    example: "n = get_nearest_enemy()\nwhile n.left or n.right:\n    if n.left:\n       
-      n = n.left\n    else:\n        n = n.right\nshoot(n)"
+    example: "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Tank:\n    block(enemy)\nelif
+      enemy.type == Enemy.Fast:\n    shoot(enemy)"
+  - kind: 5
+    button: {fileID: 9177943536864082687}
+    label: {fileID: 2515346148060897192}
+    title: "else \xB7 \uB098\uBA38\uC9C0 \uACBD\uC6B0"
+    description: "if\uB098 elif \uBC14\uB85C \uC544\uB798\uC5D0 \uBD99\uC785\uB2C8\uB2E4.
+      \uC704\uC758 \uC870\uAC74\uC774 \uBAA8\uB450 \uAC70\uC9D3\uC77C \uB54C \uC548\uCABD
+      \uBA85\uB839\uC744 \uC2E4\uD589\uD569\uB2C8\uB2E4.\n\uC785\uB825: \uC5C6\uC74C
+      \xB7 \uC548\uCABD: \uC2E4\uD589\uD560 \uBA85\uB839"
+    example: "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)\nelse:\n   
+      shoot(enemy)"
+  - kind: 17
+    button: {fileID: 5516902909718955506}
+    label: {fileID: 1416816326348904056}
+    title: "break \xB7 \uBC18\uBCF5 \uC885\uB8CC"
+    description: "for \uB610\uB294 while \uC548\uC5D0\uB9CC \uB193\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.
+      \uC790\uC2E0\uC744 \uAC10\uC2FC \uAC00\uC7A5 \uC548\uCABD \uBC18\uBCF5\uBB38\uC744
+      \uBC14\uB85C \uB05D\uB0B4\uACE0, \uBC18\uBCF5\uBB38 \uB2E4\uC74C \uC904\uB85C
+      \uB118\uC5B4\uAC11\uB2C8\uB2E4."
+    example: "enemy = get_nearest_enemy()\nwhile True:\n    if enemy.is_dead():\n       
+      break\n    shoot(enemy)"
+  - kind: 18
+    button: {fileID: 6836713905875613358}
+    label: {fileID: 1559674871705086851}
+    title: "continue \xB7 \uB2E4\uC74C \uBC18\uBCF5"
+    description: "for \uB610\uB294 while \uC548\uC5D0\uB9CC \uB193\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4.
+      \uC774\uBC88 \uBC18\uBCF5\uC758 \uB0A8\uC740 \uBA85\uB839\uC744 \uAC74\uB108\uB6F0\uACE0
+      \uB2E4\uC74C \uBC18\uBCF5\uC744 \uC2DC\uC791\uD569\uB2C8\uB2E4."
+    example: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type ==
+      Enemy.Tank:\n        continue\n    shoot(enemy)"
   - kind: 32
     button: {fileID: 6560933760897789059}
     label: {fileID: 3192036802445351226}
@@ -2676,121 +2133,72 @@ MonoBehaviour:
       \uBA85\uB839"
     example: "target = get_nearest_enemy()\nfor e in get_enemies():\n    if e.type
       == Enemy.Healer:\n        target = e\n        break\nshoot(target)"
-  - kind: 3
-    button: {fileID: 1376695427634223441}
-    label: {fileID: 189895597400878993}
-    title: "if \xB7 \uC870\uAC74"
-    description: "\uC870\uAC74\uC774 True\uC77C \uB54C\uB9CC \uC548\uCABD \uBA85\uB839\uC744
-      \uC2E4\uD589\uD569\uB2C8\uB2E4.\n\n\uB9C8\uB984\uBAA8 \uC2AC\uB86F\uC5D0\uB294
-      \uBE44\uAD50, True, False\uB97C \uB123\uC2B5\uB2C8\uB2E4. \uAC12 \uBE44\uAD50\uAC00
-      \uD544\uC694\uD558\uBA74 \uBE44\uAD50 \uBE14\uB85D \uC548\uC5D0 \uC22B\uC790\uB098
-      \uAC70\uB9AC \uAC12\uC744 \uB123\uC73C\uC138\uC694."
-    example: "if 2 < 3:\n    shoot(get_nearest_enemy())"
-  - kind: 4
-    button: {fileID: 7020030286557488275}
-    label: {fileID: 4154342650252934139}
-    title: "elif \xB7 \uB2E4\uB978 \uC870\uAC74"
-    description: "\uAC19\uC740 \uC601\uC5ED\uC758 if \uB610\uB294 elif \uBC14\uB85C
-      \uC544\uB798\uC5D0 \uC5F0\uACB0\uD569\uB2C8\uB2E4. \uC55E\uC120 \uC870\uAC74\uC774
-      \uBAA8\uB450 False\uC774\uACE0 \uC774 \uC870\uAC74\uC774 True\uC77C \uB54C
-      \uC2E4\uD589\uD569\uB2C8\uB2E4."
-    example: "if 3 < 2:\n    shoot(get_nearest_enemy())\nelif 2 < 3:\n    slash()"
-  - kind: 5
-    button: {fileID: 9177943536864082687}
-    label: {fileID: 2515346148060897192}
-    title: "else \xB7 \uB098\uBA38\uC9C0 \uACBD\uC6B0"
-    description: "if \uB610\uB294 elif \uBC14\uB85C \uC544\uB798\uC5D0 \uC5F0\uACB0\uD569\uB2C8\uB2E4.
-      \uC55E\uC120 \uC870\uAC74\uC774 \uBAA8\uB450 False\uC77C \uB54C \uC2E4\uD589\uD569\uB2C8\uB2E4.
-      \uC870\uAC74 \uC785\uB825\uC740 \uC5C6\uC2B5\uB2C8\uB2E4."
-    example: "if 3 < 2:\n    shoot(get_nearest_enemy())\nelse:\n    wait(1)"
-  - kind: 17
-    button: {fileID: 5516902909718955506}
-    label: {fileID: 1416816326348904056}
-    title: "break \xB7 \uBC18\uBCF5 \uC885\uB8CC"
-    description: "for \uB610\uB294 while \uC548\uC5D0\uB9CC \uBC30\uCE58\uD560 \uC218
-      \uC788\uC2B5\uB2C8\uB2E4. \uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uBC18\uBCF5\uBB38\uC744
-      \uC989\uC2DC \uB05D\uB0B4\uACE0 \uBC18\uBCF5\uBB38 \uB4A4 \uBA85\uB839\uC73C\uB85C
-      \uC774\uB3D9\uD569\uB2C8\uB2E4."
-    example: "while True:\n    shoot(get_nearest_enemy())\n    break"
-  - kind: 18
-    button: {fileID: 6836713905875613358}
-    label: {fileID: 1559674871705086851}
-    title: "continue \xB7 \uB2E4\uC74C \uBC18\uBCF5"
-    description: "for \uB610\uB294 while \uC548\uC5D0\uB9CC \uBC30\uCE58\uD560 \uC218
-      \uC788\uC2B5\uB2C8\uB2E4. \uC774\uBC88 \uBC18\uBCF5\uC758 \uB0A8\uC740 \uBA85\uB839\uC744
-      \uAC74\uB108\uB6F0\uACE0 \uB2E4\uC74C \uBC18\uBCF5\uC744 \uC2DC\uC791\uD569\uB2C8\uB2E4."
-    example: "for i in range(3):\n    if i == 1:\n        continue\n    shoot(get_nearest_enemy())"
+  - kind: 45
+    button: {fileID: 4323707029386350444}
+    label: {fileID: 6591280656006052481}
+    title: "while \uC870\uAC74: \xB7 \uC870\uAC74 \uBC18\uBCF5"
+    description: "\uC870\uAC74\uC774 \uCC38\uC778 \uB3D9\uC548 \uC548\uCABD \uBA85\uB839\uC744
+      \uBC18\uBCF5\uD569\uB2C8\uB2E4. \uB9E4\uBC88 \uBC18\uBCF5\uD558\uAE30 \uC804\uC5D0
+      \uC870\uAC74\uC744 \uB2E4\uC2DC \uD655\uC778\uD558\uACE0, \uAC70\uC9D3\uC774
+      \uB418\uBA74 \uBC18\uBCF5\uC744 \uB05D\uB0B4\uACE0 \uC544\uB798\uB85C \uB118\uC5B4\uAC11\uB2C8\uB2E4.\nwhile
+      True:\uC640 \uB2EC\uB9AC \uC2A4\uC2A4\uB85C \uBA48\uCDB0\uC694. \uAD70\uB2E8
+      \uD2B8\uB9AC\uC758 \uC78E\uAE4C\uC9C0 \uB0B4\uB824\uAC08 \uB54C\uB3C4 \uC501\uB2C8\uB2E4."
+    example: "target = get_nearest_enemy()\nwhile not target.is_dead():\n    shoot(target)"
+  - kind: 19
+    button: {fileID: 5397232549690161609}
+    label: {fileID: 5243388200214138668}
+    title: "slash() \xB7 \uBCA0\uAE30"
+    description: "\uADFC\uC811 \uB85C\uBD07\uC758 \uC804\uBB38 \uAE30\uC220. \uB85C\uBD07\uC774
+      \uD55C \uBC14\uD034 \uB3CC\uBA70 \uC0AC\uAC70\uB9AC \uC548\uC758 \uBAA8\uB4E0
+      \uC801\uC5D0\uAC8C \uAC19\uC740 \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uB300\uC0C1\uC740
+      \uB123\uC9C0 \uC54A\uC544\uC694. \uC0AC\uAC70\uB9AC \uC548\uC5D0 \uC801\uC774
+      \uC5C6\uC73C\uBA74 \uD5DB\uC190\uC9C8\uD569\uB2C8\uB2E4.\n\uCF54\uB4DC\uB294
+      \uC6E8\uC774\uBE0C\uAC00 \uC2DC\uC791\uD560 \uB54C\uB098 '\uC2E4\uD589'\uC744
+      \uB204\uB97C \uB54C \uD55C \uBC88 \uC2E4\uD589\uB3FC\uC694. \uACC4\uC18D \uBCA0\uB824\uBA74
+      while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8 \uB85C\uBD07\uC774
+      \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694
+      (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
+    example: "while True:\n    slash()"
   - kind: 22
     button: {fileID: 2156470110600781321}
     label: {fileID: 8351988311180279356}
-    title: shoot(enemy)
-    description: "enemy\uB97C \uC6D0\uAC70\uB9AC \uACF5\uACA9\uD569\uB2C8\uB2E4.
-      \uC2E4\uC81C \uAC70\uB9AC\uC5D0 \uBC18\uBE44\uB840\uD574 \uD53C\uD574\uB97C
-      \uC8FC\uBA70 \uC0AC\uAC70\uB9AC\uC758 1/3 \uC774\uB0B4\uC5D0\uC11C\uB294 \uCD5C\uB300
-      \uD53C\uD574\uB85C \uC81C\uD55C\uB429\uB2C8\uB2E4.\n\uBE48 \uB300\uC0C1 \uC2AC\uB86F\uC740
-      \uD568\uC218\uC758 enemy\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uB2E4\uB978
-      \uC801 \uBCC0\uC218\uB85C \uAD50\uCCB4\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uD568\uC218\uB294
-      \uC6E8\uC774\uBE0C\uB9C8\uB2E4 1\uBC88 \uC2E4\uD589\uB429\uB2C8\uB2E4. \uC5EC\uB7EC
-      \uBC88 \uD558\uB824\uBA74 for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8
+    title: "shoot(enemy) \xB7 \uC3D8\uAE30"
+    description: "\uC6D0\uAC70\uB9AC \uB85C\uBD07\uC758 \uC804\uBB38 \uAE30\uC220.
+      \uB123\uC740 \uC801\uC744 \uC3E9\uB2C8\uB2E4. \uC801\uC774 \uC0AC\uAC70\uB9AC
+      \uBC16\uC774\uBA74 \uBE57\uB098\uAC00\uACE0 \uB2E4\uC74C \uC904\uB85C \uB118\uC5B4\uAC00\uC694.\n\uB300\uC0C1
+      \uBE48\uCE78\uC5D0\uB294 \uC801\uC744 \uB2F4\uC740 \uBCC0\uC218\uB97C \uB123\uC73C\uC138\uC694.
+      \uACC4\uC18D \uC3D8\uB824\uBA74 while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8
       \uB85C\uBD07\uC774 \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00
       \uC57D\uD574\uC694 (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
-    example: "def robot():\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
+    example: "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
   - kind: 35
     button: {fileID: 5551317638669224536}
     label: {fileID: 8473228660614799857}
     title: "break_shield(enemy) \xB7 \uBCF4\uD638\uB9C9 \uAE68\uAE30"
-    description: "\uACF5\uACA9\uB958(\uADFC\uC811\xB7\uC6D0\uAC70\uB9AC) \uAE30\uC220.
-      \uC0AC\uAC70\uB9AC \uC548 \uC801\uC758 \uBCF4\uD638\uB9C9\uC744 \uBC14\uB85C
-      \uC5C6\uC560\uACE0 \uCCB4\uB825\uC5D0 \uC57D\uAC04\uC758 \uD53C\uD574\uB97C
-      \uC90D\uB2C8\uB2E4. shoot()\uACFC \uB530\uB85C \uC7AC\uC0AC\uC6A9 \uB300\uAE30(3\uCD08)\uB97C
-      \uAC00\uC9D1\uB2C8\uB2E4.\n\uC720\uD2F8 \uB85C\uBD07\uC774 \uACF5\uACA9 \uAE30\uC220\uC744
-      \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694 (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9
-      \uB300\uAE30 2\uBC30)"
-    example: "e = get_nearest_enemy()\nif e.shield > 0:\n    break_shield(e)\nelse:\n   
-      shoot(e)"
-  - kind: 19
-    button: {fileID: 5397232549690161609}
-    label: {fileID: 5243388200214138668}
-    title: slash()
-    description: "\uB85C\uBD07\uC774 \uD55C \uBC14\uD034 \uB3CC\uBA70 \uC0AC\uAC70\uB9AC
-      \uC548\uC758 \uBAA8\uB4E0 \uC801\uC5D0\uAC8C \uAC19\uC740 \uD53C\uD574\uB97C
-      \uC90D\uB2C8\uB2E4(360\uB3C4).\n\uB300\uC0C1\uC744 \uB123\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.
-      \uC0AC\uAC70\uB9AC \uC548\uC5D0 \uC801\uC774 \uC5C6\uC73C\uBA74 \uB4E4\uC5B4\uC62C
-      \uB54C\uAE4C\uC9C0 \uAE30\uB2E4\uB9BD\uB2C8\uB2E4.\n\uD568\uC218\uB294 \uC6E8\uC774\uBE0C\uB9C8\uB2E4
-      1\uBC88 \uC2E4\uD589\uB429\uB2C8\uB2E4. \uC5EC\uB7EC \uBC88 \uD558\uB824\uBA74
-      for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8 \uB85C\uBD07\uC774
-      \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694
-      (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
-    example: "def robot():\n    for i in range(5):\n        slash()"
+    description: "\uB123\uC740 \uC801\uC758 \uBCF4\uD638\uB9C9\uC744 \uBC14\uB85C
+      \uC5C6\uC560\uACE0 \uCCB4\uB825\uC5D0\uB3C4 \uC57D\uAC04\uC758 \uD53C\uD574\uB97C
+      \uC90D\uB2C8\uB2E4. \uD0F1\uCEE4 \uB85C\uBD07\uACFC \uD568\uAED8 \uBC1B\uB294
+      \uAE30\uC220\uC774\uACE0, \uADFC\uC811\xB7\uC6D0\uAC70\uB9AC \uB85C\uBD07\uB3C4
+      \uAC19\uC740 \uD798\uC73C\uB85C \uC501\uB2C8\uB2E4.\n\uB2E4\uB978 \uACF5\uACA9\uACFC
+      \uB530\uB85C \uC7AC\uC0AC\uC6A9 \uB300\uAE30(3\uCD08)\uAC00 \uC788\uC5B4 \uBC14\uB85C
+      \uC774\uC5B4\uC11C \uACF5\uACA9\uD560 \uC218 \uC788\uC5B4\uC694.\n\uC720\uD2F8
+      \uB85C\uBD07\uC774 \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00
+      \uC57D\uD574\uC694 (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
+    example: "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)\nshoot(enemy)"
   - kind: 20
     button: {fileID: 7339538819346143862}
     label: {fileID: 6213801905920367357}
-    title: "block(enemy) \xB7 \uBC29\uD328 \uCE58\uAE30"
-    description: "\uD0F1\uCEE4 \uB85C\uBD07\uC758 \uC804\uBB38 \uAE30\uC220. \uC0AC\uAC70\uB9AC
-      \uC548\uC758 \uC801\uC744 \uC7A0\uAE50 \uAE30\uC808\uC2DC\uD0A4\uACE0 \uD53C\uD574\uB97C
-      \uC870\uAE08 \uC90D\uB2C8\uB2E4. \uD0F1\uCEE4 \uB85C\uBD07\uC758 \uBC29\uD328
-      \uCE58\uAE30\uB294 \uC801\uC758 \uBCF4\uD638\uB9C9\uB3C4 \uAE68\uACE0, \uBD99\uC7A1\uC740
-      \uC801\uC740 \uAE30\uC808\uD574 \uC788\uB294 \uB3D9\uC548 \uAC00\uB4DC\uB97C
-      \uAE4E\uC9C0 \uBABB\uD574\uC694.\n\uADFC\uC811\xB7\uC6D0\uAC70\uB9AC \uB85C\uBD07\uB3C4
-      \uAC19\uC740 \uD798\uC73C\uB85C \uC4F8 \uC218 \uC788\uC5B4\uC694(\uBCF4\uD638\uB9C9\uC740
-      \uADF8\uB300\uB85C).\n\uC720\uD2F8 \uB85C\uBD07\uC774 \uACF5\uACA9 \uAE30\uC220\uC744
-      \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694 (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9
-      \uB300\uAE30 2\uBC30)"
-    example: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
-  - kind: 21
-    button: {fileID: 9086794913003538143}
-    label: {fileID: 7727993917521751980}
-    title: boom(enemy)
-    description: "enemy\uC758 \uD604\uC7AC \uC704\uCE58\uC5D0 \uD3ED\uD0C4\uC744
-      \uBC1C\uC0AC\uD574 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C \uD3ED\uBC1C \uD53C\uD574\uB97C
-      \uC90D\uB2C8\uB2E4.\n\uBE48 \uB300\uC0C1 \uC2AC\uB86F\uC740 \uD568\uC218\uC758
-      enemy\uB97C \uC0AC\uC6A9\uD569\uB2C8\uB2E4. \uB2E4\uB978 \uC801 \uBCC0\uC218\uB85C
-      \uAD50\uCCB4\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4.\n\uD568\uC218\uB294 \uC6E8\uC774\uBE0C\uB9C8\uB2E4
-      1\uBC88 \uC2E4\uD589\uB429\uB2C8\uB2E4. \uC5EC\uB7EC \uBC88 \uD558\uB824\uBA74
-      for\xB7while\uB85C \uBC18\uBCF5\uD558\uC138\uC694.\n\uC720\uD2F8 \uB85C\uBD07\uC774
+    title: "block(enemy) \xB7 \uB9C9\uAE30"
+    description: "\uC0AC\uAC70\uB9AC \uC548\uC758 \uC801\uC744 \uBAA8\uB450 \uC7A0\uAE50
+      \uAE30\uC808\uC2DC\uD0A4\uACE0, \uB123\uC740 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C
+      \uC90D\uB2C8\uB2E4. \uADFC\uC811\xB7\uC6D0\uAC70\uB9AC\xB7\uD0F1\uCEE4 \uB85C\uBD07\uC774
+      \uAC19\uC740 \uD798\uC73C\uB85C \uC368\uC694.\n\uD0F1\uCEE4 \uB85C\uBD07\uC774
+      \uC4F0\uBA74 \uBC29\uD328 \uCE58\uAE30\uAC00 \uB418\uC5B4 \uC801\uC758 \uBCF4\uD638\uB9C9\uB3C4
+      \uAE68\uACE0, \uBD99\uC7A1\uC740 \uC801\uC740 \uAE30\uC808\uD55C \uB3D9\uC548
+      \uAC00\uB4DC\uB97C \uAE4E\uC9C0 \uBABB\uD574\uC694.\n\uC720\uD2F8 \uB85C\uBD07\uC774
       \uACF5\uACA9 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694
       (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
-    example: "def robot():\n    enemy = get_nearest_enemy()\n    boom(enemy)"
+    example: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
   - kind: 23
     button: {fileID: 3915201720148813823}
     label: {fileID: 5312688616948958642}
@@ -2801,77 +2209,6 @@ MonoBehaviour:
       \uC720\uD2F8 \uAE30\uC220\uC744 \uC4F0\uBA74 \uD6A8\uACFC\uAC00 \uC57D\uD574\uC694
       (\uD6A8\uACFC 25%, \uC7AC\uC0AC\uC6A9 \uB300\uAE30 2\uBC30)"
     example: "while True:\n    enemy = get_nearest_enemy()\n    slow(enemy)"
-  - kind: 1
-    button: {fileID: 5005557729589142959}
-    label: {fileID: 7730388524302775046}
-    title: "wait(seconds) \xB7 \uB300\uAE30"
-    description: "\uC22B\uC790 \uC2AC\uB86F\uC5D0 \uB123\uC740 \uC2DC\uAC04\uB9CC\uD07C
-      \uB85C\uBD07\uC758 \uCF54\uB4DC \uC2E4\uD589\uC744 \uAE30\uB2E4\uB9BD\uB2C8\uB2E4.
-      \uB2E8\uC704\uB294 \uCD08\uC774\uBA70 0 \uC774\uC0C1\uC758 \uC18C\uC218\uB97C
-      \uC4F8 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
-    example: 'wait(0.5)
-
-      shoot(get_nearest_enemy())'
-  - kind: 10
-    button: {fileID: 8570963559951073015}
-    label: {fileID: 8296634208701577895}
-    title: "\uC22B\uC790 \xB7 int / float"
-    description: "\uC22B\uC790\uB97C \uD074\uB9AD\uD574 \uAC12\uC744 \uC785\uB825\uD569\uB2C8\uB2E4.
-      3\uC740 \uC815\uC218, 0.5\uB294 \uC18C\uC218\uC785\uB2C8\uB2E4.\n\nfor \uD69F\uC218\uC5D0\uB294
-      \uC815\uC218\uB97C, wait \uC2DC\uAC04\uC5D0\uB294 0 \uC774\uC0C1\uC758 \uC22B\uC790\uB97C
-      \uC0AC\uC6A9\uD558\uC138\uC694."
-    example: "for i in range(3):\n    wait(0.5)"
-  - kind: 11
-    button: {fileID: 2086339711146228002}
-    label: {fileID: 966299723487575424}
-    title: "\uBE44\uAD50 \xB7 \uC870\uAC74 \uB9CC\uB4E4\uAE30"
-    description: "\uB450 \uAC12 \uC0AC\uC774\uC758 \uC5F0\uC0B0\uC790\uB97C \uACE0\uB985\uB2C8\uB2E4:
-      <, >, <=, >=, ==.\n\n\uACB0\uACFC\uB294 True \uB610\uB294 False\uC785\uB2C8\uB2E4.
-      \uB300\uC18C \uBE44\uAD50\uC5D0\uB294 \uC22B\uC790\uB97C \uB123\uC73C\uC138\uC694.
-      if\uC640 elif \uC870\uAC74 \uC2AC\uB86F\uC5D0 \uC5F0\uACB0\uD569\uB2C8\uB2E4."
-    example: "if 2 < 3:\n    shoot(get_nearest_enemy())"
-  - kind: 44
-    button: {fileID: 3784984679034367303}
-    label: {fileID: 4468797885442192739}
-    title: "a or b \xB7 \uB610\uB294"
-    description: "\uB450 \uC870\uAC74 \uC911 \uD558\uB098\uB77C\uB3C4 \uCC38\uC774\uBA74
-      \uCC38\uC785\uB2C8\uB2E4. Enemy \uAC12(e.left\uCC98\uB7FC)\uC740 \uC788\uC73C\uBA74
-      \uCC38, None\uC774\uBA74 \uAC70\uC9D3\uC785\uB2C8\uB2E4."
-    example: "e = get_nearest_enemy()\nif e.left or e.right:\n    shoot(e.left)\nelse:\n   
-      shoot(e)"
-  - kind: 51
-    button: {fileID: 5418523108712114769}
-    label: {fileID: 887196960914804157}
-    title: "v in list \xB7 \uB4E4\uC5B4 \uC788\uB098"
-    description: "\uAC12\uC774 \uB9AC\uC2A4\uD2B8\uC5D0 \uB4E4\uC5B4 \uC788\uC73C\uBA74
-      True\uC785\uB2C8\uB2E4. \uAC00\uC6B4\uB370 \uCE78\uC5D0\uC11C not in\uC744
-      \uACE0\uB974\uBA74 \uBC18\uB300: \uB4E4\uC5B4 \uC788\uC9C0 \uC54A\uC73C\uBA74
-      True. \uAC19\uC740 \uC801\uC744 \uB450 \uBC88 \uB123\uC9C0 \uC54A\uC744 \uB54C
-      \uC501\uB2C8\uB2E4."
-    example: "if e not in jobs:\n    jobs.append(e)"
-  - kind: 52
-    button: {fileID: 4651745829187047806}
-    label: {fileID: 5212603627777790846}
-    title: "not \uC870\uAC74 \xB7 \uBC18\uB300\uB85C"
-    description: "\uC870\uAC74\uC758 \uCC38\uACFC \uAC70\uC9D3\uC744 \uB4A4\uC9D1\uC2B5\uB2C8\uB2E4.
-      not target.is_dead()\uB294 '\uC544\uC9C1 \uC0B4\uC544 \uC788\uC73C\uBA74'\uC774\uC5D0\uC694."
-    example: "while not target.is_dead():\n    shoot(target)"
-  - kind: 12
-    button: {fileID: 4175978544227697084}
-    label: {fileID: 5215617338175145290}
-    title: "True \xB7 \uCC38"
-    description: "\uD56D\uC0C1 \uCC38\uC778 \uC870\uAC74\uC785\uB2C8\uB2E4. if \uB610\uB294
-      elif \uC870\uAC74 \uC2AC\uB86F\uC5D0 \uB123\uC73C\uBA74 \uD574\uB2F9 \uC870\uAC74\uC744
-      \uB9CC\uC871\uD569\uB2C8\uB2E4."
-    example: "if True:\n    shoot(get_nearest_enemy())"
-  - kind: 13
-    button: {fileID: 4980955516743290042}
-    label: {fileID: 5076399076362348876}
-    title: "False \xB7 \uAC70\uC9D3"
-    description: "\uD56D\uC0C1 \uAC70\uC9D3\uC778 \uC870\uAC74\uC785\uB2C8\uB2E4.
-      \uC870\uAC74 \uBD84\uAE30 \uC548\uC758 \uCF54\uB4DC\uB97C \uC7A0\uC2DC \uC2E4\uD589\uD558\uC9C0
-      \uC54A\uC744 \uB54C \uC0AC\uC6A9\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
-    example: "if False:\n    shoot(get_nearest_enemy())\nelse:\n    wait(1)"
   - kind: 14
     button: {fileID: 6074150792653230848}
     label: {fileID: 3462197747450264221}
@@ -2882,8 +2219,9 @@ MonoBehaviour:
       \uC785\uB825\uD558\uC138\uC694.\n\n\uC0AC\uC6A9 \uC804\uC5D0 \uC2E4\uD589\uB418\uB294
       \uBAA8\uB4E0 \uACBD\uB85C\uC5D0\uC11C \uC120\uC5B8\uD574\uC57C \uD569\uB2C8\uB2E4.
       \uC774\uB984\uC5D0 \uACF5\uBC31\uC744 \uB123\uC744 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4."
-    example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) < 4:\n   
-      shoot(enemy)"
+    example: 'enemy = get_nearest_enemy()
+
+      shoot(enemy)'
   - kind: 15
     button: {fileID: 2998648312302756678}
     label: {fileID: 6215663104002921645}
@@ -2909,90 +2247,45 @@ MonoBehaviour:
       \uAC70\uB9AC \uACC4\uC0B0\uC740 \uBB34\uD55C\uB300\uB97C \uBC18\uD658\uD569\uB2C8\uB2E4."
     example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) < 4:\n   
       shoot(enemy)"
-  - kind: 33
-    button: {fileID: 2828171467242169918}
-    label: {fileID: 6794195624097075843}
-    title: "get_enemies() \xB7 \uC801 \uBAA9\uB85D"
-    description: "\uAE38 \uC704\uC758 \uBAA8\uB4E0 \uC801 \uBAA9\uB85D\uC785\uB2C8\uB2E4.
-      \uCF54\uC5B4\uC5D0 \uAC00\uAE4C\uC6B4 \uC801\uC774 \uC55E\uC5D0 \uC635\uB2C8\uB2E4.
-      for e in \uBE14\uB85D\uC758 \uBE48\uCE78\uC5D0 \uB123\uC5B4 \uC501\uB2C8\uB2E4."
-    example: "for e in get_enemies():\n    shoot(e)"
-  - kind: 54
-    button: {fileID: 1218397571236721225}
-    label: {fileID: 7115189105689824934}
-    title: "get_robots() \xB7 \uB85C\uBD07 \uBAA9\uB85D"
-    description: "\uBC30\uCE58\uB41C \uBAA8\uB4E0 \uB85C\uBD07\uC758 \uB9AC\uC2A4\uD2B8\uC785\uB2C8\uB2E4.
-      for r in get_robots():\uB85C \uD558\uB098\uC529 \uBCF4\uBA70 r.hp(\uCCB4\uB825)\uC640
-      r.role(\uC885\uB958)\uC744 \uC77D\uC744 \uC218 \uC788\uC5B4\uC694."
-    example: "for r in get_robots():\n    if r.hp < 30:\n        e = get_nearest_enemy()\n       
-      slow(e)"
-  - kind: 46
-    button: {fileID: 644489600673995423}
-    label: {fileID: 4868656440798136514}
-    title: "[] \xB7 \uBE48 \uB9AC\uC2A4\uD2B8"
-    description: "\uAC12\uC744 \uCC28\uB840\uB85C \uB2F4\uB294 \uB9AC\uC2A4\uD2B8\uB97C
-      \uC0C8\uB85C \uB9CC\uB4ED\uB2C8\uB2E4. \uD300 \uBCF4\uB4DC\uC5D0 jobs = []\uCC98\uB7FC
-      \uB450\uBA74 \uBAA8\uB4E0 \uB85C\uBD07\uC774 \uAC19\uC740 \uB9AC\uC2A4\uD2B8
-      \uD558\uB098\uB97C \uD568\uAED8 \uC501\uB2C8\uB2E4: \uD55C \uB85C\uBD07\uC774
-      \uB123\uC740 \uAC83\uC744 \uB2E4\uB978 \uB85C\uBD07\uC774 \uAEBC\uB0B4\uC694.\n\uD300
-      \uBCF4\uB4DC\uB294 \uC6E8\uC774\uBE0C\uAC00 \uC2DC\uC791\uD560 \uB54C\uB9C8\uB2E4
-      \uD55C \uBC88 \uC2E4\uD589\uB418\uC5B4, \uB9E4 \uC6E8\uC774\uBE0C \uC0C8 \uBE48
-      \uB9AC\uC2A4\uD2B8\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4."
-    example: "# \uD300 \uBCF4\uB4DC\njobs = []"
-  - kind: 48
-    button: {fileID: 5497450301457254625}
-    label: {fileID: 3949434658733530258}
-    title: "list.append(v) \xB7 \uB9AC\uC2A4\uD2B8\uC5D0 \uB123\uAE30"
-    description: "\uB9AC\uC2A4\uD2B8\uC758 \uB9E8 \uB4A4\uC5D0 \uAC12\uC744 \uB123\uC2B5\uB2C8\uB2E4.
-      \uC801, \uB85C\uBD07, \uC22B\uC790\uB97C \uB123\uC744 \uC218 \uC788\uC5B4\uC694.
-      \uC4F0\uB7EC\uC9C4 \uC801\uB3C4 \uB204\uAD70\uAC00 \uAEBC\uB0BC \uB54C\uAE4C\uC9C0
-      \uB9AC\uC2A4\uD2B8\uC5D0 \uB0A8\uC544 \uC788\uC73C\uB2C8(\uD300 \uBCF4\uB4DC
-      \uCE74\uB4DC\uC5D0 \u2715) \uAEBC\uB0B8 \uB4A4 is_dead()\uB85C \uD655\uC778\uD558\uC138\uC694."
-    example: "for e in get_enemies():\n    if e.type == Enemy.Healer and e not in
-      jobs:\n        jobs.append(e)"
-  - kind: 49
-    button: {fileID: 5002566421592692628}
-    label: {fileID: 7688491945959094317}
-    title: "list.pop(0) \xB7 \uB9E8 \uC55E \uAEBC\uB0B4\uAE30"
-    description: "\uB9AC\uC2A4\uD2B8\uC758 \uB9E8 \uC55E(\uAC00\uC7A5 \uBA3C\uC800
-      \uB123\uC740) \uAC12\uC744 \uAEBC\uB0B4 \uB3CC\uB824\uC90D\uB2C8\uB2E4. \uAEBC\uB0B8
-      \uAC12\uC740 \uB9AC\uC2A4\uD2B8\uC5D0\uC11C \uBE60\uC9C0\uB2C8 \uB2E4\uB978
-      \uB85C\uBD07\uC774 \uAC19\uC740 \uC77C\uC744 \uB2E4\uC2DC \uAEBC\uB0B4\uC9C0
-      \uC54A\uC544\uC694(\uD050, \uBA3C\uC800 \uB123\uC740 \uAC83\uC774 \uBA3C\uC800).\n\uBE48
-      \uB9AC\uC2A4\uD2B8\uC5D0\uC11C \uAEBC\uB0B4\uBA74 \uC624\uB958\uAC00 \uB098\uB2C8
-      if len(jobs) > 0:\uC73C\uB85C \uBA3C\uC800 \uD655\uC778\uD558\uC138\uC694.
-      \uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744 \uCC0D\uACE0 pop(0)\uC744 \uACE0\uB974\uC138\uC694."
-    example: "if len(jobs) > 0:\n    target = jobs.pop(0)\n    while not target.is_dead():\n       
-      shoot(target.weak_point())"
-  - kind: 50
-    button: {fileID: 6535882394900500464}
-    label: {fileID: 2602646119430235895}
-    title: "len(x) \xB7 \uAC1C\uC218"
-    description: "\uB9AC\uC2A4\uD2B8(\uB610\uB294 \uC0AC\uC804)\uC5D0 \uB4E0 \uAC12\uC758
-      \uAC1C\uC218\uC785\uB2C8\uB2E4. \uBE48 \uB9AC\uC2A4\uD2B8\uB294 0\uC774\uC5D0\uC694."
-    example: "if len(jobs) > 0:\n    target = jobs.pop(0)"
-  - kind: 47
-    button: {fileID: 5436017815111135210}
-    label: {fileID: 7493852120638953401}
-    title: "{\uD0A4: \uAC12} \xB7 \uC0AC\uC804"
-    description: "\uD0A4\uB9C8\uB2E4 \uAC12\uC744 \uD558\uB098\uC529 \uC9DD\uC9C0\uC5B4
-      \uB461\uB2C8\uB2E4. \uD0A4\uB294 Enemy.Healer \uAC19\uC740 \uC885\uB958, \uAC12\uC740
-      \uC22B\uC790\uC608\uC694(\uBE48 \uCE78 \uC9DD\uC740 \uBE60\uC9C0\uACE0, \uD55C
-      \uBE14\uB85D\uC5D0 3\uC30D\uAE4C\uC9C0). \uD300 \uBCF4\uB4DC\uC5D0 \uB450\uBA74
-      \uBAA8\uB4E0 \uB85C\uBD07\uC774 \uAC19\uC740 \uD45C\uB97C \uBD05\uB2C8\uB2E4."
-    example: "# \uD300 \uBCF4\uB4DC\npriority = {Enemy.Healer: 0, Enemy.Shielder:
-      1, Enemy.Normal: 2}"
-  - kind: 53
-    button: {fileID: 7231042226149627937}
-    label: {fileID: 7587636027993801712}
-    title: "d[k] \xB7 \uC0AC\uC804\uC5D0\uC11C \uAEBC\uB0B4\uAE30"
-    description: "\uC0AC\uC804\uC5D0\uC11C \uD0A4\uC5D0 \uC9DD\uC9C0\uC5B4\uC9C4
-      \uAC12\uC744 \uAEBC\uB0C5\uB2C8\uB2E4. \uC0AC\uC804\uC5D0 \uC5C6\uB294 \uD0A4\uB97C
-      \uAEBC\uB0B4\uBA74 \uC624\uB958(KeyError)\uAC00 \uB098\uC694. \uB9AC\uC2A4\uD2B8\uC5D0
-      \uC4F0\uBA74 \uADF8 \uBC88\uC9F8 \uAC12\uC785\uB2C8\uB2E4(jobs[0]\uC774 \uB9E8
-      \uC55E)."
-    example: "best = get_nearest_enemy()\nfor e in get_enemies():\n    if priority[e.type]
-      < priority[best.type]:\n        best = e\nshoot(best.weak_point())"
+  - kind: 10
+    button: {fileID: 8570963559951073015}
+    label: {fileID: 8296634208701577895}
+    title: "\uC22B\uC790 \xB7 int / float"
+    description: "\uC22B\uC790\uB97C \uD074\uB9AD\uD574 \uAC12\uC744 \uC785\uB825\uD569\uB2C8\uB2E4.
+      3\uC740 \uC815\uC218, 0.5\uB294 \uC18C\uC218\uC785\uB2C8\uB2E4.\n\uBE44\uAD50
+      \uBE14\uB85D\uC758 \uBE48\uCE78\uC774\uB098 \uC0AC\uC804\uC758 \uAC12 \uC790\uB9AC\uC5D0
+      \uB123\uC5B4\uC694."
+    example: "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)"
+  - kind: 11
+    button: {fileID: 2086339711146228002}
+    label: {fileID: 966299723487575424}
+    title: "\uBE44\uAD50 \xB7 \uC870\uAC74 \uB9CC\uB4E4\uAE30"
+    description: "\uB450 \uAC12\uC744 \uBE44\uAD50\uD569\uB2C8\uB2E4. \uAC00\uC6B4\uB370
+      \uCE78\uC5D0\uC11C ==, !=, <, >, <=, >= \uC911 \uD558\uB098\uB97C \uACE0\uB974\uC138\uC694.\n\uACB0\uACFC\uB294
+      \uCC38 \uB610\uB294 \uAC70\uC9D3\uC774\uB77C if\xB7elif\xB7while\uC758 \uC870\uAC74
+      \uBE48\uCE78\uC5D0 \uB123\uC2B5\uB2C8\uB2E4."
+    example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) < my_attack_range():\n   
+      shoot(enemy)"
+  - kind: 27
+    button: {fileID: 6247166363630138947}
+    label: {fileID: 7474849089315727636}
+    title: get_my_pos()
+    description: "\uD604\uC7AC \uB85C\uBD07\uC758 \uC704\uCE58\uB97C \uBC18\uD658\uD569\uB2C8\uB2E4.
+      enemy.distance(get_my_pos())\uCC98\uB7FC \uC801\uACFC\uC758 \uAC70\uB9AC\uB97C
+      \uC7B4 \uB54C \uC704\uCE58 \uC2AC\uB86F\uC5D0 \uC5F0\uACB0\uD558\uC138\uC694."
+    example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) < 4:\n   
+      shoot(enemy)"
+  - kind: 26
+    button: {fileID: 3073736117268608412}
+    label: {fileID: 3933090412286304921}
+    title: my_attack_range()
+    description: "\uD604\uC7AC \uB85C\uBD07\uC758 \uC0AC\uAC70\uB9AC\uB97C \uC22B\uC790\uB85C
+      \uBC18\uD658\uD569\uB2C8\uB2E4. \uACF5\uACA9\uC774 \uC2E4\uC81C\uB85C \uB2FF\uB294
+      \uAC70\uB9AC\uC640 \uAC19\uC544\uC694.\n\n\uC801\uACFC\uC758 \uAC70\uB9AC\uC640
+      \uBE44\uAD50\uD574 \uC0AC\uAC70\uB9AC \uC548\uC5D0 \uB4E4\uC5B4\uC654\uC744
+      \uB54C\uB9CC \uACF5\uACA9\uD560 \uB54C \uC4F0\uC138\uC694."
+    example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) <= my_attack_range():\n   
+      shoot(enemy)"
   - kind: 7
     button: {fileID: 6188216547512828537}
     label: {fileID: 266932627277897319}
@@ -3012,10 +2305,10 @@ MonoBehaviour:
     description: "variable \uBE14\uB85D\uC5D0 \uC801 \uBCC0\uC218 \uC774\uB984\uACFC
       .\uC744 \uC785\uB825\uD55C \uB4A4 is_dead()\uB97C \uC120\uD0DD\uD558\uC138\uC694.
       \uADF8 \uC801\uC774 \uC4F0\uB7EC\uC84C\uAC70\uB098 \uC0AC\uB77C\uC84C\uC73C\uBA74
-      True, \uC544\uC9C1 \uC0B4\uC544 \uC788\uC73C\uBA74 False\uC785\uB2C8\uB2E4.\n\n\uC870\uAC74
+      \uCC38, \uC544\uC9C1 \uC0B4\uC544 \uC788\uC73C\uBA74 \uAC70\uC9D3\uC785\uB2C8\uB2E4.\n\n\uC870\uAC74
       \uBE14\uB85D\uC774\uB77C if\uC640 elif \uC870\uAC74 \uC2AC\uB86F\uC5D0 \uBC14\uB85C
       \uC5F0\uACB0\uD569\uB2C8\uB2E4. \uC544\uC9C1 \uC801\uC744 \uB2F4\uC9C0 \uC54A\uC740
-      \uBCC0\uC218\uB3C4 True\uC785\uB2C8\uB2E4."
+      \uBCC0\uC218\uB3C4 \uCC38\uC785\uB2C8\uB2E4."
     example: "enemy = get_nearest_enemy()\nwhile True:\n    if enemy.is_dead():\n       
       enemy = get_nearest_enemy()\n    shoot(enemy)"
   - kind: 34
@@ -3027,7 +2320,60 @@ MonoBehaviour:
       \uBC1B\uC2B5\uB2C8\uB2E4. \uBCF4\uD638\uB9C9\uBCD1\uC774 \uC8FC\uBCC0 \uC801\uC5D0\uAC8C
       \uC50C\uC6C1\uB2C8\uB2E4.\n\uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744 \uCC0D\uACE0
       shield\uB97C \uACE0\uB974\uC138\uC694."
-    example: "if e.shield > 0:\n    break_shield(e)\nelse:\n    shoot(e)"
+    example: "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)"
+  - kind: 31
+    button: {fileID: 1159651707478613079}
+    label: {fileID: 4101705727558953533}
+    title: "Enemy.Tank \xB7 \uC801 \uC885\uB958"
+    description: "\uC801\uC758 \uC885\uB958 \uC774\uB984\uC785\uB2C8\uB2E4. \uACE0\uB974\uB294
+      \uCE78\uC5D0\uC11C Normal(\uC77C\uBC18 \uC801), Fast(\uBE60\uB978 \uC801),
+      Tank(\uD0F1\uCEE4\uBCD1), Healer(\uD790\uB7EC), Shielder(\uBCF4\uD638\uB9C9\uBCD1),
+      Queue(\uD050 \uC9C0\uB124), Stack(\uC2A4\uD0DD \uC9C0\uB124), Reflector(\uBC18\uC0AC\uBCD1),
+      Tree(\uAD70\uB2E8 \uD2B8\uB9AC)\uB97C \uACE0\uB985\uB2C8\uB2E4.\n\uC801 \uBCC0\uC218
+      \uB4A4\uC5D0 \uC810\uC744 \uCC0D\uACE0 type\uC744 \uACE0\uB974\uBA74 \uADF8
+      \uC801\uC758 \uC885\uB958\uAC00 \uB098\uC640\uC694. \uBE44\uAD50 \uBE14\uB85D\uC758
+      == \uB610\uB294 !=\uB85C \uBE44\uAD50\uD558\uC138\uC694."
+    example: "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Tank:\n    block(enemy)"
+  - kind: 40
+    button: {fileID: 8375135191135808428}
+    label: {fileID: 3652122160187761599}
+    title: "enemy.reflecting \xB7 \uBC18\uC0AC \uC911"
+    description: "\uBC18\uC0AC\uBCD1\uC774 \uBC18\uC0AC \uC911\uC774\uBA74 \uCC38\uC785\uB2C8\uB2E4.
+      \uBC18\uC0AC\uBCD1\uC740 \uBA87 \uCD08\uB9C8\uB2E4(\uBCF4\uD1B5 3\uCD08 \u2192
+      \uBC18\uC0AC 2\uCD08) \uAC70\uC6B8\uCC98\uB7FC \uBE5B\uB098\uBA70, \uADF8\uB3D9\uC548
+      \uB9DE\uC740 \uACF5\uACA9\uC744 \uC3DC \uB85C\uBD07\uC5D0\uAC8C \uADF8\uB300\uB85C
+      \uB3CC\uB824\uBCF4\uB0C5\uB2C8\uB2E4(\uBC18\uC0AC\uBCD1\uC740 \uD53C\uD574
+      \uC5C6\uC74C).\n\uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744 \uCC0D\uACE0 reflecting\uC744
+      \uACE0\uB974\uC138\uC694. \uB2E4\uB978 \uC801\uC740 \uB298 \uAC70\uC9D3\uC785\uB2C8\uB2E4."
+    example: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
+      continue\n    shoot(enemy)"
+  - kind: 39
+    button: {fileID: 5541919656186325587}
+    label: {fileID: 3588282321343915523}
+    title: "a and b \xB7 \uADF8\uB9AC\uACE0"
+    description: "\uB450 \uC870\uAC74\uC774 \uBAA8\uB450 \uCC38\uC77C \uB54C\uB9CC
+      \uCC38\uC785\uB2C8\uB2E4. \uC67C\uCABD\uC774 \uAC70\uC9D3\uC774\uBA74 \uC624\uB978\uCABD\uC740
+      \uBCF4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC591\uCABD \uBE48\uCE78\uC5D0 \uC870\uAC74
+      \uBE14\uB85D(\uBE44\uAD50, is_dead(), reflecting ...)\uC744 \uB123\uC73C\uC138\uC694."
+    example: "enemy = get_nearest_enemy()\nif enemy.shield > 0 and enemy.distance(get_my_pos())
+      < my_attack_range():\n    break_shield(enemy)"
+  - kind: 41
+    button: {fileID: 1984369330172836464}
+    label: {fileID: 8109246569545107682}
+    title: "my_hp() \xB7 \uB0B4 \uCCB4\uB825"
+    description: "\uC774 \uB85C\uBD07\uC758 \uC9C0\uAE08 \uCCB4\uB825\uC785\uB2C8\uB2E4.
+      \uBC18\uC0AC\uBCD1\uC5D0\uAC8C \uACF5\uACA9\uC774 \uD295\uACA8 \uC624\uBA74
+      \uC904\uACE0, 0\uC774 \uB418\uBA74 \uB85C\uBD07\uC774 \uC774\uBC88 \uC6E8\uC774\uBE0C\uC5D0\uC11C
+      \uC4F0\uB7EC\uC9D1\uB2C8\uB2E4(\uC7AC\uB3C4\uC804\uD558\uBA74 \uB3CC\uC544\uC634)."
+    example: "enemy = get_nearest_enemy()\nif my_hp() > 30:\n    shoot(enemy)"
+  - kind: 33
+    button: {fileID: 2828171467242169918}
+    label: {fileID: 6794195624097075843}
+    title: "get_enemies() \xB7 \uC801 \uBAA9\uB85D"
+    description: "\uAE38 \uC704\uC758 \uBAA8\uB4E0 \uC801 \uBAA9\uB85D\uC785\uB2C8\uB2E4.
+      \uCF54\uC5B4\uC5D0 \uAC00\uAE4C\uC6B4 \uC801\uC774 \uC55E\uC5D0 \uC635\uB2C8\uB2E4.
+      for e in \uBE14\uB85D\uC758 \uBE48\uCE78\uC5D0 \uB123\uC5B4 \uC501\uB2C8\uB2E4."
+    example: "for e in get_enemies():\n    shoot(e)"
   - kind: 36
     button: {fileID: 4966598386419260346}
     label: {fileID: 4395112605498371771}
@@ -3056,16 +2402,90 @@ MonoBehaviour:
       \uC77D\uC744 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
     example: "for e in get_enemies():\n    if e.type == Enemy.Stack:\n        shoot(e.top())\n   
       elif e.type == Enemy.Queue:\n        shoot(e.front())"
-  - kind: 55
-    button: {fileID: 6339358731893860503}
-    label: {fileID: 2332815070644753283}
-    title: "robot.role \xB7 \uB85C\uBD07 \uC885\uB958"
-    description: "\uB85C\uBD07\uC758 \uC885\uB958\uC785\uB2C8\uB2E4. Robot.Melee(\uADFC\uC811),
-      Robot.Ranged(\uC6D0\uAC70\uB9AC), Robot.Tank(\uD0F1\uCEE4), Robot.Utility(\uC720\uD2F8)\uC640
-      \uBE44\uAD50\uD558\uC138\uC694. \uB85C\uBD07 \uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744
-      \uCC0D\uACE0 role\uC744 \uACE0\uB974\uC138\uC694(hp\uB3C4 \uC788\uC5B4\uC694)."
-    example: "for r in get_robots():\n    if r.role == Robot.Tank and r.hp < 50:\n       
-      e = get_nearest_enemy()\n        slow(e)"
+  - kind: 46
+    button: {fileID: 644489600673995423}
+    label: {fileID: 4868656440798136514}
+    title: "[] \xB7 \uBE48 \uB9AC\uC2A4\uD2B8"
+    description: "\uAC12\uC744 \uCC28\uB840\uB85C \uB2F4\uB294 \uB9AC\uC2A4\uD2B8\uB97C
+      \uC0C8\uB85C \uB9CC\uB4ED\uB2C8\uB2E4. \uD300 \uBCF4\uB4DC\uC5D0 jobs = []\uCC98\uB7FC
+      \uB450\uBA74 \uBAA8\uB4E0 \uB85C\uBD07\uC774 \uAC19\uC740 \uB9AC\uC2A4\uD2B8
+      \uD558\uB098\uB97C \uD568\uAED8 \uC501\uB2C8\uB2E4: \uD55C \uB85C\uBD07\uC774
+      \uB123\uC740 \uAC83\uC744 \uB2E4\uB978 \uB85C\uBD07\uC774 \uAEBC\uB0B4\uC694.\n\uD300
+      \uBCF4\uB4DC\uB294 \uC6E8\uC774\uBE0C\uAC00 \uC2DC\uC791\uD560 \uB54C\uB9C8\uB2E4
+      \uD55C \uBC88 \uC2E4\uD589\uB418\uC5B4, \uB9E4 \uC6E8\uC774\uBE0C \uC0C8 \uBE48
+      \uB9AC\uC2A4\uD2B8\uB85C \uC2DC\uC791\uD569\uB2C8\uB2E4."
+    example: "# \uD300 \uBCF4\uB4DC\njobs = []"
+  - kind: 48
+    button: {fileID: 5497450301457254625}
+    label: {fileID: 3949434658733530258}
+    title: "list.append(v) \xB7 \uB9AC\uC2A4\uD2B8\uC5D0 \uB123\uAE30"
+    description: "\uB9AC\uC2A4\uD2B8\uC758 \uB9E8 \uB4A4\uC5D0 \uAC12\uC744 \uB123\uC2B5\uB2C8\uB2E4.
+      \uC801, \uB85C\uBD07, \uC22B\uC790\uB97C \uB123\uC744 \uC218 \uC788\uC5B4\uC694.
+      \uC4F0\uB7EC\uC9C4 \uC801\uB3C4 \uB204\uAD70\uAC00 \uAEBC\uB0BC \uB54C\uAE4C\uC9C0
+      \uB9AC\uC2A4\uD2B8\uC5D0 \uB0A8\uC544 \uC788\uC73C\uB2C8(\uD300 \uBCF4\uB4DC
+      \uCE74\uB4DC\uC5D0 \u2715) \uAEBC\uB0B8 \uB4A4 is_dead()\uB85C \uD655\uC778\uD558\uC138\uC694."
+    example: "for e in get_enemies():\n    if e.type == Enemy.Healer:\n        jobs.append(e)"
+  - kind: 49
+    button: {fileID: 5002566421592692628}
+    label: {fileID: 7688491945959094317}
+    title: "list.pop(0) \xB7 \uB9E8 \uC55E \uAEBC\uB0B4\uAE30"
+    description: "\uB9AC\uC2A4\uD2B8\uC758 \uB9E8 \uC55E(\uAC00\uC7A5 \uBA3C\uC800
+      \uB123\uC740) \uAC12\uC744 \uAEBC\uB0B4 \uB3CC\uB824\uC90D\uB2C8\uB2E4. \uD050
+      \uC9C0\uB124\uC5D0\uC11C \uBCF8 \uD050\uCC98\uB7FC \uBA3C\uC800 \uB123\uC740
+      \uAC83\uC774 \uBA3C\uC800 \uB098\uC640\uC694(FIFO). \uAEBC\uB0B8 \uAC12\uC740
+      \uB9AC\uC2A4\uD2B8\uC5D0\uC11C \uBE60\uC9C0\uB2C8 \uB2E4\uB978 \uB85C\uBD07\uC774
+      \uAC19\uC740 \uC77C\uC744 \uB2E4\uC2DC \uAEBC\uB0B4\uC9C0 \uC54A\uC544\uC694.\n\uBE48
+      \uB9AC\uC2A4\uD2B8\uC5D0\uC11C \uAEBC\uB0B4\uBA74 \uC624\uB958\uAC00 \uB098\uB2C8
+      if len(jobs) > 0:\uC73C\uB85C \uBA3C\uC800 \uD655\uC778\uD558\uC138\uC694.
+      \uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744 \uCC0D\uACE0 pop(0)\uC744 \uACE0\uB974\uC138\uC694."
+    example: "if len(jobs) > 0:\n    target = jobs.pop(0)\n    while not target.is_dead():\n       
+      shoot(target)"
+  - kind: 50
+    button: {fileID: 6535882394900500464}
+    label: {fileID: 2602646119430235895}
+    title: "len(x) \xB7 \uAC1C\uC218"
+    description: "\uB9AC\uC2A4\uD2B8(\uB610\uB294 \uC0AC\uC804)\uC5D0 \uB4E0 \uAC12\uC758
+      \uAC1C\uC218\uC785\uB2C8\uB2E4. \uBE48 \uB9AC\uC2A4\uD2B8\uB294 0\uC774\uC5D0\uC694."
+    example: "if len(jobs) > 0:\n    target = jobs.pop(0)\n    shoot(target)"
+  - kind: 51
+    button: {fileID: 5418523108712114769}
+    label: {fileID: 887196960914804157}
+    title: "v in list \xB7 \uB4E4\uC5B4 \uC788\uB098"
+    description: "\uAC12\uC774 \uB9AC\uC2A4\uD2B8\uC5D0 \uB4E4\uC5B4 \uC788\uC73C\uBA74
+      \uCC38\uC785\uB2C8\uB2E4. \uAC00\uC6B4\uB370 \uCE78\uC5D0\uC11C not in\uC744
+      \uACE0\uB974\uBA74 \uBC18\uB300\uB85C, \uB4E4\uC5B4 \uC788\uC9C0 \uC54A\uC744
+      \uB54C \uCC38\uC774\uC5D0\uC694. \uAC19\uC740 \uC801\uC744 \uB450 \uBC88 \uB123\uC9C0
+      \uC54A\uC744 \uB54C \uC501\uB2C8\uB2E4."
+    example: "enemy = get_nearest_enemy()\nif enemy not in jobs:\n    jobs.append(enemy)"
+  - kind: 52
+    button: {fileID: 4651745829187047806}
+    label: {fileID: 5212603627777790846}
+    title: "not \uC870\uAC74 \xB7 \uBC18\uB300\uB85C"
+    description: "\uC870\uAC74\uC758 \uCC38\uACFC \uAC70\uC9D3\uC744 \uB4A4\uC9D1\uC2B5\uB2C8\uB2E4.
+      not target.is_dead()\uB294 '\uC544\uC9C1 \uC0B4\uC544 \uC788\uC73C\uBA74'\uC774\uC5D0\uC694."
+    example: "target = get_nearest_enemy()\nwhile not target.is_dead():\n    shoot(target)"
+  - kind: 47
+    button: {fileID: 5436017815111135210}
+    label: {fileID: 7493852120638953401}
+    title: "{\uD0A4: \uAC12} \xB7 \uC0AC\uC804"
+    description: "\uD0A4\uB9C8\uB2E4 \uAC12\uC744 \uD558\uB098\uC529 \uC9DD\uC9C0\uC5B4
+      \uB461\uB2C8\uB2E4. \uD0A4\uB294 Enemy.Healer \uAC19\uC740 \uC885\uB958, \uAC12\uC740
+      \uC22B\uC790\uC608\uC694(\uBE48 \uCE78 \uC9DD\uC740 \uBE60\uC9C0\uACE0, \uD55C
+      \uBE14\uB85D\uC5D0 3\uC30D\uAE4C\uC9C0). \uD300 \uBCF4\uB4DC\uC5D0 \uB450\uBA74
+      \uBAA8\uB4E0 \uB85C\uBD07\uC774 \uAC19\uC740 \uD45C\uB97C \uBD05\uB2C8\uB2E4."
+    example: "# \uD300 \uBCF4\uB4DC\npriority = {Enemy.Healer: 0, Enemy.Shielder:
+      1, Enemy.Normal: 2}"
+  - kind: 53
+    button: {fileID: 7231042226149627937}
+    label: {fileID: 7587636027993801712}
+    title: "d[k] \xB7 \uC0AC\uC804\uC5D0\uC11C \uAEBC\uB0B4\uAE30"
+    description: "\uC0AC\uC804\uC5D0\uC11C \uD0A4\uC5D0 \uC9DD\uC9C0\uC5B4\uC9C4
+      \uAC12\uC744 \uAEBC\uB0C5\uB2C8\uB2E4. \uC0AC\uC804\uC5D0 \uC5C6\uB294 \uD0A4\uB97C
+      \uAEBC\uB0B4\uBA74 \uC624\uB958(KeyError)\uAC00 \uB098\uC694. \uB9AC\uC2A4\uD2B8\uC5D0
+      \uC4F0\uBA74 \uADF8 \uBC88\uC9F8 \uAC12\uC785\uB2C8\uB2E4(jobs[0]\uC774 \uB9E8
+      \uC55E)."
+    example: "best = get_nearest_enemy()\nfor e in get_enemies():\n    if priority[e.type]
+      < priority[best.type]:\n        best = e\nshoot(best)"
   - kind: 42
     button: {fileID: 4340850575410139482}
     label: {fileID: 3663683350542067184}
@@ -3083,8 +2503,8 @@ MonoBehaviour:
       \uC4F0\uB7EC\uC84C\uC73C\uBA74 None\uC774\uB77C \uC870\uAC74\uC5D0\uC11C \uAC70\uC9D3\uC774
       \uB429\uB2C8\uB2E4. get_enemies()\uC5D0\uB294 \uB300\uC7A5\uB9CC \uB098\uC624\uB2C8
       left\xB7right\uB85C \uB0B4\uB824\uAC00\uC138\uC694."
-    example: "n = get_nearest_enemy()\nwhile n.left or n.right:\n    if n.left:\n       
-      n = n.left\n    else:\n        n = n.right\nshoot(n)"
+    example: "node = get_nearest_enemy()\nwhile node.left or node.right:\n    if
+      node.left:\n        node = node.left\n    else:\n        node = node.right\nshoot(node)"
   - kind: 43
     button: {fileID: 9144448541865069575}
     label: {fileID: 2847976784674094256}
@@ -3093,7 +2513,16 @@ MonoBehaviour:
       \uC4F0\uB7EC\uC84C\uC73C\uBA74 None). \uC67C\uCABD\uC774 \uC5C6\uC744 \uB54C
       \uC624\uB978\uCABD\uC73C\uB85C \uB0B4\uB824\uAC00\uBA74 \uC5B8\uC820\uAC00
       \uC78E\uC5D0 \uB2FF\uC2B5\uB2C8\uB2E4."
-    example: "n = get_nearest_enemy()\nif n.right:\n    shoot(n.right)"
+    example: "node = get_nearest_enemy()\nif node.right:\n    shoot(node.right)"
+  - kind: 44
+    button: {fileID: 3784984679034367303}
+    label: {fileID: 4468797885442192739}
+    title: "a or b \xB7 \uB610\uB294"
+    description: "\uB450 \uC870\uAC74 \uC911 \uD558\uB098\uB77C\uB3C4 \uCC38\uC774\uBA74
+      \uCC38\uC785\uB2C8\uB2E4. Enemy \uAC12(e.left\uCC98\uB7FC)\uC740 \uC788\uC73C\uBA74
+      \uCC38, None\uC774\uBA74 \uAC70\uC9D3\uC785\uB2C8\uB2E4."
+    example: "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Fast or enemy.type
+      == Enemy.Tank:\n    block(enemy)"
   - kind: 58
     button: {fileID: 4601357455768454315}
     label: {fileID: 4776661037591997388}
@@ -3103,105 +2532,41 @@ MonoBehaviour:
       \uC2A4\uD0DD \uC9C0\uB124\uB294 \uB9E8 \uC704(top()), \uAD70\uB2E8 \uD2B8\uB9AC\uB294
       \uC67C\uCABD\uBD80\uD130 \uB0B4\uB824\uAC00 \uB2FF\uB294 \uC0B4\uC544 \uC788\uB294
       \uC78E(\uD53C\uD574\uB97C \uADF8\uB300\uB85C \uBC1B\uC74C), \uADF8 \uBC16\uC758
-      \uC801\uC740 \uC790\uAE30 \uC790\uC2E0.\n3\uC2A4\uD14C\uC774\uC9C0\uC5D0\uC11C
-      e.left\xB7e.right\uC640 while\uB85C \uD2B8\uB9AC\uB97C \uC190\uC218 \uB0B4\uB824\uAC00
-      \uBCF8 \uADF8 \uC21C\uD68C\uB97C \uD55C \uBC88\uC5D0 \uD574 \uC8FC\uB294 \uCD94\uC0C1\uD654\uC608\uC694.
-      \uC190\uC73C\uB85C \uBA3C\uC800 \uD574 \uBCF4\uACE0, 4\uC2A4\uD14C\uC774\uC9C0\uBD80\uD130
-      \uC904\uC5EC \uC501\uB2C8\uB2E4."
+      \uC801\uC740 \uC790\uAE30 \uC790\uC2E0.\n\uAD70\uB2E8 \uD2B8\uB9AC\uC5D0\uC11C
+      left\xB7right\uC640 while\uB85C \uC190\uC218 \uB0B4\uB824\uAC00 \uBCF8 \uADF8
+      \uC21C\uD68C\uB97C \uD55C \uBC88\uC5D0 \uD574 \uC8FC\uB294 \uCD94\uC0C1\uD654\uC608\uC694."
     example: 'e = get_nearest_enemy()
 
       shoot(e.weak_point())'
-  - kind: 40
-    button: {fileID: 8375135191135808428}
-    label: {fileID: 3652122160187761599}
-    title: "enemy.reflecting \xB7 \uBC18\uC0AC \uC911"
-    description: "\uBC18\uC0AC\uBCD1\uC774 \uBC18\uC0AC \uC0C1\uD0DC\uBA74 True\uC785\uB2C8\uB2E4.
-      \uBC18\uC0AC\uBCD1\uC740 \uBA87 \uCD08\uB9C8\uB2E4(\uBCF4\uD1B5 3\uCD08 \u2192
-      \uBC18\uC0AC 2\uCD08) \uAC70\uC6B8\uCC98\uB7FC \uBE5B\uB098\uBA70, \uADF8\uB3D9\uC548
-      \uB9DE\uC740 \uACF5\uACA9\uC744 \uC3DC \uB85C\uBD07\uC5D0\uAC8C \uADF8\uB300\uB85C
-      \uB3CC\uB824\uBCF4\uB0C5\uB2C8\uB2E4(\uBC18\uC0AC\uBCD1\uC740 \uD53C\uD574
-      \uC5C6\uC74C).\n\uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744 \uCC0D\uACE0 reflecting\uC744
-      \uACE0\uB974\uC138\uC694. \uB2E4\uB978 \uC801\uC740 \uB298 False\uC785\uB2C8\uB2E4."
-    example: "for e in get_enemies():\n    if e.type == Enemy.Reflector and e.reflecting:\n       
-      continue\n    shoot(e)\n    break"
-  - kind: 39
-    button: {fileID: 5541919656186325587}
-    label: {fileID: 3588282321343915523}
-    title: "a and b \xB7 \uADF8\uB9AC\uACE0"
-    description: "\uB450 \uC870\uAC74\uC774 \uBAA8\uB450 True\uC77C \uB54C\uB9CC
-      True\uC785\uB2C8\uB2E4. \uC67C\uCABD\uC774 False\uBA74 \uC624\uB978\uCABD\uC740
-      \uBCF4\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC591\uCABD \uBE48\uCE78\uC5D0 \uB17C\uB9AC
-      \uBE14\uB85D(\uBE44\uAD50, is_dead(), reflecting ...)\uC744 \uB123\uC73C\uC138\uC694."
-    example: "if e.type == Enemy.Reflector and e.reflecting:\n    continue"
-  - kind: 31
-    button: {fileID: 1159651707478613079}
-    label: {fileID: 4101705727558953533}
-    title: "Enemy.Tank \xB7 \uC801 \uC885\uB958"
-    description: "\uC801\uC758 \uC885\uB958 \uAC12\uC785\uB2C8\uB2E4. \uB4DC\uB86D\uB2E4\uC6B4\uC5D0\uC11C
-      Enemy.Normal, Enemy.Fast, Enemy.Tank\uB97C \uACE0\uB985\uB2C8\uB2E4. \uB2E8\uB2E8\uD55C
-      \uC801\uC740 Enemy.Tank\uC785\uB2C8\uB2E4.\n\n\uC801 \uBCC0\uC218 \uC774\uB984
-      \uB05D\uC5D0 .\uC744 \uBD99\uC774\uACE0 type\uC744 \uACE0\uB974\uBA74 \uADF8
-      \uC801\uC758 \uC885\uB958\uAC00 \uB098\uC635\uB2C8\uB2E4. \uBE44\uAD50 \uBE14\uB85D\uC758
-      == \uB610\uB294 !=\uB85C \uB450 \uAC12\uC744 \uBE44\uAD50\uD558\uC138\uC694."
-    example: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type !=
-      Enemy.Tank:\n        continue\n    shoot(enemy)"
+  - kind: 54
+    button: {fileID: 1218397571236721225}
+    label: {fileID: 7115189105689824934}
+    title: "get_robots() \xB7 \uB85C\uBD07 \uBAA9\uB85D"
+    description: "\uBC30\uCE58\uB41C \uBAA8\uB4E0 \uB85C\uBD07\uC758 \uB9AC\uC2A4\uD2B8\uC785\uB2C8\uB2E4.
+      for bot in get_robots():\uB85C \uD558\uB098\uC529 \uBCF4\uBA70 bot.hp(\uCCB4\uB825)\uC640
+      bot.role(\uC885\uB958)\uC744 \uC77D\uC744 \uC218 \uC788\uC5B4\uC694."
+    example: "for bot in get_robots():\n    if bot.hp < 30:\n        enemy = get_nearest_enemy()\n       
+      slow(enemy)"
+  - kind: 55
+    button: {fileID: 6339358731893860503}
+    label: {fileID: 2332815070644753283}
+    title: "robot.role \xB7 \uB85C\uBD07 \uC885\uB958"
+    description: "\uB85C\uBD07\uC758 \uC885\uB958\uC785\uB2C8\uB2E4. Robot.Melee(\uADFC\uC811),
+      Robot.Ranged(\uC6D0\uAC70\uB9AC), Robot.Tank(\uD0F1\uCEE4), Robot.Utility(\uC720\uD2F8)\uC640
+      \uBE44\uAD50\uD558\uC138\uC694. \uB85C\uBD07 \uBCC0\uC218 \uB4A4\uC5D0 \uC810\uC744
+      \uCC0D\uACE0 role\uC744 \uACE0\uB974\uC138\uC694(hp\uB3C4 \uC788\uC5B4\uC694)."
+    example: "for bot in get_robots():\n    if bot.role == Robot.Tank and bot.hp
+      < 50:\n        enemy = get_nearest_enemy()\n        slow(enemy)"
   - kind: 56
     button: {fileID: 3358099779585243782}
     label: {fileID: 4254679484637443956}
     title: "Robot.Melee \xB7 \uB85C\uBD07 \uC885\uB958 \uC774\uB984"
     description: "\uB85C\uBD07 \uC885\uB958\uC758 \uC774\uB984\uC785\uB2C8\uB2E4.
       \uACE0\uB974\uB294 \uCE78\uC5D0\uC11C Melee(\uADFC\uC811), Ranged(\uC6D0\uAC70\uB9AC),
-      Tank(\uD0F1\uCEE4), Utility(\uC720\uD2F8)\uB97C \uACE0\uB974\uACE0 r.role\uACFC
+      Tank(\uD0F1\uCEE4), Utility(\uC720\uD2F8)\uB97C \uACE0\uB974\uACE0 bot.role\uACFC
       \uBE44\uAD50\uD560 \uB54C \uC501\uB2C8\uB2E4."
-    example: "if r.role == Robot.Utility:\n    continue"
-  - kind: 8
-    button: {fileID: 104421261965746959}
-    label: {fileID: 4370065515056776294}
-    title: get_pos_x()
-    description: "\uD604\uC7AC \uB85C\uBD07\uC758 \uAC00\uB85C \uC88C\uD45C\uB97C
-      \uC22B\uC790\uB85C \uBC18\uD658\uD569\uB2C8\uB2E4. \uAC70\uB9AC \uACC4\uC0B0\uC774\uB098
-      \uBE44\uAD50\uC758 \uAC12 \uC2AC\uB86F\uC5D0 \uC5F0\uACB0\uD558\uC138\uC694."
-    example: x = get_pos_x()
-  - kind: 9
-    button: {fileID: 2649231653314609104}
-    label: {fileID: 8975337849071683321}
-    title: get_pos_y()
-    description: "\uD604\uC7AC \uB85C\uBD07\uC758 \uBC14\uB2E5\uBA74 \uC138\uB85C
-      \uC88C\uD45C\uB97C \uC22B\uC790\uB85C \uBC18\uD658\uD569\uB2C8\uB2E4. \uB192\uC774\uAC00
-      \uC544\uB2C8\uB77C \uB9F5 \uC704\uC758 \uC704\uCE58\uC785\uB2C8\uB2E4."
-    example: y = get_pos_y()
-  - kind: 27
-    button: {fileID: 6247166363630138947}
-    label: {fileID: 7474849089315727636}
-    title: get_my_pos()
-    description: "\uD604\uC7AC \uB85C\uBD07\uC758 \uC704\uCE58\uB97C \uBC18\uD658\uD569\uB2C8\uB2E4.
-      enemy.distance(get_my_pos())\uCC98\uB7FC \uC801\uACFC\uC758 \uAC70\uB9AC\uB97C
-      \uC7B4 \uB54C \uC704\uCE58 \uC2AC\uB86F\uC5D0 \uC5F0\uACB0\uD558\uC138\uC694.\n\nget_pos_x(),
-      get_pos_y()\uB294 \uC88C\uD45C \uD558\uB098\uC529\uC774\uACE0, \uC774 \uBE14\uB85D\uC740
-      \uC704\uCE58 \uC804\uCCB4\uC785\uB2C8\uB2E4."
-    example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) < 4:\n   
-      shoot(enemy)"
-  - kind: 26
-    button: {fileID: 3073736117268608412}
-    label: {fileID: 3933090412286304921}
-    title: my_attack_range()
-    description: "\uD604\uC7AC \uB85C\uBD07\uC758 \uC0AC\uAC70\uB9AC\uB97C \uC22B\uC790\uB85C
-      \uBC18\uD658\uD569\uB2C8\uB2E4. \uAC15\uD654 \uD6A8\uACFC\uAC00 \uBC18\uC601\uB41C
-      \uAC12\uC774\uB77C \uACF5\uACA9\uC774 \uC2E4\uC81C\uB85C \uB2FF\uB294 \uAC70\uB9AC\uC640
-      \uAC19\uC2B5\uB2C8\uB2E4.\n\n\uC801\uACFC\uC758 \uAC70\uB9AC\uC640 \uBE44\uAD50\uD574
-      \uC0AC\uAC70\uB9AC \uC548\uC5D0 \uB4E4\uC5B4\uC654\uC744 \uB54C\uB9CC \uACF5\uACA9\uD560
-      \uB54C \uC4F0\uC138\uC694."
-    example: "enemy = get_nearest_enemy()\nif enemy.distance(get_my_pos()) <= my_attack_range():\n   
-      shoot(enemy)"
-  - kind: 41
-    button: {fileID: 1984369330172836464}
-    label: {fileID: 8109246569545107682}
-    title: "my_hp() \xB7 \uB0B4 \uCCB4\uB825"
-    description: "\uC774 \uB85C\uBD07\uC758 \uC9C0\uAE08 \uCCB4\uB825\uC785\uB2C8\uB2E4.
-      \uBC18\uC0AC\uBCD1\uC5D0\uAC8C \uACF5\uACA9\uC774 \uD295\uACA8 \uC624\uBA74
-      \uC904\uACE0, 0\uC774 \uB418\uBA74 \uB85C\uBD07\uC774 \uC774\uBC88 \uC6E8\uC774\uBE0C\uC5D0\uC11C
-      \uC4F0\uB7EC\uC9D1\uB2C8\uB2E4(\uC7AC\uB3C4\uC804\uD558\uBA74 \uB3CC\uC544\uC634)."
-    example: "if my_hp() < 30:\n    wait(1)"
+    example: "for bot in get_robots():\n    if bot.role == Robot.Melee and bot.hp
+      < 50:\n        enemy = get_nearest_enemy()\n        slow(enemy)"
 --- !u!1 &1936476070198824398
 GameObject:
   m_ObjectHideFlags: 0
@@ -3339,166 +2704,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &2031197160655656165
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 706517812560817235}
-  - component: {fileID: 1376543250668963569}
-  - component: {fileID: 7733768116872903405}
-  - component: {fileID: 4980955516743290042}
-  - component: {fileID: 886914971042337537}
-  - component: {fileID: 2888147811260792517}
-  m_Layer: 0
-  m_Name: False
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &706517812560817235
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031197160655656165}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1786860212658472303}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &1376543250668963569
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031197160655656165}
-  m_CullTransparentMesh: 1
---- !u!114 &7733768116872903405
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031197160655656165}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &4980955516743290042
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031197160655656165}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 7733768116872903405}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &886914971042337537
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031197160655656165}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &2888147811260792517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2031197160655656165}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
 --- !u!1 &2051297543342009598
 GameObject:
   m_ObjectHideFlags: 0
@@ -3999,58 +3204,51 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 378257109777676863}
   - {fileID: 751869317064685304}
-  - {fileID: 6135169991788462117}
-  - {fileID: 967296353352779062}
   - {fileID: 1903327532762645360}
   - {fileID: 6193074989847266348}
   - {fileID: 2679483767377513591}
   - {fileID: 2541508412383668208}
   - {fileID: 5320958493896780570}
+  - {fileID: 967296353352779062}
+  - {fileID: 6135169991788462117}
+  - {fileID: 2929234792338031178}
   - {fileID: 3825980929256026609}
   - {fileID: 2949145049249747059}
-  - {fileID: 2929234792338031178}
   - {fileID: 8129222716783458724}
-  - {fileID: 299066599938657719}
   - {fileID: 5074526948453084721}
-  - {fileID: 8352301562545729886}
-  - {fileID: 2688308633566906201}
-  - {fileID: 7981015841996757794}
-  - {fileID: 6947232305045799817}
-  - {fileID: 3885801955094636793}
-  - {fileID: 6115350609998947897}
-  - {fileID: 4313736922158931078}
-  - {fileID: 706517812560817235}
   - {fileID: 2141334409888726591}
   - {fileID: 7356893515096070944}
   - {fileID: 5457078521786513446}
+  - {fileID: 2688308633566906201}
+  - {fileID: 7981015841996757794}
+  - {fileID: 3598615727401955257}
+  - {fileID: 3739802495239005615}
+  - {fileID: 4048380294539276763}
+  - {fileID: 19594965967688845}
+  - {fileID: 2417014264954438815}
+  - {fileID: 6922070546343277763}
+  - {fileID: 162339542053107131}
+  - {fileID: 6774670454849153414}
+  - {fileID: 4877628926425769583}
   - {fileID: 6984463135856113432}
-  - {fileID: 6948692020422587863}
+  - {fileID: 6882288235850577918}
+  - {fileID: 4519746969019816753}
   - {fileID: 4161802343725249166}
   - {fileID: 4542608794238926682}
   - {fileID: 4208513368856409678}
   - {fileID: 2071740440023419345}
+  - {fileID: 3885801955094636793}
+  - {fileID: 6115350609998947897}
   - {fileID: 8669956055216146811}
   - {fileID: 6508044256233627881}
-  - {fileID: 4048380294539276763}
-  - {fileID: 19594965967688845}
-  - {fileID: 2417014264954438815}
-  - {fileID: 6882288235850577918}
-  - {fileID: 4519746969019816753}
-  - {fileID: 4176172836876464936}
   - {fileID: 8031218710374724091}
   - {fileID: 4329149130641945957}
+  - {fileID: 6947232305045799817}
   - {fileID: 8538591772903777017}
-  - {fileID: 162339542053107131}
-  - {fileID: 6774670454849153414}
-  - {fileID: 6922070546343277763}
+  - {fileID: 6948692020422587863}
+  - {fileID: 4176172836876464936}
   - {fileID: 3284413027578958962}
-  - {fileID: 2502618179132524941}
-  - {fileID: 696992584213714359}
-  - {fileID: 3598615727401955257}
-  - {fileID: 3739802495239005615}
-  - {fileID: 4877628926425769583}
   m_Father: {fileID: 4789223648181687252}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -4854,143 +4052,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 4
---- !u!1 &2743752506379073478
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1786860212658472303}
-  - component: {fileID: 6215123465022251285}
-  - component: {fileID: 5076399076362348876}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1786860212658472303
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2743752506379073478}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 706517812560817235}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &6215123465022251285
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2743752506379073478}
-  m_CullTransparentMesh: 1
---- !u!114 &5076399076362348876
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2743752506379073478}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: "False \xB7 \uAC70\uC9D3"
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &2772859481040961462
 GameObject:
   m_ObjectHideFlags: 0
@@ -8743,166 +7804,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &4222089423544256911
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 299066599938657719}
-  - component: {fileID: 8208677417564339549}
-  - component: {fileID: 1935186682357511761}
-  - component: {fileID: 9086794913003538143}
-  - component: {fileID: 1959044610824425339}
-  - component: {fileID: 565510863774594808}
-  m_Layer: 0
-  m_Name: Boom
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &299066599938657719
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4222089423544256911}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5310364851540792330}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &8208677417564339549
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4222089423544256911}
-  m_CullTransparentMesh: 1
---- !u!114 &1935186682357511761
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4222089423544256911}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &9086794913003538143
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4222089423544256911}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 1935186682357511761}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &1959044610824425339
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4222089423544256911}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &565510863774594808
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4222089423544256911}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
 --- !u!1 &4294679455173874788
 GameObject:
   m_ObjectHideFlags: 0
@@ -10320,143 +9221,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &4795549914934520759
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2357839445681334228}
-  - component: {fileID: 7972097643800134881}
-  - component: {fileID: 5215617338175145290}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2357839445681334228
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4795549914934520759}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4313736922158931078}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &7972097643800134881
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4795549914934520759}
-  m_CullTransparentMesh: 1
---- !u!114 &5215617338175145290
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4795549914934520759}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: "True \xB7 \uCC38"
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &4810024836458425108
 GameObject:
   m_ObjectHideFlags: 0
@@ -10744,303 +9508,6 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4844898343520788310}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
---- !u!1 &5135181018295742802
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3211264720810915966}
-  - component: {fileID: 4226843055492937595}
-  - component: {fileID: 1325128626840271117}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &3211264720810915966
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5135181018295742802}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 378257109777676863}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4226843055492937595
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5135181018295742802}
-  m_CullTransparentMesh: 1
---- !u!114 &1325128626840271117
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5135181018295742802}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: "for \xB7 \uD69F\uC218 \uBC18\uBCF5"
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &5172074824490030667
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8352301562545729886}
-  - component: {fileID: 4393628265724173883}
-  - component: {fileID: 3205142342907828138}
-  - component: {fileID: 5005557729589142959}
-  - component: {fileID: 9025745462047933288}
-  - component: {fileID: 2161527344461964775}
-  m_Layer: 0
-  m_Name: Wait
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &8352301562545729886
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5172074824490030667}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2681525588801267148}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4393628265724173883
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5172074824490030667}
-  m_CullTransparentMesh: 1
---- !u!114 &3205142342907828138
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5172074824490030667}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &5005557729589142959
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5172074824490030667}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 3205142342907828138}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &9025745462047933288
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5172074824490030667}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &2161527344461964775
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5172074824490030667}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
@@ -16304,166 +14771,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &8050764301695178487
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4313736922158931078}
-  - component: {fileID: 2070255444417913685}
-  - component: {fileID: 8508237676111550078}
-  - component: {fileID: 4175978544227697084}
-  - component: {fileID: 4183586235751738909}
-  - component: {fileID: 1453896358706323857}
-  m_Layer: 0
-  m_Name: True
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &4313736922158931078
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8050764301695178487}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 2357839445681334228}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &2070255444417913685
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8050764301695178487}
-  m_CullTransparentMesh: 1
---- !u!114 &8508237676111550078
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8050764301695178487}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &4175978544227697084
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8050764301695178487}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 8508237676111550078}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &4183586235751738909
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8050764301695178487}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &1453896358706323857
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8050764301695178487}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
 --- !u!1 &8065885606014855868
 GameObject:
   m_ObjectHideFlags: 0
@@ -16793,143 +15100,6 @@ MonoBehaviour:
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
   m_ActiveFontFeatures: 
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &8361113701692640279
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 164222453088529877}
-  - component: {fileID: 4999360086390021389}
-  - component: {fileID: 8975337849071683321}
-  m_Layer: 0
-  m_Name: Label
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &164222453088529877
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8361113701692640279}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 696992584213714359}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1, y: 0}
-  m_SizeDelta: {x: -26, y: -8}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4999360086390021389
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8361113701692640279}
-  m_CullTransparentMesh: 1
---- !u!114 &8975337849071683321
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8361113701692640279}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: get_pos_y()
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.97, g: 0.99, b: 1, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 18
-  m_fontSizeBase: 18
-  m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15
-  m_fontSizeMax: 18
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
   m_enableExtraPadding: 0
   checkPaddingRequired: 0
   m_isRichText: 1
@@ -17812,166 +15982,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &8896406200058740017
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2502618179132524941}
-  - component: {fileID: 4543403317595633435}
-  - component: {fileID: 3058124657310969230}
-  - component: {fileID: 104421261965746959}
-  - component: {fileID: 975560011008913611}
-  - component: {fileID: 6914095408629527246}
-  m_Layer: 0
-  m_Name: PositionX
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2502618179132524941
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8896406200058740017}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1555250839464812507}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &4543403317595633435
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8896406200058740017}
-  m_CullTransparentMesh: 1
---- !u!114 &3058124657310969230
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8896406200058740017}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &104421261965746959
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8896406200058740017}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 3058124657310969230}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &975560011008913611
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8896406200058740017}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &6914095408629527246
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8896406200058740017}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
 --- !u!1 &8943443536649861791
 GameObject:
   m_ObjectHideFlags: 0
@@ -18109,166 +16119,6 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!1 &9115571495628889517
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 696992584213714359}
-  - component: {fileID: 8596132240420469835}
-  - component: {fileID: 1186646814294941993}
-  - component: {fileID: 2649231653314609104}
-  - component: {fileID: 2978981502198936718}
-  - component: {fileID: 3192870200562288609}
-  m_Layer: 0
-  m_Name: PositionY
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &696992584213714359
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9115571495628889517}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 164222453088529877}
-  m_Father: {fileID: 2753589354936490018}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &8596132240420469835
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9115571495628889517}
-  m_CullTransparentMesh: 1
---- !u!114 &1186646814294941993
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9115571495628889517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.15, g: 0.25, b: 0.34, a: 1}
-  m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 6
---- !u!114 &2649231653314609104
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9115571495628889517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Navigation:
-    m_Mode: 3
-    m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
-    m_SelectOnRight: {fileID: 0}
-  m_Transition: 1
-  m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.84, g: 0.95, b: 1, a: 1}
-    m_PressedColor: {r: 0.62, g: 0.8, b: 0.9, a: 1}
-    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.59, b: 0.65, a: 0.7}
-    m_ColorMultiplier: 1
-    m_FadeDuration: 0.08
-  m_SpriteState:
-    m_HighlightedSprite: {fileID: 0}
-    m_PressedSprite: {fileID: 0}
-    m_SelectedSprite: {fileID: 0}
-    m_DisabledSprite: {fileID: 0}
-  m_AnimationTriggers:
-    m_NormalTrigger: Normal
-    m_HighlightedTrigger: Highlighted
-    m_PressedTrigger: Pressed
-    m_SelectedTrigger: Selected
-    m_DisabledTrigger: Disabled
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 1186646814294941993}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
---- !u!114 &2978981502198936718
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9115571495628889517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
-  m_IgnoreLayout: 0
-  m_MinWidth: 0
-  m_MinHeight: 50
-  m_PreferredWidth: -1
-  m_PreferredHeight: 50
-  m_FlexibleWidth: 1
-  m_FlexibleHeight: -1
-  m_LayoutPriority: 1
---- !u!114 &3192870200562288609
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9115571495628889517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 539c1201cf4ebfb4b92227c22fb84c0e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.LearningCardShape
-  radius: 8
-  borderWidth: 1
-  border: {r: 0.27, g: 0.46, b: 0.59, a: 1}
-  shadow: 0
-  fadeBorderWithFill: 1
 --- !u!1 &9216790370878210973
 GameObject:
   m_ObjectHideFlags: 0
