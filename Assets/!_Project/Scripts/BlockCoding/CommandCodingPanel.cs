@@ -400,8 +400,9 @@ namespace CodingGame.BlockCoding
             left.Count == right.Count && left.Zip(right, SameBlock).All(equal => equal);
         static bool SameBlock(CodeBlock left, CodeBlock right) => left == null || right == null ? left == right :
             left.Kind == right.Kind && left.Value == right.Value && SameBlocks(left.Arguments, right.Arguments) && SameBlocks(left.Body, right.Body);
-        public void Undo() { if (CanUndo && !Dragged) { History.index--; RestoreHistory(); } }
-        public void Redo() { if (CanRedo && !Dragged) { History.index++; RestoreHistory(); } }
+        // While the Python page is typed in, undo and redo step through its text (the field has no undo of its own).
+        public void Undo() { if (PythonFocused) StepPython(-1); else if (CanUndo && !Dragged) { History.index--; RestoreHistory(); } }
+        public void Redo() { if (PythonFocused) StepPython(1); else if (CanRedo && !Dragged) { History.index++; RestoreHistory(); } }
         public void LoadHistory(EditHistory history)
         {
             if (history == null || history.index < 0) throw new ArgumentException("편집 기록이 비어 있습니다.");
@@ -1140,6 +1141,8 @@ namespace CodingGame.BlockCoding
             pythonInput.caretPosition = pythonInput.selectionAnchorPosition = Mathf.Clamp(caret, 0, text.Length);
             pythonDirty = false; PaintPython();
             RecordPython();
+            // ponytail: the text's undo steps live for one stay in the tab (a text shown from the blocks starts them again); keep them in EditHistory if they should outlive a tab or robot switch.
+            pythonUndo.Clear(); pythonUndo.Add((text, pythonInput.caretPosition)); pythonUndoIndex = 0; autoClosed.Clear();
         }
         void RecordPython()
         {
@@ -1148,9 +1151,53 @@ namespace CodingGame.BlockCoding
         }
         void PythonEdited()
         {
+            TrackClosers(History.pythonRecord ?? "", pythonInput.text); RecordUndo();
             pythonDirty = true; pythonEdited = Time.unscaledTime;
             RecordPython();
             RefreshCompletion(false); PaintPython();
+        }
+        // ---- The Python page's own undo: its text after each run of typing ----
+        readonly List<(string text, int caret)> pythonUndo = new List<(string text, int caret)>();
+        int pythonUndoIndex;
+        // One step per run of typing: keys less than UndoPause apart, on one line.
+        public const float UndoPause = .5f;
+        float undoTyped = float.NegativeInfinity;
+        void RecordUndo()
+        {
+            string text = pythonInput.text;
+            if (pythonUndo.Count > 0 && pythonUndo[pythonUndoIndex].text == text) return;
+            bool run = pythonUndoIndex > 0 && pythonUndoIndex == pythonUndo.Count - 1 && Time.unscaledTime - undoTyped < UndoPause &&
+                text.Count(c => c == '\n') == pythonUndo[pythonUndoIndex].text.Count(c => c == '\n');
+            undoTyped = Time.unscaledTime;
+            if (pythonUndo.Count > 0) pythonUndo.RemoveRange(pythonUndoIndex + 1, pythonUndo.Count - pythonUndoIndex - 1);
+            if (run) { pythonUndo[pythonUndoIndex] = (text, pythonInput.caretPosition); return; }
+            pythonUndo.Add((text, pythonInput.caretPosition));
+            if (pythonUndo.Count > 100) pythonUndo.RemoveAt(0);
+            pythonUndoIndex = pythonUndo.Count - 1;
+        }
+        void StepPython(int step)
+        {
+            int to = pythonUndoIndex + step;
+            if (to < 0 || to >= pythonUndo.Count) return;
+            pythonUndoIndex = to; undoTyped = float.NegativeInfinity; // the next key starts a step of its own
+            var (text, caret) = pythonUndo[to];
+            pythonInput.SetTextWithoutNotify(text);
+            pythonInput.caretPosition = pythonInput.selectionAnchorPosition = savedCaret = Mathf.Clamp(caret, 0, text.Length);
+            autoClosed.Clear(); pending = null; CloseCompletion();
+            pythonDirty = true; pythonEdited = Time.unscaledTime;
+            RecordPython(); PaintPython();
+        }
+        // ---- Closers the editor typed (CodeTyping: only those are stepped over, or go with their opener on Backspace) ----
+        readonly List<int> autoClosed = new List<int>();
+        void TrackClosers(string before, string now)
+        {
+            int caret = pythonInput.caretPosition, at = 0, grown = now.Length - before.Length;
+            // Backspace in an empty pair the editor closed: the closer goes too.
+            if (grown == -1 && caret == savedCaret - 1 && autoClosed.Contains(savedCaret) && CodeTyping.InEmptyPair(before, savedCaret) && before.Remove(caret, 1) == now)
+                pending = (1, "", 0);
+            while (at < before.Length && at < now.Length && before[at] == now[at]) at++;
+            for (int i = 0; i < autoClosed.Count; i++) if (autoClosed[i] >= at) autoClosed[i] += grown;
+            autoClosed.RemoveAll(i => i < 0 || i >= now.Length || !CodeTyping.IsCloser(now[i]));
         }
         // Reads the text into blocks: committed when it parses (and differs), else the red underline on the bad line.
         public void ReadPython()
@@ -1215,9 +1262,10 @@ namespace CodingGame.BlockCoding
             PythonEdited();
         }
 
-        // Enter keeps the line's indent (one more after a colon), Tab puts four spaces, both take the completion when it is up;
-        // Ctrl+Space opens it. The field hands every character here, a paste's too (Ctrl+V, one by one with Ctrl still down), so a
-        // command is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
+        // Enter keeps the line's indent (one more after a colon), Tab puts four spaces (or steps over the closer after the caret),
+        // both take the completion when it is up; Ctrl+Space opens it. A typed bracket or quote brings its closer, and typing that
+        // closer steps over it (CodeTyping). The field hands every character here, a paste's too (Ctrl+V, one by one with Ctrl
+        // still down), so a command is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
         char ValidatePython(string text, int index, char c)
         {
             var keys = UnityEngine.InputSystem.Keyboard.current;
@@ -1225,7 +1273,7 @@ namespace CodingGame.BlockCoding
             bool tab = c == '\t' && Down(keys.tabKey), enter = c == '\n' && (Down(keys.enterKey) || Down(keys.numpadEnterKey));
             if (c == ' ' && keys.ctrlKey.isPressed && Down(keys.spaceKey)) { RefreshCompletion(true); return '\0'; }
             if ((enter || tab) && completion.Count > 0) { AcceptCompletion(); return '\0'; }
-            if (tab) { pendingInsert = "    "; return '\0'; }
+            if (tab) { pending = CodeTyping.TabsOut(text, index) ? (0, "", 1) : (0, "    ", 4); return '\0'; }
             if (enter)
             {
                 int start = text.LastIndexOf('\n', Math.Max(0, index - 1)) + 1;
@@ -1233,11 +1281,25 @@ namespace CodingGame.BlockCoding
                 string line = text.Substring(start, Math.Max(0, index - start));
                 string indent = new string(' ', line.Length - line.TrimStart(' ').Length);
                 if (line.TrimEnd().EndsWith(":")) indent += "    ";
-                pendingInsert = indent;
+                pending = (0, indent, indent.Length);
+                return c;
             }
+            if (keys.ctrlKey.isPressed && !keys.altKey.isPressed)
+            {
+                if (Down(keys.zKey) || Down(keys.yKey)) return '\0'; // undo and redo are the host's keys, never a character
+                if (Down(keys.vKey)) return c;
+            }
+            if (pythonInput.selectionAnchorPosition != pythonInput.selectionFocusPosition) return c;
+            // The closer typed in the frame its opener was: it is the one still waiting to go in.
+            if (pending is (0, string waiting, 0) && waiting == c.ToString()) { pending = (0, waiting, 1); return '\0'; }
+            if (autoClosed.Contains(index) && CodeTyping.TypesOver(text, index, c)) { pending = (0, "", 1); return '\0'; }
+            char close = CodeTyping.AutoClose(text, index, c);
+            if (close != '\0') pending = (0, close.ToString(), 0);
             return c;
         }
-        string pendingInsert;
+        // What the key just typed still does at the caret, on the panel's next frame (the field puts its own character in first):
+        // characters to take out after it, text to put in, and how far the caret goes on.
+        (int delete, string insert, int advance)? pending;
         // Held, or pressed and let go within this frame.
         static bool Down(UnityEngine.InputSystem.Controls.KeyControl key) => key.isPressed || key.wasPressedThisFrame;
 
@@ -1256,7 +1318,8 @@ namespace CodingGame.BlockCoding
             string text = pythonInput.text; int caret = pythonInput.caretPosition;
             var items = CodeCompletion.Candidates(text, caret, IsAvailable, out completionStart);
             bool member = completionStart > 0 && text[completionStart - 1] == '.';
-            completion = forced || member || caret - completionStart >= 2 ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
+            // From the first letter typed, as VS Code lists them (it was two: "s" alone showed nothing, 2026-12-02).
+            completion = forced || member || caret > completionStart ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
             completionIndex = 0;
             HintText = CodeCompletion.Hint(text, caret);
             DrawCompletion();
@@ -1484,13 +1547,22 @@ namespace CodingGame.BlockCoding
             if (Mode != CodingMode.Python || !pythonInput || !pythonInput.gameObject.activeInHierarchy) return;
             // TMP makes its caret (selection too) the text area's first child, under the text's opaque current-line band: last, it shows.
             if (!pythonCaret && (pythonCaret = pythonInput.textViewport.GetComponentInChildren<TMP_SelectionCaret>(true))) pythonCaret.transform.SetAsLastSibling();
-            if (pendingInsert != null)
+            if (pending is (int delete, string insert, int advance))
             {
-                string insert = pendingInsert; pendingInsert = null;
+                pending = null;
                 int caret = pythonInput.caretPosition;
-                pythonInput.text = pythonInput.text.Insert(caret, insert);
-                pythonInput.caretPosition = pythonInput.selectionAnchorPosition = caret + insert.Length;
+                pythonInput.text = pythonInput.text.Remove(caret, Mathf.Min(delete, pythonInput.text.Length - caret)).Insert(caret, insert);
+                pythonInput.caretPosition = pythonInput.selectionAnchorPosition = caret + advance;
+                if (insert.Length == 1 && advance == 0) autoClosed.Add(caret); // a closer put in after the caret
             }
+            // A closer the caret has passed, or left on another line, is the player's own from then on.
+            if (autoClosed.Count > 0)
+            {
+                string text = pythonInput.text; int caret = pythonInput.caretPosition;
+                autoClosed.RemoveAll(i => i < caret || i >= text.Length || text.IndexOf('\n', caret, i - caret) >= 0);
+            }
+            // An undo goes back to where the caret was left in that text.
+            if (pythonUndo.Count > 0 && pythonUndo[pythonUndoIndex].text == pythonInput.text) pythonUndo[pythonUndoIndex] = (pythonInput.text, pythonInput.caretPosition);
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
             if (keyboard != null && completion.Count > 0)
             {

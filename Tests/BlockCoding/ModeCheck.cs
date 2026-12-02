@@ -14,6 +14,26 @@ static class ModeCheck
     static CodeBlock Op(BlockKind kind, string op, CodeBlock a, CodeBlock b) => new CodeBlock(kind, op, a, b);
     static CodeBlock Body(CodeBlock block, params CodeBlock[] children) { block.Body.AddRange(children); return block; }
     static void Assert(bool condition, string message) { if (!condition) throw new Exception(message); }
+    // The Python tab's typing rules (CodeTyping, from VS Code and TabOut). | marks the caret.
+    static void Typing()
+    {
+        char Close(string at, char c) => CodeTyping.AutoClose(at.Replace("|", ""), at.IndexOf('|'), c);
+        Assert(Close("shoot|", '(') == ')' && Close("x = |", '[') == ']' && Close("d = |", '{') == '}', "brackets bring their closer");
+        Assert(Close("wait(|)", '(') == ')' && Close("f(|, 1)", '[') == ']' && Close("a|\nb", '(') == ')', "a bracket closes before a closer, a comma, the line's end");
+        Assert(Close("f|x", '(') == '\0' && Close("|enemy", '[') == '\0', "no closer before a word");
+        Assert(Close("x = |", '"') == '"' && Close("x = |", '\'') == '\'' && Close("f(|)", '"') == '"', "quotes bring their closer");
+        Assert(Close("it|", '\'') == '\0' && Close("x = \"abc|", '"') == '\0' && Close("x = 'a|", '"') == '\0', "no quote pair after a word or inside a string");
+        Assert(Close("x = f|", '"') == '"' && Close("x = \"a\" + |", '"') == '"' && Close("s = 'it\\'s|", '"') == '\0', "f\" is a pair, a closed string is over, an escaped quote does not close one");
+        Assert(Close("# note |", '\'') == '\0' && Close("# note |", '"') == '"' && Close("# note |", '(') == ')' && Close("x = 'a |", '(') == ')', "comments: no ' pair; brackets close anywhere");
+        Assert(Close("x|", 'a') == '\0' && Close("x|", ')') == '\0', "other characters go in alone");
+        bool Over(string at, char c) => CodeTyping.TypesOver(at.Replace("|", ""), at.IndexOf('|'), c);
+        Assert(Over("f(|)", ')') && Over("x = \"a|\"", '"') && !Over("f(|]", ')') && !Over("f(|", ')') && !Over("'a\\|'", '\''), "typing a closer steps over the same closer");
+        bool Pair(string at) => CodeTyping.InEmptyPair(at.Replace("|", ""), at.IndexOf('|'));
+        Assert(Pair("f(|)") && Pair("[|]") && Pair("x = '|'") && !Pair("f(|]") && !Pair("f(a|)") && !Pair("|()") && !Pair("(|"), "an empty pair round the caret");
+        bool Tab(string at) => CodeTyping.TabsOut(at.Replace("|", ""), at.IndexOf('|'));
+        Assert(Tab("shoot(enemy|)") && Tab("x = [1|]") && Tab("s = \"a|\"") && Tab("a\nwait(1|)"), "Tab before a closer steps out");
+        Assert(!Tab("    |)") && !Tab("|)") && !Tab("wait(|1)") && !Tab("wait(1)|") && !Tab("a)\n|"), "Tab indents at the line's start, before other characters, at the end");
+    }
     static bool Same(IReadOnlyList<CodeBlock> a, IReadOnlyList<CodeBlock> b) => a.Count == b.Count && a.Zip(b, Same).All(x => x);
     static bool Same(CodeBlock a, CodeBlock b) => a == null || b == null ? a == b :
         a.Kind == b.Kind && (a.Value ?? "0") == (b.Value ?? "0") && Same(a.Arguments, b.Arguments) && Same(a.Body, b.Body);
@@ -213,6 +233,9 @@ static class ModeCheck
         Assert(items.Select(i => i.Text).SequenceEqual(PythonTreeCompiler.EnemyTypes), "enemy kinds after Enemy.");
         items = CodeCompletion.Candidates("enemy = 1\nen", 12, k => k != BlockKind.Shot, out _);
         Assert(items.Single().Text == "enemy", "assigned names: " + string.Join(",", items.Select(i => i.Text)));
+        items = CodeCompletion.Candidates("s", 1, null, out _);
+        Assert(items.Any(i => i.Text == "shoot(") && items.Any(i => i.Text == "slash()"), "one letter s offers shoot( and slash()");
+        Typing();
         items = CodeCompletion.Candidates("sh", 2, k => k != BlockKind.Shot, out _);
         Assert(items.Count == 0, "a locked block is not offered");
         Assert(CodeCompletion.Hint("wait(", 5) == "wait(초)  〔초〕 초 기다리기", "wait( hint: " + CodeCompletion.Hint("wait(", 5));
