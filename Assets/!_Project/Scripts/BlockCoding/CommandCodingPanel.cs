@@ -135,6 +135,8 @@ namespace CodingGame.BlockCoding
         public CommandDropZone EditorSnapTarget => snapTarget;
         // A snap preview is up: the landing copies where the dragged blocks will go.
         public bool SnapPreviewShown => landing.Any(mark => mark && mark.gameObject.activeSelf);
+        // How many times the snap preview was worked out (CodeEditorFrameProbe checks it is at most once a frame).
+        public int EditorPreviewCount { get; private set; }
 #endif
         public IReadOnlyList<PaletteItem> Palette => palette;
         public CommandBlockView VariableTemplate => variablePrefab;
@@ -555,6 +557,9 @@ namespace CodingGame.BlockCoding
         }
         void UpdateSnapPreview(PointerEventData e)
         {
+#if UNITY_EDITOR
+            EditorPreviewCount++;
+#endif
             UpdateBodyPreview(e);
             snapTarget = null;
             zones.RemoveWhere(zone => !zone);
