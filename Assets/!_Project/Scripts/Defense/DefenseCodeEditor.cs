@@ -547,7 +547,8 @@ namespace CodingGame.Defense
             if (keyboard.escapeKey.wasPressedThisFrame) { if (battle.InTutorial) battle.ToggleMenu(); else Close(); return; }
             if (battle.TutorialBlocksInput) return;
             // 텍스트 입력 중에는 입력창 단축키를 유지하고, 그 밖에서만 블록 실행 취소를 처리합니다.
-            if (panel.TextInputFocused || keyboard.altKey.isPressed || keyboard.leftMetaKey.isPressed || keyboard.rightMetaKey.isPressed) return;
+            // 파이썬 칸은 입력창에 실행 취소가 없어서, 패널이 글자 기록으로 되돌립니다(Undo/Redo가 알아서 고릅니다).
+            if (panel.TextInputFocused && !panel.PythonFocused || keyboard.altKey.isPressed || keyboard.leftMetaKey.isPressed || keyboard.rightMetaKey.isPressed) return;
             if (keyboard.ctrlKey.isPressed)
             {
                 if (keyboard.zKey.wasPressedThisFrame) { if (keyboard.shiftKey.isPressed) panel.Redo(); else panel.Undo(); }

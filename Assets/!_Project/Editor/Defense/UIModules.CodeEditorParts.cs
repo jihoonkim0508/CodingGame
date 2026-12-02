@@ -48,7 +48,7 @@ namespace CodingGame.Defense.Editor
 
                 if (!Has("pythonInput"))
                 {
-                    var input = PythonInput(workspace, Field<TMP_Text>("pythonPreview").font);
+                    var input = PythonInput(workspace, UITheme.Code);
                     var text = input.textComponent.transform;
                     Set("pythonInput", input);
                     Set("currentLine", text.Find("CurrentLine").GetComponent<Image>());
@@ -57,7 +57,7 @@ namespace CodingGame.Defense.Editor
                     Set("squiggles", text.Find("Squiggles").GetComponent<CodeSquiggles>());
                 }
                 var page = Field<TMP_InputField>("pythonInput");
-                var codeFont = Field<TMP_Text>("pythonPreview").font;
+                var codeFont = UITheme.Code; // D2Coding, the code blocks' font: the page, its layers and its pop-ups (2026-12-02)
                 if (!Has("completionBox"))
                 {
                     var list = Popup("Completion", page.transform);
@@ -178,7 +178,12 @@ namespace CodingGame.Defense.Editor
             box.anchoredPosition = workspace.anchoredPosition; box.sizeDelta = workspace.sizeDelta;
             var back = root.GetComponent<Image>();
             back.sprite = UITheme.Card; back.type = Image.Type.Sliced; back.color = UITheme.Hex(0x1E1E1E);
+            // As a CodeInputField (Enter is only a new line): the field's own data under the other script.
+            var made = new SerializedObject(root.GetComponent<TMP_InputField>());
+            made.FindProperty("m_Script").objectReferenceValue = MonoImporter.GetAllRuntimeMonoScripts().First(s => s.GetClass() == typeof(CodeInputField));
+            made.ApplyModifiedPropertiesWithoutUndo();
             var input = root.GetComponent<TMP_InputField>();
+            input.fontAsset = font;
             input.lineType = TMP_InputField.LineType.MultiLineNewline;
             input.richText = false;
             input.restoreOriginalTextOnEscape = false;
@@ -191,11 +196,12 @@ namespace CodingGame.Defense.Editor
             foreach (var text in new[] { input.textComponent, input.placeholder as TMP_Text })
             {
                 if (!text) continue;
+                text.fontFeatures.Clear(); // no kerning (D2Coding has pairs): every letter as wide
                 text.font = font; text.fontSize = 21; text.alignment = TextAlignmentOptions.TopLeft;
                 text.textWrappingMode = TextWrappingModes.NoWrap; text.lineSpacing = 18; text.color = UITheme.Hex(0xD4D4D4);
                 text.margin = new Vector4(Gutter, 0, 0, 0);
             }
-            if (input.placeholder is TMP_Text hint) { hint.text = "여기에 파이썬 코드를 입력하세요. 두 글자를 치거나 Ctrl+Space를 누르면 자동 완성이 떠요."; hint.color = UITheme.Hex(0x6A6A6A); hint.fontStyle = FontStyles.Normal; }
+            if (input.placeholder is TMP_Text hint) { hint.text = "여기에 파이썬 코드를 입력하세요. 글자를 치거나 Ctrl+Space를 누르면 자동 완성이 떠요."; hint.color = UITheme.Hex(0x6A6A6A); hint.fontStyle = FontStyles.Normal; }
             var field = input.textComponent;
             field.color = Color.clear;
             RectTransform Layer(GameObject layer)
@@ -210,7 +216,7 @@ namespace CodingGame.Defense.Editor
             {
                 var copy = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
                 Layer(copy.gameObject);
-                copy.font = field.font; copy.fontSize = field.fontSize; copy.lineSpacing = field.lineSpacing; copy.alignment = alignment;
+                copy.fontFeatures.Clear(); copy.font = field.font; copy.fontSize = field.fontSize; copy.lineSpacing = field.lineSpacing; copy.alignment = alignment;
                 copy.textWrappingMode = TextWrappingModes.NoWrap; copy.richText = true; copy.raycastTarget = false; copy.margin = field.margin;
                 return copy;
             }
@@ -257,7 +263,7 @@ namespace CodingGame.Defense.Editor
             label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
             label.rectTransform.offsetMin = new Vector2(10, 0); label.rectTransform.offsetMax = new Vector2(-10, 0);
             label.GetComponent<LayoutElement>().ignoreLayout = true;
-            label.font = font; label.fontSize = 19; label.richText = true; label.raycastTarget = false; label.color = UITheme.Hex(0xD4D4D4);
+            label.fontFeatures.Clear(); label.font = font; label.fontSize = 19; label.richText = true; label.raycastTarget = false; label.color = UITheme.Hex(0xD4D4D4);
             label.textWrappingMode = TextWrappingModes.NoWrap; label.alignment = TextAlignmentOptions.MidlineLeft; label.text = text;
             row.GetComponent<LayoutElement>().preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
             return label;

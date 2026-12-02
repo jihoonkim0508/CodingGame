@@ -41,7 +41,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Count == 0) run.Push(Steps());
                 var top = run.Peek();
                 if (top.MoveNext()) { if (top.Current is IEnumerator inner) run.Push(inner); }
-                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, completion, typed code, hint per tab"); }
+                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, typing (pairs, Tab out, Enter, undo, D2Coding), completion, typed code, hint per tab"); }
             }
             catch (Exception error) { End("FAIL " + error); }
         }
@@ -199,6 +199,7 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block); yield return Wait(.2);
             Require(library.gameObject.activeInHierarchy && Left(input.transform.parent) > Left(library.transform) + 100, "the 블록 tab: the block list back, the code area beside it");
             panel.SetMode(CodingMode.Python); yield return Wait(.2);
+            yield return Typing(input);
 
             // Completion and the parameter hint.
             panel.TypePython(Def(shown) + "    e = get");
@@ -351,6 +352,123 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block);
             Field<Button>(view, "hint").onClick.Invoke();
             Require(!editor.HintOpen, "the hint button closes the hint");
+        }
+        // 2026-12-02: typing in the Python page as in VS Code (pairs that close, Tab out, Enter, undo, a list from the first
+        // letter) and its D2Coding font. A key goes to the field as its own key event, then the panel's frame is run by hand
+        // (batchmode plays few frames); the keys the panel asks the keyboard about are held in its state meanwhile.
+        static IEnumerator Typing(TMP_InputField input)
+        {
+            var frame = typeof(CommandCodingPanel).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var keyboard = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            void Hold(params UnityEngine.InputSystem.Key[] keys) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(keys)); UnityEngine.InputSystem.InputSystem.Update(); }
+            void Press(char c, KeyCode code = KeyCode.None)
+            {
+                input.ProcessEvent(new Event { type = EventType.KeyDown, character = c, keyCode = code });
+                // As the field's own key loop goes on (OnUpdateSelected): the label drawn again with the new text.
+                typeof(TMP_InputField).GetField("m_IsTextComponentUpdateRequired", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(input, true);
+                input.ForceLabelUpdate();
+                frame.Invoke(panel, null);
+            }
+            const string head = "def robot_1():\n    ";
+            string Typed() => input.text.StartsWith(head) ? input.text.Substring(head.Length).Replace("\n", "\\n") : "(head lost) " + input.text;
+            bool At(string text, int fromEnd = 0) => input.text == head + text && input.caretPosition == input.text.Length - fromEnd;
+
+            Require(input is CodeInputField, "the Python page is a CodeInputField");
+            float blink = input.caretBlinkRate; input.caretBlinkRate = 0;
+            input.ActivateInputField();
+            for (double end = EditorApplication.timeSinceStartup + 5; !input.isFocused && EditorApplication.timeSinceStartup < end;) yield return null;
+            yield return Wait(.3);
+
+            // The font: D2Coding on the page, its layers and its pop-ups; every letter as wide, the coloured copy on the field's
+            // own letters (the caret and the selection are placed by those), a line number on each line.
+            panel.TypePython("def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)  # 가까운 적\n", head.Length); panel.ReadPython();
+            frame.Invoke(panel, null); yield return Wait(.2);
+            var coloured = Field<TMP_Text>(panel, "coloured"); var numbers = Field<TMP_Text>(panel, "lineNumbers");
+            var faces = new[] { input.textComponent, input.placeholder as TMP_Text, coloured, numbers, Field<Image>(panel, "completionItem").GetComponentInChildren<TMP_Text>(true), Field<TMP_Text>(panel, "hintLabel") };
+            Require(UITheme.Code && faces.All(t => t && t.font == UITheme.Code) && input.fontAsset == UITheme.Code, "D2Coding: the page's text, placeholder, coloured copy, line numbers, completion row and hint");
+            var field = input.textComponent; field.ForceMeshUpdate(); coloured.ForceMeshUpdate(); numbers.ForceMeshUpdate();
+            Vector3 Spot(TMP_Text text, int i) => text.transform.TransformPoint(new Vector3(text.textInfo.characterInfo[i].origin, text.textInfo.characterInfo[i].baseLine));
+            int letters = input.text.Length; float off = 0, widest = 0, narrowest = float.MaxValue;
+            Require(coloured.textInfo.characterCount >= letters && field.textInfo.characterCount >= letters, "the coloured copy has the field's letters");
+            for (int i = 0; i < letters; i++)
+            {
+                off = Mathf.Max(off, (Spot(field, i) - Spot(coloured, i)).magnitude);
+                var c = field.textInfo.characterInfo[i];
+                if (c.character > ' ' && c.character < 127) { widest = Mathf.Max(widest, c.xAdvance - c.origin); narrowest = Mathf.Min(narrowest, c.xAdvance - c.origin); }
+            }
+            float rows = 0;
+            for (int i = 0; i < numbers.textInfo.lineCount; i++)
+                rows = Mathf.Max(rows, Mathf.Abs(numbers.transform.TransformPoint(0, numbers.textInfo.lineInfo[i].baseline, 0).y - field.transform.TransformPoint(0, field.textInfo.lineInfo[i].baseline, 0).y));
+            Require(off < .01f && widest - narrowest < .01f && numbers.textInfo.lineCount >= 4 && rows < .01f,
+                $"the coloured copy on the field's letters (off by {off:0.###}), every letter {widest:0.##} wide (narrowest {narrowest:0.##}), {numbers.textInfo.lineCount} line numbers on their lines (off by {rows:0.###})");
+            input.caretPosition = input.text.IndexOf("shoot"); input.selectionFocusPosition = input.text.IndexOf("  #"); input.ForceLabelUpdate(); yield return Wait(.3);
+            for (double end = EditorApplication.timeSinceStartup + 5; panel.BubbleText != null && EditorApplication.timeSinceStartup < end;) yield return null; // an earlier step's message
+            yield return Shot("2026-12-02_파이썬 탭 글꼴 D2Coding");
+
+            // One letter opens the list; Enter takes the chosen item.
+            panel.TypePython(head); frame.Invoke(panel, null);
+            Press('s');
+            Require(At("s") && panel.CompletionItems.Any(i => i.Text == "shoot(") && panel.CompletionItems.Any(i => i.Text == "slash()"),
+                "s alone offers " + string.Join(" ", panel.CompletionItems.Select(i => i.Text)) + ": " + Typed() + " caret " + input.caretPosition + "/" + input.text.Length);
+            yield return Wait(.3);
+            yield return Shot("2026-12-02_파이썬 탭 한 글자부터 자동 완성");
+            string first = panel.CompletionItems[0].Text;
+            Hold(UnityEngine.InputSystem.Key.Enter); Press('\n'); Hold();
+            Require(At(first) && !panel.CompletionOpen, "Enter on the list puts " + first + " in: " + Typed());
+
+            // A bracket brings its closer; typing the closer steps over it.
+            panel.TypePython(head + "wait"); panel.CloseCompletion(); frame.Invoke(panel, null);
+            Press('(');
+            Require(At("wait()", 1), "( brings ) after the caret: " + Typed() + " caret " + input.caretPosition);
+            yield return Wait(.3);
+            yield return Shot("2026-12-02_파이썬 탭 괄호 자동 닫기");
+            Press('1'); Require(At("wait(1)", 1), "typed inside the pair: " + Typed());
+            Press(')'); Require(At("wait(1)"), "typing ) steps over the closer: " + Typed() + " caret " + input.caretPosition);
+            Press(')'); Require(At("wait(1))"), "a ) the editor did not put there is typed: " + Typed());
+            Press('\0', KeyCode.Backspace); Require(At("wait(1)"), "Backspace: " + Typed());
+
+            // Enter: the UI's Submit action (the same key) leaves the page focused; the key's own character is the new line.
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, new UnityEngine.EventSystems.BaseEventData(UnityEngine.EventSystems.EventSystem.current), UnityEngine.EventSystems.ExecuteEvents.submitHandler);
+            yield return Wait(.2);
+            Require(input.isFocused, "the Submit action does not end the typing");
+            Hold(UnityEngine.InputSystem.Key.Enter); Press('\n'); Hold();
+            Require(At("wait(1)\n    "), "Enter: a new line with the line's indent: " + Typed());
+
+            // Quotes pair too; Tab steps out of the pair, and indents on a blank line; Backspace in an empty pair takes both.
+            Press('"'); Require(At("wait(1)\n    \"\"", 1), "\" brings its closer: " + Typed());
+            Press('z');
+            Hold(UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(At("wait(1)\n    \"z\""), "Tab before the closing quote steps over it: " + Typed() + " caret " + input.caretPosition);
+            yield return Wait(.3);
+            yield return Shot("2026-12-02_파이썬 탭 Tab으로 따옴표 밖으로");
+            Press('['); Require(At("wait(1)\n    \"z\"[]", 1), "[ brings ]: " + Typed());
+            Press('\0', KeyCode.Backspace); Require(At("wait(1)\n    \"z\""), "Backspace in the empty pair takes both: " + Typed());
+            Hold(UnityEngine.InputSystem.Key.Enter); Press('\n'); Hold();
+            Hold(UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(At("wait(1)\n    \"z\"\n        "), "Tab on a blank line still indents: " + Typed());
+
+            // Undo and redo, a step per run of typing.
+            string full = input.text;
+            yield return Wait(CommandCodingPanel.UndoPause + .1);
+            Press('x'); Press('y');
+            Require(input.text == full + "xy", "typed xy");
+            panel.Undo(); Require(input.text == full && input.isFocused, "Ctrl+Z takes the run xy back: " + Typed());
+            panel.Undo(); Require(input.text != full && full.StartsWith(input.text), "again: a step further back: " + Typed());
+            panel.Redo(); panel.Redo(); Require(input.text == full + "xy" && input.caretPosition == input.text.Length, "Ctrl+Y twice: xy is back: " + Typed());
+            panel.Redo(); Require(input.text == full + "xy", "nothing more to redo");
+            panel.Undo(); Press('k'); panel.Redo();
+            Require(input.text == full + "k", "a key after an undo drops the redo steps: " + Typed());
+            // The keys themselves, through the editor's frame.
+            var host = typeof(DefenseCodeEditor).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
+            Require(input.text == full && input.isFocused, "Ctrl+Z on the keyboard undoes while the page is typed in: " + Typed());
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.Y); host.Invoke(editor, null); Hold();
+            Require(input.text == full + "k", "Ctrl+Y redoes: " + Typed());
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
+            Require(input.text == full + "k", "Ctrl+Z then Ctrl+Shift+Z: the same text again: " + Typed());
+
+            input.caretBlinkRate = blink; input.DeactivateInputField(); yield return Wait(.2);
         }
         // The pointer at a screen point over the Python tab, as the panel's frame reads the mouse.
         static void HoverAt(Vector2 screen)
