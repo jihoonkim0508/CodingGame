@@ -54,7 +54,8 @@ namespace CodingGame.Defense
             foreach (var b in baked) AddPlay(b);
         }
 
-        public void ShowNotice(string text) { if (notice) notice.text = text; }
+        // No message, no line: the dock closes the row up (DefensePlacementDock).
+        public void ShowNotice(string text) { if (!notice) return; notice.text = text; notice.gameObject.SetActive(!string.IsNullOrEmpty(text)); }
         public void ShowPlaced(string text, bool full) { if (!placed) return; placed.text = text; placed.color = full ? fullColor : placedColor; }
         public void ShowStart(bool interactable) { if (start) start.interactable = interactable; }
 

@@ -353,7 +353,7 @@ namespace CodingGame.Defense
             selectionCamera.Restore();
             selected = 0; BattleSpeed = 1; HidePlacement();
             rangeRing.Hide(); effectRing.Hide(); resultPanel.SetActive(false);
-            Tell("로봇을 고르고 허용 영역을 클릭하세요. 탱커 로봇은 길 바로 옆에 세우면 길을 막아요.");
+            StatusMessage = message.text = ""; // no standing hint: the dock's notice line hides until there is news
             RefreshHUD();
         }
 

@@ -15,6 +15,9 @@ namespace CodingGame.Defense
         [SerializeField] TMP_Text notice;
         int previousMask = -1;
         float previousWidth = -1;
+        bool previousNotice;
+        // The notice row (prefab: 27 high under the title) and the gap above the cards; without a message the dock is that much lower.
+        const float Height = 164, NoticeRow = 32;
 
         public void Configure(RectTransform list, RectTransform start, RectTransform rule, Button[] buttons, TMP_Text message)
         {
@@ -34,13 +37,14 @@ namespace CodingGame.Defense
             int mask = 0, count = 0;
             for (int i = 0; i < robots.Length; i++) if (robots[i] && robots[i].gameObject.activeSelf) { mask |= 1 << i; count++; }
             float available = Mathf.Max(360, parent.rect.width - 48);
-            if (previousMask == mask && Mathf.Approximately(previousWidth, available)) return;
-            previousMask = mask; previousWidth = available;
+            bool shown = notice && notice.gameObject.activeSelf;
+            if (previousMask == mask && Mathf.Approximately(previousWidth, available) && previousNotice == shown) return;
+            previousMask = mask; previousWidth = available; previousNotice = shown;
             var root = (RectTransform)transform;
             float gapWidth = Mathf.Max(0, count - 1) * CardGap;
             float width = Mathf.Min(available, Mathf.Max(760, count * PreferredCardWidth + gapWidth + 292));
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(.5f, 0);
-            root.anchoredPosition = new Vector2(0, BottomGap); root.sizeDelta = new Vector2(width, 164);
+            root.anchoredPosition = new Vector2(0, BottomGap); root.sizeDelta = new Vector2(width, shown ? Height : Height - NoticeRow);
             float actionWidth = Mathf.Min(220, width * .29f), rosterWidth = width - actionWidth - 72;
             Place(roster, 24, 14, rosterWidth, 78);
             Place(action, width - 24 - actionWidth, 14, actionWidth, 78);
