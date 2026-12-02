@@ -25,10 +25,15 @@ namespace CodingGame.BlockCoding
         public OutlineLook Outline { get => outline; set { if (outline == value) return; outline = value; SetVerticesDirty(); } }
         const float OutlineWidth = 2;
         Color Tint => Fade > 0 ? Color.Lerp(color, new Color(.12f, .18f, .25f, color.a), Fade) : color;
+        // The def block as a function card (2026-12-02, 시안 5): a flat header band in its colour over a dark panel edged
+        // thinly in it. Only the band takes the pointer, as the C's open mouth let it through to the code area.
+        bool card;
+        public bool Card { get => card; set { if (card == value) return; card = value; SetMaterialDirty(); SetVerticesDirty(); } }
+        const float CardEdge = 2, CardRadius = 10;
         readonly List<UIVertex> hitTriangles = new List<UIVertex>();
         Texture2D generatedSurface;
         Texture2D openSurface;
-        public override Texture mainTexture => (control || controlFamily) && openSurface ? openSurface : generatedSurface ? generatedSurface : base.mainTexture;
+        public override Texture mainTexture => card ? base.mainTexture : (control || controlFamily) && openSurface ? openSurface : generatedSurface ? generatedSurface : base.mainTexture;
         protected override void OnEnable()
         {
             base.OnEnable();
@@ -71,6 +76,18 @@ namespace CodingGame.BlockCoding
             Rect r = rectTransform.rect;
             float w = r.width, h = r.height;
             if (w <= 0 || h <= 0) return;
+            if (card)
+            {
+                float band = Mathf.Min(HeaderHeight, h);
+                RoundedQuad(vh, r, 0, 0, w, band, CardRadius);
+                vh.GetUIVertexStream(hitTriangles);
+                vh.Clear();
+                RoundedQuad(vh, r, 0, 0, w, h, CardRadius);
+                // The panel inside the edge, square where it meets the band.
+                RoundedQuad(vh, r, CardEdge, band, w - 2 * CardEdge, h - band - CardEdge, CardRadius - CardEdge, UITheme.Night);
+                RoundedQuad(vh, r, CardEdge, band, w - 2 * CardEdge, CardRadius, 0, UITheme.Night);
+                return;
+            }
             if (slot == BlockSlotKind.Condition)
                 SoftPolygon(vh, r, new[] { new Vector2(0, h / 2), new Vector2(12, 0), new Vector2(w - 12, 0),
                     new Vector2(w, h / 2), new Vector2(w - 12, h), new Vector2(12, h) });
@@ -183,7 +200,7 @@ namespace CodingGame.BlockCoding
             }
         }
 
-        void RoundedQuad(VertexHelper vh,Rect r,float x,float y,float w,float h,float radius)
+        void RoundedQuad(VertexHelper vh,Rect r,float x,float y,float w,float h,float radius,Color? tone=null)
         {
             if(w<=0||h<=0)return;radius=Mathf.Min(radius,Mathf.Min(w,h)/2);
             var points=new Vector2[28];
@@ -191,7 +208,7 @@ namespace CodingGame.BlockCoding
                 var center=new Vector2(corner<2?x+w-radius:x+radius,corner==0||corner==3?y+radius:y+h-radius);
                 for(int j=0;j<7;j++){float angle=(-90+corner*90+j*15)*Mathf.Deg2Rad;points[corner*7+j]=center+new Vector2(Mathf.Cos(angle),Mathf.Sin(angle))*radius;}
             }
-            Polygon(vh,r,points);
+            Polygon(vh,r,points,tone);
         }
         void SoftPolygon(VertexHelper vh,Rect r,Vector2[] corners)
         {
@@ -203,7 +220,7 @@ namespace CodingGame.BlockCoding
             Polygon(vh,r,points);
         }
 
-        void Polygon(VertexHelper vh, Rect r, Vector2[] points)
+        void Polygon(VertexHelper vh, Rect r, Vector2[] points, Color? tone = null)
         {
             int start = vh.currentVertCount;
             // Each piece of a control block gets its own surface. Mapping the whole
@@ -211,7 +228,7 @@ namespace CodingGame.BlockCoding
             Vector2 min=points[0],max=points[0];
             foreach(var p in points){min=Vector2.Min(min,p);max=Vector2.Max(max,p);}
             Vector2 size=max-min;
-            foreach (var p in points) vh.AddVert(new Vector3(r.xMin + p.x, r.yMax - p.y), Tint,
+            foreach (var p in points) vh.AddVert(new Vector3(r.xMin + p.x, r.yMax - p.y), tone ?? Tint,
                 new Vector2(Mathf.Lerp(.14f,.86f,(p.x-min.x)/Mathf.Max(.001f,size.x)),
                     Mathf.Lerp(controlFamily && !control ? .94f : .84f,controlFamily && !control ? .62f : .16f,(p.y-min.y)/Mathf.Max(.001f,size.y))));
             for (int i = 1; i < points.Length - 1; i++) vh.AddTriangle(start, start + i, start + i + 1);

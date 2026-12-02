@@ -79,15 +79,16 @@ namespace CodingGame.BlockCoding
         bool restoringHistory;
         string sizedFunctionName;
         float sizedTitleWidth = -1;
-        // The def robot_N(): block round the start anchor (2026-11-25 request): a C like while's, its mouth holding the chain that
-        // runs; drawn only (no CommandBlockView), so it cannot be dragged off or deleted, and the Python text is as before. Its
-        // header is the name row that sat over the code area.
+        // The def robot_N(): block round the start anchor (2026-11-25 request; a function card since 2026-12-02), its body
+        // holding the chain that runs; drawn only (no CommandBlockView), so it cannot be dragged off or deleted, and the Python
+        // text is as before. Its header is the name row that sat over the code area.
         RectTransform titleBar;
         TMP_Text defWord;
         float defMouth;
-        public const float DefHeader = 52, DefEmptyMouth = 52;
-        // The def block's top-left in the program's units: its spine and header round the start anchor.
-        public static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-CommandBlockShape.ControlSpineWidth, DefHeader);
+        // DefGap: the card's room between its header band and the code (2026-12-02 function card).
+        public const float DefHeader = 52, DefEmptyMouth = 52, DefGap = 14;
+        // The def block's top-left in the program's units: its side margin and header round the start anchor.
+        public static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-CommandBlockShape.ControlSpineWidth, DefHeader + DefGap);
         public CommandWorkspace Workspace { get; private set; }
         public RectTransform DefBlock => defBlock ? defBlock.rectTransform : null;
         internal sealed class Draft
@@ -250,25 +251,27 @@ namespace CodingGame.BlockCoding
             LayoutRebuilder.ForceRebuildLayoutImmediate(program.Rect);
             Workspace.KeepInView(last.Rect);
         }
-        // The prefab's def block (its colour, the name row in it) shaped as a C with a header as tall as the code expects.
+        // The prefab's def block (its colour, the name row in it) drawn as a function card with a header as tall as the code expects.
         void SetUpDef()
         {
             if (!defBlock) return;
             defBlock.Configure(BlockSlotKind.Statement, true, true);
+            defBlock.Card = true;
             defBlock.HeaderHeight = DefHeader;
             titleBar = (RectTransform)functionName.transform.parent;
             defWord = titleBar.Find("Def")?.GetComponent<TMP_Text>();
             defMouth = DefEmptyMouth;
             LayoutDef();
         }
-        // The def block's mouth follows the chain that runs (one line high when empty), easing like a C block's body.
+        // The def card's body follows the chain that runs (one line high when empty), easing like a C block's body, with the
+        // same margin left and right of the code.
         void LayoutDef()
         {
             var chain = program.StartChainSize();
             float mouth = Mathf.Max(DefEmptyMouth, chain.y);
             defMouth = Mathf.Abs(defMouth - mouth) < .5f ? mouth : Mathf.Lerp(defMouth, mouth, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 25));
-            float width = Mathf.Max(LayoutUtility.GetPreferredWidth(titleBar) + 28, CommandBlockShape.ControlSpineWidth + Mathf.Max(160, chain.x));
-            var size = new Vector2(width, DefHeader + defMouth + CommandBlockShape.ControlFooterHeight);
+            float width = Mathf.Max(LayoutUtility.GetPreferredWidth(titleBar) + 28, 2 * CommandBlockShape.ControlSpineWidth + Mathf.Max(160, chain.x));
+            var size = new Vector2(width, DefHeader + DefGap + defMouth + CommandBlockShape.ControlFooterHeight);
             if (defBlock.rectTransform.sizeDelta == size) return;
             CommandBlockView.Place(defBlock.rectTransform, DefOrigin.x, -DefOrigin.y, size.x, size.y);
             defBlock.SetVerticesDirty();
