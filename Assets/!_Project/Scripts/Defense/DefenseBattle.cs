@@ -1275,6 +1275,11 @@ namespace CodingGame.Defense
                     if (enemy.Boss)
                     {
                         view.gameObject.AddComponent<DefenseBossAura>();
+                        // It stands still through its entrance (the battle waits), so it faces down its road from the start
+                        // instead of the new view's identity until its first step ('보스배치될때 오른쪽 봐야해').
+                        var road = Simulation.Setup.Routes[enemy.RouteIndex].Points;
+                        var ahead = DefenseViews.World(road[Math.Min(enemy.NextPoint, road.Length - 1)]) - view.transform.position; ahead.y = 0;
+                        if (ahead.sqrMagnitude > 1e-6f) view.transform.rotation = Quaternion.LookRotation(ahead);
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
                             bossEntranceStarted = true; bossCameraRestored = false;

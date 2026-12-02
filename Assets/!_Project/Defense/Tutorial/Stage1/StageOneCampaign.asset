@@ -969,7 +969,7 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 1
-        count: 3
+        count: 6
         delay: 0
         interval: 2
         healthOverride: 25.28

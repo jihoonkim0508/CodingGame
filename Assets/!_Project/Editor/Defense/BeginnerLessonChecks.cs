@@ -695,7 +695,7 @@ namespace CodingGame.Defense.Editor
         {
             var sim = battle.Simulation;
             var groups = sim.UpcomingWave.ToArray();
-            Require(groups.Length == 2 && !groups[0].Boss && groups[1].Boss && groups[0].Count == 3 &&
+            Require(groups.Length == 2 && !groups[0].Boss && groups[1].Boss && groups[0].Count == 6 &&
                 groups[0].DefinitionIndex == groups[1].DefinitionIndex &&
                 groups[1].Enemy.health >= 80 && groups[1].Enemy.health > groups[0].Enemy.health * 3,
                 "1-5 boss must strengthen the existing basic enemy only");
