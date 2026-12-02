@@ -89,7 +89,7 @@ namespace CodingGame.Defense.Editor
         static readonly Regex DisplayText = new Regex("(^|/)(PlayerCanvas/Header/Brand|PlayerCanvas/Reward/Card/Title|RobotCodeEditor/Title|RobotCodeEditor/Subtitle|RobotCodeEditor/Library/Title|TutorialUI/DialoguePanel/SpeakerName|BlockHelpWindow/Card/Title|BlockHelpWindow/Card/Detail/Name)$");
         static readonly Regex InkText = new Regex("(^|/)PlayerCanvas/Header/Brand$");
         // Body text in Pretendard Bold.
-        static readonly Regex BoldText = new Regex("(^|/)(TutorialUI/DialoguePanel/Dialogue|PlayerCanvas/Deck/(Notice|DeploymentCount))$");
+        static readonly Regex BoldText = new Regex("(^|/)(TutorialUI/DialoguePanel/Dialogue|PlayerCanvas/Deck/DeploymentCount)$");
         // Children of a card that sit outside it, on the editor's sky background.
         static readonly Regex OnNight = new Regex("(^|/)RobotCodeEditor/(Library/Title|Subtitle|Status)$");
 

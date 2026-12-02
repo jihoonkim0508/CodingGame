@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CodingGame.Defense
 {
     // The deck's controller, on the DeckUI module in Defense.unity (UI.unity holds one with no battle, for editing). The dock
-    // shows the battle's status line, how many robots stand (with the one-of-a-kind limits once that robot is in the game),
+    // shows how many robots stand (with the one-of-a-kind limits once that robot is in the game),
     // a card per unlocked robot kind (pickable while preparing with one left) and 전투 시작 while a wave can start. The
     // selected robot's menu shows while the battle allows it (preparing, no window open); a Play button stands under each
     // robot with code while a battle is on and calls its function (locked while it runs).
@@ -36,10 +36,14 @@ namespace CodingGame.Defense
         readonly List<int> playIds = new List<int>();
         int playShown;
         (int, int, bool) shownPlaced = (-1, -1, false);
+        // The dock slides down when a wave starts and back up when it ends (2026-12-02); its header strip toggles it between.
+        DefensePlacementDock dock;
+        bool waveOn;
 
         void Awake()
         {
             if (!view) return;
+            dock = view.GetComponentInChildren<DefensePlacementDock>(true);
             view.ShowActions(false);
             view.HidePlays(0);
             view.RobotChosen += i => { if (battle) battle.ChooseRobot(i); };
@@ -55,7 +59,8 @@ namespace CodingGame.Defense
         {
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !view) return;
-            view.ShowNotice(battle.StatusMessage);
+            bool running = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
+            if (running != waveOn) { waveOn = running; if (dock) dock.Open(!running); }
             // The tank's limit only once it is in the game (탱커 from 2-6). Strings only when a number changes.
             var placed = (sim.Robots.Count, sim.Setup.RobotLimit, sim.RobotUnlocked(RobotRole.Tank));
             if (placed != shownPlaced)
