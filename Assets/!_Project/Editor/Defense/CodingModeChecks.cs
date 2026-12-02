@@ -66,6 +66,8 @@ namespace CodingGame.Defense.Editor
         static CodeBlock Body(CodeBlock block, params CodeBlock[] children) { block.Body.AddRange(children); return block; }
         static string Chain() => PythonTreeCompiler.Print(panel.Program.StartChain().Select(b => b.Read()).ToList());
         static string RobotCode(int id) => PythonTreeCompiler.Print(sim.FindRobot(id).Program?.CopyBlocks() ?? Array.Empty<CodeBlock>());
+        // The Python tab's text of a program: the def block's header, the program one indent in.
+        static string Def(string body, string name = "robot_1") => "def " + name + "():\n" + System.Text.RegularExpressions.Regex.Replace(body, "(?m)^(?=.)", "    ");
         static int Place(RobotRole role)
         {
             int definition = Enumerable.Range(0, battle.RobotDefinitions.Count).First(i => battle.DefinitionRole(i) == role);
@@ -99,12 +101,12 @@ namespace CodingGame.Defense.Editor
             int five = panel.History.CommitNumber;
             panel.SetMode(CodingMode.Python);
             yield return Wait(.3);
-            Require(panel.PythonText == start, "1: the Python text is the start chain only");
+            Require(panel.PythonText == Def(start), "1: the Python text is the start chain only, under def robot_1():");
             string robotBefore = RobotCode(shooter);
-            string typo = start.Replace("while True:", "whlie True:");
+            string typo = Def(start).Replace("while True:", "whlie True:");
             panel.TypePython(typo); panel.ReadPython();
-            Require(panel.SyntaxError != null && panel.SyntaxError.Line == 2 && panel.Squiggles.Any(s => s.line == 2 && s.color == CommandBlockView.ErrorColor),
-                "2: whlie gets a red underline on line 2 (" + panel.SyntaxError?.Text + ")");
+            Require(panel.SyntaxError != null && panel.SyntaxError.Line == 3 && panel.Squiggles.Any(s => s.line == 3 && s.color == CommandBlockView.ErrorColor),
+                "2: whlie gets a red underline on line 3 (" + panel.SyntaxError?.Text + ")");
             Require(panel.History.CommitNumber == five && RobotCode(shooter) == robotBefore, "2: the commit and the robot's code stay");
             yield return Wait(.6);
             yield return Shot("2026-11-25_파이썬 탭 문법 오류 빨간 물결 밑줄");
@@ -117,12 +119,27 @@ namespace CodingGame.Defense.Editor
             yield return Wait(.2);
             Require(panel.PythonText == typo, "4: the Python tab keeps the text with the typo");
             string fixedText = start + "    wait(1)\n";
-            panel.TypePython(fixedText); panel.ReadPython();
+            panel.TypePython(Def(fixedText)); panel.ReadPython();
             Require(panel.SyntaxError == null && panel.History.CommitNumber == five + 1, "5: fixed, it commits (" + five + " → " + panel.History.CommitNumber + ")");
             Require(RobotCode(shooter) == fixedText, "5: the robot runs the typed code");
             panel.SetMode(CodingMode.Block);
             yield return Wait(.3);
             Require(!panel.Program.LooseRoots().Any() && Chain() == fixedText, "6: the 블록 tab is rebuilt from the commit, loose chains gone");
+
+            // The def line (2026-12-02): its name is the def block's both ways; a code without it still reads.
+            panel.SetMode(CodingMode.Python); yield return Wait(.2);
+            panel.TypePython(Def(fixedText, "robot_7")); panel.ReadPython();
+            Require(panel.SyntaxError == null && panel.FunctionName == "robot_7" && panel.AppliedSource.StartsWith("def robot_7():"), "def robot_7(): typed renames the def block");
+            panel.SetMode(CodingMode.Block); yield return Wait(.2);
+            Require(panel.FunctionName == "robot_7" && Chain() == fixedText, "the 블록 tab's def row reads robot_7");
+            panel.FunctionName = "robot_1";
+            panel.SetMode(CodingMode.Python); yield return Wait(.2);
+            Require(panel.PythonText == Def(fixedText), "renamed in the 블록 tab, the def line reads robot_1");
+            panel.TypePython(Def(fixedText) + "wait(1)\n"); panel.ReadPython();
+            Require(panel.SyntaxError != null && panel.SyntaxError.Line == 6, "a line outside def is a syntax error on its line (" + panel.SyntaxError?.Text + ")");
+            panel.TypePython(fixedText); panel.ReadPython();
+            Require(panel.SyntaxError == null && panel.FunctionName == "robot_1" && Chain() == fixedText, "a code without the def line reads, the name kept");
+            panel.SetMode(CodingMode.Block); yield return Wait(.2);
 
             // Every block kind through the Python and 자연어 tabs.
             string every = "enemy = get_nearest_enemy()\nx = get_pos_x()\ny = get_pos_y()\nr = my_attack_range()\nd = (x + 2) * (y - 1)\nwhile True:\n" +
@@ -135,7 +152,7 @@ namespace CodingGame.Defense.Editor
             yield return Wait(.3);
             Require(Chain() == every, "every block kind loads as blocks");
             panel.SetMode(CodingMode.Python); yield return Wait(.2);
-            Require(panel.PythonText == every, "블록 → 파이썬: same text");
+            Require(panel.PythonText == Def(every), "블록 → 파이썬: same text");
             panel.SetMode(CodingMode.Block); yield return Wait(.2);
             Require(Chain() == every, "파이썬 → 블록: same tree");
             panel.SetMode(CodingMode.Natural); yield return Wait(.4);
@@ -158,32 +175,60 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Python); yield return Wait(.5);
             yield return Shot("2026-11-25_파이썬 탭 다크 테마");
             yield return Wait(.2);
+            // 2026-12-02: the def line on top, no block list (the code area takes its room), the caret and the selection seen
+            // over the current line's band.
+            var input = panel.GetComponentsInChildren<TMP_InputField>(true).First(f => f.name == "PythonInput");
+            var library = panel.GetComponentsInChildren<CanvasGroup>(true).First(g => g.name == "Library");
+            float Left(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return c[0].x; }
+            Require(input.text.StartsWith("def robot_1():\n    enemy = get_nearest_enemy()\n") && !library.gameObject.activeInHierarchy &&
+                Mathf.Abs(Left(input.transform.parent) - Left(library.transform)) < 1, "파이썬 탭: the def line first, no block list, the code area from its left edge");
+            yield return Shot("2026-12-02_파이썬 탭 def 줄과 블록 목록 없앤 코드 칸");
+            float blink = input.caretBlinkRate; input.caretBlinkRate = 0; // a still caret for the picture (it blinks in play)
+            input.ActivateInputField();
+            for (double end = EditorApplication.timeSinceStartup + 5; !input.isFocused && EditorApplication.timeSinceStartup < end;) yield return null;
+            yield return Wait(.3); // the focus selects all first
+            int lineTwo = input.text.IndexOf('\n', input.text.IndexOf('\n') + 1);
+            input.caretPosition = lineTwo; input.ForceLabelUpdate(); yield return Wait(.3); // drawn again (a still caret does not blink a redraw)
+            var area = input.textViewport;
+            Require(input.isFocused && area.GetChild(area.childCount - 1).GetComponent<TMP_SelectionCaret>(), "the caret is drawn last in the text area, over the current line's band");
+            yield return Shot("2026-12-02_파이썬 탭 깜빡이는 커서 보임");
+            input.caretPosition = input.text.IndexOf("get_nearest_enemy"); input.selectionFocusPosition = lineTwo; input.ForceLabelUpdate(); yield return Wait(.3);
+            yield return Shot("2026-12-02_파이썬 탭 선택 영역 보임");
+            input.caretBlinkRate = blink; input.DeactivateInputField(); yield return Wait(.2);
+            Require(library.gameObject.activeInHierarchy == false, "still no block list");
+            panel.SetMode(CodingMode.Block); yield return Wait(.2);
+            Require(library.gameObject.activeInHierarchy && Left(input.transform.parent) > Left(library.transform) + 100, "the 블록 tab: the block list back, the code area beside it");
+            panel.SetMode(CodingMode.Python); yield return Wait(.2);
 
             // Completion and the parameter hint.
-            panel.TypePython(shown + "    e = get");
+            panel.TypePython(Def(shown) + "    e = get");
             Require(panel.CompletionItems.Count >= 3 && panel.CompletionItems.All(i => i.Text.StartsWith("get")), "get offers the get_ functions");
             yield return Wait(.3);
             yield return Shot("2026-11-25_파이썬 탭 자동 완성 둥근 목록");
             yield return Wait(.2);
-            panel.TypePython(shown + "    e = get_n");
+            panel.TypePython(Def(shown) + "    e = get_n");
             Require(panel.CompletionItems.Count > 0 && panel.CompletionItems[0].Text == "get_nearest_enemy()", "get_n offers get_nearest_enemy() first");
             panel.AcceptCompletion();
-            Require(panel.PythonText == shown + "    e = get_nearest_enemy()", "Tab puts it in");
-            panel.TypePython(shown + "    wait(");
+            Require(panel.PythonText == Def(shown) + "    e = get_nearest_enemy()", "Tab puts it in");
+            panel.TypePython(Def(shown) + "    wait(");
             Require(panel.HintText != null && panel.HintText.StartsWith("wait(초)"), "wait( shows its hint: " + panel.HintText);
             panel.CloseCompletion();
 
             // 에러 and 오류: the enemy found once before the loop, an empty slot.
-            panel.TypePython("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n"); panel.ReadPython();
+            panel.TypePython(Def("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n")); panel.ReadPython();
             Require(panel.Problems.Any(p => !p.error && p.message == CodeLint.StaleEnemy) && panel.IsApplied, "the enemy found before the loop: 에러, still runs");
-            Require(panel.Squiggles.Any(s => s.line == 2 && s.color == CommandCodingPanel.WarningLine), "yellow underline on line 2");
+            Require(panel.Squiggles.Any(s => s.line == 3 && s.color == CommandCodingPanel.WarningLine), "yellow underline on line 3");
             Require(panel.StatusLine.GetComponent<TMP_Text>().text.Contains("오류 0 · 에러 1"), "status counts: " + panel.StatusLine.GetComponent<TMP_Text>().text);
             yield return Wait(.3);
             yield return Shot("2026-11-25_파이썬 탭 에러 노란 밑줄");
             yield return Wait(.2);
-            panel.TypePython("enemy = get_nearest_enemy()\nwhile True:\n    shoot(___)\n"); panel.ReadPython();
+            panel.TypePython(Def("enemy = get_nearest_enemy()\nwhile True:\n    shoot(___)\n")); panel.ReadPython();
             string why = panel.Problems.FirstOrDefault(p => p.error).message;
-            Require(why != null && !panel.IsApplied && panel.Squiggles.Any(s => s.line == 3 && s.color == CommandBlockView.ErrorColor), "an empty slot: 오류, the robot stops (" + why + ")");
+            Require(why != null && !panel.IsApplied && panel.Squiggles.Any(s => s.line == 4 && s.color == CommandBlockView.ErrorColor), "an empty slot: 오류, the robot stops (" + why + ")");
+            yield return HoverRange(4);
+            yield return Shot("2026-12-02_파이썬 탭 빨간 밑줄 글자에 0.5초 올리면 오류 메시지");
+            HoverAt(Vector2.zero);
+            Require(panel.TipText == null, "the message goes when the pointer leaves the underline");
             panel.SetMode(CodingMode.Block); yield return Wait(.3);
             Require(panel.Problems.FirstOrDefault(p => p.error).message == why, "the same 오류 in the 블록 tab");
             var red = panel.Program.AllBlocks().FirstOrDefault(b => b.Problem != null);
@@ -210,9 +255,10 @@ namespace CodingGame.Defense.Editor
                 "the slot filled: red gone, yellow stays on the loop, the robot runs");
 
             // Message bubbles: a new 오류 blinks in, stays 1.5 s and fades; nothing pops again on an unchanged line; ! shows it again.
-            Require(panel.BubbleText == null, "an opened program's problems do not pop up");
+            // After the load (before it, the slot just filled could still be popping its own message: the variable's name came second).
             panel.LoadProgram("robot_1", PythonTreeParser.Parse("while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)\n").ToArray());
             yield return Wait(.3);
+            Require(panel.BubbleText == null, "an opened program's problems do not pop up");
             panel.Program.StartChain()[0].Body.Insert(Palette(BlockKind.Shot), 2);
             string popped = panel.BubbleText;
             Require(popped != null && popped.Contains("공격 대상"), "a new 오류 pops its message: " + popped);
@@ -236,7 +282,7 @@ namespace CodingGame.Defense.Editor
             var gutter = panel.GutterMarks;
             Require(gutter.Count == 1, "one ! in the Python gutter (" + gutter.Count + ")");
             gutter[0].onClick.Invoke();
-            Require(panel.BubbleText != null && panel.BubbleText.StartsWith("4번째 줄: ") && panel.BubbleText.Contains("공격 대상"), "the gutter's ! shows the line's message: " + panel.BubbleText);
+            Require(panel.BubbleText != null && panel.BubbleText.StartsWith("5번째 줄: ") && panel.BubbleText.Contains("공격 대상"), "the gutter's ! shows the line's message: " + panel.BubbleText);
             panel.SetMode(CodingMode.Block);
 
             // Bubble layout: padding round centred text, as wide as the text up to the workspace, then more lines.
@@ -254,7 +300,7 @@ namespace CodingGame.Defense.Editor
             BubbleFits("long 오류 in the 자연어 tab", 2, true);
             yield return Shot("2026-11-25_오류 말풍선 긴 글 여러 줄");
             panel.SetMode(CodingMode.Python); yield return Wait(.3);
-            panel.TypePython("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n"); panel.ReadPython();
+            panel.TypePython(Def("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n")); panel.ReadPython();
             yield return Wait(.2);
             panel.GutterMarks[0].onClick.Invoke();
             yield return Wait(.8);
@@ -269,7 +315,7 @@ namespace CodingGame.Defense.Editor
             string built = panel.AppliedSource;
             panel.ClearProgram();
             panel.SetMode(CodingMode.Python); yield return Wait(.2);
-            panel.TypePython(shown);
+            panel.TypePython(shown); // without the def line, as lesson codes are kept: it reads all the same
             // The panel's frame, run by hand: batchmode plays few frames, so the 0.5 s pause is set back on the clock.
             var frame = typeof(CommandCodingPanel).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             var edited = typeof(CommandCodingPanel).GetField("pythonEdited", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
@@ -307,6 +353,34 @@ namespace CodingGame.Defense.Editor
             Require(Shown() == "text " + PythonTreeParser.Colorize(bare), "a hint with no picture is coloured text in the 블록 tab");
             editor.SetHint(null);
             Require(!Field<Button>(view, "hint").gameObject.activeSelf && !editor.HintOpen, "no hint: no hint button");
+        }
+        // The pointer at a screen point over the Python tab, as the panel's frame reads the mouse.
+        static void HoverAt(Vector2 screen)
+        {
+            if (UnityEngine.InputSystem.Mouse.current != null) UnityEngine.InputSystem.LowLevel.InputState.Change(UnityEngine.InputSystem.Mouse.current.position, screen);
+            typeof(CommandCodingPanel).GetMethod("HoverPython", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(panel, new object[] { screen });
+        }
+        // The message tip over a red line's underlined characters only, after resting there HoverDelay (2026-12-02); it is left
+        // showing, the mouse put on it, for the picture.
+        static IEnumerator HoverRange(int line)
+        {
+            for (double end = EditorApplication.timeSinceStartup + 5; panel.BubbleText != null && EditorApplication.timeSinceStartup < end;) yield return null; // the new 오류's own pop-up first
+            var marks = panel.GetComponentInChildren<CodeSquiggles>(true);
+            var root = panel.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+            Vector2 on = RectTransformUtility.WorldToScreenPoint(camera, marks.rectTransform.TransformPoint(marks.BoxCenter(line) ?? throw new Exception("no underline on line " + line)));
+            var corners = new Vector3[4]; ((RectTransform)marks.transform.parent.parent).GetWorldCorners(corners); // the text area
+            Vector2 past = new Vector2(RectTransformUtility.WorldToScreenPoint(camera, corners[2]).x - 20, on.y);
+            var since = typeof(CommandCodingPanel).GetField("hoverSince", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            void Rest() => since.SetValue(panel, Time.unscaledTime - CommandCodingPanel.HoverDelay - .01f);
+            HoverAt(past); Rest(); HoverAt(past);
+            Require(panel.TipText == null, "right of the underlined characters on the same line: no message");
+            HoverAt(on);
+            Require(panel.TipText == null, "on the underlined characters: no message before " + CommandCodingPanel.HoverDelay + " s");
+            Rest(); HoverAt(on);
+            Require(panel.TipText != null && panel.TipText == panel.LineProblem(line), "resting " + CommandCodingPanel.HoverDelay + " s on them: " + panel.TipText);
+            yield return Wait(.2);
+            Require(panel.TipText != null, "it stays while the pointer rests there");
         }
         static T Field<T>(object owner, string name) => (T)owner.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(owner);
 

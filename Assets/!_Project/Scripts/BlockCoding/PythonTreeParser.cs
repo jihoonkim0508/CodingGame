@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace CodingGame.BlockCoding
 {
@@ -21,7 +22,11 @@ namespace CodingGame.BlockCoding
     public static class PythonTreeParser
     {
         // available: false for a block this stage has not handed out yet (null: every block).
-        public static List<CodeBlock> Parse(string text, Func<BlockKind, bool> available = null, IDictionary<CodeBlock, int> lines = null)
+        public static List<CodeBlock> Parse(string text, Func<BlockKind, bool> available = null, IDictionary<CodeBlock, int> lines = null) =>
+            Parse(text, out _, available, lines);
+        // function: the name on a first `def name():` line (the Python tab shows the def block's header so), whose body is the
+        // program; null when there is none (lesson codes and hints are stored without it), the program then at the margin.
+        public static List<CodeBlock> Parse(string text, out string function, Func<BlockKind, bool> available = null, IDictionary<CodeBlock, int> lines = null)
         {
             var parser = new Reader { available = available ?? (_ => true), lineOf = lines };
             var raw = (text ?? "").Replace("\r", "").Split('\n');
@@ -35,7 +40,18 @@ namespace CodingGame.BlockCoding
                 for (; at < line.Length && (line[at] == ' ' || line[at] == '\t'); at++) indent += line[at] == '\t' ? 4 : 1;
                 parser.rows.Add((i + 1, indent, line.Substring(at).TrimEnd()));
             }
-            var blocks = parser.Suite(0);
+            function = null;
+            if (parser.rows.Count == 0 || parser.rows[0].indent != 0 || !Regex.IsMatch(parser.rows[0].text, @"^def\b")) return parser.Suite(0);
+            var header = parser.rows[0];
+            var def = Regex.Match(header.text, @"^def\s+([^\W\d]\w*)\s*\(\s*\)\s*:$");
+            if (!def.Success) throw new PythonSyntaxError(header.number, "def 줄은 def 이름(): 모양으로 써요. 예: def robot_1():");
+            function = def.Groups[1].Value;
+            parser.rows.RemoveAt(0);
+            if (parser.rows.Count == 0) return new List<CodeBlock>();
+            if (parser.rows[0].indent == 0) throw new PythonSyntaxError(parser.rows[0].number, "def 아래 줄은 들여써야 해요.");
+            var blocks = parser.Suite(parser.rows[0].indent);
+            if (parser.row < parser.rows.Count)
+                throw new PythonSyntaxError(parser.rows[parser.row].number, parser.rows[parser.row].indent == 0 ? "def 밖에 쓴 줄이에요. def 안에 쓰려면 들여써 주세요." : "들여쓰기가 맞지 않아요. 위의 어느 줄과도 칸이 맞지 않아요.");
             return blocks;
         }
 
@@ -69,7 +85,7 @@ namespace CodingGame.BlockCoding
             public readonly List<(int number, int indent, string text)> rows = new List<(int, int, string)>();
             public Func<BlockKind, bool> available;
             public IDictionary<CodeBlock, int> lineOf;
-            int row;
+            public int row;
             // The line being read: its tokens and the next one's index.
             List<string> tokens; int next; int number;
 
@@ -381,7 +397,7 @@ namespace CodingGame.BlockCoding
                     while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_')) i++;
                     string word = text.Substring(start, i - start);
                     int after = i; while (after < text.Length && text[after] == ' ') after++;
-                    string color = afterEnemy || word == "Enemy" ? "4EC9B0" : Flow.Contains(word) ? "C586C0" : word == "True" || word == "False" ? "569CD6" :
+                    string color = afterEnemy || word == "Enemy" ? "4EC9B0" : Flow.Contains(word) ? "C586C0" : word == "True" || word == "False" || word == "def" ? "569CD6" :
                         after < text.Length && text[after] == '(' ? "DCDCAA" : "9CDCFE";
                     afterEnemy = word == "Enemy" && i < text.Length && text[i] == '.';
                     Add(word, color);

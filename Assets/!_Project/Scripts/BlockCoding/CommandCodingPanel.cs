@@ -31,7 +31,7 @@ namespace CodingGame.BlockCoding
         [SerializeField, Tooltip("The def robot_N(): block round the start anchor (Program/DefBlock), its header the name row (TitleBar); it follows the code's size")] CommandBlockShape defBlock;
         [SerializeField, Tooltip("자연어, 블록, 파이썬 (Editor/ModeTabs), in that order; a tab not chosen keeps the prefab's colours")] Button[] modeTabs = Array.Empty<Button>();
         [SerializeField, Tooltip("The chosen tab's fill and text")] Color tabChosen = UITheme.Sky, tabChosenText = UITheme.Ink;
-        [SerializeField, Tooltip("The block list, faded and shut while the Python tab is up")] CanvasGroup library;
+        [SerializeField, Tooltip("The block list, hidden while the Python tab is up (the code area takes its room)")] CanvasGroup library;
         [SerializeField, Tooltip("The Python tab's page over the code area (Editor/PythonInput). Its own text is clear (it places the caret and the selection); the layers on it are the current line's band, the coloured copy, the line numbers and the underlines")] TMP_InputField pythonInput;
         [SerializeField] Image currentLine;
         [SerializeField] TMP_Text coloured, lineNumbers;
@@ -926,6 +926,7 @@ namespace CodingGame.BlockCoding
         }
 
         RectTransform workspace;
+        float? codeLeft;
         bool tabsOn;
         Color[] tabIdle, tabIdleText;
         // The tabs at the right end of the 코딩 작업 공간 header (the prefab's Editor/ModeTabs, in the order of CodingMode) start
@@ -988,13 +989,21 @@ namespace CodingGame.BlockCoding
             bool python = Mode == CodingMode.Python;
             if (workspace) workspace.gameObject.SetActive(!python);
             if (pythonInput) pythonInput.gameObject.SetActive(python);
-            if (library) { library.alpha = python ? .4f : 1; library.interactable = library.blocksRaycasts = !python; }
+            // No block list in the Python tab: the code area takes its room (both are anchored at the same x).
+            if (library)
+            {
+                codeLeft ??= definitionPanel.offsetMin.x;
+                library.gameObject.SetActive(!python);
+                if (library.transform.parent.Find("Subtitle") is Transform heading) heading.gameObject.SetActive(!python); // its 블록 인벤토리 title
+                definitionPanel.offsetMin = new Vector2(python ? ((RectTransform)library.transform).offsetMin.x : codeLeft.Value, definitionPanel.offsetMin.y);
+            }
             if (python)
             {
                 bool kept = History.pythonRecord != null && History.pythonRecordCommit == History.CommitNumber;
                 // The hidden blocks hold the commit, so the robot and the stock follow the code being typed.
                 if (program.LooseRoots().Any()) LoadSilently(History.commit);
-                if (kept) ShowPython(History.pythonRecord, History.pythonCaret);
+                // A rename in a block tab leaves the commit as it was: the kept text's def line takes the new name.
+                if (kept) ShowPython(System.Text.RegularExpressions.Regex.Replace(History.pythonRecord, @"^def\s+\w+", _ => "def " + functionName.text), History.pythonCaret);
                 else ShowCommitText();
                 Changed();
                 ReadPython(); // its underline and status line
@@ -1079,10 +1088,13 @@ namespace CodingGame.BlockCoding
             }
         }
         public IReadOnlyList<Button> GutterMarks => gutterMarks.Where(b => b.gameObject.activeSelf).ToList();
+        // The commit under the def block's header line, one indent in (ReadPython takes the name back from it).
         void ShowCommitText()
         {
-            pythonLines = new Dictionary<CodeBlock, int>();
-            ShowPython(PythonTreeCompiler.Print(History.commit, pythonLines), 0);
+            var lines = new Dictionary<CodeBlock, int>();
+            string body = PythonTreeCompiler.Print(History.commit, lines);
+            pythonLines = lines.ToDictionary(p => p.Key, p => p.Value + 1);
+            ShowPython("def " + functionName.text + "():\n" + (body.Length == 0 ? "    " : System.Text.RegularExpressions.Regex.Replace(body, "(?m)^(?=.)", "    ")), 0);
             SyntaxError = null;
         }
         void ShowPython(string text, int caret)
@@ -1111,8 +1123,10 @@ namespace CodingGame.BlockCoding
             var lines = new Dictionary<CodeBlock, int>();
             try
             {
-                var parsed = PythonTreeParser.Parse(pythonInput.text, kind => IsAvailable?.Invoke(kind) ?? true, lines);
+                var parsed = PythonTreeParser.Parse(pythonInput.text, out string function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
                 SyntaxError = null; pythonLines = lines;
+                // The def line renames the def block (not the team board's fixed team_board); a text without it keeps the name.
+                if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); CommandBlockView.FitInput(functionName, 80); }
                 if (SameBlocks(parsed, History.commit)) { History.commit = parsed; Changed(); }
                 else
                 {
@@ -1420,10 +1434,13 @@ namespace CodingGame.BlockCoding
         public string TipText => tip && tip.gameObject.activeSelf ? tipText : null;
 
         string hoverMessage;
+        TMP_SelectionCaret pythonCaret;
         void Update()
         {
             CompletionWasOpen = false;
             if (Mode != CodingMode.Python || !pythonInput || !pythonInput.gameObject.activeInHierarchy) return;
+            // TMP makes its caret (selection too) the text area's first child, under the text's opaque current-line band: last, it shows.
+            if (!pythonCaret && (pythonCaret = pythonInput.textViewport.GetComponentInChildren<TMP_SelectionCaret>(true))) pythonCaret.transform.SetAsLastSibling();
             if (pendingInsert != null)
             {
                 string insert = pendingInsert; pendingInsert = null;
@@ -1447,24 +1464,26 @@ namespace CodingGame.BlockCoding
             savedCaret = pythonInput.caretPosition;
             if (paintedCaret != pythonInput.caretPosition || currentLine.enabled != pythonInput.isFocused) PlaceCurrentLine();
             if (pythonDirty && Time.unscaledTime - pythonEdited >= ReadDelay) ReadPython();
-            // The message for the line under the pointer.
             var mouse = UnityEngine.InputSystem.Mouse.current;
-            if (mouse == null) return;
-            var camera = pythonInput.GetComponentInParent<Canvas>().rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : pythonInput.GetComponentInParent<Canvas>().rootCanvas.worldCamera;
-            Vector2 pointer = mouse.position.ReadValue();
-            string message = null; Vector3 where = default;
-            if (RectTransformUtility.RectangleContainsScreenPoint(pythonInput.textViewport, pointer, camera))
-            {
-                int line = TMP_TextUtilities.FindIntersectingLine(pythonInput.textComponent, pointer, camera);
-                if (line >= 0 && (message = LineProblem(line + 1)) != null)
-                {
-                    var info = pythonInput.textComponent.textInfo.lineInfo[line];
-                    where = pythonInput.textComponent.rectTransform.TransformPoint(new Vector3(pythonInput.textComponent.rectTransform.rect.xMin, info.descender - 6));
-                }
-            }
+            if (mouse != null) HoverPython(mouse.position.ReadValue());
+        }
+        // The message for the underlined characters under the pointer once it has rested on them HoverDelay; it goes when the
+        // pointer leaves them (play feedback: the whole line's width, at once, was too wide).
+        public const float HoverDelay = .5f;
+        int hoverLine; float hoverSince;
+        void HoverPython(Vector2 pointer)
+        {
+            var root = pythonInput.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+            int line = 0;
+            if (squiggles && RectTransformUtility.RectangleContainsScreenPoint(pythonInput.textViewport, pointer, camera) &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(squiggles.rectTransform, pointer, camera, out var local)) line = squiggles.LineAt(local);
+            if (line != hoverLine) { hoverLine = line; hoverSince = Time.unscaledTime; }
+            string message = line > 0 && Time.unscaledTime - hoverSince >= HoverDelay ? LineProblem(line) : null;
             if (message == hoverMessage) return;
             hoverMessage = message;
-            if (message != null) { StopBubble(); ShowTip(message, where, SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message))); }
+            // Beside the line, as its ! shows it: under the pointer it would cover the characters pointed at.
+            if (message != null) { StopBubble(); ShowTip(message, BesideLine(line), SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message))); }
             else if (bubble == null) ShowTip(null, default);
         }
     }

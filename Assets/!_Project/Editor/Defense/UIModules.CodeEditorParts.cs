@@ -184,7 +184,8 @@ namespace CodingGame.Defense.Editor
             input.restoreOriginalTextOnEscape = false;
             input.resetOnDeActivation = false;
             input.caretWidth = 2; input.customCaretColor = true; input.caretColor = Color.white;
-            input.selectionColor = UITheme.Hex(0x264F78);
+            // Drawn over the coloured text (the panel puts the caret's mesh last, over the current line's band): 60% shows #264F78 on the page.
+            input.selectionColor = new Color(0.16993465f, 0.4379085f, 0.70588237f, .6f);
             var area = input.textViewport;
             area.offsetMin = new Vector2(8, 16); area.offsetMax = new Vector2(-22, -16);
             foreach (var text in new[] { input.textComponent, input.placeholder as TMP_Text })
