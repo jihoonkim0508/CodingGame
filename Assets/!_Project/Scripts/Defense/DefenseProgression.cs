@@ -21,6 +21,13 @@ namespace CodingGame.Defense
         // the player has) and a kill gives (-1: DefenseProgression.coinsPerKill).
         public RobotStock[] rewardRobots = Array.Empty<RobotStock>();
         public int startCoins = -1, coinsPerKill = -1;
+        // GameData/Hint.md: the code the editor's hint button shows this wave, per robot (hintRanged by placement order,
+        // A, B, C; a robot past the list gets the last). Empty: no hint, no button.
+        public string hintMelee = "", hintTank = "", hintBoard = "";
+        public string[] hintRanged = Array.Empty<string>();
+        // The hint of the n-th placed (from 0) robot of the role.
+        public string Hint(RobotRole role, int n) => (role == RobotRole.Melee ? hintMelee : role == RobotRole.Tank ? hintTank :
+            hintRanged == null || hintRanged.Length == 0 ? "" : hintRanged[Math.Min(n, hintRanged.Length - 1)]) ?? "";
     }
     [Serializable] public sealed class DefenseProgression
     {
@@ -47,7 +54,8 @@ namespace CodingGame.Defense
                 blocks=l.blocks.Select(b=>new BlockStock {kind=b.kind,count=b.count}).ToArray(),
                 rewards=l.rewards.Select(b=>new BlockStock {kind=b.kind,count=b.count}).ToArray(),
                 rewardRobots=(l.rewardRobots??Array.Empty<RobotStock>()).Select(r=>new RobotStock {role=r.role,count=r.count}).ToArray(),
-                startCoins=l.startCoins,coinsPerKill=l.coinsPerKill}).ToArray()
+                startCoins=l.startCoins,coinsPerKill=l.coinsPerKill,
+                hintMelee=l.hintMelee,hintTank=l.hintTank,hintBoard=l.hintBoard,hintRanged=(l.hintRanged??Array.Empty<string>()).ToArray()}).ToArray()
         };
         // The longest stage: Stage 4 has ten waves.
         public const int MaxWaves = 10;

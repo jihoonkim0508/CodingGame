@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace CodingGame.Defense.Editor
 {
-    // The 예제 힌트 pictures (play feedback: text code was hard to read): every lesson's hint code built as blocks in the real
+    // The 예제 힌트 pictures (play feedback: text code was hard to read): every wave's hint code (GameData/Hint.md) built as blocks in the real
     // code editor and photographed in the 블록 and the 자연어 tab, Resources/TutorialHints/hint_<code hash>.png and
     // hint_<code hash>_natural.png (DefenseCodeEditor.HintPicture). Rerun after a hint code changes; until then that hint shows
     // as coloured text. A code that cannot be built as blocks is logged and the run fails (exit 1). Plays the Defense scene,
@@ -25,11 +25,14 @@ namespace CodingGame.Defense.Editor
         [MenuItem("Tools/Develop/예제 힌트 그림 만들기")]
         public static void Make()
         {
-            var codes = DevTest.Lessons.SelectMany(l => l.steps).Select(s => s.hintCode).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToArray();
+            var codes = Codes();
             Directory.CreateDirectory(Folder);
             made.Clear(); run.Clear(); failed = false; run.Push(Shoot(codes));
             EditorApplication.update += Tick;
         }
+        // Every hint code of the campaign (GameData/Hint.md, applied: each wave's code per robot and the team board's).
+        public static string[] Codes() => AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>("Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset").progression.lessons
+            .SelectMany(l => new[] { l.hintMelee, l.hintTank, l.hintBoard }.Concat(l.hintRanged)).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToArray();
         static void Tick()
         {
             try

@@ -12,7 +12,10 @@ static class GameDataCheck
     // Award.md against the lessons' code (LessonCodes): a session started at each wave as the game starts it (the stock the
     // earlier clears gave, DefenseSimulation's own carry-over between stages) has every block and robot the wave's taught
     // code uses, and from Stage 2 on a clear hands out no block the next wave's code does not use.
-    static void Unlocks(GameDataTables real)
+    // hints: the same for GameData/Hint.md's code (the hint button's, per wave and robot) instead: every wave has a row, its
+    // code reads back, uses only what is unlocked by then and names no robot the player does not have; at a lesson wave (an
+    // odd wave before the stage's last) the robot the lesson teaches gets the lesson's code.
+    static void Unlocks(GameDataTables real, bool hints = false)
     {
         RobotStock[] Robots(GameDataTables.Award a) => a.Robots.Select(r => new RobotStock { role = r.role, count = r.count }).ToArray();
         BlockStock[] Blocks(GameDataTables.Award a) => a.Blocks.Select(b => new BlockStock { kind = b.kind, count = b.count }).ToArray();
@@ -32,6 +35,19 @@ static class GameDataCheck
                     Routes = new[] { new Route(new[] { new System.Numerics.Vector2(-10, 0), new System.Numerics.Vector2(10, 0) }, 1) },
                     Waves = Enumerable.Range(0, wave).Select(_ => new[] { new SpawnGroup { Enemy = new EnemySpec(), Count = 1, Interval = 1 } }).ToArray() });
                 var plan = LessonCodes.At(stage, wave);
+                if (hints)
+                {
+                    Require(real.Hints.TryGetValue((stage, wave), out var hint), $"Hint.md: no row for {stage}-{wave}");
+                    Require(hint.Melee != null, $"Hint.md {stage}-{wave}: the melee robot has no hint");
+                    Require(sim.RobotAvailable(RobotRole.Ranged) == (hint.Ranged?.Length ?? 0), $"Hint.md {stage}-{wave}: {sim.RobotAvailable(RobotRole.Ranged)} shooters in stock, {hint.Ranged?.Length ?? 0} with a hint");
+                    // A robot whose taught code changes at this wave (its lesson; a free wave's given code) gets that code.
+                    var last = wave > 1 ? LessonCodes.At(stage, wave - 1) : stage > 1 ? LessonCodes.At(stage - 1, LessonCodes.Waves(stage - 1)) : new LessonCodes.Plan();
+                    if (wave % 2 == 1 && wave < LessonCodes.Waves(stage))
+                        Require((plan.Melee == last.Melee || hint.Melee == plan.Melee) && (plan.Tank == last.Tank || hint.Tank == plan.Tank) && (plan.Board == last.Board || hint.Board == plan.Board) &&
+                            (hint.Ranged ?? new string[0]).Select((c, n) => plan.For(RobotRole.Ranged, n) == last.For(RobotRole.Ranged, n) || c == plan.For(RobotRole.Ranged, n)).All(same => same),
+                            $"Hint.md {stage}-{wave}: the robot this lesson teaches is hinted the code the lesson teaches (LessonCodes)");
+                    plan = hint;
+                }
                 var used = new System.Collections.Generic.HashSet<BlockKind>();
                 // The team board's names, shared by every robot's code; each code reads back as the Python it was written as.
                 PythonTreeCompiler.Shared shared = null;
@@ -50,11 +66,12 @@ static class GameDataCheck
                 }
                 // What the clear before this wave gave (the stage before's last clear for a stage's first wave).
                 var before = wave > 1 ? real.Awards.Single(a => a.Stage == stage && a.Wave == wave - 1) : stage > 1 ? real.Awards.Single(a => a.Stage == stage - 1 && a.Wave == LessonCodes.Waves(stage - 1)) : start;
-                if (stage > 1 && !(stage == 2 && wave == 1))
+                if (!hints && stage > 1 && !(stage == 2 && wave == 1))
                     foreach (var (kind, _) in before.Blocks)
                         Require(used.Contains(DefenseProgression.Canonical(kind)), $"{stage}-{wave}: the clear before it gives {DefenseProgression.Label(kind)}, which this wave's code does not use");
             }
-        Console.WriteLine($"GameData unlocks: {waves} waves, each wave's stock covers its taught code and each clear gives only what the next wave uses");
+        Console.WriteLine(hints ? $"GameData hints: {waves} waves, every robot's hint code reads back as written and uses only the blocks and robots owned by then"
+            : $"GameData unlocks: {waves} waves, each wave's stock covers its taught code and each clear gives only what the next wave uses");
     }
     // The campaign's rules scale no enemy: Balance.md's health and speed are the game's (they were multiplied by a stage and
     // wave curve the table did not show).
@@ -100,15 +117,21 @@ static class GameDataCheck
             data.Warnings.Any(w => w.Contains("마지막 출현 4")) && data.Warnings.Any(w => w.StartsWith("12줄") && w.Contains("처치 코인 20")), "derived columns: " + string.Join(" / ", data.Warnings));
         string fixedAward = GameDataTables.FixTimes(award);
         Require(fixedAward == award.Replace("근접 로봇 x 2", "근접 로봇 × 2").Replace("값 X1", "값 ×1"), "x → × touches the count signs only: " + fixedAward);
+        // Hint.md: a row's cells name the codes under `### name`; an unknown name and a code that does not parse are errors.
+        var hinted = GameDataTables.Parse(award, balance, 1.2f, "| S-W | 근접 로봇 | 원거리 로봇 A | 원거리 로봇 B | 탱커 로봇 | 팀 보드 |\n|:-:|:-:|:-:|:-:|:-:|:-:|\n| 1-1 | 베기 | 쏘기 | - | 없는 코드 | - |\n\n" +
+            "### 베기\n\n```python\nwhile True:\n    slash()\n```\n\n### 쏘기\n```python\nshoot(\n```\n");
+        Require(hinted.Hints[(1, 1)].Melee == "while True:\n    slash()" && hinted.Hints[(1, 1)].Ranged.Length == 1 && hinted.Hints[(1, 1)].Tank == null && hinted.Hints[(1, 1)].Board == null &&
+            hinted.Errors.Count(e => e.StartsWith("Hint.md")) == 2 && hinted.Errors.Any(e => e.Contains("없는 코드")) && hinted.Errors.Any(e => e.Contains("'쏘기'")), "hint rows and their errors: " + string.Join(" / ", hinted.Errors));
         Require(GameDataTables.FixTimes("Level x 2 없음\n| a | max2 | box x |\n") == "Level x 2 없음\n| a | max2 | box x |\n", "x outside tables or inside names kept");
         // The real files parse without errors.
         string root = Path.Combine(AppContext.BaseDirectory, "../../../../../GameData");
         if (Directory.Exists(root))
         {
-            var real = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "Award.md")), File.ReadAllText(Path.Combine(root, "Balance.md")), 1.2f);
+            var real = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "Award.md")), File.ReadAllText(Path.Combine(root, "Balance.md")), 1.2f, File.ReadAllText(Path.Combine(root, "Hint.md")));
             Require(real.Errors.Count == 0, "GameData errors: " + string.Join(" / ", real.Errors));
             Console.WriteLine("GameData: " + real.Awards.Count + " award rows, " + real.Groups.Count + " groups, warnings: " + (real.Warnings.Count == 0 ? "none" : string.Join(" / ", real.Warnings)));
             Unlocks(real);
+            Unlocks(real, true);
             Unscaled(Path.Combine(root, "../Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset"));
         }
         Console.WriteLine("GameData checks passed");

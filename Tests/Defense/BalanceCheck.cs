@@ -64,7 +64,7 @@ static class BalanceCheck
                 field.Robots.Add((Enum.Parse<RobotRole>(robot.Substring(0, robot.IndexOf('@'))), P(robot.Substring(robot.IndexOf('@') + 1))));
             fields[(int.Parse(sw[0]), int.Parse(sw[1]))] = field;
         }
-        var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "GameData/Award.md")), File.ReadAllText(Path.Combine(root, "GameData/Balance.md")), 1.2f);
+        var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "GameData/Award.md")), File.ReadAllText(Path.Combine(root, "GameData/Balance.md")), 1.2f, File.ReadAllText(Path.Combine(root, "GameData/Hint.md")));
         var enemies = data.Groups.Select(g => g.Enemy).Distinct().ToList();
         var profiles = new[] { "Warrior", "Shooter", "Tank" }.Select(a => Stats<RobotSpec>(root, a)).ToArray(); // by RobotRole
         foreach (var stats in data.Robots) { var p = profiles[(int)stats.Role]; p.damage = stats.Damage; p.interval = stats.Interval; p.range = stats.Range; }
@@ -87,8 +87,9 @@ static class BalanceCheck
         var Unfelt = new HashSet<(int, int)> { (2, 5), (4, 9) };
 
         // One stage played through; a line per wave: leaks/enemies, the core, seconds. Stops at a defeat.
-        // beforeAt: the wave fought on the code before it (the run ends after it); 0 for none.
-        List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase, float boss)> Play(int stage, bool levels, int beforeAt = 0)
+        // beforeAt: the wave fought on the code before it (the run ends after it); 0 for none. hints: every robot on its
+        // hint code (GameData/Hint.md) instead of the taught code.
+        List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase, float boss)> Play(int stage, bool levels, int beforeAt = 0, bool hints = false)
         {
             var result = new List<(int, int, int, int, double, BattlePhase, float)>();
             if (!fields.ContainsKey((stage, 1))) return result;
@@ -102,7 +103,7 @@ static class BalanceCheck
                 foreach (var gone in sim.Robots.Where(r => !field.Robots.Any(f => f.role == r.Spec.role && Vector2.Distance(f.at, r.Position) < .05f)).ToArray()) sim.RemoveRobot(gone.Id);
                 foreach (var (role, at) in field.Robots.Where(f => !sim.Robots.Any(r => r.Spec.role == f.role && Vector2.Distance(f.at, r.Position) < .05f)))
                     if (sim.Place(profiles[(int)role], (int)role, at, out string error) == null) throw new Exception($"Balance {stage}-{wave}: {role} at {at}: {error}");
-                var plan = LessonCodes.At(stage, wave);
+                var plan = hints ? data.Hints[(stage, wave)] : LessonCodes.At(stage, wave);
                 // The code from before the latest lesson (a lesson wave: the wave before it; a free wave: the wave before the
                 // lesson it follows); a stage's first wave (2-1, 3-1, 4-1) against the stage before's last code.
                 bool before = wave == beforeAt;
@@ -165,7 +166,12 @@ static class BalanceCheck
             Console.WriteLine($"Balance stage {stage}  (leaks/enemies, core left, b: how far the boss got)   taught                +level                code before");
             foreach (var w in taught.Select(t => t.wave).Union(levelled.Select(t => t.wave)).Union(beforeRun.Select(t => t.wave)).OrderBy(x => x))
                 Console.WriteLine($"  {stage}-{w,-2} {(lessonWaves.Contains((stage, w)) ? "학습" : "자유")} {taught.FirstOrDefault(t => t.wave == w).seconds,5:0}s   {Cell(taught, w)}   {Cell(levelled, w)}   {Cell(beforeRun, w)}");
+            // The hint button's code: every robot on its own hint, no level-up, each wave cleared in turn.
+            var hinted = Play(stage, false, 0, true);
+            Console.WriteLine($"  hints (GameData/Hint.md): " + string.Join("  ", hinted.Select(h => $"{stage}-{h.wave} {h.leaks}/{h.total}{(h.phase == BattlePhase.Reward ? "" : " " + h.phase)}")));
             if (Environment.GetEnvironmentVariable("BALANCE_REPORT") != null) continue; // tuning: the table without the checks
+            if (hinted.Count != LessonCodes.Waves(stage) || hinted.Any(h => h.phase != BattlePhase.Reward))
+                throw new Exception($"Balance: {stage}-{hinted.Last().wave} is not cleared by its hint codes (GameData/Hint.md) without a level-up: {hinted.Last().phase}");
             // The lesson runner never levels up: the taught code clears the stage, the boss included (by a margin the b% shows).
             if (taught.Count != LessonCodes.Waves(stage) || taught.Last().phase != BattlePhase.Reward)
                 throw new Exception($"Balance: stage {stage} is not cleared by the taught code without a level-up (stopped at {stage}-{taught.Last().wave}: {taught.Last().phase})");
@@ -181,6 +187,6 @@ static class BalanceCheck
                 if (b.phase != BattlePhase.Defeat && b.leaks < t.leaks + 3)
                     throw new Exception($"Balance: {stage}-{t.wave}'s lesson is not felt: {b.leaks} through on the code before it, {t.leaks} on the taught code");
         }
-        Console.WriteLine("Balance checks passed: every lesson wave clears on its taught code without a level-up and clearly worse on the code before it, every stage clears with and without level-ups");
+        Console.WriteLine("Balance checks passed: every lesson wave clears on its taught code without a level-up and clearly worse on the code before it, every stage clears with and without level-ups, every wave of stages 2 to 4 clears on its hint codes");
     }
 }

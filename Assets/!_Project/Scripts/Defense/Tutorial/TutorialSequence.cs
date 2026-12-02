@@ -59,7 +59,7 @@ namespace CodingGame.Defense
         public string pointerKey;
         [Tooltip("이 단계 시작 시 자동으로 선택할 코드 슬롯. 빈칸을 별도로 누르지 않아도 목록의 블록을 바로 넣을 수 있습니다.")]
         public string autoSelectSlot;
-        [Tooltip("편집기 힌트 버튼에 보여 줄 코드. 비우면 힌트 버튼을 숨깁니다.")]
+        [Tooltip("이 수업이 가르치는 정답 코드(검사용). 힌트 버튼의 코드는 GameData/Hint.md에서 옵니다.")]
         [TextArea(2, 6)] public string hintCode;
         [Tooltip("이 시간(초) 동안 완료하지 못하면 화살표를 띄웁니다. 0이면 바로.")]
         [Min(0)] public float pointerDelay;

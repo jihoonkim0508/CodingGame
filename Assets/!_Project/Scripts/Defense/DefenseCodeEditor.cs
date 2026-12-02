@@ -55,7 +55,7 @@ namespace CodingGame.Defense
             view.ClearClicked += RestoreAutomatic;
             view.HintClicked += ToggleHint;
             panel.ModeChanged += ShowHint;
-            SetHint(null);
+            ShowHint();
             panel.UseModeTabs();
             view.Show(false);
         }
@@ -76,7 +76,7 @@ namespace CodingGame.Defense
             if (drafts.TryGetValue(id, out var history)) panel.LoadHistory(history);
             else panel.LoadProgram(robot.Program?.Name ?? "robot_" + id, robot.Program?.CopyBlocks() ?? Array.Empty<CodeBlock>());
             panel.ShowCategory(1); panel.RefreshPalette();
-            ShowHint(); // this robot's own hint
+            view.ShowHintPopup(false); ShowHint(); // this robot's own hint, closed until asked for
             if (panel.IsApplied) panel.ShowMessage("자동 적용됨 · Ctrl+Z 실행 취소 · Ctrl+Y 다시 실행");
         }
         // The team board in the same editor: its def row reads team_board (fixed), and its code compiles as the board's lines.
@@ -93,7 +93,7 @@ namespace CodingGame.Defense
             else panel.LoadProgram("team_board", sim.Board.Blocks);
             panel.SetNameEditable(false);
             panel.ShowCategory(0); panel.RefreshPalette();
-            SetHint(null);
+            view.ShowHintPopup(false); ShowHint(); // the board's own hint
             panel.ShowMessage("팀 보드 · 웨이브가 시작할 때 한 번 실행 · 여기 만든 변수(jobs = [])는 모든 로봇의 코드에서 같은 것이에요");
         }
         string Apply(string name, IReadOnlyList<CodeBlock> blocks)
@@ -130,20 +130,10 @@ namespace CodingGame.Defense
             editingId = 0; editingSession = null;
             if (resume && wasOpen) battle.ReportTutorialAction("Editor.Close", "TargetClicked", "EditorClosed");
         }
-        // Code shown by the hint button; null or empty hides the button. earlier: the hint codes before it in play order. The
-        // robot being edited gets the last of them that uses its own action (play feedback: in 2-7 the warrior was shown the
-        // shooter's shoot(enemy) code), in the form of the tab: in 블록 and 자연어 a picture of its blocks in that tab when
-        // TutorialHintPictures has made one (text code read hard), else and in 파이썬 the code as coloured Python text.
-        string[] hints = Array.Empty<string>();
-        public void SetHint(string code, IEnumerable<string> earlier = null)
-        {
-            if (!view) return;
-            bool any = !string.IsNullOrWhiteSpace(code);
-            view.ShowHintButton(any);
-            hints = any ? (earlier ?? Enumerable.Empty<string>()).Where(c => !string.IsNullOrWhiteSpace(c)).Append(code).ToArray() : Array.Empty<string>();
-            ShowHint();
-            view.ShowHintPopup(false);
-        }
+        // The hint button's code: this wave's best code for the robot being edited (or the team board), from GameData/Hint.md
+        // (WaveLesson.Hint; a shooter's by its place among the shooters: Stage 4's one job each). No code: no button. In the
+        // form of the tab: in 블록 and 자연어 a picture of its blocks in that tab when TutorialHintPictures has made one (text
+        // code read hard), else and in 파이썬 the code as coloured Python text. A lesson's step may lock the click.
         void ToggleHint()
         {
             if (!battle.TutorialAllows(TutorialKeys.Hint)) return;
@@ -155,20 +145,13 @@ namespace CodingGame.Defense
         {
             get
             {
-                var robot = IsOpen && HasCurrentSession ? editingSession.FindRobot(editingId) : null;
-                var action = robot == null ? (BlockKind?)null : DefenseProgression.ActionBlock(robot.Spec.NativeAction);
-                string call = action == null ? null : PythonTreeCompiler.Method(action.Value) + "(";
-                // The robot's hints: those with its action call; a tank's also those with no robot's call (4-5's scout).
-                // Of those, the one sharing the most lines with its own code (Stage 4's shooters run one job each), the
-                // latest on a tie.
-                bool scout = robot?.Spec.role == RobotRole.Tank;
-                var own = new HashSet<string>(Lines(robot?.Program?.Source));
-                return hints.Where(c => call != null && (c.Contains(call) || scout && !new[] { "slash(", "shoot(", "block(" }.Any(c.Contains)))
-                    .Select((c, i) => (c, i)).OrderBy(h => Lines(h.c).Count(own.Contains)).ThenBy(h => h.i).Select(h => h.c).LastOrDefault()
-                    ?? hints.LastOrDefault() ?? "";
+                var lesson = IsOpen && HasCurrentSession ? editingSession.Lesson : null;
+                if (lesson == null) return "";
+                if (editingId == DefenseSimulation.BoardId) return lesson.hintBoard ?? "";
+                var robot = editingSession.FindRobot(editingId);
+                return robot == null ? "" : lesson.Hint(robot.Spec.role, editingSession.Robots.Count(r => r.Spec.role == robot.Spec.role && r.Id < robot.Id));
             }
         }
-        static IEnumerable<string> Lines(string code) => (code ?? "").Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0);
         // The picture's Resources path for a hint code in a block tab (TutorialHintPictures saves it there): named by the code
         // itself, so an edited hint shows as text until the pictures are made again rather than as an old picture.
         public static string HintPicture(string code, CodingMode mode)
@@ -181,9 +164,11 @@ namespace CodingGame.Defense
         {
             if (!view) return;
             string code = HintCode;
+            view.ShowHintButton(code.Length > 0);
+            if (code.Length == 0) view.ShowHintPopup(false);
             var mode = panel ? panel.Mode : CodingMode.Block;
             var sprite = code.Length > 0 && mode != CodingMode.Python ? Resources.Load<Sprite>(HintPicture(code, mode)) : null;
-            view.SetHint(code, sprite, IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
+            view.SetHint(code, sprite, EditingBoard ? "예제 힌트 · 팀 보드" : IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
         }
         // Empties a robot's code; through the editor when it is open on that robot.
         public void ClearRobotProgram(int id)

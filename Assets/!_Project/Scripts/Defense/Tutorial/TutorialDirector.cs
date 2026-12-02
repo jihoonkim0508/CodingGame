@@ -438,10 +438,6 @@ namespace CodingGame.Defense
                 pendingAutoSlot = true;
                 Editor.Panel.ShowMessage("안내할 값 칸을 찾을 수 없습니다. 필요한 블록을 시작 위치에 연결하고 값 칸을 확인해 주세요.");
             }
-            // The hints met so far in play order (lessons by stage and wave, then this one's earlier steps): the editor picks
-            // the one for the robot it is editing.
-            Editor.SetHint(step.hintCode, sequences.Where(s => s && s.enabled && (s.stage < active.stage || s.stage == active.stage && s.wave < active.wave))
-                .OrderBy(s => s.stage).ThenBy(s => s.wave).SelectMany(s => s.steps).Concat(active.steps.Take(progressStep)).Select(s => s.hintCode));
         }
 
         string TextKey(TutorialStep step, TutorialText text) => active.sequenceId + "/" + step.stepId + "/" + text.textId;
@@ -596,7 +592,6 @@ namespace CodingGame.Defense
             if (view) view.Hide();
             if (alert) alert.Hide();
             if (pointer) pointer.Hide();
-            if (initialized && Editor) Editor.SetHint(null);
         }
 
         #if UNITY_EDITOR
