@@ -95,7 +95,7 @@ namespace CodingGame.BlockCoding
         // same margin right of its code as left.
         bool Card => kind == BlockKind.Def && BodyReveal > 0;
         float CardGap => Card ? CommandCodingPanel.DefGap : 0;
-        public float preferredWidth => Mathf.Max(IsStatement ? 100 : 36, Mathf.Max(LayoutUtility.GetPreferredWidth(header) + 2 * Margin, BodyReveal > 0 ? body.preferredWidth + CommandBlockShape.ControlSpineWidth * (Card ? 2 : 1) : 0));
+        public float preferredWidth => Mathf.Max(IsStatement ? 100 : 36, Mathf.Max(LayoutUtility.GetPreferredWidth(header) + 2 * Margin, BodyReveal > 0 ? body.preferredWidth + (Card ? 2 * CommandCodingPanel.DefInset : CommandBlockShape.ControlSpineWidth) : 0));
         public float flexibleWidth => 0;
         public float minHeight => preferredHeight;
         public float preferredHeight => headHeight + CardGap + (body ? body.preferredHeight * BodyReveal + FooterOverlap : 0);
@@ -278,7 +278,7 @@ namespace CodingGame.BlockCoding
 
         void InputChanged(string value)
         {
-            FitInput(input, MinField);
+            FitInput(input, MinField, Caret);
             if (kind == BlockKind.Variable) RefreshVariableOptions();
             if (kind == BlockKind.DeclareVariable || kind == BlockKind.Def)
             {
@@ -302,7 +302,7 @@ namespace CodingGame.BlockCoding
         // A def's or a call's name set by the panel (a new card's free name, a call following its function's new name).
         internal void SetName(string value)
         {
-            input.SetTextWithoutNotify(value); FitInput(input, MinField);
+            input.SetTextWithoutNotify(value); FitInput(input, MinField, Caret);
             if (kind == BlockKind.Def) RetainedName = value;
         }
         public void SetVariable(string value)
@@ -310,7 +310,7 @@ namespace CodingGame.BlockCoding
             variableName = value;
             if (kind == BlockKind.Variable)
             {
-                input.SetTextWithoutNotify(value + (HasDot ? "." : "")); FitInput(input, MinField);
+                input.SetTextWithoutNotify(value + (HasDot ? "." : "")); FitInput(input, MinField, Caret);
                 RefreshVariableOptions();
             }
         }
@@ -338,15 +338,17 @@ namespace CodingGame.BlockCoding
             RefreshShape();
             LayoutRebuilder.MarkLayoutForRebuild(rect);
         }
-        float MinField => kind == BlockKind.Number ? 16 : 40;
+        // A def's name ends where its `():` starts, as in Python (2026-12-02): little room past the text for the caret.
+        float MinField => kind == BlockKind.Number ? 16 : kind == BlockKind.Def ? 8 : 40;
+        float Caret => kind == BlockKind.Def ? 1 : 4;
         // A typed field as wide as its text (or its placeholder) plus its text area's insets and the caret, at least min (play
         // feedback 3: fields kept their authored widths, a lone 0 in a 94 px box and long names cut off).
-        public static void FitInput(TMP_InputField field, float min)
+        public static void FitInput(TMP_InputField field, float min, float caret = 4)
         {
             if (!field || !field.textComponent || !field.TryGetComponent<LayoutElement>(out var layout)) return;
             string shown = field.text.Length > 0 ? field.text : field.placeholder is TMP_Text hint ? hint.text : "";
             float inset = field.textViewport ? -field.textViewport.sizeDelta.x : 0;
-            float width = Mathf.Ceil(Mathf.Max(min, field.textComponent.GetPreferredValues(shown).x + inset + 4));
+            float width = Mathf.Ceil(Mathf.Max(min, field.textComponent.GetPreferredValues(shown).x + inset + caret));
             if (Mathf.Approximately(layout.preferredWidth, width)) return;
             layout.minWidth = layout.preferredWidth = width;
             LayoutRebuilder.MarkLayoutForRebuild((RectTransform)field.transform);
@@ -362,7 +364,7 @@ namespace CodingGame.BlockCoding
         }
         void RefreshShape()
         {
-            FitInput(input, MinField); FitDropdown(dropdown);
+            FitInput(input, MinField, Caret); FitDropdown(dropdown);
             if (methodArguments) methodArguments.SetActive(Kind == BlockKind.Distance);
             shape.Configure(PythonTreeCompiler.OutputSlot(Kind), body);
             var slot=PythonTreeCompiler.OutputSlot(Kind);
@@ -391,7 +393,7 @@ namespace CodingGame.BlockCoding
                 placeholder.alignment = TextAlignmentOptions.Center;
                 placeholder.margin = Vector4.zero;
             }
-            FitInput(input, MinField);
+            FitInput(input, MinField, Caret);
         }
 
         // Reward/tutorial previews share the editor's geometry and layout, without editing callbacks.
@@ -450,7 +452,7 @@ namespace CodingGame.BlockCoding
         public void SelectOption(int value) { dropdown.value = value; }
         internal void LoadData(CodeBlock data)
         {
-            if (kind == BlockKind.Number || Names) { input.SetTextWithoutNotify(data.Value); FitInput(input, MinField); }
+            if (kind == BlockKind.Number || Names) { input.SetTextWithoutNotify(data.Value); FitInput(input, MinField, Caret); }
             if (kind == BlockKind.DeclareVariable || kind == BlockKind.Def) RetainedName = data.Value;
             if (Choices(kind) is string[] choices) { dropdown.SetValueWithoutNotify(Array.IndexOf(choices, data.Value)); FitDropdown(dropdown); }
             int skip = kind == BlockKind.Def ? data.Arguments.Count : 0; // a def's Arguments are its card's place (the zone's to read)
@@ -458,7 +460,7 @@ namespace CodingGame.BlockCoding
             {
                 bool member = Array.IndexOf(MemberKinds, data.Kind) >= 0;
                 variableName = member ? data.Arguments[0].Value : data.Value;
-                input.SetTextWithoutNotify(variableName + (member ? "." : "")); FitInput(input, MinField);
+                input.SetTextWithoutNotify(variableName + (member ? "." : "")); FitInput(input, MinField, Caret);
                 dropdown.ClearOptions(); dropdown.AddOptions(new List<string> { "메서드 선택" }); dropdown.AddOptions(new List<string>(Methods));
                 dropdown.SetValueWithoutNotify(Array.IndexOf(MemberKinds, data.Kind) + 1);
                 RefreshVariableOptions();
@@ -537,7 +539,7 @@ namespace CodingGame.BlockCoding
             if (body) {
                 float reveal=BodyReveal;
                 // The collapsed strip remains a tutorial/click target at the bottom of the header.
-                float bodyInset = reveal > 0 ? CommandBlockShape.ControlSpineWidth : 24;
+                float bodyInset = reveal > 0 ? Card ? CommandCodingPanel.DefInset : CommandBlockShape.ControlSpineWidth : 24;
                 Place(body.Rect, bodyInset, reveal > 0 ? headHeight + CardGap : headHeight - 8,
                     rect.rect.width - bodyInset - (reveal > 0 ? Card ? bodyInset : 0 : 8), reveal > 0 ? body.preferredHeight * reveal : 8);
                 if(bodyVisibility){bodyVisibility.alpha=reveal;bodyVisibility.blocksRaycasts=!IsPalette&&!readOnlyPreview;}

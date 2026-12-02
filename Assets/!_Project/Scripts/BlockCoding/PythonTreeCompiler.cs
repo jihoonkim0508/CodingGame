@@ -722,7 +722,7 @@ namespace CodingGame.BlockCoding
             BlockKind.Shield => "{적} 의 보호막", BlockKind.Front => "{적} 의 맨 앞 마디", BlockKind.Top => "{적} 의 맨 위 층", BlockKind.Size => "{적} 의 마디 수",
             BlockKind.Reflecting => "{적} 이(가) 반사 중인가?", BlockKind.Left => "{적} 의 왼쪽 가지", BlockKind.Right => "{적} 의 오른쪽 가지",
             BlockKind.WeakPoint => "{적} 의 약점", BlockKind.Role => "{로봇} 의 종류", BlockKind.Pop => "{리스트} 의 맨 앞 꺼내기",
-            BlockKind.Def => "함수 {이름} ( ):", BlockKind.Call => "{이름} 함수 부르기",
+            BlockKind.Def => "함수 {이름}():", BlockKind.Call => "{이름} 함수 부르기",
             _ => null,
         };
         // The words with each slot as 〔slot〕, for the completion list and hints.
