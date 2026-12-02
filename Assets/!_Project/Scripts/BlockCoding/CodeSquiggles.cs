@@ -12,13 +12,30 @@ namespace CodingGame.BlockCoding
     {
         readonly List<(int line, Color color)> marks = new List<(int, Color)>();
         readonly List<(float from, float to, float y, Color color)> waves = new List<(float, float, float, Color)>();
+        // The underlined characters' box per mark, from the text's top-left like the waves: the hover tip shows over them only.
+        readonly List<(int line, Rect box)> boxes = new List<(int, Rect)>();
         public IReadOnlyList<(int line, Color color)> Marks => marks;
+
+        // The underlined line under a point in this graphic's space (it covers the text), 0 when the point is on none.
+        public int LineAt(Vector2 local)
+        {
+            var r = rectTransform.rect; local -= new Vector2(r.xMin, r.yMax);
+            foreach (var (line, box) in boxes) if (box.Contains(local)) return line;
+            return 0;
+        }
+        // The box's middle in this graphic's space, for the checks to point at (null when the line has no underline).
+        public Vector2? BoxCenter(int line)
+        {
+            var r = rectTransform.rect;
+            foreach (var (at, box) in boxes) if (at == line) return box.center + new Vector2(r.xMin, r.yMax);
+            return null;
+        }
 
         // lines count from 1.
         public void Show(TMP_Text text, IEnumerable<(int line, Color color)> lines)
         {
             marks.Clear(); marks.AddRange(lines);
-            waves.Clear();
+            waves.Clear(); boxes.Clear();
             text.ForceMeshUpdate();
             var info = text.textInfo;
             foreach (var (line, color) in marks)
@@ -37,6 +54,8 @@ namespace CodingGame.BlockCoding
                 // Kept from the top-left corner (the text is laid out from there): the rect may be resized before it draws.
                 var corner = text.rectTransform.rect;
                 waves.Add((from - corner.xMin, Mathf.Max(to, from + 16) - corner.xMin, row.descender - 1 - corner.yMax, color));
+                // The line's height down to the wave's bottom (it hangs 1 + 3 under the descender).
+                boxes.Add((line, Rect.MinMaxRect(from - corner.xMin, row.descender - 5 - corner.yMax, Mathf.Max(to, from + 16) - corner.xMin, row.ascender - corner.yMax)));
             }
             SetVerticesDirty();
         }

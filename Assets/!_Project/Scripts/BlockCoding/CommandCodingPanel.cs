@@ -1410,24 +1410,26 @@ namespace CodingGame.BlockCoding
             savedCaret = pythonInput.caretPosition;
             if (paintedCaret != pythonInput.caretPosition || currentLine.enabled != pythonInput.isFocused) PlaceCurrentLine();
             if (pythonDirty && Time.unscaledTime - pythonEdited >= ReadDelay) ReadPython();
-            // The message for the line under the pointer.
             var mouse = UnityEngine.InputSystem.Mouse.current;
-            if (mouse == null) return;
-            var camera = pythonInput.GetComponentInParent<Canvas>().rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : pythonInput.GetComponentInParent<Canvas>().rootCanvas.worldCamera;
-            Vector2 pointer = mouse.position.ReadValue();
-            string message = null; Vector3 where = default;
-            if (RectTransformUtility.RectangleContainsScreenPoint(pythonInput.textViewport, pointer, camera))
-            {
-                int line = TMP_TextUtilities.FindIntersectingLine(pythonInput.textComponent, pointer, camera);
-                if (line >= 0 && (message = LineProblem(line + 1)) != null)
-                {
-                    var info = pythonInput.textComponent.textInfo.lineInfo[line];
-                    where = pythonInput.textComponent.rectTransform.TransformPoint(new Vector3(pythonInput.textComponent.rectTransform.rect.xMin, info.descender - 6));
-                }
-            }
+            if (mouse != null) HoverPython(mouse.position.ReadValue());
+        }
+        // The message for the underlined characters under the pointer once it has rested on them HoverDelay; it goes when the
+        // pointer leaves them (play feedback: the whole line's width, at once, was too wide).
+        public const float HoverDelay = .5f;
+        int hoverLine; float hoverSince;
+        void HoverPython(Vector2 pointer)
+        {
+            var root = pythonInput.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+            int line = 0;
+            if (squiggles && RectTransformUtility.RectangleContainsScreenPoint(pythonInput.textViewport, pointer, camera) &&
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(squiggles.rectTransform, pointer, camera, out var local)) line = squiggles.LineAt(local);
+            if (line != hoverLine) { hoverLine = line; hoverSince = Time.unscaledTime; }
+            string message = line > 0 && Time.unscaledTime - hoverSince >= HoverDelay ? LineProblem(line) : null;
             if (message == hoverMessage) return;
             hoverMessage = message;
-            if (message != null) { StopBubble(); ShowTip(message, where, SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message))); }
+            // Beside the line, as its ! shows it: under the pointer it would cover the characters pointed at.
+            if (message != null) { StopBubble(); ShowTip(message, BesideLine(line), SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message))); }
             else if (bubble == null) ShowTip(null, default);
         }
     }
