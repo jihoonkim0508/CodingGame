@@ -85,7 +85,7 @@ namespace CodingGame.Defense.Editor
                 case 7:
                     if (!Waited(10)) return;
                     Note($"after retry: {sim.Phase}, wave {sim.WaveIndex + 1}, robots {sim.Robots.Count}, core {sim.BaseHealth}, status '{battle.StatusMessage}'");
-                    Expect(sim.Phase == BattlePhase.Ready && sim.WaveIndex == 3 && sim.Robots.Count == 1 && sim.BaseHealth == sim.Setup.BaseHealth, "retry restores wave 4, its robot and the core");
+                    Expect(sim.Phase == BattlePhase.Ready && sim.WaveIndex == 6 && sim.Robots.Count == 1 && sim.BaseHealth == sim.Setup.BaseHealth, "retry restores wave 7, its robot and the core");
                     battle.StartBattle(); hud.ToggleMenu(); Step = 8; break;
                 case 8:
                     if (!Waited(10)) return;
