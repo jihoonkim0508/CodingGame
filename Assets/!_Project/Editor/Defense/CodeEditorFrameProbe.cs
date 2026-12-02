@@ -68,7 +68,7 @@ namespace CodingGame.Defense.Editor
             enum State { Closed, OpenIdle, DragMoving, DragStill, Done }
             static readonly string[] StateNames = { "편집기 닫힘 (전투 화면만)", "편집기 열림, 가만히", "블록 드래그, 포인터 이동", "블록 드래그, 포인터 정지" };
             static readonly string[] Wanted = { "PlayerLoop", "Update.ScriptRunBehaviourUpdate", "PreLateUpdate.ScriptRunBehaviourLateUpdate",
-                "PostLateUpdate.PlayerUpdateCanvases", "Layout", "Canvas.BuildBatch", "RenderPlayModeViewCameras", "GC.Collect" };
+                "PostLateUpdate.PlayerUpdateCanvases", "Layout", "Canvas.BuildBatch", "RenderPlayModeViewCameras", "Inl_Forward+ Setup", "GC.Collect" };
             sealed class Frame { public State state; public float[] marks; public long gcBytes, gcCount; public int previews, rebuilds; public double dragMs; }
             readonly List<(string name, ProfilerRecorder rec)> recs = new List<(string, ProfilerRecorder)>();
             ProfilerRecorder gcBytes, gcCount;
@@ -139,6 +139,12 @@ namespace CodingGame.Defense.Editor
                     current.marks = recs.Select(r => r.rec.LastValue / 1e6f).ToArray();
                     current.gcBytes = gcBytes.LastValue; current.gcCount = gcCount.LastValue;
                     if (rebuilds) rebuilds.frames.TryGetValue(Time.frameCount - 1, out current.rebuilds);
+                    // The call trees of a state's first two frames over 16 ms (the profiler's newest frame is the one just ended).
+                    if (recs.Count > 0 && current.marks[0] > 16 && frames.Count(f => f.state == state && f.marks[0] > 16) < 2)
+                    {
+                        int last = ProfilerDriver.lastFrameIndex;
+                        if (last >= 0) ProfileTree.Append(trees, last, current.marks[0], " · 느린 프레임 · " + StateNames[(int)state], .5f);
+                    }
                     frames.Add(current); current = null;
                 }
                 if (state == State.Done) return;
@@ -174,7 +180,13 @@ namespace CodingGame.Defense.Editor
                         panel.SetMode(CodingMode.Block);
                         panel.LoadProgram("robot_1", PythonTreeParser.Parse(LessonCodes.Code43).ToArray());
                         rebuilds = panel.Program.gameObject.AddComponent<RebuildCount>();
-                        notes.AppendLine("편집기 코드: 4-3 (" + panel.Program.AllBlocks().Count() + "블록, 줄 " + LessonCodes.Code43.Split('\n').Length + ")");
+                        // What one layout of the whole program costs (each preview pass used to force two).
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(panel.Program.Rect);
+                        long bytes = GC.GetAllocatedBytesForCurrentThread();
+                        var watch = System.Diagnostics.Stopwatch.StartNew();
+                        for (int i = 0; i < 20; i++) LayoutRebuilder.ForceRebuildLayoutImmediate(panel.Program.Rect);
+                        notes.AppendLine("편집기 코드: 4-3 (" + panel.Program.AllBlocks().Count() + "블록, 줄 " + LessonCodes.Code43.Split('\n').Length + ") · 프로그램 레이아웃 1회 " +
+                            $"{watch.Elapsed.TotalMilliseconds / 20:0.00}ms, GC {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 20}B");
                         break;
                     case State.OpenIdle:
                         state = State.DragMoving;
