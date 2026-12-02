@@ -85,10 +85,11 @@ namespace CodingGame.BlockCoding
         RectTransform titleBar;
         TMP_Text defWord;
         float defMouth;
-        // DefGap: the card's room between its header band and the code (2026-12-02 function card).
-        public const float DefHeader = 52, DefEmptyMouth = 52, DefGap = 14;
+        // DefGap and DefInset: the card's room between its header band and the code, and left and right of the code; small, so
+        // the code starts at the card's top-left (2026-12-02).
+        public const float DefHeader = 52, DefEmptyMouth = 52, DefGap = 8, DefInset = 8;
         // The def block's top-left in the program's units: its side margin and header round the start anchor.
-        public static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-CommandBlockShape.ControlSpineWidth, DefHeader + DefGap);
+        public static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-DefInset, DefHeader + DefGap);
         public CommandWorkspace Workspace { get; private set; }
         public RectTransform DefBlock => defBlock ? defBlock.rectTransform : null;
         internal sealed class Draft
@@ -165,8 +166,8 @@ namespace CodingGame.BlockCoding
             if (string.IsNullOrWhiteSpace(functionName.text)) functionName.SetTextWithoutNotify("f" + nextName++);
             pythonPreview.richText = false;
             // The def name's box follows what is typed, like the blocks' fields.
-            functionName.onValueChanged.AddListener(_ => { RenameFunction(null, ownName, functionName.text); CommandBlockView.FitInput(functionName, 80); Changed(); });
-            CommandBlockView.FitInput(functionName, 80);
+            functionName.onValueChanged.AddListener(_ => { RenameFunction(null, ownName, functionName.text); RefreshFunctionNameSize(); Changed(); });
+            RefreshFunctionNameSize();
             program.Bind(this, null);
             SetUpDef();
             var scroll = program.GetComponentInParent<ScrollRect>(true);
@@ -270,7 +271,7 @@ namespace CodingGame.BlockCoding
             var chain = program.StartChainSize();
             float mouth = Mathf.Max(DefEmptyMouth, chain.y);
             defMouth = Mathf.Abs(defMouth - mouth) < .5f ? mouth : Mathf.Lerp(defMouth, mouth, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 25));
-            float width = Mathf.Max(LayoutUtility.GetPreferredWidth(titleBar) + 28, 2 * CommandBlockShape.ControlSpineWidth + Mathf.Max(160, chain.x));
+            float width = Mathf.Max(LayoutUtility.GetPreferredWidth(titleBar) + 28, 2 * DefInset + Mathf.Max(160, chain.x));
             var size = new Vector2(width, DefHeader + DefGap + defMouth + CommandBlockShape.ControlFooterHeight);
             if (defBlock.rectTransform.sizeDelta == size) return;
             CommandBlockView.Place(defBlock.rectTransform, DefOrigin.x, -DefOrigin.y, size.x, size.y);
@@ -416,7 +417,7 @@ namespace CodingGame.BlockCoding
             try
             {
                 var draft = History.states[History.index];
-                functionName.SetTextWithoutNotify(draft.name); CommandBlockView.FitInput(functionName, 80);
+                functionName.SetTextWithoutNotify(draft.name); RefreshFunctionNameSize();
                 selected = program;
                 program.RestoreDraft(draft.groups);
                 updating = false;
@@ -466,7 +467,7 @@ namespace CodingGame.BlockCoding
             try
             {
                 Initialize(); EndDrag(); updating = true;
-                functionName.SetTextWithoutNotify(name); CommandBlockView.FitInput(functionName, 80); selected = program; program.Load(blocks);
+                functionName.SetTextWithoutNotify(name); RefreshFunctionNameSize(); selected = program; program.Load(blocks);
             }
             finally { updating = false; loading = false; }
             quietProblems = true; HideTip(); // a message of the code that was there goes with it
@@ -564,8 +565,10 @@ namespace CodingGame.BlockCoding
             }
             if (group) reserved += group.padding.horizontal + siblings * group.spacing;
             float available = Mathf.Max(64, title.rect.width - reserved);
-            float width = Mathf.Clamp(Mathf.Ceil(functionName.textComponent.GetPreferredValues(functionName.text).x + 36), 64, available);
-            layout.minWidth = 64;
+            // As wide as the name, its text area's insets and the caret: `():` follows the name as in Python (2026-12-02).
+            float inset = functionName.textViewport ? -functionName.textViewport.sizeDelta.x : 0;
+            float width = Mathf.Min(Mathf.Ceil(functionName.textComponent.GetPreferredValues(functionName.text).x + inset + 1), available);
+            layout.minWidth = width;
             layout.preferredWidth = width;
             layout.flexibleWidth = 0;
             sizedFunctionName = functionName.text;
@@ -1152,7 +1155,7 @@ namespace CodingGame.BlockCoding
                 var parsed = PythonTreeParser.Parse(pythonInput.text, out string function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
                 SyntaxError = null; pythonLines = lines;
                 // The def line renames the def block (not the team board's fixed team_board); a text without it keeps the name.
-                if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); CommandBlockView.FitInput(functionName, 80); }
+                if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); RefreshFunctionNameSize(); }
                 // A function typed here has no card place of its own: it keeps the one its card had in the block tabs.
                 foreach (var def in parsed.Where(b => b.Kind == BlockKind.Def))
                     if (History.commit.FirstOrDefault(b => b.Kind == BlockKind.Def && b.Value == def.Value) is CodeBlock card) def.Arguments.AddRange(card.Arguments.Select(a => new CodeBlock(a.Kind, a.Value)));
