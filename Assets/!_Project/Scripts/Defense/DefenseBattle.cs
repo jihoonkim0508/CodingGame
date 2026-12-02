@@ -538,7 +538,7 @@ namespace CodingGame.Defense
             step.recordedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             step.ui = new PlayUI { selected = selected, editing = open ? codeEditor.EditingId : 0, inventory = inventoryUI.IsOpen,
                 paused = Simulation.Phase == BattlePhase.Paused, reward = Simulation.Phase == BattlePhase.Reward,
-                draftName = open ? codeEditor.Panel.FunctionName : null, draft = open ? PlayLog.Flatten(codeEditor.Panel.Program.StartChain().Select(b => b.Read())) : null };
+                draftName = open ? codeEditor.Panel.FunctionName : null, draft = open ? PlayLog.Flatten(codeEditor.Panel.Program.Read()) : null };
             step.signals = signals.ToArray(); step.completed = completed.ToArray(); step.launched = launched.ToArray();
             sessionRun.live = Simulation.Inputs;
             Recording.Add(step, sessionRun);

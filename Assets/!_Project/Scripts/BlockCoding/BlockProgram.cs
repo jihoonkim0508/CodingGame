@@ -39,7 +39,10 @@ namespace CodingGame.BlockCoding
         Role, // r.role: a robot's member
         RobotRoleName, // Robot.Melee / Robot.Ranged / Robot.Tank: Value is the name
         BuffRobot, // retired with Buff (2026-11-26): kept for the ints after it, nothing makes or compiles either
-        WeakPoint // e.weak_point(): the part of the enemy that can be hit now
+        WeakPoint, // e.weak_point(): the part of the enemy that can be hit now
+        // The player's own functions (2026-12-02): def cards beside the robot's own function, which alone runs; they run when called.
+        Def, // def name(): Value is the name, Body its lines. Top level only, after the robot's own lines; Arguments: none, or its card's place in the code area as two numbers (x, y)
+        Call // name(): Value is the function's name
     }
 
     public static class BlockKinds

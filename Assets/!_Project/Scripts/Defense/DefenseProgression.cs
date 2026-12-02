@@ -82,9 +82,10 @@ namespace CodingGame.Defense
             }
         }
         public static BlockKind Canonical(BlockKind kind) => kind == BlockKind.Attack ? BlockKind.Shot : kind == BlockKind.Distance || kind == BlockKind.Hp || kind == BlockKind.EnemyTypeOf || kind == BlockKind.Size ? BlockKind.Variable : kind;
-        public static bool Consumes(BlockKind kind) => Enum.IsDefined(typeof(BlockKind), kind);
+        // def and a call are no items: every robot can write its own functions from the start.
+        public static bool Consumes(BlockKind kind) => Enum.IsDefined(typeof(BlockKind), kind) && kind != BlockKind.Def && kind != BlockKind.Call;
         public static bool Retired(BlockKind kind) => BlockKinds.Retired(kind);
-        public static BlockKind[] ItemKinds => Enum.GetValues(typeof(BlockKind)).Cast<BlockKind>().Where(k => !Retired(k)).Select(Canonical).Distinct().ToArray();
+        public static BlockKind[] ItemKinds => Enum.GetValues(typeof(BlockKind)).Cast<BlockKind>().Where(k => !Retired(k) && Consumes(k)).Select(Canonical).Distinct().ToArray();
         public static IEnumerable<BlockKind> Used(IEnumerable<CodeBlock> blocks)
         {
             foreach (var block in blocks)
@@ -92,6 +93,7 @@ namespace CodingGame.Defense
                 if (block == null) continue;
                 if (Consumes(block.Kind)) yield return Canonical(block.Kind);
                 // 메서드 수신자는 편집기에서 같은 변수 블록이므로 아이템을 중복 차감하지 않습니다.
+                if (block.Kind != BlockKind.Def) // a def's Arguments are its card's place
                 foreach (var kind in Used(block.Kind == BlockKind.Distance || block.Kind == BlockKind.Hp || block.Kind == BlockKind.IsDead || block.Kind == BlockKind.EnemyTypeOf || block.Kind == BlockKind.Shield ||
                     block.Kind == BlockKind.Front || block.Kind == BlockKind.Top || block.Kind == BlockKind.Size || block.Kind == BlockKind.Reflecting ||
                     block.Kind == BlockKind.Left || block.Kind == BlockKind.Right ? block.Arguments.Skip(1) : block.Arguments)) yield return kind;
