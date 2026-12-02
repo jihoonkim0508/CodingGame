@@ -20,12 +20,13 @@ namespace CodingGame.Defense
         [SerializeField] TMP_Text[] counts = Array.Empty<TMP_Text>();
         [SerializeField, Tooltip("Pause and speed: shown while a wave is fought")] RectTransform combat;
         [SerializeField] Button pause, speed;
+        [SerializeField, Tooltip("웨이브 재시작, bottom right: shown while a wave is fought and can be started over")] Button restart;
         [SerializeField] TMP_Text pauseLabel, speedLabel;
         [SerializeField] TextMeshProUGUI call;
         [SerializeField] Image band;
         [SerializeField, Tooltip("Seconds the call shows")] float callSeconds = 1.4f;
 
-        public event Action PauseClicked, SpeedClicked;
+        public event Action PauseClicked, SpeedClicked, RestartClicked;
         public int CardCount => cards.Length;
         public RectTransform[] NextWave => nextWave;
         public RectTransform[] Combat => combatParts;
@@ -49,6 +50,7 @@ namespace CodingGame.Defense
             hovers = cards.Select(c => c ? c.GetComponent<DefenseHoverInfo>() : null).ToArray();
             if (pause) pause.onClick.AddListener(() => PauseClicked?.Invoke());
             if (speed) speed.onClick.AddListener(() => SpeedClicked?.Invoke());
+            if (restart) restart.onClick.AddListener(() => RestartClicked?.Invoke());
             if (call) { callAt = call.rectTransform.anchoredPosition; callScale = call.rectTransform.localScale; }
             if (band) bandScale = band.rectTransform.localScale;
         }
@@ -77,6 +79,7 @@ namespace CodingGame.Defense
             if (speed) speed.interactable = speedOn;
             if (pauseLabel) pauseLabel.text = pauseText;
         }
+        public void ShowRestart(bool shown) { Ready(); if (restart) restart.gameObject.SetActive(shown); }
         public void ShowSpeed(string text) { if (speedLabel) speedLabel.text = text; }
         // Down from where the prefab puts them, in canvas units: the next-wave group and the pause/speed buttons.
         public void Lower(float nextWaveDrop, float combatDrop)

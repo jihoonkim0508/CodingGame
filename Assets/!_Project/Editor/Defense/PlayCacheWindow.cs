@@ -12,7 +12,7 @@ namespace CodingGame.Defense.Editor
     // recording that this one did not reach (PlayLog.Merge).
     public sealed class PlayCacheWindow : EditorWindow
     {
-        public const string Folder = "Assets/!_Project/Resources/Dev";
+        public const string Folder = PlayCacheStore.Folder;
         string result;
 
         [MenuItem("Tools/Develop/캐시 제작")]
@@ -50,23 +50,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // Each stage's file in folder, merged with the one already there. What was written, for the window.
-        public static string Write(PlayRecording recording, string folder) => recording == null || recording.Steps.Count == 0 ? "저장할 대사가 없습니다." :
-            Write(recording.Files(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")), folder);
-        public static string Write(PlayCacheFile[] files, string folder)
-        {
-            Directory.CreateDirectory(folder);
-            var lines = files.Select(file =>
-            {
-                string path = $"{folder}/PlayCache_{file.stage}.json";
-                var old = File.Exists(path) ? JsonUtility.FromJson<PlayCacheFile>(File.ReadAllText(path)) : null;
-                var merged = PlayLog.Merge(old, file);
-                File.WriteAllText(path, JsonUtility.ToJson(merged, true));
-                return $"PlayCache_{file.stage}.json: 이번 {file.steps.Length}개, 전체 {merged.steps.Length}개";
-            }).ToArray();
-            if (folder.StartsWith("Assets/")) AssetDatabase.Refresh();
-            string summary = string.Join("\n", lines);
-            Debug.Log("[캐시 제작] 저장\n" + summary);
-            return summary;
-        }
+        public static string Write(PlayRecording recording, string folder) => PlayCacheStore.Write(recording, folder);
+        public static string Write(PlayCacheFile[] files, string folder) => PlayCacheStore.Write(files, folder);
     }
 }

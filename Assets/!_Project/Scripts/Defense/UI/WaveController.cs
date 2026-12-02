@@ -31,6 +31,7 @@ namespace CodingGame.Defense
             shownCounts = new int[n]; Array.Fill(shownCounts, -1);
             view.PauseClicked += () => { if (battle) battle.TogglePause(); };
             view.SpeedClicked += () => { if (battle) battle.ToggleSpeed(); };
+            view.RestartClicked += () => { if (battle) battle.RetryWave(); };
         }
 
         void LateUpdate()
@@ -40,6 +41,7 @@ namespace CodingGame.Defense
             CallWave(sim);
             bool fighting = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
             view.ShowControls(fighting, fighting, fighting && battle.SpeedUnlocked, sim.Phase == BattlePhase.Paused ? "계속" : "일시정지");
+            view.ShowRestart(battle.CanRestartWave);
             // The tutorial's rush (1-1's tank) shows its own pace, 1x to 5x.
             int speed = fighting && battle.Tutorial && battle.Tutorial.Rushing ? Mathf.RoundToInt(battle.Tutorial.BattlePace) : Mathf.RoundToInt(battle.BattleSpeed);
             if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed(speed + "x"); }

@@ -8,8 +8,8 @@ namespace CodingGame.TitleScreen
 {
     // The title's controller: its intro, one timeline over the title's modules (UI/Modules/Title, MVC 2026-11-29), which it
     // drives through their views: the DF team splash on black, the battlefield fading in as the armies enter in depth layers,
-    // the game logo, then the menu, which opens to clicks once it is in. Esc skips the splash, and after the intro opens the
-    // Esc menu. A module switched off (or missing) is left out: without the splash the battlefield comes in at once.
+    // the game logo, then the menu, which opens to clicks once it is in. Esc opens the
+    // Esc menu, the intro included (the splash skips with a click, Space or Enter). A module switched off (or missing) is left out: without the splash the battlefield comes in at once.
     public sealed class TitlePresentation : MonoBehaviour
     {
         public RectTransform canvasRect;
@@ -80,10 +80,12 @@ namespace CodingGame.TitleScreen
         {
             if (preview) return;
             if (GameFlow.Loading) return; // the intro starts when the scene shows
+            // Esc opens and closes the menu in every phase, the intro included (it no longer skips the team logo).
+            if (escMenu && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) escMenu.Toggle();
             if (!IsReady)
             {
                 bool skipped = Keyboard.current != null &&
-                    (Keyboard.current.escapeKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame);
+                    (Keyboard.current.spaceKey.wasPressedThisFrame || Keyboard.current.enterKey.wasPressedThisFrame);
                 skipped |= Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
                 skipped |= Gamepad.current != null && (Gamepad.current.startButton.wasPressedThisFrame || Gamepad.current.buttonSouth.wasPressedThisFrame);
                 // Let the opening black frame render before a held launch click can skip.
@@ -101,8 +103,6 @@ namespace CodingGame.TitleScreen
                 SetInteraction(true);
                 readyFrame = -1;
             }
-            // During the intro Esc skips the team logo (above); after it, Esc opens and closes the menu.
-            else if (escMenu && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) escMenu.Toggle();
             if (IsReady && idleMotion && battlefield)
             {
                 idleTime += Time.unscaledDeltaTime;

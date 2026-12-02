@@ -11,7 +11,7 @@ namespace CodingGame.Defense
     // - the desk alive: glowing monitor code and lamp, coffee steam, dust motes (the road's chevrons and the core's dome went
     //   on 2026-11-26: not asked for; the road's data packets and the spawn rift on 2026-11-28, the user's request);
     // - combat juice: a burst on every kill (big for a boss, with hit-stop), bomb blasts, leaks, screen shake on big moments
-    //   (boss footsteps, boss fall, blasts, leaks, the wave's last kill), slow motion on the last kill, confetti on victory.
+    //   (boss footsteps, boss fall, blasts, leaks, the wave's last kill), slow motion on the last kill.
     // Everything moves on the battle's pace (still while paused, faster at 2x/3x); shakes go through the lens
     // (DefenseCameraLensOffset.Shake), so they sit on top of the player's pan and zoom and never move the camera.
     [DefaultExecutionOrder(900)]
@@ -127,7 +127,7 @@ namespace CodingGame.Defense
         }
 
         // ---- Bursts: a few long-lived world-space particle systems that emit where something happens (no object per hit).
-        ParticleSystem flash, sparks, ring, smoke, shards, stars, confetti;
+        ParticleSystem flash, sparks, ring, smoke, shards, stars;
         readonly List<ParticleSystem> paced = new List<ParticleSystem>();
         ParticleSystem Burster(string name, Material material, ParticleSystemRenderMode mode, int max, float life, float speedMin, float speedMax,
             float gravity = 0, float radius = 0, float grow = 1, bool keep = false)
@@ -164,7 +164,6 @@ namespace CodingGame.Defense
             smoke = Burster("Smoke", Tinted("FxSmoke", new Color(1, 1, 1, .8f)), ParticleSystemRenderMode.Billboard, 200, 1.1f, .4f, 1.4f, gravity: -.08f, radius: .35f, grow: 1.8f);
             shards = Burster("Shards", Tinted("FxShard", Color.white), ParticleSystemRenderMode.Billboard, 300, .7f, 3, 6.5f, gravity: 2.6f, radius: .15f, grow: .3f);
             stars = Burster("Stars", Tinted("FxStar", new Color(2, 2, 2)), ParticleSystemRenderMode.Billboard, 300, .8f, 1.5f, 4.5f, gravity: .4f, radius: .25f, grow: .2f);
-            confetti = BuildConfetti();
         }
         static void Emit(ParticleSystem ps, Vector3 at, Color color, float size, int count = 1)
         {
@@ -243,7 +242,6 @@ namespace CodingGame.Defense
         MaterialPropertyBlock block;
         ParticleSystem motes;
         readonly List<Object> mapMade = new List<Object>();
-        static Texture2D square;
 
         void BuildMap(DefenseSimulation sim)
         {
@@ -323,39 +321,6 @@ namespace CodingGame.Defense
             go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Tinted("FxGlow", new Color(1.6f, 1.6f, 1.6f, 1));
             ps.Play(); paced.Add(ps); motes = ps;
         }
-        ParticleSystem BuildConfetti()
-        {
-            if (!square) { square = new Texture2D(4, 4, TextureFormat.RGBA32, false); var px = new Color32[16]; for (int i = 0; i < 16; i++) px[i] = new Color32(255, 255, 255, 255); square.SetPixels32(px); square.Apply(); }
-            var ps = Burster("Confetti", Tinted("FxGlow", Color.white, true, square), ParticleSystemRenderMode.Billboard, 500, 3.6f, 10, 16, gravity: .35f, keep: true);
-            var main = ps.main; main.startSize3D = true;
-            main.startSizeX = new ParticleSystem.MinMaxCurve(.07f, .12f); main.startSizeY = new ParticleSystem.MinMaxCurve(.11f, .19f); main.startSizeZ = 1;
-            var shape = ps.shape; shape.enabled = true; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 22; shape.radius = .3f;
-            var spin = ps.rotationOverLifetime; spin.enabled = true; spin.z = new ParticleSystem.MinMaxCurve(-6, 6);
-            var drag = ps.limitVelocityOverLifetime; drag.enabled = true; drag.drag = .6f; drag.limit = 100;
-            var fade = ps.colorOverLifetime; fade.enabled = true;
-            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, .8f), new GradientAlphaKey(0, 1) });
-            fade.color = g;
-            return ps;
-        }
-        void Celebrate()
-        {
-            var cam = view.transform;
-            var colors = new[] { UITheme.Sunny, UITheme.Coral, UITheme.Mint, UITheme.Sky, UITheme.Grape, UITheme.Orange };
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var from = cam.position + cam.forward * 14 + cam.right * (side * 10) - cam.up * 4.6f;
-                confetti.transform.rotation = Quaternion.LookRotation(cam.up * 2.2f - cam.right * (side * .9f) + cam.forward * .3f);
-                confetti.transform.position = from;
-                var shape = confetti.shape; shape.position = Vector3.zero;
-                foreach (var c in colors)
-                {
-                    var p = new ParticleSystem.EmitParams { startColor = c, applyShapeToPosition = true, position = from };
-                    confetti.Emit(p, 22);
-                }
-            }
-            bloomKick = Mathf.Max(bloomKick, .6f);
-        }
-
         // ---- Per frame.
         BattlePhase shownPhase = BattlePhase.Ready;
         void LateUpdate()
@@ -401,7 +366,6 @@ namespace CodingGame.Defense
         void Phase(DefenseSimulation sim)
         {
             if (sim.Phase == shownPhase) return;
-            if (sim.Phase == BattlePhase.Victory) Celebrate();
             if (sim.Phase == BattlePhase.Defeat) Kick(.9f);
             shownPhase = sim.Phase;
         }
