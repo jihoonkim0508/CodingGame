@@ -33,6 +33,24 @@ static class ModeCheck
         bool Tab(string at) => CodeTyping.TabsOut(at.Replace("|", ""), at.IndexOf('|'));
         Assert(Tab("shoot(enemy|)") && Tab("x = [1|]") && Tab("s = \"a|\"") && Tab("a\nwait(1|)"), "Tab before a closer steps out");
         Assert(!Tab("    |)") && !Tab("|)") && !Tab("wait(|1)") && !Tab("wait(1)|") && !Tab("a)\n|"), "Tab indents at the line's start, before other characters, at the end");
+        // The indent as one unit: stops every 4 columns and at the end of the blanks.
+        int Snap(string at, int dir) => CodeTyping.Snap(at.Replace("|", ""), at.IndexOf('|'), dir);
+        Assert(Snap("a\n  |  x", 1) == 6 && Snap("a\n  |  x", -1) == 2 && Snap("a\n  |  x", 0) == 2, "stops 0 and 4 in 4 blanks (a tie goes to the stop before)");
+        Assert(Snap("   |     x", -1) == 0 && Snap("   |     x", 1) == 4 && Snap("     |  x", 1) == 7 && Snap("     |  x", 0) == 4, "stops 0, 4 and the end of 7 blanks");
+        Assert(Snap("    |x", 1) == 4 && Snap("ab|  c", -1) == 2 && Snap("a  |  \nx", 1) == 3, "outside the leading blanks (and at their end) the caret is free");
+        bool Del(string at, bool back, out string text, out int caret) => CodeTyping.IndentDelete(at.Replace("|", ""), at.IndexOf('|'), back, out text, out caret);
+        Assert(Del("        |x", true, out var after, out var to) && after == "    x" && to == 4, "Backspace at 8: the 4 before");
+        Assert(Del("      |x", true, out after, out to) && after == "    x" && to == 4, "Backspace at the end of 6 blanks: the 2 to the stop");
+        Assert(Del("|        x", false, out after, out to) && after == "    x" && to == 0, "Delete at 0: the 4 after");
+        Assert(Del("    |  x", false, out after, out to) && after == "    x" && to == 4, "Delete at 4 with 2 blanks left: those 2");
+        Assert(!Del("a|  ", true, out after, out to) && !Del("    |x", false, out after, out to) && !Del("|    x", true, out after, out to) && !Del("a   |  b", false, out after, out to), "Backspace and Delete elsewhere are single characters");
+        int a, f;
+        a = f = 14; var outdented = CodeTyping.Outdent("def f():\n        x\n", ref a, ref f);
+        Assert(outdented == "def f():\n    x\n" && a == 10 && f == 10, "Shift+Tab: one indent off the caret's line, the caret with its letters");
+        a = 9; f = 30; outdented = CodeTyping.Outdent("def f():\n        x\n    y\n      z\nw", ref a, ref f);
+        Assert(outdented == "def f():\n    x\ny\n    z\nw" && a == 9 && f == 30 - 4 - 4 - 2, "Shift+Tab over a selection: 8, 4 and 6 blanks lose 4, 4 and 2");
+        a = 9; f = 15; outdented = CodeTyping.Outdent("def f():\n    x\n    y\n", ref a, ref f);
+        Assert(outdented == "def f():\nx\n    y\n" && a == 9 && f == 11, "a selection ending at a line's start leaves that line");
     }
     static bool Same(IReadOnlyList<CodeBlock> a, IReadOnlyList<CodeBlock> b) => a.Count == b.Count && a.Zip(b, Same).All(x => x);
     static bool Same(CodeBlock a, CodeBlock b) => a == null || b == null ? a == b :

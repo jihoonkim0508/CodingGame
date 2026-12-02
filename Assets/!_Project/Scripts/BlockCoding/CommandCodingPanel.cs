@@ -1271,6 +1271,7 @@ namespace CodingGame.BlockCoding
             var keys = UnityEngine.InputSystem.Keyboard.current;
             if (keys == null) return c;
             bool tab = c == '\t' && Down(keys.tabKey), enter = c == '\n' && (Down(keys.enterKey) || Down(keys.numpadEnterKey));
+            if (c == '\t' && Down(keys.tabKey) && keys.shiftKey.isPressed) { outdentAsked |= Time.frameCount - outdentFrame > 1; return '\0'; } // Shift+Tab (done in Update)
             if (c == ' ' && keys.ctrlKey.isPressed && Down(keys.spaceKey)) { RefreshCompletion(true); return '\0'; }
             if ((enter || tab) && completion.Count > 0) { AcceptCompletion(); return '\0'; }
             if (tab) { pending = CodeTyping.TabsOut(text, index) ? (0, "", 1) : (0, "    ", 4); return '\0'; }
@@ -1300,6 +1301,18 @@ namespace CodingGame.BlockCoding
         // What the key just typed still does at the caret, on the panel's next frame (the field puts its own character in first):
         // characters to take out after it, text to put in, and how far the caret goes on.
         (int delete, string insert, int advance)? pending;
+        // Shift+Tab takes one indent off the caret's line (every selected line). The field may hand the key over as a '\t' (asked) or
+        // not at all (the keyboard says it was pressed); either way once, outdentFrame keeping the second report of one press out.
+        bool outdentAsked; int outdentFrame = -10;
+        void Outdent()
+        {
+            int anchor = pythonInput.selectionAnchorPosition, focus = pythonInput.selectionFocusPosition;
+            string text = CodeTyping.Outdent(pythonInput.text, ref anchor, ref focus);
+            if (text == pythonInput.text) return;
+            pythonInput.text = text;
+            pythonInput.selectionAnchorPosition = anchor; pythonInput.selectionFocusPosition = focus;
+            pythonInput.ForceLabelUpdate();
+        }
         // Held, or pressed and let go within this frame.
         static bool Down(UnityEngine.InputSystem.Controls.KeyControl key) => key.isPressed || key.wasPressedThisFrame;
 
@@ -1564,6 +1577,8 @@ namespace CodingGame.BlockCoding
             // An undo goes back to where the caret was left in that text.
             if (pythonUndo.Count > 0 && pythonUndo[pythonUndoIndex].text == pythonInput.text) pythonUndo[pythonUndoIndex] = (pythonInput.text, pythonInput.caretPosition);
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (outdentAsked || keyboard != null && keyboard.tabKey.wasPressedThisFrame && keyboard.shiftKey.isPressed && Time.frameCount - outdentFrame > 1)
+            { outdentAsked = false; outdentFrame = Time.frameCount; Outdent(); }
             if (keyboard != null && completion.Count > 0)
             {
                 if (keyboard.escapeKey.wasPressedThisFrame) { CloseCompletion(); CompletionWasOpen = true; }
