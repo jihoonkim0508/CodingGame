@@ -165,7 +165,7 @@ namespace CodingGame.BlockCoding
             if (string.IsNullOrWhiteSpace(functionName.text)) functionName.SetTextWithoutNotify("f" + nextName++);
             pythonPreview.richText = false;
             // The def name's box follows what is typed, like the blocks' fields.
-            functionName.onValueChanged.AddListener(_ => { CommandBlockView.FitInput(functionName, 80); Changed(); });
+            functionName.onValueChanged.AddListener(_ => { RenameFunction(null, ownName, functionName.text); CommandBlockView.FitInput(functionName, 80); Changed(); });
             CommandBlockView.FitInput(functionName, 80);
             program.Bind(this, null);
             SetUpDef();
@@ -279,10 +279,11 @@ namespace CodingGame.BlockCoding
         // Pans the code so the def block sits at the code area's top-left; zoom and blocks stay as they are. Done when the editor
         // shows another robot's code (the editor has no block/text modes: its Python view and preview toggles are switched off).
         public void ShowDefAtTopLeft() { if (Workspace) Workspace.ShowAtTopLeft(DefOrigin); }
-        // What the off-screen note looks for: the def block (with the program in it) and each loose chain.
+        // What the off-screen note looks for: the def block (with the program in it), each function card and each loose chain.
         internal IEnumerable<IReadOnlyList<RectTransform>> Chains()
         {
             if (defBlock) yield return new[] { defBlock.rectTransform };
+            foreach (var card in program.Functions()) yield return new[] { card.Rect };
             foreach (var root in program.LooseRoots()) yield return program.Group(root).Select(b => b.Rect).ToList();
         }
         public void ShowMessage(string text) => status.text = text;
@@ -290,6 +291,13 @@ namespace CodingGame.BlockCoding
         public void SetNameEditable(bool editable) { Initialize(); functionName.interactable = editable; }
         internal void FillNewLoop(CommandBlockView block)
         {
+            // A new function card takes the first free name: func_1, func_2 ...
+            if (block.Kind == BlockKind.Def)
+            {
+                var taken = program.Functions().Select(card => card.VariableName).Append(functionName.text).ToList();
+                int number = 1; while (taken.Contains("func_" + number)) number++;
+                block.SetName("func_" + number);
+            }
             // range(10), or a for-each's get_enemies(): the loop comes with the one value it is made for.
             if (block.Kind != BlockKind.For && block.Kind != BlockKind.ForEach || block.Arguments[0].Blocks.Count != 0) return;
             var fill = block.Kind == BlockKind.For ? BlockKind.Number : BlockKind.GetEnemies;
@@ -310,8 +318,26 @@ namespace CodingGame.BlockCoding
                 if (block.BaseKind == BlockKind.Variable && block.VariableName == previous) block.SetVariable(current);
             return true;
         }
+        // A function's new name goes to its calls (def: the card renamed, null for the robot's own function). False when
+        // another function already has the new name: the calls wait under the old one, as a variable's uses do.
+        string ownName;
+        internal bool RenameFunction(CommandBlockView def, string previous, string current)
+        {
+            var others = program.Functions().Where(card => card != def).Select(card => card.VariableName).ToList();
+            if (def) others.Add(functionName.text);
+            if (others.Contains(current)) return false;
+            if (string.IsNullOrEmpty(previous) || string.IsNullOrEmpty(current) || others.Contains(previous)) return true;
+            foreach (var block in program.AllBlocks())
+                if (block.BaseKind == BlockKind.Call && block.VariableName == previous) block.SetName(current);
+            return true;
+        }
         void SyncVariables()
         {
+            // The palette's call block calls the newest function, so a copy of it works as it lands.
+            if (functionName.text.Length > 0) ownName = functionName.text;
+            var newest = program.Functions().LastOrDefault();
+            var call = palette.FirstOrDefault(item => item.view && item.view.BaseKind == BlockKind.Call).view;
+            if (call && newest && call.VariableName != newest.VariableName) call.SetName(newest.VariableName);
             // What each name holds as the code assigns it (an enemy, a robot, a list, a list's item), the board's names first:
             // the members offered after `name.` follow it. A for-each's name is an enemy until its list says otherwise.
             var assigned = new List<CodeBlock>();
@@ -891,11 +917,11 @@ namespace CodingGame.BlockCoding
             return first.statement != null ? LineOf(first.statement) + first.message : error.Message;
         }
 
-        // Every edit in a block tab commits the start chain (errors in meaning included); an edit that leaves it as it was
-        // (a loose block moved) does not.
+        // Every edit in a block tab commits the start chain and the function cards (errors in meaning included); an edit that
+        // leaves them as they were (a loose block moved) does not.
         void UpdateCommit()
         {
-            var tree = program.StartChain().Select(b => b.Read()).ToList();
+            var tree = program.Read();
             if (SameBlocks(tree, History.commit)) return;
             History.commit = tree;
             if (!loading) History.CommitNumber++;
@@ -910,7 +936,7 @@ namespace CodingGame.BlockCoding
             // 에러 shows beside an 오류 on another line (it reads the lines, not the compiled code); on the same line red wins.
             foreach (var (statement, message) in CodeLint.Check(History.commit)) problems.Add((statement, message, false));
             foreach (var block in program.AllBlocks()) block.SetProblem(null, false);
-            MarkBlocks(History.commit, program.StartChain());
+            MarkBlocks(History.commit, program.ProgramViews());
             ShowSquiggles();
             PopNewProblem();
         }
@@ -1092,9 +1118,9 @@ namespace CodingGame.BlockCoding
         void ShowCommitText()
         {
             var lines = new Dictionary<CodeBlock, int>();
-            string body = PythonTreeCompiler.Print(History.commit, lines);
-            pythonLines = lines.ToDictionary(p => p.Key, p => p.Value + 1);
-            ShowPython("def " + functionName.text + "():\n" + (body.Length == 0 ? "    " : System.Text.RegularExpressions.Regex.Replace(body, "(?m)^(?=.)", "    ")), 0);
+            string text = PythonTreeCompiler.PrintProgram(functionName.text, History.commit, lines);
+            pythonLines = lines;
+            ShowPython(text, 0);
             SyntaxError = null;
         }
         void ShowPython(string text, int caret)
@@ -1127,11 +1153,17 @@ namespace CodingGame.BlockCoding
                 SyntaxError = null; pythonLines = lines;
                 // The def line renames the def block (not the team board's fixed team_board); a text without it keeps the name.
                 if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); CommandBlockView.FitInput(functionName, 80); }
+                // A function typed here has no card place of its own: it keeps the one its card had in the block tabs.
+                foreach (var def in parsed.Where(b => b.Kind == BlockKind.Def))
+                    if (History.commit.FirstOrDefault(b => b.Kind == BlockKind.Def && b.Value == def.Value) is CodeBlock card) def.Arguments.AddRange(card.Arguments.Select(a => new CodeBlock(a.Kind, a.Value)));
                 if (SameBlocks(parsed, History.commit)) { History.commit = parsed; Changed(); }
                 else
                 {
                     try { LoadSilently(parsed); }
                     catch (FormatException error) { throw new PythonSyntaxError(1, error.Message); }
+                    // A new function's card was given a free place: the text's blocks take it, so they stay the commit.
+                    var loaded = program.Read();
+                    for (int i = 0; i < parsed.Count; i++) if (parsed[i].Kind == BlockKind.Def && parsed[i].Arguments.Count == 0) parsed[i].Arguments.AddRange(loaded[i].Arguments);
                     History.commit = parsed; History.CommitNumber++;
                     Changed();
                 }
@@ -1360,7 +1392,7 @@ namespace CodingGame.BlockCoding
         }
         CommandBlockView ViewAt(string place)
         {
-            IReadOnlyList<CommandBlockView> list = program.StartChain();
+            IReadOnlyList<CommandBlockView> list = program.ProgramViews();
             CommandBlockView view = null;
             foreach (var step in place.Split('/'))
             {
