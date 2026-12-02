@@ -95,7 +95,8 @@ namespace CodingGame.BlockCoding
         // same margin right of its code as left.
         bool Card => kind == BlockKind.Def && BodyReveal > 0;
         float CardGap => Card ? CommandCodingPanel.DefGap : 0;
-        public float preferredWidth => Mathf.Max(IsStatement ? 100 : 36, Mathf.Max(LayoutUtility.GetPreferredWidth(header) + 2 * Margin, BodyReveal > 0 ? body.preferredWidth + (Card ? 2 * CommandCodingPanel.DefInset : CommandBlockShape.ControlSpineWidth) : 0));
+        // 자연어 blocks are as wide as their words (play feedback: a short word sat centred in a code-sized block).
+        public float preferredWidth => Mathf.Max(IsStatement && !naturalShown ? 100 : 36, Mathf.Max(LayoutUtility.GetPreferredWidth(header) + 2 * Margin, BodyReveal > 0 ? body.preferredWidth + (Card ? 2 * CommandCodingPanel.DefInset : CommandBlockShape.ControlSpineWidth) : 0));
         public float flexibleWidth => 0;
         public float minHeight => preferredHeight;
         public float preferredHeight => headHeight + CardGap + (body ? body.preferredHeight * BodyReveal + FooterOverlap : 0);
@@ -185,6 +186,8 @@ namespace CodingGame.BlockCoding
                 dropdown.SetValueWithoutNotify(value); dropdown.RefreshShownValue(); FitDropdown(dropdown);
             }
             if (kind == BlockKind.Variable && changed) RefreshVariableOptions();
+            // 자연어: the words start at the block's left, like a sentence.
+            if (header && header.TryGetComponent<HorizontalLayoutGroup>(out var words)) words.childAlignment = natural || HeaderAtLeft ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
             // 자연어 in UITheme.Natural (Pretendard Bold with D2Coding for Latin), 블록 in D2Coding (2026-12-02): this block's own words, not those of the blocks in its slots.
             var font = natural ? UITheme.Natural : UITheme.Code;
             if (changed && font)
@@ -237,6 +240,7 @@ namespace CodingGame.BlockCoding
         // pointer hits, so dragging and slots work as before; the panel shows the message on hover.
         [SerializeField, HideInInspector] CommandProblemFrame problemFrame;
         [SerializeField, HideInInspector] Image problemBadge;
+        public Graphic ProblemBadge => problemBadge && problemBadge.gameObject.activeSelf ? problemBadge : null;
         public string Problem { get; private set; }
         public bool ProblemIsError { get; private set; }
         public void SetProblem(string message, bool error)
@@ -382,11 +386,11 @@ namespace CodingGame.BlockCoding
         }
         public void SetText(string value) { input.text = value; }
 
+        bool HeaderAtLeft => kind is BlockKind.For or BlockKind.ForEach or BlockKind.While or BlockKind.WhileCondition or BlockKind.If or BlockKind.Elif or BlockKind.Else or BlockKind.Def;
         void PrepareHeader()
         {
             // Blocks with a body widen with what is inside: their header stays at the left, by the body's spine.
-            header.GetComponent<HorizontalLayoutGroup>().childAlignment = kind is BlockKind.For or BlockKind.ForEach or BlockKind.While or BlockKind.WhileCondition or BlockKind.If or BlockKind.Elif or BlockKind.Else or BlockKind.Def
-                ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
+            header.GetComponent<HorizontalLayoutGroup>().childAlignment = HeaderAtLeft || naturalShown ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
             foreach (var label in header.GetComponentsInChildren<TMP_Text>(true))
             {
                 if (label.transform.parent != header || !label.gameObject.activeSelf) continue;
@@ -506,6 +510,7 @@ namespace CodingGame.BlockCoding
         public CommandBlockView Copy(Transform parent)
         {
             var copy = Instantiate(this, parent);
+            copy.transform.localScale = Vector3.one; // a palette block may be drawn smaller to fit the list (CommandCodingPanel.FitPalette)
             copy.Bind(Panel, null);
             copy.gameObject.SetActive(true);
             // LayoutGroup measurements are not copied by Instantiate. Measure the
