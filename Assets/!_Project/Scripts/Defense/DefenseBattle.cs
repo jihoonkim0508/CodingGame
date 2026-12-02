@@ -397,11 +397,14 @@ namespace CodingGame.Defense
         // A lost wave starts over as it began (robots, code, levels, coins, core health), so a defeat costs one wave, not the
         // stage. The new session replays the wave's tutorial sequence, so only one that just talks before the battle allows
         // it (1-2, 1-4, 1-5); 1-1 and 1-3 would ask for placing and coding again.
-        public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && Simulation.Checkpoint != null &&
+        bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null &&
             !(tutorial && Simulation.Options.tutorial && tutorial.Sequences.Any(s => s && s.enabled && s.stage == stage && s.wave == Simulation.Checkpoint.Wave + 1 && !s.OnlyTalksBeforeBattle));
+        public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && CheckpointRetryable;
+        // 웨이브 재시작 (the HUD button, 2026-12-02): the same retry taken while the wave runs or is paused.
+        public bool CanRestartWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) && CheckpointRetryable && TutorialAllows("Battle.ContinueCampaign");
         public void RetryWave()
         {
-            if (!CanRetryWave || !TutorialAllows("Battle.ContinueCampaign")) return;
+            if (!(CanRetryWave || CanRestartWave) || !TutorialAllows("Battle.ContinueCampaign")) return;
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;

@@ -49,7 +49,7 @@ namespace CodingGame.Defense
             }
             if (pending.HasValue && InBattle) { var (wave, id) = pending.Value; pending = null; message = Jump(wave, id); }
             float width = Screen.width / (Screen.height / 1080f);
-            jumpArea = new Rect(width / 2 - 640, 908, InBattle ? 1030 : 920, 52); // the battle's strip ends with 블록 해금
+            jumpArea = new Rect(width / 2 - 640, 908, InBattle ? 1150 : 920, 52); // the battle's strip ends with 블록 해금 and 캐싱
             var groups = balanceOpen ? Groups(out _, out _) : null;
             balanceArea = new Rect(width / 2 - 600, 180, 1200, 176 + 44 * (groups?.Length ?? 0));
             Block(ref jumpBlocker, JumpShown && GameFlow.Developer, jumpArea);
@@ -106,8 +106,19 @@ namespace CodingGame.Defense
             if (GUI.Button(new Rect(area.x + 566, area.y + 8, 60, 36), "Go")) message = Jump(true, waveId);
             GUI.Label(new Rect(area.x + 640, area.y + 10, 280, 34), "예: 1-3.C05 · 1-3 / 2-4");
             if (InBattle && GUI.Button(new Rect(area.x + 920, area.y + 8, 110, 36), "블록 해금")) message = Battle.DeveloperUnlockBlocks();
+            if (InBattle && GUI.Button(new Rect(area.x + 1040, area.y + 8, 110, 36), DefenseBattle.Recording == null ? "캐싱" : "캐싱 중지")) message = Cache();
             // Notices run long ("캐시 없음: Tools/Develop/캐시 제작으로 기록하세요"): a line of their own over the strip.
             if (!string.IsNullOrEmpty(message)) GUI.Box(new Rect(area.x, area.y - 44, area.width, 38), message);
+        }
+        // 캐싱: the play cache's recording (Tools/Develop/캐시 제작) from the F1 panel. Press, play the lesson as it should go,
+        // press again: PlayCache_<stage>.json is written (in the editor only, it lands in Assets).
+        string Cache()
+        {
+            if (DefenseBattle.Recording != null) return "캐싱 저장 · " + PlayCacheStore.Write(DefenseBattle.StopRecording()).Replace("\n", " · ");
+            if (!Application.isEditor) return "캐싱은 에디터에서만 저장할 수 있습니다";
+            if (!Battle.Tutorial || !Battle.Simulation.Options.tutorial) return "튜토리얼이 켜진 전투에서 캐싱하세요";
+            DefenseBattle.StartRecording();
+            return "캐싱 중 · 정답대로 플레이한 뒤 캐싱 중지를 누르세요";
         }
         // In the battle the battle jumps itself. Elsewhere the id's first number is the stage ("1-3.C05", "2-4"): the Defense
         // scene starts it as the stage map does (StageProgress.SelectedStage, so the battle counts as entered from the map),
