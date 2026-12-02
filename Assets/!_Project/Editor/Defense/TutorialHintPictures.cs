@@ -33,7 +33,8 @@ namespace CodingGame.Defense.Editor
         // Every hint code of the campaign (GameData/Hint.md, applied: each wave's code per robot and the team board's).
         const string Campaign = "Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset";
         public static string[] Codes() => AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
-            .SelectMany(l => new[] { l.hintMelee, l.hintTank, l.hintBoard }.Concat(l.hintRanged)).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToArray();
+            .SelectMany(l => new[] { l.hintMelee, l.hintTank, l.hintBoard }.Concat(l.hintRanged)).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct()
+            .Where(c => PythonTreeParser.Parse(c).Count > 0).ToArray(); // a comments-only hint (no code is best) has no blocks: it shows as text
         static void Tick()
         {
             try

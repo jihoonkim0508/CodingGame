@@ -58,7 +58,8 @@ static class GameDataCheck
                     if (code == null) continue;
                     if (role != null) Require(sim.RobotAvailable(role.Value) > 0, $"{stage}-{wave}: no {role} robot in stock for its code");
                     var blocks = PythonTreeParser.Parse(code);
-                    if (role != null) Require(PythonTreeCompiler.Compile("robot", blocks, shared) == "def robot():\n" + string.Concat(code.Split('\n').Select(l => "    " + l + "\n")), $"{stage}-{wave}: {role}'s code does not read back as written");
+                    // A comments-only hint (no code is best: 2-6 ~ 3-1's tank) has no lines to read back.
+                    if (role != null && blocks.Count > 0) Require(PythonTreeCompiler.Compile("robot", blocks, shared) == "def robot():\n" + string.Concat(code.Split('\n').Select(l => "    " + l + "\n")), $"{stage}-{wave}: {role}'s code does not read back as written");
                     // A taught answer is never warned as aiming at a gone target (PythonTreeCompiler.StaleLoop).
                     if (role != null) Require(!PythonTreeCompiler.HasStaleEnemyLoop(blocks), $"{stage}-{wave}: {role}'s taught code is warned as a stale-target loop");
                     foreach (var kind in DefenseProgression.Used(blocks))

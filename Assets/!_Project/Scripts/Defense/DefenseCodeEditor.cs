@@ -133,10 +133,10 @@ namespace CodingGame.Defense
         // The hint button's code: this wave's best code for the robot being edited (or the team board), from GameData/Hint.md
         // (WaveLesson.Hint; a shooter's by its place among the shooters: Stage 4's one job each). No code: no button. In the
         // form of the tab: in 블록 and 자연어 a picture of its blocks in that tab when TutorialHintPictures has made one (text
-        // code read hard), else and in 파이썬 the code as coloured Python text. A lesson's step may lock the click.
+        // code read hard), else and in 파이썬 the code as coloured Python text (comments only, where no code is best: text in all three).
         void ToggleHint()
         {
-            if (!battle.TutorialAllows(TutorialKeys.Hint)) return;
+            // Not held by a lesson's step (2026-12-02: the hint shows this wave's code in every state); a step teaching it still hears the click.
             view.ShowHintPopup(!view.HintOpen);
             ShowHint(); // sized once shown: a text never yet enabled measures as nothing (the first Python hint opened 258×73)
             battle.ReportTutorialAction(TutorialKeys.Hint, TutorialSignals.TargetClicked);
