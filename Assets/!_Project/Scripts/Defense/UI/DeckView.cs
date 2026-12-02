@@ -54,8 +54,9 @@ namespace CodingGame.Defense
             foreach (var b in baked) AddPlay(b);
         }
 
-        // No message, no line: the dock closes the row up (DefensePlacementDock).
-        public void ShowNotice(string text) { if (!notice) return; notice.text = text; notice.gameObject.SetActive(!string.IsNullOrEmpty(text)); }
+        // The dock shows no text but its cards and 전투 시작 (2026-12-02, '근접 1 전투시작 빼고 다른 글씨들 다 빼줘'): the notice line
+        // stays off as the prefab has it, so a message never opens a row over the cards; its text is kept for whoever reads it.
+        public void ShowNotice(string text) { if (notice) notice.text = text; }
         public void ShowPlaced(string text, bool full) { if (!placed) return; placed.text = text; placed.color = full ? fullColor : placedColor; }
         public void ShowStart(bool interactable) { if (start) start.interactable = interactable; }
 

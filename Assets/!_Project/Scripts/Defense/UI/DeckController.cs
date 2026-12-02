@@ -36,10 +36,14 @@ namespace CodingGame.Defense
         readonly List<int> playIds = new List<int>();
         int playShown;
         (int, int, bool) shownPlaced = (-1, -1, false);
+        // The dock slides down when a wave starts and back up when it ends (2026-12-02); its header strip toggles it between.
+        DefensePlacementDock dock;
+        bool waveOn;
 
         void Awake()
         {
             if (!view) return;
+            dock = view.GetComponentInChildren<DefensePlacementDock>(true);
             view.ShowActions(false);
             view.HidePlays(0);
             view.RobotChosen += i => { if (battle) battle.ChooseRobot(i); };
@@ -55,6 +59,8 @@ namespace CodingGame.Defense
         {
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !view) return;
+            bool running = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
+            if (running != waveOn) { waveOn = running; if (dock) dock.Open(!running); }
             view.ShowNotice(battle.StatusMessage);
             // The tank's limit only once it is in the game (탱커 from 2-6). Strings only when a number changes.
             var placed = (sim.Robots.Count, sim.Setup.RobotLimit, sim.RobotUnlocked(RobotRole.Tank));
