@@ -95,7 +95,7 @@ MonoBehaviour:
   m_fontSize: 17
   m_fontSizeBase: 18
   m_fontWeight: 400
-  m_enableAutoSizing: 1
+  m_enableAutoSizing: 0
   m_fontSizeMin: 13
   m_fontSizeMax: 17
   m_fontStyle: 0
