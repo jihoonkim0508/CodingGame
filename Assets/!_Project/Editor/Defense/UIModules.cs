@@ -273,6 +273,7 @@ namespace CodingGame.Defense.Editor
             var module = Place(scene, ResultPrefab, canvas.childCount, (canvas.Find("Reward"), "Reward"), (canvas.Find("Result banner"), "Result banner"));
             module.transform.Find("Reward").gameObject.SetActive(false);
             Wire(module.GetComponent<ResultController>(), "battle", HudField(scene, "battle"));
+            Wire(module.GetComponent<ResultController>(), "deck", All<DeckController>(scene).FirstOrDefault());
         }
 
         // ---- 디버's corner beside the result card ----

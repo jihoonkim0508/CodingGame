@@ -64,6 +64,7 @@ namespace CodingGame.Defense
         RectTransform rewardBlocks;
         readonly List<RectTransform> popping = new List<RectTransform>();
         readonly Dictionary<BlockKind, (RectTransform copy, TextMeshProUGUI count)> blocksShown = new Dictionary<BlockKind, (RectTransform, TextMeshProUGUI)>();
+        readonly Dictionary<RobotRole, (RectTransform copy, TMP_Text count)> robotsShown = new Dictionary<RobotRole, (RectTransform, TMP_Text)>();
         static readonly Vector3[] corners = new Vector3[4];
         bool ready;
         void Awake() => Ready();
@@ -98,16 +99,18 @@ namespace CodingGame.Defense
         }
         public void ShowTexts(string heading, string text) { if (title) title.text = heading; if (items) items.text = text; }
 
-        // The rewarded blocks as they look in the editor (planner: an image, not a name), in rows above the reward text, each
-        // with its count; a block's picture is made the first time it is a reward and kept for the next.
-        public void ShowBlocks(IReadOnlyList<(BlockKind kind, RectTransform source, int count)> blocks)
+        // The rewarded robots as their cards in the deck (the card's own count shows how many) and the rewarded blocks as they
+        // look in the editor (planner: an image, not a name), in rows above the reward text; a picture is made the first
+        // time it is a reward and kept for the next.
+        public void ShowBlocks(IReadOnlyList<(BlockKind kind, RectTransform source, int count)> blocks, IReadOnlyList<(RobotRole role, RectTransform card, TMP_Text label, Vector2 size, int count)> robots = null)
         {
             Ready();
             if (!items) return;
             items.margin = new Vector4(margin.x, ListTop + 8, margin.z, 12);
             if (rewardBlocks) foreach (Transform child in rewardBlocks) child.gameObject.SetActive(false);
             popping.Clear();
-            if (blocks == null || blocks.Count == 0) return;
+            blocks ??= Array.Empty<(BlockKind, RectTransform, int)>(); robots ??= Array.Empty<(RobotRole, RectTransform, TMP_Text, Vector2, int)>();
+            if (blocks.Count == 0 && robots.Count == 0) return;
             if (!rewardBlocks)
             {
                 rewardBlocks = new GameObject("Reward blocks", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -116,6 +119,21 @@ namespace CodingGame.Defense
                 rewardBlocks.anchorMin = rewardBlocks.anchorMax = rewardBlocks.pivot = new Vector2(0, 1); rewardBlocks.anchoredPosition = new Vector2(RewardInset, -ListTop - RewardTop);
             }
             float x = 0, y = 0, rowHeight = 0, width = items.rectTransform.rect.width - 2 * RewardInset;
+            foreach (var (role, card, label, size, n) in robots)
+            {
+                if (!robotsShown.TryGetValue(role, out var made))
+                {
+                    var newCopy = DefenseViews.GraphicCopy(card, rewardBlocks);
+                    robotsShown[role] = made = (newCopy, newCopy.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => label && t.name == label.name));
+                }
+                made.copy.gameObject.SetActive(true);
+                if (made.count) made.count.text = n.ToString();
+                float w = size.x, h = size.y;
+                if (x > 0 && x + w + 60 > width) { x = 0; y += rowHeight + 12; rowHeight = 0; }
+                made.copy.anchorMin = made.copy.anchorMax = new Vector2(0, 1); made.copy.pivot = new Vector2(.5f, .5f); made.copy.sizeDelta = new Vector2(w, h); made.copy.anchoredPosition = new Vector2(x + w * .5f, -y - h * .5f);
+                x += w + 60; rowHeight = Mathf.Max(rowHeight, h);
+                popping.Add(made.copy); popping.Add(null); // a card carries its own count
+            }
             foreach (var (kind, source, n) in blocks)
             {
                 if (!blocksShown.TryGetValue(kind, out var made))
@@ -266,7 +284,7 @@ namespace CodingGame.Defense
             }
             // A coin one step after the three stars (bit 3 of starsRung marks it rung).
             if (starRow && starRow.gameObject.activeInHierarchy && t >= StarsFrom + stars.Count * StarStagger && (starsRung & 1 << 3) == 0) { starsRung |= 1 << 3; CoinRang?.Invoke(); }
-            // Blocks come in pairs with their counts.
+            // Blocks come in pairs with their counts (a robot's card with nothing).
             for (int i = 0; i < popping.Count; i++)
             {
                 if (!popping[i]) continue;
