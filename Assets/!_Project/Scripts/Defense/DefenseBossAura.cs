@@ -60,6 +60,9 @@ namespace CodingGame.Defense
             fade.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
                 new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(.85f, .25f), new GradientAlphaKey(0, 1) });
             color.color = fade;
+            // The motes' soft violet glow (2026-12-02): a particle system added in code has no material, which URP drew as
+            // magenta squares (the saved prefab had kept that empty slot since 11-08).
+            aura.GetComponent<ParticleSystemRenderer>().sharedMaterial = Resources.Load<Material>("Effects/BossAuraMotes");
             particles.Play();
 
             glow = aura.AddComponent<Light>();
