@@ -78,7 +78,9 @@ namespace CodingGame.Defense
         public bool RobotUnlocked(RobotRole role) => !Setup.PlayerFlow || Options.unlockAll || RobotInventory.ContainsKey(role);
         public bool LoopsUnlocked => Setup.PlayerFlow && (Inventory.ContainsKey(BlockKind.For) || Inventory.ContainsKey(BlockKind.While));
         // The robot's Play button: calls its function during a battle unless it is still running (play feedback 4).
-        public bool CanInvoke(int robotId) => Phase == BattlePhase.Running && FindRobot(robotId)?.Program is DefenseProgram p && !p.IsEmpty && !p.Running && p.Fault == null;
+        // Not while the last attack's cooldown runs: a press then would sit on the attack line doing nothing (the button reads 실행 중 until then).
+        public bool CoolingDown(RobotState bot) => Time + .000001 < bot.NextAction;
+        public bool CanInvoke(int robotId) => Phase == BattlePhase.Running && FindRobot(robotId) is { Program: DefenseProgram p } bot && !p.IsEmpty && !p.Running && p.Fault == null && !CoolingDown(bot);
         public bool Invoke(int robotId) { if (!CanInvoke(robotId) || !FindRobot(robotId).Program.Invoke()) return false; Log("invoke", robotId); return true; }
         // Every input from outside, by tick from the session's start (PlayLog: the F1 dialogue jump replays them).
         public readonly List<PlayInput> Inputs = new List<PlayInput>();

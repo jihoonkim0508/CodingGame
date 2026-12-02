@@ -190,7 +190,10 @@ static class CampaignCheck
         Assert(!runs.CanInvoke(caller.Id),"Play waits for the battle");
         runs.Start();Assert(caller.Program.Running&&!runs.Invoke(caller.Id),"battle start calls the function; Play is locked while it runs");
         for(int i=0;i<60&&caller.Program.Running;i++)runs.Advance(1.0/60);
-        Assert(!caller.Program.Running&&caller.Program.CompletedRuns==1&&runs.Invoke(caller.Id)&&caller.Program.Running,"after it ends Play calls it again");
+        Assert(!caller.Program.Running&&caller.Program.CompletedRuns==1&&!runs.Invoke(caller.Id),"Play stays locked while the swing's cooldown runs");
+        for(int i=0;i<600&&runs.CoolingDown(caller);i++)runs.Advance(1.0/60);
+        Assert(runs.Invoke(caller.Id)&&caller.Program.Running,"after the cooldown Play calls it again");
+        runs.Advance(1.0/60);Assert(runs.CoolingDown(caller),"that press swings on the next tick");
         var flow=Setup();
         var sim=new DefenseSimulation(flow); sim.Start();Assert(sim.Phase==BattlePhase.Ready,"no robots start rejected");
         var bot=Place(sim,RobotRole.Ranged);

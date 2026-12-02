@@ -99,7 +99,7 @@ namespace CodingGame.Defense
             {
                 var bot = ordered[index];
                 if (bot.Program == null || bot.Program.IsEmpty || bot.Program.Fault != null) continue;
-                bool running = bot.Program.Running;
+                bool running = bot.Program.Running || sim.CoolingDown(bot);
                 var rect = view.ShowPlay(shown, battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position)), running, !running && sim.Phase == BattlePhase.Running);
                 if (!rect) break;
                 while (playIds.Count <= shown) playIds.Add(0);

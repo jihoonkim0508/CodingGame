@@ -92,6 +92,7 @@ static class DebriefCheck
         Assert(Tag(live, runner) == "" && runner.Program.Running, "a running function has no tag");
         for (int i = 0; i < 60 * 30 && runner.Program.Running; i++) live.Advance(1.0 / 60);
         Assert(Tag(live, runner).Contains("함수 끝"), "an ended function says so");
+        for (int i = 0; i < 600 && live.CoolingDown(runner); i++) live.Advance(1.0 / 60); // Play opens when the swing's cooldown ends
         Assert(live.Invoke(runner.Id) && Tag(live, runner) == "" && !live.Invoke(runner.Id), "Play calls it again, and not twice at once");
         Assert(broken.Program.Fault != null && Tag(live, broken).Contains("코드 오류"), "stopped code is tagged");
         var campaign = Sim(10, 1, playerFlow: true);
