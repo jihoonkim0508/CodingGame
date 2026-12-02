@@ -52,6 +52,7 @@ namespace CodingGame.Defense
         const float BannerSeconds = 1.4f, PanelFadeFrom = 1.3f, BlocksFrom = 1.6f, BlockStagger = .15f, BlockPop = .3f;
         // The stars land left, right, then the middle one (2 stars: left and right, the middle stays empty).
         static readonly int[] StarTurn = { 0, 2, 1 };
+        const string NoText = " ";
         const float StarsFrom = 1.7f, StarStagger = .4f, StarPop = .5f, StarRowHeight = 110;
         // The scroll area reaches up to the title band and the list starts ListTop under its top: the area cuts what goes
         // past its edge, and the stars popping to 1.4x lost their tops on it while they sat right under it.
@@ -97,7 +98,9 @@ namespace CodingGame.Defense
             if (restart) restart.gameObject.SetActive(split);
             if (claim) { var r = (RectTransform)claim.transform; r.anchorMax = new Vector2(split && restart ? splitClaimRight : claimRight.x, claimRight.y); }
         }
-        public void ShowTexts(string heading, string text) { if (title) title.text = heading; if (items) items.text = text; }
+        // Never empty (a space instead): an empty text has no height at all (its margins do not count), and the reward pictures' room at its
+        // top and the debrief at its bottom went with it (a reward of pictures only showed no debrief).
+        public void ShowTexts(string heading, string text) { if (title) title.text = heading; if (items) items.text = string.IsNullOrEmpty(text) ? NoText : text; }
 
         // The rewarded robots as their cards in the deck (the card's own count shows how many) and the rewarded blocks as they
         // look in the editor (planner: an image, not a name), in rows above the reward text; a picture is made the first
@@ -162,7 +165,8 @@ namespace CodingGame.Defense
                 x += w + 60; rowHeight = Mathf.Max(rowHeight, h);
                 popping.Add(copy); popping.Add(count.rectTransform);
             }
-            items.margin = new Vector4(margin.x, ListTop + RewardTop + y + rowHeight + 16, margin.z, 12);
+            // No reward text: the debrief follows the pictures at its own gap (the text's 16 more pushed a card out of the list).
+            items.margin = new Vector4(margin.x, ListTop + RewardTop + y + rowHeight + (items.text == NoText ? 0 : 16), margin.z, 12);
         }
 
         // Three large stars in the reward text's top room (a stage clear has no reward blocks there), gold when earned.
@@ -234,7 +238,7 @@ namespace CodingGame.Defense
             if (!focus || !items) return;
             items.ForceMeshUpdate();
             var area = (RectTransform)focus.parent;
-            var textBottom = items.rectTransform.TransformPoint(new Vector3(0, items.textBounds.min.y));
+            var textBottom = items.rectTransform.TransformPoint(new Vector3(0, items.text == NoText ? items.rectTransform.rect.yMax - items.margin.y : items.textBounds.min.y)); // no text: under the reward pictures
             float bottom = area.InverseTransformPoint(textBottom).y - focusMargin;
             focus.anchorMin = Vector2.zero; focus.anchorMax = Vector2.one;
             focus.offsetMax = Vector2.zero; focus.offsetMin = new Vector2(0, Mathf.Max(0, bottom - area.rect.yMin));
