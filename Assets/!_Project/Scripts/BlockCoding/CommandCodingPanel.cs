@@ -940,7 +940,8 @@ namespace CodingGame.BlockCoding
                 bool kept = History.pythonRecord != null && History.pythonRecordCommit == History.CommitNumber;
                 // The hidden blocks hold the commit, so the robot and the stock follow the code being typed.
                 if (program.LooseRoots().Any()) LoadSilently(History.commit);
-                if (kept) ShowPython(History.pythonRecord, History.pythonCaret);
+                // A rename in a block tab leaves the commit as it was: the kept text's def line takes the new name.
+                if (kept) ShowPython(System.Text.RegularExpressions.Regex.Replace(History.pythonRecord, @"^def\s+\w+", _ => "def " + functionName.text), History.pythonCaret);
                 else ShowCommitText();
                 Changed();
                 ReadPython(); // its underline and status line
@@ -1025,10 +1026,13 @@ namespace CodingGame.BlockCoding
             }
         }
         public IReadOnlyList<Button> GutterMarks => gutterMarks.Where(b => b.gameObject.activeSelf).ToList();
+        // The commit under the def block's header line, one indent in (ReadPython takes the name back from it).
         void ShowCommitText()
         {
-            pythonLines = new Dictionary<CodeBlock, int>();
-            ShowPython(PythonTreeCompiler.Print(History.commit, pythonLines), 0);
+            var lines = new Dictionary<CodeBlock, int>();
+            string body = PythonTreeCompiler.Print(History.commit, lines);
+            pythonLines = lines.ToDictionary(p => p.Key, p => p.Value + 1);
+            ShowPython("def " + functionName.text + "():\n" + (body.Length == 0 ? "    " : System.Text.RegularExpressions.Regex.Replace(body, "(?m)^(?=.)", "    ")), 0);
             SyntaxError = null;
         }
         void ShowPython(string text, int caret)
@@ -1057,8 +1061,10 @@ namespace CodingGame.BlockCoding
             var lines = new Dictionary<CodeBlock, int>();
             try
             {
-                var parsed = PythonTreeParser.Parse(pythonInput.text, kind => IsAvailable?.Invoke(kind) ?? true, lines);
+                var parsed = PythonTreeParser.Parse(pythonInput.text, out string function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
                 SyntaxError = null; pythonLines = lines;
+                // The def line renames the def block (not the team board's fixed team_board); a text without it keeps the name.
+                if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); CommandBlockView.FitInput(functionName, 80); }
                 if (SameBlocks(parsed, History.commit)) { History.commit = parsed; Changed(); }
                 else
                 {

@@ -184,6 +184,18 @@ static class ModeCheck
         try { PythonTreeParser.Parse("while True:\n    get_pos_x()", k => k != BlockKind.PositionX); throw new Exception("locked block typed"); }
         catch (PythonSyntaxError e) { Assert(e.Message.Contains("열리지"), "locked block: " + e.Message); }
         Assert(PythonTreeParser.Parse("# 주석\nwhile True:  # 계속\n    pass\n").Single().Body.Count == 0, "comments and pass");
+        // The Python tab's def line: its body is the program, its name comes out; lines count in the text as shown.
+        var defLines = new Dictionary<CodeBlock, int>();
+        var underDef = PythonTreeParser.Parse("def robot_7():\n    enemy = get_nearest_enemy()\n    while True:\n        shoot(enemy)\n", out string defName, null, defLines);
+        Assert(defName == "robot_7" && Same(underDef, PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)")) &&
+            defLines[underDef[1]] == 3 && defLines[underDef[1].Body[0]] == 4, "def line: name and body, lines as shown");
+        PythonTreeParser.Parse("slash()", out defName);
+        Assert(defName == null, "a code without the def line still reads");
+        Assert(PythonTreeParser.Parse("def robot_1():\n    ", out defName).Count == 0 && defName == "robot_1", "an empty def");
+        Assert(SyntaxLine("def robot_1():\nslash()") == 2, "the body under def is indented");
+        Assert(SyntaxLine("def robot_1():\n    slash()\nslash()") == 3, "a line outside def");
+        Assert(SyntaxLine("def robot_1(x):\n    slash()") == 1, "def name(): only");
+        Assert(PythonTreeParser.Colorize("def robot_1():").StartsWith("<color=#569CD6>def</color> <color=#DCDCAA>robot_1</color>"), "def coloured as a keyword");
 
         // 에러: the stale enemy loop, warned on its line.
         var stale = PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)");
