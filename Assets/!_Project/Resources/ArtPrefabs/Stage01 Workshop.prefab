@@ -14299,7 +14299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d7a335cbfc80164cafac7f93bfc9656, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Art.MapPainter.MapBuildSequence
-  playOnStart: 1
+  playOnStart: 0
   duration: 3
   riseHeight: 0.6
   glitch: 0.15

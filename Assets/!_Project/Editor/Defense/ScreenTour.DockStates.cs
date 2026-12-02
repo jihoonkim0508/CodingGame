@@ -58,9 +58,17 @@ namespace CodingGame.Defense.Editor
             if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.GrantRobot(RobotRole.Melee, 1);
             battle.SelectRobot(0); battle.ChooseRobot(melee);
             yield return DockShot("08 설치 한도에서 로봇 고름");
+            // The wheel's furthest view (DefenseSelectionCamera.MaxDistance), the whole frame.
+            PlayerCamera.ZoomAt(new Vector2(Screen.width / 2f, Screen.height / 2f), DefenseSelectionCamera.MaxDistance / Mathf.Max(.01f, PlayerCamera.Zoom));
+            yield return Seconds(1);
+            yield return Shot("zoom");
+            File.Copy(Path.Combine(folder, $"{shot:00}_zoom.png"), "Report/2026-12-02_맵 최대 축소 (기본 화면의 1.5배 거리).png", true);
+            PlayerCamera.ZoomAt(new Vector2(Screen.width / 2f, Screen.height / 2f), 1 / Mathf.Max(.01f, PlayerCamera.Zoom));
             battle.StartBattle();
             yield return Seconds(1);
             yield return DockShot("09 전투 중");
+            Object.FindFirstObjectByType<DefensePlacementDock>().Toggle(); // the header strip's click
+            yield return DockShot("09b 전투 중 띠 눌러 열기");
 
             // A lesson: 1-1 with its tutorial, as the player first meets the dock.
             DevTest.PlayDefense(1, 1, true);

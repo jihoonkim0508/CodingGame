@@ -941,7 +941,7 @@ namespace CodingGame.Defense
             if (keyboard != null && keyboard.fKey.wasPressedThisFrame && SpeedUnlocked && !DeveloperMode &&
                 !codeEditor.IsOpen && !inventoryUI.IsOpen) ToggleSpeed();
             if (draggingRobot && mouse != null && mouse.leftButton.wasReleasedThisFrame) EndRobotDrag(mouse.position.ReadValue());
-            if (mouse != null && !codeEditor.IsOpen && !inventoryUI.IsOpen && !DeveloperMode && !(devWindow && devWindow.HasPointer(mouse.position.ReadValue())))
+            if (mouse != null && !codeEditor.IsOpen && !inventoryUI.IsOpen && !DeveloperMode && !ResultOpen && !(devWindow && devWindow.HasPointer(mouse.position.ReadValue())))
             {
                 if (!tutorialActive && mouse.rightButton.wasPressedThisFrame) CancelPlacement();
                 if (!eventSystem.IsPointerOverGameObject() && PointerPosition(mouse.position.ReadValue(), out var point))
@@ -1010,7 +1010,7 @@ namespace CodingGame.Defense
         (bool keys, bool wheel, bool drag) CameraInput()
         {
             if (Simulation == null || HelpOpen || DeveloperMode || inventoryUI.IsOpen || playerHUD.MenuOpen || playerHUD.ConfirmOpen ||
-                TutorialBlocksInput || tutorial && tutorial.DialogueInputCaptured) return default;
+                ResultOpen || TutorialBlocksInput || tutorial && tutorial.DialogueInputCaptured) return default;
             if (codeEditor.IsOpen) return default; // the code panel has its own wheel zoom and pan, and WASD types there
             var focus = eventSystem.currentSelectedGameObject;
             bool typing = focus && focus.TryGetComponent<TMP_InputField>(out var field) && field.isFocused;
@@ -1018,6 +1018,9 @@ namespace CodingGame.Defense
             bool onDev = devWindow && devWindow.HasPointer(at);
             return (!typing, !onDev && !eventSystem.IsPointerOverGameObject(), true);
         }
+        // The result window (ResultController) is up over a wave's reward, a win and a loss: nothing behind it takes the camera
+        // or a click while it is (2026-12-02: the wheel over its debrief list zoomed the map behind it).
+        bool ResultOpen => Simulation != null && (Simulation.Phase == BattlePhase.Reward || Simulation.Phase == BattlePhase.Victory || Simulation.Phase == BattlePhase.Defeat);
         void CancelPlacement()
         {
             bool move = moving != 0;

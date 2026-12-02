@@ -71,8 +71,9 @@ namespace CodingGame.Defense
         // The player's camera (2026-11-25): the mouse wheel dollies toward the cursor, WASD and the arrows pan over the ground
         // (the screen's edges no longer pan, 2026-12-01). Targets move at once; the camera follows them a hair behind (SmoothDamp .1 s; the zoom .11 s,
         // 2026-11-28: '줌 러프 어지럽다 0.11초로') on unscaled time,
-        // so pause and 2x/3x do not change it. Zoomed all the way out it is the authored view, which frames the whole map; the
-        // centre of the view may wander as far over the map as the zoom shows less of it.
+        // so pause and 2x/3x do not change it. The authored view frames the whole map; the wheel goes out past it to MaxDistance
+        // (2026-12-02: '최소로 보는 거 더 줄일 수 있게'). The centre of the view may wander as far over the map as the zoom shows
+        // less of it.
         // Dragging pans too (2026-11-28): the middle button pressed anywhere off UI, the left one pressed on empty ground
         // (GrabGround). The ground under the cursor follows it once the cursor is DragPixels from the press; less stays a click.
         // A drag is not smoothed ('러프 없애봐'): the ground stays under the cursor every frame and nothing glides after release.
@@ -81,7 +82,7 @@ namespace CodingGame.Defense
         public Func<(bool keys, bool wheel, bool drag)> Gate;
         // Recordings (ScreenTour) lock out the real mouse and keyboard.
         public static bool InputLocked;
-        public const float MinDistance = .42f, MaxDistance = 1f; // of the home view's distance to the ground
+        public const float MinDistance = .42f, MaxDistance = 1.5f; // of the home view's distance to the ground
         const float SmoothSeconds = .1f, ZoomSeconds = .11f, WheelStep = .88f, PanSpeed = .85f;
         public const float DragPixels = 7;
         Vector3 pan, panTarget, panVelocity;
@@ -96,8 +97,8 @@ namespace CodingGame.Defense
         // The home view's distance to the ground along its view (where its centre ray meets y = 0).
         float HomeDistance => Mathf.Max(1, homePosition.y / Mathf.Max(.05f, -(homeRotation * Vector3.forward).y));
         Vector3 UserPosition => homePosition + pan + homeRotation * Vector3.forward * dolly;
-        public float Zoom => (HomeDistance - dolly) / HomeDistance; // 1 = home, MinDistance = closest
-        public bool Panned => pan.sqrMagnitude > .01f || dolly > .05f;
+        public float Zoom => (HomeDistance - dolly) / HomeDistance; // 1 = home, MinDistance = closest, MaxDistance = furthest
+        public bool Panned => pan.sqrMagnitude > .01f || Mathf.Abs(dolly) > .05f;
         void Steer()
         {
             var (keys, wheelOn, drag) = Gate != null && !InputLocked ? Gate() : (!InputLocked, !InputLocked, !InputLocked);
@@ -174,11 +175,11 @@ namespace CodingGame.Defense
         public void Pan(Vector3 worldShift) { panTarget = ClampPan(panTarget + new Vector3(worldShift.x, 0, worldShift.z), dollyTarget); }
         // The view's centre (where the home view's centre ray meets the ground, moved by the pan) stays over the map: at home it
         // moves a quarter of the map (2026-11-28: 4% read as no pan at all), and the closer the zoom, the further it may go, up to
-        // the map's edges.
+        // the map's edges. Out past home it keeps home's quarter.
         public const float HomePan = .25f;
         Vector3 ClampPan(Vector3 value, float dollyAt)
         {
-            float closer = Mathf.InverseLerp(MaxDistance, MinDistance, (HomeDistance - dollyAt) / HomeDistance);
+            float closer = Mathf.InverseLerp(1f, MinDistance, (HomeDistance - dollyAt) / HomeDistance);
             var half = area.extents * Mathf.Lerp(HomePan, 1f, closer);
             var centre = homePosition + homeRotation * Vector3.forward * HomeDistance;
             float Axis(float c, float v, float h, float min, float max)

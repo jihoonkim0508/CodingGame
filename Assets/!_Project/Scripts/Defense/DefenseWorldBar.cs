@@ -27,7 +27,7 @@ namespace CodingGame.Defense
         public void Show(Vector3 at, Quaternion facing, float width, float health, float maximum, Color? fill = null, float thickness = 1)
         {
             if (!Shown) { lag.Reset(); root.gameObject.SetActive(true); }
-            root.SetPositionAndRotation(at, facing);
+            root.SetPositionAndRotation(at, facing); WorldShape.KeepWorldScale(root);
             Height = width * Aspect * thickness;
             float ratio = maximum > 0 ? Mathf.Clamp01(health / maximum) : 0;
             var now = (ratio, lag.Step(ratio, Time.unscaledDeltaTime), fill ?? Fill, width, Height);
@@ -79,7 +79,7 @@ namespace CodingGame.Defense
         {
             root.gameObject.SetActive(value != null);
             if (value == null) return;
-            root.SetPositionAndRotation(at, facing);
+            root.SetPositionAndRotation(at, facing); WorldShape.KeepWorldScale(root);
             if (value == shown) return;
             shown = value; text.text = value;
             var size = text.GetPreferredValues(value);
@@ -107,7 +107,7 @@ namespace CodingGame.Defense
         {
             var made = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             made.layer = owner.gameObject.layer; made.transform.SetParent(owner, false);
-            made.transform.localScale = Vector3.one / Mathf.Max(.01f, owner.lossyScale.x);
+            KeepWorldScale(made.transform);
             mesh = new Mesh { name = name };
             made.GetComponent<MeshFilter>().sharedMesh = mesh;
             // A robot's bar and tag draw over everything (2026-11-30): no desk prop hides them. Enemies' bars keep the depth
@@ -117,6 +117,14 @@ namespace CodingGame.Defense
             var shown = made.GetComponent<MeshRenderer>(); shown.sharedMaterial = onTop ? onTopMaterial : plainMaterial;
             shown.shadowCastingMode = ShadowCastingMode.Off; shown.receiveShadows = false;
             return made.transform;
+        }
+        // At world scale under its owner, set again on every Show (2026-12-02): an owner that changes size after its bar was made
+        // (a boss grows in from 8% of its size, DefenseBossAura; a healer swells 1.18x) blew the bar up with it, the boss's to
+        // about 20 enemy bars wide.
+        public static void KeepWorldScale(Transform shape)
+        {
+            var owner = shape.parent;
+            if (owner) shape.localScale = Vector3.one / Mathf.Max(.01f, owner.lossyScale.x);
         }
         public static void Begin() { points.Clear(); colors.Clear(); triangles.Clear(); }
         public static void End(Mesh mesh)
