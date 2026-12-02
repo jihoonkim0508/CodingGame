@@ -37,6 +37,7 @@ namespace CodingGame.Defense.Editor
             yield return DockShot("01 아무것도 안 고름");
             battle.RequestStartBattle();
             yield return DockShot("02 로봇 없이 전투 시작 누름");
+            Object.FindFirstObjectByType<DefensePlayerHUD>().CloseConfirm(); // its warning (robots left) answered 취소
             if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.GrantRobot(RobotRole.Melee, 1);
             battle.ChooseRobot(melee);
             yield return DockShot("03 배치 중");

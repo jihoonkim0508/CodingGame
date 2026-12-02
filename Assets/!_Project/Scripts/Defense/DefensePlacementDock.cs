@@ -26,12 +26,13 @@ namespace CodingGame.Defense
         // Lifted off the screen's bottom by the next-wave tab's gap from the left edge (UpcomingTab x 24); the map's backdrop
         // shows under it (play feedback 2026-11-12).
         const float BottomGap = 24;
-        // 2026-12-02 ('여백이 너무 많아'): the title and placed count are off and the message line is gone, so the dock is the header
-        // strip over one row of cards, 12 under the strip, in every state (it was 164 tall with 72 empty over the cards).
+        // 2026-12-02 ('여백이 너무 많아'): the title is off and the message line is gone, so the dock is the header strip (the placed
+        // count and robot limit stay in it, '설치제한은 표시되야해') over one row of cards, 12 under the strip, in every state (it was
+        // 164 tall with 72 empty over the cards).
         const float Height = 128;
         // While a wave runs the dock slides down till only its header strip shows (Peek); the strip opens and closes it at any
         // time (DeckController closes it when a wave starts and opens it for the next preparation).
-        const float Peek = 26, SlideSeconds = .25f;
+        const float Peek = 32, SlideSeconds = .25f; // the strip with its placed count whole
         bool open = true;
         float shown = 1; // 1 open, 0 closed
         public bool IsOpen => open;
