@@ -14300,7 +14300,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Art.MapPainter.MapBuildSequence
   playOnStart: 1
-  duration: 2.4
+  duration: 3
   riseHeight: 0.6
   glitch: 0.15
   outlineColor: {r: 0.5330188, g: 0.9317893, b: 1, a: 1}

@@ -11,7 +11,7 @@ namespace CodingGame.Art.MapPainter
     public sealed class MapBuildSequence : MonoBehaviour
     {
         public bool playOnStart=true;
-        [Min(.5f)] public float duration=2.4f;
+        [Min(.5f)] public float duration=3f;
         [Min(0)] public float riseHeight=.6f;
         [Range(0,1)] public float glitch=.15f;
         public Color outlineColor=new Color(.65f,.95f,1,1);

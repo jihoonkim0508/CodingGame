@@ -205,6 +205,12 @@ namespace CodingGame.Defense
             // for it (a restart and a wave retry alike; a retry with the lesson on would relaunch it and its steps could wipe code).
             if (FromStageMap && StageMap.StageProgress.GetState(selectedStage) == StageMap.StageState.Cleared)
             { options = options.Copy(); options.tutorial = false; }
+            // The props' footprints where they stand: the map's build animation, begun when the map was switched on, holds them
+            // sunk and shrunk until its turn comes.
+            var build = map ? map.GetComponent<CodingGame.Art.MapPainter.MapBuildSequence>() : null;
+            if (build) build.SamplePreview(1);
+            var props = MapProps(map).ToArray();
+            if (build) build.SamplePreview(0);
             return new BattleSetup {
                 PlayerFlow=true, Stage=selectedStage, BaseHealth=content.baseHealth, RobotLimit=content.robotLimit, TestOptions=options,
                 RulesConfig=JsonUtility.FromJson<DefenseBalanceRules>(JsonUtility.ToJson(content.rules)),
@@ -212,7 +218,7 @@ namespace CodingGame.Defense
                 ActionProfiles=content.robots.Select(r=>r.stats.Copy()).ToArray(),
                 Min=new Point(bounds.min.x,bounds.min.z), Max=new Point(bounds.max.x,bounds.max.z),
                 Routes=routes.Select(r=>r.Read()).ToArray(),
-                Obstacles=blockedAreas.Select(a=>a.bounds).Concat(MapProps(map)).Select(b=>new PlacementObstacle {Min=new Point(b.min.x,b.min.z),Max=new Point(b.max.x,b.max.z)}).ToArray(),
+                Obstacles=blockedAreas.Select(a=>a.bounds).Concat(props).Select(b=>new PlacementObstacle {Min=new Point(b.min.x,b.min.z),Max=new Point(b.max.x,b.max.z)}).ToArray(),
                 Floor=tiles,
                 Waves=ReadWaves(content,selectedStage),
                 CampaignWaves=Enumerable.Range(1,content.stages.Length).Select(s=>ReadWaves(content,s)).ToArray()
