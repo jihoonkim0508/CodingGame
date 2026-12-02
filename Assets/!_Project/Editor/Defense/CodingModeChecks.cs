@@ -361,12 +361,18 @@ namespace CodingGame.Defense.Editor
             var frame = typeof(CommandCodingPanel).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             var keyboard = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             void Hold(params UnityEngine.InputSystem.Key[] keys) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(keys)); UnityEngine.InputSystem.InputSystem.Update(); }
+            // The field's own end of frame: the caret snapped to the indent stops, what it held remembered.
+            var lateFrame = typeof(CodeInputField).GetMethod("LateUpdate", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            void Late() => lateFrame.Invoke(input, null);
             void Press(char c, KeyCode code = KeyCode.None)
             {
+                Late();
+                input.textComponent.ForceMeshUpdate(); // the arrow keys read the letters' places
                 input.ProcessEvent(new Event { type = EventType.KeyDown, character = c, keyCode = code });
                 // As the field's own key loop goes on (OnUpdateSelected): the label drawn again with the new text.
                 typeof(TMP_InputField).GetField("m_IsTextComponentUpdateRequired", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(input, true);
                 input.ForceLabelUpdate();
+                Late();
                 frame.Invoke(panel, null);
             }
             const string head = "def robot_1():\n    ";
@@ -467,6 +473,99 @@ namespace CodingGame.Defense.Editor
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Require(input.text == full + "k", "Ctrl+Z then Ctrl+Shift+Z: the same text again: " + Typed());
+
+            // 2026-12-02 (2): the page edits as in VS Code. Lines of 8, 4 and 6 blanks: the indent is one unit for the caret, the mouse and
+            // Backspace/Delete; Shift+Tab takes one indent off; a click only places the caret and a double click is two clicks close by.
+            const string code = "def robot_1():\n        shoot()\n    wait(1)\n      x = 1\n";
+            int shoot = code.IndexOf("shoot"), line2 = shoot - 8, six = code.IndexOf("x = 1"), line4 = six - 6;
+            var rootCanvas = panel.GetComponentInParent<Canvas>().rootCanvas;
+            var raycaster = rootCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+            var page = input.textComponent;
+            Vector2 Point(int i) // a quarter into the character (TMP puts a click on a blank after it: Click(i) on a blank is the caret at i + 1)
+            {
+                page.ForceMeshUpdate(); var c = page.textInfo.characterInfo[i];
+                var camera = rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : rootCanvas.worldCamera;
+                return RectTransformUtility.WorldToScreenPoint(camera, page.transform.TransformPoint(new Vector3(c.origin + (c.xAdvance - c.origin) * .25f, (c.ascender + c.descender) / 2)));
+            }
+            UnityEngine.EventSystems.PointerEventData Mouse(Vector2 at) =>
+                new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = at, button = UnityEngine.EventSystems.PointerEventData.InputButton.Left, pointerPressRaycast = new UnityEngine.EventSystems.RaycastResult { module = raycaster } };
+            void Click(int i) { UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, Mouse(Point(i)), UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); Late(); }
+            bool Selected() => input.selectionAnchorPosition != input.selectionFocusPosition;
+            string Chosen() => Selected() ? input.text.Substring(Mathf.Min(input.selectionAnchorPosition, input.selectionFocusPosition), Mathf.Abs(input.selectionAnchorPosition - input.selectionFocusPosition)) : "";
+            string Where() => $"anchor {input.selectionAnchorPosition} focus {input.selectionFocusPosition} of {input.text.Length}, selected \"{Chosen().Replace("\n", "\\n")}\"";
+            void Put(int caret) { panel.TypePython(code, caret); input.textComponent.ForceMeshUpdate(); Late(); }
+
+            // A click only places the caret (no select-all), on a stop of the indent.
+            input.DeactivateInputField(); UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); Put(0);
+            Click(shoot);
+            Require(input.isFocused && !Selected() && input.caretPosition == shoot, "a click on the code places the caret, nothing selected: " + Where());
+            Click(line2 + 4); Require(!Selected() && input.caretPosition == line2 + 4, "a click inside the indent lands on the stop nearer: " + Where());
+            Click(line2 + 6); Require(!Selected() && input.caretPosition == line2 + 8, "and on the other side the stop after: " + Where());
+            Click(line4 + 4); Require(input.caretPosition == line4 + 4, "the 6 blanks have stops at 4 and 6: " + Where());
+            Click(line4 + 5); Require(input.caretPosition == line4 + 6, "the end of the blanks is a stop: " + Where());
+
+            // Left and Right step over an indent in one move.
+            Put(shoot);
+            Press('\0', KeyCode.LeftArrow); Require(input.caretPosition == line2 + 4, "Left over 4 blanks: " + Where());
+            Press('\0', KeyCode.LeftArrow); Require(input.caretPosition == line2, "Left again: " + Where());
+            Press('\0', KeyCode.RightArrow); Require(input.caretPosition == line2 + 4, "Right: " + Where());
+            Press('\0', KeyCode.RightArrow); Press('\0', KeyCode.RightArrow);
+            Require(input.caretPosition == shoot + 1, "Right to the stop at 8, then into the word: " + Where());
+            Put(six); Press('\0', KeyCode.LeftArrow);
+            Require(input.caretPosition == line4 + 4, "Left in 6 blanks: the stop at 4: " + Where());
+            Put(line4); Press('\0', KeyCode.RightArrow); Press('\0', KeyCode.RightArrow);
+            Require(input.caretPosition == line4 + 6, "Right in 6 blanks: 4, then the end of the blanks: " + Where());
+
+            // Backspace and Delete take the whole indent.
+            Put(shoot); Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(shoot - 4, 4) && input.caretPosition == shoot - 4, "Backspace at an indent takes the 4: " + Where());
+            Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(line2, 8) && input.caretPosition == line2, "again: the line has no indent: " + Where());
+            Put(six); Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(line4 + 4, 2) && input.caretPosition == line4 + 4, "Backspace at the end of 6 blanks takes the 2 to the stop: " + Where());
+            Put(line2); Press('\0', KeyCode.Delete);
+            Require(input.text == code.Remove(line2, 4) && input.caretPosition == line2, "Delete at an indent takes the 4 after it: " + Where());
+            Put(shoot + 3); Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(shoot + 2, 1), "Backspace in a word is one character: " + Where());
+            Put(line4 + 6); Press('\0', KeyCode.Delete);
+            Require(input.text == code.Remove(six, 1), "Delete before a character is one character: " + Where());
+
+            // Shift+Tab: a line, or every line the selection touches.
+            Put(shoot + 2); Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(input.text == code.Remove(line2, 4) && input.caretPosition == shoot - 2, "Shift+Tab takes one indent off the caret's line, the caret with its letter: " + Where());
+            yield return Wait(.1);
+            Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\0', KeyCode.Tab); Hold();
+            Require(input.text == code.Remove(line2, 8), "the key alone does it too: " + Where());
+            yield return Wait(.1);
+            Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(input.text == code.Remove(line2, 8), "nothing left to take off: " + Where());
+            Put(shoot); input.selectionFocusPosition = six + 2; Late();
+            yield return Wait(.1);
+            Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(input.text == "def robot_1():\n    shoot()\nwait(1)\n    x = 1\n" && Chosen().StartsWith("shoot()") && Chosen().EndsWith("x "),
+                "Shift+Tab over a selection: every line one indent, the selection with its letters: " + Where());
+            yield return Wait(.1);
+
+            // A drag takes the stops too.
+            Put(0); Click(line2);
+            var drag = Mouse(Point(line2 + 6));
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, drag, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, drag, UnityEngine.EventSystems.ExecuteEvents.dragHandler); Late();
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, drag, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+            Require(input.selectionAnchorPosition == line2 && input.selectionFocusPosition == line2 + 8, "a drag over the indent ends on a stop: " + Where());
+
+            // A double click is two clicks close in time and place, on the focused code.
+            void Deselect() { UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); Late(); }
+            Put(0); Click(shoot); Click(shoot);
+            Require(Chosen() == "shoot", "two clicks together select the word: " + Where());
+            Deselect(); Click(shoot);
+            Require(input.isFocused && !Selected(), "a click on the code after leaving it is a single click: " + Where());
+            Put(0); Click(shoot); Click(shoot + 6);
+            Require(!Selected(), "two clicks far apart are two single clicks: " + Where());
+            Put(0); Click(shoot); yield return Wait(.6); Click(shoot);
+            Require(!Selected(), "two clicks far apart in time too: " + Where());
+            Put(0); Click(shoot); Deselect(); Click(shoot + 1); Click(shoot + 1);
+            Require(Chosen() == "shoot", "after a click elsewhere, two clicks on the code still select the word: " + Where());
 
             input.caretBlinkRate = blink; input.DeactivateInputField(); yield return Wait(.2);
         }
