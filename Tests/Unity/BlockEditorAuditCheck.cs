@@ -419,11 +419,12 @@ public static class BlockEditorAuditCheck
         Require(panel.Dragged == block, "setup: the drag started on " + block.BaseKind);
         return e;
     }
-    // Carries the dragged block's top-left corner to `at` in the code area; updated twice, as a held block is every frame.
+    // Carries the dragged block's top-left corner to `at` in the code area over two frames, as a held block is: each the
+    // preview, then the layout pass that opens the room and places the landing copies in it.
     static void Move(PointerEventData e, Vector2 at)
     {
         e.position = Screen(program.Rect, at) + hold;
-        panel.MoveDrag(e); panel.MoveDrag(e);
+        panel.MoveDrag(e); Layout(); panel.MoveDrag(e); Layout();
     }
     static void Drop(PointerEventData e) { panel.FinishDrag(e); Layout(); }
 }
