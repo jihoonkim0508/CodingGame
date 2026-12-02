@@ -195,7 +195,7 @@ static class CampaignCheck
         Assert(runs.Invoke(caller.Id)&&caller.Program.Running,"after the cooldown Play calls it again");
         runs.Advance(1.0/60);Assert(runs.CoolingDown(caller),"that press swings on the next tick");
         var flow=Setup();
-        var sim=new DefenseSimulation(flow); sim.Start();Assert(sim.Phase==BattlePhase.Ready,"no robots start rejected");
+        var sim=new DefenseSimulation(flow);Assert(sim.StartError()==null,"no robots do not block start (전투 시작 warns of the robots left; 2026-12-02)");
         var bot=Place(sim,RobotRole.Ranged);
         Assert(bot.Program==null&&!bot.AutoExecute,"placed robot is empty");
         Assert(sim.StartError()==null,"empty robot does not block start");

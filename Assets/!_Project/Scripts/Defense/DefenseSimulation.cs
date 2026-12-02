@@ -271,7 +271,8 @@ namespace CodingGame.Defense
         public string StartError()
         {
             if (Phase != BattlePhase.Ready) return "준비 단계에서 시작할 수 있습니다.";
-            if (Setup.PlayerFlow && Robots.Count == 0) return "로봇을 먼저 배치하세요.";
+            // No robot placed is no error (2026-12-02, '경고 무시하고 하면 그냥 플레이'): 전투 시작 warns of the robots left
+            // (DefenseBattle.LeftoverProblems), and the wave runs if the player starts anyway.
             return null;
         }
         // Battle start calls every robot's function once, at once (play feedback 4).
