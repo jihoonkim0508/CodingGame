@@ -1380,10 +1380,13 @@ namespace CodingGame.BlockCoding
         public string TipText => tip && tip.gameObject.activeSelf ? tipText : null;
 
         string hoverMessage;
+        TMP_SelectionCaret pythonCaret;
         void Update()
         {
             CompletionWasOpen = false;
             if (Mode != CodingMode.Python || !pythonInput || !pythonInput.gameObject.activeInHierarchy) return;
+            // TMP makes its caret (selection too) the text area's first child, under the text's opaque current-line band: last, it shows.
+            if (!pythonCaret && (pythonCaret = pythonInput.textViewport.GetComponentInChildren<TMP_SelectionCaret>(true))) pythonCaret.transform.SetAsLastSibling();
             if (pendingInsert != null)
             {
                 string insert = pendingInsert; pendingInsert = null;

@@ -27441,7 +27441,7 @@ MonoBehaviour:
       m_Calls: []
   m_CaretColor: {r: 1, g: 1, b: 1, a: 1}
   m_CustomCaretColor: 1
-  m_SelectionColor: {r: 0.14901961, g: 0.30980393, b: 0.47058824, a: 1}
+  m_SelectionColor: {r: 0.16993465, g: 0.43790850, b: 0.70588237, a: 0.6}
   m_Text: 
   m_CaretBlinkRate: 0.85
   m_CaretWidth: 2
