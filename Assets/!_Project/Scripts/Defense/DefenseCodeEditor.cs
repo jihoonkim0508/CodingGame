@@ -522,6 +522,7 @@ namespace CodingGame.Defense
         public void RevealPalette(string key)
         {
             if (!IsOpen || !PaletteKind(key, out var kind)) return;
+            if (panel.Mode == CodingMode.Python) panel.SetMode(CodingMode.Block); // the Python tab has no block list to point at
             int category = kind == BlockKind.Variable ? 2 : panel.Palette.Where(p => p.view.BaseKind == kind).Select(p => p.category).DefaultIfEmpty(-1).First();
             if (category >= 0) panel.ShowCategory(category);
         }

@@ -31,7 +31,7 @@ namespace CodingGame.BlockCoding
         [SerializeField, Tooltip("The def robot_N(): block round the start anchor (Program/DefBlock), its header the name row (TitleBar); it follows the code's size")] CommandBlockShape defBlock;
         [SerializeField, Tooltip("자연어, 블록, 파이썬 (Editor/ModeTabs), in that order; a tab not chosen keeps the prefab's colours")] Button[] modeTabs = Array.Empty<Button>();
         [SerializeField, Tooltip("The chosen tab's fill and text")] Color tabChosen = UITheme.Sky, tabChosenText = UITheme.Ink;
-        [SerializeField, Tooltip("The block list, faded and shut while the Python tab is up")] CanvasGroup library;
+        [SerializeField, Tooltip("The block list, hidden while the Python tab is up (the code area takes its room)")] CanvasGroup library;
         [SerializeField, Tooltip("The Python tab's page over the code area (Editor/PythonInput). Its own text is clear (it places the caret and the selection); the layers on it are the current line's band, the coloured copy, the line numbers and the underlines")] TMP_InputField pythonInput;
         [SerializeField] Image currentLine;
         [SerializeField] TMP_Text coloured, lineNumbers;
@@ -872,6 +872,7 @@ namespace CodingGame.BlockCoding
         }
 
         RectTransform workspace;
+        float? codeLeft;
         bool tabsOn;
         Color[] tabIdle, tabIdleText;
         // The tabs at the right end of the 코딩 작업 공간 header (the prefab's Editor/ModeTabs, in the order of CodingMode) start
@@ -934,7 +935,14 @@ namespace CodingGame.BlockCoding
             bool python = Mode == CodingMode.Python;
             if (workspace) workspace.gameObject.SetActive(!python);
             if (pythonInput) pythonInput.gameObject.SetActive(python);
-            if (library) { library.alpha = python ? .4f : 1; library.interactable = library.blocksRaycasts = !python; }
+            // No block list in the Python tab: the code area takes its room (both are anchored at the same x).
+            if (library)
+            {
+                codeLeft ??= definitionPanel.offsetMin.x;
+                library.gameObject.SetActive(!python);
+                if (library.transform.parent.Find("Subtitle") is Transform heading) heading.gameObject.SetActive(!python); // its 블록 인벤토리 title
+                definitionPanel.offsetMin = new Vector2(python ? ((RectTransform)library.transform).offsetMin.x : codeLeft.Value, definitionPanel.offsetMin.y);
+            }
             if (python)
             {
                 bool kept = History.pythonRecord != null && History.pythonRecordCommit == History.CommitNumber;
