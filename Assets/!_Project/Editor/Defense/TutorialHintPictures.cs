@@ -31,7 +31,8 @@ namespace CodingGame.Defense.Editor
             EditorApplication.update += Tick;
         }
         // Every hint code of the campaign (GameData/Hint.md, applied: each wave's code per robot and the team board's).
-        public static string[] Codes() => AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>("Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset").progression.lessons
+        const string Campaign = "Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset";
+        public static string[] Codes() => AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
             .SelectMany(l => new[] { l.hintMelee, l.hintTank, l.hintBoard }.Concat(l.hintRanged)).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToArray();
         static void Tick()
         {
@@ -69,6 +70,9 @@ namespace CodingGame.Defense.Editor
             for (double end = EditorApplication.timeSinceStartup + 60; !DevTest.Ready && EditorApplication.timeSinceStartup < end;) yield return null;
             var battle = DevTest.Battle;
             try { DevTest.AutoDeploy(); } catch (System.FormatException) { } // runs out of blocks part-way; one robot is enough
+            // The team board's names (jobs, seen) exist, as in the waves whose hints use them: no unknown-name mark on them.
+            battle.Simulation.ApplyBoard(PythonTreeParser.Parse(string.Join("\n", AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
+                .Select(l => l.hintBoard).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct())));
             battle.CodeEditor.Open(battle.Simulation.Robots[0].Id);
             var panel = battle.CodeEditor.Panel;
             var target = new RenderTexture(Width, Height, 24);
@@ -97,6 +101,9 @@ namespace CodingGame.Defense.Editor
                 var chain = panel.Program.StartChain();
                 string built = PythonTreeCompiler.Print(chain.Select(b => b.Read()).ToList());
                 if (chain.Count == 0 || built != wanted) { Debug.LogError($"[TutorialHintPictures] the blocks ({mode}) read \"{built}\", not the hint: {code}"); failed = true; continue; }
+                // A hint is shown as the answer: no block of it carries a problem mark.
+                foreach (var marked in panel.Program.AllBlocks().Where(b => b.Problem != null))
+                { Debug.LogError($"[TutorialHintPictures] a block of the hint ({mode}) is marked \"{marked.Problem}\": {code}"); failed = true; }
                 // A program taller or wider than the code area is drawn smaller, about its top-left corner, so all of it shows.
                 var bounds = Bounds(chain, camera); var area = Bounds(new[] { view }, camera);
                 float scale = Mathf.Min(1, (bounds.yMax - area.yMin - Margin) / bounds.height, (area.xMax - bounds.xMin - Margin) / bounds.width);
