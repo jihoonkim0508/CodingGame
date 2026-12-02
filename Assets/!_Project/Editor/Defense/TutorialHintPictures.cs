@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace CodingGame.Defense.Editor
 {
-    // The 예제 힌트 pictures (play feedback: text code was hard to read): every lesson's hint code built as blocks in the real
+    // The 예제 힌트 pictures (play feedback: text code was hard to read): every wave's hint code (GameData/Hint.md) built as blocks in the real
     // code editor and photographed in the 블록 and the 자연어 tab, Resources/TutorialHints/hint_<code hash>.png and
     // hint_<code hash>_natural.png (DefenseCodeEditor.HintPicture). Rerun after a hint code changes; until then that hint shows
     // as coloured text. A code that cannot be built as blocks is logged and the run fails (exit 1). Plays the Defense scene,
@@ -25,11 +25,15 @@ namespace CodingGame.Defense.Editor
         [MenuItem("Tools/Develop/예제 힌트 그림 만들기")]
         public static void Make()
         {
-            var codes = DevTest.Lessons.SelectMany(l => l.steps).Select(s => s.hintCode).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToArray();
+            var codes = Codes();
             Directory.CreateDirectory(Folder);
             made.Clear(); run.Clear(); failed = false; run.Push(Shoot(codes));
             EditorApplication.update += Tick;
         }
+        // Every hint code of the campaign (GameData/Hint.md, applied: each wave's code per robot and the team board's).
+        const string Campaign = "Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset";
+        public static string[] Codes() => AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
+            .SelectMany(l => new[] { l.hintMelee, l.hintTank, l.hintBoard }.Concat(l.hintRanged)).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct().ToArray();
         static void Tick()
         {
             try
@@ -66,6 +70,9 @@ namespace CodingGame.Defense.Editor
             for (double end = EditorApplication.timeSinceStartup + 60; !DevTest.Ready && EditorApplication.timeSinceStartup < end;) yield return null;
             var battle = DevTest.Battle;
             try { DevTest.AutoDeploy(); } catch (System.FormatException) { } // runs out of blocks part-way; one robot is enough
+            // The team board's names (jobs, seen) exist, as in the waves whose hints use them: no unknown-name mark on them.
+            battle.Simulation.ApplyBoard(PythonTreeParser.Parse(string.Join("\n", AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
+                .Select(l => l.hintBoard).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct())));
             battle.CodeEditor.Open(battle.Simulation.Robots[0].Id);
             var panel = battle.CodeEditor.Panel;
             var target = new RenderTexture(Width, Height, 24);
@@ -94,6 +101,9 @@ namespace CodingGame.Defense.Editor
                 var chain = panel.Program.StartChain();
                 string built = PythonTreeCompiler.Print(chain.Select(b => b.Read()).ToList());
                 if (chain.Count == 0 || built != wanted) { Debug.LogError($"[TutorialHintPictures] the blocks ({mode}) read \"{built}\", not the hint: {code}"); failed = true; continue; }
+                // A hint is shown as the answer: no block of it carries a problem mark.
+                foreach (var marked in panel.Program.AllBlocks().Where(b => b.Problem != null))
+                { Debug.LogError($"[TutorialHintPictures] a block of the hint ({mode}) is marked \"{marked.Problem}\": {code}"); failed = true; }
                 // A program taller or wider than the code area is drawn smaller, about its top-left corner, so all of it shows.
                 var bounds = Bounds(chain, camera); var area = Bounds(new[] { view }, camera);
                 float scale = Mathf.Min(1, (bounds.yMax - area.yMin - Margin) / bounds.height, (area.xMax - bounds.xMin - Margin) / bounds.width);

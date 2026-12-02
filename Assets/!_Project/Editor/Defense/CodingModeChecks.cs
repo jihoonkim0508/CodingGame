@@ -330,14 +330,15 @@ namespace CodingGame.Defense.Editor
             Require(panel.Mode == CodingMode.Python && panel.PythonText == shown, "the Python tab and its text are kept on reopening");
             panel.SetMode(CodingMode.Block);
 
-            // The 예제 힌트 in the form of the tab, following a tab change while it is open: the picture of its blocks in that tab
-            // (TutorialHintPictures) in 블록 and 자연어, the code as coloured Python text in 파이썬; a code with no picture is text.
-            string hint = DevTest.Lessons.SelectMany(l => l.steps).Select(s => s.hintCode).FirstOrDefault(c => c != null && c.Contains("shoot(") && c.Contains("if "))
-                ?? throw new Exception("no lesson hint with shoot( and if");
+            // The 예제 힌트: this wave's code for the robot being edited (GameData/Hint.md; 2-1's shooter: its shoot code), with
+            // no lesson running, in the form of the tab, following a tab change while it is open: the picture of its blocks in
+            // that tab (TutorialHintPictures) in 블록 and 자연어, the code as coloured Python text in 파이썬.
+            string hint = editor.HintCode;
+            Require(hint.Contains("shoot(") && !hint.Contains("slash("), "the shooter's hint is this wave's shooter code: " + hint);
             var view = Field<CodeEditorView>(editor, "view");
             Image picture = Field<Image>(view, "hintPicture"); TMP_Text text = Field<TMP_Text>(view, "hintText");
             string Shown() => picture.gameObject.activeSelf ? "picture " + (picture.sprite ? picture.sprite.name : "none") : text.gameObject.activeSelf ? "text " + text.text : "nothing";
-            editor.SetHint(hint);
+            Require(Field<Button>(view, "hint").gameObject.activeSelf, "the hint button shows outside a lesson");
             Field<Button>(view, "hint").onClick.Invoke();
             foreach (var (mode, tab) in new[] { (CodingMode.Block, "블록"), (CodingMode.Natural, "자연어"), (CodingMode.Python, "파이썬") })
             {
@@ -348,11 +349,8 @@ namespace CodingGame.Defense.Editor
                 yield return Shot("2026-12-01_예제 힌트 " + tab + " 탭");
             }
             panel.SetMode(CodingMode.Block);
-            string bare = "while True:\n    wait(1)\n    shoot(enemy)";
-            editor.SetHint(bare);
-            Require(Shown() == "text " + PythonTreeParser.Colorize(bare), "a hint with no picture is coloured text in the 블록 tab");
-            editor.SetHint(null);
-            Require(!Field<Button>(view, "hint").gameObject.activeSelf && !editor.HintOpen, "no hint: no hint button");
+            Field<Button>(view, "hint").onClick.Invoke();
+            Require(!editor.HintOpen, "the hint button closes the hint");
         }
         // The pointer at a screen point over the Python tab, as the panel's frame reads the mouse.
         static void HoverAt(Vector2 screen)

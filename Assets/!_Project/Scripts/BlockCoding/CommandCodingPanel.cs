@@ -933,7 +933,8 @@ namespace CodingGame.BlockCoding
         void Diagnose()
         {
             problems.Clear();
-            try { PythonTreeCompiler.Compile(functionName.text, History.commit); }
+            // With the team board's names, as the code is applied: jobs in a robot's code was marked as never declared.
+            try { PythonTreeCompiler.Compile(functionName.text, History.commit, BoardMode ? null : Shared?.Invoke()); }
             catch (CodeError error) { problems.Add((error.Statement, error.Message, true)); }
             catch (FormatException) { } // the function name: the status line says it
             // 에러 shows beside an 오류 on another line (it reads the lines, not the compiled code); on the same line red wins.

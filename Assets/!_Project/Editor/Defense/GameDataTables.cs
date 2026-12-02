@@ -22,6 +22,9 @@ namespace CodingGame.Defense.Editor
         public readonly List<Coins> CoinRows = new();
         public readonly List<RobotStats> Robots = new();
         public readonly List<Group> Groups = new();
+        // GameData/Hint.md: the code the editor's hint button shows at each wave, per robot (the shape of the taught code's
+        // plan; Ranged: shooters A, B, C as far as the row names them).
+        public readonly Dictionary<(int stage, int wave), LessonCodes.Plan> Hints = new();
         public readonly List<string> Errors = new(), Warnings = new();
 
         static readonly Dictionary<string, RobotRole> RoleNames = new() {
@@ -59,7 +62,7 @@ namespace CodingGame.Defense.Editor
         static readonly Regex TableLine = new(@"^[ \t]*(?:>[ \t]*)*\|[^\n]*", RegexOptions.Multiline);
         public static string FixTimes(string text) => TableLine.Replace(text, line => CountX.Replace(line.Value, "×"));
 
-        public static GameDataTables Parse(string award, string balance, float upgradeMultiplier)
+        public static GameDataTables Parse(string award, string balance, float upgradeMultiplier, string hint = null)
         {
             var data = new GameDataTables();
             award = FixTimes(award); // x read as ×, as the apply writes it back
@@ -67,6 +70,7 @@ namespace CodingGame.Defense.Editor
             foreach (var t in Tables(balance)) data.ReadBalance(t);
             data.CheckLevels(balance, upgradeMultiplier);
             data.CheckCoins();
+            if (hint != null) data.ReadHints(hint);
             return data;
         }
 
@@ -147,6 +151,37 @@ namespace CodingGame.Defense.Editor
                     if (Number(Cell(cells, perKill), line, "처치당", out float k)) row.PerKill = (int)k;
                     if (!Empty(Cell(cells, total)) && Number(Cell(cells, total), line, "처치 코인", out float all)) row.Total = (int)all;
                     CoinRows.Add(row);
+                }
+            }
+        }
+
+        // Hint.md: `### name` and its code in the ``` fence under it; the table's cells name a code ('-': none).
+        void ReadHints(string text)
+        {
+            var codes = new Dictionary<string, string>();
+            foreach (Match m in Regex.Matches(text.Replace("\r\n", "\n"), @"^###[ \t]+(.+?)[ \t]*\n+```[^\n]*\n(.*?)\n```", RegexOptions.Multiline | RegexOptions.Singleline))
+            {
+                string name = m.Groups[1].Value, code = m.Groups[2].Value.TrimEnd();
+                try { PythonTreeParser.Parse(code); } catch (Exception error) { Errors.Add($"Hint.md 코드 '{name}': {error.Message}"); }
+                if (!codes.TryAdd(name, code)) Errors.Add($"Hint.md 코드 '{name}'이 두 번");
+            }
+            foreach (var t in Tables(text))
+            {
+                int sw = Column(t, "S-W");
+                if (sw < 0 || Column(t, "근접 로봇") < 0) continue;
+                foreach (var (line, cells) in t.Rows)
+                {
+                    if (!StageWave(Cell(cells, sw), line, out int stage, out int wave) || stage == 0) continue;
+                    string Code(string column)
+                    {
+                        string name = Cell(cells, Column(t, column));
+                        if (Empty(name)) return null;
+                        if (!codes.TryGetValue(name, out string code)) Errors.Add($"Hint.md {line}줄: '{name}' 코드가 없음 (### {name})");
+                        return code;
+                    }
+                    var ranged = new[] { "원거리 로봇 A", "원거리 로봇 B", "원거리 로봇 C" }.Select(Code).TakeWhile(c => c != null).ToArray();
+                    if (Hints.ContainsKey((stage, wave))) Errors.Add($"Hint.md {line}줄: {stage}-{wave} 줄이 두 번");
+                    Hints[(stage, wave)] = new LessonCodes.Plan { Melee = Code("근접 로봇"), Tank = Code("탱커 로봇"), Board = Code("팀 보드"), Ranged = ranged.Length > 0 ? ranged : null };
                 }
             }
         }

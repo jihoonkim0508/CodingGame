@@ -753,6 +753,14 @@ namespace CodingGame.Defense.Editor
                 var coins = data.CoinRows.FirstOrDefault(c => c.Stage == stage && c.Wave == wave);
                 lesson.FindPropertyRelative("startCoins").intValue = coins?.Start ?? -1;
                 lesson.FindPropertyRelative("coinsPerKill").intValue = coins?.PerKill ?? -1;
+                // Hint.md: the hint button's code for each robot this wave.
+                data.Hints.TryGetValue((stage, wave), out var hints);
+                lesson.FindPropertyRelative("hintMelee").stringValue = hints?.Melee ?? "";
+                lesson.FindPropertyRelative("hintTank").stringValue = hints?.Tank ?? "";
+                lesson.FindPropertyRelative("hintBoard").stringValue = hints?.Board ?? "";
+                var ranged = lesson.FindPropertyRelative("hintRanged");
+                ranged.arraySize = hints?.Ranged?.Length ?? 0;
+                for (int i = 0; i < ranged.arraySize; i++) ranged.GetArrayElementAtIndex(i).stringValue = hints.Ranged[i];
                 summary.AppendLine($"{stage}-{wave} 클리어 보상: {Items(award)}" + (coins != null && coins.Start >= 0 ? $" · 시작 코인 {coins.Start}" : ""));
             }
             for (int i = lessons.arraySize - 1; i >= 0; i--)
