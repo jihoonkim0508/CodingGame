@@ -421,6 +421,8 @@ namespace CodingGame.BlockCoding
                 {
                     while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_')) i++;
                     string word = text.Substring(start, i - start);
+                    // An empty slot (___) drawn as one: a blank box as wide as its three characters, no underscores shown.
+                    if (word == PythonTreeCompiler.Hole) { result.Append("<mark=#FFFFFF38><color=#00000000>" + word + "</color></mark>"); afterEnemy = false; continue; }
                     int after = i; while (after < text.Length && text[after] == ' ') after++;
                     string color = afterEnemy || word == "Enemy" ? "4EC9B0" : Flow.Contains(word) ? "C586C0" : word == "True" || word == "False" || word == "def" ? "569CD6" :
                         after < text.Length && text[after] == '(' ? "DCDCAA" : "9CDCFE";

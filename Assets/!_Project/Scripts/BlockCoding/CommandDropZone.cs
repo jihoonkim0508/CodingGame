@@ -83,7 +83,13 @@ namespace CodingGame.BlockCoding
             Panel = panel;
             panel.RegisterZone(this);
             ParentBlock = parent;
-            if (!freePlacement && slot != BlockSlotKind.Statement) hint.alignment = TextAlignmentOptions.Center;
+            if (!freePlacement && slot != BlockSlotKind.Statement)
+            {
+                hint.alignment = TextAlignmentOptions.Center;
+                // The word in the pill's middle (the prefabs' hint sat 2 right of it: 적 read off-centre).
+                var box = hint.rectTransform;
+                if (box.anchorMin.x == 0 && box.anchorMax.x == 1) { box.offsetMin = new Vector2(10, box.offsetMin.y); box.offsetMax = new Vector2(-10, box.offsetMax.y); }
+            }
             // An if's body takes clicks: placed, it is selected (1-3 D01); in the palette, OnPointerClick hands the click to the block.
             if (parent && parent.Body == this) background.raycastTarget = true;
             // A placed block's empty value slot shows its hint as a warning, so "slash(enemy)" is not read as already connected.
@@ -138,7 +144,11 @@ namespace CodingGame.BlockCoding
             return new Vector2(CommandCodingPanel.DefOrigin.x, Mathf.Round(bottom - CommandBlockShape.ControlFooterHeight - 40));
         }
         IEnumerable<CommandBlockView> Roots() => blocks.Where(b => !next.ContainsValue(b));
-        bool AtStart(CommandBlockView root) => root.Kind != BlockKind.Def && root.Rect.anchoredPosition == FirstPosition;
+        bool AtStart(CommandBlockView root) => root.Kind != BlockKind.Def && Stored(root) == FirstPosition;
+        // Where a line lies, the room opened above the start chain (gapBefore) taken out: snaps read the same while it is open.
+        Vector2 Stored(CommandBlockView block) =>
+            shiftedRoot && Group(shiftedRoot).Contains(block) ? block.Rect.anchoredPosition + new Vector2(0, shiftedBy) : block.Rect.anchoredPosition;
+        CommandBlockView shiftedRoot; float shiftedBy;
         // The chain that runs: the one snapped to the top-left start anchor (empty when none is there).
         public List<CommandBlockView> StartChain()
         {
@@ -370,7 +380,7 @@ namespace CodingGame.BlockCoding
                         var rest = Group(root).Where(b => !placed.Contains(b)).ToList();
                         int at = rest.IndexOf(target) + 1;
                         var chain = rest.Take(at).Concat(placed).Concat(rest.Skip(at)).ToList();
-                        var edge = target.Rect.anchoredPosition + new Vector2(0, -target.preferredHeight + BranchOverlap(target,first));
+                        var edge = Stored(target) + new Vector2(0, -target.preferredHeight + BranchOverlap(target,first));
                         float distance = Gap(position, edge, Mathf.Max(target.preferredWidth, first.preferredWidth));
                         if (distance < nearest && ValidChain(chain)) { nearest = distance; attachAfter = target; attachBefore = null; }
                     }
@@ -380,14 +390,18 @@ namespace CodingGame.BlockCoding
                         for(int i=1;i<placed.Count;i++)height-=BranchOverlap(placed[i-1],placed[i]);
                         var edge = position + new Vector2(0, -height + BranchOverlap(placed.Last(),target));
                         float width = Mathf.Max(target.preferredWidth, first.preferredWidth);
-                        float distance = Mathf.Min(Gap(edge, target.Rect.anchoredPosition, width), Gap(position, target.Rect.anchoredPosition, width));
+                        float distance = Mathf.Min(Gap(edge, Stored(target), width), Gap(position, Stored(target), width));
                         if (distance < nearest && ValidChain(placed.Concat(Group(target)).ToList())) { nearest = distance; attachBefore = target; attachAfter = null; }
                     }
                 }
+            // Over the def's header with code under it: the first line, as on an empty def (OnDefHead).
+            if (!attachAfter && !attachBefore && OnDefHead(position) && placed.All(b => PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Statement && b.Kind != BlockKind.Def) &&
+                Roots().FirstOrDefault(r => AtStart(r) && !placed.Contains(r)) is CommandBlockView start && ValidChain(placed.Concat(Group(start)).ToList()))
+                attachBefore = start;
         }
         // Snap preview (draft 1, the ghost block): while a block is dragged over this zone, room as tall as it opens where it
         // will land, under gapAfter (a free chain) or before line gapIndex (a body); the panel draws a see-through copy there.
-        int gapIndex = -1; float gapHeight; CommandBlockView gapAfter;
+        int gapIndex = -1; float gapHeight; CommandBlockView gapAfter, gapBefore;
         // An empty value or condition slot opens to the dragged block's size instead.
         Vector2 socketRoom;
         internal CommandBlockView GapAfter => gapAfter;
@@ -403,21 +417,22 @@ namespace CodingGame.BlockCoding
                 return Vector2.zero;
             }
             var moved = Moving(source);
-            int index = -1; CommandBlockView after = null; Vector2 at;
+            int index = -1; CommandBlockView after = null, before = null; Vector2 at;
             if (freePlacement)
             {
                 var position = Panel.DropPosition(e);
                 if (SnapsToFirstPosition(moved, position)) at = FirstPosition;
                 else
                 {
-                    FindSnap(moved, position, out after, out var before);
+                    FindSnap(moved, position, out after, out before);
                     // On top of a chain the copy shows on the chain's first row, where the drop sets the block (one block
-                    // higher, as it used to, it was off the code area for the program). The chain stays put till the drop:
-                    // moving it would move the snap.
-                    // ponytail: no room opens there, so the copy lies over the chain's first line; opening it means the chain's
-                    // drawn place apart from its stored one (tried: the loop a player aims at moves away from the pointer).
-                    at = after ? after.Rect.anchoredPosition + new Vector2(0, -after.preferredHeight + BranchOverlap(after, source))
-                        : before ? before.Rect.anchoredPosition : position;
+                    // higher, as it used to, it was off the code area for the program). The start chain moves down to make
+                    // room (its stored place kept: Stored); another chain stays put till the drop.
+                    // ponytail: a loose chain opens no room, the copy lies over its first line (tried: the loop a player aims
+                    // at moves away from the pointer).
+                    at = after ? Stored(after) + new Vector2(0, -after.preferredHeight + BranchOverlap(after, source))
+                        : before ? Stored(before) : position;
+                    if (before && !AtStart(before)) before = null;
                 }
             }
             else
@@ -427,16 +442,22 @@ namespace CodingGame.BlockCoding
                 for (int i = 0; i < index; i++) { if (i > 0) y -= Overlap(i); y += blocks[i].preferredHeight; }
                 at = new Vector2(0, -y);
             }
-            changed = index != gapIndex || after != gapAfter || !Mathf.Approximately(height, gapHeight);
-            if (changed) { gapIndex = index; gapAfter = after; gapHeight = height; LayoutRebuilder.MarkLayoutForRebuild(rect); }
+            changed = index != gapIndex || after != gapAfter || before != gapBefore || !Mathf.Approximately(height, gapHeight);
+            if (changed)
+            {
+                gapIndex = index; gapAfter = after; gapBefore = before; gapHeight = height; LayoutRebuilder.MarkLayoutForRebuild(rect);
+                if (freePlacement) SetLayoutHorizontal(); // the start chain's shift at once, so Stored reads it from now on
+            }
             return at;
         }
         // The room closes at the next layout pass; till then the lines keep their places, so a drop reads them as previewed.
         // False when there was none.
         internal bool CloseGap()
         {
-            if (gapIndex < 0 && !gapAfter && gapHeight == 0 && socketRoom == Vector2.zero) return false;
-            gapIndex = -1; gapAfter = null; gapHeight = 0; socketRoom = Vector2.zero; LayoutRebuilder.MarkLayoutForRebuild(rect);
+            if (gapIndex < 0 && !gapAfter && !gapBefore && gapHeight == 0 && socketRoom == Vector2.zero) return false;
+            bool shifted = gapBefore;
+            gapIndex = -1; gapAfter = null; gapBefore = null; gapHeight = 0; socketRoom = Vector2.zero; LayoutRebuilder.MarkLayoutForRebuild(rect);
+            if (shifted) SetLayoutHorizontal(); // the start chain back on its place before a drop reads it
             return true;
         }
         // Whether source dropped here now would land (the snap preview's test).
@@ -490,9 +511,13 @@ namespace CodingGame.BlockCoding
         {
             if (freePlacement)
             {
-                foreach (var root in Roots())
+                var starts = Roots().Select(root => (root, at: Stored(root))).ToList();
+                shiftedRoot = gapBefore; shiftedBy = gapBefore ? gapHeight : 0;
+                foreach (var (root, at) in starts)
                 {
-                    var position = root.Rect.anchoredPosition;
+                    var position = at;
+                    // A line dragged onto the very top: the start chain moves down to give it room (it showed no preview there).
+                    if (root == gapBefore) position.y -= gapHeight;
                     var chain = Group(root);
                     for (int i = 0; i < chain.Count; i++)
                     {
