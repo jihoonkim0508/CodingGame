@@ -12,7 +12,7 @@ namespace CodingGame.Defense.Editor
     // 시안 (mock-ups, nothing built into the game): the 자연어 tab's code words in another font (2026-12-02: Jalnan is far heavier
     // than D2Coding, '한국어 영어 둘다 적당히 보기좋은 폰트로, 작업하기에도 보기좋게'). Each option is a font made here in memory
     // from an installed face; with a Latin face, ASCII but the space comes from it (static, cap height matched to the main
-    // face) and the main face is its fallback, so mixed strings need no rich text. It stands in for UITheme.Display while the
+    // face) and the main face is its fallback, so mixed strings need no rich text. It stands in for UITheme.Natural while the
     // tab is switched, so the game's own font pass and refits run. 4-6's second shooter with its hint's code:
     // 시안/자연어 글꼴 추천/<option>.png (1920x1080) and "<option> (코드 부분 1대1).png". Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunNaturalFont -logFile font.log
@@ -37,8 +37,8 @@ namespace CodingGame.Defense.Editor
             panel.LoadProgram(panel.FunctionName, PythonTreeParser.Parse(code));
             Debug.Log($"[NaturalFont] 4-6 원거리 로봇 B (id {robot.Id}): {code.Replace("\n", " / ")}");
 
-            var jalnan = UITheme.Display;
-            var field = typeof(UITheme).GetField("display", BindingFlags.NonPublic | BindingFlags.Static);
+            var jalnan = UITheme.Display; var applied = UITheme.Natural; // the tab's font since 시안 4 went in
+            var field = typeof(UITheme).GetField("natural", BindingFlags.NonPublic | BindingFlags.Static);
             string bold = Installed("Pretendard-Bold.otf"), semi = Installed("Pretendard-SemiBold.otf");
             var options = new (string name, string main, string latin)[]
             {
@@ -100,7 +100,7 @@ namespace CodingGame.Defense.Editor
                 Object.DestroyImmediate(image); Object.DestroyImmediate(crop);
             }
             panel.SetMode(CodingMode.Block);
-            field.SetValue(null, jalnan);
+            field.SetValue(null, applied);
         }
     }
 }

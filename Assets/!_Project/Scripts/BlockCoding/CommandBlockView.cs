@@ -185,12 +185,12 @@ namespace CodingGame.BlockCoding
                 dropdown.SetValueWithoutNotify(value); dropdown.RefreshShownValue(); FitDropdown(dropdown);
             }
             if (kind == BlockKind.Variable && changed) RefreshVariableOptions();
-            // 자연어 in Jalnan, 블록 in D2Coding (2026-12-02): this block's own words, not those of the blocks in its slots.
-            var font = natural ? UITheme.Display : UITheme.Code;
+            // 자연어 in UITheme.Natural (Pretendard Bold with D2Coding for Latin), 블록 in D2Coding (2026-12-02): this block's own words, not those of the blocks in its slots.
+            var font = natural ? UITheme.Natural : UITheme.Code;
             if (changed && font)
             {
                 foreach (var text in GetComponentsInChildren<TMP_Text>(true))
-                    if ((text.font == UITheme.Code || text.font == UITheme.Display) && text.GetComponentInParent<CommandBlockView>(true) == this) text.font = font;
+                    if ((text.font == UITheme.Code || text.font == UITheme.Natural) && text.GetComponentInParent<CommandBlockView>(true) == this) text.font = font;
                 FitInput(input, MinField, Caret); FitDropdown(dropdown);
             }
             foreach (var zone in arguments) if (zone) zone.ShowNatural(natural);

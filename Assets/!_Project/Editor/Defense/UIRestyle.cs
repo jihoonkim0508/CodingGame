@@ -207,6 +207,28 @@ namespace CodingGame.Defense.Editor
         // instancer), for 디버's lines and the deck hints, which read thin in the regular weight. TMP's own bold style
         // would widen the spacing between Korean letters instead.
         static TMP_FontAsset BoldFont() => DynamicFont("PretendardBold.ttf", "Pretendard Bold SDF");
+        // UITheme.Natural (2026-12-02, 시안 4): ASCII but the space from D2Coding Bold, kept static so it never draws Hangul,
+        // at Pretendard Bold's cap height; Hangul and the space (D2Coding's is half an em and spread the Korean words) fall to
+        // Pretendard Bold. Batchmode: -executeMethod CodingGame.Defense.Editor.UIRestyle.MakeNaturalFont -quit
+        public static void MakeNaturalFont()
+        {
+            const string name = "D2Coding Latin SDF", path = Folder + "/" + name + ".asset";
+            var body = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(Folder + "/Pretendard Bold SDF.asset");
+            var asset = TMP_FontAsset.CreateFontAsset(AssetDatabase.LoadAssetAtPath<Font>(Folder + "/D2CodingBold.ttf"), 90, 9, GlyphRenderMode.SDFAA, 1024, 1024);
+            asset.name = name;
+            asset.TryAddCharacters(new string(Enumerable.Range(0x21, 0x5E).Select(c => (char)c).ToArray()), out string missing);
+            asset.atlasPopulationMode = AtlasPopulationMode.Static;
+            var face = asset.faceInfo;
+            face.scale = body.faceInfo.capLine / body.faceInfo.pointSize / (face.capLine / face.pointSize);
+            asset.faceInfo = face;
+            asset.fallbackFontAssetTable = new List<TMP_FontAsset> { body };
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(asset, path);
+            asset.atlasTextures[0].name = name + " Atlas"; AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
+            asset.material.name = name + " Material"; AssetDatabase.AddObjectToAsset(asset.material, asset);
+            EditorUtility.SetDirty(asset); AssetDatabase.SaveAssets();
+            Debug.Log($"[UIRestyle] {path}: {asset.characterTable.Count} characters, missing \"{missing}\", scale {face.scale:0.000}");
+        }
         static TMP_FontAsset DynamicFont(string file, string name)
         {
             string path = $"{Folder}/{name}.asset";

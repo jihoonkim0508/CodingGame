@@ -43,6 +43,11 @@ namespace CodingGame
         // D2Coding Bold (SIL OFL, a coding font: every letter as wide) for the words on code blocks and the hint's code
         // (Resources/UI/D2Coding Bold SDF, from D2CodingBold.ttf; 2026-12-02).
         public static TMP_FontAsset Code => code ? code : code = Resources.Load<TMP_FontAsset>("UI/D2Coding Bold SDF");
+        static TMP_FontAsset natural;
+        // The 자연어 tab's code words (2026-12-02, 시안 4; Jalnan read far heavier than D2Coding beside it): Latin letters, digits
+        // and marks in D2Coding Bold, Hangul and the space in Pretendard Bold behind it (Resources/UI/D2Coding Latin SDF, made by
+        // UIRestyle.MakeNaturalFont).
+        public static TMP_FontAsset Natural => natural ? natural : natural = Resources.Load<TMP_FontAsset>("UI/D2Coding Latin SDF");
         static TMP_FontAsset lines;
         // 에이투지체 (A2Z, SIL OFL) for 디버's lines (9차 105; Resources/UI/A2Z SDF, made by UIRequests9).
         public static TMP_FontAsset Lines => lines ? lines : lines = Resources.Load<TMP_FontAsset>("UI/A2Z SDF");
