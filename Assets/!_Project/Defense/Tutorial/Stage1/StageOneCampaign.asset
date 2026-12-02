@@ -981,7 +981,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 204.68
+        healthOverride: 197.68
         speedOverride: 0.72
         leakDamageOverride: 12
         boss: 1
