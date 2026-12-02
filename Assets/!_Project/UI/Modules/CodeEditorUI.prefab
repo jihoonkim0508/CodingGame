@@ -17072,7 +17072,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.BlockCoding.CommandBlockShape
   m_Material: {fileID: 0}
-  m_Color: {r: 0.27, g: 0.72, b: 0.9, a: 1}
+  m_Color: {r: 0.18039216, g: 0.627451, b: 0.40784314, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

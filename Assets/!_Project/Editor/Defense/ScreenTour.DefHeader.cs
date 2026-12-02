@@ -17,7 +17,7 @@ namespace CodingGame.Defense.Editor
         const string ShortCode = "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)";
         const string LongCode = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n" +
             "        shoot(enemy)\n    else:\n        wait(1)\n    for e in get_enemies():\n        if e.distance(get_my_pos()) <= 3:\n" +
-            "            shoot(e)\n            wait(1)\n    for i in range(3):\n        shoot(enemy)";
+            "            shoot(e)\n            wait(1)\n    for i in range(3):\n        enemy = get_nearest_enemy()\n        shoot(enemy)";
 
         static IEnumerator DefHeader()
         {
@@ -34,6 +34,11 @@ namespace CodingGame.Defense.Editor
                 panel.SetMode(mode);
                 panel.LoadProgram("robot_1", PythonTreeParser.Parse(code).ToArray());
                 yield return Seconds(1.2);
+                // The long program zoomed out (as the − button does) so all of it shows at the area's top-left.
+                var view = (RectTransform)panel.Workspace.transform;
+                panel.Workspace.ZoomAt(RectTransformUtility.WorldToScreenPoint(null, view.TransformPoint(view.rect.center)), null, code == LongCode ? .62f : 1);
+                panel.ShowDefAtTopLeft();
+                yield return Seconds(.3);
                 foreach (var text in panel.DefBlock.GetComponentsInChildren<TMPro.TMP_Text>(true).Where(t => t.isActiveAndEnabled))
                     Debug.Log($"[DefHeader] {name}: {text.name} \"{text.text}\" {text.font.name} {text.fontSize} width {text.rectTransform.rect.width:0}");
                 Debug.Log($"[DefHeader] {name}: def block {panel.DefBlock.rect.size}, lines {panel.Program.AllBlocks().Count()}");
