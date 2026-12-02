@@ -161,6 +161,7 @@ static class Check
         RoleCheck.Run();
         ReflectorCheck.Run();
         TeamCheck.Run();
+        FunctionCheck.Run();
         StageProgressCheck.Run();
     }
 }

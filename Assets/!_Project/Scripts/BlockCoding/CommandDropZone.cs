@@ -95,32 +95,62 @@ namespace CodingGame.BlockCoding
         {
             if (!freePlacement) return blocks.Select(b => b.Read()).ToList();
             // The program is the chain in the def block (on the start anchor); chains parked anywhere else wait there without
-            // running and without stopping it (2026-11-25: loose blocks allowed).
-            return StartChain().Select(b => b.Read()).ToList();
+            // running and without stopping it (2026-11-25: loose blocks allowed). The player's def cards follow it, each with
+            // its place (2026-12-02).
+            return ProgramViews().Select(b => b.Kind != BlockKind.Def ? b.Read() : Placed(b.Read(), b.Rect.anchoredPosition)).ToList();
+        }
+        static CodeBlock Placed(CodeBlock def, Vector2 at)
+        {
+            def.Arguments.Add(new CodeBlock(BlockKind.Number, Mathf.RoundToInt(at.x).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            def.Arguments.Add(new CodeBlock(BlockKind.Number, Mathf.RoundToInt(at.y).ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            return def;
         }
         internal void Load(IReadOnlyList<CodeBlock> source)
         {
             foreach (var old in blocks) { old.gameObject.SetActive(false); Destroy(old.gameObject); }
             blocks.Clear(); next.Clear();
+            var cards = new List<CodeBlock>();
             foreach (var data in source)
             {
+                if (freePlacement && data.Kind == BlockKind.Def) { cards.Add(data); continue; }
                 var view = Panel.CreateBlock(data, rect); view.Bind(Panel, this);
                 if (freePlacement && blocks.Count > 0) next[blocks[blocks.Count - 1]] = view;
                 blocks.Add(view);
             }
             if (freePlacement && blocks.Count > 0) blocks[0].Rect.anchoredPosition = FirstPosition;
+            // Each def card at its own place; one without a place yet (typed in the Python tab) under everything laid out so far.
+            foreach (var data in cards)
+            {
+                var view = Panel.CreateBlock(data, rect); view.Bind(Panel, this);
+                float x = 0, y = 0;
+                bool placed = data.Arguments.Count == 2 && float.TryParse(data.Arguments[0]?.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out x) &&
+                    float.TryParse(data.Arguments[1]?.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out y);
+                view.Rect.anchoredPosition = placed ? new Vector2(x, y) : FreeCardPosition();
+                blocks.Add(view);
+            }
             Refresh(); SetLayoutHorizontal();
         }
+        // Under the lowest block, in line with the robot's own card.
+        Vector2 FreeCardPosition()
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect); SetLayoutHorizontal(); // the lines' places (also while the code area is hidden)
+            float bottom = blocks.Count == 0 ? FirstPosition.y - CommandCodingPanel.DefEmptyMouth : blocks.Min(b => b.Rect.anchoredPosition.y - b.preferredHeight);
+            return new Vector2(CommandCodingPanel.DefOrigin.x, Mathf.Round(bottom - CommandBlockShape.ControlFooterHeight - 40));
+        }
         IEnumerable<CommandBlockView> Roots() => blocks.Where(b => !next.ContainsValue(b));
-        bool AtStart(CommandBlockView root) => root.Rect.anchoredPosition == FirstPosition;
+        bool AtStart(CommandBlockView root) => root.Kind != BlockKind.Def && root.Rect.anchoredPosition == FirstPosition;
         // The chain that runs: the one snapped to the top-left start anchor (empty when none is there).
         public List<CommandBlockView> StartChain()
         {
             var root = freePlacement ? Roots().FirstOrDefault(AtStart) : null;
             return root ? Group(root) : new List<CommandBlockView>();
         }
-        // Chains placed away from the start anchor; they do not run.
-        public IEnumerable<CommandBlockView> LooseRoots() => freePlacement ? Roots().Where(root => !AtStart(root)) : Enumerable.Empty<CommandBlockView>();
+        // The player's function cards, in the order they were set down (a card moved is the last).
+        public IEnumerable<CommandBlockView> Functions() => freePlacement ? blocks.Where(b => b.Kind == BlockKind.Def) : Enumerable.Empty<CommandBlockView>();
+        // The views of what Read() gives, in its order: the chain that runs, then the function cards.
+        public List<CommandBlockView> ProgramViews() => StartChain().Concat(Functions()).ToList();
+        // Chains placed away from the start anchor; they do not run. A function card is not one: it is part of the program.
+        public IEnumerable<CommandBlockView> LooseRoots() => freePlacement ? Roots().Where(root => !AtStart(root) && root.Kind != BlockKind.Def) : Enumerable.Empty<CommandBlockView>();
         // Width and height of the chain that runs, from the start anchor, with any room opened under its last line (zero when empty).
         internal Vector2 StartChainSize()
         {
@@ -212,6 +242,7 @@ namespace CodingGame.BlockCoding
                 // A clicked block goes to the end of the program, or starts it: the list's last block is the one placed last,
                 // which may sit mid-chain or lie loose elsewhere.
                 var last = StartChain().LastOrDefault();
+                if (source.Kind == BlockKind.Def) return PlaceFree(source, FreeCardPosition()); // a clicked def is a new card
                 return PlaceFree(source, last ? last.Rect.anchoredPosition + new Vector2(0, -last.preferredHeight) : FirstPosition);
             }
             if (ParentBlock && ParentBlock.IsPalette) return false;
@@ -235,6 +266,7 @@ namespace CodingGame.BlockCoding
         {
             adjusted = index - blocks.Take(index).Count(moved.Contains);
             if ((source.Kind == BlockKind.Break || source.Kind == BlockKind.Continue) && !InLoop()) return false;
+            if (moved.Any(b => b.Kind == BlockKind.Def)) return false; // a def card lies on the code area, never inside a block
             var siblings = blocks.Where(b => !moved.Contains(b)).Select(b => new CodeBlock(b.Kind)).ToList();
             for (int i = 0; i < moved.Count; i++)
             {
@@ -310,7 +342,7 @@ namespace CodingGame.BlockCoding
         // The start anchor takes a first line while no other chain sits on it. Loose blocks elsewhere do not count: any of
         // them used to switch the snap off, and a line could then not be put on the start at all (AtStart is exact).
         bool SnapsToFirstPosition(List<CommandBlockView> moved, Vector2 position) =>
-            moved.All(block => PythonTreeCompiler.OutputSlot(block.Kind) == BlockSlotKind.Statement) &&
+            moved.All(block => PythonTreeCompiler.OutputSlot(block.Kind) == BlockSlotKind.Statement && block.Kind != BlockKind.Def) &&
             !Roots().Any(root => AtStart(root) && !moved.Contains(root)) && (Gap(position, FirstPosition, moved[0].preferredWidth) < SnapDistance || OnDefHead(position));
         // Over the def block's header (drawn 52 high above the start anchor by CommandCodingPanel) or just under it: a first line
         // let go there goes into the def's mouth (the clamp that used to pull such drops onto the anchor went with free panning).
@@ -328,8 +360,9 @@ namespace CodingGame.BlockCoding
             var first = placed[0];
             float nearest = SnapDistance;
             attachAfter = null; attachBefore = null;
-            if (placed.All(b => PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Statement))
-                foreach (var target in blocks.Where(b => !placed.Contains(b) && PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Statement))
+            // A def card joins no chain: it lies on its own.
+            if (placed.All(b => PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Statement && b.Kind != BlockKind.Def))
+                foreach (var target in blocks.Where(b => !placed.Contains(b) && PythonTreeCompiler.OutputSlot(b.Kind) == BlockSlotKind.Statement && b.Kind != BlockKind.Def))
                 {
                     // Under target, also between target and the line that follows it (1-4 C04 adds attack_range above the if).
                     {

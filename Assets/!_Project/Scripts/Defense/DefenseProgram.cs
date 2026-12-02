@@ -13,7 +13,7 @@ namespace CodingGame.Defense
     // while it runs is refused, not queued. An attack waits only for its cooldown; a slash with nobody in range still swings.
     public sealed class DefenseProgram
     {
-        enum Op { Statement, Condition, Jump, ForInit, ForTest, ForNext }
+        enum Op { Statement, Condition, Jump, ForInit, ForTest, ForNext, Call, Return }
         sealed class Instruction { public Op Op; public CodeBlock Block; public int Jump, Loop; }
         // A for-each keeps the items it was given (get_enemies(): front first; a list: as it stood when the loop began) and
         // walks them; reused, so no list per turn.
@@ -62,11 +62,18 @@ namespace CodingGame.Defense
         readonly List<CodeBlock> blocks;
         readonly Dictionary<BlockKind, int> blockCounts;
         readonly List<Instruction> code = new List<Instruction>();
-        readonly Dictionary<string, Val> variables = new Dictionary<string, Val>();
+        // A call's own names and loops, and where it goes back to. frames[0] is the robot's own function; the frames a call
+        // went through are kept and used again (no dictionary per call).
+        sealed class Frame { public int Return; public readonly Dictionary<string, Val> Variables = new Dictionary<string, Val>(); public readonly Dictionary<int, LoopState> Loops = new Dictionary<int, LoopState>(); }
+        readonly List<Frame> frames = new List<Frame> { new Frame() };
+        int depth;
+        Dictionary<string, Val> variables => frames[depth].Variables;
+        Dictionary<int, LoopState> loops => frames[depth].Loops;
+        // ponytail: Python stops at 1000 calls deep; nothing here needs more than a few, and 50 says so within a second.
+        public const int MaxCallDepth = 50;
         // Applied code never changes: each number is parsed and each name normalized once, the first time it runs.
         readonly Dictionary<CodeBlock, double> numbers = new Dictionary<CodeBlock, double>();
         readonly Dictionary<CodeBlock, string> names = new Dictionary<CodeBlock, string>();
-        readonly Dictionary<int, LoopState> loops = new Dictionary<int, LoopState>();
         int pc, nextLoop, waitingAt = -1; // waitingAt: the attack statement cooling down, waitedReflecting: its target was reflecting then
         bool waitedReflecting;
         double wakeTime;
@@ -74,7 +81,7 @@ namespace CodingGame.Defense
         public string Source { get; }
         public string Fault { get; private set; }
         public int StepsLastTick { get; private set; }
-        public bool IsEmpty => blocks.Count == 0;
+        public bool IsEmpty => blocks.TrueForAll(b => b.Kind == BlockKind.Def); // the robot's own function has no line
         public int CompletedRuns { get; private set; }
         public bool Running { get; private set; }
         public int BlockCount(BlockKind kind) => blockCounts.TryGetValue(DefenseProgression.Canonical(kind), out int count) ? count : 0;
@@ -83,7 +90,7 @@ namespace CodingGame.Defense
         // run before it, for the code hologram.
         public CodeBlock CurrentBlock => Running && pc < code.Count ? code[pc].Block ?? (pc > 0 ? code[pc - 1].Block : null) : null;
         public IReadOnlyList<CodeBlock> CopyBlocks() => blocks.Select(Clone).ToList();
-        void EndInvocation() { pc = 0; waitingAt = -1; Running = false; variables.Clear(); loops.Clear(); }
+        void EndInvocation() { pc = 0; depth = 0; waitingAt = -1; Running = false; variables.Clear(); loops.Clear(); }
         // A call while the function runs (or after it faulted) is refused: Play stays locked until it ends.
         public bool Invoke()
         {
@@ -103,7 +110,17 @@ namespace CodingGame.Defense
             blocks = program.Select(Clone).ToList();
             // 적용된 코드는 수정되지 않으므로 아이템 수량도 한 번만 계산합니다.
             blockCounts = DefenseProgression.Used(blocks).GroupBy(kind => kind).ToDictionary(group => group.Key, group => group.Count());
-            EmitSuite(blocks, null, null);
+            // The robot's own function from 0, then each def card's; a call jumps to its function's first instruction.
+            var entries = new Dictionary<string, int> { [Name] = 0 };
+            EmitSuite(blocks.Where(b => b.Kind != BlockKind.Def).ToList(), null, null);
+            Emit(Op.Return);
+            foreach (var def in blocks.Where(b => b.Kind == BlockKind.Def))
+            {
+                entries[PythonTreeCompiler.NormalizeIdentifier(def.Value)] = code.Count;
+                EmitSuite(def.Body, null, null);
+                Emit(Op.Return);
+            }
+            foreach (var call in code) if (call.Op == Op.Call) call.Jump = entries[PythonTreeCompiler.NormalizeIdentifier(call.Block.Value)];
             foreach (var b in Flatten(blocks)) if (b.Kind != BlockKind.DeclareVariable && b.Arguments.Any(a => Flatten(new[] { a }).Any(x => x?.Kind == BlockKind.Pop))) pops.Add(b);
         }
         static IEnumerable<CodeBlock> Flatten(IEnumerable<CodeBlock> list) => list.Where(b => b != null).SelectMany(b => new[] { b }.Concat(Flatten(b.Arguments)).Concat(Flatten(b.Body)));
@@ -157,6 +174,7 @@ namespace CodingGame.Defense
                         break;
                     case BlockKind.Break: breaks.Add(Emit(Op.Jump)); break;
                     case BlockKind.Continue: continues.Add(Emit(Op.Jump)); break;
+                    case BlockKind.Call: Emit(Op.Call, b); break;
                     default: Emit(Op.Statement, b); break;
                 }
             }
@@ -170,11 +188,18 @@ namespace CodingGame.Defense
                 // 무한 반복문도 한 틱을 독점하지 못하도록 실행 예산을 나눕니다.
                 while (StepsLastTick++ < InstructionBudget)
                 {
-                    if (pc == code.Count) { CompletedRuns++; EndInvocation(); return; }
                     var instruction = code[pc];
                     switch (instruction.Op)
                     {
                         case Op.Jump: pc = instruction.Jump; break;
+                        case Op.Call:
+                            if (depth + 1 >= MaxCallDepth) throw new FormatException("RecursionError: 함수가 함수를 " + MaxCallDepth + "번 넘게 겹쳐 불렀어요. 자기 자신을 끝없이 부르고 있지 않나요?");
+                            if (++depth == frames.Count) frames.Add(new Frame());
+                            frames[depth].Return = pc + 1; variables.Clear();
+                            pc = instruction.Jump; break;
+                        case Op.Return:
+                            if (depth == 0) { CompletedRuns++; EndInvocation(); return; }
+                            pc = frames[depth--].Return; break;
                         case Op.Condition:
                             pc = Truth(Value(instruction.Block, sim, robot)) ? pc + 1 : instruction.Jump;
                             break;

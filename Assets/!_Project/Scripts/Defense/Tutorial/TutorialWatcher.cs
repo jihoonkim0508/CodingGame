@@ -45,7 +45,7 @@ namespace CodingGame.Defense
         public static bool Matches(DefenseProgram program, string expected)
         {
             if (program == null) return false;
-            var actual = Canonical(Lines(string.Join("\n", program.Source.Replace("\r", "").Split('\n').Skip(1)))).Select(AnyCount).ToList();
+            var actual = Canonical(Lines(Own(program))).Select(AnyCount).ToList();
             var wanted = Canonical(Lines(expected)).Select(AnyCount).ToList();
             return actual.SequenceEqual(wanted) || actual.OrderBy(l => l).SequenceEqual(wanted.OrderBy(l => l));
         }
@@ -53,10 +53,12 @@ namespace CodingGame.Defense
         {
             string Bare(string text) => Regex.Replace(text ?? "", @"\s", "");
             if (program == null || string.IsNullOrWhiteSpace(reference)) return Bare(condition) == Bare(expected);
-            var actual = Canonical(Lines(string.Join("\n", program.Source.Replace("\r", "").Split('\n').Skip(1))).Append("if " + condition).ToList());
+            var actual = Canonical(Lines(Own(program)).Append("if " + condition).ToList());
             var wanted = Canonical(Lines(reference).Append("if " + expected).ToList());
             return Bare(actual.Last()) == Bare(wanted.Last());
         }
+        // The robot's own function without its def line; the player's own functions written after it are not the lesson's.
+        static string Own(DefenseProgram program) => string.Join("\n", program.Source.Replace("\r", "").Split('\n').Skip(1).TakeWhile(line => !line.StartsWith("def ")));
         static string AnyCount(string line) => Regex.Replace(line, @"\brange\([1-9]\d*\)", "range(n)");
         static List<string> Lines(string text) =>
             (text ?? "").Replace("\r", "").Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).ToList();

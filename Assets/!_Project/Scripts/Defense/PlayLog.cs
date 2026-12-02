@@ -38,7 +38,7 @@ namespace CodingGame.Defense
     [Serializable] public sealed class PlayUI
     {
         public int selected, editing; // robot ids, 0 for none; editing: whose code editor was open
-        public string draftName; public string[] draft; // the editor's function as it stood (blocks on its start line)
+        public string draftName; public string[] draft; // the editor's function as it stood (blocks on its start line, then its def cards)
         public bool inventory, paused, reward;
     }
     // Where the step's session stood: runs[run]'s inputs[0..input) replayed to tick give the state digest.

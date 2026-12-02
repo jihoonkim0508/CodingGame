@@ -64,7 +64,8 @@ namespace CodingGame.BlockCoding
         // A for-each names its variable in its own field, like `name =` does (for [e] in get_enemies():).
         // ponytail: renaming a for-each's variable does not carry its `e.` uses along (RenameVariable is for `name =` only);
         // they are retyped by hand. Give it RenameVariable if players rename loop variables often.
-        bool Names => kind == BlockKind.DeclareVariable || kind == BlockKind.ForEach;
+        // A def card and a call hold their function's name in the same kind of field.
+        bool Names => kind == BlockKind.DeclareVariable || kind == BlockKind.ForEach || kind == BlockKind.Def || kind == BlockKind.Call;
         public string VariableName => Names ? input.text :
             kind == BlockKind.Variable ? (HasDot ? input.text.Substring(0, input.text.Length - 1) : input.text) : variableName;
         public string RetainedName { get; private set; }
@@ -90,10 +91,14 @@ namespace CodingGame.BlockCoding
         // Room left and right of the header: a number's digits sit close in their pill; a condition clears its pointed ends.
         float Margin => IsStatement ? 14 : kind == BlockKind.Number ? 8 : PythonTreeCompiler.OutputSlot(Kind) == BlockSlotKind.Condition ? 14 : 10;
         public float minWidth => preferredWidth;
-        public float preferredWidth => Mathf.Max(IsStatement ? 100 : 36, Mathf.Max(LayoutUtility.GetPreferredWidth(header) + 2 * Margin, BodyReveal > 0 ? body.preferredWidth + CommandBlockShape.ControlSpineWidth : 0));
+        // A placed def is a function card like the robot's own (CommandCodingPanel.LayoutDef): a gap under its band and the
+        // same margin right of its code as left.
+        bool Card => kind == BlockKind.Def && BodyReveal > 0;
+        float CardGap => Card ? CommandCodingPanel.DefGap : 0;
+        public float preferredWidth => Mathf.Max(IsStatement ? 100 : 36, Mathf.Max(LayoutUtility.GetPreferredWidth(header) + 2 * Margin, BodyReveal > 0 ? body.preferredWidth + CommandBlockShape.ControlSpineWidth * (Card ? 2 : 1) : 0));
         public float flexibleWidth => 0;
         public float minHeight => preferredHeight;
-        public float preferredHeight => headHeight + (body ? body.preferredHeight * BodyReveal + FooterOverlap : 0);
+        public float preferredHeight => headHeight + CardGap + (body ? body.preferredHeight * BodyReveal + FooterOverlap : 0);
         public float flexibleHeight => 0;
         public int layoutPriority => 1;
         public void CalculateLayoutInputHorizontal() { }
@@ -149,7 +154,7 @@ namespace CodingGame.BlockCoding
             }
             foreach (var argument in arguments) argument.Bind(panel, this);
             if (body) body.Bind(panel, this);
-            if (kind == BlockKind.DeclareVariable)
+            if (kind == BlockKind.DeclareVariable || kind == BlockKind.Def)
             {
                 try { RetainedName = PythonTreeCompiler.NormalizeIdentifier(input.text); }
                 catch (FormatException) { }
@@ -275,13 +280,13 @@ namespace CodingGame.BlockCoding
         {
             FitInput(input, MinField);
             if (kind == BlockKind.Variable) RefreshVariableOptions();
-            if (kind == BlockKind.DeclareVariable)
+            if (kind == BlockKind.DeclareVariable || kind == BlockKind.Def)
             {
                 try
                 {
                     string current = PythonTreeCompiler.NormalizeIdentifier(value);
-                    // While the name is another variable's, the uses keep the last one they were given.
-                    if (IsPalette || current == RetainedName || Panel.RenameVariable(this, RetainedName, current)) RetainedName = current;
+                    // While the name is another variable's (or function's), the uses keep the last one they were given.
+                    if (IsPalette || current == RetainedName || (kind == BlockKind.Def ? Panel.RenameFunction(this, RetainedName, current) : Panel.RenameVariable(this, RetainedName, current))) RetainedName = current;
                 }
                 catch (FormatException) { }
             }
@@ -293,6 +298,12 @@ namespace CodingGame.BlockCoding
             FitDropdown(dropdown);
             if (!IsPalette) Panel.Changed();
             LayoutRebuilder.MarkLayoutForRebuild(rect);
+        }
+        // A def's or a call's name set by the panel (a new card's free name, a call following its function's new name).
+        internal void SetName(string value)
+        {
+            input.SetTextWithoutNotify(value); FitInput(input, MinField);
+            if (kind == BlockKind.Def) RetainedName = value;
         }
         public void SetVariable(string value)
         {
@@ -355,6 +366,8 @@ namespace CodingGame.BlockCoding
             if (methodArguments) methodArguments.SetActive(Kind == BlockKind.Distance);
             shape.Configure(PythonTreeCompiler.OutputSlot(Kind), body);
             var slot=PythonTreeCompiler.OutputSlot(Kind);
+            // A def keeps the prefab's colour (the robot's own card's green) and its card look.
+            if (kind == BlockKind.Def) { shape.Card = true; return; }
             shape.color=UITheme.BlockCategories[body?0:slot==BlockSlotKind.Condition?3:slot==BlockSlotKind.Value?2:1];
         }
         public void SetText(string value) { input.text = value; }
@@ -362,7 +375,7 @@ namespace CodingGame.BlockCoding
         void PrepareHeader()
         {
             // Blocks with a body widen with what is inside: their header stays at the left, by the body's spine.
-            header.GetComponent<HorizontalLayoutGroup>().childAlignment = kind is BlockKind.For or BlockKind.ForEach or BlockKind.While or BlockKind.WhileCondition or BlockKind.If or BlockKind.Elif or BlockKind.Else
+            header.GetComponent<HorizontalLayoutGroup>().childAlignment = kind is BlockKind.For or BlockKind.ForEach or BlockKind.While or BlockKind.WhileCondition or BlockKind.If or BlockKind.Elif or BlockKind.Else or BlockKind.Def
                 ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
             foreach (var label in header.GetComponentsInChildren<TMP_Text>(true))
             {
@@ -438,9 +451,9 @@ namespace CodingGame.BlockCoding
         internal void LoadData(CodeBlock data)
         {
             if (kind == BlockKind.Number || Names) { input.SetTextWithoutNotify(data.Value); FitInput(input, MinField); }
-            if (kind == BlockKind.DeclareVariable) RetainedName = data.Value;
+            if (kind == BlockKind.DeclareVariable || kind == BlockKind.Def) RetainedName = data.Value;
             if (Choices(kind) is string[] choices) { dropdown.SetValueWithoutNotify(Array.IndexOf(choices, data.Value)); FitDropdown(dropdown); }
-            int skip = 0;
+            int skip = kind == BlockKind.Def ? data.Arguments.Count : 0; // a def's Arguments are its card's place (the zone's to read)
             if (kind == BlockKind.Variable)
             {
                 bool member = Array.IndexOf(MemberKinds, data.Kind) >= 0;
@@ -525,8 +538,8 @@ namespace CodingGame.BlockCoding
                 float reveal=BodyReveal;
                 // The collapsed strip remains a tutorial/click target at the bottom of the header.
                 float bodyInset = reveal > 0 ? CommandBlockShape.ControlSpineWidth : 24;
-                Place(body.Rect, bodyInset, reveal > 0 ? headHeight : headHeight - 8,
-                    rect.rect.width - bodyInset - (reveal > 0 ? 0 : 8), reveal > 0 ? body.preferredHeight * reveal : 8);
+                Place(body.Rect, bodyInset, reveal > 0 ? headHeight + CardGap : headHeight - 8,
+                    rect.rect.width - bodyInset - (reveal > 0 ? Card ? bodyInset : 0 : 8), reveal > 0 ? body.preferredHeight * reveal : 8);
                 if(bodyVisibility){bodyVisibility.alpha=reveal;bodyVisibility.blocksRaycasts=!IsPalette&&!readOnlyPreview;}
                 shape.Configure(PythonTreeCompiler.OutputSlot(Kind),reveal>0,true);
             }

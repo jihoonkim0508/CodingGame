@@ -67,6 +67,7 @@ static class ModeCheck
             case BlockKind.Role: case BlockKind.RobotRoleName:
                 return L(Body(new CodeBlock(BlockKind.ForEach, "r", B(BlockKind.GetRobots)),
                     If(Op(BlockKind.Comparison, "==", B(BlockKind.Role, V("r")), new CodeBlock(BlockKind.RobotRoleName, "Tank")))));
+            case BlockKind.Def: case BlockKind.Call: return L(new CodeBlock(BlockKind.Call, "f"), Body(new CodeBlock(BlockKind.Def, "f"), B(BlockKind.Slash)));
             default: throw new Exception("no small program for " + kind + ": add one here");
         }
     }
@@ -108,7 +109,7 @@ static class ModeCheck
             if (BlockKinds.Retired(kind)) continue;
             var program = Minimal(kind);
             Assert(Why(program) == null && All(program).Any(b => b.Kind == kind), kind + ": the fixture compiles and holds it: " + Why(program));
-            string printed = PythonTreeCompiler.Print(program);
+            string printed = PythonTreeCompiler.PrintProgram("t", program); // the Python tab's text, a player's functions with it
             List<CodeBlock> reread;
             try { reread = PythonTreeParser.Parse(printed); }
             catch (PythonSyntaxError e) { throw new Exception(kind + " does not read back: " + e.Text + "\n" + printed); }
@@ -165,7 +166,9 @@ static class ModeCheck
         // Syntax errors: the line and a reason.
         Assert(SyntaxLine("enemy = get_nearest_enemy()\nwhlie True:\n    shoot(enemy)") == 2, "typo line");
         try { PythonTreeParser.Parse("whlie True:\n    slash()"); } catch (PythonSyntaxError e) { Assert(e.Text.StartsWith("1번째 줄: ") && e.Message.Contains("while"), "typo suggests while: " + e.Text); }
-        Assert(SyntaxLine("while True:\n    sl()") == 2, "unknown function");
+        Assert(SyntaxLine("while True:\n    slsh()") == 2, "a mistyped command");
+        // A name that is no command's is a call to the player's function (2026-12-02): missing, it is the compiler's 오류.
+        Assert(SyntaxLine("while True:\n    sl()") == 0 && (Why(PythonTreeParser.Parse("while True:\n    sl()")) ?? "").Contains("함수가 없어요"), "a call to a function that is not there");
         Assert(SyntaxLine("while True\n    slash()") == 1, "missing colon");
         Assert(SyntaxLine("while True:\n    slash(\n") == 2, "missing bracket");
         Assert(SyntaxLine("while True:\n        slash()\n    slash()") == 3, "broken indentation");

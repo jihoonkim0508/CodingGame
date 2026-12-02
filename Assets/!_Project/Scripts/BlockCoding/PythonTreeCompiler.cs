@@ -57,7 +57,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Slash: case BlockKind.Block: case BlockKind.Boom:
                 case BlockKind.Shot:
                 case BlockKind.ForEach: case BlockKind.BreakShield: case BlockKind.WhileCondition:
-                case BlockKind.Append:
+                case BlockKind.Append: case BlockKind.Def: case BlockKind.Call:
                     return BlockSlotKind.Statement;
                 default: throw new FormatException(BlockKinds.Retired(kind) ? "더 이상 쓰지 않는 블록입니다. 빼고 다시 짜 주세요." : "지원하지 않는 블록입니다.");
             }
@@ -65,7 +65,7 @@ namespace CodingGame.BlockCoding
 
         public static bool IsLoop(BlockKind kind) => kind == BlockKind.For || kind == BlockKind.While || kind == BlockKind.ForEach || kind == BlockKind.WhileCondition;
         public static bool HasBody(BlockKind kind) => IsLoop(kind) ||
-            kind == BlockKind.If || kind == BlockKind.Elif || kind == BlockKind.Else;
+            kind == BlockKind.If || kind == BlockKind.Elif || kind == BlockKind.Else || kind == BlockKind.Def;
 
         // slash() takes no target: it cuts every enemy around the melee robot.
         public static bool HasEnemyArgument(BlockKind kind) => kind == BlockKind.Block ||
@@ -145,6 +145,7 @@ namespace CodingGame.BlockCoding
                 var current = i == index ? block : siblings[i < index ? i : i - 1];
                 if (current == null || OutputSlot(current.Kind) != BlockSlotKind.Statement) return false;
                 if (IsBranch(current.Kind) && !canBranch) return false;
+                if (current.Kind == BlockKind.Def && siblings.Count > 0) return false; // a def card stands alone
                 canBranch = current.Kind == BlockKind.If || current.Kind == BlockKind.Elif;
             }
             return true;
@@ -156,9 +157,28 @@ namespace CodingGame.BlockCoding
         {
             if (blocks == null) throw new ArgumentNullException(nameof(blocks));
             ValidateTree(blocks, new HashSet<CodeBlock>());
-            var source = new StringBuilder("def ").Append(NormalizeIdentifier(functionName)).Append("():\n");
-            // No implicit names: every variable, including the enemy target, has to be declared first (here or on the team board).
-            EmitSuite(blocks, source, 1, 0, shared == null ? new Dictionary<string, ValueType>() : new Dictionary<string, ValueType>(shared.Types));
+            string own = NormalizeIdentifier(functionName);
+            // The player's functions: the top-level def blocks, written after the robot's own function. Each has its own names
+            // (Python's locals; the team board's are everyone's), so a call neither gives nor takes a variable.
+            var functions = new HashSet<string> { own };
+            var defs = blocks.Where(b => b.Kind == BlockKind.Def).ToList();
+            foreach (var def in defs)
+                try
+                {
+                    string name = NormalizeIdentifier(def.Value);
+                    if (PythonTreeParser.Calls.ContainsKey(name)) throw new FormatException($"'{name}'는 이미 있는 명령 이름이에요. 함수 이름을 바꿔 주세요.");
+                    if (!functions.Add(name)) throw new FormatException($"'{name}' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.");
+                }
+                catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, def); }
+            var source = new StringBuilder();
+            void Function(string name, IReadOnlyList<CodeBlock> body)
+            {
+                source.Append(source.Length > 0 ? "\n" : "").Append("def ").Append(name).Append("():\n");
+                // No implicit names: every variable, including the enemy target, has to be declared first (here or on the team board).
+                EmitSuite(body, source, 1, 0, shared == null ? new Dictionary<string, ValueType>() : new Dictionary<string, ValueType>(shared.Types), functions);
+            }
+            Function(own, blocks.Where(b => b.Kind != BlockKind.Def).ToList());
+            foreach (var def in defs) Function(def.Value, def.Body);
             return source.ToString();
         }
         // The team board: only `name = value` lines whose values need no robot ([], a dict, numbers, kinds), run once at each
@@ -236,6 +256,7 @@ namespace CodingGame.BlockCoding
                 if (block == null) throw new FormatException("비어 있는 블록 슬롯이 있습니다.");
                 if (!path.Add(block)) throw new FormatException("블록을 자기 자신의 내부에 연결할 수 없습니다.");
                 OutputSlot(block.Kind);
+                if (block.Kind == BlockKind.Def) { ValidateTree(block.Body, path); path.Remove(block); return; } // its Arguments are its card's place
                 if (HasEnemyArgument(block.Kind) && (block.Arguments == null || block.Arguments.Count == 0 || block.Arguments[0] == null))
                     throw new FormatException("공격 대상을 넣어 주세요. 예: enemy = get_nearest_enemy() 다음에 " + Method(block.Kind) + "(enemy)");
                 if (block.Arguments == null || block.Arguments.Count != ArgumentCount(block.Kind))
@@ -253,20 +274,20 @@ namespace CodingGame.BlockCoding
         }
 
         static void EmitSuite(IReadOnlyList<CodeBlock> blocks, StringBuilder source, int depth, int loopDepth,
-            Dictionary<string, ValueType> variables)
+            Dictionary<string, ValueType> variables, HashSet<string> functions)
         {
             if (blocks.Count == 0) Append(source, depth, "pass");
             for (int index = 0; index < blocks.Count; index++)
             {
                 var current = blocks[index];
-                try { index = EmitStatement(blocks, index, source, depth, loopDepth, variables, ref current); }
+                try { index = EmitStatement(blocks, index, source, depth, loopDepth, variables, functions, ref current); }
                 catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, current); }
             }
         }
 
         // Emits blocks[index] (an if with its elif/else) and returns the last index used; current: the branch being emitted.
         static int EmitStatement(IReadOnlyList<CodeBlock> blocks, int index, StringBuilder source, int depth, int loopDepth,
-            Dictionary<string, ValueType> variables, ref CodeBlock current)
+            Dictionary<string, ValueType> variables, HashSet<string> functions, ref CodeBlock current)
         {
             {
                 var block = blocks[index];
@@ -283,7 +304,7 @@ namespace CodingGame.BlockCoding
                             hasElse = branch.Kind == BlockKind.Else;
                             var state = new Dictionary<string, ValueType>(variables);
                             Append(source, depth, Header(branch, null, i => Expression(branch.Arguments[i], variables)));
-                            EmitSuite(branch.Body, source, depth + 1, loopDepth, state);
+                            EmitSuite(branch.Body, source, depth + 1, loopDepth, state, functions);
                             outcomes.Add(state);
                             if (hasElse || index + 1 == blocks.Count || !IsBranch(blocks[index + 1].Kind)) break;
                             index++;
@@ -308,14 +329,14 @@ namespace CodingGame.BlockCoding
                             inner["i"] = ValueType.Integer;
                         }
                         Append(source, depth, Header(block, null, i => Expression(block.Arguments[i], variables)));
-                        EmitSuite(block.Body, source, depth + 1, loopDepth + 1, inner);
+                        EmitSuite(block.Body, source, depth + 1, loopDepth + 1, inner, functions);
                         // A loop can execute zero times; newly assigned names are not definite afterwards.
                         MergeOutcomes(variables, new[] { new Dictionary<string, ValueType>(variables), inner });
                         break;
                     case BlockKind.WhileCondition:
                         var turns = new Dictionary<string, ValueType>(variables);
                         Append(source, depth, Header(block, null, i => Expression(block.Arguments[i], variables)));
-                        EmitSuite(block.Body, source, depth + 1, loopDepth + 1, turns);
+                        EmitSuite(block.Body, source, depth + 1, loopDepth + 1, turns, functions);
                         MergeOutcomes(variables, new[] { new Dictionary<string, ValueType>(variables), turns });
                         break;
                     case BlockKind.ForEach:
@@ -324,7 +345,7 @@ namespace CodingGame.BlockCoding
                         Require(block.Arguments[0], variables, Lists, "for ... in 뒤에는 get_enemies(), get_robots() 같은 리스트를 넣어 주세요.");
                         var turn = new Dictionary<string, ValueType>(variables) { [each] = ItemOf(TypeOf(block.Arguments[0], variables)) };
                         Append(source, depth, Header(block, each, i => Expression(block.Arguments[i], variables)));
-                        EmitSuite(block.Body, source, depth + 1, loopDepth + 1, turn);
+                        EmitSuite(block.Body, source, depth + 1, loopDepth + 1, turn, functions);
                         MergeOutcomes(variables, new[] { new Dictionary<string, ValueType>(variables), turn });
                         break;
                     case BlockKind.Break: case BlockKind.Continue:
@@ -337,6 +358,14 @@ namespace CodingGame.BlockCoding
                         string line = Header(block, name, i => Expression(block.Arguments[i], variables));
                         variables[name] = TypeOf(block.Arguments[0], variables);
                         Append(source, depth, line);
+                        break;
+                    case BlockKind.Def:
+                        throw new FormatException("def 블록은 다른 블록 안에 넣을 수 없어요. 코드 칸의 빈 곳에 놓아 주세요.");
+                    case BlockKind.Call:
+                        if (string.IsNullOrEmpty(block.Value)) throw new FormatException("부를 함수의 이름을 써 주세요.");
+                        string called = NormalizeIdentifier(block.Value);
+                        if (!functions.Contains(called)) throw new FormatException($"'{called}' 함수가 없어요. def 블록으로 먼저 만들거나 이름을 확인하세요.");
+                        Append(source, depth, called + "()");
                         break;
                     default:
                         Append(source, depth, Expression(block, variables));
@@ -410,7 +439,7 @@ namespace CodingGame.BlockCoding
             BlockKind.Left => "left", BlockKind.Right => "right", BlockKind.Or => "or", BlockKind.WhileCondition => "while 조건",
             BlockKind.DictLiteral => "{ } 사전", BlockKind.Append => "append()", BlockKind.Pop => "pop(0)", BlockKind.Len => "len()",
             BlockKind.In => "in 블록", BlockKind.Not => "not 블록", BlockKind.Index => "[ ] 꺼내기", BlockKind.Role => "role",
-            BlockKind.RobotRoleName => "Robot.종류", BlockKind.WeakPoint => "weak_point()",
+            BlockKind.RobotRoleName => "Robot.종류", BlockKind.WeakPoint => "weak_point()", BlockKind.Def => "def 블록", BlockKind.Call => "함수 부르기",
             BlockKind.Shot or BlockKind.Attack => "shoot()", BlockKind.Wait => "wait()", BlockKind.Block => "block()", BlockKind.Boom => "boom()",
             _ => Call(kind) ?? kind.ToString().ToLowerInvariant(),
         };
@@ -566,6 +595,8 @@ namespace CodingGame.BlockCoding
             BlockKind.ForEach => "for " + name + " in " + text(0) + ":",
             BlockKind.Break or BlockKind.Continue => block.Kind.ToString().ToLowerInvariant(),
             BlockKind.DeclareVariable => name + " = " + text(0),
+            BlockKind.Def => "def " + name + "():",
+            BlockKind.Call => name + "()",
             _ => null,
         };
         // An expression block other than a number or a name. A slot's text is bracketed where Python would read it as another
@@ -621,6 +652,20 @@ namespace CodingGame.BlockCoding
             PrintSuite(blocks ?? Array.Empty<CodeBlock>(), source, 0, lines);
             return source.ToString();
         }
+        // The Python tab's whole text: the robot's own function, then each def card's under a blank line (PythonTreeParser.Parse
+        // reads it back). An empty own function is one indent, ready to type in.
+        public static string PrintProgram(string name, IReadOnlyList<CodeBlock> blocks, IDictionary<CodeBlock, int> lines = null)
+        {
+            var source = new StringBuilder("def ").Append(name).Append("():\n");
+            var own = blocks.Where(b => b != null && b.Kind != BlockKind.Def).ToList();
+            if (own.Count == 0) source.Append("    "); else PrintSuite(own, source, 1, lines);
+            foreach (var def in blocks.Where(b => b != null && b.Kind == BlockKind.Def))
+            {
+                source.Append(source[source.Length - 1] == '\n' ? "\n" : "\n\n");
+                PrintSuite(new[] { def }, source, 0, lines);
+            }
+            return source.ToString();
+        }
         static void PrintSuite(IReadOnlyList<CodeBlock> blocks, StringBuilder source, int depth, IDictionary<CodeBlock, int> lines)
         {
             if (blocks.Count == 0 && depth > 0) Append(source, depth, "pass");
@@ -638,7 +683,7 @@ namespace CodingGame.BlockCoding
         /// <summary>A statement's line with slot(i) standing in slot i (the code chips put marks there and colour the line's own
         /// words round them).</summary>
         public static string PrintLine(CodeBlock block, Func<int, string> slot) => Header(block, Named(block, Hole), slot) ?? Write(block, slot);
-        static string Named(CodeBlock block, string hole) => block.Kind is BlockKind.ForEach or BlockKind.DeclareVariable ? PrintName(block.Value, hole) : null;
+        static string Named(CodeBlock block, string hole) => block.Kind is BlockKind.ForEach or BlockKind.DeclareVariable or BlockKind.Def or BlockKind.Call ? PrintName(block.Value, hole) : null;
         public static string PrintExpression(CodeBlock block, string hole = Hole)
         {
             if (block == null) return hole;
@@ -677,6 +722,7 @@ namespace CodingGame.BlockCoding
             BlockKind.Shield => "{적} 의 보호막", BlockKind.Front => "{적} 의 맨 앞 마디", BlockKind.Top => "{적} 의 맨 위 층", BlockKind.Size => "{적} 의 마디 수",
             BlockKind.Reflecting => "{적} 이(가) 반사 중인가?", BlockKind.Left => "{적} 의 왼쪽 가지", BlockKind.Right => "{적} 의 오른쪽 가지",
             BlockKind.WeakPoint => "{적} 의 약점", BlockKind.Role => "{로봇} 의 종류", BlockKind.Pop => "{리스트} 의 맨 앞 꺼내기",
+            BlockKind.Def => "함수 {이름} ( ):", BlockKind.Call => "{이름} 함수 부르기",
             _ => null,
         };
         // The words with each slot as 〔slot〕, for the completion list and hints.
