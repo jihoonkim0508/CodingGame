@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CodingGame.BlockCoding;
+using TMPro;
 using UnityEngine;
 
 namespace CodingGame.Defense
@@ -15,6 +16,7 @@ namespace CodingGame.Defense
     {
         [SerializeField] ResultView view;
         [SerializeField] DefenseBattle battle;
+        [SerializeField, Tooltip("The DeckUI module: a rewarded robot shows as a copy of its card there")] DeckController deck;
 
         public bool Shown => isActiveAndEnabled && view && view.Shown;
         public float Fade => view ? view.Fade : 1;
@@ -82,11 +84,18 @@ namespace CodingGame.Defense
                     if (source) blocks.Add((group.Key, source.Rect, group.Count()));
                     else text = DefenseProgression.Label(group.Key) + "\n" + text;
                 }
-            // Robots rewarded (GameData/Award.md) as a line above the blocks, like a block with no palette item.
-            if (reward && sim.PendingRobots.Count > 0)
-                text = string.Join("\n", sim.PendingRobots.GroupBy(r => r).Select(g => battle.RoleName(g.Key) + "   x" + g.Count())) + "\n" + text;
+            // Robots rewarded (GameData/Award.md) as their cards in the deck, before the blocks; with no deck card, a line
+            // above the blocks, like a block with no palette item.
+            var robots = new List<(RobotRole, RectTransform, TMP_Text, Vector2, int)>();
+            if (reward)
+                foreach (var group in sim.PendingRobots.GroupBy(r => r).Reverse())
+                {
+                    var (card, label, size) = deck ? deck.RobotCard(group.Key) : default;
+                    if (card) robots.Insert(0, (group.Key, card, label, size, group.Count()));
+                    else text = battle.RoleName(group.Key) + "   x" + group.Count() + "\n" + text;
+                }
             view.ShowTexts(title, text);
-            view.ShowBlocks(blocks);
+            view.ShowBlocks(blocks, robots);
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
             var (headline, lines) = DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot));
             float most = Mathf.Max(1, lines.Length == 0 ? 0 : lines.Max(l => l.Bot.DamageThisWave));

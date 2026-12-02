@@ -19,6 +19,20 @@ namespace CodingGame.Defense
         // Whether the selected robot's menu is up this frame (its tag and code chip step aside, DefensePlayerHUD).
         public bool ActionsOpen => isActiveAndEnabled && view && battle && battle.Simulation is DefenseSimulation sim && sim.FindRobot(battle.SelectedId) != null && battle.CanShowRobotActions;
 
+        // A robot kind's card, its count label and a card's size in the dock: the result card shows a rewarded robot as a
+        // copy of it (ResultController). The size is a shown card's: the dock sizes only those (DefensePlacementDock), and a
+        // robot first handed out is not on the deck yet.
+        public (RectTransform card, TMP_Text count, Vector2 size) RobotCard(RobotRole role)
+        {
+            for (int i = 0; view && battle && i < view.RobotButtons.Length && i < view.RobotLabels.Length; i++)
+                if (view.RobotButtons[i] && battle.DefinitionRole(i) == role)
+                {
+                    var shown = System.Array.Find(view.RobotButtons, b => b && b.gameObject.activeSelf) ?? view.RobotButtons[i];
+                    return ((RectTransform)view.RobotButtons[i].transform, view.RobotLabels[i], ((RectTransform)shown.transform).rect.size);
+                }
+            return default;
+        }
+
         readonly List<int> playIds = new List<int>();
         int playShown;
         (int, int, bool) shownPlaced = (-1, -1, false);

@@ -5850,6 +5850,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.ResultController
   view: {fileID: 816223509799322048}
   battle: {fileID: 0}
+  deck: {fileID: 0}
 --- !u!1 &8693886753990656928
 GameObject:
   m_ObjectHideFlags: 0

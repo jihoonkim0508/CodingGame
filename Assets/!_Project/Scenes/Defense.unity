@@ -2923,6 +2923,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 429884506}
     m_Modifications:
     - target: {fileID: 602501307931395475, guid: 92f1c7af24480104ab0e53541c34d03e, type: 3}
+      propertyPath: deck
+      value: 
+      objectReference: {fileID: 511801249}
+    - target: {fileID: 602501307931395475, guid: 92f1c7af24480104ab0e53541c34d03e, type: 3}
       propertyPath: battle
       value: 
       objectReference: {fileID: 420160337}
