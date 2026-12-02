@@ -137,8 +137,8 @@ namespace CodingGame.Defense
         void ToggleHint()
         {
             if (!battle.TutorialAllows(TutorialKeys.Hint)) return;
-            ShowHint();
             view.ShowHintPopup(!view.HintOpen);
+            ShowHint(); // sized once shown: a text never yet enabled measures as nothing (the first Python hint opened 258×73)
             battle.ReportTutorialAction(TutorialKeys.Hint, TutorialSignals.TargetClicked);
         }
         public string HintCode
