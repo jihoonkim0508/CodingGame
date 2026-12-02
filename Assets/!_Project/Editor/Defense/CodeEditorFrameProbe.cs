@@ -178,7 +178,10 @@ namespace CodingGame.Defense.Editor
                         editor.Open(sim.Robots[0].Id);
                         if (!editor.IsOpen) throw new Exception("the editor did not open");
                         panel.SetMode(CodingMode.Block);
-                        panel.LoadProgram("robot_1", PythonTreeParser.Parse(LessonCodes.Code43).ToArray());
+                        // With two of the player's function cards beside the robot's (2026-12-02).
+                        panel.LoadProgram("robot_1", PythonTreeParser.Parse(LessonCodes.Code43).Concat(
+                            PythonTreeParser.Parse("def robot_1():\n\ndef func_1():\n    slash()\n\ndef func_2():\n    slash()\n    slash()\n")).ToArray());
+                        if (panel.Program.Functions().Count() != 2) throw new Exception("the two function cards did not load");
                         rebuilds = panel.Program.gameObject.AddComponent<RebuildCount>();
                         // What one layout of the whole program costs (each preview pass used to force two).
                         LayoutRebuilder.ForceRebuildLayoutImmediate(panel.Program.Rect);
