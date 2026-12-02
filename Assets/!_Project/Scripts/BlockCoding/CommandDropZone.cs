@@ -357,13 +357,16 @@ namespace CodingGame.BlockCoding
         int gapIndex = -1; float gapHeight; CommandBlockView gapAfter;
         // An empty value or condition slot opens to the dragged block's size instead.
         Vector2 socketRoom;
-        // Opens the room for source and returns where its top-left goes (zone-local, as an anchoredPosition).
-        internal Vector2 OpenGap(CommandBlockView source, PointerEventData e, float height)
+        internal CommandBlockView GapAfter => gapAfter;
+        // Opens the room for source and returns where its top-left goes (zone-local, as an anchoredPosition); changed: the room
+        // moved (it opens at the next layout pass).
+        internal Vector2 OpenGap(CommandBlockView source, PointerEventData e, float height, out bool changed)
         {
             if (slot != BlockSlotKind.Statement && !freePlacement)
             {
                 var room = new Vector2(source.preferredWidth, source.preferredHeight);
-                if (room != socketRoom) { socketRoom = room; LayoutRebuilder.MarkLayoutForRebuild(rect); }
+                changed = room != socketRoom;
+                if (changed) { socketRoom = room; LayoutRebuilder.MarkLayoutForRebuild(rect); }
                 return Vector2.zero;
             }
             var moved = Moving(source);
@@ -391,15 +394,17 @@ namespace CodingGame.BlockCoding
                 for (int i = 0; i < index; i++) { if (i > 0) y -= Overlap(i); y += blocks[i].preferredHeight; }
                 at = new Vector2(0, -y);
             }
-            if (index != gapIndex || after != gapAfter || !Mathf.Approximately(height, gapHeight))
-            { gapIndex = index; gapAfter = after; gapHeight = height; LayoutRebuilder.MarkLayoutForRebuild(rect); }
+            changed = index != gapIndex || after != gapAfter || !Mathf.Approximately(height, gapHeight);
+            if (changed) { gapIndex = index; gapAfter = after; gapHeight = height; LayoutRebuilder.MarkLayoutForRebuild(rect); }
             return at;
         }
         // The room closes at the next layout pass; till then the lines keep their places, so a drop reads them as previewed.
-        internal void CloseGap()
+        // False when there was none.
+        internal bool CloseGap()
         {
-            if (gapIndex < 0 && !gapAfter && gapHeight == 0 && socketRoom == Vector2.zero) return;
+            if (gapIndex < 0 && !gapAfter && gapHeight == 0 && socketRoom == Vector2.zero) return false;
             gapIndex = -1; gapAfter = null; gapHeight = 0; socketRoom = Vector2.zero; LayoutRebuilder.MarkLayoutForRebuild(rect);
+            return true;
         }
         // Whether source dropped here now would land (the snap preview's test).
         public bool Preview(CommandBlockView source, PointerEventData e)

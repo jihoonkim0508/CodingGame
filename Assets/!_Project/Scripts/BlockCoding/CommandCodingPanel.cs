@@ -59,6 +59,12 @@ namespace CodingGame.BlockCoding
         // See-through copies of the dragged lines where they will land (snap preview draft 1), and the zone opened for them.
         readonly List<CommandBlockView> landing = new List<CommandBlockView>();
         CommandDropZone gapZone;
+        // Where the landing copies go once the layout pass has opened the room (PlaceLanding): zone-local, or from anchor's
+        // top-left when the room opens under a line of a free chain (that line moves when a room above it closes).
+        CommandDropZone landingZone; CommandBlockView landingAnchor; Vector2 landingAt;
+        // What the snap preview was last worked out from: the pointer and where the code sits (a pan or zoom under a still
+        // pointer moves it). A pass that moved the lines is followed by one more on the lines where the layout put them.
+        Vector2 previewPointer; Matrix4x4 previewView; bool previewStale; int previewFrame = -1;
         readonly List<Vector2> ghostOffsets = new List<Vector2>();
         readonly Vector3[] dragCorners = new Vector3[4];
         CommandDropZone selected;
@@ -486,6 +492,8 @@ namespace CodingGame.BlockCoding
                 landing.Add(mark);
             }
             foreach (var block in dragging) block.SetDragAppearance(true);
+            previewStale = true;
+            Canvas.willRenderCanvases -= PlaceLanding; Canvas.willRenderCanvases += PlaceLanding;
             MoveDrag(e);
         }
         // Top-left corner of block, in space's local coordinates.
@@ -497,7 +505,16 @@ namespace CodingGame.BlockCoding
             dragEvent=e;
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(dragLayer, e.position, e.pressEventCamera, out var point))
                 for (int i = 0; i < ghosts.Count; i++) ghosts[i].Rect.localPosition = point - dragGrabOffset + ghostOffsets[i];
-            UpdateSnapPreview(e);
+            RefreshPreview(e);
+        }
+        // The snap preview is worked out again only when what it reads has changed, once a frame from LateUpdate (play
+        // feedback: dragging stuttered; it ran twice every frame, each time laying out the whole program twice).
+        void RefreshPreview(PointerEventData e)
+        {
+            var view = program.Rect.localToWorldMatrix;
+            if (!previewStale && e.position == previewPointer && view == previewView) return;
+            previewPointer = e.position; previewView = view; previewFrame = Time.frameCount;
+            previewStale = UpdateSnapPreview(e);
         }
         public void RefreshFunctionNameSize()
         {
@@ -530,18 +547,25 @@ namespace CodingGame.BlockCoding
         {
             if (functionName && (sizedFunctionName != functionName.text ||
                 ((RectTransform)functionName.transform.parent).rect.width != sizedTitleWidth)) RefreshFunctionNameSize();
-            if (Dragged && dragEvent != null) UpdateSnapPreview(dragEvent);
+            if (Dragged && dragEvent != null && previewFrame != Time.frameCount) RefreshPreview(dragEvent);
             if (defBlock && titleBar) LayoutDef();
         }
-        void UpdateBodyPreview(PointerEventData e)
+        // Whether t is in a dragged block or in a copy of one (the copies' slots are registered zones too).
+        bool Lifted(Transform t)
+        {
+            foreach (var ghost in ghosts) if (t.IsChildOf(ghost.transform)) return true;
+            foreach (var mark in landing) if (mark && t.IsChildOf(mark.transform)) return true;
+            foreach (var block in dragging) if (t.IsChildOf(block.transform)) return true;
+            return false;
+        }
+        // True when the body opened for the dragged blocks changed (laid out at the next layout pass).
+        bool UpdateBodyPreview(PointerEventData e)
         {
             CommandBlockView candidate=null;
             if(Dragged && PythonTreeCompiler.OutputSlot(Dragged.Kind)==BlockSlotKind.Statement)
             foreach(var zone in zones){
                 var block=zone?zone.ParentBlock:null;
-                if(!block || block.Body!=zone || block.IsPalette || !block.gameObject.activeInHierarchy ||
-                    ghosts.Any(g=>block.transform.IsChildOf(g.transform)) || landing.Any(g=>g&&block.transform.IsChildOf(g.transform)) || dragging.Any(b=>block.transform.IsChildOf(b.transform)))continue;
-                if(!zone.Preview(Dragged,e))continue;
+                if(!block || block.Body!=zone || block.IsPalette || !block.gameObject.activeInHierarchy || Lifted(block.transform))continue;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(block.Rect,e.position,e.pressEventCamera,out var point);
                 float down=block.Rect.rect.yMax-point.y,left=point.x-block.Rect.rect.xMin;
                 var draggedBounds=DraggedBounds(block.Rect);
@@ -549,18 +573,21 @@ namespace CodingGame.BlockCoding
                 // Enter through the lower half of the header; retain the opening while inside its cavity.
                 float bottom=block==openingBody?Mathf.Max(block.Rect.rect.height,block.HeaderHeight+zone.preferredHeight+CommandBlockShape.ControlFooterHeight):block.HeaderHeight+Dragged.HeaderHeight*.5f+18;
                 if(left<24 || left>block.Rect.rect.width+18 || down<block.HeaderHeight*.5f || down>bottom ||
-                    block!=openingBody && down>block.HeaderHeight && draggedLeft<12)continue;
+                    block!=openingBody && down>block.HeaderHeight && draggedLeft<12 || !zone.Preview(Dragged,e))continue;
                 if(!candidate || block.transform.IsChildOf(candidate.transform))candidate=block;
             }
-            if(openingBody!=candidate){if(openingBody)openingBody.PreviewBody(false);openingBody=candidate;if(openingBody)openingBody.PreviewBody(true);}
-            LayoutRebuilder.ForceRebuildLayoutImmediate(program.Rect);
+            if(openingBody==candidate)return false;
+            if(openingBody)openingBody.PreviewBody(false);openingBody=candidate;if(openingBody)openingBody.PreviewBody(true);
+            return true;
         }
-        void UpdateSnapPreview(PointerEventData e)
+        // Works out where the dragged blocks would land and opens the room there; true when it moved the lines. The layout
+        // pass lays them out (no rebuild here) and PlaceLanding then sets the landing copies in the room.
+        bool UpdateSnapPreview(PointerEventData e)
         {
 #if UNITY_EDITOR
             EditorPreviewCount++;
 #endif
-            UpdateBodyPreview(e);
+            bool moved = UpdateBodyPreview(e);
             snapTarget = null;
             zones.RemoveWhere(zone => !zone);
             CommandDropZone target = null;
@@ -569,8 +596,7 @@ namespace CodingGame.BlockCoding
             float targetDistance = float.MaxValue;
             foreach (var zone in zones)
             {
-                if (!zone.gameObject.activeInHierarchy || ghosts.Any(ghost => zone.Rect.IsChildOf(ghost.transform)) || landing.Any(mark => mark && zone.Rect.IsChildOf(mark.transform)) ||
-                    (zone.ParentBlock && zone.ParentBlock.IsPalette) || dragging.Any(b => zone.Rect.IsChildOf(b.transform))) continue;
+                if (!zone.gameObject.activeInHierarchy || (zone.ParentBlock && zone.ParentBlock.IsPalette) || Lifted(zone.Rect)) continue;
                 if(zone.ParentBlock && zone.ParentBlock.Body==zone && !zone.ParentBlock.BodyExpanded)continue;
                 bool socket = !zone.FreePlacement && zone.Slot != BlockSlotKind.Statement;
                 var bounds = DraggedBounds(zone.Rect);
@@ -587,16 +613,22 @@ namespace CodingGame.BlockCoding
                         zone.Rect.IsChildOf(target.Rect)))
                 { target = zone; targetIsSocket = socket; targetOverlap = overlap; targetDistance = distance; }
             }
-            if (!target) { ShowLanding(null, default); return; }
+            if (!target)
+            {
+                if (gapZone) { moved |= gapZone.CloseGap(); gapZone = null; }
+                ShowLanding(null, default);
+                return moved;
+            }
             snapTarget = target;
             // Room opens where it will land and a see-through copy sits in it: between lines for a line, the empty slot grown to
             // the block's size for a value or condition (play feedback: round blocks showed no snap preview). The dragged blocks
             // stay under the hand.
-            var at = target.OpenGap(Dragged, e, LandingHeight());
-            if (gapZone && gapZone != target) gapZone.CloseGap();
+            var at = target.OpenGap(Dragged, e, LandingHeight(), out bool opened);
+            if (gapZone && gapZone != target) moved |= gapZone.CloseGap();
             gapZone = target;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(program.Rect);
-            ShowLanding(target, at);
+            landingAnchor = target.FreePlacement ? target.GapAfter : null;
+            ShowLanding(target, landingAnchor ? at - landingAnchor.Rect.anchoredPosition : at);
+            return moved | opened;
         }
         float LandingHeight()
         {
@@ -609,20 +641,31 @@ namespace CodingGame.BlockCoding
             }
             return height;
         }
-        // Puts the landing copies at zone-local top-left at (none when zone is null, closing any room left open).
+        // Shows the landing copies for zone-local top-left at (from landingAnchor's when set; none when zone is null); they are
+        // placed once the layout pass has opened the room.
         void ShowLanding(CommandDropZone zone, Vector2 at)
         {
-            if (!zone && gapZone) { gapZone.CloseGap(); gapZone = null; }
-            Vector2 top = zone ? (Vector2)dragLayer.InverseTransformPoint(zone.Rect.TransformPoint(new Vector3(zone.Rect.rect.xMin + at.x, zone.Rect.rect.yMax + at.y, 0))) : default;
-            float scale = zone ? zone.Rect.lossyScale.x / dragLayer.lossyScale.x : 1;
+            landingZone = zone; landingAt = at;
             for (int i = 0; i < landing.Count; i++)
             {
                 if (!landing[i]) continue;
                 landing[i].gameObject.SetActive(zone);
-                if (!zone) continue;
+                if (zone) landing[i].Rect.SetAsFirstSibling(); // under the hand's copies
+            }
+        }
+        // Canvas.willRenderCanvases while dragging: after the layout pass, before the canvases are drawn.
+        void PlaceLanding()
+        {
+            var zone = landingZone;
+            if (!zone) return;
+            var at = landingAnchor ? landingAt + landingAnchor.Rect.anchoredPosition : landingAt;
+            Vector2 top = dragLayer.InverseTransformPoint(zone.Rect.TransformPoint(new Vector3(zone.Rect.rect.xMin + at.x, zone.Rect.rect.yMax + at.y, 0)));
+            float scale = zone.Rect.lossyScale.x / dragLayer.lossyScale.x;
+            for (int i = 0; i < landing.Count; i++)
+            {
+                if (!landing[i]) continue;
                 landing[i].Rect.localScale = Vector3.one * scale;
                 landing[i].Rect.localPosition = top + ghostOffsets[i];
-                landing[i].Rect.SetAsFirstSibling(); // under the hand's copies
             }
         }
         Rect DraggedBounds(RectTransform target)
@@ -660,7 +703,9 @@ namespace CodingGame.BlockCoding
             if (!source) return;
             MoveDrag(e);
             bool inside = RectTransformUtility.RectangleContainsScreenPoint(definitionPanel, e.position, e.pressEventCamera);
-            // The drop reads the lines where the preview showed them (the room closes at the next layout pass).
+            // The drop reads the lines where the preview showed them (the room closes at the next layout pass): a room this
+            // last pass moved is laid out first.
+            if (previewStale) LayoutRebuilder.ForceRebuildLayoutImmediate(program.Rect);
             if (gapZone) { gapZone.CloseGap(); gapZone = null; }
             if (!dropAccepted && snapTarget) snapTarget.TryDrop(e);
             if (!dropAccepted && inside && program.FreePlacement) program.TryDrop(e);
@@ -680,7 +725,8 @@ namespace CodingGame.BlockCoding
             foreach (var mark in landing) if (mark) { mark.gameObject.SetActive(false); Destroy(mark.gameObject); }
             if (gapZone) { gapZone.CloseGap(); gapZone = null; }
             ghosts.Clear(); ghostOffsets.Clear(); landing.Clear();
-            snapTarget = null;
+            snapTarget = null; landingZone = null; landingAnchor = null; previewStale = false;
+            Canvas.willRenderCanvases -= PlaceLanding;
         }
         void Delete(CommandBlockView block)
         {
