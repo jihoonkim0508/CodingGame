@@ -10,7 +10,7 @@ namespace CodingGame.Defense
     public static class DefenseDebrief
     {
         // Most serious first; the headline picks the first robot with the smallest issue.
-        public enum Issue { NoCode, Fault, NoEnemyInRange, NeverActed, LoopSpun, OutOfRuns, Reduced, None }
+        public enum Issue { NoCode, Fault, NoEnemyInRange, NeverActed, LoopSpun, OutOfRuns, None }
         // Enemies this wave let through (a wave has no time limit, so none are left alive at its end).
         public static int Missed(DefenseSimulation sim) => sim.WaveLeaks;
 
@@ -25,13 +25,11 @@ namespace CodingGame.Defense
             // one spent the count on false conditions.
             if (!bot.Program.Running && Missed(sim) > 0)
                 return bot.LoopTurnsThisWave >= 2 * Math.Max(1, bot.ActionsThisWave) ? Issue.LoopSpun : Issue.OutOfRuns;
-            if (sim.Compatibility(bot, bot.Action) == ActionCompatibility.Reduced) return Issue.Reduced;
             return Issue.None;
         }
 
         public static string Advice(DefenseSimulation sim, RobotState bot, Issue issue)
         {
-            string native = DefenseProgression.Label(DefenseProgression.ActionBlock(bot.Spec.NativeAction));
             switch (issue)
             {
                 case Issue.NoCode: return bot.Spec.role == RobotRole.Tank ? "코드 없이도 길은 막았어요. block(enemy)로 방패를 휘두르면 붙잡은 적이 기절해 가드가 덜 닳아요."
@@ -49,7 +47,6 @@ namespace CodingGame.Defense
                 case Issue.OutOfRuns:
                     return $"함수가 끝나 멈춰 있었어요(이번 웨이브 {bot.Program.CompletedRuns}번 실행). 적이 올 때 로봇 아래 '실행'을 눌러 다시 부르거나 " +
                         (sim.LoopsUnlocked ? "반복문으로 계속 공격하게 해 보세요." : "함수 안에 공격 블록을 더 넣어 보세요.");
-                case Issue.Reduced: return $"다른 계열 기술이라 힘이 {sim.Setup.RulesConfig.reducedStrength:0%}만 나오고 대기가 {sim.Setup.RulesConfig.reducedIntervalMultiplier:0.#}배예요. 이 로봇은 {native}가 제일 강해요.";
                 default: return null;
             }
         }
@@ -96,7 +93,6 @@ namespace CodingGame.Defense
             {
                 Bot = x.bot, Issue = x.issue, Name = name(x.bot), Mvp = x.bot == mvp && mvp.DamageThisWave > 0,
                 Stats = x.bot.Spec.role == RobotRole.Tank ? $"붙잡기 {x.bot.HeldThisWave} · 방패 {x.bot.ActionsThisWave}" + (x.bot.KnockedThisWave > 0 ? $" · 밀려남 {x.bot.KnockedThisWave}" : "")
-                    : x.bot.Spec.role == RobotRole.Utility ? $"감속 {x.bot.ActionsThisWave} · 피해 {x.bot.DamageThisWave:0}"
                     : $"공격 {x.bot.ActionsThisWave} · 피해 {x.bot.DamageThisWave:0} · 처치 {x.bot.KillsThisWave}",
                 Advice = x.bot == worst.bot ? null : Advice(sim, x.bot, x.issue),
             }).ToArray();

@@ -28,17 +28,17 @@ public static class PlacementFeedbackCheck
         battle.EditorStartSession(2, 1, true, new DefenseTestOptions { tutorial = true });
         SerializedObject data;
         // 2-1 starts with an empty stock (GameData/Award.md): the robots the stage-1 lessons would have given.
-        battle.Simulation.GrantRobot(RobotRole.Ranged, 2); battle.Simulation.GrantRobot(RobotRole.Melee, 1); battle.Simulation.GrantRobot(RobotRole.Utility, 1);
+        battle.Simulation.GrantRobot(RobotRole.Ranged, 2); battle.Simulation.GrantRobot(RobotRole.Melee, 1); battle.Simulation.GrantRobot(RobotRole.Tank, 1);
         Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Melee);
-        Place(battle, RobotRole.Utility);
-        Require(battle.Simulation.Robots.Count == 4, "Stage 2 wave 1 utility must fit");
+        Place(battle, RobotRole.Tank);
+        Require(battle.Simulation.Robots.Count == 4, "Stage 2 wave 1 tank must fit");
         battle.Simulation.GrantRobot(RobotRole.Ranged, 2);
         Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Ranged);
-        int utility = Enumerable.Range(0, Rules.RoleCount).Single(i => battle.DefinitionRole(i) == RobotRole.Utility);
-        battle.Simulation.GrantRobot(RobotRole.Utility, 1);
-        Require(battle.Simulation.DeploymentError(RobotRole.Utility).Contains("설치개수 초과"), "Shared limit reason");
-        Require(battle.Simulation.PlacementError(battle.RobotDefinition(utility).stats, new Point(999, 999)).Contains("설치개수 초과"), "Limit takes precedence over geometry");
-        battle.ChooseRobot(utility);
+        int tank = Enumerable.Range(0, Rules.RoleCount).Single(i => battle.DefinitionRole(i) == RobotRole.Tank);
+        battle.Simulation.GrantRobot(RobotRole.Tank, 1);
+        Require(battle.Simulation.DeploymentError(RobotRole.Tank).Contains("설치개수 초과"), "Shared limit reason");
+        Require(battle.Simulation.PlacementError(battle.RobotDefinition(tank).stats, new Point(999, 999)).Contains("설치개수 초과"), "Limit takes precedence over geometry");
+        battle.ChooseRobot(tank);
         // The toast is the FeedbackUI module's (FeedbackView), the placed count and the robot cards the DeckUI module's (DeckView),
         // the next wave's cards the WaveUI module's (WaveView); each refreshes in its controller's LateUpdate.
         var feedback = UnityEngine.Object.FindFirstObjectByType<FeedbackView>(FindObjectsInactive.Include); var deck = UnityEngine.Object.FindFirstObjectByType<DeckView>(FindObjectsInactive.Include);
@@ -67,7 +67,7 @@ public static class PlacementFeedbackCheck
         Require(description.preferredHeight <= description.rectTransform.rect.height + 1, "Tooltip description fits");
         Application.runInBackground = true;
         ScreenCapture.CaptureScreenshot("C:/Users/jihoon/.codex/tmp/placement-feedback.png");
-        return "PASS: S2W1 utility 4/6; shared limit rejection; visible toast/count; absent enemies hidden; tooltip fits";
+        return "PASS: S2W1 tank 4/6; shared limit rejection; visible toast/count; absent enemies hidden; tooltip fits";
     }
     public static string AfterFade()
     {

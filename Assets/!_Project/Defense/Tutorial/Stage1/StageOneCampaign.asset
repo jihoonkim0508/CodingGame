@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: StageOneCampaign
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.DefenseCampaignDefinition
   robots:
-  - {fileID: 11400000, guid: b76e43feb9140fb4c990f1a9cccda0c1, type: 2}
   - {fileID: 11400000, guid: 555b893354686a048b947ce173a1fe96, type: 2}
   - {fileID: 11400000, guid: 184c96b05a09845438c3febe6291b714, type: 2}
   - {fileID: 11400000, guid: 37b268531f66c7a49bd06e8896797a6f, type: 2}
@@ -32,33 +31,27 @@ MonoBehaviour:
   rules:
     maxLevel: 3
     upgradeMultiplier: 1.2
-    roleLimits: 01000000120000001200000002000000
-    healthLinear: 0.045
-    healthQuadratic: 0.0015
-    speedLinear: 0.025
-    speedQuadratic: 0.0005
+    roleLimits: 120000001200000002000000
+    healthLinear: 0
+    healthQuadratic: 0
+    speedLinear: 0
+    speedQuadratic: 0
     speedCap: 1.7
-    fastHealth: 0.75
-    tankHealth: 1.5
-    fastSpeed: 1.3
-    tankSpeed: 0.75
-    healerHealth: 0.8
+    fastHealth: 1
+    tankHealth: 1
+    fastSpeed: 1
+    tankSpeed: 1
+    healerHealth: 1
     shielderHealth: 1
-    healerSpeed: 0.8
-    shielderSpeed: 0.8
+    healerSpeed: 1
+    shielderSpeed: 1
     queueHealth: 1
     stackHealth: 1
-    queueSpeed: 0.8
-    stackSpeed: 0.8
+    queueSpeed: 1
+    stackSpeed: 1
     waveMultipliers:
-    - 0.9
-    - 1
-    - 1.05
-    - 1.15
     - 1
     stageProgress: 5
-    reducedStrength: 0.25
-    reducedIntervalMultiplier: 2
     threeStarCorePercent: 80
     twoStarCorePercent: 40
   progression:
@@ -69,32 +62,30 @@ MonoBehaviour:
     - stage: 1
       wave: 1
       topic: "\uBCA0\uAE30\uC640 \uC2E4\uD589 \uBC84\uD2BC"
-      goal: "\uC804\uC0AC\uB97C \uBC30\uCE58\uD558\uACE0 slash()\uC640 '\uC2E4\uD589'\uC73C\uB85C
-        \uC801 \uB9C9\uAE30"
+      goal: "\uADFC\uC811 \uB85C\uBD07\uC744 \uBC30\uCE58\uD558\uACE0 slash()\uC640
+        '\uC2E4\uD589'\uC73C\uB85C \uC801 \uB9C9\uAE30"
       robots:
-      - role: 1
+      - role: 0
         count: 1
       blocks:
       - kind: 19
         count: 1
-      rewards:
-      - kind: 19
-        count: 1
+      rewards: []
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: 100
       coinsPerKill: 5
     - stage: 1
       wave: 2
       topic: "\uBCA0\uAE30 \uC790\uC720 \uD50C\uB808\uC774"
-      goal: "\uC0C8 \uC804\uC0AC\uB97C \uBC30\uCE58\uD558\uACE0 '\uC2E4\uD589'\uC73C\uB85C
+      goal: "\uC0C8 \uADFC\uC811 \uB85C\uBD07\uC744 \uBC30\uCE58\uD558\uACE0 '\uC2E4\uD589'\uC73C\uB85C
         \uBCA0\uAE30"
       robots: []
       blocks: []
       rewards:
       - kind: 2
-        count: 2
+        count: 1
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 5
@@ -105,30 +96,22 @@ MonoBehaviour:
         \uC801 8\uB9C8\uB9AC \uB9C9\uAE30"
       robots: []
       blocks: []
-      rewards:
-      - kind: 19
-        count: 1
-      - kind: 2
-        count: 1
+      rewards: []
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
     - stage: 1
       wave: 4
       topic: "\uBC18\uBCF5 \uC790\uC720 \uD50C\uB808\uC774"
-      goal: "\uC0C8 \uC804\uC0AC\uC640 \uBC18\uBCF5\uBB38\uC73C\uB85C \uBAB0\uB824\uC624\uB294
-        \uC801 \uB9C9\uAE30"
+      goal: "\uC0C8 \uADFC\uC811 \uB85C\uBD07\uACFC \uBC18\uBCF5\uBB38\uC73C\uB85C
+        \uBAB0\uB824\uC624\uB294 \uC801 \uB9C9\uAE30"
       robots: []
       blocks: []
-      rewards:
-      - kind: 19
-        count: 1
-      - kind: 2
-        count: 1
+      rewards: []
       rewardRobots:
-      - role: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -141,7 +124,7 @@ MonoBehaviour:
       blocks: []
       rewards:
       - kind: 2
-        count: 2
+        count: 1
       - kind: 22
         count: 1
       - kind: 14
@@ -153,9 +136,9 @@ MonoBehaviour:
       - kind: 19
         count: 1
       rewardRobots:
-      - role: 2
-        count: 1
       - role: 1
+        count: 1
+      - role: 0
         count: 1
       startCoins: -1
       coinsPerKill: 5
@@ -185,13 +168,7 @@ MonoBehaviour:
         count: 1
       - kind: 27
         count: 1
-      - kind: 15
-        count: 1
       - kind: 26
-        count: 1
-      - kind: 14
-        count: 1
-      - kind: 6
         count: 1
       rewardRobots: []
       startCoins: -1
@@ -203,46 +180,25 @@ MonoBehaviour:
         \uB54C\uB9CC \uBCA0\uB294 \uC870\uAC74\uBB38\uC73C\uB85C \uB9C9\uAE30"
       robots: []
       blocks: []
-      rewards:
-      - kind: 20
-        count: 1
-      - kind: 35
-        count: 1
-      - kind: 34
-        count: 2
-      - kind: 3
-        count: 1
-      - kind: 5
-        count: 1
-      - kind: 11
-        count: 1
-      - kind: 10
-        count: 1
-      - kind: 15
-        count: 2
+      rewards: []
       rewardRobots:
-      - role: 3
+      - role: 1
         count: 1
       startCoins: -1
       coinsPerKill: 5
     - stage: 2
       wave: 4
-      topic: "\uD0F1\uCEE4 \uB85C\uBD07: \uAE38\uB9C9\uAE30"
-      goal: "\uD0F1\uCEE4 \uB85C\uBD07\uC744 \uAE38 \uBC14\uB85C \uC606\uC5D0 \uC138\uC6CC
-        \uC801\uC744 \uBD99\uC7A1\uACE0 \uADFC\uC811\xB7\uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774
-        \uCC98\uCE58 \xB7 block(enemy)\uB85C \uAE30\uC808"
+      topic: "\uC790\uC720: \uB450 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC \uB85C\uBD07"
+      goal: "\uC0C8 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D0 \uD63C\uC790 \uCF54\uB4DC\uB97C
+        \uC9DC \uB123\uACE0, \uBE60\uB978 \uC801\uAE4C\uC9C0 \uBAA8\uB450 \uB9C9\uAE30"
       robots: []
       blocks: []
       rewards:
-      - kind: 14
+      - kind: 45
         count: 1
-      - kind: 6
-        count: 1
-      - kind: 3
+      - kind: 52
         count: 1
       - kind: 28
-        count: 1
-      - kind: 15
         count: 1
       rewardRobots: []
       startCoins: -1
@@ -250,27 +206,11 @@ MonoBehaviour:
     - stage: 2
       wave: 5
       topic: "is_dead(): \uD55C \uC801\uC744 \uB05D\uAE4C\uC9C0"
-      goal: "\uC4F0\uB7EC\uC9C4 \uC801\uC774\uBA74 \uC0C8\uB85C \uCC3E\uB294 is_dead()\uB85C
-        \uD55C \uC801\uC529 \uB05D\uB0B4\uAE30"
+      goal: "while not enemy.is_dead():\uB85C \uACE0\uB978 \uC801\uC744 \uC4F0\uB7EC\uC9C8
+        \uB54C\uAE4C\uC9C0 \uC3D8\uAE30"
       robots: []
       blocks: []
-      rewards:
-      - kind: 2
-        count: 3
-      - kind: 3
-        count: 1
-      - kind: 17
-        count: 2
-      - kind: 11
-        count: 2
-      - kind: 27
-        count: 2
-      - kind: 26
-        count: 2
-      - kind: 15
-        count: 2
-      - kind: 22
-        count: 1
+      rewards: []
       rewardRobots:
       - role: 2
         count: 1
@@ -278,111 +218,176 @@ MonoBehaviour:
       coinsPerKill: 5
     - stage: 3
       wave: 1
-      topic: "block()\uC73C\uB85C \uBA48\uCD94\uAE30(\uADFC\uC811 \uB85C\uBD07)"
-      goal: "\uADFC\uC811 \uB85C\uBD07\uC758 block()\uC73C\uB85C \uC801\uC744 \uBA48\uCD94\uACE0
-        \uB2E4\uB978 \uB85C\uBD07\uC73C\uB85C \uACF5\uACA9\uD558\uAE30"
+      topic: "break: \uC0AC\uAC70\uB9AC\uB97C \uBC97\uC5B4\uB098\uBA74 \uB193\uC544\uC8FC\uAE30"
+      goal: "\uBE60\uB978 \uC801 \uB4F1\uC7A5 \xB7 \uC0AC\uAC70\uB9AC \uBC16\uC73C\uB85C
+        \uB098\uAC04 \uC801\uC740 break\uB85C \uB193\uC544\uC8FC\uAE30 \xB7 \uC0C8
+        \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D4 \uCF54\uB4DC \uBCF5\uC0AC"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 20
+        count: 1
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 4
+    - stage: 3
+      wave: 2
+      topic: "\uC790\uC720: break \uC751\uC6A9\uACFC block()"
+      goal: "\uC6D0\uAC70\uB9AC \uB85C\uBD07 \uBAA8\uB450\uC5D0 break \uCF54\uB4DC
+        \uB123\uAE30 \xB7 \uADFC\uC811\xB7\uD0F1\uCEE4 \uB85C\uBD07\uC740 block(enemy)\uB85C
+        \uC801 \uAE30\uC808\uC2DC\uD0A4\uAE30"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 31
+        count: 1
+      - kind: 18
+        count: 1
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 4
+    - stage: 3
+      wave: 3
+      topic: "continue\uC640 enemy.type"
+      goal: "\uB2E8\uB2E8\uD55C \uC801 \uB4F1\uC7A5 \xB7 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740
+        continue\uB85C \uB2E8\uB2E8\uD55C \uC801\uB9CC, \uC791\uC740 \uC801\uC740
+        \uADFC\uC811 \uB85C\uBD07\uC774"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 40
+        count: 1
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 4
+    - stage: 3
+      wave: 4
+      topic: "\uC790\uC720: \uBC18\uC0AC\uBCD1"
+      goal: "\uBC18\uC0AC\uBCD1 \uB4F1\uC7A5 \xB7 \uC3D8\uB294 \uBC18\uBCF5 \uC548\uC5D0\uC11C
+        enemy.reflecting\uC774\uBA74 break\uB85C \uBA48\uCD94\uACE0, \uBE5B\uC774
+        \uAEBC\uC84C\uC744 \uB54C \uC3D8\uAE30"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 32
+        count: 1
+      - kind: 33
+        count: 1
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 4
+    - stage: 2
+      wave: 6
+      topic: "\uC790\uC720: \uD0F1\uCEE4 \uB85C\uBD07 \uAE38\uB9C9\uAE30"
+      goal: "\uD0F1\uCEE4 \uB85C\uBD07\uC744 \uAE38 \uBC14\uB85C \uC606\uC5D0 \uC138\uC6CC
+        \uC801\uC744 \uBD99\uC7A1\uACE0, \uB2E4\uB978 \uB85C\uBD07\uC73C\uB85C \uCC98\uCE58\uD558\uAE30"
+      robots: []
+      blocks: []
+      rewards: []
+      rewardRobots:
+      - role: 0
+        count: 1
+      startCoins: -1
+      coinsPerKill: 5
+    - stage: 2
+      wave: 7
+      topic: "\uBCF4\uC2A4"
+      goal: "\uBCF4\uC2A4 \uB4F1\uC7A5 \xB7 \uC791\uC740 \uC801\uC744 \uBAA8\uB450
+        \uB9C9\uACE0 \uBCF4\uC2A4\uB97C \uC4F0\uB7EC\uB728\uB9AC\uAE30"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 17
+        count: 1
+      rewardRobots:
+      - role: 1
+        count: 1
+      startCoins: -1
+      coinsPerKill: 5
+    - stage: 4
+      wave: 1
+      topic: "\uD050: front()\uB85C \uB9E8 \uC55E \uB9C8\uB514"
+      goal: "\uD050 \uC9C0\uB124 \uB4F1\uC7A5 \xB7 \uCCAB \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774
+        target = enemy.front()\uB85C \uB9E8 \uC55E \uB9C8\uB514\uB97C \uB2F4\uC544
+        \uAC80\uC0AC\uD558\uACE0 \uC3D8\uAE30"
       robots: []
       blocks: []
       rewards: []
       rewardRobots: []
       startCoins: -1
-      coinsPerKill: 5
-    - stage: 3
+      coinsPerKill: 3
+    - stage: 4
       wave: 2
-      topic: "\uC790\uC720 \uD50C\uB808\uC774"
-      goal: "\uC801\uC774 \uB450 \uBC88\uC5D0 \uB098\uB220 \uC640\uC694 \xB7 \uB05D\uAE4C\uC9C0
-        \uB9C9\uAE30"
+      topic: "\uC790\uC720: \uD050 \uC9C0\uB124\uC640 \uBC18\uC0AC\uBCD1"
+      goal: "\uCCAB \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740 \uC9C0\uB124(front()),
+        \uB2E4\uB978 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740 3-5 \uCF54\uB4DC \xB7
+        \uBC18\uC0AC \uC911\uC778 \uC801\uC740 \uAC74\uB108\uB6F0\uAE30"
       robots: []
       blocks: []
       rewards:
-      - kind: 32
-        count: 1
-      - kind: 33
-        count: 1
-      - kind: 3
-        count: 2
-      - kind: 5
-        count: 1
-      - kind: 11
-        count: 1
-      - kind: 31
-        count: 1
-      - kind: 39
-        count: 1
-      - kind: 40
-        count: 1
-      - kind: 18
-        count: 1
-      - kind: 17
-        count: 1
-      - kind: 45
-        count: 1
-      - kind: 44
-        count: 1
-      - kind: 42
-        count: 2
-      - kind: 43
-        count: 2
-      - kind: 14
-        count: 3
-      - kind: 15
-        count: 3
-      - kind: 6
-        count: 1
-      - kind: 22
-        count: 2
-      - kind: 41
-        count: 1
-      rewardRobots: []
-      startCoins: -1
-      coinsPerKill: 5
-    - stage: 3
-      wave: 3
-      topic: "\uBC18\uC0AC\uBCD1: continue\uB85C \uAC74\uB108\uB6F0\uAE30"
-      goal: "\uBC18\uC0AC\uBCD1 \uB4F1\uC7A5 \xB7 e.reflecting\uC774\uBA74 continue\uB85C
-        \uAC74\uB108\uB6F0\uACE0 \uB2E4\uB978 \uC801\uC744 \uC3D8\uAE30"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 32
-        count: 1
-      - kind: 33
-        count: 1
-      - kind: 3
-        count: 1
-      - kind: 4
-        count: 1
-      - kind: 11
-        count: 3
-      - kind: 31
-        count: 3
-      - kind: 14
-        count: 1
-      - kind: 15
-        count: 4
-      - kind: 17
-        count: 1
-      - kind: 22
-        count: 1
-      - kind: 36
-        count: 2
       - kind: 37
-        count: 2
+        count: 1
       rewardRobots: []
       startCoins: -1
-      coinsPerKill: 5
+      coinsPerKill: 3
+    - stage: 4
+      wave: 3
+      topic: "\uC2A4\uD0DD: top()\uC73C\uB85C \uB9E8 \uC704 \uB9C8\uB514"
+      goal: "\uC2A4\uD0DD \uC9C0\uB124 \uB4F1\uC7A5 \xB7 target\uC5D0 front()\uB97C
+        \uB2F4\uACE0, \uC2A4\uD0DD \uC9C0\uB124\uBA74 top()\uC73C\uB85C \uBC14\uAFD4
+        \uB2F4\uC544 \uC3D8\uAE30"
+      robots: []
+      blocks: []
+      rewards: []
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 3
     - stage: 3
-      wave: 4
+      wave: 5
+      topic: "for: \uC5EC\uB7EC \uC801 \uC911\uC5D0\uC11C \uCC3E\uAE30"
+      goal: "for enemy in get_enemies():\uB85C \uC55E\uC5D0\uC11C\uBD80\uD130 \uCC3E\uAE30
+        \xB7 \uBC18\uC0AC \uC911\uC774\uAC70\uB098 \uC0AC\uAC70\uB9AC \uBC16\uC774\uBA74
+        continue, \uC3D8\uBA74 break"
+      robots: []
+      blocks: []
+      rewards: []
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 4
+    - stage: 3
+      wave: 6
+      topic: "\uC790\uC720 \uC885\uD569"
+      goal: "\uB450 \uBC88\uC5D0 \uB098\uB220 \uC624\uB294 \uC801\uC744 3\uC2A4\uD14C\uC774\uC9C0\uC5D0\uC11C
+        \uBC30\uC6B4 \uAC83(break\xB7continue\xB7for)\uC73C\uB85C \uBAA8\uB450 \uB9C9\uAE30"
+      robots: []
+      blocks: []
+      rewards: []
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 4
+    - stage: 3
+      wave: 7
       topic: "\uBCF4\uC2A4"
-      goal: "\uB9C8\uC9C0\uB9C9 \uBCF4\uC2A4 \xB7 \uC791\uC740 \uC801\uC744 \uBAA8\uB450
+      goal: "\uBCF4\uC2A4 \uB4F1\uC7A5 \xB7 \uC791\uC740 \uC801\uC744 \uBAA8\uB450
         \uB9C9\uACE0 \uBCF4\uC2A4\uB97C \uC4F0\uB7EC\uB728\uB9AC\uAE30"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 36
+        count: 1
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 4
+    - stage: 4
+      wave: 4
+      topic: "\uC790\uC720: \uD050 \uC9C0\uB124\uC640 \uC2A4\uD0DD \uC9C0\uB124"
+      goal: "\uB450 \uC9C0\uB124\uB97C front()\uC640 top()\uC73C\uB85C \xB7 \uD0F1\uCEE4\uC640
+        \uADFC\uC811 \uB85C\uBD07\uC774 \uC55E\uC744 \uC9C0\uD0A4\uAE30"
       robots: []
       blocks: []
       rewards:
       - kind: 46
         count: 1
-      - kind: 58
-        count: 2
       - kind: 48
         count: 1
       - kind: 49
@@ -391,259 +396,100 @@ MonoBehaviour:
         count: 1
       - kind: 51
         count: 1
-      - kind: 52
-        count: 1
-      - kind: 54
-        count: 1
-      - kind: 45
-        count: 1
-      - kind: 2
-        count: 2
-      - kind: 32
-        count: 2
-      - kind: 33
-        count: 1
-      - kind: 3
-        count: 2
-      - kind: 5
-        count: 1
-      - kind: 39
-        count: 1
-      - kind: 11
-        count: 2
-      - kind: 31
-        count: 1
-      - kind: 14
-        count: 3
-      - kind: 15
-        count: 14
       - kind: 10
-        count: 2
-      - kind: 28
-        count: 1
-      - kind: 22
-        count: 2
-      - kind: 6
         count: 1
       rewardRobots: []
       startCoins: -1
-      coinsPerKill: 5
-    - stage: 2
-      wave: 6
-      topic: "break: \uC0AC\uAC70\uB9AC\uB97C \uBC97\uC5B4\uB098\uBA74 \uB193\uC544\uC8FC\uAE30"
-      goal: "\uBE60\uB978 \uC801 \uB4F1\uC7A5 \xB7 \uC0AC\uAC70\uB9AC \uBC16\uC73C\uB85C
-        \uB098\uAC04 \uC801\uC740 break\uB85C \uB193\uC544\uC8FC\uAE30 \xB7 \uC0C8
-        \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D4 \uCF54\uB4DC \uBCF5\uC0AC"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 3
-        count: 2
-      - kind: 28
-        count: 1
-      - kind: 15
-        count: 2
-      - kind: 17
-        count: 2
-      rewardRobots: []
-      startCoins: -1
-      coinsPerKill: 5
-    - stage: 2
-      wave: 7
-      topic: "\uC790\uC720 \uC2E4\uC2B5: \uC4F0\uB7EC\uC9C0\uBA74 break"
-      goal: "\uC6D0\uAC70\uB9AC \uB85C\uBD07 \uC548\uCABD \uBC18\uBCF5 \uB9E8 \uC704\uC5D0
-        if enemy.is_dead(): break \uB123\uAE30"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 3
-        count: 2
-      - kind: 11
-        count: 2
-      - kind: 15
-        count: 1
-      - kind: 31
-        count: 2
-      - kind: 18
-        count: 2
-      rewardRobots: []
-      startCoins: -1
-      coinsPerKill: 5
-    - stage: 2
-      wave: 8
-      topic: "continue\uC640 enemy.type"
-      goal: "\uB2E8\uB2E8\uD55C \uC801 \uB4F1\uC7A5 \xB7 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740
-        continue\uB85C \uB2E8\uB2E8\uD55C \uC801\uB9CC, \uC791\uC740 \uC801\uC740
-        \uADFC\uC811 \uB85C\uBD07\uC774"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 2
-        count: 3
-      - kind: 3
-        count: 4
-      - kind: 11
-        count: 3
-      - kind: 15
-        count: 4
-      - kind: 14
-        count: 2
-      - kind: 6
-        count: 2
-      - kind: 27
-        count: 2
-      - kind: 26
-        count: 2
-      - kind: 22
-        count: 1
-      - kind: 19
-        count: 1
-      - kind: 17
-        count: 2
-      - kind: 18
-        count: 1
-      - kind: 28
-        count: 1
-      - kind: 31
-        count: 1
-      rewardRobots:
-      - role: 2
-        count: 1
-      - role: 1
-        count: 1
-      startCoins: -1
-      coinsPerKill: 5
-    - stage: 2
-      wave: 9
-      topic: "\uC790\uC720 \uC885\uD569"
-      goal: "\uBAA8\uB4E0 \uC885\uB958\uC758 \uC801 \xB7 is_dead(), break, continue\uB85C
-        \uB85C\uBD07\uB9C8\uB2E4 \uB9E1\uC744 \uC801 \uB098\uB204\uAE30"
+      coinsPerKill: 3
+    - stage: 4
+      wave: 5
+      topic: "\uD300 \uBCF4\uB4DC: \uD568\uAED8 \uC4F0\uB294 jobs \uD050"
+      goal: "\uD790\uB7EC \uB4F1\uC7A5 \xB7 \uD300 \uBCF4\uB4DC\uC5D0 jobs\xB7seen
+        \xB7 \uD0F1\uCEE4\uAC00 \uD790\uB7EC\uB97C \uD55C \uBC88\uC529 jobs\uC5D0,
+        \uB450 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774 pop(0)\uC73C\uB85C
+        \uAEBC\uB0B4 \uCC98\uCE58"
       robots: []
       blocks: []
       rewards: []
       rewardRobots: []
       startCoins: -1
-      coinsPerKill: 5
-    - stage: 2
+      coinsPerKill: 3
+    - stage: 4
+      wave: 6
+      topic: "\uC790\uC720: \uD790\uB7EC\uC640 \uC9C0\uB124"
+      goal: "\uD0F1\uCEE4\uC758 \uB9DD\uBCF4\uAE30\uC640 \uB450 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC
+        \uB85C\uBD07\uC758 pop(0)\uC73C\uB85C \uD790\uB7EC \uCC98\uCE58 \xB7 \uCCAB
+        \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740 \uC9C0\uB124"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 34
+        count: 1
+      - kind: 35
+        count: 1
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 3
+    - stage: 4
+      wave: 7
+      topic: "\uBCF4\uD638\uB9C9: shield\uC640 break_shield()"
+      goal: "\uBCF4\uD638\uB9C9\uBCD1 \uB4F1\uC7A5 \xB7 \uC138 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC
+        \uB85C\uBD07\uC774 \uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801\uC758 target.shield
+        > 0\uC774\uBA74 break_shield(target)"
+      robots: []
+      blocks: []
+      rewards: []
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 3
+    - stage: 4
+      wave: 8
+      topic: "\uC790\uC720: \uBCF4\uD638\uB9C9\uBCD1\uACFC \uD790\uB7EC"
+      goal: "\uC6D0\uAC70\uB9AC \uB85C\uBD07\uB9C8\uB2E4 \uD55C \uAC00\uC9C0 \uC77C
+        \xB7 \uD790\uB7EC\uB294 jobs\uB85C, \uBCF4\uD638\uB9C9\uC740 break_shield\uB85C"
+      robots: []
+      blocks: []
+      rewards:
+      - kind: 42
+        count: 1
+      - kind: 43
+        count: 1
+      - kind: 44
+        count: 1
+      - kind: 5
+        count: 1
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 3
+    - stage: 4
+      wave: 9
+      topic: "\uD2B8\uB9AC: left\xB7right\uB85C \uC78E\uAE4C\uC9C0"
+      goal: "\uAD70\uB2E8 \uD2B8\uB9AC \uB4F1\uC7A5 \xB7 \uC138 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC
+        \uB85C\uBD07\uC774 while target.left or target.right:\uB85C \uC78E\uAE4C\uC9C0
+        \uB0B4\uB824\uAC00 \uC3D8\uAE30"
+      robots: []
+      blocks: []
+      rewards: []
+      rewardRobots: []
+      startCoins: -1
+      coinsPerKill: 3
+    - stage: 4
       wave: 10
       topic: "\uBCF4\uC2A4"
       goal: "\uBCF4\uC2A4 \uB4F1\uC7A5 \xB7 \uC791\uC740 \uC801\uC744 \uBAA8\uB450
-        \uB9C9\uACE0 \uBCF4\uC2A4\uB97C \uC4F0\uB7EC\uB728\uB9AC\uAE30"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 2
-        count: 1
-      - kind: 14
-        count: 1
-      - kind: 6
-        count: 1
-      - kind: 15
-        count: 1
-      - kind: 23
-        count: 1
-      rewardRobots:
-      - role: 1
-        count: 1
-      - role: 0
-        count: 1
-      startCoins: -1
-      coinsPerKill: 5
-    - stage: 4
-      wave: 1
-      topic: "\uD300 \uBCF4\uB4DC: \uD568\uAED8 \uC4F0\uB294 jobs \uD050"
-      goal: "\uD300 \uBCF4\uB4DC\uC5D0 jobs = [] \xB7 \uC720\uD2F8 \uB85C\uBD07\uC774
-        \uD790\uB7EC\uB97C jobs.append(e)\xB7\uAC00\uAE4C\uC6B4 \uC801\uC740 slow(e),
-        \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774 jobs.pop(0)\uC73C\uB85C \uAEBC\uB0B4
-        \uCC98\uCE58"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 47
-        count: 1
-      - kind: 53
-        count: 2
-      - kind: 14
-        count: 3
-      - kind: 15
-        count: 6
-      - kind: 32
-        count: 1
-      - kind: 33
-        count: 1
-      - kind: 3
-        count: 1
-      - kind: 11
-        count: 1
-      - kind: 31
-        count: 3
-      - kind: 10
-        count: 3
-      - kind: 2
-        count: 1
-      - kind: 22
-        count: 1
-      - kind: 6
-        count: 1
-      rewardRobots: []
-      startCoins: -1
-      coinsPerKill: 5
-    - stage: 4
-      wave: 2
-      topic: "\uC0AC\uC804: \uC6B0\uC120\uC21C\uC704 \uD45C"
-      goal: "\uD300 \uBCF4\uB4DC\uC5D0 priority = {Enemy.Healer: 0, ...} \xB7 priority[e.type]\uC774
-        \uAC00\uC7A5 \uC791\uC740 \uC801\uBD80\uD130 \uC3D8\uAE30"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 58
-        count: 2
-      - kind: 55
-        count: 1
-      - kind: 56
-        count: 1
-      - kind: 54
-        count: 1
-      - kind: 23
-        count: 1
-      - kind: 32
-        count: 1
-      - kind: 2
-        count: 1
-      - kind: 15
-        count: 4
-      - kind: 11
-        count: 1
-      - kind: 3
-        count: 1
-      - kind: 39
-        count: 1
-      - kind: 10
-        count: 1
-      rewardRobots: []
-      startCoins: -1
-      coinsPerKill: 5
-    - stage: 4
-      wave: 3
-      topic: "\uD300 \uC885\uD569: weak_point()\uC640 get_robots()"
-      goal: "e.weak_point()\uB85C \uC9C0\uB124\xB7\uD2B8\uB9AC\uC758 \uC57D\uC810\uC744,
-        get_robots()\uB85C \uB2E4\uCE5C \uB85C\uBD07\uC744 \uCC3E\uC544 \uC720\uD2F8
-        \uB85C\uBD07\uC774 slow()\uB85C \uC801\uC744 \uB2A6\uCD94\uAE30"
+        \uB9C9\uACE0 \uAC70\uB300\uD55C \uBC18\uC0AC\uBCD1 \uBCF4\uC2A4\uB97C \uC4F0\uB7EC\uB728\uB9AC\uAE30"
       robots: []
       blocks: []
       rewards: []
       rewardRobots: []
       startCoins: -1
-      coinsPerKill: 5
+      coinsPerKill: 3
     robots: []
     initial: []
     drops:
     - kind: 21
       firstWave: 1
       weight: 3
-    - kind: 23
-      firstWave: 1
-      weight: 2
     - kind: 22
       firstWave: 1
       weight: 2
@@ -685,8 +531,8 @@ MonoBehaviour:
         count: 2
         delay: 1
         interval: 2
-        healthOverride: 14
-        speedOverride: 1.4
+        healthOverride: 12.6
+        speedOverride: 1.26
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -694,8 +540,8 @@ MonoBehaviour:
         count: 1
         delay: 5
         interval: 0.6
-        healthOverride: 14
-        speedOverride: 1.4
+        healthOverride: 12.6
+        speedOverride: 1.26
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
@@ -703,8 +549,8 @@ MonoBehaviour:
         count: 1
         delay: 9
         interval: 2
-        healthOverride: 500
-        speedOverride: 1.6
+        healthOverride: 675
+        speedOverride: 1.08
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -713,8 +559,8 @@ MonoBehaviour:
         count: 4
         delay: 0
         interval: 2
-        healthOverride: 23.4
-        speedOverride: 1.95
+        healthOverride: 24.49
+        speedOverride: 2
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -723,8 +569,8 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 1.2
-        healthOverride: 22.8
-        speedOverride: 1.81
+        healthOverride: 26.24
+        speedOverride: 2
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -733,8 +579,8 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 0.72
-        healthOverride: 26.6
-        speedOverride: 1.93
+        healthOverride: 35.13
+        speedOverride: 2.4
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -743,8 +589,8 @@ MonoBehaviour:
         count: 3
         delay: 0
         interval: 2
-        healthOverride: 21
-        speedOverride: 1.99
+        healthOverride: 25.28
+        speedOverride: 2.2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -752,8 +598,8 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 170
-        speedOverride: 0.65
+        healthOverride: 204.68
+        speedOverride: 0.72
         leakDamageOverride: 12
         boss: 1
   - waves:
@@ -763,8 +609,8 @@ MonoBehaviour:
         count: 6
         delay: 0
         interval: 2.5
-        healthOverride: 12
-        speedOverride: 1.95
+        healthOverride: 13.64
+        speedOverride: 2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
@@ -772,8 +618,8 @@ MonoBehaviour:
         count: 2
         delay: 6
         interval: 4
-        healthOverride: 16
-        speedOverride: 1.95
+        healthOverride: 27.27
+        speedOverride: 1.5
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -782,8 +628,8 @@ MonoBehaviour:
         count: 5
         delay: 0
         interval: 2.5
-        healthOverride: 11.5
-        speedOverride: 1.88
+        healthOverride: 15.23
+        speedOverride: 2.2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
@@ -791,8 +637,8 @@ MonoBehaviour:
         count: 2
         delay: 5
         interval: 5
-        healthOverride: 14
-        speedOverride: 1.83
+        healthOverride: 27.8
+        speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
@@ -800,8 +646,8 @@ MonoBehaviour:
         count: 2
         delay: 12
         interval: 2.5
-        healthOverride: 7
-        speedOverride: 1.84
+        healthOverride: 6.95
+        speedOverride: 2.79
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -810,8 +656,8 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 3.5
-        healthOverride: 17
-        speedOverride: 3.8
+        healthOverride: 18.59
+        speedOverride: 6.22
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -819,18 +665,18 @@ MonoBehaviour:
         count: 2
         delay: 29
         interval: 3.5
+        healthOverride: 26.24
+        speedOverride: 2.64
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
+        route: 0
+        count: 8
+        delay: 0
+        interval: 2.5
         healthOverride: 18
-        speedOverride: 2.1
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
-      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
-        route: 0
-        count: 5
-        delay: 0
-        interval: 3
-        healthOverride: 10
-        speedOverride: 1.43
+        speedOverride: 6.2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -838,149 +684,56 @@ MonoBehaviour:
         count: 5
         delay: 9
         interval: 3
-        healthOverride: 8
-        speedOverride: 1.7
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
-        route: 0
-        count: 2
-        delay: 9.5
-        interval: 6
-        healthOverride: 8
-        speedOverride: 2.1
+        healthOverride: 13.4
+        speedOverride: 2.41
         leakDamageOverride: 0
         boss: 0
     - groups:
-      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
-        route: 0
-        count: 5
-        delay: 0
-        interval: 4.62
-        healthOverride: 12.5
-        speedOverride: 1.01
-        leakDamageOverride: 0
-        boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 2
-        delay: 9
-        interval: 1.6
-        healthOverride: 27
-        speedOverride: 1.69
+        count: 10
+        delay: 0
+        interval: 2
+        healthOverride: 32
+        speedOverride: 2
         leakDamageOverride: 0
         boss: 0
     - groups:
       - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
         route: 0
-        count: 3
-        delay: 0
-        interval: 3.12
-        healthOverride: 43.2
-        speedOverride: 1.46
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 4
-        delay: 5.4
-        interval: 2.25
-        healthOverride: 24.4
-        speedOverride: 1.5
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
         count: 4
         delay: 0
-        interval: 3
-        healthOverride: 15.4
-        speedOverride: 1.6
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
-        route: 0
-        count: 4
-        delay: 4
-        interval: 3.5
-        healthOverride: 20.6
+        interval: 2.4
+        healthOverride: 64
         speedOverride: 1.3
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
-        route: 0
-        count: 2
-        delay: 10
-        interval: 6
-        healthOverride: 21.9
-        speedOverride: 1.2
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 7
-        delay: 0
-        interval: 3.15
-        healthOverride: 3.8
+        count: 3
+        delay: 6
+        interval: 2.5
+        healthOverride: 28
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
+        route: 0
+        count: 4
+        delay: 15.5
+        interval: 3.6
+        healthOverride: 45
         speedOverride: 1.7
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
-        route: 0
-        count: 2
-        delay: 3
-        interval: 8
-        healthOverride: 45
-        speedOverride: 1.08
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 3
-        delay: 29
-        interval: 4.5
-        healthOverride: 3.7
-        speedOverride: 1.84
-        leakDamageOverride: 0
-        boss: 0
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 8
-        delay: 1
-        interval: 1.5
-        healthOverride: 15
-        speedOverride: 1.36
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
-        route: 0
-        count: 8
-        delay: 11
-        interval: 7.75
-        healthOverride: 7.5
-        speedOverride: 1.1
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
-        route: 0
-        count: 3
-        delay: 6.5
-        interval: 8.5
-        healthOverride: 50
-        speedOverride: 1.2
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 4
+        count: 5
         delay: 0
         interval: 2.1
-        healthOverride: 16.9
-        speedOverride: 1.5
+        healthOverride: 32.5
+        speedOverride: 2.17
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
@@ -988,8 +741,8 @@ MonoBehaviour:
         count: 2
         delay: 9.6
         interval: 2.4
-        healthOverride: 5.6
-        speedOverride: 1.1
+        healthOverride: 8.1
+        speedOverride: 1.87
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
@@ -997,75 +750,141 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 92
-        speedOverride: 1.3
+        healthOverride: 230
+        speedOverride: 1.4
         leakDamageOverride: 12
         boss: 1
   - waves:
     - groups:
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 8
-        delay: 0
-        interval: 0.96
-        healthOverride: 19.8
-        speedOverride: 1.5
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 5
-        delay: 0
-        interval: 1.2
-        healthOverride: 15
-        speedOverride: 1.73
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 5
-        delay: 15.4
-        interval: 1.32
-        healthOverride: 15
-        speedOverride: 1.47
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
-      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
-        route: 0
-        count: 3
-        delay: 0
-        interval: 1.6
-        healthOverride: 21
-        speedOverride: 1.4
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 5
-        delay: 0.8
-        interval: 0.64
-        healthOverride: 11.2
-        speedOverride: 1.6
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
+      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
         route: 0
         count: 2
+        delay: 0
+        interval: 5
+        healthOverride: 100
+        speedOverride: 3
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 10
+        delay: 6
+        interval: 1
+        healthOverride: 72
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
+        route: 0
+        count: 2
+        delay: 0
+        interval: 5
+        healthOverride: 130
+        speedOverride: 3
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 10
         delay: 5
-        interval: 3
-        healthOverride: 24
+        interval: 1.2
+        healthOverride: 70
+        speedOverride: 2
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
+        route: 0
+        count: 2
+        delay: 20
+        interval: 5
+        healthOverride: 120
         speedOverride: 1.2
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
+    - groups:
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 2
+        delay: 0
+        interval: 4
+        healthOverride: 250
+        speedOverride: 0.5
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
+        route: 0
+        count: 8
+        delay: 20
+        interval: 3.5
+        healthOverride: 120
+        speedOverride: 1.6
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
+        route: 0
+        count: 4
+        delay: 0
+        interval: 1.5
+        healthOverride: 100
+        speedOverride: 1.2
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 10
+        delay: 8
+        interval: 1
+        healthOverride: 60
+        speedOverride: 2
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
+        route: 0
+        count: 2
+        delay: 0
+        interval: 8
+        healthOverride: 120
+        speedOverride: 0.3
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 12
+        delay: 19
+        interval: 1
+        healthOverride: 80
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
+        route: 0
+        count: 2
+        delay: 0
+        interval: 8
+        healthOverride: 120
+        speedOverride: 0.3
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 14
+        delay: 17
+        interval: 1
+        healthOverride: 75
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
         route: 0
         count: 3
-        delay: 6
-        interval: 9
-        healthOverride: 14
-        speedOverride: 0.9
+        delay: 24
+        interval: 4
+        healthOverride: 140
+        speedOverride: 1.4
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1074,8 +893,8 @@ MonoBehaviour:
         count: 4
         delay: 0
         interval: 1.3
-        healthOverride: 10.2
-        speedOverride: 1.49
+        healthOverride: 24
+        speedOverride: 2.53
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -1083,8 +902,8 @@ MonoBehaviour:
         count: 5
         delay: 4.4
         interval: 1.32
-        healthOverride: 8.8
-        speedOverride: 1.4
+        healthOverride: 28
+        speedOverride: 2.27
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
@@ -1092,35 +911,17 @@ MonoBehaviour:
         count: 2
         delay: 2
         interval: 4
-        healthOverride: 12
-        speedOverride: 1.4
+        healthOverride: 75
+        speedOverride: 1.5
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
+      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
         route: 0
         count: 2
-        delay: 2.5
-        interval: 4
-        healthOverride: 9
-        speedOverride: 1.3
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
-        route: 0
-        count: 5
-        delay: 11
-        interval: 0.6
-        healthOverride: 10
-        speedOverride: 1.1
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
-        route: 0
-        count: 4
-        delay: 16
-        interval: 0.6
-        healthOverride: 10
-        speedOverride: 1.1
+        delay: 10
+        interval: 3
+        healthOverride: 75
+        speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
@@ -1128,56 +929,148 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 47.3
-        speedOverride: 1
+        healthOverride: 370
+        speedOverride: 1.22
         leakDamageOverride: 12
         boss: 1
   - waves:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 12
+        count: 4
         delay: 0
-        interval: 1.2
-        healthOverride: 7
-        speedOverride: 0.6
+        interval: 2
+        healthOverride: 60
+        speedOverride: 1.8
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 4
-        delay: 1.5
-        interval: 3.8
-        healthOverride: 12
-        speedOverride: 0.75
+        count: 8
+        delay: 4
+        interval: 0.6
+        healthOverride: 38
+        speedOverride: 1.2
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
+        route: 0
+        count: 8
+        delay: 18
+        interval: 0.6
+        healthOverride: 38
+        speedOverride: 1.2
         leakDamageOverride: 0
         boss: 0
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 8
+        count: 4
         delay: 0
-        interval: 1.6
-        healthOverride: 10
+        interval: 2
+        healthOverride: 50
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
+        route: 0
+        count: 2
+        delay: 3
+        interval: 4
+        healthOverride: 40
+        speedOverride: 1.5
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
+        route: 0
+        count: 8
+        delay: 6
+        interval: 0.6
+        healthOverride: 38
+        speedOverride: 1.2
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
+        route: 0
+        count: 8
+        delay: 20
+        interval: 0.6
+        healthOverride: 38
+        speedOverride: 1.2
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
+        route: 0
+        count: 3
+        delay: 0
+        interval: 0.6
+        healthOverride: 12
         speedOverride: 0.9
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 3
-        delay: 2
-        interval: 5
-        healthOverride: 12
-        speedOverride: 1.1
+        count: 5
+        delay: 8
+        interval: 0.6
+        healthOverride: 16
+        speedOverride: 1.2
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
+      - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
         route: 0
-        count: 2
+        count: 3
+        delay: 16
+        interval: 0.6
+        healthOverride: 12
+        speedOverride: 0.9
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 5
+        delay: 0
+        interval: 1.5
+        healthOverride: 34
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
+        route: 0
+        count: 1
         delay: 4
         interval: 6
-        healthOverride: 12
-        speedOverride: 1.1
+        healthOverride: 70
+        speedOverride: 1.2
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
+        route: 0
+        count: 6
+        delay: 6
+        interval: 0.6
+        healthOverride: 24
+        speedOverride: 1.3
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
+        route: 0
+        count: 3
+        delay: 12
+        interval: 0.6
+        healthOverride: 13
+        speedOverride: 0.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
+        route: 0
+        count: 3
+        delay: 24
+        interval: 0.6
+        healthOverride: 13
+        speedOverride: 0.9
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1185,44 +1078,238 @@ MonoBehaviour:
         route: 0
         count: 6
         delay: 0
-        interval: 2
-        healthOverride: 10
-        speedOverride: 0.9
+        interval: 1.2
+        healthOverride: 45
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
+        route: 0
+        count: 4
+        delay: 0.5
+        interval: 3
+        healthOverride: 50
+        speedOverride: 1.4
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 6
+        delay: 16
+        interval: 1.2
+        healthOverride: 45
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
+        route: 0
+        count: 4
+        delay: 16.5
+        interval: 3
+        healthOverride: 50
+        speedOverride: 1.4
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
+        route: 0
+        count: 6
+        delay: 0
+        interval: 0.6
+        healthOverride: 30
+        speedOverride: 1.2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
         route: 0
         count: 2
-        delay: 3
-        interval: 8
-        healthOverride: 12
-        speedOverride: 1.1
+        delay: 1
+        interval: 3
+        healthOverride: 40
+        speedOverride: 1.3
         leakDamageOverride: 0
         boss: 0
-      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 8
+        delay: 10
+        interval: 1.3
+        healthOverride: 45
+        speedOverride: 1.7
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
         route: 0
         count: 2
-        delay: 6
-        interval: 6
-        healthOverride: 14
-        speedOverride: 1
+        delay: 11
+        interval: 3
+        healthOverride: 40
+        speedOverride: 1.4
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
+        route: 0
+        count: 3
+        delay: 20
+        interval: 0.6
+        healthOverride: 13
+        speedOverride: 0.9
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 6
+        delay: 0
+        interval: 0.9
+        healthOverride: 26
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
+        route: 0
+        count: 3
+        delay: 0.5
+        interval: 2.5
+        healthOverride: 50
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 6
+        delay: 14
+        interval: 0.9
+        healthOverride: 26
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
+        route: 0
+        count: 3
+        delay: 14.5
+        interval: 2.5
+        healthOverride: 50
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 6
+        delay: 0
+        interval: 0.9
+        healthOverride: 26
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
+        route: 0
+        count: 3
+        delay: 0.5
+        interval: 2.5
+        healthOverride: 50
+        speedOverride: 1.9
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
+        route: 0
+        count: 2
+        delay: 4
+        interval: 5
+        healthOverride: 45
+        speedOverride: 1.4
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 4
-        delay: 14
+        count: 6
+        delay: 12
         interval: 0.6
-        healthOverride: 8
-        speedOverride: 0.9
+        healthOverride: 20
+        speedOverride: 1.2
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
+        route: 0
+        count: 2
+        delay: 13
+        interval: 2.5
+        healthOverride: 50
+        speedOverride: 1.6
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
+        route: 0
+        count: 4
+        delay: 0
+        interval: 4
+        healthOverride: 38
+        speedOverride: 1
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
+        route: 0
+        count: 2
+        delay: 18
+        interval: 4
+        healthOverride: 38
+        speedOverride: 1
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 5
+        delay: 0
+        interval: 1.4
+        healthOverride: 34
+        speedOverride: 1.8
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
+        route: 0
+        count: 5
+        delay: 4
+        interval: 0.6
+        healthOverride: 20
+        speedOverride: 1.2
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
+        route: 0
+        count: 1
+        delay: 6
+        interval: 4
+        healthOverride: 24
+        speedOverride: 1.6
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
+        route: 0
+        count: 1
+        delay: 9
+        interval: 4
+        healthOverride: 24
+        speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
         route: 0
         count: 1
-        delay: 20
+        delay: 16
         interval: 1
-        healthOverride: 10
-        speedOverride: 0.8
+        healthOverride: 30
+        speedOverride: 1
         leakDamageOverride: 0
         boss: 0
+      - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
+        route: 0
+        count: 1
+        delay: 0
+        interval: 1
+        healthOverride: 270
+        speedOverride: 0.8
+        leakDamageOverride: 12
+        boss: 1

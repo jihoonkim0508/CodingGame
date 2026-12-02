@@ -43,6 +43,8 @@ namespace CodingGame.Defense
             Floor = "Battle.Floor";
         // The wave's goal bar at the top (DefensePlayerHUD registers it while it shows): 2-2's first line points at it.
         public const string Goal = "Battle.Goal";
+        // The team board's 편집 button (DefenseTeamBoardView registers it while the board shows): 4-5 opens the board with it.
+        public const string TeamBoard = "Battle.TeamBoard";
         public const string CodePrefix = "Editor.Code.", PalettePrefix = "Editor.Palette.";
         // The code editor's bottom line (errors and state): 1-1 introduces it as the debugging line.
         public const string Status = CodePrefix + "Status";
@@ -52,6 +54,14 @@ namespace CodingGame.Defense
         // The index-th placed robot (by id, from 0, any role) and its attack range circle; DefenseBattle registers them.
         // TutorialStep.robotIndex counts warriors only; the two agree while Stage 1 has only warriors.
         public static string Unit(int index) => UnitPrefix + index;
+        // Unit(RoleUnit + (int)role): the first placed robot of that kind, whatever was placed before it (TutorialWatcher.Robot);
+        // NthOf(role, n): the n-th (from 0) placed robot of that kind (Stage 4's shooters A, B, C: one robot, one job).
+        public const int RoleUnit = 100;
+        public static int FirstOf(RobotRole role) => NthOf(role, 0);
+        public static int NthOf(RobotRole role, int n) => RoleUnit + (int)role + 10 * n;
+        // A role index's kind and place among its kind (NthOf read back).
+        public static RobotRole RoleOf(int index) => (RobotRole)((index - RoleUnit) % 10);
+        public static int NthIn(int index) => index >= RoleUnit ? (index - RoleUnit) / 10 : 0;
         public static string Range(int index) => RangePrefix + index;
         // The index-th robot's Play button under it (the HUD registers it while it shows).
         public static string Play(int index) => PlayPrefix + index;
@@ -60,7 +70,7 @@ namespace CodingGame.Defense
         public static string PaletteTab(int category) => PaletteTabPrefix + category;
         public static bool IsRange(string key) => key != null && key.StartsWith(RangePrefix, System.StringComparison.Ordinal);
         // World targets the game registers at run time; they need no scene binding.
-        public static bool IsRuntime(string key) => key != null && (key == Route || key == Floor || key == Goal || key.StartsWith(UnitPrefix) || key.StartsWith(RangePrefix) || key.StartsWith(PlayPrefix));
+        public static bool IsRuntime(string key) => key != null && (key == Route || key == Floor || key == Goal || key == TeamBoard || key.StartsWith(UnitPrefix) || key.StartsWith(RangePrefix) || key.StartsWith(PlayPrefix));
         // Positions inside the code editor (Editor.Code.*, Editor.Palette.*), resolved by DefenseCodeEditor each frame.
         public static bool IsEditorArea(string key) => key != null && (key.StartsWith(CodePrefix) || key.StartsWith(PalettePrefix));
     }

@@ -37,8 +37,8 @@ static class PlacementCheck
         // Obstacles: the disc may touch the box, not reach into it.
         Assert(sim.PlacementError(warrior, new Vector2(6, 6.26f)) == null, "a warrior whose disc touches an obstacle fits");
         Assert(sim.PlacementError(warrior, new Vector2(6, 6.1f)) == "장애물 또는 목표 시설과 겹칩니다.", "a warrior .6 past an obstacle's edge is turned away (it fitted with the lean)");
-        // A smaller body (the utility robot, .45) stands nearer: its marker is that much smaller.
-        Assert(sim.PlacementError(Spec(RobotRole.Utility, .45f), new Vector2(-8, 1.46f)) == null, "a .45 body fits 1.46 from the road");
+        // A smaller body (.45) stands nearer: its marker is that much smaller.
+        Assert(sim.PlacementError(Spec(RobotRole.Ranged, .45f), new Vector2(-8, 1.46f)) == null, "a .45 body fits 1.46 from the road");
         Console.WriteLine($"PlacementCheck: {checks} checks passed");
     }
 }

@@ -66,7 +66,8 @@ namespace CodingGame.Defense
             if (battle.PrototypeEnded) { english = "PROTOTYPE END"; title = "프로토타입은 여기까지 개발되었어요!"; }
             if (shownPhase != sim.Phase) view.Begin($"<size=40%>{english}</size>\n{title}", sim.Phase == BattlePhase.Defeat);
             // The victory sentence on two lines: in Pretendard Bold it no longer fits the card on one and left "다." alone.
-            string text = reward ? (sim.PendingDrops.Count == 0 && sim.PendingRobots.Count == 0 ? "지급할 보상이 없습니다." : "") :
+            // Most waves since the 5/7/7/10 layout hand nothing out: say what the clear still gave (the kills' coins).
+            string text = reward ? (sim.PendingDrops.Count == 0 && sim.PendingRobots.Count == 0 ? "이번 웨이브는 새 블록·로봇이 없어요.\n처치로 모은 코인으로 로봇을 레벨업할 수 있어요." : "") :
                 (victory ? battle.ReturnsToMap && !battle.PrototypeEnded ? $"{sim.Setup.Waves.Length}개 웨이브 방어 성공\n스테이지 맵에서 다음 스테이지를 선택하세요." : sim.CanAdvanceStage ? $"{sim.Setup.Waves.Length}개 웨이브 방어 성공\n보유 블록과 로봇을 다음 스테이지로 가져갑니다." : $"1~4스테이지, 총 {sim.Setup.CampaignWaves?.Sum(waves => waves.Length) ?? sim.Setup.Waves.Length}개 웨이브를 완료했습니다." : "방어 실패 · 배치와 코드를 바꿔 도전하세요") + $"\n\n처치 {sim.Kills}   /   돌파 {sim.Leaks}";
             if (victory) text = StarLine(sim) + "\n\n" + text;
             if (battle.PrototypeEnded)
@@ -79,11 +80,11 @@ namespace CodingGame.Defense
                 {
                     var source = panel == null ? null : group.Key == BlockKind.Variable ? panel.VariableTemplate : panel.Palette.FirstOrDefault(p => p.view.BaseKind == group.Key).view;
                     if (source) blocks.Add((group.Key, source.Rect, group.Count()));
-                    else text = DefenseProgression.Label(group.Key) + "   x" + group.Count() + "\n" + text;
+                    else text = DefenseProgression.Label(group.Key) + "\n" + text;
                 }
             // Robots rewarded (GameData/Award.md) as a line above the blocks, like a block with no palette item.
             if (reward && sim.PendingRobots.Count > 0)
-                text = string.Join("\n", sim.PendingRobots.GroupBy(r => r).Select(g => battle.RoleName(g.Key) + " 로봇   x" + g.Count())) + "\n" + text;
+                text = string.Join("\n", sim.PendingRobots.GroupBy(r => r).Select(g => battle.RoleName(g.Key) + "   x" + g.Count())) + "\n" + text;
             view.ShowTexts(title, text);
             view.ShowBlocks(blocks);
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);

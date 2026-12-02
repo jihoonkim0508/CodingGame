@@ -55,7 +55,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.For: case BlockKind.While: case BlockKind.If: case BlockKind.Elif:
                 case BlockKind.Else: case BlockKind.Break: case BlockKind.Continue:
                 case BlockKind.Slash: case BlockKind.Block: case BlockKind.Boom:
-                case BlockKind.Shot: case BlockKind.Slow:
+                case BlockKind.Shot:
                 case BlockKind.ForEach: case BlockKind.BreakShield: case BlockKind.WhileCondition:
                 case BlockKind.Append:
                     return BlockSlotKind.Statement;
@@ -69,7 +69,7 @@ namespace CodingGame.BlockCoding
 
         // slash() takes no target: it cuts every enemy around the melee robot.
         public static bool HasEnemyArgument(BlockKind kind) => kind == BlockKind.Block ||
-            kind == BlockKind.Boom || kind == BlockKind.Shot || kind == BlockKind.Attack || kind == BlockKind.Slow || kind == BlockKind.BreakShield;
+            kind == BlockKind.Boom || kind == BlockKind.Shot || kind == BlockKind.Attack || kind == BlockKind.BreakShield;
 
         public static int ArgumentCount(BlockKind kind)
         {
@@ -204,9 +204,12 @@ namespace CodingGame.BlockCoding
                     if (loop.Kind == BlockKind.ForEach) declared.Add(loop.Value); // its variable is a new enemy every turn
                     var stale = All(loop.Body).Where(b => b.Kind == BlockKind.Variable && enemies.Contains(b.Value)).Select(b => b.Value)
                         .Except(declared)
-                        // `if enemy.is_dead(): break` (or re-assign) watches the target: that loop is not stale.
-                        .Except(All(loop.Body).Where(b => b.Kind == BlockKind.IsDead && b.Arguments.FirstOrDefault()?.Kind == BlockKind.Variable).Select(b => b.Arguments[0].Value));
-                    if (Breaks(loop.Body)) stale = stale.Except(repicked);
+                        // `if enemy.is_dead(): break` (or re-assign) watches the target: that loop is not stale. So does a loop
+                        // whose own condition asks (`while not enemy.is_dead():`, 2-5's answer since 2026-12-01).
+                        .Except(All(loop.Body.Concat(loop.Kind == BlockKind.WhileCondition ? loop.Arguments : Enumerable.Empty<CodeBlock>()))
+                            .Where(b => b.Kind == BlockKind.IsDead && b.Arguments.FirstOrDefault()?.Kind == BlockKind.Variable).Select(b => b.Arguments[0].Value));
+                    // A loop that ends (a break, or a condition that turns false) hands back to the loop that picks again.
+                    if (Breaks(loop.Body) || loop.Kind == BlockKind.WhileCondition) stale = stale.Except(repicked);
                     if (stale.Any()) return loop;
                     inner = new HashSet<string>(repicked.Concat(declared));
                 }
@@ -408,7 +411,7 @@ namespace CodingGame.BlockCoding
             BlockKind.DictLiteral => "{ } 사전", BlockKind.Append => "append()", BlockKind.Pop => "pop(0)", BlockKind.Len => "len()",
             BlockKind.In => "in 블록", BlockKind.Not => "not 블록", BlockKind.Index => "[ ] 꺼내기", BlockKind.Role => "role",
             BlockKind.RobotRoleName => "Robot.종류", BlockKind.WeakPoint => "weak_point()",
-            BlockKind.Shot or BlockKind.Attack => "shoot()", BlockKind.Wait => "wait()", BlockKind.Block => "block()", BlockKind.Boom => "boom()", BlockKind.Slow => "slow()",
+            BlockKind.Shot or BlockKind.Attack => "shoot()", BlockKind.Wait => "wait()", BlockKind.Block => "block()", BlockKind.Boom => "boom()",
             _ => Call(kind) ?? kind.ToString().ToLowerInvariant(),
         };
         // Blocks that read as a fixed call or literal.
@@ -536,7 +539,7 @@ namespace CodingGame.BlockCoding
                     bool kind(int i) => (TypeOf(block.Arguments[i], variables) & ValueType.EnemyType) != 0;
                     if (kind(0) != kind(1)) throw new FormatException("적 종류는 Enemy.Tank 같은 종류와 비교해야 합니다. 예: enemy.type != Enemy.Tank");
                     bool role(int i) => (TypeOf(block.Arguments[i], variables) & ValueType.RobotRole) != 0;
-                    if (role(0) != role(1)) throw new FormatException("로봇 종류는 Robot.Melee 같은 종류와 비교해야 합니다. 예: r.role == Robot.Utility");
+                    if (role(0) != role(1)) throw new FormatException("로봇 종류는 Robot.Melee 같은 종류와 비교해야 합니다. 예: r.role == Robot.Tank");
                     if (block.Value != "==" && block.Value != "!=") // equality works on any values; order needs numbers
                     {
                         Require(block.Arguments[0], variables, Numeric, "대소 비교에는 숫자가 필요합니다.");
@@ -663,7 +666,7 @@ namespace CodingGame.BlockCoding
             BlockKind.Break => "반복 멈추기", BlockKind.Continue => "다음 반복으로 넘어가기",
             BlockKind.DeclareVariable => "{이름} 을(를) {값} (으)로 정하기",
             BlockKind.Wait => "{초} 초 기다리기", BlockKind.Shot or BlockKind.Attack => "{적} 에게 쏘기",
-            BlockKind.Block => "{적} 막기", BlockKind.Boom => "{적} 에 폭탄 던지기", BlockKind.Slow => "{적} 느리게 하기",
+            BlockKind.Block => "{적} 막기", BlockKind.Boom => "{적} 에 폭탄 던지기",
             BlockKind.Slash => "베기",
             BlockKind.NearestEnemy => "가장 가까운 적", BlockKind.PositionX => "내 x 위치", BlockKind.PositionY => "내 y 위치",
             BlockKind.MyPos => "내 위치", BlockKind.MyAttackRange => "내 공격 범위",
@@ -686,13 +689,14 @@ namespace CodingGame.BlockCoding
         public static readonly string[] Operators = { "+", "-", "*", "/" };
         // The game's enemy kinds (Defense.EnemyType) as the Python names after `Enemy.`.
         public static readonly string[] EnemyTypes = { "Normal", "Fast", "Tank", "Healer", "Shielder", "Queue", "Stack", "Reflector", "Tree" };
-        // The robots (Defense.RobotRole, in its order) as the Python names after `Robot.`, and the in block's two choices.
-        public static readonly string[] RobotRoles = { "Utility", "Melee", "Ranged", "Tank" };
+        // The robots (Defense.RobotRole's names; values map by name, not by index here) as the Python names after `Robot.`, and
+        // the in block's two choices.
+        public static readonly string[] RobotRoles = { "Melee", "Ranged", "Tank" };
         public static readonly string[] Membership = { "in", "not in" };
         static string Member(BlockKind kind) => kind == BlockKind.Front ? ".front()" : kind == BlockKind.Top ? ".top()" : kind == BlockKind.Left ? ".left" : kind == BlockKind.Right ? ".right" :
             kind == BlockKind.Pop ? ".pop(0)" : kind == BlockKind.Role ? ".role" : kind == BlockKind.WeakPoint ? ".weak_point()" : ".size";
         // The Python name of an action that takes an enemy: shoot(enemy), break_shield(enemy), block(enemy) ...
-        static string Method(BlockKind kind) => kind == BlockKind.Shot || kind == BlockKind.Attack ? "shoot" : kind == BlockKind.BreakShield ? "break_shield" : kind.ToString().ToLowerInvariant();
+        internal static string Method(BlockKind kind) => kind == BlockKind.Shot || kind == BlockKind.Attack ? "shoot" : kind == BlockKind.BreakShield ? "break_shield" : kind.ToString().ToLowerInvariant();
         static readonly Regex Number = new Regex(@"\A[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)\z");
 
         public static string NormalizeNumber(string text)

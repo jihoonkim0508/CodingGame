@@ -105,7 +105,7 @@ static class ForEachCheck
         for (int i = 0; i < 60 * 4 && secondBreak < 0; i++) { sim.Advance(1.0 / 60); if (sim.Events.Any(e => e.Kind == "shield-break")) secondBreak = sim.Time; }
         Assert(bot.Program.Fault == null && secondBreak - firstBreak >= 2.9, $"break_shield cools down on its own 3 s ({secondBreak - firstBreak:0.00} s)");
         var stranger = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 30 }, (int)RobotRole.Melee, new Vector2(-5, 2), out _);
-        Assert(sim.RequestAction(stranger.Id, RobotAction.BreakShield, normal.Id) == ActionResult.Executed, "melee robots break shields too (공격류)");
+        Assert(sim.RequestAction(stranger.Id, RobotAction.BreakShield, normal.Id) == ActionResult.Executed, "melee robots break shields too");
 
         Console.WriteLine("ForEach/healer/shield checks passed: " + checks);
     }

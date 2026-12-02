@@ -133,12 +133,12 @@ public static class BlockEditorAuditCheck
     {
         Open(a);
         // The line placed last sits in the middle of the program.
-        Load(new CodeBlock(BlockKind.Slash), new CodeBlock(BlockKind.Slow));
+        Load(new CodeBlock(BlockKind.Slash), new CodeBlock(BlockKind.Boom));
         var top = program.StartChain()[0];
-        Require(program.PlaceFree(Palette(BlockKind.Wait), top.Rect.anchoredPosition + new Vector2(0, -top.preferredHeight)) && Program() == "Slash, Wait, Slow",
+        Require(program.PlaceFree(Palette(BlockKind.Wait), top.Rect.anchoredPosition + new Vector2(0, -top.preferredHeight)) && Program() == "Slash, Wait, Boom",
             "setup: wait() dropped between the two lines: " + Program());
         var added = Click(BlockKind.Shot);
-        Require(program.StartChain().LastOrDefault() == added, "with the last placed line in the middle, the clicked shoot() made the program " + Program() + " (expected Slash, Wait, Slow, Shot)");
+        Require(program.StartChain().LastOrDefault() == added, "with the last placed line in the middle, the clicked shoot() made the program " + Program() + " (expected Slash, Wait, Boom, Shot)");
         // The block placed last lies loose, away from the program.
         Load(new CodeBlock(BlockKind.Slash));
         Require(program.PlaceFree(Palette(BlockKind.Wait), Far) && program.LooseRoots().Count() == 1, "setup: a loose wait() beside the program");
@@ -191,12 +191,12 @@ public static class BlockEditorAuditCheck
         Open(a); Load(new CodeBlock(BlockKind.Slash));
         var first = program.StartChain()[0];
         // Under a chain the two agree today, which also proves the measuring.
-        var under = Carry(BlockKind.Slow, first.Rect.anchoredPosition + new Vector2(0, -first.preferredHeight));
-        Require(Program() == "Slash, Slow", "setup: slow() went under slash(): " + Program());
+        var under = Carry(BlockKind.Boom, first.Rect.anchoredPosition + new Vector2(0, -first.preferredHeight));
+        Require(Program() == "Slash, Boom", "setup: boom() went under slash(): " + Program());
         Require(Vector2.Distance(under.preview, under.landed) < 1, "guard: under a chain the preview was at " + under.preview + ", the block landed at " + under.landed);
         // On the chain's first line, a little above and to the right of it.
         var over = Carry(BlockKind.Wait, first.Rect.anchoredPosition + new Vector2(6, 10));
-        Require(Program() == "Wait, Slash, Slow", "setup: wait() went on top of the chain: " + Program());
+        Require(Program() == "Wait, Slash, Boom", "setup: wait() went on top of the chain: " + Program());
         Require(Vector2.Distance(over.preview, over.landed) < 1, "at the top of the program the landing preview was at " + over.preview + ", the block landed at " + over.landed);
         // The same on a chain parked away from the start.
         Load();
@@ -256,7 +256,7 @@ public static class BlockEditorAuditCheck
     static CodeBlock Number(string value) => new CodeBlock(BlockKind.Number, value);
 
     // --- B9 ---
-    // 2-8's finished code (ten lines) is taller than the code area. A drag on its empty space pans it up (the wheel zooms since
+    // A ten-line code (the old 2-8's finished one) is taller than the code area. A drag on its empty space pans it up (the wheel zooms since
     // 2026-11-25, B11): its last line,
     // shoot(enemy), is then inside the area and a press there reaches it; a palette click still adds a line at the program's
     // end (93d7345 refused it once the code reached the area's bottom), and a drag under the last line lands where its
@@ -278,7 +278,7 @@ public static class BlockEditorAuditCheck
         outer.Body.Add(inner);
         Load(outer);
         var last = editor.Line("1/3/3");
-        Require(last && last.BaseKind == BlockKind.Shot, "setup: 2-8's code has shoot(enemy) as line 1/3/3: " + Program());
+        Require(last && last.BaseKind == BlockKind.Shot, "setup: the ten-line code has shoot(enemy) as line 1/3/3: " + Program());
         var scroll = program.GetComponentInParent<ScrollRect>();
         var view = scroll ? (scroll.viewport ? scroll.viewport : (RectTransform)scroll.transform) : (RectTransform)program.transform.parent;
         Require(Bottom(last.Rect) < Bottom(view) - 1, "setup: the code is taller than the code area (its last line is in view unscrolled)");

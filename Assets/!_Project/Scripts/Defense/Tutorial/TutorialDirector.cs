@@ -422,8 +422,10 @@ namespace CodingGame.Defense
         {
             if (!Editor) return;
             var robot = TutorialWatcher.Robot(session, step.robotIndex);
-            if (step.placeShooter) battle.PlaceLessonShooter();
+            // As many shooters as the step's robot needs (NthOf: Stage 4's second or third shooter).
+            if (step.placeShooter) battle.PlaceLessonRobot(RobotRole.Ranged, false, TutorialKeys.NthIn(step.robotIndex) + 1);
             if (step.placeWarrior) battle.PlaceLessonRobot(RobotRole.Melee, step.robotIndex < 0);
+            if (step.placeTank) battle.PlaceLessonRobot(RobotRole.Tank);
             if (step.closeEditor) Editor.Close(false);
             if (step.clearProgram && robot != null) Editor.ClearRobotProgram(robot.Id);
             if (step.openEditor && robot != null) { Editor.Close(false); Editor.Open(robot.Id); }
@@ -571,7 +573,7 @@ namespace CodingGame.Defense
             if (view.IsVisible) view.Nudge();
         }
         public bool AllowsWorldPoint(Vector3 point) => Unrestricted || bridge.AllowsWorldPoint(point);
-        public bool AllowsRobotChoice(int index) => Unrestricted || bridge.AllowsRobotChoice(index);
+        public bool AllowsRobotChoice(string robotKey) => Unrestricted || bridge.AllowsRobotChoice(robotKey);
         public void ReportSuccess(string key, string signal, GameObject target = null)
         {
             if (!initialized) return;

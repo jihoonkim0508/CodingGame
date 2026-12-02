@@ -9,7 +9,7 @@ namespace CodingGame.Defense
     // Robots drawn over the desk's props, and the props faded round them (2026-11-30; the user on a 1-1 screenshot of a melee
     // robot behind the sticky-note board: "소품 위에 로봇이 렌더되게 하고 소품을 흐림 처리로"; the study: Docs/소품_가림_해결_방법.md).
     // - A robot's parts mark stencil bit 4 where they are drawn: its Character Surface parts (body and ink outline) through a
-    //   copy of their material with _SeeMark, its other parts (the utility robot's URP Lit body, the bases) through an extra
+    //   copy of their material with _SeeMark, its other parts (the bases) through an extra
     //   material slot drawing See Behind Mark right after them.
     // - The map's desk props (each child of its prop groups but the error gate and the core; never the floor, the road or the
     //   backdrop) draw with copies of their materials one step later (Geometry+10), where the stencil keeps them off a robot's

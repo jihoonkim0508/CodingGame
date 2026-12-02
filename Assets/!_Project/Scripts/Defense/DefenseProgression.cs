@@ -25,11 +25,11 @@ namespace CodingGame.Defense
     [Serializable] public sealed class DefenseProgression
     {
         public int initialCoins = 100, coinsPerKill = 5, upgradeCost = 50;
-        public WaveLesson[] lessons = DefenseCurriculum.Create();
+        public WaveLesson[] lessons = Array.Empty<WaveLesson>(); // from GameData/Award.md (GameDataApply); no default curriculum
         public RobotStock[] robots = Array.Empty<RobotStock>();
         public BlockStock[] initial = Array.Empty<BlockStock>();
         public BlockDrop[] drops = {
-            new BlockDrop { kind = BlockKind.Boom, weight = 3 }, new BlockDrop { kind = BlockKind.Slow, weight = 2 },
+            new BlockDrop { kind = BlockKind.Boom, weight = 3 },
             new BlockDrop { kind = BlockKind.Shot, weight = 2 }, new BlockDrop { kind = BlockKind.Slash },
             new BlockDrop { kind = BlockKind.If }, new BlockDrop { kind = BlockKind.Else },
             new BlockDrop { kind = BlockKind.Block },
@@ -49,7 +49,7 @@ namespace CodingGame.Defense
                 rewardRobots=(l.rewardRobots??Array.Empty<RobotStock>()).Select(r=>new RobotStock {role=r.role,count=r.count}).ToArray(),
                 startCoins=l.startCoins,coinsPerKill=l.coinsPerKill}).ToArray()
         };
-        // The longest stage: Stage 2 has ten waves (원거리_집중공격_설계 7).
+        // The longest stage: Stage 4 has ten waves.
         public const int MaxWaves = 10;
         public void Validate()
         {
@@ -78,7 +78,7 @@ namespace CodingGame.Defense
                 case RobotAction.Boom: return BlockKind.Boom;
                 case RobotAction.Attack: return BlockKind.Shot;
                 case RobotAction.BreakShield: return BlockKind.BreakShield;
-                default: return BlockKind.Slow;
+                default: throw new ArgumentOutOfRangeException(nameof(action), action, null);
             }
         }
         public static BlockKind Canonical(BlockKind kind) => kind == BlockKind.Attack ? BlockKind.Shot : kind == BlockKind.Distance || kind == BlockKind.Hp || kind == BlockKind.EnemyTypeOf || kind == BlockKind.Size ? BlockKind.Variable : kind;
@@ -104,7 +104,6 @@ namespace CodingGame.Defense
             {
                 case BlockKind.Shot: return "shoot(Enemy)"; case BlockKind.Slash: return "slash()";
                 case BlockKind.Block: return "block(Enemy)"; case BlockKind.Boom: return "boom(Enemy)";
-                case BlockKind.Slow: return "slow(Enemy)";
                 case BlockKind.Wait: return "wait()"; case BlockKind.Number: return "0";
                 case BlockKind.Comparison: return "<"; case BlockKind.DeclareVariable: return "variable =";
                 case BlockKind.Variable: return "variable"; case BlockKind.NearestEnemy: return "get_nearest_enemy()";

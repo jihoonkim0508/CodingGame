@@ -9,7 +9,7 @@ static class LearningCheck
     static void Require(bool value, string message) { if (!value) throw new Exception(message); }
     public static void Run()
     {
-        var progression = new DefenseProgression();
+        var progression = new DefenseProgression { lessons = FixtureCurriculum.Create() };
         Require(progression.initial.Length == 0 && progression.robots.Length == 0, "No blanket starting stock");
         Require(progression.lessons.Length == 15, "15 explicit lessons");
         var profiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role=r }).ToArray();

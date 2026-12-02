@@ -225,8 +225,9 @@ public static class TutorialQA
         else if (signal == TutorialSignals.EditorOpened) b.DevelopSelected();
         else if (signal == TutorialSignals.EditorClosed) b.CodeEditor.Close();
         else if (signal == TutorialSignals.BattleStarted) b.StartBattle();
-        else if (signal == TutorialSignals.RobotPlaced) TutorialProbe.PlaceBest(Math.Max(1, Field<int>(b, "palette")), 0);
-        else if (target.StartsWith(TutorialKeys.RobotButtonPrefix)) b.ChooseRobot(int.Parse(target.Substring(TutorialKeys.RobotButtonPrefix.Length)));
+        else if (signal == TutorialSignals.RobotPlaced) TutorialProbe.PlaceBest(Math.Max(0, Field<int>(b, "palette")), 0);
+        else if (target.StartsWith(TutorialKeys.RobotButtonPrefix)) // the key names the role's int, ChooseRobot takes the place in the robots
+            b.ChooseRobot(Enumerable.Range(0, Rules.RoleCount).First(i => (int)b.DefinitionRole(i) == int.Parse(target.Substring(TutorialKeys.RobotButtonPrefix.Length))));
         else if (target.StartsWith("Robot.Unit.")) TutorialProbe.SelectUnit(int.Parse(target.Substring("Robot.Unit.".Length)));
         else if (target == "Battle.ClaimRewards") b.ClaimRewards();
         else if (target == TutorialKeys.Hint) Call(b.CodeEditor, "ToggleHint");

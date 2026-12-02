@@ -9,8 +9,10 @@ using UnityEngine;
 namespace CodingGame.Defense.Editor
 {
     // The 예제 힌트 pictures (play feedback: text code was hard to read): every lesson's hint code built as blocks in the real
-    // code editor and photographed, Resources/TutorialHints/hint_<code hash>.png (DefenseCodeEditor.HintPicture). Rerun after a
-    // hint code changes; until then that hint shows as text. Plays the Defense scene, so in batchmode without -nographics:
+    // code editor and photographed in the 블록 and the 자연어 tab, Resources/TutorialHints/hint_<code hash>.png and
+    // hint_<code hash>_natural.png (DefenseCodeEditor.HintPicture). Rerun after a hint code changes; until then that hint shows
+    // as coloured text. A code that cannot be built as blocks is logged and the run fails (exit 1). Plays the Defense scene,
+    // so in batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.TutorialHintPictures.Make -logFile hints.log
     public static class TutorialHintPictures
     {
@@ -73,18 +75,25 @@ namespace CodingGame.Defense.Editor
             foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay))
             { canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = camera; canvas.planeDistance = camera.nearClipPlane + .05f; }
             var program = panel.Program.Rect;
+            // The def block drawn round the code is the player's function, not the hint: its edges showed in the margins.
+            var def = program.Find("DefBlock") ? program.Find("DefBlock").GetComponent<UnityEngine.UI.Graphic>() : null;
+            if (def) def.enabled = false;
             var mask = program.GetComponentInParent<UnityEngine.UI.RectMask2D>();
             var view = mask ? (RectTransform)mask.transform : (RectTransform)program.parent;
             Vector3 home = program.localPosition;
             for (double end = EditorApplication.timeSinceStartup + 1.5; EditorApplication.timeSinceStartup < end;) yield return null; // the editor opens
+            foreach (var mode in new[] { CodingMode.Block, CodingMode.Natural })
             foreach (var code in codes)
             {
                 program.localScale = Vector3.one; program.localPosition = home;
-                panel.LoadProgram(panel.FunctionName, PythonTreeParser.Parse(code));
+                string wanted;
+                try { panel.SetMode(mode); var parsed = PythonTreeParser.Parse(code); wanted = PythonTreeCompiler.Print(parsed); panel.LoadProgram(panel.FunctionName, parsed); }
+                catch (System.Exception error) { Debug.LogError($"[TutorialHintPictures] cannot build as blocks ({mode}): {code}\n{error.Message}"); failed = true; continue; }
                 for (double end = EditorApplication.timeSinceStartup + .3; EditorApplication.timeSinceStartup < end;) yield return null;
                 Canvas.ForceUpdateCanvases();
                 var chain = panel.Program.StartChain();
-                if (chain.Count == 0) { Debug.LogError("[TutorialHintPictures] no blocks for: " + code); failed = true; continue; }
+                string built = PythonTreeCompiler.Print(chain.Select(b => b.Read()).ToList());
+                if (chain.Count == 0 || built != wanted) { Debug.LogError($"[TutorialHintPictures] the blocks ({mode}) read \"{built}\", not the hint: {code}"); failed = true; continue; }
                 // A program taller or wider than the code area is drawn smaller, about its top-left corner, so all of it shows.
                 var bounds = Bounds(chain, camera); var area = Bounds(new[] { view }, camera);
                 float scale = Mathf.Min(1, (bounds.yMax - area.yMin - Margin) / bounds.height, (area.xMax - bounds.xMin - Margin) / bounds.width);
@@ -103,13 +112,15 @@ namespace CodingGame.Defense.Editor
                 var image = new Texture2D((int)crop.width, (int)crop.height, TextureFormat.RGB24, false);
                 image.ReadPixels(crop, 0, 0); image.Apply();
                 RenderTexture.active = prior;
-                string path = "Assets/!_Project/Resources/" + DefenseCodeEditor.HintPicture(code) + ".png";
+                string path = "Assets/!_Project/Resources/" + DefenseCodeEditor.HintPicture(code, mode) + ".png";
                 File.WriteAllBytes(path, image.EncodeToPNG());
                 Object.DestroyImmediate(image);
                 made.Add(path);
-                Debug.Log($"[TutorialHintPictures] {path} {crop.width}x{crop.height} at {scale:0.00}: {code.Replace("\n", " / ")}");
+                Debug.Log($"[TutorialHintPictures] {path} {crop.width}x{crop.height} at {scale:0.00} ({mode}): {code.Replace("\n", " / ")}");
             }
             program.localScale = Vector3.one; program.localPosition = home;
+            panel.SetMode(CodingMode.Block);
+            if (def) def.enabled = true;
         }
         // Screen-pixel bounds of rects drawn by camera.
         static Rect Bounds(IEnumerable<Component> rects, Camera camera)

@@ -21,7 +21,7 @@ namespace CodingGame.Defense
 
         readonly List<int> playIds = new List<int>();
         int playShown;
-        (int, int, int) shownPlaced = (-1, -1, -1);
+        (int, int, bool) shownPlaced = (-1, -1, false);
 
         void Awake()
         {
@@ -42,14 +42,13 @@ namespace CodingGame.Defense
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !view) return;
             view.ShowNotice(battle.StatusMessage);
-            // The one-of-a-kind limits only once that robot is in the game (유틸 from stage 3, 탱커 from 2-4). Strings only when a number changes.
-            int unlocked = (sim.RobotUnlocked(RobotRole.Utility) ? 1 : 0) | (sim.RobotUnlocked(RobotRole.Tank) ? 2 : 0);
-            var placed = (sim.Robots.Count, sim.Setup.RobotLimit, unlocked);
+            // The tank's limit only once it is in the game (탱커 from 2-6). Strings only when a number changes.
+            var placed = (sim.Robots.Count, sim.Setup.RobotLimit, sim.RobotUnlocked(RobotRole.Tank));
             if (placed != shownPlaced)
             {
                 shownPlaced = placed;
                 string Limit(RobotRole role) => sim.RobotUnlocked(role) ? $"  ·  {Rules.RoleName(role).Replace(" 로봇", "")} 최대 {sim.Setup.RulesConfig.roleLimits[(int)role]}대" : "";
-                view.ShowPlaced($"설치 {sim.Robots.Count} / {sim.Setup.RobotLimit}대{Limit(RobotRole.Tank)}{Limit(RobotRole.Utility)}  ·  Esc 메뉴", sim.Robots.Count >= sim.Setup.RobotLimit);
+                view.ShowPlaced($"설치 {sim.Robots.Count} / {sim.Setup.RobotLimit}대{Limit(RobotRole.Tank)}  ·  Esc 메뉴", sim.Robots.Count >= sim.Setup.RobotLimit);
             }
             view.ShowStart(sim.CanPrepare);
             RefreshRobotButtons(battle, view.RobotButtons, view.RobotLabels, "\nx");

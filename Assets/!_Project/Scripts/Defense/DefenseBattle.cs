@@ -61,7 +61,7 @@ namespace CodingGame.Defense
         [SerializeField] DefenseAttackPreview attackPreview;
         [SerializeField, Min(1)] int stage = 1;
         public int Stage => stage;
-        // The prototype is built up to Stage 4 (4-3, 팀 플레이): winning it ends the play-through with a notice.
+        // The prototype is built up to Stage 4 (4-10, 자료구조): winning it ends the play-through with a notice.
         public const int PrototypeLastStage = 4;
         public bool PrototypeEnded => Simulation != null && Simulation.Phase == BattlePhase.Victory && stage >= PrototypeLastStage;
         public bool FromStageMap => StageMap.StageProgress.SelectedStage > 0;
@@ -128,6 +128,9 @@ namespace CodingGame.Defense
         public float ViewPace => Simulation == null ? 1 : Simulation.Phase == BattlePhase.Paused ? 0 : Simulation.Phase == BattlePhase.Running ? Pace : 1;
         public string DefinitionName(int index) => robots[index].displayName;
         public RobotRole DefinitionRole(int index) => robots[index].stats.role;
+        // A robot button's tutorial key names its role's int (Battle.Robot.1 is the melee robot's), not its place in robots: the
+        // lessons name robots by role, and the places moved when the utility robot (role 0) left.
+        string RobotKey(int index) => TutorialKeys.RobotButton((int)DefinitionRole(index));
         public string RoleName(RobotRole role) => robots.FirstOrDefault(r => r.stats.role == role)?.displayName ?? role.ToString();
         public EnemyDefinition EnemyAt(int index) => enemies[index];
         public void BeginCodeView(RobotState robot)
@@ -690,15 +693,13 @@ namespace CodingGame.Defense
         }
         public void ChooseRobot(int index)
         {
-            string tutorialKey = "Battle.Robot." + index;
-            if (!TutorialAllows(tutorialKey)) return;
-            if (!Simulation.CanPrepare || index < 0 || index >= robots.Length) return;
+            if (index < 0 || index >= robots.Length || !TutorialAllows(RobotKey(index)) || !Simulation.CanPrepare) return;
             string error = Simulation.DeploymentError(robots[index].stats.role);
             if (error != null) { palette = -1; RejectPlacement(index, error); return; }
             palette = index; selected = 0; moving = 0;
             Tell(robots[index].displayName + " 배치 · 허용 위치 클릭 / 우클릭 또는 ESC 취소");
             RefreshHUD();
-            ReportTutorialAction(tutorialKey, "TargetClicked");
+            ReportTutorialAction(RobotKey(index), "TargetClicked");
         }
         public void BeginRobotDrag(int index)
         {
@@ -727,13 +728,14 @@ namespace CodingGame.Defense
         // 2-1 and 2-3: the tutorial stands the lesson's robot by the road, far enough past the entrance (8) that the enemies walk
         // into its range and close enough to the road (2 to 2.8) that a warrior's range reaches them.
         public void PlaceLessonShooter() => PlaceLessonRobot(RobotRole.Ranged);
-        // A robot of the role by the road unless one stands already (another one for a lesson that teaches the newest, 2-3);
-        // a warrior comes with while True: slash() (2-3's code to compare, 2-8's for the small ones).
-        public void PlaceLessonRobot(RobotRole role, bool another = false)
+        // Robots of the role by the road until count of them stand (another: one more, for a lesson that teaches the newest,
+        // 2-3; count 3 for a lesson on Stage 4's third shooter); a warrior comes with while True: slash() (2-3's code to
+        // compare, 2-8's for the small ones). Stops when the stock or the field's limit runs out.
+        public void PlaceLessonRobot(RobotRole role, bool another = false, int count = 1)
         {
             int index = Array.FindIndex(robots, r => r.stats.role == role);
             var sim = Simulation;
-            if (index < 0 || sim == null || !sim.CanEdit || !another && sim.Robots.Any(r => r.Spec.role == role) || sim.DeploymentError(role) != null) return;
+            if (index < 0 || sim == null || !sim.CanEdit || !another && sim.Robots.Count(r => r.Spec.role == role) >= count || sim.DeploymentError(role) != null) return;
             var groups = sim.Setup.Waves[sim.WaveIndex];
             var road = sim.Setup.Routes[groups.Length > 0 ? groups[0].RouteIndex : 0].Points;
             for (float along = 8; along < 20; along += .5f)
@@ -750,9 +752,10 @@ namespace CodingGame.Defense
                             var loop = new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.While); loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Slash));
                             // Without the blocks in stock (GameData/Award.md gives none) the warrior stands without code.
                             try { sim.ApplyProgram(bot.Id, "warrior_" + bot.Id, new[] { loop }); }
-                            catch (FormatException error) { Debug.LogWarning("수업 전사형 코드를 넣지 못함: " + error.Message); }
+                            catch (FormatException error) { Debug.LogWarning("수업 근접 로봇 코드를 넣지 못함: " + error.Message); }
                         }
                         sounds.Play("place"); SyncViews(0); RefreshHUD();
+                        if (!another) PlaceLessonRobot(role, false, count);
                         return;
                     }
             throw new InvalidOperationException("수업 로봇을 세울 길 옆 자리가 없습니다.");
@@ -793,7 +796,7 @@ namespace CodingGame.Defense
         public bool PlaceRobot(int index, Vector3 position)
         {
             if (index < 0 || index >= robots.Length ||
-                tutorial && (!tutorial.AllowsWorldPoint(position) || !tutorial.AllowsRobotChoice(index))) return false;
+                tutorial && (!tutorial.AllowsWorldPoint(position) || !tutorial.AllowsRobotChoice(RobotKey(index)))) return false;
             if (FirstLessonPlacement)
             {
                 var cell = FirstSpotCell;
@@ -819,6 +822,10 @@ namespace CodingGame.Defense
             if (!robotViews.TryGetValue(id, out var view) || !view) return;
             string unit = TutorialKeys.Unit(TutorialWatcher.RobotIndex(Simulation, id));
             if (!TutorialAllows(unit) && TutorialWatcher.Robot(Simulation, -1)?.Id == id) unit = TutorialKeys.Unit(-1);
+            // The n-th robot of its kind is also Robot.Unit.(NthOf role, n), the key a Stage 3 or 4 lesson asks for.
+            var role = Simulation.FindRobot(id).Spec.role;
+            string nth = TutorialKeys.Unit(TutorialKeys.NthOf(role, Simulation.Robots.Count(r => r.Spec.role == role && r.Id < id)));
+            if (!TutorialAllows(unit)) unit = nth;
             string key = TutorialAllows(unit) ? unit : TutorialAllows(TutorialKeys.SelectedRobot) ? TutorialKeys.SelectedRobot : "Battle.SelectRobot";
             if (!TutorialAllows(key)) return;
             var robot = Simulation.FindRobot(id);
@@ -1086,6 +1093,19 @@ namespace CodingGame.Defense
             // The newest robot as Robot.Unit.-1 too (2-3's warrior, see TutorialWatcher.Robot).
             if (bots.Count > 0 && robotViews.TryGetValue(bots[bots.Count - 1].Id, out var newest) && newest)
                 tutorial.RegisterWorldTarget(TutorialKeys.Unit(-1), newest.gameObject, RobotBounds(bots[bots.Count - 1], newest));
+            // The n-th robot of each kind as Robot.Unit.(NthOf role, n) (Stage 3 on: "the shooter", whatever stands first;
+            // Stage 4's shooters A, B, C). n stays below 10, the key's encoding.
+            foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
+            {
+                var ofRole = bots.Where(b => b.Spec.role == role).ToList();
+                for (int n = 0; n < 10; n++)
+                {
+                    string key = TutorialKeys.Unit(TutorialKeys.NthOf(role, n));
+                    var bot = n < ofRole.Count ? ofRole[n] : null;
+                    if (bot != null && robotViews.TryGetValue(bot.Id, out var botView) && botView) tutorial.RegisterWorldTarget(key, botView.gameObject, RobotBounds(bot, botView));
+                    else tutorial.UnregisterRuntimeTarget(key, null);
+                }
+            }
             var route = new List<Bounds>();
             // Clipped to the map, in case a route starts off it.
             var min = DefenseViews.World(Simulation.Setup.Min); var max = DefenseViews.World(Simulation.Setup.Max);
@@ -1176,8 +1196,6 @@ namespace CodingGame.Defense
             bool boss = false; foreach (var e in Simulation.Enemies) boss |= e.Active && e.Boss;
             if (boss != bossMusic) GameFlow.PlayMusic((bossMusic = boss) ? "boss" : "battle");
         }
-        string CompatibilityText(RobotState bot) => Simulation.Compatibility(bot, bot.Action) == ActionCompatibility.Native ? "전문 행동 · 정상 실행" :
-            "다른 계열 기술 · " + DefenseRobotStatsCard.ClassNote(bot.Spec.role, Simulation.Setup.RulesConfig);
         void RefreshHUD()
         {
             if (Simulation == null) return;
@@ -1206,7 +1224,7 @@ namespace CodingGame.Defense
                 string control = bot.Program == null || bot.Program.IsEmpty ? "빈 로봇 · 코드 필요" : bot.Program.Fault == null ? "코드: " + bot.Program.Name : "코드 중지: " + bot.Program.Fault;
                 if (bot.Program != null && !bot.Program.IsEmpty) control += bot.Program.Running ? " · 실행 중" : $" · 실행 {bot.Program.CompletedRuns}번 끝";
                 string attacks = $"공격 {bot.ActionsThisWave}회";
-                selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n{health}\n사거리 {bot.Range:0.00}    피해 {Simulation.ActionDamage(bot, bot.Action):0.##}\n공격 간격 {Simulation.ActionInterval(bot, bot.Action):0.00}s\n\n{ActionName(bot.Action)}\n{CompatibilityText(bot)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
+                selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n{health}\n사거리 {bot.Range:0.00}    피해 {bot.Damage:0.##}\n공격 간격 {bot.Interval:0.00}s\n\n{ActionName(bot.Action)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
             }
             else if (palette >= 0) selectionText.text = robots[palette].displayName + "\n\n자유 배치 중\n초록: 설치 가능\n빨강: 설치 불가\n\n로봇: 경로 밖\n\n클릭 설치 / 우클릭 취소";
             else selectionText.text = "로봇 클릭: 코드 편집\nTAB 인벤토리\nSPACE 시작 / 정지";

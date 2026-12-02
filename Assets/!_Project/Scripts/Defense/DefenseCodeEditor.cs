@@ -54,8 +54,8 @@ namespace CodingGame.Defense
             view.CloseClicked += () => Close();
             view.ClearClicked += RestoreAutomatic;
             view.HintClicked += ToggleHint;
+            panel.ModeChanged += ShowHint;
             SetHint(null);
-            panel.ActionWarning = ActionWarning;
             panel.UseModeTabs();
             view.Show(false);
         }
@@ -113,19 +113,6 @@ namespace CodingGame.Defense
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
             return blocks.Count == 0 ? "코드 없음 · 행동하지 않음" : "자동 적용됨";
         }
-        // 에러 (Docs/코딩_모드_3탭.md): an action block that runs on this robot but will not work as meant, by Rules.Compatibility.
-        string ActionWarning(BlockKind kind)
-        {
-            var robot = HasCurrentSession ? editingSession.FindRobot(editingId) : null;
-            if (robot == null) return null;
-            foreach (RobotAction action in Enum.GetValues(typeof(RobotAction)))
-            {
-                if (DefenseProgression.ActionBlock(action) != DefenseProgression.Canonical(kind)) continue;
-                string call = (action == RobotAction.Attack ? "shoot" : action.ToString().ToLowerInvariant()) + "()";
-                if (editingSession.Compatibility(robot, action) == ActionCompatibility.Reduced) return call + "은(는) 이 로봇의 기술이 아니라 약하게 들어가요";
-            }
-            return null;
-        }
         void OnBlockDropped(BlockKind kind, RectTransform source, RectTransform destination)
             => battle.ReportTutorialDrop(source, destination, "BlockDropped:" + DefenseProgression.Canonical(kind));
         public void Close(bool resume = true)
@@ -145,7 +132,8 @@ namespace CodingGame.Defense
         }
         // Code shown by the hint button; null or empty hides the button. earlier: the hint codes before it in play order. The
         // robot being edited gets the last of them that uses its own action (play feedback: in 2-7 the warrior was shown the
-        // shooter's shoot(enemy) code), as a picture of its blocks when TutorialHintPictures has made one (text code read hard).
+        // shooter's shoot(enemy) code), in the form of the tab: in 블록 and 자연어 a picture of its blocks in that tab when
+        // TutorialHintPictures has made one (text code read hard), else and in 파이썬 the code as coloured Python text.
         string[] hints = Array.Empty<string>();
         public void SetHint(string code, IEnumerable<string> earlier = null)
         {
@@ -169,23 +157,32 @@ namespace CodingGame.Defense
             {
                 var robot = IsOpen && HasCurrentSession ? editingSession.FindRobot(editingId) : null;
                 var action = robot == null ? (BlockKind?)null : DefenseProgression.ActionBlock(robot.Spec.NativeAction);
-                string call = action == null ? null : (action == BlockKind.Shot ? "shoot" : action.ToString().ToLowerInvariant()) + "(";
-                return hints.LastOrDefault(c => call != null && c.Contains(call)) ?? hints.LastOrDefault() ?? "";
+                string call = action == null ? null : PythonTreeCompiler.Method(action.Value) + "(";
+                // The robot's hints: those with its action call; a tank's also those with no robot's call (4-5's scout).
+                // Of those, the one sharing the most lines with its own code (Stage 4's shooters run one job each), the
+                // latest on a tie.
+                bool scout = robot?.Spec.role == RobotRole.Tank;
+                var own = new HashSet<string>(Lines(robot?.Program?.Source));
+                return hints.Where(c => call != null && (c.Contains(call) || scout && !new[] { "slash(", "shoot(", "block(" }.Any(c.Contains)))
+                    .Select((c, i) => (c, i)).OrderBy(h => Lines(h.c).Count(own.Contains)).ThenBy(h => h.i).Select(h => h.c).LastOrDefault()
+                    ?? hints.LastOrDefault() ?? "";
             }
         }
-        // The picture's Resources path for a hint code (TutorialHintPictures saves it there): named by the code itself, so an
-        // edited hint shows as text until the pictures are made again rather than as an old picture.
-        public static string HintPicture(string code)
+        static IEnumerable<string> Lines(string code) => (code ?? "").Replace("\r", "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0);
+        // The picture's Resources path for a hint code in a block tab (TutorialHintPictures saves it there): named by the code
+        // itself, so an edited hint shows as text until the pictures are made again rather than as an old picture.
+        public static string HintPicture(string code, CodingMode mode)
         {
             uint hash = 2166136261;
             foreach (char c in (code ?? "").Replace("\r", "").Trim()) hash = (hash ^ c) * 16777619;
-            return "TutorialHints/hint_" + hash.ToString("x8");
+            return "TutorialHints/hint_" + hash.ToString("x8") + (mode == CodingMode.Natural ? "_natural" : "");
         }
         void ShowHint()
         {
             if (!view) return;
             string code = HintCode;
-            var sprite = code.Length > 0 ? Resources.Load<Sprite>(HintPicture(code)) : null;
+            var mode = panel ? panel.Mode : CodingMode.Block;
+            var sprite = code.Length > 0 && mode != CodingMode.Python ? Resources.Load<Sprite>(HintPicture(code, mode)) : null;
             view.SetHint(code, sprite, IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
         }
         // Empties a robot's code; through the editor when it is open on that robot.
@@ -210,19 +207,57 @@ namespace CodingGame.Defense
             LoadLesson(new[] { Loop(new CodeBlock(BlockKind.Slash)) }, "2-3 비교용 기본 베기 코드");
             RestartPreview();
         }
-        // 2-5: the enemy found once, before the loop; 2-6: a loop in the loop that never lets its enemy go; 2-8: 2-7's hint
-        // (break once the enemy is down or out of range).
+        // The code a lesson starts its robot on (TutorialStep.prepareExample, the wave's id), as Python: what the waves before
+        // it left the robot with, so the lesson's one new piece is all the player adds. 2-5: the loop finds an enemy (the
+        // player builds `while not enemy.is_dead():` and the shot under it); 3-1: 2-5's answer, which never lets a living enemy
+        // go; 3-3: 3-1's answer; 3-5: nothing (the for is built from the first line).
+        const string Find = "while True:\n    enemy = get_nearest_enemy()\n", UntilDead = Find + "    while not enemy.is_dead():\n";
+        public static string ExampleCode(string id)
+        {
+            switch (id)
+            {
+                case "2-5": return Find;
+                case "3-1": return UntilDead + "        shoot(enemy)\n";
+                case "3-3": return UntilDead + "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)\n";
+                case "3-5": return "";
+                // 3-5b: the whole answer, put in once the player has built the for line.
+                case "3-5b": return "while True:\n    for enemy in get_enemies():\n" + Checks("enemy") + "        shoot(enemy)\n        break\n";
+                // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).
+                // 4-1: the first shooter's answer with its target line left out (ExampleHole); 4-3: 4-1's answer; 4-5t, 4-5r:
+                // the tank's and the second shooter's code with the line the player builds left out; 4-7: the third shooter's
+                // start (the nearest enemy shot); 4-9: 4-7's answer; 4-9b: the whole answer, put in once the player has built
+                // the loop's line.
+                case "4-1": case "4-3": return "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n" + Checks("target") + "        shoot(target)\n        break\n";
+                case "4-5t": return "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Healer:\n            continue\n        if enemy not in seen:\n            seen.append(enemy)\n            jobs.append(enemy)\n";
+                case "4-5r": return "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n";
+                case "4-7": return Nearest + "    shoot(target)\n";
+                case "4-9": return Nearest + Shield;
+                case "4-9b": return Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n" + Shield;
+                default: return null;
+            }
+        }
+        static string Checks(string name) => $"        if {name}.reflecting:\n            continue\n        if {name}.distance(get_my_pos()) > my_attack_range():\n            continue\n";
+        const string Nearest = "while True:\n    target = get_nearest_enemy()\n", Shield = "    if target.shield > 0:\n        break_shield(target)\n    shoot(target)\n";
+        // The line a lesson's player builds, left out of its prepared code ("1/1/1" is the first line inside the first line
+        // inside line 1): 4-1's target on the first shooter, 4-5's append on the tank and pop(0) on the second shooter.
+        static string ExampleHole(string id) => id == "4-5t" ? "1/1/2/2" : id == "4-5r" || id == "4-1" ? "1/1/1" : null;
+        public static CodeBlock[] ExampleBlocks(string id)
+        {
+            string code = ExampleCode(id);
+            if (code == null) return null;
+            var blocks = PythonTreeParser.Parse(code).ToArray();
+            string hole = ExampleHole(id);
+            if (hole == null) return blocks;
+            IList<CodeBlock> lines = blocks; var path = hole.Split('/').Select(int.Parse).ToArray();
+            foreach (int number in path.Take(path.Length - 1)) lines = lines[number - 1].Body;
+            lines.RemoveAt(path[path.Length - 1] - 1);
+            return blocks;
+        }
         public void PrepareExample(string id)
         {
             if (!IsOpen || !HasCurrentSession) return;
-            CodeBlock Find() => new CodeBlock(BlockKind.DeclareVariable, "enemy", new CodeBlock(BlockKind.NearestEnemy));
-            CodeBlock Shoot() => new CodeBlock(BlockKind.Shot, "0", new CodeBlock(BlockKind.Variable, "enemy"));
-            CodeBlock Leave(CodeBlock condition) { var check = new CodeBlock(BlockKind.If, "0", condition); check.Body.Add(new CodeBlock(BlockKind.Break)); return check; }
-            var dead = new CodeBlock(BlockKind.IsDead, "0", new CodeBlock(BlockKind.Variable, "enemy"));
-            var away = new CodeBlock(BlockKind.Comparison, ">", new CodeBlock(BlockKind.Distance, "0", new CodeBlock(BlockKind.Variable, "enemy"),
-                new CodeBlock(BlockKind.MyPos)), new CodeBlock(BlockKind.MyAttackRange));
-            var code = id == "2-5" ? new[] { Find(), Loop(Shoot()) } :
-                new[] { Loop(Find(), id == "2-8" ? Loop(Leave(dead), Leave(away), Shoot()) : Loop(Shoot())) };
+            var code = ExampleBlocks(id);
+            if (code == null) { Debug.LogWarning("준비 코드가 없는 수업: " + id); return; }
             LoadLesson(code, id + " 준비 코드");
         }
         // The lesson's prepared code unlocks no block (GameData/Award.md gives the blocks, on wave clears only): with a block
@@ -231,8 +266,10 @@ namespace CodingGame.Defense
         {
             panel.LoadProgram(panel.FunctionName, code);
             if (panel.IsApplied) return;
-            var locked = DefenseProgression.Used(code).Distinct().Where(k => editingSession.Available(k) < 1).Select(DefenseProgression.Label);
-            Debug.LogWarning(what + ": 해금되지 않은 블록이 있어 적용되지 않음 (" + string.Join(", ", locked) + ")");
+            // A prepared code with its line left out may not compile yet (4-5: target used before the player takes it out):
+            // only a locked block is a mistake in the tables.
+            var locked = DefenseProgression.Used(code).Distinct().Where(k => editingSession.Available(k) < 1).Select(DefenseProgression.Label).ToArray();
+            if (locked.Length > 0) Debug.LogWarning(what + ": 해금되지 않은 블록이 있어 적용되지 않음 (" + string.Join(", ", locked) + ")");
         }
         static CodeBlock Loop(params CodeBlock[] body)
         {

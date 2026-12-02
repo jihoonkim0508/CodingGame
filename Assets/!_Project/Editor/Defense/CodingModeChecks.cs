@@ -41,7 +41,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Count == 0) run.Push(Steps());
                 var top = run.Peek();
                 if (top.MoveNext()) { if (top.Current is IEnumerator inner) run.Push(inner); }
-                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, completion, typed code"); }
+                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, completion, typed code, hint per tab"); }
             }
             catch (Exception error) { End("FAIL " + error); }
         }
@@ -82,7 +82,7 @@ namespace CodingGame.Defense.Editor
         {
             battle = DevTest.Battle; sim = battle.Simulation; editor = battle.CodeEditor; panel = editor.Panel;
             battle.EditorGrantAll();
-            int shooter = Place(RobotRole.Ranged), tank = Place(RobotRole.Melee);
+            int shooter = Place(RobotRole.Ranged); Place(RobotRole.Melee);
             Open(shooter);
             yield return Wait(.5);
             Require(panel.Mode == CodingMode.Block, "the editor opens on the 블록 tab");
@@ -129,7 +129,7 @@ namespace CodingGame.Defense.Editor
                 "    if enemy.is_dead():\n        enemy = get_nearest_enemy()\n        continue\n" +
                 "    elif enemy.distance(get_my_pos()) <= r:\n        shoot(enemy)\n        slash()\n" +
                 "    elif enemy.type == Enemy.Tank:\n        block(enemy)\n        boom(enemy)\n" +
-                "    else:\n        slow(enemy)\n" +
+                "    else:\n        wait(1)\n" +
                 "    for i in range(3):\n        if enemy.hp > 10:\n            break\n        wait(0.5)\n    if True:\n        pass\n    if False:\n        wait(1.5)\n";
             panel.LoadProgram("robot_1", PythonTreeParser.Parse(every).ToArray());
             yield return Wait(.3);
@@ -173,11 +173,11 @@ namespace CodingGame.Defense.Editor
             Require(panel.HintText != null && panel.HintText.StartsWith("wait(초)"), "wait( shows its hint: " + panel.HintText);
             panel.CloseCompletion();
 
-            // 에러 and 오류: slow() on the shooter (the utility skill; slash() and block() are its own class), an empty slot.
-            panel.TypePython("enemy = get_nearest_enemy()\nwhile True:\n    slow(enemy)\n    shoot(enemy)\n"); panel.ReadPython();
-            Require(panel.Problems.Any(p => !p.error && p.message.Contains("slow()")) && panel.IsApplied, "slow() on the shooter: 에러, still runs");
-            Require(panel.Squiggles.Any(s => s.line == 3 && s.color == CommandCodingPanel.WarningLine), "yellow underline on line 3");
-            Require(panel.StatusLine.GetComponent<TMP_Text>().text.Contains("오류 0 · 에러 2"), "status counts: " + panel.StatusLine.GetComponent<TMP_Text>().text);
+            // 에러 and 오류: the enemy found once before the loop, an empty slot.
+            panel.TypePython("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n"); panel.ReadPython();
+            Require(panel.Problems.Any(p => !p.error && p.message == CodeLint.StaleEnemy) && panel.IsApplied, "the enemy found before the loop: 에러, still runs");
+            Require(panel.Squiggles.Any(s => s.line == 2 && s.color == CommandCodingPanel.WarningLine), "yellow underline on line 2");
+            Require(panel.StatusLine.GetComponent<TMP_Text>().text.Contains("오류 0 · 에러 1"), "status counts: " + panel.StatusLine.GetComponent<TMP_Text>().text);
             yield return Wait(.3);
             yield return Shot("2026-11-25_파이썬 탭 에러 노란 밑줄");
             yield return Wait(.2);
@@ -189,29 +189,25 @@ namespace CodingGame.Defense.Editor
             var red = panel.Program.AllBlocks().FirstOrDefault(b => b.Problem != null);
             Require(red && red.ProblemIsError && red.Kind == BlockKind.Shot, "red border on the shoot line");
 
-            // Border screen: a red line (empty slot) and a yellow one (slow() on the shooter).
-            panel.LoadProgram("robot_1", new[] { new CodeBlock(BlockKind.DeclareVariable, "enemy", B(BlockKind.NearestEnemy)), Body(B(BlockKind.While), B(BlockKind.Slow, new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
+            // Border screen: a red line (empty slot) and a yellow one (the loop on an enemy found before it).
+            panel.LoadProgram("robot_1", new[] { new CodeBlock(BlockKind.DeclareVariable, "enemy", B(BlockKind.NearestEnemy)), Body(B(BlockKind.While), B(BlockKind.Boom, new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
             yield return Wait(.4);
             var lines = panel.Program.AllBlocks().Where(b => b.Problem != null).ToList();
-            Require(lines.Any(b => b.ProblemIsError && b.Kind == BlockKind.Shot) && lines.Any(b => !b.ProblemIsError && b.Kind == BlockKind.Slow), "red on shoot(___) and yellow on slow() together");
-            Require(panel.StatusLine.GetComponent<TMP_Text>().text.Contains("오류 1 · 에러 2"), "status counts both (slow() and enemy found once before the loop): " + panel.StatusLine.GetComponent<TMP_Text>().text);
-            var slow = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Slow);
-            slow.OnPointerEnter(null);
-            Require(panel.TipText != null && panel.TipText.Contains("slow()"), "hovering the yellow line shows its message: " + panel.TipText);
+            Require(lines.Any(b => b.ProblemIsError && b.Kind == BlockKind.Shot) && lines.Any(b => !b.ProblemIsError && b.Kind == BlockKind.While), "red on shoot(___) and yellow on the loop together");
+            Require(panel.StatusLine.GetComponent<TMP_Text>().text.Contains("오류 1 · 에러 1"), "status counts both: " + panel.StatusLine.GetComponent<TMP_Text>().text);
+            var stale = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.While);
+            stale.OnPointerEnter(null);
+            Require(panel.TipText != null && panel.TipText.Contains(CodeLint.StaleEnemy), "hovering the yellow line shows its message: " + panel.TipText);
             yield return Wait(.3);
-            yield return Shot("2026-11-25_블록 탭 오류·에러 테두리");
+            yield return Shot("2026-11-25_블록 탭 오류 테두리");
             yield return Wait(.2);
-            slow.OnPointerExit(null);
+            stale.OnPointerExit(null);
             Require(panel.TipText == null, "the message goes when the pointer leaves");
             panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Shot).Arguments[0].Insert(panel.VariableTemplate, 0);
-            panel.Program.AllBlocks().Last(b => b.Kind == BlockKind.Variable).SetText("enemy"); // the first is slow(enemy)'s
+            panel.Program.AllBlocks().Last(b => b.Kind == BlockKind.Variable).SetText("enemy"); // the first is boom(enemy)'s
             yield return Wait(.3);
-            Require(slow.Problem != null && !slow.ProblemIsError && panel.IsApplied && !panel.Program.AllBlocks().Any(b => b.ProblemIsError && b.Problem != null),
-                "the slot filled: red gone, yellow stays on slow(), the robot runs");
-            // Both on one line: red wins.
-            panel.LoadProgram("robot_1", PythonTreeParser.Parse("while True:\n    slow(___)\n").ToArray());
-            var both = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Slow);
-            Require(both.Problem != null && both.ProblemIsError && panel.Problems.Count(p => p.statement != null) == 2, "slow(___) on the shooter: 오류 and 에러, the border is red");
+            Require(stale.Problem != null && !stale.ProblemIsError && panel.IsApplied && !panel.Program.AllBlocks().Any(b => b.ProblemIsError && b.Problem != null),
+                "the slot filled: red gone, yellow stays on the loop, the robot runs");
 
             // Message bubbles: a new 오류 blinks in, stays 1.5 s and fades; nothing pops again on an unchanged line; ! shows it again.
             Require(panel.BubbleText == null, "an opened program's problems do not pop up");
@@ -258,19 +254,13 @@ namespace CodingGame.Defense.Editor
             BubbleFits("long 오류 in the 자연어 tab", 2, true);
             yield return Shot("2026-11-25_오류 말풍선 긴 글 여러 줄");
             panel.SetMode(CodingMode.Python); yield return Wait(.3);
-            panel.TypePython("enemy = get_nearest_enemy()\nwhile True:\n    slow(enemy)\n    shoot(enemy)\n"); panel.ReadPython();
+            panel.TypePython("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n"); panel.ReadPython();
             yield return Wait(.2);
             panel.GutterMarks[0].onClick.Invoke();
             yield return Wait(.8);
             BubbleFits("에러 in the 파이썬 tab", 0, false);
             yield return Shot("2026-11-25_에러 말풍선 파이썬 탭");
             panel.SetMode(CodingMode.Block);
-
-            // The melee robot: slow() is the utility robot's, weak there.
-            Open(tank);
-            yield return Wait(.3);
-            panel.LoadProgram("robot_" + tank, PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    slow(enemy)\n").ToArray());
-            Require(panel.Problems.Any(p => !p.error && p.message.Contains("약하게")) && panel.IsApplied, "slow() on the melee robot: 에러, still runs");
 
             // Typed code runs like the same code built from blocks.
             Open(shooter); yield return Wait(.2);
@@ -293,7 +283,32 @@ namespace CodingGame.Defense.Editor
             editor.Close(false); editor.Open(shooter); yield return Wait(.2);
             Require(panel.Mode == CodingMode.Python && panel.PythonText == shown, "the Python tab and its text are kept on reopening");
             panel.SetMode(CodingMode.Block);
+
+            // The 예제 힌트 in the form of the tab, following a tab change while it is open: the picture of its blocks in that tab
+            // (TutorialHintPictures) in 블록 and 자연어, the code as coloured Python text in 파이썬; a code with no picture is text.
+            string hint = DevTest.Lessons.SelectMany(l => l.steps).Select(s => s.hintCode).FirstOrDefault(c => c != null && c.Contains("shoot(") && c.Contains("if "))
+                ?? throw new Exception("no lesson hint with shoot( and if");
+            var view = Field<CodeEditorView>(editor, "view");
+            Image picture = Field<Image>(view, "hintPicture"); TMP_Text text = Field<TMP_Text>(view, "hintText");
+            string Shown() => picture.gameObject.activeSelf ? "picture " + (picture.sprite ? picture.sprite.name : "none") : text.gameObject.activeSelf ? "text " + text.text : "nothing";
+            editor.SetHint(hint);
+            Field<Button>(view, "hint").onClick.Invoke();
+            foreach (var (mode, tab) in new[] { (CodingMode.Block, "블록"), (CodingMode.Natural, "자연어"), (CodingMode.Python, "파이썬") })
+            {
+                panel.SetMode(mode); yield return Wait(.5);
+                string expected = mode == CodingMode.Python ? "text " + PythonTreeParser.Colorize(hint) : "picture " + Path.GetFileName(DefenseCodeEditor.HintPicture(hint, mode));
+                var size = ((RectTransform)picture.transform.parent).rect.size;
+                Require(editor.HintOpen && Shown() == expected && text.richText && size.x > 120 && size.y > 90, $"예제 힌트 in the {tab} tab: {Shown()} in {size.x:0}x{size.y:0}");
+                yield return Shot("2026-12-01_예제 힌트 " + tab + " 탭");
+            }
+            panel.SetMode(CodingMode.Block);
+            string bare = "while True:\n    wait(1)\n    shoot(enemy)";
+            editor.SetHint(bare);
+            Require(Shown() == "text " + PythonTreeParser.Colorize(bare), "a hint with no picture is coloured text in the 블록 tab");
+            editor.SetHint(null);
+            Require(!Field<Button>(view, "hint").gameObject.activeSelf && !editor.HintOpen, "no hint: no hint button");
         }
+        static T Field<T>(object owner, string name) => (T)owner.GetType().GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(owner);
 
         // lines: 1 exactly one line, 2 at least two, 0 any. The text's drawn bounds sit inside the bubble with even margins.
         static void BubbleFits(string what, int lines, bool error)

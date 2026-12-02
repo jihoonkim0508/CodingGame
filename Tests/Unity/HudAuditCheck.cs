@@ -276,7 +276,8 @@ public static class HudAuditCheck
             var handed = new HashSet<BlockKind>();
             foreach (var l in progression.lessons) foreach (var b in l.blocks.Concat(l.rewards)) handed.Add(DefenseProgression.Canonical(b.kind));
             foreach (var b in progression.initial) handed.Add(DefenseProgression.Canonical(b.kind));
-            foreach (var d in progression.drops) handed.Add(DefenseProgression.Canonical(d.kind));
+            // Not the drops: they only fill waves without a lesson, and every campaign wave has one (the table still lists the
+            // retired buff and boom(), which no campaign wave hands out).
             var help = UnityEngine.Object.FindFirstObjectByType<DefenseBlockHelp>(FindObjectsInactive.Include);
             var have = new HashSet<BlockKind>(Get<DefenseBlockHelp.Entry[]>(help, "entries").Select(e => DefenseProgression.Canonical(e.kind)));
             var missing = handed.Where(k => !have.Contains(k)).Select(DefenseProgression.Label).ToList();
@@ -287,7 +288,7 @@ public static class HudAuditCheck
             var help = UnityEngine.Object.FindFirstObjectByType<DefenseBlockHelp>(FindObjectsInactive.Include);
             // The names the editor's blocks print (palette labels), plus Python's range and the distance method.
             var known = new HashSet<string>(Enum.GetValues(typeof(BlockKind)).Cast<BlockKind>().Select(k => Regex.Match(DefenseProgression.Label(k), @"^[a-z_]+(?=\()").Value)
-                .Where(n => n != "")) { "range", "distance", "robot" }; // robot: the "def robot():" the examples wrap their code in
+                .Where(n => n != "")) { "range", "distance" };
             var problems = new List<string>();
             foreach (var e in Get<DefenseBlockHelp.Entry[]>(help, "entries"))
             {

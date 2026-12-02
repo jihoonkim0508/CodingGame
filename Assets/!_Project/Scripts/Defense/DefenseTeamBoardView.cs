@@ -33,11 +33,19 @@ namespace CodingGame.Defense
         const float Width = 380, CardWidth = 52, CardGap = 6, CardHeight = 60;
 
         DefenseSimulation Sim => battle ? battle.Simulation : null;
-        // The board shows from the stage that hands out its blocks (4), or once anything is on it.
-        bool Shown => Sim != null && (battle.Stage >= 4 || !Sim.Board.IsEmpty) && Sim.Phase != BattlePhase.Victory && Sim.Phase != BattlePhase.Defeat &&
+        // The board shows once its list is handed out ([] with 4-4's clear, for 4-5's lesson), or once anything is on it.
+        bool Shown => Sim != null && (Sim.Owned(BlockKind.EmptyList) > 0 || Sim.Options.unlockAll || !Sim.Board.IsEmpty) && Sim.Phase != BattlePhase.Victory && Sim.Phase != BattlePhase.Defeat &&
             Sim.Phase != BattlePhase.Reward && !battle.CodeEditor.IsOpen;
 
-        void Awake() { if (edit) edit.onClick.AddListener(() => { if (Sim != null && Sim.CanEdit) battle.CodeEditor.OpenBoard(); }); }
+        void Awake()
+        {
+            if (edit) edit.onClick.AddListener(() =>
+            {
+                if (Sim == null || !Sim.CanEdit || !battle.TutorialAllows(TutorialKeys.TeamBoard)) return;
+                battle.CodeEditor.OpenBoard();
+                if (battle.CodeEditor.EditingBoard) battle.ReportTutorialAction(TutorialKeys.TeamBoard, TutorialSignals.TargetClicked, TutorialSignals.EditorOpened);
+            });
+        }
         // The panel as the board first drew it at run time (UIModules.BuildTeamBoard makes the module's prefab with it).
         public static (RectTransform panel, RectTransform rows, Button edit, TMP_Text hint) BuildFrame(RectTransform parent)
         {
@@ -104,6 +112,7 @@ namespace CodingGame.Defense
             var board = Sim.Board;
             if (shownSource != board.Source || rowViews.Count != board.Names.Count) Rebuild();
             edit.interactable = Sim.CanEdit;
+            if (battle.Tutorial) battle.Tutorial.RegisterUITarget(TutorialKeys.TeamBoard, (RectTransform)edit.transform);
             hint.gameObject.SetActive(board.IsEmpty);
             // A new wave runs the board again: its notes start over. Counted by NoteCount; when more came since the last frame
             // than PlaysPerFrame (or than the board keeps), only the newest play and the cards redraw as the list stands.
@@ -150,7 +159,7 @@ namespace CodingGame.Defense
         }
         static string Number(DefenseProgram.Val v) => v.Kind == DefenseProgram.ValueKind.Number ? v.Number.ToString("0.##") : Key(v);
         static string Key(DefenseProgram.Val v) => v.Kind == DefenseProgram.ValueKind.Kind ? "Enemy." + Name(PythonTreeCompiler.EnemyTypes, v.Number) :
-            v.Kind == DefenseProgram.ValueKind.Role ? "Robot." + Name(PythonTreeCompiler.RobotRoles, v.Number) : v.Number.ToString("0.##");
+            v.Kind == DefenseProgram.ValueKind.Role ? "Robot." + DefenseProgram.RoleShown(v.Number) : v.Number.ToString("0.##");
         static string Name(string[] names, double i) => i >= 0 && i < names.Length ? names[(int)i] : "?";
 
         // A note as it happened: an append's card starts at the robot that appended, a pop's leaves for the robot that popped.

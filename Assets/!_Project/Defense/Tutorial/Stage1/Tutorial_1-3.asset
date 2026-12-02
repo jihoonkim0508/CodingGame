@@ -61,6 +61,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -77,7 +78,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uCC98\uC74C \uC138\uC6B4 \uC804\uC0AC\uB97C \uB20C\uB7EC \uC918."
+      text: "\uCC98\uC74C \uC138\uC6B4 \uADFC\uC811 \uB85C\uBD07\uC744 \uB20C\uB7EC
+        \uC918."
       focusKeys: []
       highlightKeys: []
     targetKeys:
@@ -111,6 +113,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -161,6 +164,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -213,6 +217,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -266,6 +271,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -320,6 +326,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -372,6 +379,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -426,6 +434,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -479,6 +488,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -533,6 +543,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -584,56 +595,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
-  - stepId: D02
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uC2DC\uC2A4\uD15C"
-      text: "\uC624\uB958 \uCF54\uB4DC \uC811\uADFC \uC911! \uCF54\uC5B4 \uBC29\uC5B4
-        \uC900\uBE44!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: 0
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -650,8 +612,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uB2E4\uB978 \uC804\uC0AC\uB3C4 \uBC18\uBCF5\uBB38\uC73C\uB85C \uBC14\uAFD4\uB3C4
-        \uC88B\uC544.\n\uC900\uBE44\uB418\uBA74 <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>!"
+      text: "\uB2E4\uB978 \uADFC\uC811 \uB85C\uBD07\uB3C4 \uBC18\uBCF5\uBB38\uC73C\uB85C
+        \uBC14\uAFD4\uB3C4 \uC88B\uC544.\n\uC900\uBE44\uB418\uBA74 <b>\u2018\uC804\uD22C
+        \uC2DC\uC791\u2019</b>!"
       focusKeys: []
       highlightKeys: []
     targetKeys: []
@@ -684,6 +647,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -734,6 +698,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0
@@ -784,6 +749,7 @@ MonoBehaviour:
     prepareDistanceExample: 0
     placeShooter: 0
     placeWarrior: 0
+    placeTank: 0
     prepareBaselineExample: 0
     prepareExample: 
     restartPreview: 0

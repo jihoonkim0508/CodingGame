@@ -133,15 +133,15 @@ namespace CodingGame.Defense
             // 2-3's distance lesson (the old 1-3's) on a straight road: one enemy at a time walks in from beyond the shooter's
             // range, so a shot fired on entry leaves it reloading while the enemy passes close, and a shot held until close fells it.
             bool approach = live.Setup.Stage == 2 && live.WaveIndex == 2;
-            // One normal enemy for the shooter and for the break lessons (2-6, 2-7): in a crowd the player could not tell which
-            // enemy the code picked (the user, 2026-11-19). It starts in the picture, as the crowd did (the shooter's range runs
-            // past the picture's edge, so one walking in from beyond it was shot out of sight). 2-5 and 2-8 keep theirs: they
-            // teach the next enemy and the enemy's kind.
-            int wave = live.WaveIndex + 1; bool stageTwo = live.Setup.Stage == 2;
-            bool breakLesson = stageTwo && (wave == 6 || wave == 7);
-            bool single = breakLesson || selected.Spec.role == RobotRole.Ranged && !(stageTwo && (wave == 5 || wave == 8));
-            // 2-6's is the wave's fast one, which outlives the range (what break is for); a normal one fell inside it.
-            var kind = stageTwo && wave == 6 ? EnemyType.Fast : EnemyType.Normal;
+            // One normal enemy for the shooter and for the break waves (3-1's lesson, 3-2's free play on its code): in a crowd
+            // the player could not tell which enemy the code picked (the user, 2026-11-19). It starts in the picture, as the
+            // crowd did (the shooter's range runs past the picture's edge, so one walking in from beyond it was shot out of
+            // sight). 2-5 and 3-3 keep theirs: they teach the next enemy and the enemy's kind.
+            int wave = live.WaveIndex + 1, at = live.Setup.Stage;
+            bool breakLesson = at == 3 && (wave == 1 || wave == 2);
+            bool single = breakLesson || selected.Spec.role == RobotRole.Ranged && !(at == 2 && wave == 5 || at == 3 && wave == 3);
+            // 3-1's is the wave's fast one, which outlives the range (what break is for); a normal one fell inside it.
+            var kind = at == 3 && wave == 1 ? EnemyType.Fast : EnemyType.Normal;
             IReadOnlyList<SpawnGroup> groups = live.CurrentWave;
             if (single && groups.Any(g => g.Enemy.type == kind)) groups = groups.Where(g => g.Enemy.type == kind).ToArray();
             var demo = DefenseSimulation.PreviewWave(groups, approach || single ? 1 : 3);
@@ -152,8 +152,8 @@ namespace CodingGame.Defense
             float approachStart = Math.Max(7, selected.Range + 1);
             // 2-3's warrior: the enemy timed so `while True: slash()` lets it through and the if fells it (see TimeMeleeDemo).
             if (approach && selected.Spec.role == RobotRole.Melee)
-                DefenseSimulation.TimeMeleeDemo(demo[0], selected.Range, 1.8f, approachStart, live.ActionInterval(selected, RobotAction.Slash),
-                    live.ActionInterval(selected, RobotAction.Slash) * (float)selected.Spec.strikeShare, live.ActionDamage(selected, RobotAction.Slash));
+                DefenseSimulation.TimeMeleeDemo(demo[0], selected.Range, 1.8f, approachStart, selected.Interval,
+                    selected.Interval * (float)selected.Spec.strikeShare, selected.Damage);
             var setup = new BattleSetup {
                 TestOptions = live.Options,
                 Min = new Point(-50,-50), Max = new Point(50,50), BaseHealth = 100,
@@ -406,8 +406,6 @@ namespace CodingGame.Defense
                 $"\n{Stat("공격력")}{UpgradeValue(selected.Damage,selected.Damage/selected.LevelMultiplier*nextMultiplier)}" +
                 $"\n{Stat("사거리")}<size=115%>{selected.Range:0.#}</size>\n{Stat("공격 간격")}<size=115%>{selected.Interval:0.##}초</size>\n" +
                 (selected.IsMaxLevel ? $"{Stat("체력")}<size=115%>{selected.Health:0}/{selected.MaxHealth:0}</size>" : $"{Stat("최대 체력")}{UpgradeValue(selected.MaxHealth,s.health*nextMultiplier)}") +
-                $"\n{Stat("계열")}{DefenseRobotStatsCard.ClassNote(s.role, battle.Simulation.Setup.RulesConfig)}" +
-                (s.role == RobotRole.Utility ? $"\n{Stat("감속")}<size=115%>속도 {s.slowMultiplier:0%} · {s.duration:0.#}초</size>" : "") +
                 (s.role == RobotRole.Tank ? $"\n{Stat("가드")}{UpgradeValue(selected.MaxGuard,s.guard*nextMultiplier)}  {Stat("길막기")}<size=115%>{s.blockRadius:0.#}</size>" : "");
             coinLabel.text = $"<color={UITheme.MutedHex}>코인</color>  <size=115%><color={UITheme.GoldHex}>{battle.Simulation.Coins:N0}</color></size>";
         }

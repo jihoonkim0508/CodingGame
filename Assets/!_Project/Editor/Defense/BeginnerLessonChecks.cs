@@ -23,7 +23,7 @@ namespace CodingGame.Defense.Editor
         static double since, next;
         static bool practiced, practicedFour, practicedFive, bossVisualSeen, gapPressed, controlsTried;
         static double tankFrom = -1, tankTo = -1, rushFrom = -1;
-        static int coreAtThirdWave, killsAtThirdWave, leaksAtThirdWave, killsAtFifthWave, codedWave;
+        static int coreAtThirdWave, killsAtThirdWave, leaksAtThirdWave, killsAtFifthWave;
         // The boss pause check: 1 paused, 2 aura sampled, then held and resumed (0 again).
         static int pauseStage; static float[] pausedMotes; static float pausedClock;
         static BeginnerLessonChecks()
@@ -85,34 +85,39 @@ namespace CodingGame.Defense.Editor
             DevTest.PlayDefense(1, 1, true, false);
         }
 
-        // Stage 2's lessons (play feedback 4, 원거리_집중공격_설계 7): 2-1 variables, 2-3 conditions, 2-5 is_dead(), 2-6 break,
-        // 2-8 continue, the free waves between them and the 2-10 boss; ends with the stage won.
-        [MenuItem("Tools/Develop/Verify Stage 2 Lessons 2-1 to 2-10")]
-        public static void RunStageTwo()
+        // Stages 2 to 4 (5 / 7 / 7 / 10 waves since 2026-12-01): every lesson's guided steps as a player takes them, every free
+        // wave with the code the lessons taught so far (LessonCodes) on every robot in stock; ends with the stage won.
+        [MenuItem("Tools/Develop/Verify Stage 2 Lessons 2-1 to 2-7")]
+        public static void RunStageTwo() => RunStage(2);
+        [MenuItem("Tools/Develop/Verify Stage 3 Lessons 3-1 to 3-7")]
+        public static void RunStageThree() => RunStage(3);
+        // The same stage with every wave fought on the code of the wave before it (the lesson's steps are still taken, then
+        // its answer is put aside): what ignoring a lesson costs, to hold against the taught run's CLEAR lines (balance).
+        const string Naive = "CodingGame.BeginnerLessons.Naive";
+        public static void RunStageTwoNaive() { RunStage(2); SessionState.SetBool(Naive, true); }
+        public static void RunStageThreeNaive() { RunStage(3); SessionState.SetBool(Naive, true); }
+        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-10")]
+        public static void RunStageFour() => RunStage(4);
+        public static void RunStageFourNaive() { RunStage(4); SessionState.SetBool(Naive, true); }
+        // One wave on the code before it, the waves before it as taught (NAIVE_AT=S-W, e.g. 3-5): a later lesson's cost
+        // without the earlier lessons' leaks (BalanceCheck's "code before" column).
+        const string NaiveAt = "CodingGame.BeginnerLessons.NaiveAt";
+        public static void RunNaiveAt()
         {
-            TutorialSequenceBuilder.ApplyAllFive();
-            Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
-            File.WriteAllText(LogPath, "START stage 2 lessons 2-1 to 2-10 integration check\n");
-            last = null; practiced = practicedFour = practicedFive = bossVisualSeen = false;
-            coreAtThirdWave = -1; codedWave = -1; next = 0;
-            SessionState.SetBool(Running, true);
-            SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", false);
-            DevTest.PlayDefense(2, 1, true, true);
+            var at = Environment.GetEnvironmentVariable("NAIVE_AT").Split('-');
+            RunStage(int.Parse(at[0])); SessionState.SetInt(NaiveAt, int.Parse(at[0]) * 100 + int.Parse(at[1]));
         }
-
-        // 3-1 (13차 179): the tank's introduction and placement on the road, then 3-2 to 3-4 with the whole stock placed;
-        // ends with the stage won and the prototype end.
-        [MenuItem("Tools/Develop/Verify Stage 3 Lessons 3-1 to 3-4")]
-        public static void RunStageThree()
+        static void RunStage(int stage)
         {
+            SessionState.SetBool(Naive, false); SessionState.SetInt(NaiveAt, 0);
             TutorialSequenceBuilder.ApplyAllFive();
             Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
-            File.WriteAllText(LogPath, "START stage 3 lessons 3-1 to 3-4 integration check\n");
+            File.WriteAllText(LogPath, $"START stage {stage} lessons {stage}-1 to {stage}-{LessonCodes.Waves(stage)} integration check\n");
             last = null; practiced = practicedFour = practicedFive = bossVisualSeen = false;
-            next = 0;
+            coreAtThirdWave = -1; next = 0;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", false);
-            DevTest.PlayDefense(3, 1, true, true);
+            DevTest.PlayDefense(stage, 1, true, true);
         }
 
         public static void RunLastTwo()
@@ -133,6 +138,8 @@ namespace CodingGame.Defense.Editor
         public const string CheckCache = "TestResults/Editor/PlayCacheCheck";
         public static void RecordAllFiveForCheck() { RunAllFive(); SessionState.SetBool(Record, true); }
         public static void RecordStageTwoForCheck() { RunStageTwo(); SessionState.SetBool(Record, true); }
+        public static void RecordStageThreeForCheck() { RunStageThree(); SessionState.SetBool(Record, true); }
+        public static void RecordStageFourForCheck() { RunStageFour(); SessionState.SetBool(Record, true); }
 
         static void Log(string value) => File.AppendAllText(LogPath, value + "\n");
         // What each tank did this wave: enemies its shield stopped, times its guard broke, where it stands.
@@ -162,7 +169,7 @@ namespace CodingGame.Defense.Editor
                 battle.SelectRobot(TutorialWatcher.TeachingRobot(DevTest.Sim).Id); battle.DevelopSelected();
                 battle.CodeEditor.Panel.LoadProgram("condition_example", PythonTreeParser.Parse(
                     "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        pass"));
-                director.EditorRun(sequence, Array.FindIndex(sequence.steps, s => s.stepId == "D02"));
+                director.EditorRun(sequence, Array.FindIndex(sequence.steps, s => s.stepId == "E01"));
             }
             if (!SessionState.GetBool(Running, false)) return;
             try { Advance(); }
@@ -197,49 +204,24 @@ namespace CodingGame.Defense.Editor
                         sim.Enemies.Any(e => e.Active && System.Numerics.Vector2.Distance(e.Position, robot.Position) <= robot.Range))
                         battle.PlayRobot(robot.Id);
             bool allFive = SessionState.GetBool("CodingGame.BeginnerLessons.AllFive", false);
-            if (battle.Stage == 2)
-            {
-                if (sim.Phase == BattlePhase.Victory) { End("PASS 2-1 to 2-10 completed: variables, conditions, the tank (2-4), is_dead(), break, continue lessons, free waves, boss; core=" + sim.BaseHealth); return; }
-                if (sim.Phase == BattlePhase.Defeat) { End("FAIL stage 2 wave " + (sim.WaveIndex + 1) + " lost; kills=" + sim.Kills + " leaks=" + sim.Leaks); return; }
-                // A wave whose lesson does not claim its reward: the checker does.
-                if (sim.Phase == BattlePhase.Reward && !director.IsActive)
-                {
-                    Log("CLEAR wave=" + (sim.WaveIndex + 1) + " core=" + sim.BaseHealth + " kills=" + sim.Kills +
-                        " leaks=" + sim.Leaks + Tanks(sim));
-                    battle.ClaimRewards(); return;
-                }
-                // Free time (a wave without a lesson, or a lesson waiting for the wave's end): a second shooter with 2-1's code,
-                // from 2-5 the warriors too, then the battle.
-                if (sim.Phase == BattlePhase.Ready && codedWave != sim.WaveIndex) { codedWave = sim.WaveIndex; StageTwoCodes(sim, false); }
-                if (sim.Phase == BattlePhase.Ready && (!director.IsActive || director.EditorStep?.trigger == TutorialSignals.WaveCleared))
-                { StageTwoFree(battle); StageTwoStart(battle); return; }
-            }
-            if (battle.Stage == 3)
+            if (battle.Stage >= 2)
             {
                 if (sim.Phase == BattlePhase.Victory)
                 {
-                    Require(sim.CanAdvanceStage && !battle.PrototypeEnded, "3-4 won but Stage 4 (팀 플레이) does not come next");
-                    End("PASS 3-1 to 3-4 completed: the tank introduced and stood on the road, every wave held, the boss won; kills=" + sim.Kills + " core=" + sim.BaseHealth); return;
+                    if (battle.Stage < DefenseBattle.PrototypeLastStage) Require(sim.CanAdvanceStage && !battle.PrototypeEnded, "Stage " + battle.Stage + " won but the next stage does not come");
+                    End($"PASS {battle.Stage}-1 to {battle.Stage}-{sim.Setup.Waves.Length} completed: every lesson's steps, every free wave with the taught code, the boss; kills={sim.Kills} leaks={sim.Leaks} core={sim.BaseHealth}"); return;
                 }
-                if (sim.Phase == BattlePhase.Defeat) { End("FAIL stage 3 wave " + (sim.WaveIndex + 1) + " lost; kills=" + sim.Kills + " leaks=" + sim.Leaks); return; }
+                if (sim.Phase == BattlePhase.Defeat) { End($"FAIL stage {battle.Stage} wave {sim.WaveIndex + 1} lost; kills={sim.Kills} leaks={sim.Leaks}"); return; }
+                // A wave whose lesson does not claim its reward: the checker does.
                 if (sim.Phase == BattlePhase.Reward && !director.IsActive)
                 {
-                    Log("CLEAR wave=3-" + (sim.WaveIndex + 1) + " core=" + sim.BaseHealth + " kills=" + sim.Kills + " leaks=" + sim.Leaks);
+                    Log($"CLEAR wave={battle.Stage}-{sim.WaveIndex + 1} core={sim.BaseHealth} kills={sim.Kills} leaks={sim.Leaks}" + Tanks(sim));
                     battle.ClaimRewards(); return;
                 }
-                // 3-1's lesson waits for the wave's end (E01): the tank stands on the road, then the rest of the stock is placed
-                // with loops, as a player places every robot they have; 3-2 to 3-4 the same with what the stock holds then.
-                bool waiting = director.EditorStep?.stepId == "E01" || !director.IsActive;
-                if (sim.Phase == BattlePhase.Ready && waiting)
-                {
-                    if (sim.WaveIndex == 0) Require(sim.Robots.Any(r => r.Spec.role == RobotRole.Melee), "3-1 did not place the melee robot");
-                    // 3-1's reward is claimed by its lesson (E02): whether its wave was held is seen as 3-2 begins.
-                    if (sim.WaveIndex == 1) Require(sim.Kills >= 4 && sim.BaseHealth >= 6, "3-1's wave was not held; kills=" + sim.Kills + " core=" + sim.BaseHealth);
-                    PlaceStock(sim);
-                    battle.StartBattle();
-                    Log("START 3-" + (sim.WaveIndex + 1) + " robots=" + sim.Robots.Count + " [" + string.Join(",", sim.Robots.Select(r => r.Spec.role)) + "]");
-                    return;
-                }
+                // Free time (a wave without a lesson, or a lesson waiting for the wave's end): every robot in stock placed
+                // and coded, then the battle.
+                if (sim.Phase == BattlePhase.Ready && (!director.IsActive || director.EditorStep?.trigger == TutorialSignals.WaveCleared))
+                { FreeSetup(battle); StartWave(battle); return; }
             }
             if (!allFive && battle.Stage == 1 && sim.WaveIndex >= 3) { End("PASS waves 1-1, 1-2, 1-3 completed; reached 1-4 without changing it"); return; }
             if (allFive && sim.Phase == BattlePhase.Victory)
@@ -302,7 +284,7 @@ namespace CodingGame.Defense.Editor
                         "1-1 must send two basic enemies, then one more, and one tank-bodied strong enemy");
                 }
                 if (key == "3/A01") { coreAtThirdWave = sim.BaseHealth; killsAtThirdWave = sim.Kills; leaksAtThirdWave = sim.Leaks; }
-                if (key == "5/A01") killsAtFifthWave = sim.Kills;
+                if (key == "5/A02") killsAtFifthWave = sim.Kills;
                 Log("STEP " + key + " " + step.completionSignal + " " + step.trigger);
                 return; // Wait for layout and target registration.
             }
@@ -402,7 +384,7 @@ namespace CodingGame.Defense.Editor
             var editor = battle.CodeEditor; var panel = editor.Panel;
             if (step.targetKeys.Contains("Battle.ClaimRewards"))
             {
-                Log("CLEAR wave=" + (sim.WaveIndex + 1) + " core=" + sim.BaseHealth + " kills=" + sim.Kills +
+                Log("CLEAR wave=" + battle.Stage + "-" + (sim.WaveIndex + 1) + " core=" + sim.BaseHealth + " kills=" + sim.Kills +
                     " leaks=" + sim.Leaks + Tanks(sim));
                 // 1-1: the Play presses fell the three basic enemies (two swings each); the tank-bodied one still gets through.
                 if (battle.Stage == 1 && sim.WaveIndex == 0) Require(sim.Kills >= 3 && sim.Leaks >= 1 && sim.BaseHealth >= 8,
@@ -430,16 +412,26 @@ namespace CodingGame.Defense.Editor
                 Require(!editor.IsOpen, "닫기 did not close the editor at " + key);
                 return;
             }
+            // The team board's 편집 (4-5): the button itself, as the player presses it.
+            if (step.targetKeys.Contains(TutorialKeys.TeamBoard))
+            {
+                Require(director.EditorBridge.TryGetArea(TutorialKeys.TeamBoard, out _), "The team board's 편집 is not offered at " + key);
+                Field<Button>(UnityEngine.Object.FindFirstObjectByType<DefenseTeamBoardView>(), "edit").onClick.Invoke();
+                Require(editor.EditingBoard, "편집 did not open the team board at " + key);
+                return;
+            }
             var robotButton = step.targetKeys.FirstOrDefault(k => k.StartsWith(TutorialKeys.RobotButtonPrefix, StringComparison.Ordinal));
-            if (robotButton != null) { battle.ChooseRobot(int.Parse(robotButton.Substring(TutorialKeys.RobotButtonPrefix.Length))); return; }
+            // The key names the role's int; ChooseRobot takes the robot's place in the campaign's robots.
+            if (robotButton != null) { battle.ChooseRobot(Place(battle, (RobotRole)int.Parse(robotButton.Substring(TutorialKeys.RobotButtonPrefix.Length)))); return; }
             if (step.completionSignal == TutorialSignals.RobotPlaced)
             {
                 if (key == "1/B02")
                 {
-                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[1]; // the DeckUI module's card
-                    battle.BeginRobotDrag(1);
+                    int melee = Place(battle, RobotRole.Melee);
+                    var button = Field<Button[]>(UnityEngine.Object.FindFirstObjectByType<DeckView>(), "robotButtons")[melee]; // the DeckUI module's card
+                    battle.BeginRobotDrag(melee);
                     battle.EndRobotDrag(RectTransformUtility.WorldToScreenPoint(null, button.transform.position));
-                    Require(Field<int>(battle, "palette") == 1 && sim.Robots.Count == 0,
+                    Require(Field<int>(battle, "palette") == melee && sim.Robots.Count == 0,
                         "Releasing a slight drag over the robot button cleared the selected robot");
                 }
                 if (key == "1/B02")
@@ -464,7 +456,7 @@ namespace CodingGame.Defense.Editor
             }
             if (step.targetKeys.Contains(TutorialKeys.Unit(step.robotIndex))) { battle.SelectRobot(TutorialWatcher.Robot(sim, step.robotIndex).Id); return; }
             if (step.completionSignal == TutorialSignals.EditorOpened) { battle.DevelopSelected(); return; }
-            if (step.completionSignal == TutorialSignals.BattleStarted) { if (battle.Stage == 2) { StageTwoFree(battle); StageTwoStart(battle); } else battle.StartBattle(); return; }
+            if (step.completionSignal == TutorialSignals.BattleStarted) { if (battle.Stage >= 2) { FreeSetup(battle); StartWave(battle); } else battle.StartBattle(); return; }
             if (step.completionSignal == TutorialSignals.PreviewHit ||
                 step.completionSignal == TutorialSignals.PreviewSingleHit || step.completionSignal == TutorialSignals.PreviewMultiHit)
             { Require(Field<DefenseAttackPreview>(battle, "attackPreview").IsShowing, "Preview is closed at " + key); return; }
@@ -504,15 +496,16 @@ namespace CodingGame.Defense.Editor
                 return;
             }
             string memberKind = step.completionSignal == TutorialSignals.SlotFilled && step.expectedCode.Contains(":") ? step.expectedCode.Split(':')[1] : null;
-            if (memberKind == nameof(BlockKind.IsDead) || memberKind == nameof(BlockKind.EnemyTypeOf) || memberKind == nameof(BlockKind.Distance))
+            if (memberKind != null && Members.TryGetValue(memberKind, out string member))
             {
                 // A member after `enemy.` (distance(, is_dead(), type): the variable block, its name with the dot, then the member.
                 var slot = Slot(editor, step.expectedCode.Split(':')[0]);
                 if (slot.Blocks.Count == 0) { Select(panel, slot); Add(panel, BlockKind.Variable); return; }
                 var block = slot.Blocks[0];
-                if (block.VariableName != "enemy" || !block.OptionRect.gameObject.activeSelf)
-                { block.SetText("enemy."); return; }
-                string member = memberKind == nameof(BlockKind.IsDead) ? "is_dead()" : memberKind == nameof(BlockKind.Distance) ? "distance(" : "type";
+                // The name with its dot opens the picker: the one the step's line says (enemy., target., jobs.).
+                string named = Dotted(director, step);
+                if (block.VariableName != named.TrimEnd('.') || !block.OptionRect.gameObject.activeSelf)
+                { block.SetText(named); return; }
                 block.SelectOption(block.OptionRect.GetComponent<TMP_Dropdown>().options.FindIndex(o => o.text == member));
                 return;
             }
@@ -543,16 +536,31 @@ namespace CodingGame.Defense.Editor
             throw new InvalidOperationException("Unknown action at " + key);
         }
 
+        // The member picker's entry for each member a lesson asks for after `enemy.`.
+        static readonly System.Collections.Generic.Dictionary<string, string> Members = new System.Collections.Generic.Dictionary<string, string> {
+            [nameof(BlockKind.IsDead)] = "is_dead()", [nameof(BlockKind.Distance)] = "distance(", [nameof(BlockKind.EnemyTypeOf)] = "type",
+            [nameof(BlockKind.Reflecting)] = "reflecting", [nameof(BlockKind.Front)] = "front()", [nameof(BlockKind.Top)] = "top()",
+            [nameof(BlockKind.Left)] = "left", [nameof(BlockKind.Right)] = "right", [nameof(BlockKind.WeakPoint)] = "weak_point()",
+            [nameof(BlockKind.Pop)] = "pop(0)", [nameof(BlockKind.Shield)] = "shield" };
+        // The name a member step's variable takes: the dotted one the step before named (EnemyIn's DraftValueMatches), else enemy.
+        static string Dotted(TutorialDirector director, TutorialStep step)
+        {
+            var steps = director.Sequences.SelectMany(s => s.steps).ToList(); int at = steps.IndexOf(step);
+            var before = at > 0 ? steps[at - 1] : null;
+            string value = before?.completionSignal == TutorialSignals.DraftValueMatches ? before.expectedCode.Split('|').Last() : "";
+            return value.EndsWith(".") ? value : "enemy.";
+        }
+
         static void FreePlay(DefenseBattle battle)
         {
             var sim = battle.Simulation; var first = TutorialWatcher.TeachingRobot(sim);
             var goal = UnityEngine.Object.FindFirstObjectByType<TargetView>().Line; // the TargetUI module's bar
-            Require(goal.transform.parent.gameObject.activeSelf && goal.text.Contains("새 전사를 배치하고 '실행'으로 베기"),
+            Require(goal.transform.parent.gameObject.activeSelf && goal.text.Contains("새 근접 로봇을 배치하고 '실행'으로 베기"),
                 "1-2 free-play goal is not visible at the top of the HUD");
             Require(sim.StartError() == null, "1-2 free play must start with only the original robot: " + sim.StartError());
             string preserved = first.Program.Source;
             Require(battle.TutorialAllows(TutorialKeys.Start) && battle.TutorialAllows(TutorialKeys.Close), "Free play still restricts input");
-            battle.ChooseRobot(1); PlaceBest(battle, 1);
+            int warrior = Place(battle, RobotRole.Melee); battle.ChooseRobot(warrior); PlaceBest(battle, warrior);
             var second = sim.Robots.OrderBy(r => r.Id).Last();
             Require(second.Id != first.Id, "Practice warrior was not granted");
             Require(sim.StartError() == null, "1-2 free play must start with an uncoded new robot: " + sim.StartError());
@@ -575,64 +583,68 @@ namespace CodingGame.Defense.Editor
             Log("PASS free play: one slash() for the extra warrior, optional hint, close/reopen unfinished draft, original code retained, battle start");
         }
 
+        static int Place(DefenseBattle battle, RobotRole role) => Enumerable.Range(0, battle.Simulation.Setup.ActionProfiles.Length).First(i => battle.DefinitionRole(i) == role);
         static BlockKind PaletteKind(string pointer) => (BlockKind)Enum.Parse(typeof(BlockKind),
             pointer.Split('|').Last().Substring(TutorialKeys.PalettePrefix.Length));
-        static void StageTwoFree(DefenseBattle battle)
+        // Every robot in stock on the map, as a player places what they have (the lessons stand their own first), up to the
+        // field's limit.
+        static void FreeSetup(DefenseBattle battle)
         {
             var sim = battle.Simulation;
-            // Stage 2's own robots: 2-1's shooter and warrior (1-5's clear), from 2-4 the tank (2-3's clear), from 2-6 a second
-            // shooter, from 2-9 a third shooter and a second warrior (2-8's clear); every robot in stock is placed, as a player
-            // places what they have.
-            // The first warrior stands where the lessons stand theirs (2-3 and 2-8 used to: by the road, DefenseBattle.PlaceLessonRobot).
-            if (sim.RobotAvailable(RobotRole.Melee) > 0 && !sim.Robots.Any(r => r.Spec.role == RobotRole.Melee))
-            { battle.PlaceLessonRobot(RobotRole.Melee); Require(sim.Robots.Any(r => r.Spec.role == RobotRole.Melee), "2-1's warrior was not stood by the road"); }
             foreach (var role in new[] { RobotRole.Ranged, RobotRole.Melee, RobotRole.Tank })
             {
                 int index = Enumerable.Range(0, sim.Setup.ActionProfiles.Length).First(i => battle.DefinitionRole(i) == role);
-                while (sim.RobotAvailable(role) > 0) { battle.ChooseRobot(index); PlaceBest(battle, index); }
+                while (sim.RobotAvailable(role) > 0 && sim.DeploymentError(role) == null) { battle.ChooseRobot(index); PlaceBest(battle, index); }
             }
-            foreach (var bot in sim.Robots.Where(r => r.Program == null || r.Program.IsEmpty).ToArray())
-                sim.ApplyProgram(bot.Id, "free_" + bot.Id, PythonTreeParser.Parse(bot.Spec.role == RobotRole.Ranged ? TutorialSequenceBuilder.Code21 :
-                    bot.Spec.role == RobotRole.Tank ? TutorialSequenceBuilder.Code24 : "while True:\n    slash()"));
         }
 
-        // Each wave's answer code at battle start: the lessons (2-5, 2-6, 2-8) teach the first shooter, the free waves' hints
-        // go to it too (2-7: break on is_dead() or range, 2-9: continue to tanks); the second shooter keeps 2-1's code until
-        // 2-7's, the warrior 2-3's condition. Within the stock, as a player: code that does not fit keeps the robot's last
-        // one, and the second shooter keeps 2-7's code into 2-8's lesson (whose prepared code tops up the blocks it holds).
-        // From 2-8 every shooter shoots only the big ones (2-8's line: small ones to the warrior, big ones to the shooters) and
-        // from 2-9 the robots 2-8's clear gave get 2-8's codes too.
-        static readonly string[] SecondShooter = {
-            TutorialSequenceBuilder.Code21, TutorialSequenceBuilder.Code21, TutorialSequenceBuilder.Code21, TutorialSequenceBuilder.Code21,
-            TutorialSequenceBuilder.Code21, TutorialSequenceBuilder.Code26, TutorialSequenceBuilder.Code27, TutorialSequenceBuilder.Code28,
-            TutorialSequenceBuilder.Code28, TutorialSequenceBuilder.Code28 };
-        static void StageTwoCodes(DefenseSimulation sim, bool battle)
+        // The battle with the code the lessons taught so far on every robot (LessonCodes.At, a shooter's by its place among
+        // the shooters). A lesson that guided a shooter's code must have left its answer on that robot by itself: Unit 0 in
+        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 and 4-3, B 4-5, C 4-7 and 4-9).
+        static readonly System.Collections.Generic.Dictionary<string, int> ShooterLessons = new System.Collections.Generic.Dictionary<string, int> {
+            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-3"] = 0, ["3-5"] = 0, ["4-1"] = 0, ["4-3"] = 0, ["4-5"] = 1, ["4-7"] = 2, ["4-9"] = 2 };
+        static void StartWave(DefenseBattle battle)
         {
-            var teacher = TutorialWatcher.TeachingRobot(sim); int wave = sim.WaveIndex;
-            var others = sim.Robots.Where(r => r.Spec.role == RobotRole.Ranged && r != teacher).OrderBy(r => r.Id).ToArray();
-            if (!battle) { foreach (var bot in others.Where(r => r.Program == null || r.Program.IsEmpty)) Apply(sim, bot, TutorialSequenceBuilder.Code21); return; }
-            foreach (var bot in others) Apply(sim, bot, SecondShooter[wave]);
-            if ((wave == 6 || wave == 8 || wave == 9) && teacher != null) Apply(sim, teacher, wave == 6 ? TutorialSequenceBuilder.Code27 : TutorialSequenceBuilder.Code28);
-            if (wave >= 8) foreach (var bot in sim.Robots.Where(r => r.Spec.role == RobotRole.Melee)) Apply(sim, bot, TutorialSequenceBuilder.Code23);
-        }
-        static void Apply(DefenseSimulation sim, RobotState bot, string code)
-        {
-            try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
-            catch (FormatException error) { Log("KEEP " + bot.Spec.role + " " + bot.Id + "'s code (wave " + (sim.WaveIndex + 1) + "): " + error.Message); }
-        }
-        static void StageTwoStart(DefenseBattle battle)
-        {
-            var sim = battle.Simulation;
-            Require(sim.Robots.Count(r => r.Spec.role == RobotRole.Ranged) == (sim.WaveIndex >= 8 ? 3 : sim.WaveIndex >= 5 ? 2 : 1) && sim.Robots.Count(r => r.Spec.role == RobotRole.Melee) == (sim.WaveIndex >= 8 ? 2 : 1) &&
-                sim.Robots.Count(r => r.Spec.role == RobotRole.Tank) == (sim.WaveIndex >= 3 ? 1 : 0),
-                "Stage 2 must be played with a shooter and a warrior, from 2-4 the tank, from 2-6 a second shooter, from 2-9 a third shooter and a second warrior: " + string.Join(",", sim.Robots.Select(r => r.Spec.role)));
-            StageTwoCodes(sim, true);
+            var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);
+            int planStage = battle.Stage, planWave = sim.WaveIndex + 1;
+            bool naive = SessionState.GetBool(Naive, false) || SessionState.GetInt(NaiveAt, 0) == planStage * 100 + planWave;
+            // Naive: a kind of robot that had no code the wave before keeps this wave's.
+            var plan = LessonCodes.At(planStage, planWave) ?? new LessonCodes.Plan();
+            // A stage's first wave falls back on the stage before's last code (BalanceCheck's "code before"); 2-1's shooter had
+            // none (Stage 1 taught slash() only), so its lesson's answer is taken off.
+            if (naive)
+            {
+                var before = planWave > 1 ? LessonCodes.At(planStage, planWave - 1) : LessonCodes.At(planStage - 1, LessonCodes.Waves(planStage - 1));
+                plan = new LessonCodes.Plan { Ranged = before.Ranged ?? (planWave > 1 ? plan.Ranged : null), Melee = before.Melee ?? plan.Melee, Tank = before.Tank ?? plan.Tank, Board = before.Board ?? plan.Board };
+            }
+            if (!naive && ShooterLessons.TryGetValue(wave, out int nth))
+            {
+                var taught = TutorialWatcher.Robot(sim, battle.Stage >= 3 ? TutorialKeys.NthOf(RobotRole.Ranged, nth) : 0);
+                Require(TutorialWatcher.Matches(taught?.Program, plan.For(RobotRole.Ranged, nth)), wave + "'s lesson did not leave its answer on the taught robot: " + taught?.Program?.Source);
+            }
+            // 4-5 leaves the board and the tank's code as its lesson built them.
+            if (!naive && wave == "4-5")
+                Require(sim.Board.Source.Trim() == plan.Board && TutorialWatcher.Matches(TutorialWatcher.Robot(sim, TutorialKeys.FirstOf(RobotRole.Tank))?.Program, plan.Tank),
+                    "4-5's lesson did not leave the team board or the tank as taught: " + sim.Board.Source);
+            if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
+            foreach (var bot in sim.Robots.ToArray())
+            {
+                string code = plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id));
+                // Within the stock, as a player: code with a block still locked is refused (the unlock table is wrong then).
+                if (code == null) { if (naive) sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse("")); continue; }
+                try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
+                catch (FormatException error) { throw new InvalidOperationException(wave + ": the taught code does not apply to the " + bot.Spec.role + " robot: " + error.Message); }
+            }
+            // The field as it is fought on, for Tests/Defense/BalanceCheck (BalanceField.txt holds these lines): the road and
+            // where each robot stands.
+            string N(float v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+            Log("FIELD " + wave + " bounds=" + N(sim.Setup.Min.X) + "," + N(sim.Setup.Min.Y) + ";" + N(sim.Setup.Max.X) + "," + N(sim.Setup.Max.Y) +
+                " routes=" + string.Join("|", sim.Setup.Routes.Select(r => N(r.HalfWidth) + ":" + string.Join(";", r.Points.Select(p => N(p.X) + "," + N(p.Y))))) +
+                " robots=" + string.Join(";", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + "@" + N(r.Position.X) + "," + N(r.Position.Y))));
             battle.StartBattle();
-            Log("START " + (sim.WaveIndex + 1) + " core=" + sim.BaseHealth + " kills=" + sim.Kills + " leaks=" + sim.Leaks + " robots=" +
-                string.Join(",", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + ":" + r.Program?.Name)));
-            // The stock at the wave's start, owned/free per block kind (what a lesson's preparation leaves behind).
-            Log("STOCK " + (sim.WaveIndex + 1) + " " + string.Join(" ", sim.Inventory.Where(p => p.Value > 0).OrderBy(p => p.Key.ToString())
-                .Select(p => DefenseProgression.Label(p.Key) + " " + p.Value + "/" + sim.Available(p.Key))));
+            Require(sim.Phase == BattlePhase.Running, wave + " did not start: " + sim.StartError());
+            Log((naive ? "NAIVE " : "START ") + wave + " core=" + sim.BaseHealth + " kills=" + sim.Kills + " leaks=" + sim.Leaks + " coins=" + sim.Coins + " robots=" +
+                string.Join(",", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + (r.Program == null || r.Program.IsEmpty ? ":-" : ""))));
         }
 
         static void FreePlayFour(DefenseBattle battle)
@@ -656,18 +668,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // Every robot without code gets its own action in a loop, on a found enemy where the action needs one (block, attack,
-        // slow, boom); the stock is not counted (test only, as the screen tour does).
-        // Every robot in stock on the map (AutoDeploy places one of each kind a call), the ones without code on loops.
-        static void PlaceStock(DefenseSimulation sim)
-        {
-            for (int before = -1; sim.Robots.Count != before;)
-            {
-                before = sim.Robots.Count;
-                try { DevTest.AutoDeploy(); } catch (FormatException) { } // it places them, then stops at a target-less shoot()
-            }
-            Loops(sim);
-        }
-
+        // boom); the stock is not counted (test only, as the screen tour does).
         public static void Loops(DefenseSimulation sim)
         {
             var setup = sim.Setup; var options = setup.TestOptions;
@@ -737,7 +738,7 @@ namespace CodingGame.Defense.Editor
                     var p = new System.Numerics.Vector2(x, z);
                     if (sim.PlacementError(spec, p) == null) candidates.Add(p);
                 }
-            // A tank stands where its shield holds the road the other robots cover most (as the 2-4 lesson tells the player).
+            // A tank stands where its shield holds the road the other robots cover most (as the 2-6 lines tell the player).
             float Score(System.Numerics.Vector2 p) => spec.role != RobotRole.Tank ? samples.Count(q => System.Numerics.Vector2.Distance(p, q) <= spec.range) :
                 samples.Where(q => System.Numerics.Vector2.Distance(p, q) <= spec.blockRadius)
                     .Sum(q => sim.Robots.Count(r => r.Spec.role != RobotRole.Tank && System.Numerics.Vector2.Distance(r.Position, q) <= r.Range));

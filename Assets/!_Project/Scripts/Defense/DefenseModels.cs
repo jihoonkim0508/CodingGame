@@ -5,14 +5,13 @@ using System.Numerics;
 
 namespace CodingGame.Defense
 {
-    // Four robots (2026-11-26): Melee and Ranged (공격류, the same but for range), Tank (공격류: holds the road, bashes with
-    // block()) and Utility (지원류: slows). Assets store the ints, append only: Utility keeps the old Support/Buffer 0, Tank is 3.
-    public enum RobotRole { Utility, Melee, Ranged, Tank }
-    // Buff stays only for its int (the buff left the game 2026-11-26: nothing parses, compiles or runs it).
+    // Three robots: Melee and Ranged (the same but for range) and Tank (holds the road, bashes with block()). The utility robot
+    // (slow) left the game 2026-12-01 and the ints were renumbered: assets store them, so a new role is appended.
+    public enum RobotRole { Melee, Ranged, Tank }
+    // Buff and Slow stay only for their ints (the buff left the game 2026-11-26, the slow 2026-12-01: nothing parses, compiles or runs them).
     public enum RobotAction { Buff, Slash, Block, Boom, Attack, Slow, BreakShield }
     // EnemyDefinition assets store the int: append only (Reflector 7, Tree 8: the tree branch had Tree at 7, its asset was rewritten).
     public enum EnemyType { Normal, Fast, Tank, Healer, Shielder, Queue, Stack, Reflector, Tree }
-    public enum ActionCompatibility { Native, Reduced }
     public enum BattlePhase { Ready, Running, Paused, Victory, Defeat, Reward }
     public enum ActionResult { Executed, CoolingDown, NoTarget, Unavailable }
 
@@ -22,7 +21,7 @@ namespace CodingGame.Defense
         public RobotRole role;
         public float range = 4, damage = 12, interval = 1, radius = .45f;
         public float health = 100, blockRadius = 1.1f;
-        public float effectRadius = 2, duration = 2, slowMultiplier = .5f;
+        public float effectRadius = 2, duration = 2;
         public float projectileSpeed = 4;
         // The tank: the guard it starts a wave with (held enemies wear it down, DefenseSimulation.Guard) and the seconds it stands
         // knocked back once the guard is gone. blockRadius is how far from it the road is held.
@@ -37,7 +36,7 @@ namespace CodingGame.Defense
         {
             if (!Enum.IsDefined(typeof(RobotRole), role) || !Rules.Positive(range) || !Rules.Nonnegative(damage) ||
                 !Rules.Positive(interval) || !Rules.Positive(radius) || !Rules.Positive(effectRadius) || !Rules.Positive(projectileSpeed) ||
-                !Rules.Positive(duration) || !Rules.Positive(slowMultiplier) || slowMultiplier > 1 || !(strikeShare >= 0 && strikeShare <= 1) ||
+                !Rules.Positive(duration) || !(strikeShare >= 0 && strikeShare <= 1) ||
                 !Rules.Positive(shieldBreakInterval) || !Rules.Nonnegative(shieldBreakDamage) || !Rules.Positive(health) ||
                 !Rules.Positive(blockRadius) || !Rules.Positive(guard) || !Rules.Positive(knockback))
                 throw new ArgumentException("로봇 수치가 올바르지 않습니다: " + role);
@@ -77,18 +76,10 @@ namespace CodingGame.Defense
         public static bool ValidBox(Vector2 min, Vector2 max) => Finite(min) && Finite(max) && min.X < max.X && min.Y < max.Y;
         public static EnemyState Nearest(IEnumerable<EnemyState> enemies, Vector2 from) =>
             enemies.OrderBy(e => Vector2.DistanceSquared(e.Position, from)).ThenBy(e => e.Id).FirstOrDefault();
-        public static string RoleName(RobotRole role) => role == RobotRole.Melee ? "근접 로봇" : role == RobotRole.Ranged ? "원거리 로봇" : role == RobotRole.Tank ? "탱커 로봇" : "유틸 로봇";
+        public static string RoleName(RobotRole role) => role == RobotRole.Melee ? "근접 로봇" : role == RobotRole.Ranged ? "원거리 로봇" : "탱커 로봇";
         public static readonly int RoleCount = Enum.GetValues(typeof(RobotRole)).Length;
-        // The action a robot does with no code (and the debrief calls its own): slash, shoot, the shield bash, slow.
-        public static RobotAction NativeAction(RobotRole role) => role == RobotRole.Melee ? RobotAction.Slash : role == RobotRole.Ranged ? RobotAction.Attack :
-            role == RobotRole.Tank ? RobotAction.Block : RobotAction.Slow;
-        // 공격류 (melee, ranged, tank) and 지원류 (utility): slow is the support action, the rest attack actions.
-        public static bool AttackClass(RobotRole role) => role != RobotRole.Utility;
-        public static bool SupportAction(RobotAction action) => action == RobotAction.Slow;
-        // An action of the robot's own class is native; the other class's works, weakly (DefenseBalanceRules.reducedStrength,
-        // reducedIntervalMultiplier).
-        public static ActionCompatibility Compatibility(RobotRole role, RobotAction action) =>
-            AttackClass(role) != SupportAction(action) ? ActionCompatibility.Native : ActionCompatibility.Reduced;
+        // The action a robot does with no code (and the debrief calls its own): slash, shoot, the shield bash.
+        public static RobotAction NativeAction(RobotRole role) => role == RobotRole.Melee ? RobotAction.Slash : role == RobotRole.Ranged ? RobotAction.Attack : RobotAction.Block;
         public static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
         {
             var d = b - a;

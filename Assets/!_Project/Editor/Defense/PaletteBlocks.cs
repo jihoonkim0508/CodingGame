@@ -261,103 +261,62 @@ namespace CodingGame.Defense.Editor
             Help(BlockKind.ForEach, BlockKind.While, "for e in get_enemies() · 적마다 반복",
                 "지금 길 위에 있는 적을 하나씩 e에 담아 안쪽 명령을 반복합니다. 코어에 가장 가까운(앞선) 적부터 차례로 옵니다.\n\n" +
                 "원하는 적을 찾으면 break로 반복을 끝내세요. 이름 칸을 눌러 e를 다른 이름으로 바꿀 수 있습니다.\n입력: get_enemies() · 안쪽: 실행할 명령",
-                "target = get_nearest_enemy()\nfor e in get_enemies():\n    if e.type == Enemy.Healer:\n        target = e\n        break\nshoot(target)");
+                "while True:\n    for e in get_enemies():\n        if e.reflecting:\n            continue\n        shoot(e)");
             Help(BlockKind.GetEnemies, BlockKind.NearestEnemy, "get_enemies() · 적 목록",
                 "길 위의 모든 적 목록입니다. 코어에 가까운 적이 앞에 옵니다. for e in 블록의 빈칸에 넣어 씁니다.", "for e in get_enemies():\n    shoot(e)");
             Help(BlockKind.Shield, BlockKind.IsDead, "enemy.shield · 보호막",
                 "적의 보호막 양입니다(없으면 0). 보호막은 체력보다 먼저 피해를 받습니다. 보호막병이 주변 적에게 씌웁니다.\n변수 뒤에 점을 찍고 shield를 고르세요.",
-                "if e.shield > 0:\n    break_shield(e)\nelse:\n    shoot(e)");
+                "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)");
             Help(BlockKind.BreakShield, BlockKind.Shot, "break_shield(enemy) · 보호막 깨기",
-                "원거리형 전용 두 번째 기술. 사거리 안 적의 보호막을 바로 없애고 체력에 약간의 피해를 줍니다. shoot()과 따로 재사용 대기(3초)를 가집니다.",
-                "e = get_nearest_enemy()\nif e.shield > 0:\n    break_shield(e)\nelse:\n    shoot(e)");
+                "넣은 적의 보호막을 바로 없애고 체력에도 약간의 피해를 줍니다. 원거리·근접·탱커 로봇 모두 같은 힘으로 써요.\n" +
+                "다른 공격과 따로 재사용 대기(3초)가 있어 바로 이어서 공격할 수 있어요.",
+                "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)\nshoot(enemy)");
             Help(BlockKind.Front, BlockKind.Shield, "enemy.front() · 큐의 맨 앞",
                 "큐(Queue)는 먼저 들어온 것이 먼저 나갑니다(FIFO). 큐 지네는 맨 앞 마디만 피해를 받고, 그 마디가 쓰러지면 다음 마디가 맨 앞이 됩니다.\n" +
                 "e.front()는 e가 속한 지네의 맨 앞 마디를 돌려줍니다(지네가 아니면 e 자신). 변수 뒤에 점을 찍고 front()를 고르세요.",
-                "for e in get_enemies():\n    if e.type == Enemy.Queue:\n        shoot(e.front())");
+                "for e in get_enemies():\n    shoot(e.front())");
             Help(BlockKind.Top, BlockKind.Front, "enemy.top() · 스택의 맨 위",
                 "스택(Stack)은 나중에 들어온 것이 먼저 나갑니다(LIFO). 스택 지네는 몇 초마다 꼬리에 마디를 쌓고, 맨 위(가장 나중에 쌓인 꼬리) 마디만 피해를 받습니다.\n" +
                 "e.top()은 e가 속한 지네의 맨 위 마디를 돌려줍니다(지네가 아니면 e 자신). 늦게 잡을수록 마디가 늘어납니다(최대 8). e.size로 마디 수를 읽을 수 있습니다.",
-                "for e in get_enemies():\n    if e.type == Enemy.Stack:\n        shoot(e.top())\n    elif e.type == Enemy.Queue:\n        shoot(e.front())");
+                "for e in get_enemies():\n    target = e.front()\n    if e.type == Enemy.Stack:\n        target = e.top()\n    shoot(target)");
             Help(BlockKind.Left, BlockKind.Top, "enemy.left · 왼쪽 자식",
                 "군단 트리는 대장(뿌리) 아래로 가지가 갈라지는 이진 트리입니다. 어느 마디나 피해를 받지만, 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 됩니다(하나면 1/2, 둘이면 1/4). 잎(자식이 없는 마디)은 그대로 받고, 쓰러진 마디는 아래 가지도 함께 쓰러집니다. 근접 로봇의 slash()는 잎만 벱니다.\n" +
                 "e.left는 e의 왼쪽 자식 마디입니다. 없거나 쓰러졌으면 None이라 조건에서 거짓이 됩니다. get_enemies()에는 대장만 나오니 left·right로 내려가세요.",
-                "n = get_nearest_enemy()\nwhile n.left or n.right:\n    if n.left:\n        n = n.left\n    else:\n        n = n.right\nshoot(n)");
+                "node = get_nearest_enemy()\nwhile node.left or node.right:\n    if node.left:\n        node = node.left\n    else:\n        node = node.right\nshoot(node)");
             Help(BlockKind.Right, BlockKind.Left, "enemy.right · 오른쪽 자식",
                 "e.right는 e의 오른쪽 자식 마디입니다(없거나 쓰러졌으면 None). 왼쪽이 없을 때 오른쪽으로 내려가면 언젠가 잎에 닿습니다.",
-                "n = get_nearest_enemy()\nif n.right:\n    shoot(n.right)");
+                "node = get_nearest_enemy()\nif node.right:\n    shoot(node.right)");
             Help(BlockKind.Or, BlockKind.Comparison, "a or b · 또는",
                 "두 조건 중 하나라도 참이면 참입니다. Enemy 값(e.left처럼)은 있으면 참, None이면 거짓입니다.",
-                "e = get_nearest_enemy()\nif e.left or e.right:\n    shoot(e.left)\nelse:\n    shoot(e)");
+                "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Fast or enemy.type == Enemy.Tank:\n    block(enemy)");
             Help(BlockKind.WhileCondition, BlockKind.While, "while 조건: · 조건 반복",
                 "조건이 참인 동안 안쪽 명령을 반복합니다. 매번 반복하기 전에 조건을 다시 확인하고, 거짓이 되면 반복을 끝내고 아래로 넘어갑니다.\n" +
-                "while True:와 달리 스스로 멈춥니다. 트리의 잎까지 내려갈 때 씁니다.",
-                "n = get_nearest_enemy()\nwhile n.left or n.right:\n    if n.left:\n        n = n.left\n    else:\n        n = n.right\nshoot(n)");
+                "while True:와 달리 스스로 멈춰요. 군단 트리의 잎까지 내려갈 때도 씁니다.",
+                "target = get_nearest_enemy()\nwhile not target.is_dead():\n    shoot(target)");
             Help(BlockKind.Reflecting, BlockKind.Top, "enemy.reflecting · 반사 중",
-                "반사병이 반사 상태면 True입니다. 반사병은 몇 초마다(보통 3초 → 반사 2초) 거울처럼 빛나며, 그동안 맞은 공격을 쏜 로봇에게 그대로 돌려보냅니다(반사병은 피해 없음).\n" +
-                "변수 뒤에 점을 찍고 reflecting을 고르세요. 다른 적은 늘 False입니다.",
-                "for e in get_enemies():\n    if e.type == Enemy.Reflector and e.reflecting:\n        continue\n    shoot(e)\n    break");
-            Help(BlockKind.And, BlockKind.Reflecting, "a and b · 그리고",
-                "두 조건이 모두 True일 때만 True입니다. 왼쪽이 False면 오른쪽은 보지 않습니다. 양쪽 빈칸에 논리 블록(비교, is_dead(), reflecting ...)을 넣으세요.",
-                "if e.type == Enemy.Reflector and e.reflecting:\n    continue");
-            Help(BlockKind.MyHp, BlockKind.MyAttackRange, "my_hp() · 내 체력",
-                "이 로봇의 지금 체력입니다. 반사병에게 공격이 튕겨 오면 줄고, 0이 되면 로봇이 이번 웨이브에서 쓰러집니다(재도전하면 돌아옴).",
-                "if my_hp() < 30:\n    wait(1)");
-            // Who does what best (2026-11-26): attack actions belong to 공격류 (근접·원거리·탱커), slow to 유틸류; the other
-            // class's work weakly. Appended to the entries once.
-            var rules = AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>("Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset").rules;
-            string penalty = $" (효과 {rules.reducedStrength:0%}, 재사용 대기 {rules.reducedIntervalMultiplier:0.#}배)";
-            foreach (var (kind, note) in new[] {
-                (BlockKind.Slow, "공격류 로봇이 유틸 기술을 쓰면 효과가 약해요" + penalty),
-                (BlockKind.Shot, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty), (BlockKind.Slash, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty),
-                (BlockKind.Block, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty), (BlockKind.Boom, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty),
-                (BlockKind.BreakShield, "유틸 로봇이 공격 기술을 쓰면 효과가 약해요" + penalty) })
-                for (int i = 0; i < entries.arraySize; i++)
-                {
-                    var entry = entries.GetArrayElementAtIndex(i);
-                    if (entry.FindPropertyRelative("kind").intValue != (int)kind) continue;
-                    var text = entry.FindPropertyRelative("description");
-                    text.stringValue = text.stringValue.Replace("원거리형 전용 두 번째 기술", "공격류(근접·원거리) 기술").Replace("원거리형", "원거리 로봇").Replace("전사형", "근접 로봇")
-                        .Replace("탱커형", "탱커 로봇").Replace("유틸형", "유틸 로봇").Replace("폭탄형", "공격류 로봇");
-                    if (!text.stringValue.Contains(note.Substring(0, 12))) text.stringValue += "\n" + note;
-                    log += "help " + kind + " class note; ";
-                }
-            // The team (stage 4): lists, the dict, robots as objects and weak_point(), its 도감 saying it is the tree walk of
-            // stage 3 put into one call, given after the player did that walk by hand.
+                "반사병이 반사 중이면 참입니다. 반사병은 몇 초마다(보통 3초 → 반사 2초) 거울처럼 빛나며, 그동안 맞은 공격을 쏜 로봇에게 그대로 돌려보냅니다(반사병은 피해 없음).\n" +
+                "변수 뒤에 점을 찍고 reflecting을 고르세요. 다른 적은 늘 거짓입니다.",
+                "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    shoot(enemy)");
+            // (The 도감's live text is BlockHelpUI.prefab, edited with Tools > Develop > blockDict; Help keeps an entry it finds,
+            // so these texts only seed a missing one.)
+            // The team (stage 4): lists (the pop(0) entry points back to the queue centipede's front). The dict, robots as
+            // objects, weak_point(), and, elif and my_hp() have no entry: no wave hands them out (2026-12-01).
             Help(BlockKind.EmptyList, BlockKind.GetEnemies, "[] · 빈 리스트",
                 "값을 차례로 담는 리스트를 새로 만듭니다. 팀 보드에 jobs = []처럼 두면 모든 로봇이 같은 리스트 하나를 함께 씁니다: 한 로봇이 넣은 것을 다른 로봇이 꺼내요.\n" +
                 "팀 보드는 웨이브가 시작할 때마다 한 번 실행되어, 매 웨이브 새 빈 리스트로 시작합니다.", "# 팀 보드\njobs = []");
             Help(BlockKind.Append, BlockKind.EmptyList, "list.append(v) · 리스트에 넣기",
-                "리스트의 맨 뒤에 값을 넣습니다. 적, 로봇, 숫자를 넣을 수 있어요. 쓰러진 적도 누군가 꺼낼 때까지 리스트에 남아 있으니(팀 보드 카드에 ✕) 꺼낸 뒤 is_dead()로 확인하세요.",
-                "for e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)");
+                "리스트의 맨 뒤에 값을 넣습니다. 쓰러진 적도 누군가 꺼낼 때까지 리스트에 남아 있으니(팀 보드 카드에 ✕) 꺼낸 뒤 is_dead()로 확인하세요.",
+                "for e in get_enemies():\n    if e.type == Enemy.Healer:\n        jobs.append(e)");
             Help(BlockKind.Pop, BlockKind.Append, "list.pop(0) · 맨 앞 꺼내기",
-                "리스트의 맨 앞(가장 먼저 넣은) 값을 꺼내 돌려줍니다. 꺼낸 값은 리스트에서 빠지니 다른 로봇이 같은 일을 다시 꺼내지 않아요(큐, 먼저 넣은 것이 먼저).\n" +
+                "리스트의 맨 앞(가장 먼저 넣은) 값을 꺼내 돌려줍니다. 큐 지네에서 본 큐처럼 먼저 넣은 것이 먼저 나와요(FIFO). 꺼낸 값은 리스트에서 빠지니 다른 로봇이 같은 일을 다시 꺼내지 않아요.\n" +
                 "빈 리스트에서 꺼내면 오류가 나니 if len(jobs) > 0:으로 먼저 확인하세요. 변수 뒤에 점을 찍고 pop(0)을 고르세요.",
-                "if len(jobs) > 0:\n    target = jobs.pop(0)\n    while not target.is_dead():\n        shoot(target.weak_point())");
-            Help(BlockKind.Len, BlockKind.Pop, "len(x) · 개수", "리스트(또는 사전)에 든 값의 개수입니다. 빈 리스트는 0이에요.", "if len(jobs) > 0:\n    target = jobs.pop(0)");
+                "if len(jobs) > 0:\n    target = jobs.pop(0)\n    while not target.is_dead():\n        shoot(target)");
+            Help(BlockKind.Len, BlockKind.Pop, "len(x) · 개수", "리스트에 든 값의 개수입니다. 빈 리스트는 0이에요.", "if len(jobs) > 0:\n    target = jobs.pop(0)\n    shoot(target)");
             Help(BlockKind.In, BlockKind.Or, "v in list · 들어 있나",
-                "값이 리스트에 들어 있으면 True입니다. 가운데 칸에서 not in을 고르면 반대: 들어 있지 않으면 True. 같은 적을 두 번 넣지 않을 때 씁니다.",
-                "if e not in jobs:\n    jobs.append(e)");
+                "값이 리스트에 들어 있으면 참입니다. 가운데 칸에서 not in을 고르면 반대로, 들어 있지 않을 때 참이에요. 같은 적을 두 번 넣지 않을 때 씁니다.",
+                "enemy = get_nearest_enemy()\nif enemy not in jobs:\n    jobs.append(enemy)");
             Help(BlockKind.Not, BlockKind.In, "not 조건 · 반대로", "조건의 참과 거짓을 뒤집습니다. not target.is_dead()는 '아직 살아 있으면'이에요.",
-                "while not target.is_dead():\n    shoot(target)");
-            Help(BlockKind.DictLiteral, BlockKind.Len, "{키: 값} · 사전",
-                "키마다 값을 하나씩 짝지어 둡니다. 키는 Enemy.Healer 같은 종류, 값은 숫자예요(빈 칸 짝은 빠지고, 한 블록에 3쌍까지). 팀 보드에 두면 모든 로봇이 같은 표를 봅니다.",
-                "# 팀 보드\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}");
-            Help(BlockKind.Index, BlockKind.DictLiteral, "d[k] · 사전에서 꺼내기",
-                "사전에서 키에 짝지어진 값을 꺼냅니다. 사전에 없는 키를 꺼내면 오류(KeyError)가 나요. 리스트에 쓰면 그 번째 값입니다(jobs[0]이 맨 앞).",
-                "best = get_nearest_enemy()\nfor e in get_enemies():\n    if priority[e.type] < priority[best.type]:\n        best = e\nshoot(best.weak_point())");
-            Help(BlockKind.GetRobots, BlockKind.GetEnemies, "get_robots() · 로봇 목록",
-                "배치된 모든 로봇의 리스트입니다. for r in get_robots():로 하나씩 보며 r.hp(체력)와 r.role(종류)을 읽을 수 있어요.",
-                "for r in get_robots():\n    if r.hp < 30:\n        e = get_nearest_enemy()\n        slow(e)");
-            Help(BlockKind.Role, BlockKind.Top, "robot.role · 로봇 종류",
-                "로봇의 종류입니다. Robot.Melee(근접), Robot.Ranged(원거리), Robot.Tank(탱커), Robot.Utility(유틸)와 비교하세요. 로봇 변수 뒤에 점을 찍고 role을 고르세요(hp도 있어요).",
-                "for r in get_robots():\n    if r.role == Robot.Tank and r.hp < 50:\n        e = get_nearest_enemy()\n        slow(e)");
-            Help(BlockKind.RobotRoleName, BlockKind.EnemyTypeName, "Robot.Melee · 로봇 종류 이름",
-                "로봇 종류의 이름입니다. 고르는 칸에서 Melee(근접), Ranged(원거리), Tank(탱커), Utility(유틸)를 고르고 r.role과 비교할 때 씁니다.",
-                "if r.role == Robot.Utility:\n    continue");
-            Help(BlockKind.WeakPoint, BlockKind.Right, "enemy.weak_point() · 약점",
-                "지금 가장 잘 맞는 부분을 돌려줍니다: 큐 지네는 맨 앞(front()), 스택 지네는 맨 위(top()), 군단 트리는 왼쪽부터 내려가 닿는 살아 있는 잎(피해를 그대로 받음), 그 밖의 적은 자기 자신.\n" +
-                "3스테이지에서 e.left·e.right와 while로 트리를 손수 내려가 본 그 순회를 한 번에 해 주는 추상화예요. 손으로 먼저 해 보고, 4스테이지부터 줄여 씁니다.",
-                "e = get_nearest_enemy()\nshoot(e.weak_point())");
+                "target = get_nearest_enemy()\nwhile not target.is_dead():\n    shoot(target)");
             helpSo.ApplyModifiedPropertiesWithoutUndo();
             // The inventory lists one row per item kind (DefenseInventoryUI checks the count): a row for each new kind, as a copy of
             // the last row (the label's parent).

@@ -30,7 +30,7 @@ static class ModeCheck
         CodeBlock If(CodeBlock condition) => Body(B(BlockKind.If, condition), B(BlockKind.Slash));
         switch (kind)
         {
-            case BlockKind.Attack: case BlockKind.Shot: case BlockKind.Block: case BlockKind.Boom: case BlockKind.Slow: case BlockKind.BreakShield:
+            case BlockKind.Attack: case BlockKind.Shot: case BlockKind.Block: case BlockKind.Boom: case BlockKind.BreakShield:
                 return L(e, B(kind, V("e")));
             case BlockKind.Wait: return L(B(BlockKind.Wait, N("0.5")));
             case BlockKind.While: return L(Body(B(BlockKind.While), B(BlockKind.Break)));
@@ -66,7 +66,7 @@ static class ModeCheck
             case BlockKind.Index: return L(priority, e, Set("p", B(BlockKind.Index, V("d"), B(BlockKind.EnemyTypeOf, V("e")))));
             case BlockKind.Role: case BlockKind.RobotRoleName:
                 return L(Body(new CodeBlock(BlockKind.ForEach, "r", B(BlockKind.GetRobots)),
-                    If(Op(BlockKind.Comparison, "==", B(BlockKind.Role, V("r")), new CodeBlock(BlockKind.RobotRoleName, "Utility")))));
+                    If(Op(BlockKind.Comparison, "==", B(BlockKind.Role, V("r")), new CodeBlock(BlockKind.RobotRoleName, "Tank")))));
             default: throw new Exception("no small program for " + kind + ": add one here");
         }
     }
@@ -83,7 +83,7 @@ static class ModeCheck
                 Body(B(BlockKind.If, B(BlockKind.IsDead, V("enemy"))), Set("enemy", B(BlockKind.NearestEnemy)), B(BlockKind.Continue)),
                 Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "<=", B(BlockKind.Distance, V("enemy"), B(BlockKind.MyPos)), V("r"))), B(BlockKind.Shot, V("enemy")), B(BlockKind.Slash)),
                 Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "==", B(BlockKind.EnemyTypeOf, V("enemy")), new CodeBlock(BlockKind.EnemyTypeName, "Tank"))), B(BlockKind.Block, V("enemy")), B(BlockKind.Boom, V("enemy"))),
-                Body(B(BlockKind.Else), B(BlockKind.Slow, V("enemy")), B(BlockKind.BreakShield, V("enemy"))),
+                Body(B(BlockKind.Else), B(BlockKind.BreakShield, V("enemy"))),
                 Body(B(BlockKind.For, N("3")), Body(B(BlockKind.If, Op(BlockKind.Comparison, ">", B(BlockKind.Hp, V("enemy")), N("10"))), B(BlockKind.Break)),
                     B(BlockKind.Wait, N("0.5"))),
                 Body(B(BlockKind.If, B(BlockKind.True))), Body(B(BlockKind.If, B(BlockKind.False)), B(BlockKind.Wait, V("f")))),
@@ -185,26 +185,21 @@ static class ModeCheck
         catch (PythonSyntaxError e) { Assert(e.Message.Contains("열리지"), "locked block: " + e.Message); }
         Assert(PythonTreeParser.Parse("# 주석\nwhile True:  # 계속\n    pass\n").Single().Body.Count == 0, "comments and pass");
 
-        // 에러: a lint warning on its line; the stale enemy loop.
-        var shooter = new List<CodeBlock> { Body(B(BlockKind.While), Set("enemy", B(BlockKind.NearestEnemy)), B(BlockKind.Slash), B(BlockKind.Shot, V("enemy"))) };
-        var warnings = CodeLint.Check(shooter, kind => kind == BlockKind.Slash ? "약하게" : null);
-        Assert(warnings.Count == 1 && warnings[0].statement == shooter[0].Body[1], "slash() warned on its line");
+        // 에러: the stale enemy loop, warned on its line.
         var stale = PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)");
-        Assert(CodeLint.Check(stale, null).Single().statement == stale[1], "stale enemy warned on the loop");
+        Assert(CodeLint.Check(stale).Single().statement == stale[1], "stale enemy warned on the loop");
 
         // Completion and hint.
-        var items = CodeCompletion.Candidates("while True:\n    enemy = get_n", 29, null, null, out int start);
+        var items = CodeCompletion.Candidates("while True:\n    enemy = get_n", 29, null, out int start);
         Assert(items.First().Text == "get_nearest_enemy()" && items[0].Label == "가장 가까운 적" && start == 24, "get_n completes: " + string.Join(",", items.Select(i => i.Text)));
-        items = CodeCompletion.Candidates("enemy = get_nearest_enemy()\nenemy.", 34, null, null, out start);
+        items = CodeCompletion.Candidates("enemy = get_nearest_enemy()\nenemy.", 34, null, out start);
         Assert(items.Select(i => i.Text).SequenceEqual(new[] { "hp", "distance(", "is_dead()", "type" }), "members after a variable");
-        items = CodeCompletion.Candidates("x = Enemy.", 10, null, null, out _);
+        items = CodeCompletion.Candidates("x = Enemy.", 10, null, out _);
         Assert(items.Select(i => i.Text).SequenceEqual(PythonTreeCompiler.EnemyTypes), "enemy kinds after Enemy.");
-        items = CodeCompletion.Candidates("enemy = 1\nen", 12, k => k != BlockKind.Shot, k => k == BlockKind.Slash ? "!" : null, out _);
+        items = CodeCompletion.Candidates("enemy = 1\nen", 12, k => k != BlockKind.Shot, out _);
         Assert(items.Single().Text == "enemy", "assigned names: " + string.Join(",", items.Select(i => i.Text)));
-        items = CodeCompletion.Candidates("sh", 2, k => k != BlockKind.Shot, null, out _);
+        items = CodeCompletion.Candidates("sh", 2, k => k != BlockKind.Shot, out _);
         Assert(items.Count == 0, "a locked block is not offered");
-        items = CodeCompletion.Candidates("sl", 2, null, k => k == BlockKind.Slash ? "약하게" : null, out _);
-        Assert(items.First(i => i.Text == "slash()").Warning == "약하게", "warned function marked");
         Assert(CodeCompletion.Hint("wait(", 5) == "wait(초)  〔초〕 초 기다리기", "wait( hint: " + CodeCompletion.Hint("wait(", 5));
         Assert(CodeCompletion.Hint("wait(1)", 7) == null, "no hint after the call");
         // Dark+ colours, and nothing but colour tags (the caret is placed by the plain text).

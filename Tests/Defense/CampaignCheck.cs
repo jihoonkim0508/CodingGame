@@ -61,6 +61,13 @@ static class CampaignCheck
         var sim=new DefenseSimulation(Setup());var teacher=Place(sim,RobotRole.Melee);var second=Place(sim,RobotRole.Melee,-5);
         Assert(TutorialWatcher.TeachingRobot(sim)==teacher&&TutorialWatcher.Robot(sim,1)==second&&TutorialWatcher.Robot(sim,2)==null,"robot index counts warriors in placement order");
         Assert(new TutorialWatcher().Poll(sim,answer,1).Count==0,"robotIndex picks whose code is judged");
+        // Stage 3 on a lesson teaches "the first shooter", whatever the player placed before it.
+        var roles=new DefenseSimulation(Setup());Place(roles,RobotRole.Melee);var firstShooter=Place(roles,RobotRole.Ranged,-5);var secondShooter=Place(roles,RobotRole.Ranged,-2);
+        Assert(TutorialWatcher.Robot(roles,TutorialKeys.FirstOf(RobotRole.Ranged))==firstShooter&&TutorialWatcher.Robot(roles,TutorialKeys.FirstOf(RobotRole.Tank))==null&&
+            TutorialKeys.IsRuntime(TutorialKeys.Unit(TutorialKeys.FirstOf(RobotRole.Ranged))),"a role index is the first placed robot of that kind");
+        // Stage 4's shooters A, B, C: NthOf(role, n) is the n-th placed of that kind (none past the last).
+        Assert(TutorialWatcher.Robot(roles,TutorialKeys.NthOf(RobotRole.Ranged,1))==secondShooter&&TutorialWatcher.Robot(roles,TutorialKeys.NthOf(RobotRole.Ranged,2))==null&&
+            TutorialWatcher.Robot(roles,TutorialKeys.NthOf(RobotRole.Melee,0))?.Spec.role==RobotRole.Melee&&TutorialKeys.NthIn(TutorialKeys.NthOf(RobotRole.Tank,2))==2,"NthOf: the n-th placed robot of that kind");
         var watcher=new TutorialWatcher();
         Assert(watcher.Poll(sim,answer).Count==0,"no signals before the code matches or the wave runs");
         teacher.Program=program;
@@ -175,7 +182,7 @@ static class CampaignCheck
         var neededSetup=Setup();neededSetup.Waves[0][0].Count=5;
         var needed=new DefenseSimulation(neededSetup);var neededBot=Place(needed,RobotRole.Ranged);
         needed.ApplyProgram(neededBot.Id,"fire",new[]{new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy))});needed.Start();RunWave(needed);
-        Assert(needed.PendingDrops.Take(4).SequenceEqual(new[]{BlockKind.Block,BlockKind.Boom,BlockKind.Boom,BlockKind.Slow}),
+        Assert(needed.PendingDrops.Take(4).SequenceEqual(new[]{BlockKind.Block,BlockKind.Boom,BlockKind.Boom,BlockKind.If}),
             "drops fill missing native actions before surplus blocks: "+string.Join(",",needed.PendingDrops));
         // Play (play feedback 4): battle start calls each function once; Play calls it again, never while it runs.
         var runs=new DefenseSimulation(Setup());var caller=Place(runs,RobotRole.Melee);

@@ -6,7 +6,7 @@ namespace CodingGame.Defense
 {
     // The code chips' controller, on the CodeChipUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Over each robot whose function runs, the line it stands at, in Python. A chip pops and lights up when its robot acts (an
-    // attack, a slow), its ▶ blinks each time a loop goes round, and a line is held at least HoldSeconds, so a loop that runs
+    // attack, a block), its ▶ blinks each time a loop goes round, and a line is held at least HoldSeconds, so a loop that runs
     // many lines in a frame reads. Shown only briefly (2026-11-26: grouped robots' chips stacked over the screen): an action,
     // or a line it has not shown in RepeatSeconds, wakes it for VisibleSeconds, then it fades; a loop going round the same
     // lines does not wake it. A chip that would cover one already up stays down, so a group shows one chip, the one up first.
@@ -37,7 +37,7 @@ namespace CodingGame.Defense
         {
             switch (evt.Kind)
             {
-                case "slash": case "shot": case "launch": case "stun": case "shield-break": case "slow": case "block":
+                case "slash": case "shot": case "launch": case "stun": case "shield-break": case "block":
                     actedAt[evt.Source] = Time.unscaledTime; break;
             }
         }
