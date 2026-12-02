@@ -15,13 +15,13 @@ namespace CodingGame.Defense
 
         // World units: the HUD frame's 256x30 shape, its bottom middle this far over the core model's top.
         public const float Width = 4.2f, Height = Width * 30 / 256, AboveCore = .45f;
-        const float ShakeSeconds = .45f;
+        const float ShakeSeconds = .45f, EnterSeconds = .35f;
         static readonly Color EmptyColor = new Color(.18f, .28f, .37f);
         static readonly Color TrailColor = new Color(.63f, .8f, .91f);
         static readonly Color SeparatorShade = new Color(.67f, .78f, .74f);
         readonly DefenseHealthTrail trail = new DefenseHealthTrail();
         int maxHealth = -1, health = -1;
-        float trailHealth = -1, shake;
+        float trailHealth = -1, shake, entered;
         Transform placedModel, body;
         Vector3 coreTop;
         Mesh mesh;
@@ -46,8 +46,12 @@ namespace CodingGame.Defense
         void LateUpdate()
         {
             var model = battle ? battle.CoreModel : null; var camera = battle ? battle.BattleCamera : null;
-            shown.enabled = model && camera && battle.Simulation != null;
-            if (!shown.enabled) return;
+            // Not before the core stands (2026-12-02: it hung over an empty map while the build animation brought the core in
+            // last); then it grows in over the core.
+            var build = model ? model.GetComponentInParent<CodingGame.Art.MapPainter.MapBuildSequence>() : null;
+            shown.enabled = model && camera && battle.Simulation != null && !(build && build.IsAnimating);
+            if (!shown.enabled) { entered = 0; return; }
+            entered = Mathf.MoveTowards(entered, 1, Time.unscaledDeltaTime / EnterSeconds);
             if (model != placedModel) { placedModel = model; coreTop = Top(model); }
             var facing = camera.transform.rotation;
             transform.SetPositionAndRotation(coreTop + Vector3.up * AboveCore + facing * Vector3.up * (Height * .5f), facing);
@@ -75,7 +79,7 @@ namespace CodingGame.Defense
             shake = Mathf.Max(0, shake - Time.unscaledDeltaTime);
             float fade = shake / ShakeSeconds;
             body.localPosition = Vector3.right * (Mathf.Sin(shake * 70) * Width * 9 / 256 * fade);
-            body.localScale = Vector3.one * (1 + .14f * fade * fade);
+            body.localScale = Vector3.one * ((1 + .14f * fade * fade) * Mathf.SmoothStep(0, 1, entered));
         }
 
         void OnDisable() { shake = 0; if (body) { body.localPosition = Vector3.zero; body.localScale = Vector3.one; } }

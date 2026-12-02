@@ -43,6 +43,16 @@ namespace CodingGame.Art.MapPainter
                 for(int i=0;i<slots.Length;i++)renderer.SetPropertyBlock(slots[i].isEmpty?null:slots[i],i);
             }
         }
+        // A prop: what a group of the map holds besides tiles (a desk prop, the gate, the core). It rises and grows as one.
+        private sealed class Prop
+        {
+            public Transform root; public Vector3 position,scale; public float start;
+            public readonly List<RendererState> renderers=new List<RendererState>();
+        }
+        // The share of the build each part takes (2026-12-02: the props came all at once at .86): the floor sweeps in, the road
+        // runs along it, the props follow left to right like the floor, then the gate the enemies come from and last the core.
+        private const float PropStart=.7f,PropSweep=.1f,GateStart=.82f,CoreStart=.9f,PropSpan=.1f;
+        private readonly List<Prop> props=new List<Prop>();
         private readonly ModularMapRoot map;
         private readonly MapBuildSequence settings;
         private readonly List<Tile> tiles=new List<Tile>();
@@ -66,8 +76,20 @@ namespace CodingGame.Art.MapPainter
                 float order=marker.road?(roadOrder.TryGetValue(marker.cell,out float index)?index:0):Mathf.InverseLerp(minX,maxX,marker.cell.x);
                 tiles.Add(new Tile{marker=marker,position=marker.transform.localPosition,scale=marker.transform.localScale,order=order,renderers=states});
             }
+            var byRoot=new Dictionary<Transform,Prop>();
             foreach(var renderer in map.GetComponentsInChildren<Renderer>(true))
-                if(!tileRenderers.Contains(renderer)&&!renderer.GetComponent<BlueprintBackdrop>())decorations.Add(new RendererState(renderer));
+            {
+                if(tileRenderers.Contains(renderer)||renderer.GetComponent<BlueprintBackdrop>())continue;
+                var holder=renderer.transform;
+                while(holder!=map.transform&&holder.parent!=map.transform&&holder.parent.parent!=map.transform)holder=holder.parent;
+                if(holder==map.transform||holder.parent==map.transform){decorations.Add(new RendererState(renderer));continue;} // no prop of its own to move
+                if(!byRoot.TryGetValue(holder,out var prop)){byRoot[holder]=prop=new Prop{root=holder,position=holder.localPosition,scale=holder.localScale};props.Add(prop);}
+                prop.renderers.Add(new RendererState(renderer));
+            }
+            float X(Prop p)=>map.transform.InverseTransformPoint(p.root.position).x;
+            float left=props.Count==0?0:props.Min(X),right=props.Count==0?0:props.Max(X);
+            foreach(var prop in props)
+                prop.start=prop.root.name=="CodeBase"?CoreStart:prop.root.name=="ErrorGate"?GateStart:PropStart+Mathf.InverseLerp(left,right,X(prop))*PropSweep;
             BuildOutline();
         }
         public static Dictionary<GridCell,float> RoadOrder(HashSet<GridCell> cells)
@@ -116,16 +138,16 @@ namespace CodingGame.Art.MapPainter
             for(int i=0;i<outlines.Count;i++)
             {
                 if(!outlines[i])continue;
-                float draw=Mathf.Clamp01((time-i/(float)Mathf.Max(1,outlines.Count)*.12f)/.1f);
+                float draw=Mathf.Clamp01((time-i/(float)Mathf.Max(1,outlines.Count)*.096f)/.08f);
                 var line=outlines[i];line.SetPosition(1,Vector3.Lerp(line.GetPosition(0),outlineEnds[i],draw));
-                Color color=settings.outlineColor;color.a*=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.64f,.92f,time));
-                line.startColor=line.endColor=color;line.enabled=time<.92f;
+                Color color=settings.outlineColor;color.a*=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.512f,.736f,time));
+                line.startColor=line.endColor=color;line.enabled=time<.736f;
             }
             foreach(var tile in tiles)
             {
                 if(!tile.marker)continue;
-                float start=tile.marker.road?.58f+tile.order*.2f:.12f+tile.order*.27f;
-                float span=tile.marker.road?.2f:.25f;
+                float start=tile.marker.road?.464f+tile.order*.16f:.096f+tile.order*.216f;
+                float span=tile.marker.road?.16f:.2f;
                 float progress=Mathf.Clamp01((time-start)/span),smooth=Mathf.SmoothStep(0,1,progress);
                 float jitter=settings.glitch*(1-smooth)*Mathf.Sin(progress*55+tile.marker.cell.x*3+tile.marker.cell.z*7)*.035f*map.cellSize;
                 float lift=tile.marker.road?Mathf.Min(settings.riseHeight,map.cellSize*.02f):settings.riseHeight;
@@ -133,7 +155,13 @@ namespace CodingGame.Art.MapPainter
                 tile.marker.transform.localScale=tile.scale*Mathf.Lerp(.85f,1,smooth);
                 foreach(var renderer in tile.renderers)renderer.Apply(progress>0,(1-smooth)*.7f);
             }
-            foreach(var renderer in decorations)renderer.Apply(time>.86f,(1-Mathf.InverseLerp(.86f,1,time))*.5f);
+            foreach(var prop in props)
+            {
+                float progress=Mathf.Clamp01((time-prop.start)/PropSpan),smooth=Mathf.SmoothStep(0,1,progress);
+                if(prop.root){prop.root.localPosition=prop.position+Vector3.down*(settings.riseHeight*(1-smooth));prop.root.localScale=prop.scale*Mathf.Lerp(.85f,1,smooth);}
+                foreach(var renderer in prop.renderers)renderer.Apply(progress>0,(1-smooth)*.5f);
+            }
+            foreach(var renderer in decorations)renderer.Apply(time>PropStart,(1-Mathf.InverseLerp(PropStart,1,time))*.5f);
         }
         public void Restore()
         {
@@ -141,6 +169,11 @@ namespace CodingGame.Art.MapPainter
             {
                 if(tile.marker){tile.marker.transform.localPosition=tile.position;tile.marker.transform.localScale=tile.scale;}
                 foreach(var renderer in tile.renderers)renderer.Restore();
+            }
+            foreach(var prop in props)
+            {
+                if(prop.root){prop.root.localPosition=prop.position;prop.root.localScale=prop.scale;}
+                foreach(var renderer in prop.renderers)renderer.Restore();
             }
             foreach(var renderer in decorations)renderer.Restore();
             if(temporary)
