@@ -28,13 +28,16 @@ namespace CodingGame.Defense
             activeSeconds = transitionSeconds;
         }
         // The battle's own view changes with the map (Stage 1's short map is framed closer): the camera goes there at once,
-        // and the player's pan and zoom start over from it.
+        // and the player's pan and zoom start over from it, StartDistance out from the authored view (2026-12-02: '처음 시작할 때
+        // 맵이 너무 가깝다'; the map with room round it, the authored view a wheel or two in).
+        public const float StartDistance = 1.3f;
         public void SetHome(Vector3 position, Quaternion orientation)
         {
             Initialize();
             homePosition = destination = position; homeRotation = rotation = orientation; elapsed = activeSeconds; focused = false;
-            pan = panTarget = panVelocity = Vector3.zero; dolly = dollyTarget = dollyVelocity = 0; held = null;
-            battleCamera.transform.SetPositionAndRotation(position, orientation);
+            pan = panTarget = panVelocity = Vector3.zero; dollyVelocity = 0; held = null;
+            dolly = dollyTarget = HomeDistance * (1 - StartDistance);
+            battleCamera.transform.SetPositionAndRotation(UserPosition, orientation);
         }
         // Back to the player's view (the home view moved by their pan and zoom).
         public void Restore()
@@ -82,7 +85,7 @@ namespace CodingGame.Defense
         public Func<(bool keys, bool wheel, bool drag)> Gate;
         // Recordings (ScreenTour) lock out the real mouse and keyboard.
         public static bool InputLocked;
-        public const float MinDistance = .42f, MaxDistance = 1.5f; // of the home view's distance to the ground
+        public const float MinDistance = .42f, MaxDistance = 1.8f; // of the home view's distance to the ground (the start is StartDistance)
         const float SmoothSeconds = .1f, ZoomSeconds = .11f, WheelStep = .88f, PanSpeed = .85f;
         public const float DragPixels = 7;
         Vector3 pan, panTarget, panVelocity;
