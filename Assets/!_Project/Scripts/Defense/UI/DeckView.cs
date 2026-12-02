@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
-    // The deck's view (UI/Modules/DeckUI.prefab): the dock at the bottom (status line, placed count, a card per robot kind,
+    // The deck's view (UI/Modules/DeckUI.prefab): the dock at the bottom (placed count, a card per robot kind,
     // 전투 시작), the action menu over the selected robot (레벨업 and 개발 above its head, 이동 and 회수 below its feet) and a
     // Play button under each robot with code. It shows what its controller gives it and raises an event per control; layout,
     // colours, fonts and sprites are the prefab's. The menu and the Play buttons follow their robots on screen; the Play
@@ -16,7 +16,7 @@ namespace CodingGame.Defense
     {
         [SerializeField, Tooltip("A card per robot kind, in the battle's robot order")] Button[] robotButtons = Array.Empty<Button>();
         [SerializeField] TMP_Text[] robotLabels = Array.Empty<TMP_Text>();
-        [SerializeField] TMP_Text notice, placed;
+        [SerializeField] TMP_Text placed;
         [SerializeField, Tooltip("Placed count while there is room, and at the limit")] Color placedColor = new Color(.1f, .28f, .36f), fullColor = new Color(.64f, .2f, .14f);
         [SerializeField] Button start;
         [SerializeField] RectTransform actions;
@@ -54,8 +54,6 @@ namespace CodingGame.Defense
             foreach (var b in baked) AddPlay(b);
         }
 
-        // No message, no line: the dock closes the row up (DefensePlacementDock).
-        public void ShowNotice(string text) { if (!notice) return; notice.text = text; notice.gameObject.SetActive(!string.IsNullOrEmpty(text)); }
         public void ShowPlaced(string text, bool full) { if (!placed) return; placed.text = text; placed.color = full ? fullColor : placedColor; }
         public void ShowStart(bool interactable) { if (start) start.interactable = interactable; }
 

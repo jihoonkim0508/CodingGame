@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,16 +11,14 @@ namespace CodingGame.Defense
 
         [SerializeField] RectTransform roster, action, divider;
         [SerializeField] Button[] robots;
-        [SerializeField] TMP_Text notice;
         int previousMask = -1;
         float previousWidth = -1;
-        bool previousNotice;
-        // The notice row (prefab: 27 high under the title) and the gap above the cards; without a message the dock is that much lower.
-        const float Height = 164, NoticeRow = 32;
+        // The title band and the cards, the same in every state: the dock has no message line (2026-12-02; it grew and shrank with one).
+        const float Height = 132;
 
-        public void Configure(RectTransform list, RectTransform start, RectTransform rule, Button[] buttons, TMP_Text message)
+        public void Configure(RectTransform list, RectTransform start, RectTransform rule, Button[] buttons)
         {
-            roster = list; action = start; divider = rule; robots = buttons; notice = message;
+            roster = list; action = start; divider = rule; robots = buttons;
             previousMask = -1;
         }
         void OnEnable() { previousMask = -1; }
@@ -37,14 +34,13 @@ namespace CodingGame.Defense
             int mask = 0, count = 0;
             for (int i = 0; i < robots.Length; i++) if (robots[i] && robots[i].gameObject.activeSelf) { mask |= 1 << i; count++; }
             float available = Mathf.Max(360, parent.rect.width - 48);
-            bool shown = notice && notice.gameObject.activeSelf;
-            if (previousMask == mask && Mathf.Approximately(previousWidth, available) && previousNotice == shown) return;
-            previousMask = mask; previousWidth = available; previousNotice = shown;
+            if (previousMask == mask && Mathf.Approximately(previousWidth, available)) return;
+            previousMask = mask; previousWidth = available;
             var root = (RectTransform)transform;
             float gapWidth = Mathf.Max(0, count - 1) * CardGap;
             float width = Mathf.Min(available, Mathf.Max(760, count * PreferredCardWidth + gapWidth + 292));
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(.5f, 0);
-            root.anchoredPosition = new Vector2(0, BottomGap); root.sizeDelta = new Vector2(width, shown ? Height : Height - NoticeRow);
+            root.anchoredPosition = new Vector2(0, BottomGap); root.sizeDelta = new Vector2(width, Height);
             float actionWidth = Mathf.Min(220, width * .29f), rosterWidth = width - actionWidth - 72;
             Place(roster, 24, 14, rosterWidth, 78);
             Place(action, width - 24 - actionWidth, 14, actionWidth, 78);
@@ -58,7 +54,6 @@ namespace CodingGame.Defense
                 Place((RectTransform)button.transform, x, 0, cardWidth, 78);
                 x += cardWidth + CardGap;
             }
-            if (notice) { notice.enableAutoSizing = true; notice.fontSizeMin = 12; notice.fontSizeMax = 15; }
         }
         static void Place(RectTransform r, float x, float y, float w, float h)
         {

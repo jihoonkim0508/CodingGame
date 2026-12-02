@@ -353,7 +353,7 @@ namespace CodingGame.Defense
             selectionCamera.Restore();
             selected = 0; BattleSpeed = 1; HidePlacement();
             rangeRing.Hide(); effectRing.Hide(); resultPanel.SetActive(false);
-            StatusMessage = message.text = ""; // no standing hint: the dock's notice line hides until there is news
+            StatusMessage = message.text = ""; // no standing hint
             RefreshHUD();
         }
 
