@@ -1047,6 +1047,13 @@ namespace CodingGame.BlockCoding
             }
             foreach (var block in program.AllBlocks().Concat(palette.Select(p => p.view)).Append(variablePrefab)) block.ShowNatural(Mode == CodingMode.Natural);
             if (defWord) defWord.text = Mode == CodingMode.Natural ? "함수" : "def"; // the def row's keyword in the tab's words, like the blocks'
+            // And in the tab's font, like the blocks' (CommandBlockView.ShowNatural): 자연어 Jalnan, 블록 D2Coding.
+            var font = Mode == CodingMode.Natural ? UITheme.Display : UITheme.Code;
+            if (font && titleBar)
+            {
+                foreach (var text in titleBar.GetComponentsInChildren<TMP_Text>(true)) if (text.font == UITheme.Code || text.font == UITheme.Display) text.font = font;
+                RefreshFunctionNameSize();
+            }
             LayoutRebuilder.MarkLayoutForRebuild(program.Rect);
             Changed();
             if (fromPython && SyntaxError != null)
