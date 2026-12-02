@@ -50,6 +50,23 @@ namespace CodingGame.Defense
             if (!pools.TryGetValue(origin, out var pool)) pools[origin] = pool = new Stack<ParticleSystem>();
             pool.Push(effect);
         }
+        // Loading (DefenseBattle.WarmPools): each effect's first copies, a moment into their play so there is something to
+        // draw, one at a time for the caller to spread over frames; EndWarm (and Clear) parks them. monsters: the casts too.
+        readonly List<ParticleSystem> warm = new List<ParticleSystem>();
+        public IEnumerable<ParticleSystem> Warm(Transform parent, Vector3 at, int copies, bool monsters)
+        {
+            var kinds = new List<ParticleSystem> { prefab, slashPrefab, shotPrefab, shotFlarePrefab, shotImpactPrefab };
+            if (monsters) foreach (var named in new[] { "HealPulse", "ShieldCast", "BlockedSpark" })
+                { var cast = DefenseActorView.Effect(named); if (cast) kinds.Add(cast.GetComponent<ParticleSystem>()); }
+            foreach (var kind in kinds)
+                for (int i = 0; kind && i < copies; i++)
+                {
+                    var effect = Take(kind, at, kind.transform.rotation, parent);
+                    effect.Simulate(.1f, true, false, false); warm.Add(effect);
+                    yield return effect;
+                }
+        }
+        public void EndWarm() { foreach (var effect in warm) Return(effect); warm.Clear(); }
         bool showHitRanges;
         DefenseRangeRing areaRing;
         float areaSeconds;
@@ -188,7 +205,7 @@ namespace CodingGame.Defense
         public void Clear()
         {
             areaSeconds = 0;
-            delayed.Clear();
+            delayed.Clear(); EndWarm();
             if (areaRing) areaRing.Hide();
             foreach (var (effect, _) in active) Return(effect);
             active.Clear();

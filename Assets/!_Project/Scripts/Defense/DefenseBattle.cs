@@ -89,6 +89,90 @@ namespace CodingGame.Defense
         public void PlaySound(string kind) => sounds.Play(kind);
         readonly Dictionary<int, DefenseActorView> enemyViews = new Dictionary<int, DefenseActorView>();
         readonly List<Transform> dropViews = new List<Transform>();
+        // An enemy's view was made at its spawn and destroyed at its end, wave after wave: now one whose enemy is gone waits
+        // switched off for the next enemy of its prefab (a stack per prefab, as the code preview's views), and a block drop
+        // for the next drop. Not a boss's view (its aura) or a tree legion's (DefenseTreeView's mud and branches): one a stage.
+        readonly Dictionary<DefenseActorView, Stack<DefenseActorView>> spareEnemies = new Dictionary<DefenseActorView, Stack<DefenseActorView>>();
+        readonly Dictionary<DefenseActorView, DefenseActorView> enemyPrefab = new Dictionary<DefenseActorView, DefenseActorView>();
+        readonly Stack<Transform> spareDrops = new Stack<Transform>();
+        DefenseActorView TakeEnemyView(DefenseActorView prefab, Vector3 at, bool pooled)
+        {
+            if (pooled && spareEnemies.TryGetValue(prefab, out var spare) && spare.Count > 0)
+            {
+                var view = spare.Pop();
+                view.transform.SetPositionAndRotation(at, Quaternion.identity);
+                view.gameObject.SetActive(true); view.Recycle();
+                return view;
+            }
+            var made = Instantiate(prefab, at, Quaternion.identity, actorsRoot);
+            if (pooled) enemyPrefab[made] = prefab;
+            return made;
+        }
+        void ReleaseEnemyView(DefenseActorView view)
+        {
+            if (!view || !enemyPrefab.TryGetValue(view, out var prefab)) { DefenseViews.Discard(view); return; }
+            view.gameObject.SetActive(false);
+            if (!spareEnemies.TryGetValue(prefab, out var spare)) spareEnemies[prefab] = spare = new Stack<DefenseActorView>();
+            spare.Push(view);
+        }
+        Transform TakeDrop(Vector3 at)
+        {
+            if (spareDrops.Count == 0) return Instantiate(blockDropPrefab, at, Quaternion.Euler(0, 45, 0), actorsRoot);
+            var drop = spareDrops.Pop(); drop.position = at; drop.gameObject.SetActive(true);
+            return drop;
+        }
+        // Loading (GameFlow.WhileLoading): the stage's pools get their first copies under the loading screen, a few a frame so
+        // the screen keeps moving. They stand on the road, in the camera's view, until they have been drawn (their meshes,
+        // textures and shader variants load there instead of at the wave's first spawn), then wait switched off.
+        const int WarmCopies = 6;
+        const float WarmFrameSeconds = .004f;
+        System.Collections.IEnumerator WarmPools()
+        {
+            var road = Simulation.Setup.Routes[0].Points; var at = DefenseViews.World(road[road.Length / 2]);
+            float began = UnityEngine.Time.realtimeSinceStartup; int frame = UnityEngine.Time.frameCount;
+            // True once this frame's share of time is used up: the caller yields.
+            bool Spent()
+            {
+                if (frame != UnityEngine.Time.frameCount) { frame = UnityEngine.Time.frameCount; began = UnityEngine.Time.realtimeSinceStartup; }
+                return UnityEngine.Time.realtimeSinceStartup - began >= WarmFrameSeconds;
+            }
+            // Each enemy of the stage's waves: as many copies as its biggest wave has, six at most. A tree legion's views are
+            // not pooled: one of each, to be drawn.
+            var copies = new Dictionary<DefenseActorView, int>(); bool monsters = false;
+            foreach (var wave in Simulation.Setup.Waves) foreach (var kind in wave.GroupBy(g => g.DefinitionIndex))
+            {
+                var definition = enemies[kind.Key]; monsters |= definition.stats.type > EnemyType.Tank;
+                int count = definition.stats.type == EnemyType.Tree ? 0 : Mathf.Clamp(kind.Where(g => !g.Boss).Sum(g => g.Count), 1, WarmCopies);
+                foreach (var prefab in new[] { definition.prefab, definition.nodePrefab })
+                    if (prefab) copies[prefab] = Mathf.Max(count, copies.TryGetValue(prefab, out int had) ? had : 0);
+            }
+            var warmed = new List<DefenseActorView>();
+            foreach (var pair in copies)
+                for (int i = 0; i < Mathf.Max(1, pair.Value); i++)
+                {
+                    warmed.Add(TakeEnemyView(pair.Key, at, pair.Value > 0));
+                    if (Spent()) yield return null;
+                }
+            var drops = new List<Transform>();
+            for (int i = 0; i < WarmCopies; i++) drops.Add(TakeDrop(at + Vector3.up * .35f));
+            foreach (var effect in hitEffects.Warm(actorsRoot, at + Vector3.up * .45f, WarmCopies, monsters)) if (Spent()) yield return null;
+            // The 2-4 / 3-4 monsters' own effects (shield, marker, shatter, segment pop…), each shown for a frame.
+            if (monsters) foreach (var effect in Resources.LoadAll<GameObject>("Effects/Monsters"))
+            {
+                var shown = DefenseActorView.Burst(effect, at + Vector3.up * .45f, default, actorsRoot, 1);
+                yield return null;
+                if (shown) shown.Park();
+            }
+            // The bombs last: the battle's next Sync parks them as landed, so they are made in the frame they are drawn in.
+            projectileViews.Warm(projectilePrefab, actorsRoot, at + Vector3.up, WarmCopies);
+            // Drawn: two frames, and in the Editor until its background shader compiling is done (it draws them blank until
+            // then), 15 s at most.
+            float until = UnityEngine.Time.realtimeSinceStartup + 15;
+            for (int drawn = 0; drawn < 2 || GameFlow.CompilingShaders && UnityEngine.Time.realtimeSinceStartup < until; drawn++) yield return null;
+            foreach (var view in warmed) ReleaseEnemyView(view);
+            foreach (var drop in drops) if (drop) { drop.gameObject.SetActive(false); spareDrops.Push(drop); }
+            hitEffects.EndWarm(); projectileViews.Clear();
+        }
         readonly DefenseProjectileVisuals projectileViews = new DefenseProjectileVisuals();
         bool bossEntranceStarted, bossCameraRestored;
         bool bossMusic; // the boss track plays while a boss is on the map
@@ -170,6 +254,7 @@ namespace CodingGame.Defense
             if (devWindow) devWindow.Battle = this;
             if (core) core.TryGetComponent(out coreGlitch);
             Restart();
+            GameFlow.WhileLoading(WarmPools());
         }
         void ValidateReferences()
         {
@@ -341,7 +426,8 @@ namespace CodingGame.Defense
             inventoryUI.Close();
             codeEditor.Close(false);
             tutorial?.UnregisterRuntimeTarget(TutorialKeys.SelectedRobot, null);
-            foreach (var view in robotViews.Values.Concat(enemyViews.Values)) DefenseViews.Discard(view);
+            foreach (var view in robotViews.Values) DefenseViews.Discard(view);
+            foreach (var view in enemyViews.Values) ReleaseEnemyView(view);
             robotViews.Clear(); enemyViews.Clear();
             ClearDrops();
             projectileViews.Clear();
@@ -609,7 +695,7 @@ namespace CodingGame.Defense
         }
         // The stage's best stars before this clear: the result screen's "새 기록!" compares with it (the new record is written by then).
         public int BestStarsBefore { get; private set; }
-        void ClearDrops() { foreach (var drop in dropViews) if (drop) Destroy(drop.gameObject); dropViews.Clear(); }
+        void ClearDrops() { foreach (var drop in dropViews) if (drop) { drop.gameObject.SetActive(false); spareDrops.Push(drop); } dropViews.Clear(); }
         public void ContinueCampaign()
         {
             if (Simulation.Phase == BattlePhase.Reward) { ClaimRewards(); return; }
@@ -988,7 +1074,7 @@ namespace CodingGame.Defense
                 playerHUD.ShowCombatText(evt);
                 if (evt.Kind == "reflect" && robotViews.TryGetValue(evt.Target, out var hitBack))
                 { hitBack.Flash(); if (enemyViews.TryGetValue(evt.Source, out var mirror)) mirror.HitBack(hitBack.transform.position); }
-                if (evt.Kind == "drop") dropViews.Add(Instantiate(blockDropPrefab, DefenseViews.World(evt.Position, .35f), Quaternion.Euler(0, 45, 0), actorsRoot));
+                if (evt.Kind == "drop") dropViews.Add(TakeDrop(DefenseViews.World(evt.Position, .35f)));
             }
             Simulation.Events.Clear();
             sounds.Follow(Simulation);
@@ -1168,7 +1254,7 @@ namespace CodingGame.Defense
             foreach (var id in goneIds) { DefenseViews.Discard(robotViews[id]); robotViews.Remove(id); }
             liveIds.Clear(); foreach (var e in Simulation.Enemies) liveIds.Add(e.Id);
             goneIds.Clear(); foreach (var id in enemyViews.Keys) if (!liveIds.Contains(id)) goneIds.Add(id);
-            foreach (var id in goneIds) { enemyViews[id].Die(); DefenseViews.Discard(enemyViews[id]); enemyViews.Remove(id); }
+            foreach (var id in goneIds) { enemyViews[id].Die(); ReleaseEnemyView(enemyViews[id]); enemyViews.Remove(id); }
             foreach (var bot in Simulation.Robots)
             {
                 // A robot placed straight into the simulation (dev tools, tests) has no view; skip it instead of throwing every frame.
@@ -1182,7 +1268,7 @@ namespace CodingGame.Defense
                 if (!enemyViews.TryGetValue(enemy.Id, out var view))
                 {
                     var definition = enemies[enemy.DefinitionIndex];
-                    view = Instantiate(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.prefab, DefenseViews.World(enemy.Position), Quaternion.identity, actorsRoot);
+                    view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.prefab, DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
                     if (enemy.Boss)
                     {
                         view.gameObject.AddComponent<DefenseBossAura>();

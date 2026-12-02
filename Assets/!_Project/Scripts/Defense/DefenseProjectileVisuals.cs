@@ -41,6 +41,11 @@ namespace CodingGame.Defense
             return Object.Instantiate(prefab, parent);
         }
         void Park(Transform view) { if (view) { view.gameObject.SetActive(false); spare.Push(view); } }
+        // Loading: the first bombs, drawn where `at` is until the next Sync (or Clear) parks them as landed.
+        public void Warm(Transform prefab, Transform parent, Vector3 at, int copies)
+        {
+            for (int i = 0; i < copies; i++) { var view = Take(prefab, parent); view.position = at; views[-1 - i] = view; }
+        }
         public void Clear()
         {
             foreach (var view in views.Values) Park(view);

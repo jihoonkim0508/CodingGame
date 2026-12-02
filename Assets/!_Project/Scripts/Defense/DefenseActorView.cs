@@ -284,14 +284,23 @@ namespace CodingGame.Defense
             if (!effects.TryGetValue(name, out var effect)) effects[name] = effect = Resources.Load<GameObject>("Effects/Monsters/" + name);
             return effect;
         }
-        // A one-off effect where this actor is, left in the world (it outlives the actor) and gone after 2 s.
-        void Burst(string name, Vector3 at, Quaternion facing = default)
+        // A one-off effect where this actor is, left in the world (it outlives the actor) and gone after 2 s: switched off
+        // then, it waits for the next burst of its kind (a stack per prefab, as DefenseHitVisuals' effects).
+        static readonly System.Collections.Generic.Dictionary<GameObject, System.Collections.Generic.Stack<DefenseBurst>> spareBursts = new System.Collections.Generic.Dictionary<GameObject, System.Collections.Generic.Stack<DefenseBurst>>();
+        void Burst(string name, Vector3 at, Quaternion facing = default) => Burst(Effect(name), at, facing, transform.parent, pace);
+        internal static DefenseBurst Burst(GameObject prefab, Vector3 at, Quaternion facing, Transform parent, float pace)
         {
-            var prefab = Effect(name); if (!prefab) return;
-            var effect = Instantiate(prefab, at, facing == default ? Quaternion.identity : facing, transform.parent);
+            if (!prefab) return null;
+            if (!spareBursts.TryGetValue(prefab, out var spare)) spareBursts[prefab] = spare = new System.Collections.Generic.Stack<DefenseBurst>();
+            DefenseBurst effect = null;
+            while (spare.Count > 0 && !effect) effect = spare.Pop();   // one destroyed with its scene is skipped
+            if (facing == default) facing = Quaternion.identity;
+            if (effect) { effect.transform.SetParent(parent, false); effect.transform.SetPositionAndRotation(at, facing); }
+            else { effect = Instantiate(prefab, at, facing, parent).AddComponent<DefenseBurst>(); effect.Home = spare; }
+            effect.gameObject.SetActive(true);
             foreach (var p in effect.GetComponentsInChildren<ParticleSystem>()) { var main = p.main; main.simulationSpeed = Mathf.Max(pace, .01f); }
             var system = effect.GetComponent<ParticleSystem>(); if (system) system.Play(true);
-            Destroy(effect, 2);
+            return effect;
         }
         // The segment's end: a pop where it was (its view goes with it).
         public void Die() { if (!string.IsNullOrEmpty(deathEffect)) Burst(deathEffect, body.bounds.center); }
@@ -546,6 +555,20 @@ namespace CodingGame.Defense
             if (shield) { shieldShown = 0; shield.gameObject.SetActive(false); }
             healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }
+            // An enemy's view (the battle's pool): the next one is unborn, without the last one's shield, marker, mirror or tint.
+            bornAt = -1; landed = false; popScale = 1; shape = Vector3.one; sinceCast = float.PositiveInfinity; flash = 0; walkRate = 1;
+            part = -1; ShowsHealth = true; shownTint = new Color(-1, -1, -1, -1);
+            if (bubble) bubble.SetActive(false);
+            if (marker) { marker.SetActive(false); segmentCount.enabled = false; }
+            if (mirror) mirror.SetActive(false);
         }
+    }
+    // On a burst effect (DefenseActorView.Burst): 2 s after it is switched on it switches off and waits in its prefab's stack.
+    sealed class DefenseBurst : MonoBehaviour
+    {
+        internal System.Collections.Generic.Stack<DefenseBurst> Home;
+        void OnEnable() => Invoke(nameof(Park), 2);
+        void OnDisable() => CancelInvoke();
+        internal void Park() { if (!gameObject.activeSelf) return; gameObject.SetActive(false); Home.Push(this); }
     }
 }

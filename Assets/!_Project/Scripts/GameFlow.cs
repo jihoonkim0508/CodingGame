@@ -65,6 +65,7 @@ namespace CodingGame
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            loadingWork.Clear(); // the scene before's; this one's Start comes after
             if (scene.name == StageScene) StageMap.StageMapBootstrap.Install(); // the title's buttons: TitleMenuUI's controller
             PlayMusic(scene.name == TitleScene ? "title" : "battle");
             blackOnly = BlackOnly(scene.name);
@@ -82,6 +83,18 @@ namespace CodingGame
         // Loading screen: true while the screen is covered for a scene change. Intros that run on their own clock (the map's
         // build, the title, 디버's typing, the system alert) wait for it, so they start when the scene shows.
         public static bool Loading { get; private set; }
+        // What the new scene does under the loading screen before it shows (the battle makes its pools' first copies): asked
+        // for from Awake or Start, run here one MoveNext a frame, so the work spreads itself and the screen keeps moving.
+        // ponytail: each step is a frame whatever it yields; a step that throws is logged and that work dropped.
+        static readonly System.Collections.Generic.Queue<IEnumerator> loadingWork = new System.Collections.Generic.Queue<IEnumerator>();
+        public static void WhileLoading(IEnumerator work) => loadingWork.Enqueue(work);
+        // The Editor compiles shaders in the background and draws them blank until done; a build has them ready.
+        public static bool CompilingShaders =>
+#if UNITY_EDITOR
+            !Application.isBatchMode && UnityEditor.ShaderUtil.anythingCompiling;
+#else
+            false;
+#endif
         const float LoadingMinSeconds = 1.5f; // once shown, the loading screen stays this long (real time) even for a quick load
         // Assets/ThisIsCodingLoading (the team's loading screen), a nested canvas drawn above the fade.
         GameObject loadingScreen;
@@ -162,10 +175,13 @@ namespace CodingGame
             Loading = true; // also the first scene, or one loaded without LoadScene
             ShowLoading();
             for (int frame = 0; frame < 3; frame++) yield return null;
-#if UNITY_EDITOR
-            for (float waited = 0; !Application.isBatchMode && UnityEditor.ShaderUtil.anythingCompiling && waited < 15; waited += Time.unscaledDeltaTime)
-                yield return null;
-#endif
+            while (loadingWork.Count > 0)
+            {
+                bool more = false;
+                try { more = loadingWork.Peek().MoveNext(); } catch (System.Exception error) { Debug.LogException(error); }
+                if (more) yield return null; else loadingWork.Dequeue();
+            }
+            for (float waited = 0; CompilingShaders && waited < 15; waited += Time.unscaledDeltaTime) yield return null;
             if (loadingScreen.activeSelf)
             {
                 while (Time.realtimeSinceStartup - loadingShownAt < LoadingMinSeconds) yield return null;
@@ -204,6 +220,9 @@ namespace CodingGame
             yield return FadeTo(1f);
             Loading = true; blackOnly = BlackOnly(sceneName);
             ShowLoading();
+            // The loading screen is drawn before the load starts: the load holds the frame it starts in (longer the first
+            // time a scene loads), and that frame still showed the black alone (entering stage 2: black, then the loading screen).
+            if (loadingScreen.activeSelf) yield return null;
             yield return SceneManager.LoadSceneAsync(sceneName);
         }
 
