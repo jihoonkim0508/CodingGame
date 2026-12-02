@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\uBA85\uB839\uC744 \uB123\uC73C\uC138\uC694"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -92,8 +92,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 17
+  m_fontSizeBase: 17
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -234,6 +234,8 @@ MonoBehaviour:
   minimumHeight: 52
   freePlacement: 0
   blocks: []
+  naturalHint: 
+  pythonHint: 
 --- !u!1 &6001014035591300411
 GameObject:
   m_ObjectHideFlags: 0
@@ -334,6 +336,12 @@ MonoBehaviour:
   stockLabel: {fileID: 0}
   stockColumn: {fileID: 0}
   variableName: enemy
+  naturalShown: 0
+  naturalBuilt: 0
+  pythonLabels: []
+  naturalLabels: []
+  problemFrame: {fileID: 0}
+  problemBadge: {fileID: 0}
 --- !u!222 &5147826783085996655
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -409,8 +417,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'else:'
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

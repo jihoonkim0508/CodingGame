@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 142491176494921336}
   - component: {fileID: 6430468262850220015}
   - component: {fileID: 8242023545027435580}
+  - component: {fileID: 6348346222988484302}
   m_Layer: 0
   m_Name: Slot0
   m_TagString: Untagged
@@ -78,7 +79,18 @@ MonoBehaviour:
   background: {fileID: 6430468262850220015}
   minimumWidth: 76
   minimumHeight: 34
+  freePlacement: 0
   blocks: []
+  naturalHint: 
+  pythonHint: 
+--- !u!222 &6348346222988484302
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675778755189166746}
+  m_CullTransparentMesh: 1
 --- !u!1 &3768234360196719547
 GameObject:
   m_ObjectHideFlags: 0
@@ -146,8 +158,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: wait(
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -283,8 +295,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: )
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -485,8 +497,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: seconds
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -510,8 +522,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 17
+  m_fontSizeBase: 17
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -567,6 +579,7 @@ GameObject:
   - component: {fileID: 7864619980224792798}
   - component: {fileID: 8099830246358150634}
   - component: {fileID: 8627121329545194741}
+  - component: {fileID: 7838973240541720460}
   m_Layer: 0
   m_Name: Wait
   m_TagString: Untagged
@@ -651,4 +664,20 @@ MonoBehaviour:
   arguments:
   - {fileID: 8242023545027435580}
   body: {fileID: 0}
+  stockLabel: {fileID: 0}
+  stockColumn: {fileID: 0}
   variableName: enemy
+  naturalShown: 0
+  naturalBuilt: 0
+  pythonLabels: []
+  naturalLabels: []
+  problemFrame: {fileID: 0}
+  problemBadge: {fileID: 0}
+--- !u!222 &7838973240541720460
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6147352099851788567}
+  m_CullTransparentMesh: 1

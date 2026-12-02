@@ -39,6 +39,10 @@ namespace CodingGame
         static TMP_FontAsset bold;
         // Pretendard Bold for body text that has to read clearly (Resources/UI/Pretendard Bold SDF, made by UIRestyle).
         public static TMP_FontAsset Bold => bold ? bold : bold = Resources.Load<TMP_FontAsset>("UI/Pretendard Bold SDF");
+        static TMP_FontAsset code;
+        // D2Coding Bold (SIL OFL, a coding font: every letter as wide) for the words on code blocks and the hint's code
+        // (Resources/UI/D2Coding Bold SDF, from D2CodingBold.ttf; 2026-12-02).
+        public static TMP_FontAsset Code => code ? code : code = Resources.Load<TMP_FontAsset>("UI/D2Coding Bold SDF");
         static TMP_FontAsset lines;
         // 에이투지체 (A2Z, SIL OFL) for 디버's lines (9차 105; Resources/UI/A2Z SDF, made by UIRequests9).
         public static TMP_FontAsset Lines => lines ? lines : lines = Resources.Load<TMP_FontAsset>("UI/A2Z SDF");

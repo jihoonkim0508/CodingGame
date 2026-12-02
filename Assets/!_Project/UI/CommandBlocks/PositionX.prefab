@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 766009172453861992}
   - component: {fileID: 4193594126867753509}
   - component: {fileID: 5329782865275018491}
+  - component: {fileID: 6154774734296244507}
   m_Layer: 0
   m_Name: PositionX
   m_TagString: Untagged
@@ -95,7 +96,23 @@ MonoBehaviour:
   methodArguments: {fileID: 0}
   arguments: []
   body: {fileID: 0}
+  stockLabel: {fileID: 0}
+  stockColumn: {fileID: 0}
   variableName: enemy
+  naturalShown: 0
+  naturalBuilt: 0
+  pythonLabels: []
+  naturalLabels: []
+  problemFrame: {fileID: 0}
+  problemBadge: {fileID: 0}
+--- !u!222 &6154774734296244507
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 589142409330286202}
+  m_CullTransparentMesh: 1
 --- !u!1 &2427098483078284260
 GameObject:
   m_ObjectHideFlags: 0
@@ -226,8 +243,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: get_pos_x()
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

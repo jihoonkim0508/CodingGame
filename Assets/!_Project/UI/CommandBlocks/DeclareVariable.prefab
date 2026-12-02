@@ -67,8 +67,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: value
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -92,8 +92,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 17
+  m_fontSizeBase: 17
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -265,6 +265,7 @@ GameObject:
   - component: {fileID: 3687227386027715691}
   - component: {fileID: 5086606202668959971}
   - component: {fileID: 4641567909387726969}
+  - component: {fileID: 8496120882665265276}
   m_Layer: 0
   m_Name: DeclareVariable
   m_TagString: Untagged
@@ -349,7 +350,23 @@ MonoBehaviour:
   arguments:
   - {fileID: 7452614514931754979}
   body: {fileID: 0}
+  stockLabel: {fileID: 0}
+  stockColumn: {fileID: 0}
   variableName: enemy
+  naturalShown: 0
+  naturalBuilt: 0
+  pythonLabels: []
+  naturalLabels: []
+  problemFrame: {fileID: 0}
+  problemBadge: {fileID: 0}
+--- !u!222 &8496120882665265276
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3024740588170005376}
+  m_CullTransparentMesh: 1
 --- !u!1 &4564528806898091366
 GameObject:
   m_ObjectHideFlags: 0
@@ -417,8 +434,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: =
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -546,7 +563,7 @@ MonoBehaviour:
   m_PreferredHeight: 32
   m_FlexibleWidth: 0
   m_FlexibleHeight: -1
-  m_LayoutPriority: 1
+  m_LayoutPriority: 2
 --- !u!222 &6919971184245529111
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -642,7 +659,7 @@ MonoBehaviour:
   m_HideSoftKeyboard: 0
   m_CharacterValidation: 0
   m_RegexValue: 
-  m_GlobalPointSize: 14
+  m_GlobalPointSize: 17
   m_CharacterLimit: 0
   m_OnEndEdit:
     m_PersistentCalls:
@@ -676,7 +693,7 @@ MonoBehaviour:
   m_CaretWidth: 1
   m_ReadOnly: 0
   m_RichText: 1
-  m_GlobalFontAsset: {fileID: 0}
+  m_GlobalFontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_OnFocusSelectAll: 1
   m_ResetOnDeActivation: 1
   m_KeepTextSelectionVisible: 0
@@ -753,8 +770,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "enemy\u200B"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
-  m_sharedMaterial: {fileID: -5424563810153361822, guid: c6e27f74de22eb94583f1cd8ee7966a1, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
+  m_sharedMaterial: {fileID: 4782130269447657207, guid: 640bd48c30ab8c74aa11210f5fec79cc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -834,6 +851,7 @@ GameObject:
   - component: {fileID: 7993185131566296979}
   - component: {fileID: 4942682068505680885}
   - component: {fileID: 7452614514931754979}
+  - component: {fileID: 1312878269719659836}
   m_Layer: 0
   m_Name: Slot0
   m_TagString: Untagged
@@ -901,4 +919,15 @@ MonoBehaviour:
   background: {fileID: 4942682068505680885}
   minimumWidth: 76
   minimumHeight: 34
+  freePlacement: 0
   blocks: []
+  naturalHint: 
+  pythonHint: 
+--- !u!222 &1312878269719659836
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6089663628677305524}
+  m_CullTransparentMesh: 1

@@ -219,7 +219,7 @@ namespace CodingGame.BlockCoding
                 // A copied bracket label keeps its fixed width: the words would run over the next piece.
                 if (label.TryGetComponent<LayoutElement>(out var fixedWidth)) fixedWidth.enabled = false;
                 label.text = parts[i]; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
-                if (!style && UITheme.Bold) { label.font = UITheme.Bold; label.fontSize = 17; label.color = UITheme.Ink; }
+                if (!style && UITheme.Code) { label.font = UITheme.Code; label.fontSize = 17; label.color = UITheme.Ink; }
                 label.transform.SetSiblingIndex(i < fields.Count ? fields[i].GetSiblingIndex() : row.childCount - 1);
                 naturalLabels.Add(label.gameObject);
             }

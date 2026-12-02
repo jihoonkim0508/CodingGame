@@ -7,9 +7,10 @@ using UnityEngine.UI;
 
 namespace CodingGame.BlockCoding
 {
-    // The code area's view (2026-11-25 request): a drag on empty space pans it (the ScrollRect above, unclamped), the wheel and
-    // the +/− buttons zoom it round the pointer, and a note at the edge points to blocks lying out of view. On the Viewport,
-    // so the wheel over the code reaches it before the ScrollRect; added by CommandCodingPanel.
+    // The code area's view (2026-11-25 request): a drag on empty space pans it (the ScrollRect above, unclamped), the wheel
+    // zooms it round the pointer (no +/− buttons since 2026-12-02: the wheel does the same), and a note at the edge points to
+    // blocks lying out of view. On the Viewport, so the wheel over the code reaches it before the ScrollRect; added by
+    // CommandCodingPanel.
     public sealed class CommandWorkspace : MonoBehaviour, IScrollHandler, IPointerClickHandler
     {
         public const float MinZoom = .5f, MaxZoom = 1.5f;
@@ -32,7 +33,6 @@ namespace CodingGame.BlockCoding
             view = (RectTransform)transform;
             area.movementType = ScrollRect.MovementType.Unrestricted;
             area.inertia = false; // a pan stops where the pointer lets go
-            ZoomButton("+", 0, 1.15f); ZoomButton("−", 1, 1 / 1.15f);
             BuildNote();
         }
         public void OnScroll(PointerEventData e)
@@ -53,8 +53,6 @@ namespace CodingGame.BlockCoding
             content.localScale = new Vector3(zoom, zoom, 1);
             content.anchoredPosition = pointer - origin - spot * zoom;
         }
-        void ZoomStep(float factor) => ZoomAt(RectTransformUtility.WorldToScreenPoint(Camera(), view.TransformPoint(view.rect.center)), Camera(), Zoom * factor);
-        Camera Camera() { var canvas = GetComponentInParent<Canvas>(); return canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null; }
         // Pans so that the code-local top-left point sits Margin in from the view's top-left (zoom unchanged).
         public void ShowAtTopLeft(Vector2 codePoint)
         {
@@ -84,16 +82,6 @@ namespace CodingGame.BlockCoding
             return Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y);
         }
 
-        void ZoomButton(string label, int index, float factor)
-        {
-            var button = new GameObject("Zoom" + (index == 0 ? "In" : "Out"), typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<RectTransform>();
-            button.SetParent(view, false);
-            button.anchorMin = button.anchorMax = button.pivot = new Vector2(1, 0);
-            button.sizeDelta = new Vector2(40, 40); button.anchoredPosition = new Vector2(-10 - index * 46, 10);
-            var click = button.GetComponent<Button>(); click.targetGraphic = UITheme.Style(button.GetComponent<Image>(), UITheme.Button, UITheme.Sky);
-            click.onClick.AddListener(() => ZoomStep(factor));
-            Label(button, label, 26, Color.white);
-        }
         void BuildNote()
         {
             note = new GameObject("OffscreenNote", typeof(RectTransform), typeof(Image), typeof(Button)).GetComponent<RectTransform>();
@@ -137,9 +125,9 @@ namespace CodingGame.BlockCoding
             note.gameObject.SetActive(target != null && !panel.Dragged);
             if (!note.gameObject.activeSelf) return;
             var direction = (targetBounds.center - area.center).normalized;
-            // On the edge the direction meets, kept whole inside the view (and clear of the zoom buttons at the bottom right).
+            // On the edge the direction meets, kept whole inside the view.
             var half = note.sizeDelta * .5f + new Vector2(10, 10);
-            var room = new Vector2(area.width * .5f - half.x, area.height * .5f - half.y - 30);
+            var room = new Vector2(area.width * .5f - half.x, area.height * .5f - half.y);
             float reach = Mathf.Min(Mathf.Abs(direction.x) > .001f ? room.x / Mathf.Abs(direction.x) : float.MaxValue,
                 Mathf.Abs(direction.y) > .001f ? room.y / Mathf.Abs(direction.y) : float.MaxValue);
             note.anchoredPosition = direction * reach;

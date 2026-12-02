@@ -4,3 +4,5 @@ ui_move.png: Kenney (www.kenney.nl) "Game Icons" right, CC0 1.0, copied from Ass
 The other ui_*.png sprites are drawn by Editor/UI~/ui_sprites.py.
 
 A2Z-Regular.ttf: 에이투지체 Regular (A2Z) by Autonomous A2Z X 이주임, SIL Open Font License 1.1, v1.001 from https://github.com/Freesentation/A2Z (noonnu.cc/font_page/1778). Used for 디버's lines.
+
+D2CodingBold.ttf: D2Coding Bold by NAVER, SIL Open Font License 1.1, v1.3.2 (2018-05-24), face 1 cut from D2Coding-Ver1.3.2-20180524-all.ttc with fontTools (https://github.com/naver/d2codingfont). Used for the words on code blocks and the hint's code.
