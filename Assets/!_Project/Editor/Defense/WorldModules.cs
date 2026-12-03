@@ -20,7 +20,7 @@ namespace CodingGame.Defense.Editor
     //   Core: the base the enemies walk to (Base: DefenseCoreGlitch and its hidden shapes, moved onto the map's base cell at
     //     setup) and its world health bar (CoreHealth). What the player sees of the core is the map's CodeBase.
     //   Maps/WorkshopMap: Stages 2 and 3's map, a variant of the painter's Resources/ArtPrefabs/Stage01 Workshop holding what the
-    //     battle set on it (its route and base, no shadows). Maps/Stage1Map: Stage 1's map (StageOneMap builds it).
+    //     battle set on it (its route and base, no shadows). Maps/Stage1Map: Stage 1's map (StageOneMap builds it). Maps/Stage4Map: Stage 4's (StageFourMap).
     // Prefabs, not an additive scene: the painter already saves and reloads maps as prefabs, and DefenseBattle keeps its direct
     // references (workshopMap, stageOneMap, core, battleCamera, selectionCamera) with nothing to find at run time.
     // Rerunnable (after a merge took another branch's Defense.unity): a prefab already there is kept; each module's old objects,
@@ -30,7 +30,7 @@ namespace CodingGame.Defense.Editor
     {
         const string DefenseScene = "Assets/!_Project/Scenes/Defense.unity";
         public const string Folder = "Assets/!_Project/Defense/Modules", CameraPrefab = Folder + "/BattleCamera.prefab", CorePrefab = Folder + "/Core.prefab",
-            WorkshopPrefab = Folder + "/Maps/WorkshopMap.prefab", StageOnePrefab = Folder + "/Maps/Stage1Map.prefab";
+            WorkshopPrefab = Folder + "/Maps/WorkshopMap.prefab", StageOnePrefab = Folder + "/Maps/Stage1Map.prefab", StageFourPrefab = Folder + "/Maps/Stage4Map.prefab";
         public const string MapsScene = UIScreenModules.EditFolder + "/Maps.unity";
 
         public static void PlaceAll()
@@ -41,6 +41,7 @@ namespace CodingGame.Defense.Editor
             PlaceCore(scene, battle);
             Swap(scene, Field<ModularMapRoot>(battle, "workshopMap").transform, WorkshopPrefab);
             Swap(scene, Field<ModularMapRoot>(battle, "stageOneMap").transform, StageOnePrefab);
+            if (Field<ModularMapRoot>(battle, "stageFourMap")) Swap(scene, Field<ModularMapRoot>(battle, "stageFourMap").transform, StageFourPrefab);
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             UIScreenModules.BuildEditScenes(); // Robots and Enemies copy Defense.unity's camera
             BuildMapsScene();
@@ -159,7 +160,7 @@ namespace CodingGame.Defense.Editor
             var defense = DevTest.OpenSceneAlone(DefenseScene);
             Check(EditorSceneManager.SaveScene(defense, MapsScene, true), MapsScene + " not saved");
             var scene = DevTest.OpenSceneAlone(MapsScene);
-            var modules = new[] { ("BattleCamera", CameraPrefab), ("Map", WorkshopPrefab), ("Stage1Map", StageOnePrefab), ("Core", CorePrefab) };
+            var modules = new[] { ("BattleCamera", CameraPrefab), ("Map", WorkshopPrefab), ("Stage1Map", StageOnePrefab), ("Stage4Map", StageFourPrefab), ("Core", CorePrefab) };
             var placed = modules.Select(m => All<Transform>(scene).Single(t => Instance(t.gameObject, m.Item2))).ToArray();
             var boxes = new List<GameObject>();
             for (int i = 0; i < modules.Length; i++)

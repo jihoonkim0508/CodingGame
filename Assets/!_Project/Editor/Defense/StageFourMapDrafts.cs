@@ -12,13 +12,13 @@ namespace CodingGame.Defense.Editor
     // map in the Maps edit scene (the battle look), photographed from the battle camera's angle into 시안/4스테이지 맵/ and thrown away (the scene is not
     // saved, nothing is wired). Each layout is a grid drawn row by row from the top (far) row: '#' floor, '=' road, 'S' a gate's
     // road cell, 'B' the core's, '.' nothing; a letter on floor is a prop there (q crate, s block stack, T team board,
-    // Y tree sculpture, t round tree, p/b/n/m the workshop's plant, books, notes, mug). The chosen one can be built from its grid.
+    // Y tree sculpture, t round tree, p/b/n/m/l/v the workshop's plant, books, notes, mug, lamp, speaker). The chosen one can be built from its grid.
     public static class StageFourMapDrafts
     {
         const string Scene = WorldModules.MapsScene, Folder = "시안/4스테이지 맵";
         const int Left = -1; // the x of each row's first character
 
-        static readonly (string name, Color upper, Color lower, string[] rows)[] Drafts =
+        internal static readonly (string name, Color upper, Color lower, string[] rows)[] Drafts =
         {
             ("큐 대기열 컨베이어", new Color(.70f, .84f, .88f), new Color(.33f, .46f, .55f), new[]
             {
@@ -133,7 +133,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // StageOneMap.Make's map (the workshop's look, wide road, gate and core) from a grid, plus the grid's props.
-        static ModularMapRoot Build(UnityEngine.SceneManagement.Scene scene, ModularMapRoot workshop, string[] rows, Color upper, Color lower)
+        internal static ModularMapRoot Build(UnityEngine.SceneManagement.Scene scene, ModularMapRoot workshop, string[] rows, Color upper, Color lower)
         {
             var floor = new List<GridCell>(); var road = new List<GridCell>(); var props = new List<(GridCell cell, char kind)>();
             var starts = new List<GridCell>(); GridCell end = default;
@@ -215,6 +215,8 @@ namespace CodingGame.Defense.Editor
                     case 'b': Copy("Books", at - Vector3.up * (top - map.transform.position.y)); break;
                     case 'n': Copy("Notes", at - Vector3.up * (top - map.transform.position.y)); break;
                     case 'm': Copy("Mug", at - Vector3.up * (top - map.transform.position.y)); break;
+                    case 'l': Copy("Lamp", at - Vector3.up * (top - map.transform.position.y)); break;
+                    case 'v': Copy("Speaker", at - Vector3.up * (top - map.transform.position.y)); break;
                 }
             }
             BlueprintBackdropAssets.Ensure(map, Camera.main, false);

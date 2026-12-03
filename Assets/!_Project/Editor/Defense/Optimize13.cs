@@ -177,16 +177,17 @@ namespace CodingGame.Defense.Editor
                 Check(battleCard && battleCard == stageCard, $"the stage map's 디버 box is the battle's dialogue card ({(stageCard ? stageCard.name : "none")}, battle {(battleCard ? battleCard.name : "none")}; Tools/Learning UI/Build Stage Guide Dialogue)");
                 var maps = All<Art.MapPainter.ModularMapRoot>(defense).ToArray();
                 int casting = maps.Sum(m => m.GetComponentsInChildren<Renderer>(true).Count(r => r.shadowCastingMode != ShadowCastingMode.Off));
-                Check(maps.Length == 2 && casting == 0, $"160 the battle maps cast no shadows ({maps.Length} maps, {casting} renderers still cast)");
+                Check(maps.Length == 3 && casting == 0, $"160 the battle maps cast no shadows ({maps.Length} maps, {casting} renderers still cast)");
                 Check(AssetDatabase.FindAssets("t:Prefab", new[] { Modules }).Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)))
                     .All(m => m.GetComponentsInChildren<Renderer>(true).All(r => r.shadowCastingMode == ShadowCastingMode.Off)), "160 the map modules cast no shadows");
                 var battle = new SerializedObject(All<DefenseBattle>(defense).First());
                 var stageOne = (Art.MapPainter.ModularMapRoot)battle.FindProperty("stageOneMap").objectReferenceValue;
                 var workshop = (Art.MapPainter.ModularMapRoot)battle.FindProperty("workshopMap").objectReferenceValue;
                 float reach = Mathf.Max(GroundReach(stageOne, ((Transform)battle.FindProperty("stageOneView").objectReferenceValue).position),
-                    GroundReach(workshop, ((Camera)battle.FindProperty("battleCamera").objectReferenceValue).transform.position));
+                    GroundReach(workshop, ((Camera)battle.FindProperty("battleCamera").objectReferenceValue).transform.position),
+                    GroundReach((Art.MapPainter.ModularMapRoot)battle.FindProperty("stageFourMap").objectReferenceValue, ((Transform)battle.FindProperty("stageFourView").objectReferenceValue).position));
                 float sharp = pipeline.shadowDistance * (1 - pipeline.cascadeBorder);
-                Check(sharp >= reach && sharp <= reach + 3, $"162 the shadow distance reaches both maps' far edge without fading and little past it (ground {reach:0.0}, unfaded {sharp:0.0}, distance {pipeline.shadowDistance:0.0})");
+                Check(sharp >= reach && sharp <= reach + 3, $"162 the shadow distance reaches every map's far edge without fading and little past it (ground {reach:0.0}, unfaded {sharp:0.0}, distance {pipeline.shadowDistance:0.0})");
                 var tileMeshes = maps.SelectMany(m => new[] { m.floorGroup, m.roadGroup }).Where(g => g).SelectMany(g => g.GetComponentsInChildren<MeshFilter>(true))
                     .Select(f => f.sharedMesh).Distinct().ToArray();
                 Check(tileMeshes.Length > 0 && tileMeshes.All(m => m && m.isReadable),
