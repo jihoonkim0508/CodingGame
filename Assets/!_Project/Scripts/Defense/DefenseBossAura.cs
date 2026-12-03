@@ -35,6 +35,8 @@ namespace CodingGame.Defense
         // the same frame.
         public const float DropAt = .95f, DropSeconds = .28f, LandAt = DropAt + DropSeconds, RoarAt = 1.8f, RoarSeconds = .6f,
             CameraBackAt = 2.75f, EntranceSeconds = 3.4f;
+        // How much bigger the roar swells it at its height (the camera's shot leaves it the room under the WARNING band).
+        public const float RoarSwell = .2f;
         const float Grow = 1.65f, DropHeight = 7, SquashSeconds = .28f, TurnDegrees = 420; // a second
         float enteredAt; bool landed, roared;
         Quaternion shownTurn, heading;
@@ -142,7 +144,7 @@ namespace CodingGame.Defense
             if (pace != shownPace) { shownPace = pace; foreach (var p in motes) { var main = p.main; main.simulationSpeed = pace; } }
             clock += Time.deltaTime * pace;
             float since = GameClock.Now - enteredAt, roar = Entrance ? Mathf.Clamp01((since - RoarAt) / RoarSeconds) : 0;
-            float swell = roar > 0 && roar < 1 ? 1 + .2f * Mathf.Sin(Mathf.PI * roar) : 1;
+            float swell = roar > 0 && roar < 1 ? 1 + RoarSwell * Mathf.Sin(Mathf.PI * roar) : 1;
             transform.localScale = Vector3.Scale(fullScale, Shape(since)) * swell;
             if (Entrance && !landed && since >= LandAt)
             {

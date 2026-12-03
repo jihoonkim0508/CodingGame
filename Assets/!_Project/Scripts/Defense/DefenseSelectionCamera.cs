@@ -83,20 +83,24 @@ namespace CodingGame.Defense
         }
 
         // ---- The boss's entrance shot (2026-12-03, '보스 등장씬이 확대가 되는데 그럼 ... 건물하고 너무 겹쳐서 보스가 눈에 안
-        // 들어와. 조금 떨어진 상태에서 애니메이션을 적용 시켜'): it was 13 units back along the player's own view, the boss big on
-        // screen, the gate it comes out of across it and the WARNING band over it. Now the way to look at it is worked out round
-        // it from the map (FrameBoss), the camera further back (the boss WideShare of the screen high, with the map round it),
-        // the boss low on the screen in the part the WARNING leaves clear (DefenseBossWarning.BossZone). It moves there in
-        // ShotMoveSeconds, then pushes in slowly along the same line (the boss stays where it is on screen, PushIn of the
-        // distance at the end) until the battle calls Restore at DefenseBossAura.CameraBackAt; the landing and the roar kick the
-        // lens narrower for a moment (Punch). On GameClock, as the entrance is.
+        // 들어와. 조금 떨어진 상태에서 애니메이션을 적용 시켜'): it was 13 units back along the player's own view, the boss in the
+        // middle of the screen, the gate it comes out of across it and the WARNING band over it. The first answer searched every
+        // way round the boss and framed it small: on stage 1 it looked at the boss from off the map's edge, the map in the
+        // bottom third and half the screen the empty grid, the boss a tenth of the screen high (the team's capture of 1-5, the
+        // same day). Now it looks from about the player's own way (FrameBoss), the boss WideShare of the screen high in the
+        // part the WARNING leaves clear (DefenseBossWarning.BossZone), no prop between the camera and it, the map filling the
+        // frame round it. It moves there in ShotMoveSeconds, then pushes in a little along the same line (the boss stays where
+        // it is on screen and grows to 1/PushIn, gently: its size should not jump about) until the battle calls Restore at
+        // DefenseBossAura.CameraBackAt; the landing and the roar kick the lens narrower for a moment (Punch). On GameClock, as
+        // the entrance is.
         public const float ShotMoveSeconds = .8f, ShotBackSeconds = .55f;
-        const float WideShare = .16f, PushIn = .84f, PunchSeconds = .8f;
+        const float WideShare = .28f, PushIn = .94f, PunchSeconds = .8f;
         Vector3 shotWide, shotClose;
         float pushSeconds, pushTime, punch, punchTime = -1;
-        public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts)
+        public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts, IReadOnlyList<Rect> floor)
         {
             Initialize();
+            SetFloor(floor, feet.y);
             var shot = FrameBoss(new Body(feet, height, radius), parts);
             var middle = feet + Vector3.up * (height * .5f);
             Begin(ShotMoveSeconds); focused = true;
@@ -122,54 +126,85 @@ namespace CodingGame.Defense
             battleCamera.fieldOfView = fov - kick;
         }
 
-        // The way to look at the boss: turned up to 105° either way from the player's heading (Turns) and pitched 40-78°
-        // (Pitches), each scored by how much of the boss (and a Margin round it) the map's parts cover on screen at the shot's
-        // start and at the end of its push-in (Covered), plus a little for turning from the player's heading (TurnCost) and
-        // for leaving their usual pitch (PitchCost). A part nearer than the boss is in the way and counts Front times; one
-        // behind it is backdrop and counts Behind times (the gate a boss comes out of stands right at its back on every map:
-        // behind it is the best there is). The cheapest way wins.
-        static readonly float[] Turns = { 0, 15, -15, 30, -30, 45, -45, 60, -60, 75, -75, 90, -90, 105, -105 }, Pitches = { 40, 50, 60, 70, 78 };
-        const float Front = 4, Behind = .35f, TurnCost = .3f, PitchCost = .15f, Margin = .2f;
+        // The way to look at the boss (the team, 2026-12-03: 'yaw within about ±35° of the home view, pitch close to the home
+        // pitch, +15° at most; only turn further if nothing in that range can see the boss clearly'): first turned up to
+        // NearTurns either way from the player's heading and up to NearRises steeper than they look (between ShotPitches),
+        // each with the boss slid up to MaxSlide of the screen's width off its middle, away from the map's middle (the view
+        // slides over the map: 'slide the aim point toward the map's centre, by up to about 25%'). Each is scored by how much
+        // of the boss the props in front of it hide (Hidden, HideCost), how much of the open screen shows no map (Filled,
+        // VoidCost), and a little for turning, tilting and sliding; the cheapest wins. Only if none of those sees more than
+        // 1 - Clear of the boss are the ways further round (FarTurns) and steeper (FarRises) tried too, dearer the further.
+        static readonly float[] NearTurns = { 0, 10, -10, 20, -20, 30, -30 }, NearRises = { 0, 5, 10, 15 },
+            FarTurns = { 45, -45, 60, -60, 75, -75, 90, -90, 105, -105 }, FarRises = { 25, 30 }, Slides = { 0, .0625f, .125f, .1875f, .25f };
+        static readonly Vector2 ShotPitches = new Vector2(35, 70);
+        const float NearTurn = 35, NearRise = 15, MaxSlide = .25f, Clear = .1f, Margin = .05f;
+        const float HideCost = 3, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
         View FrameBoss(Body boss, IReadOnlyList<Bounds> parts)
         {
             var lens = new Lens(homeFov, battleCamera.aspect, battleCamera.TryGetComponent(out DefenseCameraLensOffset offset) ? offset.Offset : Vector2.zero);
             var zone = DefenseBossWarning.BossZone(Screen.width, Screen.height);
+            var open = DefenseBossWarning.Open(Screen.width, Screen.height);
             var pieces = Pieces(parts, boss);
+            // Its box at the end of the push-in, swollen by the roar, stands in the zone: its middle half way up the room left.
+            float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
+            float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f;
             var forward = homeRotation * Vector3.forward;
             float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
-            float usual = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, 45, 60);
-            View best = default; float least = float.PositiveInfinity; bool any = false;
-            foreach (float turn in Turns) foreach (float pitch in Pitches)
+            float pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
+            View best = default; float least = float.PositiveInfinity; bool clear = false;
+            foreach (float turn in NearTurns) foreach (float rise in NearRises) Try(turn, rise);
+            if (!clear)
             {
-                var view = Aim(boss, Quaternion.Euler(pitch, yaw + turn, 0) * Vector3.forward, lens, zone);
-                var close = view; close.eye = boss.middle + (view.eye - boss.middle) * PushIn;
-                float cost = Mathf.Max(Covered(view, boss, pieces, lens), Covered(close, boss, pieces, lens)) +
-                    TurnCost * Sq(turn / 90) + PitchCost * Sq((pitch - usual) / 30);
-                if (!any || cost < least) { any = true; least = cost; best = view; }
+                foreach (float turn in FarTurns) foreach (float rise in NearRises) Try(turn, rise);
+                foreach (float turn in NearTurns) foreach (float rise in FarRises) Try(turn, rise);
+                foreach (float turn in FarTurns) foreach (float rise in FarRises) Try(turn, rise);
             }
             return best;
+
+            void Try(float turn, float rise)
+            {
+                var turned = Quaternion.Euler(Mathf.Min(pitch + rise, 82), yaw + turn, 0);
+                float bias = TurnCost * Sq(turn / NearTurn) + RiseCost * Sq(rise / NearRise);
+                // Which way the map's middle lies across the view from the boss: the boss slides the other way.
+                float across = Vector3.Dot(mapMiddle - boss.feet, turned * Vector3.right), away = Mathf.Abs(across) < .5f ? 0 : Mathf.Sign(across);
+                foreach (float slide in Slides)
+                {
+                    if (slide > 0 && away == 0) break;
+                    var view = Place(boss, turned, new Vector2(.5f - away * slide, middle), share, lens);
+                    var pushed = view; pushed.eye = boss.middle + (view.eye - boss.middle) * PushIn;
+                    float hidden = Mathf.Max(Hidden(view, boss, pieces, lens), Hidden(pushed, boss, pieces, lens));
+                    float cost = HideCost * hidden + VoidCost * (1 - Filled(view, lens, open)) + bias + SlideCost * slide / MaxSlide;
+                    clear |= hidden <= Clear;
+                    if (cost < least) { least = cost; best = view; }
+                }
+            }
         }
         static float Sq(float x) => x * x;
-        // The camera on the line dir through the boss's middle, tilted up so the boss stands a little under the middle of the
-        // clear part of the screen (the roar's swell grows up into the room over it), far enough back that it stands WideShare
-        // of the screen high: measured on screen and set again, a few times over.
-        static View Aim(Body boss, Vector3 dir, Lens lens, Vector2 zone)
+        // The camera turned to rotation, the boss's box share of the screen high with its middle at at (0-1 from the bottom
+        // left): on the line through the boss's middle that shows there, as far back as gives that height, measured on screen
+        // and set again a few times over (the box's middle is a little off its middle point's).
+        static View Place(Body boss, Quaternion rotation, Vector2 at, float share, Lens lens)
         {
-            float aim = Mathf.Lerp(zone.x, zone.y, .44f);
-            float slope = (2 * aim - 1 - 2 * lens.shift.y) * lens.tan; // the boss's middle in the view: up over ahead
-            float distance = boss.height / (WideShare * 2 * lens.tan);
+            var view = new View { right = rotation * Vector3.right, up = rotation * Vector3.up, forward = rotation * Vector3.forward };
+            var aim = at;
+            float depth = boss.height / (share * 2 * lens.tan);
             for (int i = 0; i < 3; i++)
             {
-                var rect = boss.Rect(View.Along(boss.middle - dir * distance, dir, slope), lens);
-                distance *= rect.height / WideShare;
-                slope -= (rect.center.y - aim) * 2 * lens.tan; // the box's middle on screen, a little off its middle point's
+                view.eye = boss.middle - view.Ray(aim, lens) * depth;
+                var rect = boss.Rect(view, lens);
+                depth *= rect.height / share;
+                aim -= rect.center - at;
             }
-            return View.Along(boss.middle - dir * distance, dir, slope);
+            view.eye = boss.middle - view.Ray(aim, lens) * depth;
+            return view;
         }
-        // How much of the boss, a Margin round it, the parts cover on screen from view: each part's outline (the hull of its
-        // box's corners) clipped to the boss's box, as a share of it, Front times for a part nearer than the boss's middle.
-        // A part reaching behind the camera is beside it, not between it and the boss: left out.
-        static float Covered(View view, Body boss, List<Bounds> pieces, Lens lens)
+        // How much of the boss (a Margin round it) props in front of it hide from view: each part's outline (the hull of its
+        // box's corners) clipped to the boss's box, as a share of it. Only a part between the camera and the boss counts (the
+        // team: 'treat props behind the boss as fine ... only props between the camera and the boss that hide the boss's body
+        // count'; stage 1's rack stands right behind its spawn): fully when its middle is the boss's reach nearer than the
+        // boss's, less the closer to level with it, not at all behind it. A part reaching behind the camera is beside it, not
+        // between it and the boss: left out.
+        static float Hidden(View view, Body boss, List<Bounds> pieces, Lens lens)
         {
             var rect = boss.Rect(view, lens);
             float pad = rect.height * Margin;
@@ -179,6 +214,8 @@ namespace CodingGame.Defense
             foreach (var b in pieces)
             {
                 if (b.Contains(view.eye)) return 100; // the camera inside a prop
+                float before = Mathf.Clamp01((depth - Vector3.Dot(b.center - view.eye, view.forward)) / boss.radius);
+                if (before <= 0) continue;
                 bool near = false; float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
                 for (int c = 0; c < 8 && !near; c++)
                 {
@@ -187,15 +224,48 @@ namespace CodingGame.Defense
                     x0 = Mathf.Min(x0, s.x); y0 = Mathf.Min(y0, s.y); x1 = Mathf.Max(x1, s.x); y1 = Mathf.Max(y1, s.y);
                 }
                 if (near || x1 <= rect.xMin || x0 >= rect.xMax || y1 <= rect.yMin || y0 >= rect.yMax) continue;
-                float covered = Clipped(rect);
-                if (covered <= 0) continue;
-                sum += covered / area * (Vector3.Dot(b.center - view.eye, view.forward) < depth ? Front : Behind);
+                sum += Clipped(rect) / area * before;
             }
             return sum;
         }
+        // The map's floor and road cells (DefenseBattle.ShotFloor), looked up by where they lie on a grid of their size; the
+        // ground they lie on (the boss's feet) and their middle.
+        readonly HashSet<Vector2Int> floorCells = new HashSet<Vector2Int>();
+        Vector2 floorOrigin; float floorSize = 1, groundY; Vector3 mapMiddle;
+        void SetFloor(IReadOnlyList<Rect> cells, float ground)
+        {
+            floorCells.Clear(); groundY = ground; mapMiddle = new Vector3(area.center.x, ground, area.center.z);
+            if (cells == null || cells.Count == 0) return;
+            floorOrigin = cells[0].min; floorSize = Mathf.Max(.01f, cells[0].width);
+            var sum = Vector2.zero;
+            foreach (var cell in cells) { floorCells.Add(Vector2Int.RoundToInt((cell.min - floorOrigin) / floorSize)); sum += cell.center; }
+            sum /= cells.Count; mapMiddle = new Vector3(sum.x, ground, sum.y);
+        }
+        // The share of the open screen (DefenseBossWarning.Open: under the raised band and, counted half, over it) that shows
+        // the map from view (the team: 'the map should fill the frame behind and around the boss, with no large empty void'):
+        // a grid of points on screen, each looked through to the ground and found on a floor cell or not.
+        float Filled(View view, Lens lens, Vector4 open)
+        {
+            if (floorCells.Count == 0) return 1;
+            float seen = 0, all = 0;
+            for (int row = 0; row < 7; row++)
+            {
+                bool under = row < 5; float weight = under ? 1 : .5f;
+                float y = under ? Mathf.Lerp(open.x, open.y, (row + .5f) / 5) : Mathf.Lerp(open.z, open.w, (row - 4.5f) / 2);
+                for (int column = 0; column < 12; column++)
+                {
+                    all += weight;
+                    var ray = view.Ray(new Vector2((column + .5f) / 12, y), lens);
+                    if (ray.y > -.01f) continue; // over the horizon
+                    var p = view.eye + ray * ((groundY - view.eye.y) / ray.y);
+                    if (floorCells.Contains(Vector2Int.FloorToInt((new Vector2(p.x, p.z) - floorOrigin) / floorSize))) seen += weight;
+                }
+            }
+            return seen / all;
+        }
         // The parts cut into pieces at most a unit across near the boss (a long panel half in front of it and half behind it
-        // counts as both), leaving out what lies flat on the floor and any part the boss stands inside (an outline drawn round
-        // a whole prop: the prop's own pieces count).
+        // counts for its front half alone), leaving out what lies flat on the floor and any part the boss stands inside (an
+        // outline drawn round a whole prop: the prop's own pieces count).
         static List<Bounds> Pieces(IReadOnlyList<Bounds> parts, Body boss)
         {
             var pieces = new List<Bounds>();
@@ -267,13 +337,18 @@ namespace CodingGame.Defense
         {
             public readonly Vector3 feet, middle; public readonly float height, radius;
             public Body(Vector3 feet, float height, float radius) { this.feet = feet; this.height = height; this.radius = radius; middle = feet + Vector3.up * (height * .5f); }
-            // Its box on screen (0-1 from the bottom left).
+            // Its box on screen (0-1 from the bottom left): its height, its reach either side across the view and half that
+            // ahead and behind (it faces the camera through its entrance, and its reach is mostly across: its arms). A box its
+            // reach every way stood much taller on screen than the boss looks from above (the team measured the boss a tenth of
+            // the screen high where that box was framed at .16).
             public Rect Rect(View view, Lens lens)
             {
+                var across = view.right; across.y = 0; across = across.normalized * radius;
+                var ahead = Vector3.Cross(across, Vector3.up).normalized * (radius * .5f);
                 float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
                 for (int c = 0; c < 8; c++)
                 {
-                    var s = view.Screen(feet + new Vector3((c & 1) == 0 ? -radius : radius, (c & 2) == 0 ? 0 : height, (c & 4) == 0 ? -radius : radius), lens);
+                    var s = view.Screen(feet + ((c & 1) == 0 ? -across : across) + ((c & 4) == 0 ? -ahead : ahead) + Vector3.up * ((c & 2) == 0 ? 0 : height), lens);
                     x0 = Mathf.Min(x0, s.x); y0 = Mathf.Min(y0, s.y); x1 = Mathf.Max(x1, s.x); y1 = Mathf.Max(y1, s.y);
                 }
                 return UnityEngine.Rect.MinMaxRect(x0, y0, x1, y1);
@@ -283,14 +358,9 @@ namespace CodingGame.Defense
         struct View
         {
             public Vector3 eye, right, up, forward;
-            // At eye, looking along dir tilted up so that dir is slope (up over ahead) in its view.
-            public static View Along(Vector3 eye, Vector3 dir, float slope)
-            {
-                var right = Vector3.Cross(Vector3.up, dir).normalized; var lift = Vector3.Cross(dir, right);
-                float tilt = Mathf.Atan(-slope);
-                var forward = dir * Mathf.Cos(tilt) + lift * Mathf.Sin(tilt);
-                return new View { eye = eye, right = right, forward = forward, up = Vector3.Cross(forward, right) };
-            }
+            // The way from the eye through a point on screen (0-1 from the bottom left, with the lens's shift), one unit ahead.
+            public Vector3 Ray(Vector2 at, Lens lens) =>
+                forward + right * ((2 * at.x - 1 - 2 * lens.shift.x) * lens.tan * lens.aspect) + up * ((2 * at.y - 1 - 2 * lens.shift.y) * lens.tan);
             // A point on screen (0-1 from the bottom left, as the camera draws it with the lens's shift) and its depth ahead.
             public Vector3 Screen(Vector3 world, Lens lens)
             {

@@ -31,6 +31,16 @@ namespace CodingGame.Defense
             float scale = Mathf.Sqrt(width / 1920f * (height / 1080f));
             return new Vector2(DeckHeight * scale / height, .5f + (BandRaise - BandHeight / 2) * scale / height);
         }
+        // The yellow-black bands' height (Bands, and the baked prefab's).
+        const float StripeHeight = 96;
+        // What of the screen the WARNING leaves open, as shares of its height from its bottom: over the bottom band and under
+        // the raised one (x-y), over the raised band and under the top one (z-w). The boss's shot fills it with the map
+        // (2026-12-03, the team's capture: half the screen was the empty grid round the map).
+        public static Vector4 Open(float width, float height)
+        {
+            float scale = Mathf.Sqrt(width / 1920f * (height / 1080f)) / height;
+            return new Vector4(StripeHeight * scale, .5f + (BandRaise - BandHeight / 2) * scale, .5f + (BandRaise + BandHeight / 2) * scale, 1 - StripeHeight * scale);
+        }
 
         static readonly Color Red = new Color(1, .18f, .22f), Yellow = new Color(1, .82f, .18f), Ink = new Color(.06f, .07f, .1f);
         [SerializeField, HideInInspector] RectTransform root;

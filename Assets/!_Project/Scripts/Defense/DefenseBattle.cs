@@ -428,6 +428,20 @@ namespace CodingGame.Defense
             }
             return parts;
         }
+        // The map's floor and road cells as squares on the ground (x-z, as MapTiles), for the boss's shot to fill the screen
+        // with the map rather than the grid round it (2026-12-03).
+        static List<UnityEngine.Rect> ShotFloor(CodingGame.Art.MapPainter.ModularMapRoot map)
+        {
+            var cells = new List<UnityEngine.Rect>();
+            if (!map) return cells;
+            foreach (var cell in map.floorCells.Concat(map.roadCells))
+            {
+                Vector3 a = map.transform.TransformPoint(new Vector3((cell.x - .5f) * map.cellSize, 0, (cell.z - .5f) * map.cellSize));
+                Vector3 b = map.transform.TransformPoint(new Vector3((cell.x + .5f) * map.cellSize, 0, (cell.z + .5f) * map.cellSize));
+                cells.Add(UnityEngine.Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)));
+            }
+            return cells;
+        }
         public void Restart()
         {
             if (!TutorialAllows("Battle.Restart") && !(Simulation != null && Simulation.Phase == BattlePhase.Defeat && TutorialAllows("Battle.ContinueCampaign"))) return;
@@ -1451,8 +1465,8 @@ namespace CodingGame.Defense
         }
         // The boss's entrance, standing at feet (2026-12-02; grander and seen from further off, 2026-12-03: '보스 등장 애니메이션인데
         // 조금 더 웅장하면 좋을 거 같아', '조금 떨어진 상태에서 애니메이션을 적용 시켜'). The battle holds for DefenseBossWarning.Seconds.
-        // The camera frames the boss clear of the map's props and the WARNING band (DefenseSelectionCamera.FocusBoss) and comes
-        // back at CameraBackAt; the effects and a rumble build up at the spawn (DefenseBattleFx.BossBuildUp) until the boss drops
+        // The camera frames the boss from about the player's own view, the map round it, clear of the props in front of it and
+        // of the WARNING band (DefenseSelectionCamera.FocusBoss, ShotParts, ShotFloor) and comes back at CameraBackAt; the effects and a rumble build up at the spawn (DefenseBattleFx.BossBuildUp) until the boss drops
         // in; its landing slams (rings, dust, a thud, the lens kicked) and its roar rolls out (a ring, a red pulse, the layered
         // roar, the lens kicked harder), on DefenseBossAura's beats.
         void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
@@ -1463,7 +1477,7 @@ namespace CodingGame.Defense
             bossEntranceStarted = true; bossCameraRestored = false;
             bossCameraRestoreAt = GameClock.Now + DefenseBossAura.CameraBackAt;
             bossEntranceUntil = GameClock.Now + DefenseBossWarning.Seconds;
-            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map));
+            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map), ShotFloor(routes[0].Map));
             fx.BossBuildUp(feet);
             PlaySound("boss-rumble");
         }
