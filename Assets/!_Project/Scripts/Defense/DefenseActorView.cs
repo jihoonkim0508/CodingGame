@@ -163,14 +163,6 @@ namespace CodingGame.Defense
         public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera)
         {
             double time = sim.Time; knocked = !bot.Holding(time);
-            int held = 0; bool pressed = false; float reach = bot.Spec.blockRadius * bot.Spec.blockRadius;
-            foreach (var e in sim.Enemies)
-            {
-                if (!e.Active) continue;
-                if (e.BlockedBy == bot.Id) held++;
-                else if (e.Boss && System.Numerics.Vector2.DistanceSquared(e.Position, bot.Position) <= reach) pressed = true;
-            }
-            ShowShield(!knocked && (held > 0 || pressed));
             // On the hold zone's near edge, under the robot: the code hologram stands over its head.
             var near = camera.transform.forward; near.y = 0; near = near.sqrMagnitude > 1e-4f ? near.normalized : Vector3.forward;
             var gauge = transform.position - near * (bot.Spec.blockRadius * .8f) + Vector3.up * .1f;
@@ -187,35 +179,7 @@ namespace CodingGame.Defense
             }
             head.localPosition = headRest - head.localRotation * Vector3.forward * (.55f * Mathf.Sqrt(push));
         }
-        // While it guards (DefenseSimulation.Guard: someone held at its shield, or a boss pressing on it, wears the guard down),
-        // an energy shield round the model (2026-11-30, patch.gg's CC0 Energy Shield, Resources/Effects/Robots/GuardShield):
-        // sized to the model, sunk into the ground so its edge glows there, faded in and out on the battle's clock.
-        Renderer shield; MaterialPropertyBlock shieldFade; float shieldShown;
-        static readonly int FadeId = Shader.PropertyToID("_Fade");
-        const float ShieldFadeSeconds = .25f;
-        void ShowShield(bool guarding)
-        {
-            if (!shield)
-            {
-                var look = guarding ? Resources.Load<Material>("Effects/Robots/GuardShield") : null;
-                if (!look) return;
-                var box = body.bounds; float across = Mathf.Max(box.size.x, box.size.z) * 1.15f;
-                var bubble = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                DestroyImmediate(bubble.GetComponent<Collider>()); // now: nothing may pick the shield this frame
-                bubble.name = "Guard shield"; bubble.layer = gameObject.layer;
-                bubble.transform.SetParent(transform, false);
-                // Round the body, the robot's spot (where the rules hold the road from), not the whole model's box: the shield and
-                // the arm held out pulled that off to one side (2026-12-03, the user).
-                bubble.transform.position = new Vector3(transform.position.x, box.min.y + box.size.y * .4f, transform.position.z);
-                bubble.transform.localScale = new Vector3(across, box.size.y * 1.25f, across) / Mathf.Max(.01f, transform.lossyScale.x);
-                shield = bubble.GetComponent<Renderer>(); shield.sharedMaterial = look;
-                shield.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; shield.receiveShadows = false;
-                shieldFade = new MaterialPropertyBlock();
-            }
-            shieldShown = Mathf.MoveTowards(shieldShown, guarding ? 1 : 0, Time.deltaTime / ShieldFadeSeconds);
-            shield.gameObject.SetActive(shieldShown > 0);
-            shieldFade.SetFloat(FadeId, shieldShown); shield.SetPropertyBlock(shieldFade);
-        }
+        // No energy shield round it while it guards (removed 2026-12-03, the user: '탱커로봇 보호막 이펙트 빼').
         public void SyncEnemy(EnemyState enemy, double time, Vector3 position, Quaternion viewRotation)
         {
             // Faces the way it walks (the monster model has a walk cycle).
@@ -603,7 +567,6 @@ namespace CodingGame.Defense
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
             if (knockLabel) { knockLabel.enabled = false; head.localPosition = headRest; knocked = false; }
-            if (shield) { shieldShown = 0; shield.gameObject.SetActive(false); }
             healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }
             // An enemy's view (the battle's pool): the next one is unborn, without the last one's shield, marker, mirror or tint.
