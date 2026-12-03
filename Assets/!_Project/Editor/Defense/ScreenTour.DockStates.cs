@@ -9,10 +9,11 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace CodingGame.Defense.Editor
 {
-    // The robot dock in each of its states (2-1: nothing chosen, 전투 시작 with no robot, placing, cancelled, placed, moving,
-    // move cancelled, at the robot limit, in battle; 1-1's lesson), the screen's bottom 300 rows. The dock's rect and the
-    // battle's status logged as "[Dock]". Report/2026-12-02_로봇 편성 패널 글자 없앰 - 전|후 NN 상태.png ("전" while DeckView
-    // still has its notice line). Batchmode without -nographics:
+    // The robot dock in each of its states (2-1: nothing chosen, its strip clicked while preparing (it stays up, 2026-12-03),
+    // 전투 시작 with no robot, placing, cancelled, placed, moving, move cancelled, at the robot limit, in battle; 1-1's lesson),
+    // the screen's bottom 300 rows. The dock's rect, open or closed, and the battle's status logged as "[Dock]".
+    // Report/2026-12-02_로봇 편성 패널 글자 없앰 - 전|후 NN 상태.png ("전" while DeckView still has its notice line). Batchmode
+    // without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunDockStates -logFile dock.log
     public static partial class ScreenTour
     {
@@ -35,6 +36,11 @@ namespace CodingGame.Defense.Editor
             System.Numerics.Vector2[] Spots() => (from along in new[] { .3f, .55f, .8f, .42f, .65f, .2f, .9f } from side in Enumerable.Range(8, 16) from sign in new[] { -1, 1 }
                                                   select Beside(road, along, side * .25f * sign)).Where(s => sim.PlacementError(stats, s) == null).ToArray();
             yield return DockShot("01 아무것도 안 고름");
+            // The header strip clicked before 전투 시작 (2026-12-03, '전투시작 전에 하단 바가 내려가지 않게'): the dock stays up.
+            var strip = Object.FindFirstObjectByType<DefensePlacementDock>().transform.Find("Dock handle");
+            if (strip) UnityEngine.EventSystems.ExecuteEvents.Execute(strip.gameObject, new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current),
+                UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+            yield return DockShot("01b 준비 중 띠 누름");
             battle.RequestStartBattle();
             yield return DockShot("02 로봇 없이 전투 시작 누름");
             Object.FindFirstObjectByType<DefensePlayerHUD>().CloseConfirm(); // its warning (robots left) answered 취소
@@ -87,7 +93,7 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(.8);
             var dock = Object.FindFirstObjectByType<DefensePlacementDock>();
             string phase = typeof(DeckView).GetField("notice", BindingFlags.NonPublic | BindingFlags.Instance) != null ? "전" : "후";
-            Debug.Log($"[Dock] {phase} {state}: dock {(dock ? R((RectTransform)dock.transform) : "-")}, status \"{DevTest.Battle.StatusMessage}\"");
+            Debug.Log($"[Dock] {phase} {state}: dock {(dock ? R((RectTransform)dock.transform) + (dock.IsOpen ? " open" : " closed") + (dock.Collapsible ? "" : " held up") : "-")}, status \"{DevTest.Battle.StatusMessage}\"");
             yield return Shot("dock");
             string full = Path.Combine(folder, $"{shot:00}_dock.png");
             if (!File.Exists(full)) yield break;

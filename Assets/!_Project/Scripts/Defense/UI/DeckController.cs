@@ -36,7 +36,8 @@ namespace CodingGame.Defense
         readonly List<int> playIds = new List<int>();
         int playShown;
         (int, int, bool) shownPlaced = (-1, -1, false);
-        // The dock slides down when a wave starts and back up when it ends (2026-12-02); its header strip toggles it between.
+        // The dock slides down when a wave starts and back up when it ends (2026-12-02); its header strip toggles it while the wave
+        // runs or is paused. Outside a wave it stays up, its strip inert (2026-12-03, '전투시작 전에 하단 바가 내려가지 않게').
         DefensePlacementDock dock;
         bool waveOn;
 
@@ -60,6 +61,9 @@ namespace CodingGame.Defense
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !view) return;
             bool running = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
+            // Every frame, before the dock's own LateUpdate (it runs at 200): right on the first frame the HUD shows again after
+            // the code editor or F1 hid it, and after a new session (retry, restart, the next stage).
+            if (dock) dock.Collapsible = running;
             if (running != waveOn) { waveOn = running; if (dock) dock.Open(!running); }
             // The tank's limit only once it is in the game (탱커 from 2-6). Strings only when a number changes.
             var placed = (sim.Robots.Count, sim.Setup.RobotLimit, sim.RobotUnlocked(RobotRole.Tank));
