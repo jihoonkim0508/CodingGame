@@ -36,10 +36,16 @@ namespace CodingGame.Defense.Editor
             menu.StartButton.onClick.Invoke();
             yield return Seconds(.6);
             if (!ask.IsShowing) { Debug.LogError("[Experience] 게임 시작 did not ask"); failed = true; yield break; }
+            if (ask.Picked != -1 || ask.StartButton.interactable) { Debug.LogError("[Experience] a card is picked or 시작하기 is open before any click"); failed = true; }
+            yield return Seconds(.3);
+            yield return Report("코딩 경험 선택 - 처음 화면");
+            // A card click only picks it; 시작하기 answers.
+            ask.Level(1).onClick.Invoke();
             ask.BlockCoding.isOn = true;
             yield return Seconds(.3);
-            yield return Report("개발 경험 묻기 화면");
-            ask.Level(1).onClick.Invoke();
+            if (ask.Picked != 1 || !ask.StartButton.interactable || !ask.IsShowing) { Debug.LogError("[Experience] the card click did not just pick level 1"); failed = true; }
+            yield return Report("코딩 경험 선택 - 카드 고름");
+            ask.StartButton.onClick.Invoke();
             yield return Until(() => UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameFlow.StageScene, 20);
             Debug.Log($"[Experience] answer kept: level {StageProgress.Experience}, block coding {StageProgress.BlockCoding}, now in {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}");
             if (StageProgress.Experience != 1 || !StageProgress.BlockCoding) failed = true;
