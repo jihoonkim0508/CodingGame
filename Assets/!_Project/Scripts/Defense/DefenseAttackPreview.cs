@@ -103,7 +103,8 @@ namespace CodingGame.Defense
             HidePreview();
             selected = robot;
             RefreshStats();
-            cameraControl.ResetView();
+            // The view opens on the robot with its whole range ring in the picture (the user, 2026-12-03: the old default was too close).
+            cameraControl.ResetView(World(DemoPoint(robot.Spec)), robot.Range);
             if (!previewTexture)
             {
                 // 2x MSAA: the preview is a 640x720 picture in a panel; 4x cost twice the memory and fill for no visible gain.
@@ -135,8 +136,8 @@ namespace CodingGame.Defense
             bool approach = live.Setup.Stage == 2 && live.WaveIndex == 2;
             // One normal enemy for the shooter and for the break waves (3-1's lesson, 3-2's free play on its code): in a crowd
             // the player could not tell which enemy the code picked (the user, 2026-11-19). It starts in the picture, as the
-            // crowd did (the shooter's range runs past the picture's edge, so one walking in from beyond it was shot out of
-            // sight). 2-5 and 3-3 keep theirs: they teach the next enemy and the enemy's kind.
+            // crowd did (the shooter's range ran past the picture's edge at the old, closer view, so one walking in from beyond
+            // it was shot out of sight). 2-5 and 3-3 keep theirs: they teach the next enemy and the enemy's kind.
             int wave = live.WaveIndex + 1, at = live.Setup.Stage;
             bool breakLesson = at == 3 && (wave == 1 || wave == 2);
             bool single = breakLesson || selected.Spec.role == RobotRole.Ranged && !(at == 2 && wave == 5 || at == 3 && wave == 3);
@@ -164,8 +165,7 @@ namespace CodingGame.Defense
             };
             CopyRules(setup);
             simulation = new DefenseSimulation(setup);
-            var point = selected.Spec.role == RobotRole.Tank ? new Point(0, 0) : new Point(0, 1.8f); // the tank stands on the road (PlacementError)
-            var bot = simulation.Place(selected.Spec.Copy(), selected.DefinitionIndex, point, out var error);
+            var bot = simulation.Place(selected.Spec.Copy(), selected.DefinitionIndex, DemoPoint(selected.Spec), out var error);
             if (bot == null) throw new InvalidOperationException(error);
             bot.Level = selected.Level;
             bot.Health = selected.Health; // a robot hurt in an earlier wave starts hurt here too
@@ -178,6 +178,8 @@ namespace CodingGame.Defense
             rangeRing.Show(World(bot.Position), bot.Range, battle.RobotDefinition(bot.DefinitionIndex).color);
             simulation.Start();
         }
+        // Where the demo robot stands, which the camera opens on: the tank on the road (PlacementError), the others 1.8 off it.
+        static Point DemoPoint(RobotSpec spec) => spec.role == RobotRole.Tank ? new Point(0, 0) : new Point(0, 1.8f);
         // The preview restarts on every code change and made and destroyed its robot and enemies each time; their views now
         // wait switched off for the next one, a stack per prefab.
         readonly Dictionary<DefenseActorView, Stack<DefenseActorView>> spareViews = new Dictionary<DefenseActorView, Stack<DefenseActorView>>();
