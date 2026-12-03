@@ -19,6 +19,8 @@ namespace CodingGame
         // Code block faces by palette tab (제어 blue, 명령 red, 값 yellow, 논리 purple), and the same on the tabs: their dots and the
         // chosen tab's fill (ink text reads on each). A block's face goes by its shape (CommandBlockView.RefreshShape).
         public static readonly Color[] BlockCategories = { new Color(.27f, .72f, .9f), new Color(.97f, .43f, .57f), new Color(1f, .76f, .3f), new Color(.73f, .53f, .94f) };
+        // The robot's own def card (the function the game calls): the placed def cards' green turned red, same saturation and brightness.
+        public static readonly Color MainDef = new Color(.75f, .2f, .22f);
         // Rich-text colours that read on paper.
         public const string InkHex = "#262A3E", MutedHex = "#6B7085", CodeHex = "#1971C2", GoodHex = "#2B8A3E", WarnHex = "#E8590C",
             DangerHex = "#E03131", GoldHex = "#A35C00", KeywordHex = "#D6336C", CalmHex = "#0C8A73";

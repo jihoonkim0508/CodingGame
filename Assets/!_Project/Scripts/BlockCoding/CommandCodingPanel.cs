@@ -276,6 +276,7 @@ namespace CodingGame.BlockCoding
             if (!defBlock) return;
             defBlock.Configure(BlockSlotKind.Statement, true, true);
             defBlock.Card = true;
+            defBlock.color = UITheme.MainDef; // placed def cards (CommandBlockView) keep the prefab's green
             defBlock.HeaderHeight = DefHeader;
             titleBar = (RectTransform)functionName.transform.parent;
             defWord = titleBar.Find("Def")?.GetComponent<TMP_Text>();
