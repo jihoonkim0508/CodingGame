@@ -738,6 +738,8 @@ namespace CodingGame.Defense.Editor
                     var p = new System.Numerics.Vector2(x, z);
                     if (sim.PlacementError(spec, p) == null) candidates.Add(p);
                 }
+            // The tank stands on the road: its middle line too, as the grid may miss a narrow road.
+            if (spec.role == RobotRole.Tank) candidates.AddRange(samples.Where(q => sim.PlacementError(spec, q) == null));
             // A tank stands where its shield holds the road the other robots cover most (as the 2-6 lines tell the player).
             float Score(System.Numerics.Vector2 p) => spec.role != RobotRole.Tank ? samples.Count(q => System.Numerics.Vector2.Distance(p, q) <= spec.range) :
                 samples.Where(q => System.Numerics.Vector2.Distance(p, q) <= spec.blockRadius)
