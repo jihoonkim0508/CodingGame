@@ -486,6 +486,7 @@ namespace CodingGame.Defense
             if (pulsePart && sinceCast < .5f) pulsePart.localScale *= 1 + .7f * Mathf.Sin(Mathf.PI * sinceCast / .5f);
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
             if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); SlideHead(); }
+            if (selected) PulseSelected();
         }
         Vector3[] partScales;
         // Animation speed follows the battle clock: 0 while paused, 2-3 at 2x/3x.
@@ -517,6 +518,36 @@ namespace CodingGame.Defense
             // Set only when it changes (13차 134): this ran for every actor every frame.
             if (tint == shownTint) return;
             shownTint = tint; colors.SetColor(BaseColorId, tint); body.SetPropertyBlock(colors);
+        }
+        // The robot whose menu is up glows (2026-12-03, the user on robots standing close round an open menu: "로봇 선택했을 때
+        // 로봇 지금 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"; DeckController turns it on and off with the
+        // menu): its ink outline (Character Surface's outline pass, 1.8 px) turns gold and beats at 1.6 Hz, 3.2 to 6 px wide,
+        // near white at the top of each beat (past the battle's bloom threshold, 1.2, so a soft halo swells with it), and the
+        // body's edge light rises with it. Through the tint's property block, so no material is copied; on unscaled time, so it
+        // beats the same while paused, at 2x/3x and behind the Esc menu.
+        bool selected; float selectedAt;
+        const float SelectedHz = 1.6f, SelectedWidth = 3.2f, SelectedSwell = 2.8f;
+        static readonly Color SelectedGold = new Color(1, .76f, .16f), SelectedPeak = new Color(2.3f, 1.9f, .8f);
+        static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth"), OutlineColorId = Shader.PropertyToID("_OutlineColor"),
+            RimStrengthId = Shader.PropertyToID("_RimStrength");
+        public void ShowSelected(bool on)
+        {
+            if (on == selected) return;
+            selected = on; selectedAt = Time.unscaledTime;
+            if (on) { PulseSelected(); return; }
+            // Off at once: the block holds the tint alone again, as every other robot's does.
+            colors.Clear();
+            if (shownTint.r >= 0) colors.SetColor(BaseColorId, shownTint);
+            body.SetPropertyBlock(colors);
+        }
+        void PulseSelected()
+        {
+            // A beat's top first: brightest and widest the moment it is clicked.
+            float beat = .5f + .5f * Mathf.Cos((Time.unscaledTime - selectedAt) * SelectedHz * 2 * Mathf.PI);
+            colors.SetFloat(OutlineWidthId, SelectedWidth + SelectedSwell * beat);
+            colors.SetColor(OutlineColorId, Color.Lerp(SelectedGold, SelectedPeak, beat));
+            colors.SetFloat(RimStrengthId, Mathf.Lerp(.25f, .55f, beat));
+            body.SetPropertyBlock(colors);
         }
         // Called on every attack (slash, launch, ranged shot); strikeSeconds: a slash's time until its damage lands.
         public void AimAt(Vector3 target, float strikeSeconds = 0)
@@ -590,6 +621,7 @@ namespace CodingGame.Defense
         // ahead, the animator back at its first state.
         public void Recycle()
         {
+            ShowSelected(false);
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
             if (knockLabel) { knockLabel.enabled = false; knocked = false; }
