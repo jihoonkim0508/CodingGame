@@ -26,11 +26,13 @@ namespace CodingGame.Art.StageSelection.Editor
             {
                 var scene=EditorSceneManager.OpenScene(StageSelectionScene.Path);
                 var world=scene.GetRootGameObjects().First(g=>g.name=="Stage Selection World");
+                // The scene's own island 4 (StageFourIsland) gives way to each option in turn.
+                foreach(var own in world.GetComponentsInChildren<StageIslandView>().Where(v=>v.stageNumber==4).ToArray())Object.DestroyImmediate(own.gameObject);
                 var views=world.GetComponentsInChildren<StageIslandView>().OrderBy(v=>v.stageNumber).ToArray();
                 // Four islands keep the 7.2 spacing and the up/down zigzag.
                 var positions=new[]{new Vector3(-10.8f,.85f,0),new Vector3(-3.6f,.85f,.8f),new Vector3(3.6f,.85f,0),new Vector3(10.8f,.85f,.8f)};
                 for(int i=0;i<3;i++)views[i].transform.localPosition=positions[i];
-                var bridges=world.transform.Find("Connecting Circuit Walkways");var first=bridges.GetChild(0).gameObject;Object.Instantiate(first,bridges);
+                var bridges=world.transform.Find("Connecting Circuit Walkways");var first=bridges.GetChild(0).gameObject;if(bridges.childCount<3)Object.Instantiate(first,bridges);
                 for(int b=0;b<3;b++)
                 {
                     Vector3 from=positions[b]+new Vector3(2.55f,0,-1.15f),to=positions[b+1]+new Vector3(-2.55f,0,-1.15f),delta=to-from;var t=bridges.GetChild(b);

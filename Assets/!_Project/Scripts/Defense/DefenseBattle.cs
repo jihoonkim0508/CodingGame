@@ -67,10 +67,8 @@ namespace CodingGame.Defense
         public const int PrototypeLastStage = 4;
         public bool PrototypeEnded => Simulation != null && Simulation.Phase == BattlePhase.Victory && stage >= PrototypeLastStage;
         public bool FromStageMap => StageMap.StageProgress.SelectedStage > 0;
-        // The stage map has three islands: Stage 4 has none yet, so a Stage 3 won from the map goes on to it here.
-        // ponytail: when the map gets a fourth island, set MapStages to 4 and Stage 4 starts from the map like the others.
-        public const int MapStages = 3;
-        public bool ReturnsToMap => PrototypeEnded || FromStageMap && !(Simulation != null && Simulation.CanAdvanceStage && stage >= MapStages);
+        // Every stage has its island on the map, so a stage won from the map goes back there (the next island opens there).
+        public bool ReturnsToMap => PrototypeEnded || FromStageMap;
         public RobotDefinition RobotDefinition(int index) => robots[index];
         public IReadOnlyList<RobotDefinition> RobotDefinitions => robots;
         [Header("Authored HUD")]

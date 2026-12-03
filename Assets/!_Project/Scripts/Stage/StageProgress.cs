@@ -14,7 +14,8 @@ namespace CodingGame.StageMap
         // Stage number the map handed to the Defense scene; 0 when Defense was opened directly.
         public static int SelectedStage;
         // The islands' names (the map's StageIslandView titles), for the battle HUD.
-        static readonly string[] Titles = { "개발자의 작업실", "데이터 분기 구역", "자동화 생산 공장" };
+        // Island 4's title also picks which stage 4 island option the map shows (StageFourIsland, StageSelectionModels.StageFourTitles).
+        static readonly string[] Titles = { "개발자의 작업실", "데이터 분기 구역", "자동화 생산 공장", "큐 물류 센터" };
         public static string Title(int number) => number >= 1 && number <= Titles.Length ? Titles[number - 1] : "";
         // The player's coding experience, asked after the title (TitleExperienceUI) and kept with the progress: -1 not asked yet
         // (a new launch or a reset asks again), 0 코딩은 처음, 1 변수·조건문·반복문, 2 기본 문법, 3 감히 날 평가하려해?;
@@ -64,7 +65,7 @@ namespace CodingGame.StageMap
         }
 
         // A first clear's purification and unlock wait for the map. The first one since the map last looked keeps its place: a
-        // later clear before the map is back (stage 3 runs on into stage 4, which has no island) does not overwrite it.
+        // later clear before the map is back (a battle that ran on into the next stage) does not overwrite it.
         static void QueueForMap(int number)
         {
             if (IsCleared(number) || PendingPurification != 0) return;
