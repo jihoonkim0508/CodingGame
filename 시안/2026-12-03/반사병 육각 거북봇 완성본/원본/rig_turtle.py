@@ -22,22 +22,23 @@ SPEED = 1.2 / (1.27 / 1.55)        # Reflector speed 1.2 world units/s, in desig
 CYCLE = 1 / 3                      # walk cycle (s): 9 cycles in the 3 s walk
 DUTY = 0.5                         # diagonal pairs, each foot planted half the cycle
 REACH = SPEED * DUTY * CYCLE / 2   # foot travel either side of rest so planted feet don't slide
-LIFT = 0.05
+LIFT = 0.04
 WALK_T, CURL_T, UNCURL_T, PERIOD = 3.0, 0.25, 0.3, 5.0
 DROP = 0.22                        # the shell's rim comes down to the ground
-HEAD_IN, TAIL_IN = 0.40, 0.20
+HEAD_IN, TAIL_IN = 0.45, 0.20
 SHIELD_C = Vector((0, 0.06, 0.3))
 
 LEGS = {}
 for sx in (1, -1):
     for sy in (1, -1):
         k = ('F' if sy < 0 else 'B') + ('L' if sx > 0 else 'R')
-        LEGS[k] = dict(sx=sx, sy=sy, hip=Vector((sx * 0.47, sy * 0.41, 0.25)), foot=Vector((sx * 0.56, sy * 0.48, 0.07)),
-                       tuck=Vector((-sx * 0.16, -sy * 0.14, 0.26)), phase=0.0 if k in ('FL', 'BR') else 0.5)
+        LEGS[k] = dict(sx=sx, sy=sy, hip=Vector((sx * HT.HIP[0], sy * HT.HIP[1], HT.HIP[2])),
+                       foot=Vector((sx * 0.56, sy * 0.48, 0.07)),
+                       tuck=Vector((-sx * 0.14, -sy * 0.12, 0.03)), phase=0.0 if k in ('FL', 'BR') else 0.5)
 
 BONES = [('Root', (0, 0, 0), (0, 0, 0.1), None),
          ('Body', tuple(HT.C0), (0, 0.06, 0.62), 'Root'),
-         ('Head', (0, -0.58, 0.27), (0, -0.86, 0.3), 'Body'),
+         ('Head', HT.NECK[0], HT.HEAD_AT, 'Body'),
          ('Tail', (0, 0.72, 0.23), (0, 0.98, 0.18), 'Body'),
          ('Shield', tuple(SHIELD_C), (0, 0.06, 0.6), 'Root')]
 for k, L in LEGS.items():
@@ -129,11 +130,14 @@ def deltas(t, a, c, s):
         else:                                          # swing: forward again, lifted
             w = (u - DUTY) / (1 - DUTY)
             dy, lift = REACH - 2 * REACH * smooth(w), LIFT * math.sin(math.pi * w)
-        leg_len = (L['hip'] - L['foot']).length
-        th = math.asin(max(-0.95, min(0.95, dy * a / leg_len)))
-        leg = body @ Tr(*(L['tuck'] * c)) @ Tr(z=lift * a) @ about(L['hip'], Matrix.Rotation(th, 4, 'X'))
+        # the leg sweeps about its root (a yaw, as a turtle rows its legs) so the foot goes dy along the body
+        off = L['foot'] - L['hip']; rh = off.xy.length; beta = math.atan2(off.y, off.x)
+        v = max(-0.999, min(0.999, (off.y + dy * a) / rh))
+        phi = min((math.asin(v) - beta, math.pi - math.asin(v) - beta), key=lambda x: abs((x + math.pi) % (2 * math.pi) - math.pi))
+        phi = (phi + math.pi) % (2 * math.pi) - math.pi
+        leg = body @ Tr(*(L['tuck'] * c)) @ Tr(z=lift * a) @ about(L['hip'], Matrix.Rotation(phi, 4, 'Z'))
         D[f'Leg_{k}'] = leg
-        D[f'Foot_{k}'] = leg @ about(L['foot'], Matrix.Rotation(-th, 4, 'X'))   # the pad stays level
+        D[f'Foot_{k}'] = leg
     return D
 
 
@@ -190,6 +194,34 @@ def closeup_cam(res=900):
     return res / 3.3
 
 
+def check(mesh):
+    """Leg, foot and neck vertices against the shell: above the rim's underside (z 0.235 in the body's frame) a vertex
+    must be inside the shell (ellipsoid value < 0.95) or under the ground. Returns the worst cases per clip."""
+    groups = {g.index: g.name for g in mesh.vertex_groups}
+    pts = []
+    for v in mesh.data.vertices:
+        b = groups[max(v.groups, key=lambda g: g.weight).group]
+        if b.startswith(('Leg_', 'Foot_')) or (b == 'Head' and v.co.y > -0.72):
+            pts.append((b, v.co.copy()))
+    clips = {'Walk': [(t / FPS, 1.0, 0.0, 0.0) for t in range(int(CYCLE * FPS) + 1)],
+             'Curl/Uncurl': [(0.0, 0.0, smooth(i / 15), smooth(i / 15)) for i in range(16)],
+             'Stop': [(WALK_T, 1 - smooth(i / 8), 0.0, 0.0) for i in range(9)]}
+    out = {}
+    for name, states in clips.items():
+        bad, worst = 0, 0.0
+        for st in states:
+            D = deltas(*st); Binv = D['Body'].inverted()
+            for b, co in pts:
+                w = D[b] @ co
+                if w.z < 0: continue
+                pb = Binv @ w
+                if pb.z < 0.235: continue
+                e = sum(((pb[i] - HT.C0[i]) / HT.R0[i]) ** 2 for i in range(3))
+                if e >= 0.95: bad += 1; worst = max(worst, e); out.setdefault('who', set()).add(b)
+        out[name] = (bad, round(worst, 3))
+    return out
+
+
 args = sys.argv[sys.argv.index('--') + 1:]
 mode, out = args[0], args[1]
 
@@ -205,6 +237,24 @@ if mode == 'blend':
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     json.dump(info, open(os.path.splitext(out)[0] + '.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print('INFO', json.dumps(info, ensure_ascii=False))
+
+elif mode == 'check':
+    T.reset(); ob, info = build(with_hull=False)
+    print('CHECK', check(bpy.data.objects['ReflectorTurtle']), info['tris'])
+
+elif mode == 'sheet':
+    # every 2nd walk frame and the curl, from the close-up angle and from the side (orthographic)
+    T.reset(); ob, info = build()
+    T.begin('g', 1.0)
+    T.rbox('floor', (14, 14, 0.02), (0, 0, -0.01), T.flat((240, 235, 226)), r=0.005, seg=1, outline=False)
+    os.makedirs(out, exist_ok=True)
+    states = [('w%02d' % f, (f / FPS, 1.0, 0.0, 0.0)) for f in range(0, int(CYCLE * FPS), 2)] +              [('c%02d' % i, (0.0, 0.0, smooth(i / 15), smooth(i / 15))) for i in range(0, 16, 3)]
+    for view, (el, az) in (('q', (25, 35)), ('s', (8, 90))):
+        T.ortho(el, az, (0, -0.1, 0.35), 2.4, (700, 700)); bpy.context.scene.eevee.taa_render_samples = 16
+        T.set_line(2.0 / (700 / 2.4))
+        for tag, st in states:
+            pose(ob, deltas(*st)); bpy.context.view_layer.update()
+            T.render(os.path.join(out, f'{view}_{tag}.png'))
 
 elif mode == 'closeup' or mode == 'still':
     T.reset()

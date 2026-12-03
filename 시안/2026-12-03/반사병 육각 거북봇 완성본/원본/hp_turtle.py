@@ -15,6 +15,9 @@ WHITE, LGREY, MGREY, CHAR = (246, 246, 246), (174, 174, 174), (108, 108, 108), (
 AMBER, EYE = (255, 150, 30), (255, 236, 170)
 TAN, SPIKE = (255, 196, 120), (240, 160, 70)
 C0, R0 = Vector((0, 0.06, 0.32)), Vector((0.66, 0.76, 0.5))     # the shell ellipsoid
+HEAD_AT = (0, -0.91, 0.26)                                        # head centre, just in front of the rim
+NECK = ((0, -0.32, 0.10), (0, -0.84, 0.15))                       # under the belly -> into the head's back
+HIP = (0.28, 0.24, 0.17)                                          # leg roots inside the belly, under the rim
 PLATE_H = 0.03                                                    # plate top above the shell
 
 
@@ -239,13 +242,14 @@ def turtle(at=(0, 0, 0), yaw=0.0, reflect=False):
     # head: the draft's wedge, edges rounded
     head = [(sx * 0.21, y, z) for sx in (1, -1) for y, z in ((-0.15, -0.17), (-0.15, 0.19), (0.15, -0.2), (0.15, 0.17))] + \
            [(0, -0.17, 0.08)]
-    rounded_hull('head', head, (0, -0.86, 0.3), W, 0.045, seg=4)
-    rounded_hull('visor', box_pts(0.38, 0.07, 0.09), (0, -1.025, 0.33), A, 0.028, seg=4, rot=(-15, 0, 0))
-    eye_slits((0, -1.06, 0.335), (-15, 0, 0), 0.09)
-    limb('neck', (0, -0.58, 0.27), (0, -0.74, 0.28), [(0.12, 0), (0.12, 0.7), (0.11, 1.0)], C, 28)
+    rounded_hull('head', head, HEAD_AT, W, 0.045, seg=4)
+    rounded_hull('visor', box_pts(0.38, 0.07, 0.09), tuple(Vector(HEAD_AT) + Vector((0, -0.165, 0.03))), A, 0.028, seg=4, rot=(-15, 0, 0))
+    eye_slits(tuple(Vector(HEAD_AT) + Vector((0, -0.2, 0.035))), (-15, 0, 0), 0.09)
+    # the neck comes out from under the front rim (kept below it) and runs up into the back of the head
+    limb('neck', NECK[0], NECK[1], [(0.1, 0), (0.1, 0.6), (0.1, 0.85), (0.106, 1.0)], C, 28)
     for sx in (1, -1):
         for sy in (1, -1):
-            top, foot = Vector((sx * 0.47, sy * 0.41, 0.25)), Vector((sx * 0.56, sy * 0.48, 0.07))
+            top, foot = Vector((sx * HIP[0], sy * HIP[1], HIP[2])), Vector((sx * 0.56, sy * 0.48, 0.07))
             limb(f'leg{sx}{sy}', top, foot, [(0.1, 0), (0.1, 0.55), (0.097, 0.8), (0.104, 0.93), (0.112, 1.03)], C, 28)
             pad = [(0.13, 0.0), (0.13, 0.05), (0.127, 0.066), (0.118, 0.076), (0.104, 0.08)]
             lathe(f'pad{sx}{sy}', pad, G, 36, centre=(sx * 0.56, sy * 0.48, 0), cap_top=True)
