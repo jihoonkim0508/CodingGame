@@ -126,7 +126,7 @@ namespace CodingGame.Art.Workshop
   static void Lamp()
   {
    Cyl(new Vector3(0,.1f,0),.65f,.2f,"Ink");Box(new Vector3(0,1.1f,.1f),new Vector3(.14f,1.9f,.14f),"Gold",new Vector3(0,0,-15));Ball(new Vector3(.2f,1.95f,.1f),Vector3.one*.24f,"Ink");Box(new Vector3(-.28f,2.36f,.1f),new Vector3(1.35f,.15f,.16f),"Gold",new Vector3(0,0,-35));
-   Part("Shade",Lathe(new[]{new Vector2(.6f,0),new Vector2(.2f,.65f),new Vector2(0,.65f)},24),new Vector3(-.78f,2.12f,.1f),Vector3.one,"Orange",new Vector3(0,0,-18));Cyl(new Vector3(-.78f,2.12f,.1f),.49f,.025f,"AmberGlow");
+   Part("Shade",Lathe(new[]{new Vector2(.6f,0),new Vector2(.2f,.65f),new Vector2(0,.65f)},24),new Vector3(-.78f,2.12f,.1f),Vector3.one,"Orange",new Vector3(0,0,-18));Cyl(new Vector3(-.78f,2.12f,.1f),.59f,.025f,"AmberGlow",new Vector3(0,0,-18)); // the glow fills the shade's mouth, tilted with it (2026-12-03: flat and narrower, it hung out under one side of the rim, a gap under the other)
   }
   static void Board()
   {

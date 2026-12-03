@@ -39,13 +39,14 @@ namespace CodingGame.Art.MapPainter
             {
                 targetCamera.clearFlags=CameraClearFlags.SolidColor;
                 if(targetCamera.backgroundColor!=map.blueprintBlue)targetCamera.backgroundColor=map.blueprintBlue;
-                var plane=new Plane(Vector3.up,new Vector3(0,y,0)); bool first=true;
+                // All the ground the view can see lies under the view's frustum: the camera and its far clip's corners. Fitting
+                // the quad to where the corner rays met the ground left it short once the view tilted low (the orbit's 15°): the
+                // top corners looked over the horizon, missed the ground and the quad shrank to a strip along the bottom edge.
+                float far=targetCamera.farClipPlane; min=max=targetCamera.transform.position;
                 for(int i=0;i<4;i++)
                 {
-                    var ray=targetCamera.ViewportPointToRay(new Vector3((i&1)==0?0:1,(i&2)==0?0:1,0));
-                    if(!plane.Raycast(ray,out float distance))continue;
-                    Vector3 point=ray.GetPoint(distance);
-                    if(first) {min=max=point; first=false;} else {min=Vector3.Min(min,point); max=Vector3.Max(max,point);}
+                    Vector3 end=targetCamera.ViewportToWorldPoint(new Vector3((i&1)==0?0:1,(i&2)==0?0:1,far));
+                    min=Vector3.Min(min,end); max=Vector3.Max(max,end);
                 }
             }
             Vector3 position=new Vector3((min.x+max.x)*.5f,y,(min.z+max.z)*.5f);
