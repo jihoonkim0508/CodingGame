@@ -375,6 +375,20 @@ namespace CodingGame.Defense.Editor
             Field<Button>(view, "hint").onClick.Invoke();
             Require(!editor.HintOpen, "the hint button closes the hint");
             yield return Blocks1202();
+            yield return MainDef1203();
+        }
+        // 2026-12-03: the robot's own def card (the one the game calls) is red; a def card placed from the list (func_1) stays green.
+        static IEnumerator MainDef1203()
+        {
+            panel.SetMode(CodingMode.Python); // a def is a function card only through the Python tab's reader (FunctionCardChecks)
+            panel.TypePython("def robot_1():\n    func_1()\n    wait(1)\n\ndef func_1():\n    slash()\n"); panel.ReadPython();
+            yield return Wait(.3);
+            panel.SetMode(CodingMode.Block);
+            yield return Wait(.5);
+            var placed = panel.Program.Functions().First();
+            Require(panel.DefBlock.GetComponent<CommandBlockShape>().color == UITheme.MainDef && placed.GetComponent<CommandBlockShape>().color != UITheme.MainDef &&
+                placed.GetComponent<CommandBlockShape>().color.g > placed.GetComponent<CommandBlockShape>().color.r, "the main def card is red, the placed def func_1 is green");
+            yield return Shot("2026-12-03_main def 빨간색");
         }
         // 2026-12-02: the block list without sideways scrolling, 자연어 blocks as wide as their words and left-aligned, the 적
         // slot's word in its pill's middle, an empty slot drawn empty, and the drop preview on the code's very top.
