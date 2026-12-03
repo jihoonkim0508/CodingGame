@@ -942,6 +942,19 @@ namespace CodingGame.Defense
             return new Bounds(DefenseViews.World(robot.Position, height / 2), new Vector3(width, height, width));
         }
         public DefenseActorView RobotView(int id) => robotViews.TryGetValue(id, out var view) ? view : null;
+        // A road in the world and its length (the queue train's cars follow it round corners), made once per simulation setup.
+        BattleSetup roadsOf; (Vector3[] points, float length)[] worldRoads;
+        (Vector3[] points, float length) WorldRoute(int index)
+        {
+            if (roadsOf != Simulation.Setup) { roadsOf = Simulation.Setup; worldRoads = new (Vector3[], float)[roadsOf.Routes.Length]; }
+            if (worldRoads[index].points == null)
+            {
+                var points = roadsOf.Routes[index].Points;
+                float length = 0; for (int i = 1; i < points.Length; i++) length += Point.Distance(points[i - 1], points[i]);
+                worldRoads[index] = (points.Select(p => DefenseViews.World(p)).ToArray(), length);
+            }
+            return worldRoads[index];
+        }
         public DefenseActorView EnemyView(int id) => enemyViews.TryGetValue(id, out var view) ? view : null;
         public void DevelopSelected()
         {
@@ -1293,6 +1306,7 @@ namespace CodingGame.Defense
                     enemyViews.Add(enemy.Id, view);
                 }
                 view.SyncEnemy(enemy, Simulation.Time, DefenseViews.World(enemy.Position), battleCamera.transform.rotation);
+                if (view.FollowsRoute) { var road = WorldRoute(enemy.RouteIndex); view.FollowRoute(road.points, road.length - Simulation.RemainingPath(enemy)); }
                 view.TickVisual(elapsed); view.SetPace(pace);
                 view.ShowHealth(enemy, battleCamera.transform.rotation);
             }

@@ -81,6 +81,14 @@ namespace CodingGame.Defense
         // The rigged models (CharacterAnimation): robots idle and play "Attack" on each attack, the monster walks on its own.
         Animator animator;
         static readonly int AttackTrigger = Animator.StringToHash("Attack"), AttackState = Animator.StringToHash("Attack");
+        // The enemy robots (Resources/Models/CasualEnemyRobots, QueueEnemy; EnemyArtModels): Walking switches Idle/Walk,
+        // WalkSpeed plays the walk at the enemy's speed. -1: not looked yet (the animator's parameters are read once it runs).
+        static readonly int WalkingId = Animator.StringToHash("Walking"), WalkSpeedId = Animator.StringToHash("WalkSpeed");
+        int walkParams = -1;
+        // The queue's cargo train (EnemyQueue): each segment's view shows one car of it, following the road (FollowRoute).
+        CodingGame.Art.EnemyRobots.QueueEnemyVisual train;
+        CodingGame.Art.EnemyRobots.QueueTrainPathFollower follower;
+        int car = -1; Vector3 trainScale; Vector3[] route; float routeAt;
         // The attack clip plays faster when the robot attacks more often than the clip lasts (0.8 s ranged clip);
         // a slash plays it so the sword passes straight ahead when the simulation's strike lands.
         float attackClip, attackInterval, strikeSpeed, pace = 1, walkRate = 1;
@@ -107,6 +115,8 @@ namespace CodingGame.Defense
             healthRoot.position += Vector3.up * HealthLift; // clear of the head (9차 100: the bar sat on it)
             beam.enabled = false;
             animator = GetComponentInChildren<Animator>();
+            train = GetComponentInChildren<CodingGame.Art.EnemyRobots.QueueEnemyVisual>(true);
+            if (train) { follower = train.GetComponent<CodingGame.Art.EnemyRobots.QueueTrainPathFollower>(); trainScale = train.transform.localScale; }
             partScales = parts.Select(p => p.transform.localScale).ToArray();
             if (hover) { hoverY = hover.localPosition.y; hoverTime = UnityEngine.Random.value * 10; }
             if (animator) attackClip = animator.runtimeAnimatorController.animationClips.Where(c => c.name.Contains("Attack")).Select(c => c.length).DefaultIfEmpty(0).First();
@@ -231,6 +241,7 @@ namespace CodingGame.Defense
             if (enemy.Chain != null)
             {
                 int at = ShowPart(enemy);
+                if (train) ShowCar(enemy, at);
                 float fall = Mathf.Clamp01((float)(time - bornAt) / .3f);
                 if (enemy.Chain.Stack && at > 0)
                 {
@@ -277,6 +288,28 @@ namespace CodingGame.Defense
             // A pile's layers sit a little askew, alternately, so their edges show.
             if (enemy.Chain.Stack && at > 0) parts[want].transform.localRotation = Quaternion.Euler(0, 180 + (at % 2 == 0 ? 4 : -4), 0);
             return at;
+        }
+        // A queue segment's car: the one it joined as (the head car first), kept for its life; its face on while it is the
+        // queue's front, so a dequeue takes the front car away and lights the next one's face (as QueueEnemyVisual.RemoveFront).
+        void ShowCar(EnemyState enemy, int at)
+        {
+            if (car < 0)
+            {
+                car = at % train.modules.Length;
+                for (int i = 0; i < train.modules.Length; i++) train.modules[i].SetActive(i == car);
+                follower.modules = new[] { train.modules[car].transform };
+                body = train.modules[car].GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name == "Body") ?? train.modules[car].GetComponentInChildren<Renderer>();
+                shownTint = new Color(-1, -1, -1, -1);
+            }
+            bool front = enemy.Chain.Front == enemy;
+            for (int i = 0; i < train.faces.Length; i++) if (train.faces[i].activeSelf != (front && i == car)) train.faces[i].SetActive(front && i == car);
+        }
+        public bool FollowsRoute => follower;
+        // The road in the world and how far along it the segment is: its car is placed on it round corners (after the animator).
+        public void FollowRoute(Vector3[] path, float distance)
+        {
+            if (route != path) { route = path; follower.SetPath(path, false); }
+            routeAt = distance;
         }
         static readonly System.Collections.Generic.Dictionary<string, GameObject> effects = new System.Collections.Generic.Dictionary<string, GameObject>();
         internal static GameObject Effect(string name)
@@ -453,6 +486,7 @@ namespace CodingGame.Defense
             // After the walk clip has posed the bones: the cast pulse swells its part, a new segment pops in, the open end stands bigger.
             if (pulsePart && sinceCast < .5f) pulsePart.localScale *= 1 + .7f * Mathf.Sin(Mathf.PI * sinceCast / .5f);
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
+            if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); }
         }
         Vector3[] partScales;
         // Animation speed follows the battle clock: 0 while paused, 2-3 at 2x/3x.
@@ -519,7 +553,15 @@ namespace CodingGame.Defense
         }
         public void TickVisual(float delta)
         {
-            if (animator)
+            if (animator && walkParams < 0 && animator.isInitialized) walkParams = animator.parameters.Any(p => p.nameHash == WalkingId) ? 1 : 0;
+            if (animator && walkParams == 1)
+            {
+                // Idle while blocked or stunned, the walk at the enemy's speed; the battle clock (still while paused) runs both.
+                animator.SetBool(WalkingId, walkRate > 0);
+                if (walkRate > 0) animator.SetFloat(WalkSpeedId, walkRate);
+                animator.speed = pace;
+            }
+            else if (animator)
             {
                 bool attacking = animator.GetCurrentAnimatorStateInfo(0).shortNameHash == AttackState || animator.GetNextAnimatorStateInfo(0).shortNameHash == AttackState;
                 animator.speed = pace * (attacking ? AttackSpeed : walkRate);
@@ -557,7 +599,9 @@ namespace CodingGame.Defense
             if (animator) { animator.Rebind(); animator.Update(0); }
             // An enemy's view (the battle's pool): the next one is unborn, without the last one's shield, marker, mirror or tint.
             bornAt = -1; landed = false; popScale = 1; shape = Vector3.one; sinceCast = float.PositiveInfinity; flash = 0; walkRate = 1;
-            part = -1; ShowsHealth = true; shownTint = new Color(-1, -1, -1, -1);
+            part = -1; ShowsHealth = true; car = -1; route = null;
+            shownTint = new Color(-1, -1, -1, -1);
+            if (train) { train.ResetQueue(); train.transform.localScale = trainScale; }
             if (bubble) bubble.SetActive(false);
             if (marker) { marker.SetActive(false); segmentCount.enabled = false; }
             if (mirror) mirror.SetActive(false);

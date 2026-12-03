@@ -178,7 +178,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // A renderer's mesh bounds (a skinned mesh's bind pose) in another transform's local space.
-        static Bounds LocalBounds(Transform space, Renderer renderer)
+        internal static Bounds LocalBounds(Transform space, Renderer renderer)
         {
             var mesh = renderer is SkinnedMeshRenderer skinned ? skinned.sharedMesh : renderer.GetComponent<MeshFilter>().sharedMesh;
             var toSpace = space.worldToLocalMatrix * renderer.transform.localToWorldMatrix;
