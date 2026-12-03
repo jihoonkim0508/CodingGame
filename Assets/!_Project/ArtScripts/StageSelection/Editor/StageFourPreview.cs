@@ -17,7 +17,10 @@ namespace CodingGame.Art.StageSelection.Editor
     public static class StageFourPreview
     {
         const string Out="시안/4스테이지 선택 섬";
-        public static void Run()
+        public static void Run()=>Render(new[]{1,2,3,4},Out,option=>"시안 "+option+" "+StageSelectionModels.StageFourTitles[option-1]);
+        // Option 5 (서버실) alone, into its own folder.
+        public static void RunServerRoom()=>Render(new[]{5},"시안/4스테이지 서버실",option=>"서버실 선택 섬");
+        static void Render(int[] options,string Out,Func<int,string> naming)
         {
             try
             {
@@ -37,13 +40,13 @@ namespace CodingGame.Art.StageSelection.Editor
                 foreach(var v in views)v.RefreshState(StageState.Cleared);
                 foreach(var t in world.GetComponentsInChildren<Transform>(true).Where(t=>t.name=="Stage lock barrier"||t.name=="Sealed perimeter"))t.gameObject.SetActive(false);
                 var camera=Camera.main;Directory.CreateDirectory(Out);
-                for(int option=1;option<=4;option++)
+                foreach(int option in options)
                 {
                     StageSelectionModels.BuildStageFour(option);
                     var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(StageSelectionModels.Root+"/Prefabs/"+StageSelectionModels.StageFourName(option)+".prefab");
                     var island=(GameObject)PrefabUtility.InstantiatePrefab(prefab,world.transform);island.transform.localPosition=positions[3];
                     var view=island.GetComponent<StageIslandView>();view.RefreshState(StageState.Available);
-                    string name="시안 "+option+" "+StageSelectionModels.StageFourTitles[option-1];
+                    string name=naming(option);
                     camera.fieldOfView=40;camera.aspect=16f/9;StageSelectionScene.Frame(camera,world);
                     Overview(camera,views.Append(view).ToArray(),Path.Combine(Out,name+".png"));
                     var bounds=view.VisualBounds;camera.aspect=4f/3;camera.fieldOfView=35;var rotation=Quaternion.Euler(32,-18,0);
