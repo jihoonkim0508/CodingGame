@@ -9,7 +9,7 @@ namespace CodingGame.Defense
     // the HUD's canvas (DefensePlayerHUD), so no scene holds it.
     // A boss's plate, not a stretched pill (2026-12-03, '보스 체력 UI 인데 UI가 그냥 늘어난 느낌이 강해. 또한 체력 깎일때의 모션을
     // 더 증가 시키는 게 좋을 거 같아'): the goal bar's look (a dark navy plate, cut corners with bracket marks off them, a soft glow)
-    // in coral; the boss's portrait in a frame of its own on the left; BOSS, its name and kind, its health in numbers; a bar of
+    // in coral; the boss's portrait in a frame of its own on the left; BOSS, its name, its health in numbers; a bar of
     // ten cells with depth (a shaded fill with a shine and a darker under edge, an inner shadow). It drops in once the fight is
     // moving and its fill sweeps up. A hit, by its size: the plate recoils (and shakes on a big one), the fill's end flashes
     // white, the chunk it took stays yellow a moment and drains, the portrait punches, the numbers pop and the damage drops off
@@ -32,7 +32,7 @@ namespace CodingGame.Defense
         static readonly Color BodyColor = new Color(.07f, .085f, .14f, .96f), TrackColor = new Color(.03f, .035f, .06f, 1),
             TickColor = new Color(.03f, .035f, .06f, .75f), FillColor = UITheme.Hex(0xFF4D5E), LowFillColor = UITheme.Hex(0xFF1530),
             LowRimColor = UITheme.Hex(0xFF3347), GlowColor = new Color(1, .42f, .42f, .4f), LowGlowColor = new Color(1, .1f, .18f, .95f),
-            BackdropColor = UITheme.Hex(0x8A2640), KindColor = UITheme.Hex(0xFFA8A8), LowTextColor = UITheme.Hex(0xFF8C8C),
+            BackdropColor = UITheme.Hex(0x8A2640), LowTextColor = UITheme.Hex(0xFF8C8C),
             HurtColor = new Color(1, .45f, .45f), DeadColor = new Color(.4f, .4f, .45f);
 
         // The entrance: the battle stands still through the boss's own (DefenseBattle's hold, DefenseBossAura), so the plate
@@ -74,7 +74,7 @@ namespace CodingGame.Defense
         CanvasGroup group;
         Image glow, brackets, rim, flash, fillImage, sliceImage, edgeImage, portraitGlow, portraitRim;
         RawImage icon;
-        TextMeshProUGUI nameText, kindText, hpText, dropText, stampText;
+        TextMeshProUGUI nameText, hpText, dropText, stampText;
         Vector2 home;
         float lowered;
 
@@ -144,7 +144,7 @@ namespace CodingGame.Defense
             dropText = Words("Damage", over, UITheme.Display, UITheme.Label, DropSize, UITheme.Sunny, TextAlignmentOptions.Top);
             dropRect = dropText.rectTransform; dropRect.pivot = new Vector2(.5f, 1); dropRect.sizeDelta = new Vector2(160, 44);
 
-            // The row over the bar: BOSS, the name and its kind on the left, the health on the right.
+            // The row over the bar: BOSS and the name on the left, the health on the right.
             var row = Node("Row", plate);
             row.anchorMin = new Vector2(0, 1); row.anchorMax = Vector2.one; row.pivot = new Vector2(0, 1);
             row.offsetMin = new Vector2(Inside, -RowTop - Row); row.offsetMax = new Vector2(-Right, -RowTop);
@@ -152,11 +152,12 @@ namespace CodingGame.Defense
             tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(0, .5f); tag.sizeDelta = new Vector2(TagWidth, 22); tag.anchoredPosition = Vector2.zero;
             var tagText = Words("Text", tag, UITheme.Display, UITheme.Label, 16, Color.white, TextAlignmentOptions.Center);
             Stretch(tagText.rectTransform, 0); tagText.characterSpacing = 4; tagText.text = "BOSS";
+            // The name as the entrance's warning calls it (DefenseBossWarning), at a fixed place after BOSS. Left to overflow its
+            // box: Jalnan's line at 24 is taller than the row, and Ellipsis then drops a first line that does not fit whole, so
+            // the name drew nothing at all (1-5, 2026-12-03). The enemy's kind beside it (일반병) read oddly for a boss and went.
             nameText = Words("Name", row, UITheme.Display, UITheme.Label, 24, Color.white, TextAlignmentOptions.MidlineLeft);
-            LeftOfRow(nameText.rectTransform, TagWidth + 10, NameMax); nameText.overflowMode = TextOverflowModes.Ellipsis;
-            nameText.text = "거대한 오류 코드"; // as the entrance's warning calls it (DefenseBossWarning)
-            kindText = Words("Kind", row, UITheme.Bold, null, 18, KindColor, TextAlignmentOptions.MidlineLeft);
-            LeftOfRow(kindText.rectTransform, 0, 140);
+            LeftOfRow(nameText.rectTransform, TagWidth + 10, NameMax);
+            nameText.text = "거대한 오류 코드";
             hpText = Words("Health", row, UITheme.Display, UITheme.Label, 24, Color.white, TextAlignmentOptions.MidlineRight);
             hpRect = hpText.rectTransform; hpRect.anchorMin = new Vector2(1, 0); hpRect.anchorMax = Vector2.one; hpRect.pivot = new Vector2(1, .5f);
             hpRect.sizeDelta = new Vector2(180, 0); hpRect.anchoredPosition = Vector2.zero;
@@ -235,8 +236,6 @@ namespace CodingGame.Defense
             hpTail = "<size=70%><color=#AEB8CC> / " + Mathf.CeilToInt(maxHealth - .001f) + "</color></size>";
             var definition = battle.EnemyAt(e.DefinitionIndex);
             ShowIcon(definition ? definition.icon : null);
-            kindText.text = definition ? definition.displayName : "";
-            kindText.rectTransform.anchoredPosition = new Vector2(TagWidth + 10 + Mathf.Min(NameMax, nameText.GetPreferredValues(nameText.text).x) + 8, 0);
             stampText.gameObject.SetActive(false); dropText.gameObject.SetActive(false);
         }
         // The icons are whole bodies in a square (Defense/UI/EnemyIcons): a little closer in for a portrait; the old
