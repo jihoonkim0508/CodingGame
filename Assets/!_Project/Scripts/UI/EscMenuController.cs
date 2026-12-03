@@ -8,8 +8,9 @@ namespace CodingGame.UI
     // The Esc menu's controller, on the EscMenuUI module in each scene (Title, Stage, Defense; UI.unity for editing). It opens
     // and closes its view, keeps it in step with the settings (VolumeSettings, GraphicsOptions) and leaves for the stage map,
     // the title or the desktop. The scene's own code reads Esc, after what comes first there (the code editor, the inventory,
-    // the start check, the title's intro skip), and calls Toggle. 게임 종료 is in every scene; the other rows follow it: the
-    // battle has 스테이지 선택 and 타이틀로, the map 타이틀로. The game's clock stands still while it is open
+    // the start check, the title's intro skip), and calls Toggle. The battle has 스테이지 선택 and 타이틀로, the map 타이틀로;
+    // 게임 종료 is in no scene's menu (2026-12-03, '설정창에 게임 종료 버튼을 없애줘': the title screen keeps its own).
+    // The game's clock stands still while it is open
     // (GameClock), except on the title, where nothing runs. No sound plays while it is open, the title's music included
     // (AudioListener.pause), but its buttons' hover and a slider's own check: 띠링 when 전체 음량 is let go, 디버 asking how it sounds once his voice slider stops moving.
     // A module switched off in the scene (its root inactive) neither opens nor reports open.
@@ -33,7 +34,7 @@ namespace CodingGame.UI
         void Awake()
         {
             if (!view) return;
-            view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, true);
+            view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, false);
             view.ShowRetry(false);
             view.Show(false, Battle); // the prefab keeps it open for editing; the game starts with it closed
             view.Resumed += () => Show(false);
