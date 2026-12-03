@@ -44,6 +44,8 @@ namespace CodingGame.Defense
             Tone("star2", () => Notes("star2", .16f, .3f, 1568f, 2349.3f));
             Tone("star3", () => Notes("star3", .16f, .34f, 2093f, 3136f));
             Tone("wave-start", () => Sweep("wave-start", .35f, 220, 440, square: .6f, volume: .3f));
+            // The boss's roar as it enters (DefenseBossAura): a low growl falling away, buzz and breath in it.
+            Tone("boss-roar", () => Sweep("boss-roar", .9f, 150, 55, square: .7f, noise: .55f, volume: .4f));
         }
 
         // Hits and kills can pile up in one frame; one of each kind per short gap is enough to hear.

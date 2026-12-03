@@ -130,7 +130,8 @@ namespace CodingGame.Defense
         public void ShowHealth(EnemyState enemy, Quaternion viewRotation)
         {
             healthBar ??= new DefenseWorldBar(transform, "Health bar", onTop: false);
-            if (ShowsHealth) ShowHealth(enemy.Health, enemy.Spec.health, viewRotation, 1.15f); else healthBar.Hide();
+            // A boss's health is at the top of the screen while that bar is up (DefenseBossBar), not over its head.
+            if (ShowsHealth && !(enemy.Boss && DefenseBossBar.Showing)) ShowHealth(enemy.Health, enemy.Spec.health, viewRotation, 1.15f); else healthBar.Hide();
         }
         // text null: no tag. On the health bar, or where it would stand on a robot without one.
         public void ShowTag(string text, Quaternion viewRotation)

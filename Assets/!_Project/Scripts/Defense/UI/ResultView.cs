@@ -36,7 +36,6 @@ namespace CodingGame.Defense
         [SerializeField] TextMeshProUGUI debriefHeadline;
         [SerializeField] List<DebriefCard> debriefCards = new List<DebriefCard>();
         [SerializeField] Color mvpColor = UITheme.Hex(0x40C057), adviceColor = UITheme.Hex(0xFD7E14), fineColor = UITheme.Hex(0x4DABF7);
-        [SerializeField, Tooltip("The claim button's right edge while 스테이지 처음부터 stands beside it")] float splitClaimRight = .62f;
         [SerializeField, Tooltip("Room between a tutorial line at the top and the card")] float cardLineGap = 12;
         [SerializeField, Tooltip("The tutorial focus ends this far under the reward text")] float focusMargin = 24;
 
@@ -61,7 +60,7 @@ namespace CodingGame.Defense
         const CommandBlockShape.OutlineLook RewardOutline = CommandBlockShape.OutlineLook.Dark;
 
         float shownAt = -100, cardShift; int starsEarned, starsRung, starsChimed;
-        Vector2 cardRest, claimRight; Vector4 margin;
+        Vector2 cardRest; Vector4 margin;
         RectTransform rewardBlocks;
         readonly List<RectTransform> popping = new List<RectTransform>();
         readonly Dictionary<BlockKind, (RectTransform copy, TextMeshProUGUI count)> blocksShown = new Dictionary<BlockKind, (RectTransform, TextMeshProUGUI)>();
@@ -73,8 +72,18 @@ namespace CodingGame.Defense
         {
             if (ready) return;
             ready = true;
-            if (claim) { claim.onClick.AddListener(() => Claimed?.Invoke()); claimRight = ((RectTransform)claim.transform).anchorMax; }
-            if (restart) restart.onClick.AddListener(() => Restarted?.Invoke());
+            if (claim)
+            {
+                claim.onClick.AddListener(() => Claimed?.Invoke());
+                var r = (RectTransform)claim.transform; claimAnchors = (r.anchorMin, r.anchorMax); claimSize = r.sizeDelta; claimAt = r.anchoredPosition;
+            }
+            if (restart)
+            {
+                restart.onClick.AddListener(() => Restarted?.Invoke());
+                // Its label as large as the claim's (it was set smaller for the narrow button it had).
+                var label = restart.GetComponentInChildren<TMP_Text>(true);
+                if (label && claimLabel) { label.fontSizeMax = claimLabel.fontSizeMax; label.fontSize = claimLabel.fontSize; label.fontSizeMin = claimLabel.fontSizeMin; }
+            }
             if (card) cardRest = card.anchoredPosition;
             if (items) margin = items.margin;
         }
@@ -90,14 +99,29 @@ namespace CodingGame.Defense
         // No result up: a restart right after the result clears its banner too, not only after BannerSeconds.
         public void End() => shownAt = -100;
 
+        // Split (a lost wave's retry beside 스테이지 처음부터, 2026-12-02 '버튼의 크기가 이상한'): the two halve the bottom, as wide
+        // as each other, SplitGap apart within the single claim's margins, and SplitHeight tall so the retry's two lines have room
+        // (it was the claim to 62% and a button a third its size, both 40 tall). Alone, the claim is as the prefab has it.
+        const float SplitGap = 16, SplitHeight = 50;
         public void ShowClaim(bool interactable, string label, bool split)
         {
             Ready();
             if (claim) claim.interactable = interactable;
             if (claimLabel) claimLabel.text = label;
             if (restart) restart.gameObject.SetActive(split);
-            if (claim) { var r = (RectTransform)claim.transform; r.anchorMax = new Vector2(split && restart ? splitClaimRight : claimRight.x, claimRight.y); }
+            if (!claim) return;
+            var r = (RectTransform)claim.transform;
+            if (!(split && restart)) { r.anchorMin = claimAnchors.min; r.anchorMax = claimAnchors.max; r.sizeDelta = claimSize; r.anchoredPosition = claimAt; return; }
+            float margin = -claimSize.x / 2; // each side, from the prefab's claim
+            Half(r, 0, margin, SplitGap / 2);
+            Half((RectTransform)restart.transform, .5f, SplitGap / 2, margin);
         }
+        void Half(RectTransform r, float from, float left, float right)
+        {
+            r.anchorMin = new Vector2(from, claimAnchors.min.y); r.anchorMax = new Vector2(from + .5f, claimAnchors.max.y);
+            r.sizeDelta = new Vector2(-(left + right), SplitHeight); r.anchoredPosition = new Vector2((left - right) / 2, claimAt.y);
+        }
+        (Vector2 min, Vector2 max) claimAnchors; Vector2 claimSize, claimAt;
         // Never empty (a space instead): an empty text has no height at all (its margins do not count), and the reward pictures' room at its
         // top and the debrief at its bottom went with it (a reward of pictures only showed no debrief).
         public void ShowTexts(string heading, string text) { if (title) title.text = heading; if (items) items.text = string.IsNullOrEmpty(text) ? NoText : text; }

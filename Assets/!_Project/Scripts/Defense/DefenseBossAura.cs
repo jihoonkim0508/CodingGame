@@ -17,10 +17,21 @@ namespace CodingGame.Defense
         DefenseActorView view;
         ParticleSystem[] motes;
         float clock, shownPace = 1;
+        // The entrance (2026-12-02, '보스 출현할때 소리를 지른다는 등의 등장 애니메이션 ... 뒤돌아 있는 상태는 고쳐줘'): the battle
+        // stands still for it (DefenseBattle.bossEntranceUntil) and the boss, made before its first step, faced away from the
+        // camera. It turns to face Viewer, roars at RoarAt (a swell, the camera's kick and its growl, Roared), and turns back
+        // to the road once it walks. On GameClock, as the entrance's hold is, so 2x-5x does not hurry it.
+        public Transform Viewer;
+        public bool Entrance;
+        public System.Action Roared;
+        const float RoarAt = 1.25f, RoarSeconds = .45f, EntranceSeconds = 2.9f, TurnDegrees = 420; // a second
+        float enteredAt; bool roared;
+        Quaternion shownTurn;
         void Awake()
         {
             fullScale = transform.localScale * 1.65f;
             transform.localScale = fullScale * .08f;
+            enteredAt = GameClock.Now; shownTurn = transform.rotation;
             view = GetComponent<DefenseActorView>();
             if (!looked) { visual = Resources.Load<GameObject>("Effects/BossAura"); looked = true; }
             if (visual)
@@ -96,9 +107,29 @@ namespace CodingGame.Defense
             float pace = view ? view.Pace : 1;
             if (pace != shownPace) { shownPace = pace; foreach (var p in motes) { var main = p.main; main.simulationSpeed = pace; } }
             clock += Time.deltaTime * pace;
-            transform.localScale = fullScale * Mathf.SmoothStep(.08f, 1f, Mathf.Clamp01(clock / 1.15f));
-            if (glow) glow.intensity = 1.6f + .45f * Mathf.Sin(clock * 3.2f);
+            float since = GameClock.Now - enteredAt, roar = Entrance ? Mathf.Clamp01((since - RoarAt) / RoarSeconds) : 0;
+            float swell = roar > 0 && roar < 1 ? 1 + .2f * Mathf.Sin(Mathf.PI * roar) : 1;
+            transform.localScale = fullScale * Mathf.SmoothStep(.08f, 1f, Mathf.Clamp01(clock / 1.15f)) * swell;
+            if (Entrance && !roared && since >= RoarAt)
+            {
+                roared = true; Roared?.Invoke();
+                foreach (var p in motes) p.Emit(40); // a puff of its motes with the roar
+            }
+            if (glow) glow.intensity = (1.6f + .45f * Mathf.Sin(clock * 3.2f)) * (1 + 1.5f * (swell - 1) / .2f);
             if (halo) halo.widthMultiplier = .05f + .015f * Mathf.Sin(clock * 3.2f);
+        }
+        // After the enemy view's SyncEnemy (which faces it the way it stepped, and leaves it be while it stands): through the
+        // entrance it faces the viewer, then the way it walks, turning at TurnDegrees a second instead of snapping round.
+        void LateUpdate()
+        {
+            Quaternion want = transform.rotation;
+            if (Entrance && Viewer && GameClock.Now - enteredAt < EntranceSeconds)
+            {
+                var toward = Viewer.position - transform.position; toward.y = 0;
+                if (toward.sqrMagnitude > 1e-4f) want = Quaternion.LookRotation(toward);
+            }
+            shownTurn = Quaternion.RotateTowards(shownTurn, want, TurnDegrees * Time.deltaTime);
+            transform.rotation = shownTurn;
         }
 
         void OnDestroy()

@@ -20,7 +20,14 @@ namespace CodingGame.Defense
         void Start()
         {
             if (!battleCamera || !battle || !canvasRoot) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
-            if (escMenu) escMenu.Toggled += MenuToggled;
+            if (escMenu)
+            {
+                escMenu.Toggled += MenuToggled;
+                // 이 웨이브 다시하기 (2026-12-02): offered while a wave is under way and the battle can start it over.
+                escMenu.CanRetryWave = () => battle.CanRetryRunningWave;
+                escMenu.RetryWaveChosen += battle.RetryRunningWave;
+            }
+            if (canvasRoot.transform is RectTransform canvas) DefenseBossBar.Make(canvas, battle);
         }
         public void SetVisible(bool visible) => canvasRoot.SetActive(visible);
         public void ShowPlacementError(string reason) { if (feedback) feedback.ShowPlacementError(reason); }

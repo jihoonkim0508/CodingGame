@@ -397,11 +397,20 @@ namespace CodingGame.Defense
         // A lost wave starts over as it began (robots, code, levels, coins, core health), so a defeat costs one wave, not the
         // stage. The new session replays the wave's tutorial sequence, so only one that just talks before the battle allows
         // it (1-2, 1-4, 1-5); 1-1 and 1-3 would ask for placing and coding again.
-        public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && Simulation.Checkpoint != null &&
-            !(tutorial && Simulation.Options.tutorial && tutorial.Sequences.Any(s => s && s.enabled && s.stage == stage && s.wave == Simulation.Checkpoint.Wave + 1 && !s.OnlyTalksBeforeBattle));
+        public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
+        bool LessonRedoes(int wave) => tutorial && Simulation.Options.tutorial && tutorial.Sequences.Any(s => s && s.enabled && s.stage == stage && s.wave == wave + 1 && !s.OnlyTalksBeforeBattle);
         public void RetryWave()
         {
             if (!CanRetryWave || !TutorialAllows("Battle.ContinueCampaign")) return;
+            StartWaveOver();
+        }
+        // The wave under way starts over from the pause menu's 이 웨이브 다시하기 (2026-12-02, '일시정지에서 이 웨이브 다시하기'), as a
+        // lost one does: from where it began, the same lessons only (EscMenuController.CanRetryWave asks before showing it).
+        public bool CanRetryRunningWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) &&
+            Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
+        public void RetryRunningWave() { if (CanRetryRunningWave) StartWaveOver(); }
+        void StartWaveOver()
+        {
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;
@@ -1271,9 +1280,12 @@ namespace CodingGame.Defense
                     view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.prefab, DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
                     if (enemy.Boss)
                     {
-                        view.gameObject.AddComponent<DefenseBossAura>();
+                        var aura = view.gameObject.AddComponent<DefenseBossAura>();
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
+                            // It turns to the camera and roars while the camera holds on it (DefenseBossAura).
+                            aura.Entrance = true; aura.Viewer = battleCamera.transform;
+                            aura.Roared = () => { fx.Kick(.55f); PlaySound("boss-roar"); };
                             bossEntranceStarted = true; bossCameraRestored = false;
                             bossCameraRestoreAt = GameClock.Now + 2.1f;
                             bossEntranceUntil = GameClock.Now + 2.9f;

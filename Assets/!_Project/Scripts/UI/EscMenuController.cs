@@ -21,6 +21,9 @@ namespace CodingGame.UI
         AudioSource check;
         // After it opens (true) or closes (false); the battle pauses and resumes its wave here.
         public event Action<bool> Toggled;
+        // 이 웨이브 다시하기 (2026-12-02): the battle says when it can (asked each time the menu opens); chosen, the menu closes first.
+        public Func<bool> CanRetryWave;
+        public event Action RetryWaveChosen;
         public bool IsOpen => isActiveAndEnabled && view && view.IsOpen;
 
         string Scene => gameObject.scene.name;
@@ -31,8 +34,10 @@ namespace CodingGame.UI
         {
             if (!view) return;
             view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, true);
+            view.ShowRetry(false);
             view.Show(false, Battle); // the prefab keeps it open for editing; the game starts with it closed
             view.Resumed += () => Show(false);
+            view.RetryWaveChosen += () => { Show(false); RetryWaveChosen?.Invoke(); };
             view.StageSelectChosen += () => GameFlow.LoadScene(GameFlow.StageScene);
             view.TitleChosen += () => GameFlow.LoadScene(GameFlow.TitleScene);
             view.QuitChosen += GameFlow.QuitGame;
@@ -75,6 +80,7 @@ namespace CodingGame.UI
             {
                 view.ShowVolumes(VolumeSettings.Sound, VolumeSettings.Voice);
                 view.ShowMsaa(Array.IndexOf(GraphicsOptions.MsaaLevels, GraphicsOptions.Msaa));
+                view.ShowRetry(Battle && CanRetryWave != null && CanRetryWave());
             }
             view.Show(open, Battle);
             Pause(open);
