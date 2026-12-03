@@ -293,7 +293,7 @@ namespace CodingGame.Defense
             }
             foreach (var e in simulation.Enemies)
             {
-                if (!views.ContainsKey(e.Id)) AddView(e.Id, battle.EnemyAt(e.DefinitionIndex).prefab);
+                if (!views.ContainsKey(e.Id)) AddView(e.Id, battle.EnemyAt(e.DefinitionIndex).ViewFor(e.Boss));
                 var view = views[e.Id];
                 view.SyncEnemy(e, simulation.Time, World(e.Position), previewCamera.transform.rotation);
                 view.ShowHealth(e, previewCamera.transform.rotation);

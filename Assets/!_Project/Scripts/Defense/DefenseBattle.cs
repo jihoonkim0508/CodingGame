@@ -145,6 +145,7 @@ namespace CodingGame.Defense
                 int count = definition.stats.type == EnemyType.Tree ? 0 : Mathf.Clamp(kind.Where(g => !g.Boss).Sum(g => g.Count), 1, WarmCopies);
                 foreach (var prefab in new[] { definition.prefab, definition.nodePrefab })
                     if (prefab) copies[prefab] = Mathf.Max(count, copies.TryGetValue(prefab, out int had) ? had : 0);
+                if (definition.bossPrefab && kind.Any(g => g.Boss)) copies.TryAdd(definition.bossPrefab, 0); // one, drawn, not pooled
             }
             var warmed = new List<DefenseActorView>();
             foreach (var pair in copies)
@@ -1433,7 +1434,7 @@ namespace CodingGame.Defense
                 if (!enemyViews.TryGetValue(enemy.Id, out var view))
                 {
                     var definition = enemies[enemy.DefinitionIndex];
-                    view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.prefab, DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
+                    view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.ViewFor(enemy.Boss), DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
                     if (enemy.Boss)
                     {
                         // It stands still through its entrance (the battle waits), so it faces down its road from the start

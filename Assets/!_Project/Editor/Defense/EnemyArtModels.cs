@@ -28,6 +28,7 @@ namespace CodingGame.Defense.Editor
             Debug.Log($"[EnemyArtModels] one package unit = {unit:0.000} world units");
             foreach (var (prefab, model) in Robots) Fit(prefab, model, unit);
             FitQueue();
+            FitBoss();
             TankerDustEffects.Attach(); // on the tank's Foot_L / Foot_R
             AssetDatabase.SaveAssets();
             RobotIcons.Build();
@@ -115,6 +116,36 @@ namespace CodingGame.Defense.Editor
                 return -slowest;
             }
             finally { Object.DestroyImmediate(copy); }
+        }
+
+        // The boss (HeavyArmorBoss 2026-12-03, Resources/Models/HeavyArmorBoss): Boss.prefab, a copy of Enemy.prefab wearing
+        // EnemyBoss as tall as the 탱커병 (the tallest old boss look, 2-7 and 3-7; DefenseBossAura grows it 1.65x in battle), its
+        // walk at the enemy's speed. The look of every campaign boss (1-5 일반병, 2-7/3-7 탱커병, 4-10 반사형): the enemy's
+        // bossPrefab, so a boss goes back to its own model by emptying it. Then its next-wave card and boss bar picture (GPU):
+        //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.EnemyArtModels.ApplyBoss -quit
+        const float BossHeight = 2.44f; // the package's boss (README)
+        static readonly string[] Bosses = { "Enemy", "Heavy", "Reflector" };
+        public static void ApplyBoss() { FitBoss(); AssetDatabase.SaveAssets(); RobotIcons.BuildBossIcons(); }
+        static void FitBoss()
+        {
+            string path = Prefabs + "Boss.prefab";
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(path)) AssetDatabase.CopyAsset(Prefabs + "Enemy.prefab", path);
+            Fit("Boss", "HeavyArmorBoss/Prefabs/EnemyBoss", Height(Prefabs + "Heavy.prefab") / BossHeight);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                // The reflector's hit-back line starts at Head: the boss's chest, as the basic robot's (.9 of its 1.83).
+                root.transform.Find("Head").localPosition = Vector3.up * .5f * Height(path);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
+            var boss = AssetDatabase.LoadAssetAtPath<DefenseActorView>(path);
+            foreach (var name in Bosses)
+            {
+                var enemy = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/!_Project/Defense/Data/" + name + ".asset");
+                enemy.bossPrefab = boss; EditorUtility.SetDirty(enemy);
+            }
+            Debug.Log($"[EnemyArtModels] Boss.prefab: {Height(path):0.00} world units tall, the look of {string.Join(", ", Bosses)} as bosses");
         }
 
         // The queue: the old head/body/tail models out, the cargo train in, a car (1.10 package units, the follower's spacing)
