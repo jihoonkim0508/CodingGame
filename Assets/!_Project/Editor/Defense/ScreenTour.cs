@@ -134,6 +134,20 @@ namespace CodingGame.Defense.Editor
         }
         static void End() { if (!skipping) Debug.Log("[ScreenTour] " + PlayRecorder.Stop()); }
         static IEnumerator Record(string name, double seconds) { Begin(name); yield return Seconds(seconds); End(); }
+        // A cut inside the clip being recorded: nothing is written while it is on.
+        static void Cut(bool on) => PlayRecorder.Paused = on && !skipping;
+        // The player's camera zoomed in on a point (its zoom at CloseZoom, the point in the middle), as the wheel and a drag would.
+        const float CloseZoom = .5f;
+        static Vector3 Ground(System.Numerics.Vector2 p) => new Vector3(p.X, 0, p.Y);
+        static void CloseOn(Vector3 at)
+        {
+            var camera = PlayerCamera; var view = View;
+            var middle = new Vector2(view.pixelWidth * .5f, view.pixelHeight * .5f);
+            var ray = view.ScreenPointToRay(middle);
+            var ground = ray.origin + ray.direction * (-ray.origin.y / ray.direction.y);
+            camera.ZoomAt(middle, CloseZoom / camera.Zoom); // the ground at the middle stays there
+            camera.Pan(at - ground);
+        }
 
         // Shared by the tours in the other ScreenTour files.
         static DefenseSelectionCamera PlayerCamera => Object.FindFirstObjectByType<DefenseSelectionCamera>();
@@ -351,30 +365,79 @@ namespace CodingGame.Defense.Editor
             yield return Battle("c13_leak", 5);
             DevTest.RunWave();
             yield return Record("c14_defeat", 6);
-            // From the defeat, 다시 도전: the robot's check fixed in the editor (one block, the comparison the wrong way round),
-            // the editor closed and the wave started again.
-            string Gunner(string test) => "while True:\n    enemy = get_nearest_enemy()\n    d = enemy.distance(get_my_pos())\n" +
-                $"    r = my_attack_range()\n    if d {test} r:\n        shoot(enemy)";
-            Begin("n03_fix");
-            yield return Seconds(1);
-            DevTest.Battle.ContinueCampaign();
-            yield return Until(() => DevTest.Ready && DevTest.Sim.Phase == BattlePhase.Ready, 10);
-            var retry = DevTest.Sim;
-            var gunner = retry.Robots.FirstOrDefault(r => r.Spec.NativeAction == RobotAction.Attack);
-            if (gunner == null) Debug.LogWarning("[ScreenTour] n03_fix: no shooter after 다시 도전");
-            else
+            // 2-1 with the shooter alone and its check the wrong way round (if d > r), close on it: an enemy walks into its range
+            // and it never fires; the wave over, the debrief's tip points at the if; in the editor the comparison picked again
+            // (<=), and the next go (the wave again after a defeat, else the next one): it shoots and the enemy falls. The waits
+            // between are cut. (3-5's enemies after c14 took a dozen shots each, and its first were reflectors.)
+            if (Wanted("n03_fix"))
             {
-                Relaxed(() => retry.ApplyProgram(gunner.Id, "robot_" + gunner.Id, PythonTreeParser.Parse(Gunner(">"))));
-                DevTest.Battle.SelectRobot(gunner.Id); DevTest.Battle.DevelopSelected();
-                yield return Seconds(1.2);
-                Program(PythonTreeParser.Parse(Gunner("<=")).ToArray());
-                yield return Seconds(1.5);
-                DevTest.Battle.CodeEditor.Close();
-                yield return Seconds(.4);
-                DevTest.Battle.StartBattle();
-                yield return Seconds(2.5);
+                string Gunner(string test) => "while True:\n    enemy = get_nearest_enemy()\n    d = enemy.distance(get_my_pos())\n" +
+                    $"    r = my_attack_range()\n    if d {test} r:\n        shoot(enemy)";
+                RobotState Shooter() => DevTest.Sim.Robots.FirstOrDefault(r => r.Spec.NativeAction == RobotAction.Attack);
+                bool Near(RobotState bot, float margin) =>
+                    DevTest.Sim.Enemies.Any(e => e.Active && System.Numerics.Vector2.Distance(e.Position, bot.Position) <= bot.Range + margin);
+                // Every block open: the line uses get_my_pos(), which 2-1 has not handed out yet (the editor said so in red).
+                var open = Sandbox.Copy(); open.unlockAll = true;
+                DevTest.PlayDefense(2, 1, true, open);
+                yield return Until(() => DevTest.Ready);
+                yield return Seconds(.5);
+                Deploy();
+                var gunner = Shooter();
+                // The middle of the shot: between the shooter and the enemy nearest it.
+                Vector3 Between(RobotState bot) => (Ground(bot.Position) + Ground(DevTest.Sim.Enemies.Where(e => e.Active)
+                    .OrderBy(e => System.Numerics.Vector2.Distance(e.Position, bot.Position)).First().Position)) * .5f;
+                if (gunner == null) Debug.LogWarning("[ScreenTour] n03_fix: no shooter in 2-1");
+                else
+                {
+                    var first = DevTest.Sim;
+                    foreach (var extra in first.Robots.Where(r => r != gunner).ToArray()) first.RemoveRobot(extra.Id);
+                    first.ApplyProgram(gunner.Id, "robot_" + gunner.Id, PythonTreeParser.Parse(Gunner(">")));
+                    CloseOn(Ground(gunner.Position));
+                    DevTest.Battle.StartBattle(); DevTest.Speed(4);
+                    yield return Until(() => Near(gunner, .3f), 60);
+                    DevTest.Speed(1);
+                    DevTest.Battle.SelectRobot(gunner.Id); // its range ring
+                    CloseOn(Between(gunner));
+                    yield return Seconds(.25);
+                    Begin("n03_fix");
+                    yield return Seconds(2.3); // in its range, not a shot
+                    Cut(true);
+                    DevTest.RunWave();
+                    Debug.Log($"[ScreenTour] n03_fix wave over: {DevTest.Sim.Phase}, {DefenseDebrief.Diagnose(DevTest.Sim, gunner)}");
+                    yield return Seconds(1);
+                    Cut(false);
+                    yield return Seconds(1.8); // the tip: the if
+                    Cut(true);
+                    DevTest.Battle.ContinueCampaign(); // 다시 도전, or on to the next wave
+                    yield return Until(() => DevTest.Ready && DevTest.Sim.Phase == BattlePhase.Ready, 10);
+                    yield return Seconds(.5);
+                    gunner = Shooter();
+                    DevTest.Battle.CodeEditor.Panel.SetMode(CodingMode.Block);
+                    DevTest.Battle.SelectRobot(gunner.Id); DevTest.Battle.DevelopSelected();
+                    yield return Seconds(.6);
+                    Cut(false);
+                    yield return Seconds(1.1); // the wrong line
+                    var sign = DevTest.Battle.CodeEditor.Panel.GetComponentsInChildren<CommandBlockView>()
+                        .FirstOrDefault(v => !v.IsPalette && v.BaseKind == BlockKind.Comparison);
+                    var picker = sign ? Private<TMPro.TMP_Dropdown>(sign, "dropdown") : null;
+                    if (picker) picker.Show(); else Debug.LogWarning("[ScreenTour] n03_fix: no comparison in the editor");
+                    yield return Seconds(.8);
+                    if (picker) { sign.SelectOption(System.Array.IndexOf(PythonTreeCompiler.Comparisons, "<=")); picker.Hide(); }
+                    yield return Seconds(1.1);
+                    DevTest.Battle.CodeEditor.Close();
+                    Debug.Log("[ScreenTour] n03_fix retry: " + gunner.Program?.Source?.Replace("\n", " / "));
+                    Cut(true);
+                    DevTest.Battle.StartBattle(); DevTest.Speed(4);
+                    yield return Until(() => Near(gunner, .3f), 60);
+                    DevTest.Speed(1);
+                    CloseOn(Between(gunner));
+                    yield return Seconds(.25);
+                    Cut(false);
+                    yield return Until(() => gunner.KillsThisWave > 0, 4);
+                    yield return Seconds(.6);
+                }
+                End();
             }
-            End();
 
             // 2-1 won: the clear banner and 디버's debrief, scrolled down to its cards.
             if (Wanted("c15_result"))

@@ -46,6 +46,8 @@ namespace CodingGame.Defense.Editor
             EditorApplication.playModeStateChanged += state => { if (state == PlayModeStateChange.ExitingPlayMode && Recording) Stop(); };
 
         public static bool Recording => host || batch;
+        // Batchmode: frames are not written while set, a cut inside one clip (ScreenTour's n03_fix); Start clears it.
+        public static bool Paused;
         public static double Elapsed => host ? host.Elapsed : batch ? written / (double)frameRate : 0;
 
         [MenuItem("Tools/Develop/플레이 녹화 시작·중지 (FFmpeg)")]
@@ -69,7 +71,7 @@ namespace CodingGame.Defense.Editor
             width &= ~1;
             output = Path.GetFullPath(path);
             Directory.CreateDirectory(Path.GetDirectoryName(output));
-            errors.Clear(); dropped = 0;
+            errors.Clear(); dropped = 0; Paused = false;
             ffmpeg = Process.Start(new ProcessStartInfo(exe,
                 $"-hide_banner -loglevel error -y -f rawvideo -pix_fmt rgba -s {width}x{height} -r {fps} -i - " +
                 $"-an -c:v libx264 -preset ultrafast -crf {crf} -pix_fmt yuv420p -movflags +faststart \"{output}\"")
@@ -131,6 +133,7 @@ namespace CodingGame.Defense.Editor
             Time.captureFramerate = frameRate;
             int frame = Time.frameCount;
             if (frame == lastFrame) return;
+            if (Paused) { lastFrame = frame; return; }
             int copies = lastFrame < 0 ? 1 : frame - lastFrame;
             held += copies - 1; lastFrame = frame;
             // The caller holds each frame to 1/fps of real time (unscaled time, which the UI animates on, then matches the video).
