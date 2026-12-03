@@ -22,6 +22,21 @@ namespace CodingGame.StageMap
         public static int Experience = -1;
         public static bool BlockCoding;
         public static void SetExperience(int level, bool blockCoding) { Experience = System.Math.Clamp(level, 0, 3); BlockCoding = blockCoding; }
+        // The code editor's 힌트 once let through 디버's gate ("사고하는 과정이 중요해요!", its 보기 pressed) (2026-12-03, '힌트 버튼을
+        // 클릭하면 … 처럼 나오는데 한 번 힌트를 누르면 그 후에는 저 창이 안 뜨게 해줘'): from then on 힌트 opens the hint itself
+        // (DefenseCodeEditor). Unlike the clears it outlives a restart, in PlayerPrefs as the sound settings are; ResetAll and
+        // DevTest.ResetSaveData (PlayerPrefs.DeleteAll) clear it, so a reset player meets the gate again.
+        const string HintGateKey = "CodingGame.Hint.GatePassed";
+        public static bool HintGatePassed
+        {
+            get => PlayerPrefs.GetInt(HintGateKey, 0) == 1;
+            set
+            {
+                if (value == HintGatePassed) return;
+                if (value) PlayerPrefs.SetInt(HintGateKey, 1); else PlayerPrefs.DeleteKey(HintGateKey);
+                PlayerPrefs.Save();
+            }
+        }
         public static int PendingUnlock { get; private set; }
         public static int PendingPurification { get; private set; }
 
@@ -84,6 +99,7 @@ namespace CodingGame.StageMap
         {
             previewClears.Clear();
             Experience = -1; BlockCoding = false;
+            HintGatePassed = false;
             SelectedStage = 0;
             PendingUnlock = 0;
             PendingPurification = 0;

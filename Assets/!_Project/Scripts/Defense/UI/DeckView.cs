@@ -45,6 +45,8 @@ namespace CodingGame.Defense
             ready = true;
             for (int i = 0; i < robotButtons.Length; i++) { int index = i; if (robotButtons[i]) robotButtons[i].onClick.AddListener(() => RobotChosen?.Invoke(index)); }
             if (start) start.onClick.AddListener(() => StartClicked?.Invoke());
+            // Its arrow dims with it when pressed or switched off (ButtonTintFollower).
+            if (start) foreach (var image in start.GetComponentsInChildren<Image>(true)) if (image != start.targetGraphic) UI.ButtonTintFollower.Follow(image, start);
             if (upgrade) upgrade.onClick.AddListener(() => UpgradeClicked?.Invoke());
             if (develop) develop.onClick.AddListener(() => DevelopClicked?.Invoke());
             if (recall) recall.onClick.AddListener(() => RecallClicked?.Invoke());

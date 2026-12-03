@@ -6,7 +6,8 @@ using Object = UnityEngine.Object;
 namespace CodingGame.Defense.Editor
 {
     // The teammate's enemy robots (에너미 아트 전달 2026-12-02: Resources/Models/CasualEnemyRobots and QueueEnemy) on the enemy
-    // prefabs: 일반병 Enemy -> EnemyBasic, 탱커병 Heavy -> EnemyTank, 속도병 Runner -> EnemyFast, 큐 지네 QueueCentipede ->
+    // prefabs: 일반병 Enemy -> EnemyBasic, 탱커병 Heavy -> EnemyTank, 속도병 Runner -> EnemyFast (a wheeled bike since the
+    // 2026-12-03 delivery, at the same package unit: as tall as the old fast robot, 1.90 long), 큐 지네 QueueCentipede ->
     // EnemyQueue (each segment's view shows one car of it, DefenseActorView.ShowCar). The robots keep the package's sizes to
     // each other (tank 1.3, fast 0.8 of the basic), the basic as tall as the monster it replaces; a queue car is as long as the
     // simulation's gap between segments. Each walk plays at the enemy's speed through walkSpeed (DefenseActorView's Walking /
@@ -73,22 +74,37 @@ namespace CodingGame.Defense.Editor
             try
             {
                 var instance = Replace(root, model, unit);
-                var body = instance.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => r.name == "Body");
+                // The robots' skin is "Body"; the fast bike (2026-12-03) has its one skin under its own name.
+                var skins = instance.GetComponentsInChildren<SkinnedMeshRenderer>();
+                var body = skins.FirstOrDefault(r => r.name == "Body") ?? skins.First();
                 Save(root, path, body, MonsterModels.LocalBounds(root.transform, body).max.y, FootSpeed(model) * instance.transform.localScale.z);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
         // How fast a planted foot slides back in the walk clip (package units a second): the walk keeps it still on the ground
-        // when it plays at enemy speed / this.
+        // when it plays at enemy speed / this. The fast bike (2026-12-03) has wheels, not feet: its tyre's contact with the ground
+        // slides back at the rear wheel's turn a second times its radius (the hub's rest height, the tyre on the ground).
         static float FootSpeed(string model)
         {
             var copy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Art + model + ".prefab"));
             try
             {
                 var clip = AnimationUtility.GetAnimationClips(copy).First(c => c.name.EndsWith("_Walk"));
-                var foot = copy.GetComponentsInChildren<Transform>().First(b => b.name == "Foot_L");
                 const int Steps = 240; float step = clip.length / Steps, slowest = 0, last = 0;
+                var wheel = copy.GetComponentsInChildren<Transform>().FirstOrDefault(b => b.name == "Wheel_Rear");
+                if (wheel)
+                {
+                    float radius = copy.transform.InverseTransformPoint(wheel.position).y, turned = 0;
+                    clip.SampleAnimation(copy, 0); var was = wheel.localRotation;
+                    for (int i = 1; i <= Steps; i++)
+                    {
+                        clip.SampleAnimation(copy, i * step);
+                        turned += Quaternion.Angle(was, wheel.localRotation); was = wheel.localRotation;
+                    }
+                    return turned * Mathf.Deg2Rad * radius / clip.length;
+                }
+                var foot = copy.GetComponentsInChildren<Transform>().First(b => b.name == "Foot_L");
                 for (int i = 0; i <= Steps; i++)
                 {
                     clip.SampleAnimation(copy, i * step);

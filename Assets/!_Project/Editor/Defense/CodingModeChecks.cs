@@ -351,6 +351,10 @@ namespace CodingGame.Defense.Editor
             Require(hintIcon && hintIcon.sprite && hintIcon.sprite.name == "search", "the button shows the magnifier icon");
             yield return Wait(.2); // the blocks laid out after the tab change
             yield return Shot("2026-12-02_힌트 버튼 이름과 글꼴");
+            // 디버's gate shows until its 보기 has been pressed once (2026-12-03, StageProgress.HintGatePassed, kept in PlayerPrefs):
+            // checked from a player who never passed it, and put back as it was afterwards.
+            bool gatePassed = StageMap.StageProgress.HintGatePassed;
+            StageMap.StageProgress.HintGatePassed = false;
             Field<Button>(view, "hint").onClick.Invoke();
             yield return Wait(.3);
             var gate = Field<GameObject>(view, "hintGate");
@@ -362,8 +366,10 @@ namespace CodingGame.Defense.Editor
             Require(!editor.HintOpen, "닫기 closes the hint");
             Field<Button>(view, "hint").onClick.Invoke();
             yield return Wait(.3);
+            Require(!StageMap.StageProgress.HintGatePassed, "닫기 on the gate does not count as passing it");
             Field<Button>(view, "hintReveal").onClick.Invoke();
             Require(view.HintRevealed && !gate.activeSelf, "보기 shows the hint");
+            Require(StageMap.StageProgress.HintGatePassed, "보기 is remembered (StageProgress.HintGatePassed)");
             foreach (var (mode, tab) in new[] { (CodingMode.Block, "블록"), (CodingMode.Natural, "자연어"), (CodingMode.Python, "파이썬") })
             {
                 panel.SetMode(mode); yield return Wait(.5);
@@ -375,6 +381,13 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block);
             Field<Button>(view, "hint").onClick.Invoke();
             Require(!editor.HintOpen, "the hint button closes the hint");
+            Field<Button>(view, "hint").onClick.Invoke();
+            Require(editor.HintOpen && view.HintRevealed && !gate.activeSelf, "once 보기 was pressed, 힌트 opens the hint itself, no gate");
+            yield return Wait(.3);
+            yield return Shot("2026-12-03_힌트 창");
+            Field<Button>(view, "hint").onClick.Invoke();
+            Require(!editor.HintOpen, "the hint button closes the hint again");
+            StageMap.StageProgress.HintGatePassed = gatePassed;
             yield return Blocks1202();
             yield return MainDef1203();
         }
