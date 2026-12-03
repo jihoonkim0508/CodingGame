@@ -357,6 +357,10 @@ namespace CodingGame.Defense.Editor
                 gate.GetComponentsInChildren<TMP_Text>().Any(t => t.text.StartsWith("사고하는 과정이 중요해요!")) && gate.GetComponentsInChildren<TMP_Text>().Any(t => t.text == "디버"),
                 "힌트 first shows 디버's gate, not the hint");
             yield return Shot("2026-12-02_힌트 누르면 디버가 먼저 말함");
+            Field<Button>(view, "hintClose").onClick.Invoke();
+            Require(!editor.HintOpen, "닫기 closes the hint");
+            Field<Button>(view, "hint").onClick.Invoke();
+            yield return Wait(.3);
             Field<Button>(view, "hintReveal").onClick.Invoke();
             Require(view.HintRevealed && !gate.activeSelf, "보기 shows the hint");
             foreach (var (mode, tab) in new[] { (CodingMode.Block, "블록"), (CodingMode.Natural, "자연어"), (CodingMode.Python, "파이썬") })
