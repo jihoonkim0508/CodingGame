@@ -54,11 +54,12 @@ namespace CodingGame.Defense.Editor
             });
             Edit(UIScreenModules.CardPart, root =>
             {
-                root.GetComponent<Image>().color = new Color(.32f, .12f, .36f, .96f);    // colour
+                var body = root.GetComponent<CodingGame.BlockCoding.CommandProblemFrame>(); // the rounded card (StageCardLook)
+                body.Fill = new Color(.32f, .12f, .36f, .96f); body.SetVerticesDirty();   // colour
                 var title = root.transform.Find("Island title").GetComponent<TMP_Text>();
                 title.fontSize = 36;                                                       // font size
                 var size = ((RectTransform)root.transform).sizeDelta; ((RectTransform)root.transform).sizeDelta = new Vector2(size.x, size.y + 24); // size
-                Debug.Log($"[UIModuleEdits] StageCard: colour {root.GetComponent<Image>().color}, title {title.fontSize}, {size.y + 24} tall");
+                Debug.Log($"[UIModuleEdits] StageCard: colour {body.Fill}, title {title.fontSize}, {size.y + 24} tall");
             });
             // The battle HUD's modules (2026-11-29): one or two visible edits each.
             Edit(UIModules.WavePrefab, root =>
