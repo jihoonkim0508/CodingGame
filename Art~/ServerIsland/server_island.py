@@ -1,8 +1,8 @@
 # Stage 4's stage-select island, 서버실 (the approved 시안 5): the server room's details as models, one FBX each, on the shared
 # procedural island base (StageSelectionModels.Island). Coordinates are written in Unity's island space (x right, y up,
 # z away from the camera; the floor top is y = 0 here, .265 on the island) and turned into Blender's by U(). Material names
-# are the stage selection's own (Resources/Models/Stage01_Prop/StageSelection/Materials); "PacketLabel" is swapped per
-# packet in Unity. Each model is split by material, so every renderer has one material (StageIslandView tints per renderer).
+# are the stage selection's own (Resources/Models/Stage01_Prop/StageSelection/Materials).
+# Each model is split by material, so every renderer has one material (StageIslandView tints per renderer).
 # Run headless:
 #   blender -b --factory-startup -P "Art~/ServerIsland/server_island.py" -- <output folder>
 import math, sys, bpy
@@ -105,15 +105,6 @@ def floor_grid():
     export("ServerFloorGrid")
 
 
-def packet():
-    # A data packet queued on the strip, origin at its bottom middle; the label faces the camera.
-    clear()
-    s = 0.24
-    box((0, s * 0.4, 0), (s, s * 0.8, s), "ServerWhite", 0.02)
-    box((0, s * 0.45, -s * 0.505), (s * 0.6, s * 0.18, 0.01), "PacketLabel", 0)
-    export("ServerPacket")
-
-
 def rack():
     # A rack, origin at its bottom middle: white body, a dark grille with thin slats, three status lights top right.
     clear()
@@ -202,4 +193,4 @@ def switch_tree():
     export("ServerSwitchTree")
 
 
-floor_grid(); packet(); rack(); sign(); monitor(); disks(); firewall(); switch_tree()
+floor_grid(); rack(); sign(); monitor(); disks(); firewall(); switch_tree()
