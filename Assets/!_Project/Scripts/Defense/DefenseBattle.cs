@@ -36,7 +36,6 @@ namespace CodingGame.Defense
         Pose workshopView; bool workshopViewKnown;
         [SerializeField] EventSystem eventSystem;
         [SerializeField] DefenseCodeEditor codeEditor;
-        [SerializeField] BoxCollider deploymentArea;
         [SerializeField] Collider[] blockedAreas = Array.Empty<Collider>();
         [SerializeField] Transform actorsRoot;
         [SerializeField] DefenseRoute[] routes = Array.Empty<DefenseRoute>();
@@ -267,7 +266,7 @@ namespace CodingGame.Defense
         {
             if (!hitEffects.IsConfigured) throw new InvalidOperationException("피격 이펙트 프리팹을 Inspector에 연결하세요.");
             if (!selectionCamera || !inventoryUI || !attackPreview) throw new InvalidOperationException("선택 카메라·인벤토리·미리보기 참조를 연결하세요.");
-            if (!projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !deploymentArea || !actorsRoot || !rangeRing || !effectRing ||
+            if (!projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !actorsRoot || !rangeRing || !effectRing ||
                 !header || !selectionText || !message || !stateText || !resultText || !resultPanel || !startButton || !pauseButton ||
                 !speedButton || !resetButton || !removeButton || !pauseLabel || !speedLabel)
                 throw new InvalidOperationException("DefenseBattle의 필수 Inspector 참조가 누락되었습니다.");
@@ -281,15 +280,11 @@ namespace CodingGame.Defense
             content.ValidateContent();
             if (selectedStage < 1 || selectedStage > content.stages.Length) throw new ArgumentException("스테이지 범위 오류");
             UseStageMap(selectedStage);
-            var bounds=deploymentArea.bounds;
             var map=routes[0].Map;
+            var bounds=MapArea(map);
             var tiles=MapTiles(map).ToArray();
-            var mapBox=bounds; // no map tiles: the area's own centre
-            if(tiles.Length>0){mapBox=new Bounds(new Vector3(tiles[0].Min.X,0,tiles[0].Min.Y),Vector3.zero);foreach(var t in tiles){mapBox.Encapsulate(new Vector3(t.Min.X,0,t.Min.Y));mapBox.Encapsulate(new Vector3(t.Max.X,0,t.Max.Y));}}
-            // The area was sized for the workshop map: grow it over the active map's floor (stage 1's right column lay outside).
-            bounds.Encapsulate(mapBox);
             if(map&&map.hasBase&&core)core.position=map.CellPosition(map.baseCell);
-            selectionCamera.SetArea(bounds,mapBox.center); // the pan keeps the view over this ground; the orbit turns round the map's own x-z centre (the area's was off it on stage 1)
+            selectionCamera.SetArea(bounds); // the pan keeps the view over the map, the orbit turns round its centre
 #if UNITY_EDITOR
             var options = EditorOptions;
 #else
@@ -357,6 +352,15 @@ namespace CodingGame.Defense
             coreRenderers = CoreModel ? routeEnds[routeEnds.Length - 1] : null;
             if (coreGlitch) coreGlitch.SetModel(CoreModel);
             StartCoroutine(CombineTiles(map));
+        }
+        // The map's own DeploymentArea, a trigger box placed over its floor and road tiles as the model is (the user: 'collider랑
+        // 맵모델링을 똑같이 배치'; Tools/Develop/Fit Map Deployment Areas places it); without a map, 30 x 30 round the origin.
+        static Bounds MapArea(CodingGame.Art.MapPainter.ModularMapRoot map)
+        {
+            var box = map ? map.GetComponentsInChildren<BoxCollider>(true).FirstOrDefault(c => c.name == "DeploymentArea") : null;
+            if (!box) return new Bounds(Vector3.zero, new Vector3(30, .1f, 30));
+            var t = box.transform; // off the transform: a box just switched on with its map may not have its physics bounds yet
+            return new Bounds(t.TransformPoint(box.center), Vector3.Scale(box.size, t.lossyScale));
         }
         // Stage 1 on its ㄷ road, Stage 4 on the queue conveyor map (when built), the rest on the workshop.
         CodingGame.Art.MapPainter.ModularMapRoot MapFor(int selectedStage) =>
@@ -1354,11 +1358,13 @@ namespace CodingGame.Defense
             {
                 var map = routes[0].Map;
                 float size = map ? map.cellSize * map.transform.lossyScale.x : 0;
-                floorParts = map ? map.floorCells.Select(c => new Bounds(map.CellPosition(c), new Vector3(size, .1f, size))).ToArray() : new[] { deploymentArea.bounds };
+                floorParts = map ? map.floorCells.Select(c => new Bounds(map.CellPosition(c), new Vector3(size, .1f, size))).ToArray() : new[] { MapArea(null) };
             }
             // 1-1's cell: one ground part, which the round focus shapes on the ground in perspective.
             if (FirstLessonPlacement && firstSpotPart == null) firstSpotPart = new[] { FirstSpotCell };
             tutorial.RegisterWorldTarget(TutorialKeys.Floor, gameObject, FirstLessonPlacement ? firstSpotPart : floorParts, box: !FirstLessonPlacement);
+            var placing = new Bounds(); placing.SetMinMax(new Vector3(min.x, 0, min.z), new Vector3(max.x, .1f, max.z));
+            tutorial.RegisterWorldTarget(TutorialKeys.Deployment, gameObject, new[] { placing }); // the active map's DeploymentArea (Setup.Min/Max)
         }
         void SyncViews(float elapsed)
         {
