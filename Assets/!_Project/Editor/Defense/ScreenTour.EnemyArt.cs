@@ -10,7 +10,7 @@ namespace CodingGame.Defense.Editor
     // turn (기본형, 방패 탱커, 속도형, 큐 열차, then a boss): each one walking, filmed at 20 fps on the game's own step with the
     // camera riding along (NN_name/NNN.png, a GIF's frames), a still before each. The robots hold their fire until a film starts
     // (they then shoot as they would); the queue's robots keep holding and its front car is hit as a robot's shot would land
-    // (the simulation's own Hit) just after it turns a corner, so it dequeues on camera. TestResults/Editor/enemyart, 1920x1080.
+    // (the simulation's own Hit) before it turns a corner, so it dequeues on camera. TestResults/Editor/enemyart, 1920x1080.
     // Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunEnemyArt -logFile art.log
     public static partial class ScreenTour
@@ -53,12 +53,12 @@ namespace CodingGame.Defense.Editor
                 var follow = battle.EnemyView(one.Id).transform;
                 if (type == EnemyType.Queue)
                 {
-                    // The whole train on the road, its front about a second before a corner.
+                    // The whole train on the road, its front about four seconds before a corner.
                     var chain = one.Chain;
                     yield return Until(() => chain.Segments.Count == count && chain.Segments.All(s => sim.Time > s.SpawnedAt + .5) &&
-                        chain.Front.NextPoint < road.Length - 1 && System.Numerics.Vector2.Distance(chain.Front.Position, road[chain.Front.NextPoint]) < chain.Front.Spec.speed * 1.2f, 60);
+                        chain.Front.NextPoint < road.Length - 1 && System.Numerics.Vector2.Distance(chain.Front.Position, road[chain.Front.NextPoint]) < chain.Front.Spec.speed * 4f, 60);
                     follow = battle.EnemyView(chain.Segments[1].Id).transform;
-                    var front = chain.Front; double hitAt = sim.Time + 3.5;
+                    var front = chain.Front; double hitAt = sim.Time + 1.8; // on camera while it crosses the screen, before the corner (its face slides back to the next car)
                     Debug.Log($"[ScreenTour] queue: {chain.Segments.Count} cars, front {front.Id} at corner {front.NextPoint}");
                     EditorApplication.CallbackFunction dequeue = null;
                     dequeue = () =>

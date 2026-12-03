@@ -89,6 +89,9 @@ namespace CodingGame.Defense
         CodingGame.Art.EnemyRobots.QueueEnemyVisual train;
         CodingGame.Art.EnemyRobots.QueueTrainPathFollower follower;
         int car = -1; Vector3 trainScale; Vector3[] route; float routeAt;
+        // A dequeue: the face slides back from where the fallen front car was onto this car (the next target), on the battle clock.
+        bool wasFront; float headSlide; Vector3[] faceRest;
+        const float HeadSlideSeconds = .4f;
         // The attack clip plays faster when the robot attacks more often than the clip lasts (0.8 s ranged clip);
         // a slash plays it so the sword passes straight ahead when the simulation's strike lands.
         float attackClip, attackInterval, strikeSpeed, pace = 1, walkRate = 1;
@@ -116,7 +119,7 @@ namespace CodingGame.Defense
             beam.enabled = false;
             animator = GetComponentInChildren<Animator>();
             train = GetComponentInChildren<CodingGame.Art.EnemyRobots.QueueEnemyVisual>(true);
-            if (train) { follower = train.GetComponent<CodingGame.Art.EnemyRobots.QueueTrainPathFollower>(); trainScale = train.transform.localScale; }
+            if (train) { follower = train.GetComponent<CodingGame.Art.EnemyRobots.QueueTrainPathFollower>(); trainScale = train.transform.localScale; faceRest = train.faces.Select(f => f.transform.localPosition).ToArray(); }
             partScales = parts.Select(p => p.transform.localScale).ToArray();
             if (hover) { hoverY = hover.localPosition.y; hoverTime = UnityEngine.Random.value * 10; }
             if (animator) attackClip = animator.runtimeAnimatorController.animationClips.Where(c => c.name.Contains("Attack")).Select(c => c.length).DefaultIfEmpty(0).First();
@@ -263,7 +266,8 @@ namespace CodingGame.Defense
             ShowBubble(enemy.Shield > 0);
             bool open = enemy.Chain != null && enemy.Chain.Hittable == enemy;
             ShowsHealth = enemy.Chain == null || !enemy.Chain.Stack || open; // a pile shows one bar, its top layer's
-            ShowOpenEnd(open, open ? enemy.Chain.Segments.Count : 0, viewRotation, (float)time);
+            // The arrow and count over the open end: a pile's only, none over the queue train (the user asked it gone, 2026-12-03).
+            ShowOpenEnd(open && enemy.Chain.Stack, open ? enemy.Chain.Segments.Count : 0, viewRotation, (float)time);
             ShowMirror(enemy.Spec.type == EnemyType.Reflector, enemy.Reflecting, Math.Max(0, enemy.PhaseEnds - time), viewRotation);
             // A tree legion's node shows its root's stun too: the whole tree stands.
             Sync(position, enemy.Stunned(time) || enemy.Node != null && enemy.Node.Root.Stunned(time), enemy.Speed(time) < enemy.Spec.speed, false);
@@ -300,9 +304,22 @@ namespace CodingGame.Defense
                 follower.modules = new[] { train.modules[car].transform };
                 body = train.modules[car].GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name == "Body") ?? train.modules[car].GetComponentInChildren<Renderer>();
                 shownTint = new Color(-1, -1, -1, -1);
+                wasFront = at == 0;
             }
             bool front = enemy.Chain.Front == enemy;
+            if (front && !wasFront) headSlide = 1;
+            wasFront = front;
             for (int i = 0; i < train.faces.Length; i++) if (train.faces[i].activeSelf != (front && i == car)) train.faces[i].SetActive(front && i == car);
+        }
+        // The face one segment gap ahead (where the fallen front car was) eased back onto this car in a low hop.
+        void SlideHead()
+        {
+            var face = train.faces[car].transform;
+            face.localPosition = faceRest[car];
+            if (headSlide <= 0) return;
+            float k = headSlide * headSlide * (3 - 2 * headSlide);
+            // A low hop on the way, so it reads over the cars from the battle camera's height.
+            face.position += train.modules[car].transform.forward * DefenseSimulation.SegmentGap * k + Vector3.up * .45f * Mathf.Sin(Mathf.PI * k);
         }
         public bool FollowsRoute => follower;
         // The road in the world and how far along it the segment is: its car is placed on it round corners (after the animator).
@@ -486,7 +503,7 @@ namespace CodingGame.Defense
             // After the walk clip has posed the bones: the cast pulse swells its part, a new segment pops in, the open end stands bigger.
             if (pulsePart && sinceCast < .5f) pulsePart.localScale *= 1 + .7f * Mathf.Sin(Mathf.PI * sinceCast / .5f);
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
-            if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); }
+            if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); SlideHead(); }
         }
         Vector3[] partScales;
         // Animation speed follows the battle clock: 0 while paused, 2-3 at 2x/3x.
@@ -578,7 +595,7 @@ namespace CodingGame.Defense
                 hoverTime += delta;
                 var at = hover.localPosition; at.y = hoverY + HoverHeight * Mathf.Sin(hoverTime * HoverHz * 2 * Mathf.PI); hover.localPosition = at;
             }
-            beamTime -= delta; flash -= delta;
+            beamTime -= delta; flash -= delta; headSlide = Mathf.Max(0, headSlide - delta / HeadSlideSeconds);
             if (beamTime <= 0) beam.enabled = false;
         }
         // A wave ending mid-spin would leave the model turned: the clock stops with the wave, so put it back at its facing.
@@ -599,9 +616,9 @@ namespace CodingGame.Defense
             if (animator) { animator.Rebind(); animator.Update(0); }
             // An enemy's view (the battle's pool): the next one is unborn, without the last one's shield, marker, mirror or tint.
             bornAt = -1; landed = false; popScale = 1; shape = Vector3.one; sinceCast = float.PositiveInfinity; flash = 0; walkRate = 1;
-            part = -1; ShowsHealth = true; car = -1; route = null;
+            part = -1; ShowsHealth = true; car = -1; route = null; headSlide = 0; wasFront = false;
             shownTint = new Color(-1, -1, -1, -1);
-            if (train) { train.ResetQueue(); train.transform.localScale = trainScale; }
+            if (train) { train.ResetQueue(); train.transform.localScale = trainScale; for (int i = 0; i < faceRest.Length; i++) train.faces[i].transform.localPosition = faceRest[i]; }
             if (bubble) bubble.SetActive(false);
             if (marker) { marker.SetActive(false); segmentCount.enabled = false; }
             if (mirror) mirror.SetActive(false);
