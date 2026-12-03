@@ -1,4 +1,4 @@
-# The tree legion (군단 트리) in the approved 자연물 design (시안/이진트리 모델링 2차 자연물/원본/binary_tree_nature.py): its
+# The tree legion (군단 트리) in the approved 자연물 design (시안/2026-11-30/이진트리 모델링 2차 자연물/원본/binary_tree_nature.py): its
 # procedural trunk, face, roots and foliage, unchanged, exported for the game. Headless:
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P Art~/TreeLegion/tree_nature.py
 # Writes Assets/!_Project/Defense/Models/TreeLegion/:
@@ -210,7 +210,7 @@ def on_trunk(z, deg, out=0.0):
     return p + n * out, n
 
 
-# ---------------------------------------------------------------- the seed eyes (시안/이진트리 눈 시안, 7 씨앗 눈: eye_options.py's o7)
+# ---------------------------------------------------------------- the seed eyes (시안/2026-11-30/이진트리 눈 시안, 7 씨앗 눈: eye_options.py's o7)
 # Each eye is the Poly Pizza "Squash seed" (apelab, CC-BY 3.0, see CREDITS.md) welded and smoothed, round end up, point
 # down, turned 8° so the points lean in; one white shine top-left on it. Modelled in a local face frame (u across, h out of
 # the bark, w up) and wrapped onto the trunk's smooth curve.

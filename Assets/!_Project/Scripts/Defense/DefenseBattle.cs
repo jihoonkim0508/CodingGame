@@ -30,7 +30,7 @@ namespace CodingGame.Defense
         CodingGame.Art.MapPainter.ModularMapRoot stageOneMap;
         [SerializeField] CodingGame.Art.MapPainter.ModularMapRoot workshopMap;
         [SerializeField] Transform stageOneView;
-        [SerializeField, Tooltip("Stage 4 전용 큐 컨베이어 맵과 그 카메라 자리(Tools/Develop/4스테이지 큐 컨베이어 맵 만들기). 비우면 Stage 4도 작업실 맵")]
+        [SerializeField, Tooltip("Stage 4 전용 서버실 맵과 그 카메라 자리(Tools/Develop/4스테이지 서버실 맵 만들기). 비우면 Stage 4도 작업실 맵")]
         CodingGame.Art.MapPainter.ModularMapRoot stageFourMap;
         [SerializeField] Transform stageFourView;
         Pose workshopView; bool workshopViewKnown;
@@ -67,10 +67,8 @@ namespace CodingGame.Defense
         public const int PrototypeLastStage = 4;
         public bool PrototypeEnded => Simulation != null && Simulation.Phase == BattlePhase.Victory && stage >= PrototypeLastStage;
         public bool FromStageMap => StageMap.StageProgress.SelectedStage > 0;
-        // The stage map has three islands: Stage 4 has none yet, so a Stage 3 won from the map goes on to it here.
-        // ponytail: when the map gets a fourth island, set MapStages to 4 and Stage 4 starts from the map like the others.
-        public const int MapStages = 3;
-        public bool ReturnsToMap => PrototypeEnded || FromStageMap && !(Simulation != null && Simulation.CanAdvanceStage && stage >= MapStages);
+        // Every stage has its island on the map, so a stage won from the map goes back there (the next island opens there).
+        public bool ReturnsToMap => PrototypeEnded || FromStageMap;
         public RobotDefinition RobotDefinition(int index) => robots[index];
         public IReadOnlyList<RobotDefinition> RobotDefinitions => robots;
         [Header("Authored HUD")]
@@ -313,7 +311,7 @@ namespace CodingGame.Defense
                 CampaignWaves=Enumerable.Range(1,content.stages.Length).Select(s=>ReadWaves(content,s)).ToArray()
             };
         }
-        // Stage 1 plays on a short road, Stage 4 on its queue conveyor map and Stages 2·3 on the workshop (play feedback: the workshop was too big for the
+        // Stage 1 plays on a short road, Stage 4 on its server room map and Stages 2·3 on the workshop (play feedback: the workshop was too big for the
         // first lessons). Only one map is active, so routes, tiles and props (DefenseRoute.Map) come from it; the camera and the
         // core's glitch follow.
         // The core model of the map in use (the core bar stands over it) and the camera that shows it.
@@ -362,7 +360,7 @@ namespace CodingGame.Defense
             var t = box.transform; // off the transform: a box just switched on with its map may not have its physics bounds yet
             return new Bounds(t.TransformPoint(box.center), Vector3.Scale(box.size, t.lossyScale));
         }
-        // Stage 1 on its ㄷ road, Stage 4 on the queue conveyor map (when built), the rest on the workshop.
+        // Stage 1 on its ㄷ road, Stage 4 on the server room map (when built), the rest on the workshop.
         CodingGame.Art.MapPainter.ModularMapRoot MapFor(int selectedStage) =>
             selectedStage == 1 ? stageOneMap : selectedStage == 4 && stageFourMap && stageFourView ? stageFourMap : workshopMap;
         // 163: the floor and road tiles (about 250 renderers) drawn as a few combined meshes once they stop moving. Not marked
@@ -374,10 +372,10 @@ namespace CodingGame.Defense
             while (build && build.IsAnimating) yield return null;
             foreach (var group in new[] { map.floorGroup, map.roadGroup })
                 if (group && !group.GetComponentsInChildren<MeshRenderer>(true).Any(r => r.isPartOfStaticBatch)) StaticBatchingUtility.Combine(group.gameObject);
-            // Stage 4's conveyor pieces and crates (about 50 props) likewise; the gate and the core keep moving.
+            // Stage 4's server props (racks, queue, firewall, screen, disks, switches) likewise; the gate and the core keep moving.
             if (map == stageFourMap)
             {
-                var parts = map.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.isPartOfStaticBatch && (r.transform.parent.name.StartsWith("Belt") || r.transform.parent.name.StartsWith("Crate_")))
+                var parts = map.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.isPartOfStaticBatch && r.transform.parent.name.StartsWith("Server_"))
                     .Select(r => r.gameObject).ToArray();
                 if (parts.Length > 0) StaticBatchingUtility.Combine(parts, map.gameObject);
             }

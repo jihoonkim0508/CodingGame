@@ -37,7 +37,7 @@ public static class StageMapPresentationCheck
         var controller = Object.FindFirstObjectByType<StageMapController>();
         var mover = Object.FindFirstObjectByType<StageCameraController>();
         var nodes = Object.FindObjectsByType<StageNode>(FindObjectsSortMode.None).OrderBy(n => n.Number).ToArray();
-        Require(controller && mover && nodes.Length == 3, "Expected the three-island stage map.");
+        Require(controller && mover && nodes.Length == 4, "Expected the four-island stage map.");
         var camera = Camera.main;
         float aspect = camera.aspect, fov = camera.fieldOfView;
         var previews = (HashSet<int>)typeof(StageProgress).GetField("previewClears", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);

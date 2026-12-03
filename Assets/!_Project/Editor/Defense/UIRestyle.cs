@@ -37,7 +37,6 @@ namespace CodingGame.Defense.Editor
         static readonly Rule[] Rules = {
             // Battle HUD
             R("PlayerCanvas/Header", "ui_bar_top", UITheme.Paper, Ink),
-            R("PlayerCanvas/Header/Info", "ui_button", UITheme.Paper, Ink),
             R("PlayerCanvas/Deck", "ui_bar_bottom", UITheme.Paper, Ink),
             R("PlayerCanvas/Deck/Start", "ui_button", UITheme.Primary, Ink, true),
             // Robot cards are paper: the robot's picture tells the kinds apart, and 전투 시작 stays the one yellow button.

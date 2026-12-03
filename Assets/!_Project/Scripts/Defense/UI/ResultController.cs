@@ -7,10 +7,10 @@ using UnityEngine;
 namespace CodingGame.Defense
 {
     // The result's controller, on the ResultUI module in Defense.unity (UI.unity holds one with no battle, for editing). A
-    // wave cleared, the stage cleared or lost: the banner (English call over the Korean line), then the card with what this
-    // result means (rewarded blocks and robots, the stage's stars and what the next star needs, kills and leaks), a debrief
-    // card per robot (DefenseDebrief), and what the claim button does (next wave, the next stage or the map, retry the wave
-    // with 스테이지 처음부터 beside it, or the stage again). Over the result every tutorial line goes to the top and the card
+    // wave cleared, the stage cleared or lost: the banner (English call over the Korean line), then the card with the
+    // rewarded blocks and robots or the stage's stars, the debrief's tip on one line (DefenseDebrief), and what the claim
+    // button does (next wave, the next stage or the map, retry the wave with a small 스테이지 처음부터 under the card, or the
+    // stage again). Over the result every tutorial line goes to the top and the card
     // keeps below it. 디버's corner beside the card (GuideController) follows Shown, Fade and CardOffset.
     public sealed class ResultController : MonoBehaviour
     {
@@ -55,8 +55,7 @@ namespace CodingGame.Defense
         {
             bool retry = battle.CanRetryWave;
             view.ShowClaim(sim.Phase != BattlePhase.Victory || sim.CanAdvanceStage || battle.FromStageMap, reward ? (sim.WaveIndex + 1 == sim.Setup.Waves.Length ? "보상 수령 · 스테이지 완료" : "보상 수령 · 다음 준비") :
-                // Two lines in one button: smaller and closer together, or the second line touched the button's edge.
-                retry ? $"<size=88%>WAVE {sim.Checkpoint.Wave + 1} 다시 도전</size>\n<size=60%>배치·코드 그대로</size>" : sim.Phase != BattlePhase.Victory ? "이 스테이지 재도전" : battle.ReturnsToMap ? "스테이지 맵으로" : sim.CanAdvanceStage ? $"스테이지 {battle.Stage + 1}로 진행" : "4스테이지 완료",
+                retry ? $"WAVE {sim.Checkpoint.Wave + 1} 다시 도전" : sim.Phase != BattlePhase.Victory ? "이 스테이지 재도전" : battle.ReturnsToMap ? "스테이지 맵으로" : sim.CanAdvanceStage ? $"스테이지 {battle.Stage + 1}로 진행" : "4스테이지 완료",
                 retry);
             if (shownPhase == sim.Phase && shownWave == sim.WaveIndex && shownStage == battle.Stage) return;
             // Korean first; the banner keeps the English call as a small line above it.
@@ -67,13 +66,9 @@ namespace CodingGame.Defense
                 victory ? $"스테이지 {battle.Stage} 클리어!" : sim.ObjectiveFailed ? "보스 전에 작은 오류 코드를 놓쳤어요" : "코어가 무너졌어요";
             if (battle.PrototypeEnded) { english = "PROTOTYPE END"; title = "프로토타입은 여기까지 개발되었어요!"; }
             if (shownPhase != sim.Phase) view.Begin($"<size=40%>{english}</size>\n{title}", sim.Phase == BattlePhase.Defeat);
-            // The victory sentence on two lines: in Pretendard Bold it no longer fits the card on one and left "다." alone.
-            // Most waves since the 5/7/7/10 layout hand nothing out: say what the clear still gave (the kills' coins).
-            string text = reward ? (sim.PendingDrops.Count == 0 && sim.PendingRobots.Count == 0 ? "이번 웨이브는 새 블록·로봇이 없어요.\n처치로 모은 코인으로 로봇을 레벨업할 수 있어요." : "") :
-                (victory ? battle.ReturnsToMap && !battle.PrototypeEnded ? $"{sim.Setup.Waves.Length}개 웨이브 방어 성공\n스테이지 맵에서 다음 스테이지를 선택하세요." : sim.CanAdvanceStage ? $"{sim.Setup.Waves.Length}개 웨이브 방어 성공\n보유 블록과 로봇을 다음 스테이지로 가져갑니다." : $"1~4스테이지, 총 {sim.Setup.CampaignWaves?.Sum(waves => waves.Length) ?? sim.Setup.Waves.Length}개 웨이브를 완료했습니다." : "방어 실패 · 배치와 코드를 바꿔 도전하세요") + $"\n\n처치 {sim.Kills}   /   돌파 {sim.Leaks}";
-            if (victory) text = StarLine(sim) + "\n\n" + text;
-            if (battle.PrototypeEnded)
-                text = StarLine(sim) + $"\n\n스테이지 {battle.Stage} · {battle.Stage}-{sim.Setup.Waves.Length}까지가 지금 개발된 프로토타입이에요.\n다음 스테이지는 개발 중입니다.\n\n처치 {sim.Kills}   /   돌파 {sim.Leaks}";
+            // The card holds the title, the rewards, one line of tip and the button (2026-12-03): what 디버 says beside it
+            // (DefenseDebrief.GuideSays) is not said again in sentences here. Only a reward with no picture keeps a line.
+            string text = "";
             // The rewarded blocks as they look in the editor's palette; a block with no palette item yet keeps its name, so no reward goes unseen.
             var blocks = new List<(BlockKind, RectTransform, int)>();
             var panel = battle.CodeEditor ? battle.CodeEditor.Panel : null;
@@ -97,21 +92,20 @@ namespace CodingGame.Defense
             view.ShowTexts(title, text);
             view.ShowBlocks(blocks, robots);
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
-            var (headline, lines) = DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot));
-            float most = Mathf.Max(1, lines.Length == 0 ? 0 : lines.Max(l => l.Bot.DamageThisWave));
-            view.ShowDebrief(headline, lines.Select(l => (l.Name, l.Mvp, l.Stats, l.Mvp ? ResultView.Mark.Mvp : l.Issue != DefenseDebrief.Issue.None ? ResultView.Mark.Advice : ResultView.Mark.Fine,
-                l.Bot.Spec.role == RobotRole.Tank ? -1f : l.Bot.DamageThisWave / most, l.Advice)).ToList()); // the tank holds: its damage share says little
+            view.ShowTip(OneLine(DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot)).headline));
             view.Settle();
         }
 
-        // Under the big stars: a new record or the best one, and what the next star asks for.
-        string StarLine(DefenseSimulation sim)
+        // The tip on one line: its label (and robot) with only the advice's last sentence, the fix to try.
+        internal static string OneLine(string headline)
         {
-            int earned = sim.StageStars, max = sim.Setup.BaseHealth;
-            int best = battle.FromStageMap ? battle.BestStarsBefore : 0; // this clear is already recorded when the screen draws
-            string line = earned > best && best > 0 ? $"<color={UITheme.GoodHex}><b>새 기록!</b></color>   " : best > earned ? $"<color={UITheme.MutedHex}>최고 기록 {new string('★', best)}</color>   " : "";
-            line += $"코어 {sim.BaseHealth} / {max} · " + (earned < 3 ? $"코어를 {DefenseSimulation.CoreForStars(earned + 1, max, sim.Setup.RulesConfig)} 이상 남기면 ★{earned + 1}" : "최고 등급!");
-            return line;
+            const string label = "</color> · ";
+            int start = headline.IndexOf(label, System.StringComparison.Ordinal);
+            if (start < 0) return headline;
+            start += label.Length;
+            int name = headline.IndexOf(": ", start, System.StringComparison.Ordinal), body = name > 0 ? name + 2 : start;
+            int last = headline.LastIndexOf(". ", System.StringComparison.Ordinal);
+            return last >= body ? headline.Substring(0, body) + headline.Substring(last + 2) : headline;
         }
         // Robots of one kind are numbered in placement order; the same name heads the debrief line and the robot's tag (DefensePlayerHUD).
         internal static string RobotLabel(DefenseBattle battle, DefenseSimulation sim, RobotState bot)

@@ -117,8 +117,9 @@ public static class CampaignFiveStagesCheck
             if(stage<stages)
             {
                 button.onClick.Invoke();
-                // Stage 1 to 2 changes map, so it is a new session; later stages go on in the same one.
-                bool newSession=stage==1&&battle.Simulation!=sim;
+                // A stage change that changes map is a new session (1 to 2 onto the workshop, 3 to 4 onto the queue conveyor map);
+                // 2 to 3 goes on in the same one.
+                bool newSession=(stage==1||stage==3)&&battle.Simulation!=sim;
                 if(battle.Stage!=stage+1||(!newSession&&battle.Simulation!=sim)||battle.Simulation.Phase!=BattlePhase.Ready)throw new Exception("UI failed to advance stage "+stage);
                 sim=battle.Simulation;
             }

@@ -8,9 +8,9 @@ using Object = UnityEngine.Object;
 
 namespace CodingGame.Defense.Editor
 {
-    // The stage-2 monsters chosen from 시안/2스테이지 몬스터 3차 초안 (일반 4 뿔 마귀, 빠른 적 3 추격 랩터, 탱커병 1 철방패 거병) on
+    // The stage-2 monsters chosen from 시안/2026-11-25/2스테이지 몬스터 3차 초안 (일반 4 뿔 마귀, 빠른 적 3 추격 랩터, 탱커병 1 철방패 거병) on
     // the enemy prefabs Enemy, Runner and Heavy. Every stage shares those prefabs (one enemy set per campaign), so they are the
-    // monsters of every stage. 시안/2스테이지 몬스터 3차 초안/게임 모델/build_game.py writes each one's <Model>.fbx (one skinned mesh
+    // monsters of every stage. 시안/2026-11-25/2스테이지 몬스터 3차 초안/게임 모델/build_game.py writes each one's <Model>.fbx (one skinned mesh
     // walking on a looping "Walk" take) and <Model>.json into Models/Monsters; Apply() imports them, paints their palettes from
     // Palettes below, fits them and photographs the next-wave cards again. Needs a GPU for the cards (batchmode without -nographics):
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.MonsterModels.Apply -quit
@@ -28,7 +28,7 @@ namespace CodingGame.Defense.Editor
             }
         }
         // Prefab, model, size against the draft (the user asked for the imp a quarter bigger, and the shield brute at 80%:
-        // 시안/탱커 크기).
+        // 시안/2026-11-26/탱커 크기).
         static readonly (string prefab, string model, float size)[] Monsters =
         {
             ("Enemy", "MonsterImp", 1.25f), ("Runner", "MonsterRaptor", 1), ("Heavy", "MonsterShieldBrute", .8f),

@@ -210,6 +210,7 @@ namespace CodingGame.Defense
             // The banner faded: same as pressing next (ShowText resets bannerUp for the following line).
             if (bannerUp && alert && !alert.IsShowing) { NextText(); return; }
             UpdatePointer(step);
+            FollowEditor();
             AvoidTargets(step);
             // Reading an earlier line turns the step's actions off, so its targets (the robot menu) hide; that is not a loss.
             if (step.kind != TutorialStepKind.ActionGuide || completedStep.Contains(step.stepId) || viewedStep != progressStep)
@@ -276,6 +277,15 @@ namespace CodingGame.Defense
             if ((view.Panel.localPosition - from).sqrMagnitude > 1) view.SlideFrom(from);
         }
         const float NudgeMax = 60;
+        // Over the open code editor the line keeps right of its stats card, at the screen's bottom edge (the HUD bar is hidden
+        // under the editor); it moves there or back when the editor opens or closes under a line.
+        void FollowEditor()
+        {
+            bool open = Editor && Editor.IsOpen;
+            if (view.OverEditor == open) return;
+            view.OverEditor = open;
+            if (view.IsVisible && !view.IsCentered) view.Place(view.AtTop ? TutorialDialoguePosition.Top : TutorialDialoguePosition.Bottom);
+        }
         // How far the dialogue reaches into what the player must see (spotlight-local height, 0 when clear): what the arrow
         // points at with the outline drawn round it, and the arrow; without an arrow, the step's targets. (Next to an arrow the
         // targets are large areas such as the whole code area, which no placement clears.)
@@ -493,14 +503,12 @@ namespace CodingGame.Defense
                 return;
             }
             bannerUp = false;
+            view.OverEditor = Editor && Editor.IsOpen;
             view.Show(active, step.dialoguePosition, Code(text.text), animate, text.speaker, voice);
             view.SetDebugId(active.sequenceId + "." + step.stepId);
-            // Lines that only explain (no action, nothing to look at) sit in the middle while preparing; battle and
-            // reward screens, the code editor and a selected robot's range circle (1-1 B05 "이 원") keep the bottom.
-            bool explain = step.kind != TutorialStepKind.ActionGuide && focus.Length == 0 && highlight.Length == 0 &&
-                string.IsNullOrEmpty(step.trigger) && session != null && session.Phase == BattlePhase.Ready && !(Editor && Editor.IsOpen) &&
-                session.FindRobot(battle.SelectedId) == null;
-            view.SetCentered(step.introEntrance || explain, step.introEntrance);
+            // Only the opening lines sit in the middle; every other line keeps to its edge, away from what it points at
+            // (2026-12-03: explanation lines in the middle covered the robot just placed, 2-1 A03).
+            view.SetCentered(step.introEntrance);
             autoNextAt = step.autoAdvance > 0 && viewedStep == progressStep ? float.MaxValue : -1;
             bool previous = HasPreviousText() && !Waiting;
             bool next = viewedText + 1 < step.texts.Length || viewedStep < progressStep || step.kind != TutorialStepKind.ActionGuide || completedStep.Contains(step.stepId) ||
