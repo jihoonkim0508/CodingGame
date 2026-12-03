@@ -1,8 +1,8 @@
 using System;
 using CodingGame.StageMap;
 
-// The map's pending purification and unlock: stage 3 runs on into stage 4 in one battle scene (DefenseBattle.MapStages), and
-// back on the map island 3 is still the one purified.
+// The map's pending purification and unlock: two clears before the map is back (stage 3 run on into stage 4 in one battle
+// scene), and back on the map island 3 is still the one purified.
 static class StageProgressCheck
 {
     static int checks;

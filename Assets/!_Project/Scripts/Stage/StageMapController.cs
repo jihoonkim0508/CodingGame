@@ -158,7 +158,7 @@ namespace CodingGame.StageMap
         static string Attack(int stage) => $"오류 코드가 {StageProgress.Title(stage)}에 몰려오고 있어! 빛나는 섬을 눌러 줘!";
         const string Revisit = "다녀온 구역에 다시 가 볼까? 코어를 더 많이 지키면 별이 늘어나!", AllStars = "모든 구역에서 별 세 개! 이번엔 다른 코드로 막아 볼래?";
         // Every line 디버 can say on the map, for the voice recorder (GuideVoice records them with the lessons' lines).
-        public static string[] GuideLines => new[] { Attack(1), Attack(2), Attack(3), Revisit, AllStars };
+        public static string[] GuideLines => new[] { Attack(1), Attack(2), Attack(3), Attack(4), Revisit, AllStars };
 
         bool PlayPendingUnlock()
         {

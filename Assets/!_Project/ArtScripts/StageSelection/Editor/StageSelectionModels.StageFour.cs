@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace CodingGame.Art.StageSelection.Editor
 {
-    // Stage 4 (data structures, map "큐 대기열 컨베이어") island options. Not part of Bake(): the user picks one first.
-    // To ship option n: add its name/title/accent to Names/Titles/AccentNames, call BuildStageFour(n) from Bake(), then lay out four islands.
+    // Stage 4 (data structures, map "큐 대기열 컨베이어") island options. Not part of Bake(): StageFourIsland builds the one
+    // titled StageProgress.Title(4) (1 큐 물류 센터 for now) and puts it in Stage.unity as island 4.
     public static partial class StageSelectionModels
     {
         public static readonly string[] StageFourTitles={"큐 물류 센터","스택 크레인 타워","팀 보드 작전실","트리 분류 센터","서버실"};

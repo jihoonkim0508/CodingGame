@@ -8,7 +8,7 @@ namespace CodingGame.Art.StageSelection
     [ExecuteAlways,DisallowMultipleComponent]
     public sealed class StageIslandView : MonoBehaviour
     {
-        [Range(1,3)] public int stageNumber=1;
+        [Range(1,4)] public int stageNumber=1;
         public string stageTitle;
         public Color accent=Color.cyan;
         public Transform visualRoot;
