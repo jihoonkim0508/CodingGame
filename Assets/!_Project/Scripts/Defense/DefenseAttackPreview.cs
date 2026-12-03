@@ -20,6 +20,7 @@ namespace CodingGame.Defense
         [SerializeField] TMP_Text coinLabel;
         [SerializeField] DefenseRobotStatsCard statsCard;
         [SerializeField] DefensePreviewCameraControl cameraControl;
+        [SerializeField, Tooltip("The preview's floor: the camera opens on the robot's range ring and never shows past its edge")] Renderer floor;
         [SerializeField] DefenseRangeRing effectRing;
         [SerializeField, HideInInspector] DefenseRangeRing rangeRing; // the robot's attack range, a runtime copy of effectRing so hit effects can't hide it
         [SerializeField] Transform projectilePrefab;
@@ -111,6 +112,8 @@ namespace CodingGame.Defense
                 previewCamera.targetTexture = previewTexture; previewImage.texture = previewTexture;
             }
             ResetPreview(); previewPanel.SetActive(true); previewCamera.enabled = true;
+            var bot = simulation.Robots.First();
+            cameraControl.Frame(World(bot.Position), bot.Range, floor ? floor.bounds : default);
         }
         void HidePreview()
         {

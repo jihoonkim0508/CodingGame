@@ -21,6 +21,7 @@ namespace CodingGame.Defense
         TMP_Text advanceHint;
         [SerializeField, Tooltip("Top position keeps this gap so the HUD header stays readable.")] float topInset = 96;
         [SerializeField, Tooltip("Bottom position sits this much higher than authored, clear of the HUD's bottom bar.")] float bottomLift = 170;
+        [SerializeField, Tooltip("Over the open code editor: the line's left and right edges (screen fractions), right of the stats card; at the bottom it sits at the authored edge, the HUD's bar hidden")] Vector2 editorSpan = new Vector2(.26f, .94f);
         GuideMood mood;
         Coroutine typing, entrance;
         RectTransform panelRect;
@@ -101,14 +102,16 @@ namespace CodingGame.Defense
         public RectTransform Panel => panelRect;
         public bool IsCentered => centered;
         public bool AtTop { get; private set; }
+        // The code editor is open (the director sets it before Place): the line keeps clear of its stats card and lower.
+        public bool OverEditor { get; set; }
         // Mirror the authored bottom layout; retain width, height and edge spacing at any resolution.
         public void Place(TutorialDialoguePosition position)
         {
             bool top = AtTop = position == TutorialDialoguePosition.Top;
-            panelRect.anchorMin = new Vector2(bottomAnchorMin.x, top ? 1 - bottomAnchorMax.y : bottomAnchorMin.y);
-            panelRect.anchorMax = new Vector2(bottomAnchorMax.x, top ? 1 - bottomAnchorMin.y : bottomAnchorMax.y);
+            panelRect.anchorMin = new Vector2(OverEditor ? editorSpan.x : bottomAnchorMin.x, top ? 1 - bottomAnchorMax.y : bottomAnchorMin.y);
+            panelRect.anchorMax = new Vector2(OverEditor ? editorSpan.y : bottomAnchorMax.x, top ? 1 - bottomAnchorMin.y : bottomAnchorMax.y);
             panelRect.pivot = new Vector2(bottomPivot.x, top ? 1 - bottomPivot.y : bottomPivot.y);
-            panelRect.anchoredPosition = new Vector2(bottomPosition.x, top ? -bottomPosition.y - topInset : bottomPosition.y + bottomLift);
+            panelRect.anchoredPosition = new Vector2(bottomPosition.x, top ? -bottomPosition.y - topInset : bottomPosition.y + (OverEditor ? 0 : bottomLift));
         }
 
         IEnumerator Type(float charactersPerSecond, int characterCount)
@@ -178,17 +181,16 @@ namespace CodingGame.Defense
         // Centred mode (the opening lines): the world turns grey and the dialogue sits large in the middle of the screen,
         // punching in when it first appears. Leaving it shrinks the dialogue back into its usual place and brings the
         // colour back. Call after Show, every time a line is shown.
-        // grey: the opening lines (grey world, extra large); otherwise a plain explanation line, moderately larger.
-        public void SetCentered(bool on, bool grey = true)
+        public void SetCentered(bool on)
         {
             var parent = (RectTransform)panelRect.parent;
             Vector3 home = panelRect.localPosition;   // where Show just put it
-            float scale = Mathf.Min(grey ? CenterScale : PlainScale, parent.rect.width * .9f / panelRect.rect.width);
+            float scale = Mathf.Min(CenterScale, parent.rect.width * .9f / panelRect.rect.width);
             // Where the pivot sits when the panel's middle is the screen's middle, at that scale.
             Vector3 middle = parent.rect.center + Vector2.Scale(panelRect.pivot - new Vector2(.5f, .5f), panelRect.rect.size) * scale;
             if (entrance != null) StopCoroutine(entrance);
             entrance = null;
-            if (on) { entrance = StartCoroutine(centered ? Hold(middle, scale) : PunchIn(middle, scale)); SetGrey(grey ? 1 : 0); }
+            if (on) { entrance = StartCoroutine(centered ? Hold(middle, scale) : PunchIn(middle, scale)); SetGrey(1); }
             else if (centered) entrance = StartCoroutine(Shrink(middle, scale, home));
             else { panelRect.localScale = Vector3.one; SetGrey(0); }
             centered = on;
@@ -212,7 +214,7 @@ namespace CodingGame.Defense
             entrance = null;
         }
         const float SlideSeconds = .3f;
-        const float CenterScale = 1.23f, PlainScale = 1.08f, PunchSeconds = .35f, ShrinkSeconds = .6f;
+        const float CenterScale = 1.23f, PunchSeconds = .35f, ShrinkSeconds = .6f;
         bool centered;
         Volume grey;
         UniversalAdditionalCameraData greyCamera;

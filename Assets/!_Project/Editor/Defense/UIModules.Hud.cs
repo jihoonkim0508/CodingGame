@@ -47,8 +47,7 @@ namespace CodingGame.Defense.Editor
             Wire(controller, "feedback", All<FeedbackController>(scene).FirstOrDefault());
             foreach (var target in All<TargetController>(scene)) Wire(target, "header", controller);
         }
-        // The i under the bar and the coin count, wherever the bar is (the module, or the baked bar before it).
-        static RectTransform HeaderInfo(Scene scene) => All<HeaderView>(scene).Select(h => h.Info).FirstOrDefault(i => i) ?? (RectTransform)PlayerCanvas(scene).Find("Header/Info");
+        // The coin count, wherever the bar is (the module, or the baked bar before it).
         static RectTransform CoinCount(Scene scene) => All<HeaderView>(scene).Select(h => h.Coins).FirstOrDefault(c => c) ?? (RectTransform)PlayerCanvas(scene).Find("Header/Stat3/Value");
 
         // ---- the hover card ----

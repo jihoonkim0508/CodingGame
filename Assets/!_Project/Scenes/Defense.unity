@@ -1194,7 +1194,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.2, z: 0}
-  m_LocalScale: {x: 24, y: 0.2, z: 18}
+  m_LocalScale: {x: 60, y: 0.2, z: 60}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1251206407}
@@ -1672,6 +1672,7 @@ MonoBehaviour:
   coinLabel: {fileID: 1254200115}
   statsCard: {fileID: 1254200114}
   cameraControl: {fileID: 1254200105}
+  floor: {fileID: 268817666}
   effectRing: {fileID: 2049661171}
   rangeRing: {fileID: 1889524625}
   projectilePrefab: {fileID: 5101280866201362435, guid: b9454c1812db1074bb7030fbdafd2e4b, type: 3}
@@ -5766,12 +5767,12 @@ PrefabInstance:
       objectReference: {fileID: 420160337}
     - target: {fileID: 6906254764208366678, guid: af6e8c4623167b94a82d0646a9449ce8, type: 3}
       propertyPath: infoButtons.Array.size
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6906254764208366678, guid: af6e8c4623167b94a82d0646a9449ce8, type: 3}
       propertyPath: 'infoButtons.Array.data[0]'
       value: 
-      objectReference: {fileID: 1659889843}
+      objectReference: {fileID: 1254200109}
     - target: {fileID: 6906254764208366678, guid: af6e8c4623167b94a82d0646a9449ce8, type: 3}
       propertyPath: 'infoButtons.Array.data[1]'
       value: 
@@ -6926,7 +6927,7 @@ PrefabInstance:
     - target: {fileID: 7896139737579365112, guid: f69659573bb9c6a45b7a3f2ac324b7fb, type: 3}
       propertyPath: 'beside.Array.data[0]'
       value: 
-      objectReference: {fileID: 1659889841}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8037,27 +8038,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 18957b4a13e21ce40aa85ef808cf0ba8, type: 3}
---- !u!224 &1659889841 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 4965214853211827332, guid: 18957b4a13e21ce40aa85ef808cf0ba8, type: 3}
-  m_PrefabInstance: {fileID: 1659889840}
-  m_PrefabAsset: {fileID: 0}
 --- !u!224 &1659889842 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 827681670328689090, guid: 18957b4a13e21ce40aa85ef808cf0ba8, type: 3}
   m_PrefabInstance: {fileID: 1659889840}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1659889843 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6529180509816127889, guid: 18957b4a13e21ce40aa85ef808cf0ba8, type: 3}
-  m_PrefabInstance: {fileID: 1659889840}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!114 &1659889844 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8889021729044467229, guid: 18957b4a13e21ce40aa85ef808cf0ba8, type: 3}

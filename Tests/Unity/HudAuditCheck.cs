@@ -86,25 +86,17 @@ public static class HudAuditCheck
         foreach (var old in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(t => t.name.StartsWith(MarkerName)).ToList()) UnityEngine.Object.Destroy(old.gameObject);
         total = passed = 0; lines.Clear();
 
-        Run("H1 victory text wave count", () =>
+        // The result card holds the title, the rewards, one line of tip and the button (2026-12-03): no body sentence under the
+        // title (the wave count, where to go next, 처치/돌파); 디버's bubble beside the card says it.
+        Run("H1 victory card without a body sentence", () =>
         {
             var problems = new List<string>();
             for (int stage = 1; stage <= 3; stage++)
             {
                 var sim = Fresh(stage, 1);
-                int waves = sim.Setup.Waves.Length, all = sim.Setup.CampaignWaves.Sum(s => s.Length);
                 Late(hud); SetPhase(sim, BattlePhase.Victory); Late(hud);
                 string text = Get<TMP_Text>(Result, "items").text;
-                // The last built stage (3-4 won) shows the prototype end, whose wave count is the stage's last wave, "3-4까지".
-                if (battle.PrototypeEnded)
-                {
-                    if (!text.Contains("프로토타입") || !text.Contains($"{stage}-{waves}까지")) problems.Add($"stage {stage} prototype-end text lacks '{stage}-{waves}까지': {text}");
-                    continue;
-                }
-                if (stage == 3) problems.Add("stage 3 won without the prototype end");
-                var said = Regex.Match(text, @"(\d+)개 웨이브 방어 성공");
-                if (said.Success && int.Parse(said.Groups[1].Value) != waves) problems.Add($"stage {stage} has {waves} waves but the victory text says {said.Groups[1].Value}");
-                if (!said.Success && !text.Contains($"총 {all}개 웨이브")) problems.Add($"stage {stage} final text lacks the real total {all}");
+                if (Regex.IsMatch(text, @"웨이브 방어 성공|웨이브를 완료|스테이지를 선택|처치 \d")) problems.Add($"stage {stage} victory card still says: {text}");
             }
             return problems.Count == 0 ? null : string.Join("; ", problems);
         });
@@ -119,10 +111,10 @@ public static class HudAuditCheck
             string all = string.Join(" | ", parent.GetComponentsInChildren<TMP_Text>(false).Select(t => t.text));
             int count = Regex.Matches(all, "목표").Count;
             if (count != 1) return $"\"목표\" appears {count} times in the banner: {all}";
-            // The pause/speed buttons drop below the bar while it shows, the i only when the bar reaches over it (it was hidden under it).
+            // The pause/speed buttons drop below the bar while it shows.
             Rect Box(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
             var canvas = Get<GameObject>(hud, "canvasRoot").transform;
-            var controls = new[] { Get<RectTransform>(Wave, "combat"), canvas.Find("Header/Info") };
+            var controls = new[] { Get<RectTransform>(Wave, "combat") };
             var under = controls.Where(t => t && Box(t).Overlaps(Box(parent))).Select(t => t.name).ToList();
             if (under.Count > 0) return "under the goal bar: " + string.Join(", ", under);
             // The core health bar is a world object since 2026-11-28 (it was PlayerCanvas/CoreHealth, kept 8 px under the buttons
