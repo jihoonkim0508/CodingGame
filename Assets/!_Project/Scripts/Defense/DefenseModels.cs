@@ -20,7 +20,7 @@ namespace CodingGame.Defense
     {
         public RobotRole role;
         public float range = 4, damage = 12, interval = 1, radius = .45f;
-        public float health = 100, blockRadius = 1.1f;
+        public float blockRadius = 1.1f;
         public float effectRadius = 2, duration = 2;
         public float projectileSpeed = 4;
         // The tank: its guard at level 1 (held enemies wear it down, DefenseSimulation.Guard) and the seconds it lies fallen once
@@ -39,7 +39,7 @@ namespace CodingGame.Defense
             if (!Enum.IsDefined(typeof(RobotRole), role) || !Rules.Positive(range) || !Rules.Nonnegative(damage) ||
                 !Rules.Positive(interval) || !Rules.Positive(radius) || !Rules.Positive(effectRadius) || !Rules.Positive(projectileSpeed) ||
                 !Rules.Positive(duration) || !(strikeShare >= 0 && strikeShare <= 1) ||
-                !Rules.Positive(shieldBreakInterval) || !Rules.Nonnegative(shieldBreakDamage) || !Rules.Positive(health) ||
+                !Rules.Positive(shieldBreakInterval) || !Rules.Nonnegative(shieldBreakDamage) ||
                 !Rules.Positive(blockRadius) || !Rules.Positive(guard) || !Rules.Positive(knockback) || holds < 1 ||
                 !Rules.Nonnegative(guardPerLevel) || !Rules.Nonnegative(knockbackPerLevel))
                 throw new ArgumentException("로봇 수치가 올바르지 않습니다: " + role);
@@ -220,13 +220,14 @@ namespace CodingGame.Defense
         public float UpgradeFactor { get; internal set; } = 1.2f;
         public bool IsMaxLevel => Level >= LevelCap;
         public float LevelMultiplier => (float)Math.Pow(UpgradeFactor, Level - 1);
-        public float MaxHealth => Spec.health * LevelMultiplier;
         internal int UpgradeCostPaid;
         public int Id, DefinitionIndex;
         public Vector2 Position;
         public RobotSpec Spec;
         public RobotAction Action;
-        public float? Health;
+        // Knocked down by a hit a reflector sent back (DefenseSimulation.KnockDown) until then: it does nothing meanwhile.
+        public double DownUntil;
+        public bool Down(double time) => time < DownUntil;
         public double NextAction, NextShieldBreak; // break_shield() cools down on its own
         public bool AutoExecute;
         // The tank's guard (Spec.guard when full) and when its knock-back ends; it holds the road while not knocked back.
@@ -336,7 +337,6 @@ namespace CodingGame.Defense
         public RobotSpec Spec;
         public int DefinitionIndex, Level, UpgradeCostPaid;
         public Vector2 Position;
-        public float? Health;
         public string Name;
         public IReadOnlyList<CodingGame.BlockCoding.CodeBlock> Code; // null: no code
     }

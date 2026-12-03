@@ -124,7 +124,7 @@ namespace CodingGame.Defense
                 case BlockKind.EnemyTypeName: return "Enemy.Tank";
                 case BlockKind.ForEach: return "for e in"; case BlockKind.GetEnemies: return "get_enemies()";
                 case BlockKind.Shield: return "shield"; case BlockKind.BreakShield: return "break_shield(Enemy)";
-                case BlockKind.And: return "and"; case BlockKind.Reflecting: return "reflecting"; case BlockKind.MyHp: return "my_hp()";
+                case BlockKind.And: return "and"; case BlockKind.Reflecting: return "reflecting";
                 case BlockKind.Front: return "front()"; case BlockKind.Top: return "top()";
                 case BlockKind.Left: return "left"; case BlockKind.Right: return "right";
                 case BlockKind.Or: return "or"; case BlockKind.WhileCondition: return "while 조건";

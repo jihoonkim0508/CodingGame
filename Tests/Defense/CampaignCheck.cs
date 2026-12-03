@@ -94,7 +94,6 @@ static class CampaignCheck
             Assert(Math.Abs(bot.Damage-damage*1.2f)<.001f,"upgrade damage "+role);
             Assert(!sim.UpgradeRobot(bot.Id)&&sim.Coins==50,"max level cannot charge again "+role);
             Assert(bot.Program==null&&!bot.AutoExecute,"upgrade grants no automatic abilities "+role);
-            Assert(bot.Health==bot.MaxHealth,"every robot has health, full after an upgrade "+role);
             sim.RemoveRobot(bot.Id);
             Assert(sim.Coins==100&&Place(sim,role).Level==1,"recall refunds upgrade and returns level one item "+role);
         }
@@ -121,8 +120,7 @@ static class CampaignCheck
         Assert(!poor.UpgradeRobot(-1)&&poor.Coins==49,"invalid robot leaves coins unchanged");
 
         var battle=new DefenseSimulation(Setup());var tank=Place(battle,RobotRole.Melee);
-        tank.Health=50; battle.UpgradeRobot(tank.Id);
-        Assert(Math.Abs(tank.MaxHealth-120)<.001f&&Math.Abs(tank.Health.Value-60)<.001f,"tank upgrade preserves health ratio");
+        battle.UpgradeRobot(tank.Id);
         battle.ApplyProgram(tank.Id,"guard",new[]{new CodeBlock(BlockKind.Block,"0",new CodeBlock(BlockKind.NearestEnemy))});
         var shooter=Place(battle,RobotRole.Ranged,-5);
         battle.ApplyProgram(shooter.Id,"fire",new[]{new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy))});
@@ -133,10 +131,8 @@ static class CampaignCheck
         Assert(battle.Coins==60&&battle.Kills==2,"each defeated enemy awards coins once");
         Assert(!battle.UpgradeRobot(shooter.Id),"reward phase upgrade locked");
         battle.ClaimRewards();
-        Assert(tank.Level==2&&Math.Abs(tank.Health.Value-60)<.001f&&battle.Coins==60,"upgrade and coins survive wave transition");
+        Assert(tank.Level==2&&battle.Coins==60,"upgrade and coins survive wave transition");
         Assert(!battle.ClaimRewards()&&battle.Coins==60,"reward claim does not duplicate coins");
-        battle.Start();battle.DamageRobot(tank.Id,10000);
-        Assert(battle.Coins==60&&!battle.RemoveRobot(tank.Id),"destroyed tank has no upgrade refund");
 
         var guards=new DefenseSimulation(Setup());var wall=Place(guards,RobotRole.Tank);guards.UpgradeRobot(wall.Id);
         Assert(Math.Abs(wall.MaxGuard-wall.Spec.guard-wall.Spec.guardPerLevel)<.001f&&wall.Guard==wall.MaxGuard&&wall.HoldLimit==wall.Spec.holds+1&&wall.Knockback<wall.Spec.knockback,"tank upgrade: more guard, one more held, a shorter fall");
@@ -253,8 +249,8 @@ static class CampaignCheck
         Assert(DefenseProgression.Used(new[]{method}).SequenceEqual(new[]{BlockKind.Variable,BlockKind.MyPos}),"method receiver not charged twice");
         Assert(DefenseProgression.Used(new[]{new CodeBlock(BlockKind.IsDead,"0",new CodeBlock(BlockKind.Variable,"enemy"))}).SequenceEqual(new[]{BlockKind.IsDead}),"is_dead() receiver not charged as a variable (the editor's one block)");
         itemTank=Place(items,RobotRole.Melee,-4);items.ApplyProgram(itemTank.Id,"tank",new[]{new CodeBlock(BlockKind.Block,"0",new CodeBlock(BlockKind.NearestEnemy))});items.Start();
-        stock=items.RobotAvailable(RobotRole.Melee);items.DamageRobot(itemTank.Id,10000);
-        Assert(items.RobotAvailable(RobotRole.Melee)==stock&&items.Available(BlockKind.Block)==int.MaxValue,"destroyed robot consumed");
+        stock=items.RobotAvailable(RobotRole.Melee);
+        Assert(items.RobotAvailable(RobotRole.Melee)==stock&&items.Available(BlockKind.Block)==int.MaxValue,"a robot in battle keeps its stock and blocks");
         Assert(DefenseProgression.ItemKinds.All(DefenseProgression.Consumes),"all block types are inventory items");
         items.GrantBlock(BlockKind.Shot,10000); Assert(items.Inventory[BlockKind.Shot]==10005,"block grants have no gameplay cap");
         // No wave time limit: a wave with enemies alive (or still to come) runs until each one is killed or reaches the core.

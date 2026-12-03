@@ -82,7 +82,7 @@ static class ModeCheck
             case BlockKind.NearestEnemy: case BlockKind.DeclareVariable: return L(e);
             case BlockKind.Variable: return L(e, Set("f", V("e")));
             case BlockKind.Number: return L(Set("n", N("-2.5")));
-            case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.MyAttackRange: case BlockKind.MyPos: case BlockKind.MyHp:
+            case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.MyAttackRange: case BlockKind.MyPos:
             case BlockKind.GetEnemies: case BlockKind.GetRobots: case BlockKind.EmptyList:
                 return L(Set("x", B(kind)));
             case BlockKind.Distance: return L(e, Set("x", B(BlockKind.Distance, V("e"), B(BlockKind.MyPos))));

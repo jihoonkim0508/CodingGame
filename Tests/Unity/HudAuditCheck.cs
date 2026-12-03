@@ -307,14 +307,14 @@ public static class HudAuditCheck
             return new[] { "1m", "1/3", "반비례", "가까운 적일수록", "최대 피해" }.Any(text.Contains) ? "description still describes distance-based damage: " + text : null;
         });
 
-        // A robot's health bar and its '코드 없음' tag are world objects over its head since 2026-11-28 (the HUD's tag kept its
-        // size while the camera zoomed in and covered the bar): the tag stands on the bar, clear of it on screen at the home view
-        // and with the camera moved in close as the wheel does.
-        Run("H12 robot tag stands on its health bar", () =>
+        // A robot's '코드 없음' tag is a world object over its head since 2026-11-28 (the HUD's tag kept its size while the camera
+        // zoomed in). Robots have no health bar since 2026-12-03; a knocked-down robot's repair icon stands where the bar stood
+        // and the tag stands on it, clear of it on screen at the home view and with the camera moved in close as the wheel does.
+        Run("H12 robot tag stands on its repair icon", () =>
         {
             var sim = Fresh(2, 1);
             int id = Place(sim, RobotRole.Melee); var view = ViewOf(id); var cam = battle.BattleCamera; var home = cam.transform.position;
-            sim.FindRobot(id).Health = sim.FindRobot(id).MaxHealth * .5f;
+            sim.FindRobot(id).DownUntil = sim.Time + DefenseSimulation.KnockdownSeconds; // as after a reflected hit
             Set(battle, "selected", 0); // its action menu would hide the tag
             Rect Seen(string name)
             {
@@ -331,11 +331,12 @@ public static class HudAuditCheck
                 {
                     cam.transform.position = Vector3.Lerp(home, view.HealthAnchor, closer);
                     typeof(DefenseBattle).GetMethod("SyncViews", All).Invoke(battle, new object[] { 0f }); Late(hud);
-                    Rect bar = Seen("Health bar"), tag = Seen("Status tag");
+                    Rect bolt = Seen("Repair bolt"), wrench = Seen("Repair wrench"), tag = Seen("Status tag");
                     var text = view.GetComponentsInChildren<TextMeshPro>().FirstOrDefault(t => t.name == "Status");
-                    if (bar.width <= 0 || tag.width <= 0 || !text || !text.text.Contains("코드 없음")) { problems.Add($"camera {closer:0%} closer: no world bar ({bar.width:0} px) or '코드 없음' tag ({tag.width:0} px)"); continue; }
-                    if (tag.yMin <= bar.yMax) problems.Add($"camera {closer:0%} closer: the tag ({tag.yMin:0}~{tag.yMax:0} px) overlaps the bar ({bar.yMin:0}~{bar.yMax:0} px)");
-                    if (Mathf.Abs(tag.center.x - bar.center.x) > 2) problems.Add($"camera {closer:0%} closer: the tag is {tag.center.x - bar.center.x:0} px beside the bar");
+                    if (bolt.width <= 0 || wrench.width <= 0 || tag.width <= 0 || !text || !text.text.Contains("코드 없음")) { problems.Add($"camera {closer:0%} closer: no repair icon ({bolt.width:0}/{wrench.width:0} px) or '코드 없음' tag ({tag.width:0} px)"); continue; }
+                    // The wrench's jaw holds the bolt at the top of the icon (its handle leans down to the left).
+                    if (tag.yMin <= bolt.yMax) problems.Add($"camera {closer:0%} closer: the tag ({tag.yMin:0}~{tag.yMax:0} px) overlaps the repair icon (bolt top {bolt.yMax:0} px)");
+                    if (Mathf.Abs(tag.center.x - bolt.center.x) > 2) problems.Add($"camera {closer:0%} closer: the tag is {tag.center.x - bolt.center.x:0} px beside the icon");
                 }
             }
             finally { cam.transform.position = home; }

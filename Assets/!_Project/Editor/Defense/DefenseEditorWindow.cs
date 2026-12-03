@@ -294,7 +294,7 @@ namespace CodingGame.Defense.Editor
             Note("계산 옵션은 다음 틱, 표시 옵션은 즉시 적용됩니다. 다음 테스트 Play에도 그대로 쓰입니다.");
             var labels = new Dictionary<string, string> {
                 ["tutorial"] = "튜토리얼 실행", ["tutorialInput"] = "튜토리얼 입력 제한", ["robotCode"] = "로봇 코드 실행",
-                ["enemyMovement"] = "적 이동", ["enemyAttack"] = "적 공격", ["enemySpawn"] = "적 스폰", ["baseDamage"] = "기지 피해", ["robotDamage"] = "로봇 피해",
+                ["enemyMovement"] = "적 이동", ["enemyAttack"] = "적 공격", ["enemySpawn"] = "적 스폰", ["baseDamage"] = "기지 피해", ["robotDamage"] = "로봇 다운",
                 ["attackDamage"] = "적에게 공격 피해", ["deploymentLimit"] = "설치 개수 제한",
                 ["inventoryLimit"] = "인벤토리 제한", ["unlockAll"] = "전체 해금", ["supply"] = "준비 보급", ["rewards"] = "종료 보상", ["drops"] = "처치 드롭",
                 ["ranges"] = "사거리 표시", ["hitRanges"] = "피격 범위", ["launchEffects"] = "발사 이펙트", ["hitEffects"] = "피격 이펙트", ["slashEffects"] = "슬래시 이펙트",
@@ -333,7 +333,7 @@ namespace CodingGame.Defense.Editor
             live.text = $"튜토리얼 step: {(battle.Tutorial ? battle.Tutorial.EditorStep?.stepId : null) ?? "-"}\n" +
                 $"로봇 재고: {string.Join(", ", sim.RobotInventory.Select(p => $"{p.Key} {p.Value}"))}\n" +
                 $"블록 재고: {string.Join(", ", sim.Inventory.Select(p => $"{p.Key} {p.Value}"))}\n" +
-                string.Join("\n", sim.Robots.Select(r => $"#{r.Id} {r.Spec.role} Lv{r.Level} HP {r.Health?.ToString("0") ?? "-"} 공격 {r.ActionsThisWave} {r.LastResult}{(r.Program?.Fault != null ? " 오류: " + r.Program.Fault : "")}"));
+                string.Join("\n", sim.Robots.Select(r => $"#{r.Id} {r.Spec.role} Lv{r.Level}{(r.Down(sim.Time) ? " 다운" : "")} 공격 {r.ActionsThisWave} {r.LastResult}{(r.Program?.Fault != null ? " 오류: " + r.Program.Fault : "")}"));
         }
         void PlayChanged(PlayModeStateChange state)
         {

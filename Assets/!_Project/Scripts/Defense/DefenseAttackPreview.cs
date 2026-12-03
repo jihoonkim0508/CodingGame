@@ -168,7 +168,6 @@ namespace CodingGame.Defense
             var bot = simulation.Place(selected.Spec.Copy(), selected.DefinitionIndex, point, out var error);
             if (bot == null) throw new InvalidOperationException(error);
             bot.Level = selected.Level;
-            bot.Health = selected.Health; // a robot hurt in an earlier wave starts hurt here too
             // The team board's names too (jobs = []): a robot's code that uses them compiles and runs against the same lines.
             // A robot whose code no longer compiles (a board name it used is gone) stands still in the preview.
             try { simulation.ApplyBoard(live.Board.Blocks); if (source != null) simulation.ApplyProgram(bot.Id, source.Name, source.CopyBlocks()); }
@@ -283,8 +282,7 @@ namespace CodingGame.Defense
             foreach (var bot in simulation.Robots)
             {
                 var view = views[bot.Id];
-                view.SyncRobot(bot, World(bot.Position), previewCamera.transform.rotation);
-                if (bot.Health.HasValue) view.ShowHealth(bot.Health.Value, bot.MaxHealth, previewCamera.transform.rotation);
+                view.SyncRobot(bot, simulation.Time, World(bot.Position), previewCamera.transform.rotation);
                 if (bot.Spec.role == RobotRole.Tank) view.ShowTank(simulation, bot, previewCamera);
             }
             foreach (var e in simulation.Enemies)
@@ -404,8 +402,7 @@ namespace CodingGame.Defense
             // Dim names, bright values 15% larger: the same reading pattern as the battle's top bar (not <b>: the text is already Pretendard Bold).
             stats.text = $"<size=115%>{battle.RobotName(selected.Id)}  Lv.{selected.Level}</size>" + (selected.IsMaxLevel ? "" : $" <color={UITheme.GoodHex}>→ Lv.{selected.Level + 1}</color>") +
                 $"\n{Stat("공격력")}{UpgradeValue(selected.Damage,selected.Damage/selected.LevelMultiplier*nextMultiplier)}" +
-                $"\n{Stat("사거리")}<size=115%>{selected.Range:0.#}</size>\n{Stat("공격 간격")}<size=115%>{selected.Interval:0.##}초</size>\n" +
-                (selected.IsMaxLevel ? $"{Stat("체력")}<size=115%>{selected.Health:0}/{selected.MaxHealth:0}</size>" : $"{Stat("최대 체력")}{UpgradeValue(selected.MaxHealth,s.health*nextMultiplier)}") +
+                $"\n{Stat("사거리")}<size=115%>{selected.Range:0.#}</size>\n{Stat("공격 간격")}<size=115%>{selected.Interval:0.##}초</size>" +
                 (s.role == RobotRole.Tank ? $"\n{Stat("가드")}{UpgradeValue(selected.MaxGuard,selected.GuardAt(selected.Level+1))}  {Stat("길막기")}<size=115%>{s.blockRadius:0.#}</size>" : "");
             coinLabel.text = $"<color={UITheme.MutedHex}>코인</color>  <size=115%><color={UITheme.GoldHex}>{battle.Simulation.Coins:N0}</color></size>";
         }

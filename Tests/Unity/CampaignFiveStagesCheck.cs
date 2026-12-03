@@ -112,11 +112,7 @@ public static class CampaignFiveStagesCheck
                 }
                 lines.Add($"S{stage} W{wave}: {sim.Phase}, core={sim.BaseHealth}, kills={sim.Kills-kills}, leaks={sim.WaveLeaks}, robots={sim.Robots.Count}, rewards={sim.PendingDrops.Count}");
                 if(sim.Phase!=BattlePhase.Reward)throw new Exception("Campaign failed: "+string.Join(" | ",lines));
-                // A wounded tank stays wounded into the next wave (no enemy reaches it here, so it is wounded by hand).
-                foreach(var tank in sim.Robots.Where(r=>r.Health.HasValue))tank.Health=Math.Max(1,tank.Health.Value*.5f);
-                var tankHealth=sim.Robots.Where(r=>r.Health.HasValue).ToDictionary(r=>r.Id,r=>r.Health);
                 button.onClick.Invoke();
-                if(sim.Robots.Any(r=>tankHealth.ContainsKey(r.Id)&&r.Health!=tankHealth[r.Id]))throw new Exception("Tank healed between waves");
             }
             if(stage<stages)
             {

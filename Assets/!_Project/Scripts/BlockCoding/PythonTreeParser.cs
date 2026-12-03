@@ -73,14 +73,14 @@ namespace CodingGame.BlockCoding
         // Words the player may have meant, for "did you mean" on a typo (whlie).
         static readonly string[] Words = { "if", "elif", "else", "while", "for", "break", "continue", "pass", "True", "False", "range",
             "shoot", "wait", "slash", "block", "boom", "get_nearest_enemy", "get_pos_x", "get_pos_y", "get_my_pos",
-            "my_attack_range", "Enemy", "get_enemies", "get_robots", "my_hp", "break_shield", "len", "Robot", "and", "or", "not", "in" };
+            "my_attack_range", "Enemy", "get_enemies", "get_robots", "break_shield", "len", "Robot", "and", "or", "not", "in" };
         internal static readonly Dictionary<string, BlockKind> Calls = new Dictionary<string, BlockKind>
         {
             ["get_nearest_enemy"] = BlockKind.NearestEnemy, ["get_pos_x"] = BlockKind.PositionX, ["get_pos_y"] = BlockKind.PositionY,
             ["get_my_pos"] = BlockKind.MyPos, ["my_attack_range"] = BlockKind.MyAttackRange,
             ["shoot"] = BlockKind.Shot, ["wait"] = BlockKind.Wait, ["slash"] = BlockKind.Slash,
             ["block"] = BlockKind.Block, ["boom"] = BlockKind.Boom,
-            ["get_enemies"] = BlockKind.GetEnemies, ["get_robots"] = BlockKind.GetRobots, ["my_hp"] = BlockKind.MyHp,
+            ["get_enemies"] = BlockKind.GetEnemies, ["get_robots"] = BlockKind.GetRobots,
             ["break_shield"] = BlockKind.BreakShield, ["len"] = BlockKind.Len,
         };
         // After `name.`: the member's block and its brackets (null: none, "": empty, "0": pop's 0, "x": one value).
