@@ -10,6 +10,7 @@ namespace CodingGame.Defense
         // A screen shake on top of the lens (DefenseBattleFx: big moments, the boss's footsteps): set every frame, never moves the camera.
         public static Vector2 Shake;
         public void Configure(Vector2 value) { centerOffset=value; }
+        public Vector2 Offset => centerOffset; // the boss's shot places the boss on screen through it (DefenseSelectionCamera.FrameBoss)
         void Awake() => target=GetComponent<Camera>();
         void LateUpdate() => Apply();
         // Also for the editor, which places screen UI over the world with this lens (the core bar).

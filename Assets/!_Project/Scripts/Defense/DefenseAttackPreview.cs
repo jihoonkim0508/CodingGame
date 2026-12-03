@@ -167,8 +167,7 @@ namespace CodingGame.Defense
             };
             CopyRules(setup);
             simulation = new DefenseSimulation(setup);
-            var point = selected.Spec.role == RobotRole.Tank ? new Point(0, 0) : new Point(0, 1.8f); // the tank stands on the road (PlacementError)
-            var bot = simulation.Place(selected.Spec.Copy(), selected.DefinitionIndex, point, out var error);
+            var bot = simulation.Place(selected.Spec.Copy(), selected.DefinitionIndex, DemoPoint(selected.Spec), out var error);
             if (bot == null) throw new InvalidOperationException(error);
             bot.Level = selected.Level;
             bot.Health = selected.Health; // a robot hurt in an earlier wave starts hurt here too
@@ -181,6 +180,8 @@ namespace CodingGame.Defense
             rangeRing.Show(World(bot.Position), bot.Range, battle.RobotDefinition(bot.DefinitionIndex).color);
             simulation.Start();
         }
+        // Where the demo robot stands, which the camera opens on: the tank on the road (PlacementError), the others 1.8 off it.
+        static Point DemoPoint(RobotSpec spec) => spec.role == RobotRole.Tank ? new Point(0, 0) : new Point(0, 1.8f);
         // The preview restarts on every code change and made and destroyed its robot and enemies each time; their views now
         // wait switched off for the next one, a stack per prefab.
         readonly Dictionary<DefenseActorView, Stack<DefenseActorView>> spareViews = new Dictionary<DefenseActorView, Stack<DefenseActorView>>();

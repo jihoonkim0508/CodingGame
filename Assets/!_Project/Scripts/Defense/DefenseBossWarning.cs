@@ -14,7 +14,33 @@ namespace CodingGame.Defense
         public static readonly string[] Drafts = { "hazard_bands", "glitch_title", "terminal_window", "boss_reticle", "comic_burst" };
         // ponytail: draft 0 until the team picks one; then delete the other four builders.
         public static int Style = 0;
-        public const float Seconds = 2.9f;
+        // As long as the boss's entrance holds the battle (DefenseBossAura's beats).
+        public const float Seconds = DefenseBossAura.EntranceSeconds;
+        // The red WARNING band lay across the middle of the screen, right over the boss the camera held there (2026-12-03, the
+        // user's screenshot: '건물하고 너무 겹쳐서 보스가 눈에 안 들어와'). It stands BandRaise over the middle now, the boss is
+        // framed under it (DefenseSelectionCamera.FocusBoss, in BossZone), and it folds away over FoldSeconds before the camera
+        // leaves the boss (DefenseBossAura.CameraBackAt), so it never lies over the boss on its way back to the player's view.
+        // The yellow-black bands at the top and bottom stay to the end.
+        public const float BandRaise = 200, BandHeight = 190, FoldSeconds = .25f, FoldAt = DefenseBossAura.CameraBackAt - FoldSeconds;
+        // The deck along the bottom of the battle's screen (DeckUI, 185 high, over the bottom band's 96), which stays up.
+        const float DeckHeight = 185;
+        // Where on screen the boss may stand while the WARNING shows, as shares of the screen's height from its bottom: over the
+        // deck and under the raised band. The canvases scale from 1920 x 1080, width and height matched half and half.
+        public static Vector2 BossZone(float width, float height)
+        {
+            float scale = Mathf.Sqrt(width / 1920f * (height / 1080f));
+            return new Vector2(DeckHeight * scale / height, .5f + (BandRaise - BandHeight / 2) * scale / height);
+        }
+        // The yellow-black bands' height (Bands, and the baked prefab's).
+        const float StripeHeight = 96;
+        // What of the screen the WARNING leaves open, as shares of its height from its bottom: over the bottom band and under
+        // the raised one (x-y), over the raised band and under the top one (z-w). The boss's shot fills it with the map
+        // (2026-12-03, the team's capture: half the screen was the empty grid round the map).
+        public static Vector4 Open(float width, float height)
+        {
+            float scale = Mathf.Sqrt(width / 1920f * (height / 1080f)) / height;
+            return new Vector4(StripeHeight * scale, .5f + (BandRaise - BandHeight / 2) * scale, .5f + (BandRaise + BandHeight / 2) * scale, 1 - StripeHeight * scale);
+        }
 
         static readonly Color Red = new Color(1, .18f, .22f), Yellow = new Color(1, .82f, .18f), Ink = new Color(.06f, .07f, .1f);
         [SerializeField, HideInInspector] RectTransform root;
@@ -79,32 +105,33 @@ namespace CodingGame.Defense
 
         // ---- the five drafts ----
 
-        // 0: yellow-black hazard bands slide in top and bottom; a red band across the middle reads WARNING, blinking.
+        // 0: yellow-black hazard bands slide in top and bottom; a red band over the middle (BandRaise) reads WARNING, blinking.
         Action<float> Bands()
         {
             var top = Stripes("TopBand", new Vector2(0, 1), 96); var bottom = Stripes("BottomBand", new Vector2(0, 0), 96);
-            var band = Box("MiddleBand", new Color(.55f, .02f, .05f, .82f), Vector2.zero, new Vector2(1920, 190));
+            var band = Box("MiddleBand", new Color(.55f, .02f, .05f, .82f), Vector2.zero, new Vector2(1920, BandHeight));
             var title = Label("Warning", band, "WARNING", 104, Yellow, new Vector2(0, 22));
             Label("Sub", band, "거대한 오류 코드 출현!", 40, Color.white, new Vector2(0, -52));
             return BandsMotion(top, bottom, band, title);
         }
         // The baked bands (the BossWarningUI module's prefab), found by name; they slide in to where the prefab puts them.
-        Vector2? topRest, bottomRest;
+        Vector2? topRest, bottomRest, bandRest;
         Action<float> BindBands()
         {
             var top = (RectTransform)root.Find("TopBand"); var bottom = (RectTransform)root.Find("BottomBand");
             var band = (RectTransform)root.Find("MiddleBand");
-            topRest ??= top.anchoredPosition; bottomRest ??= bottom.anchoredPosition;
-            return BandsMotion((top, top.GetComponent<RawImage>()), (bottom, bottom.GetComponent<RawImage>()), band, band.Find("Warning").GetComponent<TMP_Text>(), topRest.Value, bottomRest.Value);
+            topRest ??= top.anchoredPosition; bottomRest ??= bottom.anchoredPosition; bandRest ??= band.anchoredPosition;
+            return BandsMotion((top, top.GetComponent<RawImage>()), (bottom, bottom.GetComponent<RawImage>()), band, band.Find("Warning").GetComponent<TMP_Text>(), topRest.Value, bottomRest.Value, bandRest.Value);
         }
-        static Action<float> BandsMotion((RectTransform rect, RawImage raw) top, (RectTransform rect, RawImage raw) bottom, RectTransform band, TMP_Text title, Vector2 topRest = default, Vector2 bottomRest = default)
+        static Action<float> BandsMotion((RectTransform rect, RawImage raw) top, (RectTransform rect, RawImage raw) bottom, RectTransform band, TMP_Text title, Vector2 topRest = default, Vector2 bottomRest = default, Vector2 bandRest = default)
         {
             return t =>
             {
                 float slide = Ease(t / .3f);
                 top.rect.anchoredPosition = topRest + new Vector2(0, Mathf.Lerp(96, 0, slide)); bottom.rect.anchoredPosition = bottomRest + new Vector2(0, Mathf.Lerp(-96, 0, slide));
                 top.raw.uvRect = bottom.raw.uvRect = new Rect(t * 1.5f, 0, 1920f / 64, 96f / 64);
-                band.localScale = new Vector3(1, Ease(t / .25f), 1);
+                band.anchoredPosition = bandRest + new Vector2(0, BandRaise);
+                band.localScale = new Vector3(1, Ease(t / .25f) * (1 - Ease((t - FoldAt) / FoldSeconds)), 1);
                 title.alpha = .55f + .45f * Mathf.Abs(Mathf.Cos(t * Mathf.PI * 2.5f));
             };
         }

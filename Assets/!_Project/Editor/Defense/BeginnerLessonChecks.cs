@@ -272,8 +272,8 @@ namespace CodingGame.Defense.Editor
                 if (boss != null)
                 {
                     var views = Field<System.Collections.Generic.Dictionary<int, DefenseActorView>>(battle, "enemyViews");
-                    if (views.TryGetValue(boss.Id, out var enemyView) &&
-                        Field<float>(enemyView.GetComponent<DefenseBossAura>(), "clock") >= 1.2f) // the aura's own battle clock
+                    if (views.TryGetValue(boss.Id, out var enemyView) && enemyView.GetComponent<DefenseBossAura>() is DefenseBossAura shown && shown &&
+                        shown.Grown) // landed at full size (its entrance drops it in, 2026-12-03)
                     {
                         Require(sim.Kills >= killsAtFifthWave + 3 && sim.Enemies.All(enemy => enemy.Boss),
                             "Boss appeared before every minion died");

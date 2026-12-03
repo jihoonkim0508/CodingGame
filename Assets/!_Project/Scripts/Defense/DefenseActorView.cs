@@ -143,7 +143,8 @@ namespace CodingGame.Defense
         public void ShowHealth(EnemyState enemy, Quaternion viewRotation)
         {
             healthBar ??= new DefenseWorldBar(transform, "Health bar", onTop: false);
-            if (ShowsHealth) ShowHealth(enemy.Health, enemy.Spec.health, viewRotation, 1.15f); else healthBar.Hide();
+            // A boss's health is at the top of the screen while that bar is up (DefenseBossBar), not over its head.
+            if (ShowsHealth && !(enemy.Boss && DefenseBossBar.Showing)) ShowHealth(enemy.Health, enemy.Spec.health, viewRotation, 1.15f); else healthBar.Hide();
         }
         // text null: no tag. On the health bar, or where it would stand on a robot without one.
         public void ShowTag(string text, Quaternion viewRotation)
@@ -250,6 +251,9 @@ namespace CodingGame.Defense
             // A tree legion's node shows its root's stun too: the whole tree stands.
             Sync(position, enemy.Stunned(time) || enemy.Node != null && enemy.Node.Root.Stunned(time), enemy.Speed(time) < enemy.Spec.speed, false);
         }
+        // Idle this frame though its enemy would walk (after SyncEnemy): the boss through its entrance, while the battle holds
+        // (2026-12-03). Only a model with an idle to go to (Walking): any other keeps playing as it was.
+        public void StandStill() { if (walkParams == 1) walkRate = 0; }
         public bool ShowsHealth { get; private set; } = true;
         double bornAt = -1; bool landed; float popScale = 1, sinceCast = float.PositiveInfinity;
         Vector3 shape = Vector3.one; // a pile layer's squash on landing and its taper
