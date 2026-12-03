@@ -164,7 +164,7 @@ namespace CodingGame.Defense.Editor
             var session = b.Simulation;
             string note = sequence ? b.DeveloperJump(sequence.sequenceId + "." + sequence.steps[step].stepId, CacheFolder) : b.DeveloperJumpWave(stage + "-" + wave, CacheFolder);
             Events.Clear(); Metrics.Clear(); Subscribe(b);
-            if (note == null || note.StartsWith("캐시 재생")) { LastJump = note ?? "캐시로 이동"; return; } // a replay that diverged stays as replayed
+            if (note == null || note.StartsWith("캐시 오래됨")) { LastJump = note ?? "캐시로 이동"; return; } // an out-of-date cache's replay stays as replayed
             if (b.Simulation == session) // not started over (a stage past the F1 panel's): the wave's start as a test Play gives it
             {
                 b.EditorStartSession(stage, wave, true, Options);

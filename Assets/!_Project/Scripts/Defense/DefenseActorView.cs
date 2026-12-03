@@ -156,38 +156,51 @@ namespace CodingGame.Defense
         }
         // The world height the tag's top reaches over the bar (the tutorial's box round the robot takes it in).
         public float TagTop => HealthAnchor.y + HealthWidth * DefenseWorldBar.Aspect + TagGap + DefenseWorldTag.ChipHeight;
-        // The tank (2026-11-26): its guard bar on the near edge of its hold zone (a robot health bar's thickness since
-        // 2026-12-03); with the guard gone the shield shatters (the enemy shield's ShieldShatter) and the tank falls: the whole
-        // model leans 25 deg forward round its feet, eased in, held while down, eased back up as it recovers; greyed, the guard
-        // bar red as it fills again, a countdown under it. The lilac ring round its feet is gone (2026-12-03).
-        TMPro.TextMeshPro knockLabel; bool knocked;
-        Vector3 headRest;
-        const float FallAngle = 25, FallIn = .25f, FallOut = .4f;
+        // The tank (2026-11-26; model A, 2026-12-03): its guard bar stands upright on its right (it lay under it and hid the
+        // run button, 2026-12-03); it turns to the enemies it holds and plays Block with its lens (FX_Glass) up in front; with
+        // the guard gone the lens shatters (ShieldShatter) and it plays Fall (slumped forward, held while down), then Rise when
+        // the guard is full again; greyed, the guard bar red as it fills, a countdown over it.
+        [SerializeField, Tooltip("탱커의 앞 보호막(렌즈, TankShieldA의 FX_Glass). 막는 동안만 보임")] Renderer lens;
+        TMPro.TextMeshPro knockLabel; bool knocked; int tankState;
+        static readonly int IdleState = Animator.StringToHash("Idle"), BlockState = Animator.StringToHash("Block"),
+            FallState = Animator.StringToHash("Fall"), RiseState = Animator.StringToHash("Rise");
+        const float GaugeLength = 1.6f, GaugeSide = 1.3f, GaugeHeight = 1.1f, TurnSpeed = 540;
         public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera)
         {
             double time = sim.Time; bool was = knocked; knocked = !bot.Holding(time);
-            if (knocked && !was && time - (bot.KnockedUntil - bot.Knockback) < .2) Burst("ShieldShatter", body.bounds.center);
-            // On the hold zone's near edge, under the robot: the code hologram stands over its head.
-            var near = camera.transform.forward; near.y = 0; near = near.sqrMagnitude > 1e-4f ? near.normalized : Vector3.forward;
-            var gauge = transform.position - near * (bot.Spec.blockRadius * .8f) + Vector3.up * .1f;
+            if (knocked && !was && time - (bot.KnockedUntil - bot.Knockback) < .2)
+                Burst("ShieldShatter", lens && lens.enabled ? lens.bounds.center : body.bounds.center);
+            // The enemies it holds at the front of their lines: it turns to them.
+            var aim = Vector3.zero; int held = 0;
+            foreach (var e in sim.Enemies)
+                if (e.Active && e.BlockedBy == bot.Id && !e.Queued) { aim += DefenseViews.World(e.Position); held++; }
+            if (held > 0 && !knocked)
+            {
+                var toward = aim / held - head.position; toward.y = 0;
+                if (toward.sqrMagnitude > .001f) head.rotation = Quaternion.RotateTowards(head.rotation, Quaternion.LookRotation(toward), TurnSpeed * Time.deltaTime);
+            }
+            if (lens) lens.enabled = held > 0 && !knocked;
+            int want = knocked ? FallState : was ? RiseState : held > 0 ? BlockState : IdleState;
+            bool rising = tankState == RiseState && animator && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == RiseState;
+            if (animator && want != tankState && !(rising && want != FallState))
+            {
+                animator.CrossFadeInFixedTime(want, .12f); tankState = want;
+            }
+            // Upright on its right, its middle at the robot's middle height: clear of the run button under its feet, the
+            // health bar and tag over its head. The bar's fill runs bottom to top.
+            var right = camera.transform.right;
+            var gauge = transform.position + Vector3.up * GaugeHeight + right * GaugeSide;
             guardBar ??= new DefenseWorldBar(transform, "Guard bar");
-            guardBar.Show(gauge, camera.transform.rotation, 1.6f, bot.Guard, bot.MaxGuard,
-                knocked ? DefenseHealthBars.KnockedColor : DefenseHealthBars.GuardColor);
-            if (!knockLabel) { knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; headRest = head.localPosition; }
+            guardBar.Show(gauge + right * (GaugeLength * DefenseWorldBar.Aspect * .5f), camera.transform.rotation * Quaternion.Euler(0, 0, 90),
+                GaugeLength, bot.Guard, bot.MaxGuard, knocked ? DefenseHealthBars.KnockedColor : DefenseHealthBars.GuardColor);
+            if (!knockLabel) { knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; knockLabel.alignment = TMPro.TextAlignmentOptions.Left; }
             knockLabel.enabled = knocked;
-            float lean = 0;
             if (knocked)
             {
-                float left = (float)(bot.KnockedUntil - time), down = bot.Knockback - left;
-                lean = FallAngle * Mathf.SmoothStep(0, 1, Mathf.Min(down / FallIn, left / FallOut));
-                knockLabel.text = "쓰러짐 " + left.ToString("0.0") + "s"; knockLabel.color = DefenseHealthBars.KnockedColor;
-                knockLabel.transform.SetPositionAndRotation(gauge - near * .55f, camera.transform.rotation);
+                knockLabel.text = "쓰러짐 " + ((float)(bot.KnockedUntil - time)).ToString("0.0") + "s"; knockLabel.color = DefenseHealthBars.KnockedColor;
+                // left-aligned in its 4-unit box, starting just right of the bar
+                knockLabel.transform.SetPositionAndRotation(gauge + right * (.3f + knockLabel.rectTransform.sizeDelta.x * .5f), camera.transform.rotation);
             }
-            // Round the feet (the actor's origin), about the axis across its facing; Face() keeps setting the facing.
-            var facing = head.localRotation * Vector3.forward; facing.y = 0;
-            var yaw = facing.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(facing) : Quaternion.identity;
-            var tilt = Quaternion.AngleAxis(lean, yaw * Vector3.right);
-            head.localRotation = tilt * yaw; head.localPosition = tilt * headRest;
         }
         // No energy shield round it while it guards (removed 2026-12-03, the user: '탱커로봇 보호막 이펙트 빼').
         public void SyncEnemy(EnemyState enemy, double time, Vector3 position, Quaternion viewRotation)
@@ -576,7 +589,8 @@ namespace CodingGame.Defense
         {
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
-            if (knockLabel) { knockLabel.enabled = false; head.localPosition = headRest; knocked = false; }
+            if (knockLabel) { knockLabel.enabled = false; knocked = false; }
+            tankState = 0; if (lens) lens.enabled = false;
             healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }
             // An enemy's view (the battle's pool): the next one is unborn, without the last one's shield, marker, mirror or tint.

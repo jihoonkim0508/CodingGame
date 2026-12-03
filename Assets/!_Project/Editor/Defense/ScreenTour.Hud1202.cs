@@ -91,7 +91,7 @@ namespace CodingGame.Defense.Editor
             yield return Shot("f1_panel");
             ToReport("F1 패널 캐싱 버튼", "f1_panel");
             // 캐싱 became 캐싱 불러오기 (2026-12-03): the wave's start from the play cache (ScreenTour.RunDevPanel checks it).
-            Debug.Log("[Hud] 캐싱 불러오기: " + battle.DeveloperLoadCache("TestResults/Editor/hud1202/cache"));
+            Debug.Log("[Hud] 캐싱 불러오기: " + battle.DeveloperLoadCache());
             yield return Seconds(1);
             yield return Shot("f1_recording");
 

@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace CodingGame.Defense.Editor
 {
     // The battle's F1 panel with the lessons off (developer rights' default): 튜토리얼 켜짐/꺼짐, a robot per press of its
-    // button up to 50, 캐싱 불러오기 without a cache (made, then loaded) and with one. Report/2026-12-03_Dev F1 *.png:
+    // button up to 50, 캐싱 불러오기 without a cache (a notice, nothing made) and with one. Report/2026-12-03_Dev F1 *.png:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunDevPanel -logFile devpanel.log
     public static partial class ScreenTour
     {
@@ -46,20 +46,32 @@ namespace CodingGame.Defense.Editor
             for (int i = 0; i < 54; i++) buttons[0].onClick.Invoke();
             Expect(sim.RobotInventory[role] == DefenseBattle.DeveloperRobotMax, $"stock stops at {DefenseBattle.DeveloperRobotMax} ({sim.RobotInventory[role]})");
 
-            // 캐싱 불러오기 into an empty folder: made, then loaded; again: loaded. The lessons stay off.
+            // 캐싱 불러오기 into an empty folder: only a notice (the cache is made from the ideal play alone, never from this
+            // session), nothing written, the session as it was; with the game's stage 1 file copied there: loaded. The lessons stay off.
             string folder = "TestResults/Editor/devpanel-cache";
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
             string first = battle.DeveloperLoadCache(folder);
-            Expect(first.StartsWith("캐시를 만들고 1-2 캐시 불러옴") && File.Exists(folder + "/PlayCache_1.json"), "no cache: made and loaded · " + first);
-            yield return Seconds(.5);
-            Expect(!battle.Simulation.Options.tutorial && battle.Simulation.RobotInventory[role] == DefenseBattle.DeveloperRobotMax, "loaded state: lessons off, the granted stock kept");
-            battle.ToggleDeveloper();
+            Expect(first == "캐시 없음 · 이상적인 플레이로 캐시를 다시 제작하세요" && !Directory.Exists(folder) && battle.Simulation == sim && battle.Simulation.RobotInventory[role] == DefenseBattle.DeveloperRobotMax,
+                "no cache: a notice, nothing made, the session kept · " + first);
+            Directory.CreateDirectory(folder);
+            File.Copy(PlayCacheStore.Folder + "/PlayCache_1.json", folder + "/PlayCache_1.json");
             string second = battle.DeveloperLoadCache(folder);
             Expect(second == "1-2 캐시 불러옴", "cache there: loaded · " + second);
             yield return Seconds(.5);
+            Expect(!battle.Simulation.Options.tutorial, "loaded state: lessons off");
             battle.ToggleDeveloper();
             string kept = battle.DeveloperLoadCache();
-            Expect(kept.StartsWith("1-2 캐시 불러옴") &&!battle.Simulation.Options.tutorial, "the game's cache (Resources/Dev) loads with the lessons off · " + kept);
+            Expect(kept == "1-2 캐시 불러옴" && !battle.Simulation.Options.tutorial, "the game's cache (Resources/Dev) loads fresh with the lessons off · " + kept);
+
+            // A cache out of date says so, plainly, and still loads what it can: the stage 1 file with its fingerprint changed.
+            var old = JsonUtility.FromJson<PlayCacheFile>(File.ReadAllText(folder + "/PlayCache_1.json"));
+            old.fingerprint = "0000000000000000";
+            File.WriteAllText(folder + "/PlayCache_1.json", JsonUtility.ToJson(old));
+            battle.ToggleDeveloper();
+            string late = battle.DeveloperLoadCache(folder);
+            yield return Seconds(.5);
+            Expect(late.StartsWith("1-2 캐시 불러옴 · 캐시 오래됨(") && late.EndsWith("이상적인 플레이로 캐시를 다시 제작하세요") && battle.Simulation.Robots.Count > 0,
+                "a stale cache: loaded, and out of date said · " + late);
             yield return Seconds(.5);
 
             // The picture: the panel open, its notice line over the strip.

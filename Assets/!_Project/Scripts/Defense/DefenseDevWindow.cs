@@ -108,7 +108,7 @@ namespace CodingGame.Defense
             if (InBattle && GUI.Button(new Rect(area.x + 920, area.y + 8, 110, 36), "블록 해금")) message = Battle.DeveloperUnlockBlocks();
             if (InBattle && GUI.Button(new Rect(area.x + 1040, area.y + 8, 140, 36), "캐싱 불러오기")) message = Battle.DeveloperLoadCache();
             if (GUI.Button(new Rect(area.x + (InBattle ? 1190 : 920), area.y + 8, 140, 36), TutorialOn ? "튜토리얼 켜짐" : "튜토리얼 꺼짐")) message = ToggleTutorial();
-            // Notices run long ("캐시 없음: Tools/Develop/캐시 제작으로 기록하세요"): a line of their own over the strip.
+            // Notices run long ("캐시 없음 · 이상적인 플레이로 캐시를 다시 제작하세요"): a line of their own over the strip.
             if (!string.IsNullOrEmpty(message)) GUI.Box(new Rect(area.x, area.y - 44, area.width, 38), message);
         }
         // 튜토리얼: the guided lessons on or off for the game's run (DefenseBattle.TutorialChoice; off by default with developer

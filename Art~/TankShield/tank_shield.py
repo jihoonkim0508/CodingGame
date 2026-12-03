@@ -1,6 +1,7 @@
 # The tank robot's shield-block drafts (시안/탱커 방패 막기): the game's TankRobot.fbx with its T-pose arms and side shield
-# swapped for new arms, two options, each with Idle and Block clips and a front-only shield effect (fx bone, own meshes).
-#   A: a tower shield held up in front, both hands on it (IK hands on the shield bone).
+# swapped for new arms, two options, each with Idle and Block clips and a front-only shield effect (fx bone, own mesh).
+#   A: a tower shield held up in front, both hands on it (IK hands on the shield bone); also Fall and Rise. The game's tank
+#      since 2026-12-03: copy the FBX to Resources/Models/CharacterAnimation/FBX, then Tools/Develop/Tank Shield Model.
 #   B: two forearm guard plates that close into a wall in front of the body.
 # Body and treads are the original mesh; new parts take their colour from the original atlas (one UV point per colour).
 # Headless:
@@ -175,7 +176,11 @@ if OPT == "A":
     ring(SHC + Vector((0, -.07, .02)), .2, .07, .04, "shield", LILAC)
     cyl(SHC + Vector((0, -.02, .02)), SHC + Vector((0, -.12, .02)), .13, "shield", DARK, segs=6, bev=.015)
     box(SHC + Vector((0, .13, 0)), (.5, .06, .7), "shield", GREY, .02)  # the grip plate on the back
-    FX_C, FX_W, FX_H = SHC + Vector((0, -.2, .06)), 1.75, 1.75
+    # the lens (2026-12-03, the user: twice as big, no mesh lines, curved, further off the shield): 3.6 wide (was 1.8),
+    # a 40 deg cap of a sphere, its rim .3 ahead of the shield's front (the boss, y -1.12), centred a little over the shield.
+    LENS_W, LENS_HALF = 3.6, math.radians(40)
+    LENS_R = LENS_W / 2 / math.sin(LENS_HALF)
+    FX_C = Vector((SHC.x, -1.12 - .3 - LENS_R * (1 - math.cos(LENS_HALF)), .95))
 else:
     # B: two forearm guards; rest pose = the block (forearms up in front, the plates side by side as one wall).
     EL_L, HA_L = Vector((.62, -.42, .60)), Vector((.36, -.56, 1.22))
@@ -201,47 +206,50 @@ else:
         plate(octagon(.62, 1.05, .14), .08, pc, lo, LILAC, bend=1.1, bev=.018, inset=(.16, .1), inset_color=WHITE, face=n,
               tilt=Euler((math.atan2(-d.y, d.z), 0, 0)))
         cyl(pc + n * .05, pc + n * .1, .07, lo, DARK, segs=6, bev=.01)
-    FX_C, FX_W, FX_H = Vector((0, -1.0, .98)), 1.8, 1.8
+    LENS_W, LENS_HALF = 1.8, math.radians(46)
+    LENS_R = LENS_W / 2 / math.sin(LENS_HALF)
+    FX_C = Vector((0, -1.0 - LENS_R * (1 - math.cos(LENS_HALF)), .98))
 
-# ---- the front shield effect: a lens-shaped cap of a sphere (glass) and its polygonal lines, on the fx bone ----
+# ---- the front shield effect: a smooth lens, a cap of a sphere bulging forward (its apex at FX_C), on the fx bone ----
+# One glass surface, smooth-shaded and finely divided (24 rings x 96 around) so no facet or mesh line shows; no wire lines
+# (FX_Lines dropped 2026-12-03). UVs map the cap's disc to the unit square, the rim at radius .5 from (.5, .5): the game's
+# lens material fades out toward it (EnergyShield _RimFade), so the cut edge does not show either.
+LENS_RINGS, LENS_SEGS = 24, 96
 def front_shield():
-    R = 1.25; half = math.radians(46)
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=R)
-    bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(90), 3, "X"), verts=bm.verts)  # a pole to the front
-    bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=(0, -R * math.cos(half), 0),
-                           plane_no=(0, 1, 0), clear_outer=True)
-    bmesh.ops.translate(bm, vec=FX_C - Vector((0, -R, 0)), verts=bm.verts)  # the apex at FX_C
-    lines = bm.copy()
-    glass_me = bpy.data.meshes.new("FX_Glass"); bm.to_mesh(glass_me); bm.free()
-    # UVs: planar across the front (the shader's texture slot, unused by default)
-    uvl = glass_me.uv_layers.new(name=UVNAME)
-    for p in glass_me.polygons:
+    R, half = LENS_R, LENS_HALF
+    centre = FX_C + Vector((0, R, 0))
+    me = bpy.data.meshes.new("FX_Glass")
+    verts, faces, uvs = [FX_C.copy()], [], [(.5, .5)]
+    for i in range(1, LENS_RINGS + 1):
+        t = half * i / LENS_RINGS
+        for j in range(LENS_SEGS):
+            f = 2 * math.pi * j / LENS_SEGS
+            verts.append(centre + Vector((math.sin(t) * math.cos(f), -math.cos(t), math.sin(t) * math.sin(f))) * R)
+            r = .5 * math.sin(t) / math.sin(half)
+            uvs.append((.5 + r * math.cos(f), .5 + r * math.sin(f)))
+    ring = lambda i, j: 1 + (i - 1) * LENS_SEGS + j % LENS_SEGS
+    for j in range(LENS_SEGS): faces.append((0, ring(1, j + 1), ring(1, j)))
+    for i in range(1, LENS_RINGS):
+        for j in range(LENS_SEGS): faces.append((ring(i, j), ring(i, j + 1), ring(i + 1, j + 1), ring(i + 1, j)))
+    me.from_pydata([tuple(v) for v in verts], [], faces)
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.faces[0].normal.y > 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)  # facing out, forward (-Y)
+    bm.to_mesh(me); bm.free()
+    uvl = me.uv_layers.new(name=UVNAME)
+    for p in me.polygons:
         p.use_smooth = True
-        for li in p.loop_indices:
-            co = glass_me.vertices[glass_me.loops[li].vertex_index].co
-            uvl.data[li].uv = ((co.x - FX_C.x) / (2 * R) + .5, (co.z - FX_C.z) / (2 * R) + .5)
-    glass = bpy.data.objects.new("FX_Glass", glass_me); bpy.context.scene.collection.objects.link(glass)
-    lines_me = bpy.data.meshes.new("FX_Lines"); lines.to_mesh(lines_me); lines.free()
-    lo = bpy.data.objects.new("FX_Lines", lines_me); bpy.context.scene.collection.objects.link(lo)
-    w = lo.modifiers.new("wire", "WIREFRAME"); w.thickness = .014; w.use_even_offset = True; w.use_replace = True
-    bpy.context.view_layer.objects.active = lo; lo.select_set(True)
-    dg = bpy.context.evaluated_depsgraph_get()
-    lines_eval = bpy.data.meshes.new_from_object(lo.evaluated_get(dg)); lo.modifiers.clear(); lo.data = lines_eval
-    lo.data.name = "FX_Lines"
-    for p in lo.data.polygons: p.use_smooth = True
-    uv = lo.data.uv_layers.new(name=UVNAME)
-    for l in uv.data: l.uv = (.5, .5)
-    return glass, lo
+        for li in p.loop_indices: uvl.data[li].uv = uvs[me.loops[li].vertex_index]
+    glass = bpy.data.objects.new("FX_Glass", me); bpy.context.scene.collection.objects.link(glass)
+    return glass
 
 
-glass, lines = front_shield()
-gm = bpy.data.materials.new("FX_Glass"); lm = bpy.data.materials.new("FX_Lines")
-for m, col, strength, alpha in ((gm, (.35, .8, 1, 1), .4, .18), (lm, (.45, .9, 1, 1), 6, 1)):
-    m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    b.inputs["Base Color"].default_value = col; b.inputs["Emission Color"].default_value = col
-    b.inputs["Emission Strength"].default_value = strength; b.inputs["Alpha"].default_value = alpha
-    b.inputs["Roughness"].default_value = .05
-glass.data.materials.append(gm); lines.data.materials.append(lm)
+glass = front_shield()
+gm = bpy.data.materials.new("FX_Glass")
+gm.use_nodes = True; nt = gm.node_tree; b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+b.inputs["Base Color"].default_value = b.inputs["Emission Color"].default_value = (.35, .8, 1, 1)
+b.inputs["Emission Strength"].default_value = .4; b.inputs["Alpha"].default_value = .18; b.inputs["Roughness"].default_value = .05
+glass.data.materials.append(gm)
 
 # ---- join the robot parts into one skinned mesh ----
 for o in bpy.data.objects: o.select_set(False)
@@ -266,7 +274,7 @@ for name, (h, t, p) in bones.items():
     if p: arm_data.edit_bones[name].parent = arm_data.edit_bones[p]
 bpy.ops.object.mode_set(mode="OBJECT")
 robot.parent = arm; mod = robot.modifiers.new("Armature", "ARMATURE"); mod.object = arm
-for o in (glass, lines):
+for o in (glass,):
     mw = o.matrix_world.copy(); o.parent = arm; o.parent_type = "BONE"; o.parent_bone = "fx"
     bpy.context.view_layer.update(); o.matrix_world = mw
 if OPT == "A":
@@ -307,12 +315,21 @@ def osc(n, period, fn):
 
 
 if OPT == "A":
-    # Idle (2 s loop): a slow breath, the shield bobbing a beat behind, a small look round.
+    # Idle (3.6 s loop, 2026-12-03): the teammate's Tank_Idle.anim (PR 24, made for TankRobot's bones, so it cannot bind
+    # here) rebuilt on this rig with its timing: head up, the body turns to look ~15 deg one way (0.3-0.6 s, held to 1.2 s),
+    # back (1.5 s), ~16 deg the other way (1.8 s, held to 2.4 s), back by 2.9 s; a small bob. The shield stays put, held at one
+    # height: it is turned back against the body's turn round the same pivot (it hangs off the body bone here).
+    LOOK = ((0, 0), (9, 0), (18, 15), (36, 15), (45, 0), (54, -16), (72, -16.5), (87, 0), (108, 0))
+    def look(f):
+        for (f0, a0), (f1, a1) in zip(LOOK, LOOK[1:]):
+            if f <= f1:
+                t = (f - f0) / (f1 - f0); return math.radians(a0 + (a1 - a0) * t * t * (3 - 2 * t))
+    pivot = Vector(bones["body"][0]) - Vector(bones["shield"][0])
     idle = {}
-    for f in range(0, 61, 5):
-        a = 2 * math.pi * f / 60
-        idle[f] = {"body": ((.02 * math.sin(a), 0, .035 * math.sin(a / 1)), (0, 0, .018 * math.sin(a))),
-                   "shield": ((.03 * math.sin(a - .8), 0, 0), (0, 0, .022 * math.sin(a - .8)))}
+    for f in range(0, 109, 3):
+        yaw = look(f); bob = .014 * math.sin(2 * math.pi * f / 54)
+        back = Matrix.Rotation(-yaw, 3, "Z")
+        idle[f] = {"body": ((0, 0, yaw), (0, 0, bob)), "shield": ((0, 0, -yaw), tuple(pivot - back @ pivot))}
     # Block (1.6 s loop): braced low, shield pushed forward; a hit at 10 shoves the shield and the robot back and
     # the treads skid; it shoves back at 20, settles and holds, trembling a little under the load.
     H = {"base": ((0, 0, 0), (0, 0, 0)), "body": ((.10, 0, 0), (0, 0, -.06)),
@@ -329,6 +346,21 @@ if OPT == "A":
              33: hold(shield=((-.04, 0, .01), (.008, -.12, -.03))), 36: hold(shield=((-.045, 0, -.01), (-.008, -.125, -.03))),
              39: hold(shield=((-.04, 0, .01), (.006, -.12, -.03))), 42: hold(shield=((-.045, 0, -.01), (-.006, -.125, -.03))),
              48: hold()}
+    # Fall (0.6 s, held on its last frame): the guard breaks, the shield is knocked back, then the robot slumps forward 28 deg
+    # at the body, the shield (and the arms holding it) dropping low in front; it stays slumped until the guard is full.
+    # Rise (0.7 s): from the slump back up, a small sway back past upright, into Idle's first frame.
+    def pose(body=((0, 0, 0), (0, 0, 0)), shield=((0, 0, 0), (0, 0, 0)), base=(0, 0, 0)):
+        return {"body": body, "shield": shield, "base": ((0, 0, 0), base), "fx": ((0, 0, 0), (0, 0, 0), 1.0)}
+    SLUMP = pose(body=((math.radians(28), 0, 0), (0, -.04, -.10)), shield=((-.22, 0, 0), (0, .16, .19)), base=(0, .06, 0))
+    fall = {0: pose(body=((-.10, 0, 0), (0, .06, -.03)), shield=((.18, 0, 0), (0, .08, -.02)), base=(0, .03, 0)),
+            4: pose(body=((-.12, 0, 0), (0, .08, -.04)), shield=((.22, 0, 0), (0, .10, -.04)), base=(0, .06, 0)),
+            9: pose(body=((math.radians(18), 0, 0), (0, 0, -.07)), shield=((-.10, 0, 0), (0, .10, .04)), base=(0, .06, 0)),
+            13: pose(body=((math.radians(31), 0, 0), (0, -.05, -.11)), shield=((-.26, 0, 0), (0, .17, .16)), base=(0, .06, 0)),
+            18: SLUMP}
+    idle0 = dict(pose(), **idle[0])
+    rise = {0: SLUMP, 7: pose(body=((math.radians(16), 0, 0), (0, -.02, -.07)), shield=((-.12, 0, 0), (0, .08, .05)), base=(0, .04, 0)),
+            15: pose(body=((-.05, 0, 0), (0, .01, .01)), shield=((.04, 0, 0), (0, 0, 0)), base=(0, .01, 0)),
+            21: idle0}
 else:
     # B rest = closed wall. Open stance for Idle: the upper arms swung out, the forearms tipped forward, guards apart.
     def guard(open_, fwd, lift=0.0):
@@ -354,17 +386,19 @@ else:
 
 act_idle = key("Idle", idle)
 act_block = key("Block", block)
+acts = [act_idle, act_block]
+if OPT == "A": acts += [key("Fall", fall), key("Rise", rise)]
 
 # only the two clips: the exporter writes every action as its own take
 arm.animation_data.action = None
-for a in [a for a in bpy.data.actions if a not in (act_idle, act_block)]: bpy.data.actions.remove(a)
+for a in [a for a in bpy.data.actions if a not in acts]: bpy.data.actions.remove(a)
 
 tris = sum(len(p.vertices) - 2 for p in robot.data.polygons)
-ftris = sum(len(p.vertices) - 2 for o in (glass, lines) for p in o.data.polygons)
+ftris = sum(len(p.vertices) - 2 for o in (glass,) for p in o.data.polygons)
 print(f"[TankShield] {OPT}: robot {tris} tris, effect {ftris} tris, bones {len(arm_data.bones)}")
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f"TankShield{OPT}.blend"))
-for o in bpy.data.objects: o.select_set(o in (arm, robot, glass, lines))
+for o in bpy.data.objects: o.select_set(o in (arm, robot, glass))
 bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, f"TankShield{OPT}.fbx"), use_selection=True, add_leaf_bones=False,
                          bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
                          bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0, axis_forward="-Z", axis_up="Y",
@@ -380,11 +414,13 @@ if PREVIEW:
     bpy.ops.object.light_add(type="SUN", rotation=(.8, .2, .5)); bpy.context.object.data.energy = 3.5
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
     cam.data.lens = 60
-    if argv[4] == "nofx": glass.hide_render = lines.hide_render = True
+    if argv[4] == "nofx": glass.hide_render = True
     for view, ang in (("q", -62), ("side", -5)):
         a = math.radians(ang); cam.location = (7 * math.cos(a), 7 * math.sin(a), 3.4)
         cam.rotation_euler = (Vector((0, -.3, .95)) - cam.location).to_track_quat("-Z", "Y").to_euler()
-        for act, frames in ((act_idle, (0, 15, 30, 45)), (act_block, (0, 10, 13, 21, 36))):
+        clips = [(act_idle, (0, 18, 30, 60, 72)), (act_block, (0, 10, 13, 21, 36))]
+        clips += [(a, f) for n, f in (("Fall", (0, 4, 9, 13, 18)), ("Rise", (7, 15))) for a in acts if a.name == n]
+        for act, frames in clips:
             arm.animation_data.action = act
             for f in frames:
                 sc.frame_set(f); sc.render.filepath = os.path.join(OUT, f"prev_{view}_{act.name}_{f:02d}.png")

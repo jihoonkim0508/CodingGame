@@ -1,56 +1,29 @@
-using System;
-using System.IO;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
 namespace CodingGame.Defense.Editor
 {
-    // Tools/Develop/캐시 제작: a person plays the lessons as they should go and the F1 panel's dialogue jump opens each line as
-    // that play had it. 기록 시작 (in Play mode, in a battle with the tutorial on) records from then on, across waves, stages
-    // and battles; 기록 중지 writes one file per stage, Resources/Dev/PlayCache_N.json, keeping the lines of an earlier
-    // recording that this one did not reach (PlayLog.Merge).
+    // Tools/Develop/캐시 제작: the play cache is made from the ideal play alone, never from a person's play. A button runs
+    // that stage's level-0 lesson run (BeginnerLessonChecks.RecordStage*Cache) in this editor: it goes into Play mode, plays
+    // the lessons as they should go and, once the run passes, writes Resources/Dev/PlayCache_<stage>.json over the old file.
+    // Redo it whenever work changes the play (the F1 panel and Defense/PlayCacheCheck say which caches are out of date).
     public sealed class PlayCacheWindow : EditorWindow
     {
-        public const string Folder = PlayCacheStore.Folder;
-        string result;
-
         [MenuItem("Tools/Develop/캐시 제작")]
         static void Open() => GetWindow<PlayCacheWindow>("캐시 제작");
 
-        void OnEnable() => EditorApplication.update += Repaint;
-        void OnDisable() => EditorApplication.update -= Repaint;
-
-        // Why recording cannot start now, or null.
-        static string Blocked()
-        {
-            var battle = DevTest.Battle;
-            if (!battle || battle.Simulation == null) return "Play 모드에서 전투를 시작하세요";
-            if (!battle.Tutorial || !battle.Simulation.Options.tutorial) return "튜토리얼이 켜진 전투에서 기록하세요";
-            return null;
-        }
-
         void OnGUI()
         {
-            var recording = DefenseBattle.Recording;
-            var battle = DevTest.Battle;
-            string blocked = Blocked();
-            string now = battle && battle.Simulation != null ? $"{battle.Stage}-{battle.Simulation.WaveIndex + 1} {battle.Simulation.Phase}" : "";
-            EditorGUILayout.LabelField(recording != null ? $"기록 중 · {recording.Last ?? "-"} · 저장된 대사 {recording.Steps.Count(s => s.id.Contains('.'))}개" + (now != "" ? $" · {now}" : "")
-                : blocked ?? "기록하지 않음 · " + now, EditorStyles.boldLabel);
-            using (new EditorGUILayout.HorizontalScope())
+            EditorGUILayout.HelpBox("이상적인 플레이(레벨 0 수업 러너)를 자동으로 돌려 캐시를 만듭니다. 통과한 실행만 " +
+                "Assets/!_Project/Resources/Dev/PlayCache_<스테이지>.json을 새로 씁니다. 전투·수업·데이터·코드를 고친 뒤에는 다시 제작하세요.", MessageType.None);
+            using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
             {
-                using (new EditorGUI.DisabledScope(recording != null || blocked != null))
-                    if (GUILayout.Button("기록 시작", GUILayout.Height(32))) { DefenseBattle.StartRecording(); result = null; }
-                using (new EditorGUI.DisabledScope(recording == null))
-                    if (GUILayout.Button("기록 중지", GUILayout.Height(32))) result = Write(DefenseBattle.StopRecording(), Folder);
+                using (new EditorGUILayout.HorizontalScope())
+                    for (int stage = 1; stage <= 4; stage++)
+                        if (GUILayout.Button($"{stage}스테이지 제작", GUILayout.Height(32))) BeginnerLessonChecks.RecordFrom(stage.ToString());
+                if (GUILayout.Button("전체 제작 (1 → 4스테이지)", GUILayout.Height(32))) BeginnerLessonChecks.RecordAllCaches();
             }
-            EditorGUILayout.HelpBox(result ?? "기록 시작을 누른 뒤 정답대로 플레이하세요. 튜토리얼 대사마다 그때의 전투·화면이 저장됩니다. " +
-                "기록 중지를 누르면 Assets/!_Project/Resources/Dev/PlayCache_<스테이지>.json에 씁니다(이번에 지난 대사만 바뀌고 나머지는 남습니다).", MessageType.None);
+            if (EditorApplication.isPlayingOrWillChangePlaymode) EditorGUILayout.LabelField("제작 중 · Play를 끄면 중단됩니다 (결과: TestResults/Editor/beginner-lessons.log)");
         }
-
-        // Each stage's file in folder, merged with the one already there. What was written, for the window.
-        public static string Write(PlayRecording recording, string folder) => PlayCacheStore.Write(recording, folder);
-        public static string Write(PlayCacheFile[] files, string folder) => PlayCacheStore.Write(files, folder);
     }
 }

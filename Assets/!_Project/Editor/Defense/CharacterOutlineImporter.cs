@@ -14,7 +14,7 @@ namespace CodingGame.Defense.Editor
         {
             const string folder = "Assets/!_Project/Resources/Models/CharacterAnimation/FBX/", monsters = "Assets/!_Project/Resources/Models/Monsters/";
             if (assetPath != folder + "Monster.fbx" && assetPath != folder + "AttackRobot.fbx" &&
-                assetPath != folder + "ShotRobot.fbx" && assetPath != folder + "TankRobot.fbx" &&
+                assetPath != folder + "ShotRobot.fbx" && assetPath != folder + "TankRobot.fbx" && assetPath != folder + "TankShieldA.fbx" &&
                 assetPath != monsters + "MonsterImp.fbx" && assetPath != monsters + "MonsterRaptor.fbx" &&
                 assetPath != monsters + "MonsterShieldBrute.fbx" &&
                 assetPath != "Assets/!_Project/Defense/Models/TreeLegion/TreeLegion.fbx" && assetPath != "Assets/!_Project/Defense/Models/TreeLegion/TreeLegionNode.fbx") return;

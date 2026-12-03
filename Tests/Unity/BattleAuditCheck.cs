@@ -54,7 +54,6 @@ public static class BattleAuditCheck
             ("J1 the F1 jump to 1-1.E07 opens on the won wave's reward, and its claim goes on to 1-2", JumpToRewardLine),
             ("J2 the F1 jump to 2-3.D07 has the robots, code and editor the recorded play had", JumpMidLesson),
             ("J3 a jump into mid-battle stands where the recorded play stood, enemies too", ReplayMatchesPlay),
-            ("J4 recording again in part keeps the other steps", RecordingAgainKeepsTheRest),
             ("F1 the F2 window's edit of 2-3's first group comes with the wave, Reset gives the authored one back", WaveBalanceEdit),
             ("F2 the F1 jump to 2-4 opens that wave's preparation", JumpToWave),
             // Last: these leave the Defense scene for the stage map, and the battle the run began with is gone after them.
@@ -374,9 +373,9 @@ public static class BattleAuditCheck
     }
 
     // The F1 panel's dialogue jump, at the step it names, as the recorded play left it (the jump's session is its own). The
-    // recordings are the lesson runner's, played as a person would with the recorder on (BeginnerLessonChecks.
-    // RecordAllFiveForCheck / RecordStageTwoForCheck write CheckCache), never the committed Resources/Dev files.
-    static string CacheFolder => CodingGame.Defense.Editor.BeginnerLessonChecks.CheckCache;
+    // recordings are the committed Resources/Dev files: the ideal play the lesson runners record (BeginnerLessonChecks.
+    // RecordStage1Cache ... RecordStage4Cache, Tools/record-play-caches.sh).
+    static string CacheFolder => CodingGame.Defense.PlayCacheStore.Folder;
     static async Task<string> Jump(DefenseBattle battle, string id, string folder = null)
     {
         battle.EditorStartSession(1, 1, true, Lesson); // the lessons on, not the sandbox's options
@@ -390,7 +389,7 @@ public static class BattleAuditCheck
     static PlayCacheFile Cache(int stage, string folder = null)
     {
         string path = $"{folder ?? CacheFolder}/PlayCache_{stage}.json";
-        Require(File.Exists(path), $"setup: no recorded stage {stage} play at {path} (run BeginnerLessonChecks.Record{(stage == 1 ? "AllFive" : "StageTwo")}ForCheck)");
+        Require(File.Exists(path), $"setup: no recorded stage {stage} play at {path} (run BeginnerLessonChecks.RecordStage{stage}Cache)");
         return JsonUtility.FromJson<PlayCacheFile>(File.ReadAllText(path));
     }
     static PlayStep Mark(PlayCacheFile cache, string id)
@@ -456,32 +455,6 @@ public static class BattleAuditCheck
             else if (battle.Simulation.Enemies.Count(e => e.Active) == 0) wrong.Add($"{mark.id}: the jump has no enemy on the map, the play had {mark.enemies}");
         }
         Require(wrong.Count == 0, "replay differs from the play at " + string.Join("; ", wrong));
-    }
-
-    // J4. Recording again in part (1-3 alone, say) changes only the steps recorded then: the file keeps the others, and they
-    // still open as they were.
-    static async Task RecordingAgainKeepsTheRest(DefenseBattle battle)
-    {
-        var whole = Cache(1);
-        string folder = CacheFolder + "/merge";
-        if (Directory.Exists(folder)) Directory.Delete(folder, true);
-        var first = whole.steps.Where(s => s.id.StartsWith("1-1.")).ToArray();
-        var again = whole.steps.Where(s => s.id.StartsWith("1-2.")).Take(1).Concat(first.Skip(1).Take(1)).ToArray();
-        Require(first.Length > 2 && again.Length == 2, "setup: the stage 1 recording has too few 1-1 or 1-2 steps");
-        PlayCacheFile Part(PlayStep[] steps, int coins) => new PlayCacheFile { stage = 1, fingerprint = whole.fingerprint, recordedAt = "check " + coins, runs = whole.runs,
-            steps = steps.Select(s => { var copy = s.WithRun(s.replay.run); copy.coins = coins; return copy; }).ToArray() };
-        CodingGame.Defense.Editor.PlayCacheWindow.Write(new[] { Part(first, 1) }, folder);
-        CodingGame.Defense.Editor.PlayCacheWindow.Write(new[] { Part(again, 2) }, folder);
-        var merged = Cache(1, folder);
-        string Ids(IEnumerable<PlayStep> steps) => string.Join(" ", steps.Select(s => s.id).OrderBy(s => s));
-        Require(Ids(merged.steps) == Ids(first.Concat(again).GroupBy(s => s.id).Select(g => g.First())), $"after recording {Ids(again)} again the file has {Ids(merged.steps)}");
-        var changed = merged.steps.Where(s => s.coins == 2).Select(s => s.id).OrderBy(s => s).ToArray();
-        Require(changed.SequenceEqual(again.Select(s => s.id).OrderBy(s => s)), $"the steps recorded again are {string.Join(" ", changed)}, not {Ids(again)}");
-        Require(merged.steps.All(s => s.replay.run < merged.runs.Length && merged.runs[s.replay.run].inputs.Length >= s.replay.input), "a merged step replays a run it does not have");
-        var kept = first.Last();
-        string message = await Jump(battle, kept.id, folder);
-        Require(message == null && battle.Tutorial.EditorStep != null && "1-1." + battle.Tutorial.EditorStep.stepId == kept.id,
-            $"the kept step {kept.id} opens at {battle.Tutorial.EditorStep?.stepId} ({message})");
     }
 
     // F1. The F2 window edits the stage-wave on screen: 2-3's first group with another health comes out with it (as the stage

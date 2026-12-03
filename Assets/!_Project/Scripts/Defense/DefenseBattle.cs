@@ -36,7 +36,6 @@ namespace CodingGame.Defense
         Pose workshopView; bool workshopViewKnown;
         [SerializeField] EventSystem eventSystem;
         [SerializeField] DefenseCodeEditor codeEditor;
-        [SerializeField] BoxCollider deploymentArea;
         [SerializeField] Collider[] blockedAreas = Array.Empty<Collider>();
         [SerializeField] Transform actorsRoot;
         [SerializeField] DefenseRoute[] routes = Array.Empty<DefenseRoute>();
@@ -267,7 +266,7 @@ namespace CodingGame.Defense
         {
             if (!hitEffects.IsConfigured) throw new InvalidOperationException("피격 이펙트 프리팹을 Inspector에 연결하세요.");
             if (!selectionCamera || !inventoryUI || !attackPreview) throw new InvalidOperationException("선택 카메라·인벤토리·미리보기 참조를 연결하세요.");
-            if (!projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !deploymentArea || !actorsRoot || !rangeRing || !effectRing ||
+            if (!projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !actorsRoot || !rangeRing || !effectRing ||
                 !header || !selectionText || !message || !stateText || !resultText || !resultPanel || !startButton || !pauseButton ||
                 !speedButton || !resetButton || !removeButton || !pauseLabel || !speedLabel)
                 throw new InvalidOperationException("DefenseBattle의 필수 Inspector 참조가 누락되었습니다.");
@@ -281,15 +280,11 @@ namespace CodingGame.Defense
             content.ValidateContent();
             if (selectedStage < 1 || selectedStage > content.stages.Length) throw new ArgumentException("스테이지 범위 오류");
             UseStageMap(selectedStage);
-            var bounds=deploymentArea.bounds;
             var map=routes[0].Map;
+            var bounds=MapArea(map);
             var tiles=MapTiles(map).ToArray();
-            var mapBox=bounds; // no map tiles: the area's own centre
-            if(tiles.Length>0){mapBox=new Bounds(new Vector3(tiles[0].Min.X,0,tiles[0].Min.Y),Vector3.zero);foreach(var t in tiles){mapBox.Encapsulate(new Vector3(t.Min.X,0,t.Min.Y));mapBox.Encapsulate(new Vector3(t.Max.X,0,t.Max.Y));}}
-            // The area was sized for the workshop map: grow it over the active map's floor (stage 1's right column lay outside).
-            bounds.Encapsulate(mapBox);
             if(map&&map.hasBase&&core)core.position=map.CellPosition(map.baseCell);
-            selectionCamera.SetArea(bounds,mapBox.center); // the pan keeps the view over this ground; the orbit turns round the map's own x-z centre (the area's was off it on stage 1)
+            selectionCamera.SetArea(bounds); // the pan keeps the view over the map, the orbit turns round its centre
 #if UNITY_EDITOR
             var options = EditorOptions;
 #else
@@ -357,6 +352,15 @@ namespace CodingGame.Defense
             coreRenderers = CoreModel ? routeEnds[routeEnds.Length - 1] : null;
             if (coreGlitch) coreGlitch.SetModel(CoreModel);
             StartCoroutine(CombineTiles(map));
+        }
+        // The map's own DeploymentArea, a trigger box placed over its floor and road tiles as the model is (the user: 'collider랑
+        // 맵모델링을 똑같이 배치'; Tools/Develop/Fit Map Deployment Areas places it); without a map, 30 x 30 round the origin.
+        static Bounds MapArea(CodingGame.Art.MapPainter.ModularMapRoot map)
+        {
+            var box = map ? map.GetComponentsInChildren<BoxCollider>(true).FirstOrDefault(c => c.name == "DeploymentArea") : null;
+            if (!box) return new Bounds(Vector3.zero, new Vector3(30, .1f, 30));
+            var t = box.transform; // off the transform: a box just switched on with its map may not have its physics bounds yet
+            return new Bounds(t.TransformPoint(box.center), Vector3.Scale(box.size, t.lossyScale));
         }
         // Stage 1 on its ㄷ road, Stage 4 on the queue conveyor map (when built), the rest on the workshop.
         CodingGame.Art.MapPainter.ModularMapRoot MapFor(int selectedStage) =>
@@ -508,10 +512,10 @@ namespace CodingGame.Defense
             return now;
         }
 
-        // F1 panel (developer rights): "1-3.C05" opens that line as the play recorded with Tools/Develop/캐시 제작 had it
+        // F1 panel (developer rights): "1-3.C05" opens that line as the ideal play recorded for the cache had it
         // ("1-3" at its start): that play's session set up again and its inputs replayed to the line (PlayLog), enemies in
-        // mid-battle too. Without a recording of the line the wave starts over and the lesson opens there. A recording made
-        // before the data changed is replayed all the same; a replay that ends off the recorded state says so. folder: read the
+        // mid-battle too. Without a recording of the line the wave starts over and the lesson opens there. A cache made
+        // before the data or code changed is replayed all the same and says it is out of date (ReplayTo). folder: read the
         // stage's file from there instead of Resources (checks). Returns a notice, or null; the notice shows on the HUD too.
         public string DeveloperJump(string id, string folder = null)
         {
@@ -533,7 +537,7 @@ namespace CodingGame.Defense
 #endif
             ResetSession(setup);
             tutorial.JumpWhenBegun(sequence.sequenceId, step);
-            return Notice((cache == null ? "캐시 없음" : "캐시에 없는 대사") + ": Tools/Develop/캐시 제작으로 기록하세요");
+            return Notice((cache == null ? "캐시 없음" : "캐시에 없는 대사") + " · " + Remake);
         }
         // F1 panel's S-W Go ("2-4"): that stage-wave's preparation from scratch, nothing replayed (the user: '캐싱불러오기 기능도
         // 안쓰고 그냥 맨땅으로 이동', '해당 s-w의 대기로'): the stock the waves before it give (BattleSetup.PreviousStageRewards),
@@ -556,7 +560,7 @@ namespace CodingGame.Defense
                 s >= 1 && s <= Math.Min(campaign.stages.Length, PrototypeLastStage) && w >= 1 && w <= campaign.stages[s - 1].waves.Length;
         }
         // DevTest's jumps (editor checks): "2-4" starts that stage-wave in its preparation as the recorded play began it
-        // (Tools/Develop/캐시 제작), robots and code included; a wave whose lesson begins in its preparation opens at the
+        // (the ideal play's cache), robots and code included; a wave whose lesson begins in its preparation opens at the
         // lesson's first line. Without a recording, the wave starts with the stock the waves before it give
         // (BattleSetup.PreviousStageRewards). Returns a notice, or null.
         public string DeveloperJumpWave(string id, string folder = null)
@@ -575,13 +579,14 @@ namespace CodingGame.Defense
             setup.TestOptions = EditorOptions; // as a jump to a lesson's line (DeveloperJump)
 #endif
             ResetSession(setup);
-            return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브") + ": Tools/Develop/캐시 제작으로 기록하세요");
+            return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브") + " · " + Remake);
         }
         // F1 panel's 캐싱 불러오기: this stage-wave set up as the play cache has it, robots placed and their code typed, just
-        // before its 전투 시작 (the user: '로봇 배치랑 코드입력까지 되어있는 상태'; PlayCache_<stage>.json, the play recorded with
-        // Tools/Develop/캐시 제작: the session's setup and inputs, replayed), the lessons kept as they are now, on or off. A wave
-        // not in the cache is first saved from this session as it stands in its preparation (editor only: the file lands in
-        // Assets), then loaded. folder: the cache files' folder instead of Resources (checks).
+        // before its 전투 시작 (the user: '로봇 배치랑 코드입력까지 되어있는 상태'; PlayCache_<stage>.json, the ideal play
+        // the lesson runner recorded: the session's setup and inputs, replayed), the lessons kept as they are now, on or off. A
+        // wave not in the cache is only said so: the cache is made from the ideal play alone, never from this session. A cache
+        // made before the data or code changed loads all the same and says it is out of date. folder: the cache files' folder
+        // instead of Resources (checks).
         public string DeveloperLoadCache(string folder = null)
         {
             if (!DeveloperTools || Simulation == null || !tutorial) return "개발자 권한이 없습니다.";
@@ -589,24 +594,11 @@ namespace CodingGame.Defense
             bool lessons = Simulation.Options.tutorial;
             var cache = PlayCache(at, folder);
             var mark = cache?.steps.FirstOrDefault(m => m.id == id);
-            bool made = false;
-            if (mark == null)
-            {
-                if (!Application.isEditor) return Notice("캐시 없음: 에디터에서 만들 수 있습니다");
-                if (Simulation.Phase != BattlePhase.Ready) return Notice("캐시 없음: 웨이브 준비 중에 누르면 만들어 둡니다");
-                var kept = Recording; Recording = new PlayRecording();
-                MarkWave();
-                var recording = Recording; Recording = kept;
-                PlayCacheStore.Write(recording, folder ?? PlayCacheStore.Folder);
-                cache = PlayCache(at, folder ?? PlayCacheStore.Folder); // the file just written (Resources may not have it yet)
-                mark = cache?.steps.FirstOrDefault(m => m.id == id);
-                if (mark == null) return Notice("캐시를 만들지 못했습니다: " + id);
-                made = true;
-            }
+            if (mark == null) return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브: " + id) + " · " + Remake);
             SetDeveloperMode(false);
             string diverged = ReplayTo(cache, SetUp(cache, mark), null, 0);
             Simulation.Options.tutorial = lessons; // the recorded play's own setting gives way to the panel's 튜토리얼
-            return Notice((made ? "캐시를 만들고 " : "") + id + " 캐시 불러옴" + (diverged == null ? "" : " · " + diverged));
+            return Notice(id + " 캐시 불러옴" + (diverged == null ? "" : " · " + diverged));
         }
         // The wave-start mark carried on to the input before the recorded run's next "start" (전투 시작), so the robots and code
         // the play set up in the preparation are in; a run cut before it (a wave saved from a session) stays at its mark. The
@@ -633,9 +625,10 @@ namespace CodingGame.Defense
             var cache = json == null ? null : JsonUtility.FromJson<PlayCacheFile>(json);
             return cache?.steps == null || cache.runs == null ? null : cache;
         }
-        // What a stage's recorded play depended on, written into the cache for reference only (a jump replays regardless and
-        // checks the replayed state): the campaign (its robots and enemies too) and the stage's lessons, without the asset
-        // references, whose ids change from session to session.
+        const string Remake = "이상적인 플레이로 캐시를 다시 제작하세요";
+        // What a stage's recorded play depended on, written into the cache: the campaign (its robots and enemies too) and the
+        // stage's lessons, without the asset references, whose ids change from session to session. A cache whose fingerprint
+        // differs is out of date (ReplayTo, CacheStale); a change in code shows in the replay's digest instead.
         public string StageFingerprint(int stage)
         {
             var assets = new UnityEngine.Object[] { campaign }.Concat(campaign.robots).Concat(campaign.enemies).Concat(tutorial.Sequences.Where(s => s && s.stage == stage));
@@ -644,12 +637,39 @@ namespace CodingGame.Defense
                 foreach (char c in System.Text.RegularExpressions.Regex.Replace(JsonUtility.ToJson(asset), "\"instanceID\":-?\\d+", "")) { hash ^= c; hash *= 1099511628211; }
             return hash.ToString("x16");
         }
+        // The first thing that makes a stage's cache out of date, or null when it is fresh: no file, another fingerprint, or a
+        // mark whose headless replay (each run played once, its marks taken in order along it) ends off the recorded digest.
+        public string CacheStale(int stage, string folder = null)
+        {
+            var cache = PlayCache(stage, folder);
+            if (cache == null) return "캐시 없음";
+            if (cache.fingerprint != StageFingerprint(stage)) return "지문이 다름: 캠페인·로봇·적·수업 데이터가 기록 뒤에 바뀜";
+            foreach (var marks in cache.steps.GroupBy(m => m.replay.run))
+            {
+                if (marks.Key < 0 || marks.Key >= cache.runs.Length) return marks.First().id + ": 재생 기록 없음";
+                var run = cache.runs[marks.Key];
+                var setup = MakeSetup(campaign, run.stage); setup.InitialWave = run.wave; setup.PreviousStageRewards = run.previous;
+                setup.TestOptions = run.options ?? new DefenseTestOptions();
+                var sim = new DefenseSimulation(setup);
+                if (run.retry) sim.Restore(PlayLog.Load(run.restore, sim.Setup));
+                var inputs = run.inputs ?? Array.Empty<PlayInput>();
+                int from = 0;
+                foreach (var mark in marks.OrderBy(m => m.replay.input).ThenBy(m => m.replay.tick))
+                {
+                    string diverged = PlayLog.Replay(sim, inputs, mark.replay.input, mark.replay.tick, from);
+                    from = mark.replay.input;
+                    if (diverged == null && !string.IsNullOrEmpty(mark.replay.digest) && PlayLog.Digest(sim) != mark.replay.digest) diverged = "상태가 기록과 다릅니다";
+                    if (diverged != null) return $"{mark.id}: {diverged}";
+                }
+            }
+            return null;
+        }
         // The step's session set up again as it began, its inputs replayed headless to the step, then the views, the robot,
         // editor and inventory the step had on screen, and the lesson at the step as the play left it (sequence null: a wave's
         // start, where the wave's lesson begins by itself).
         string ReplayTo(PlayCacheFile cache, PlayStep mark, TutorialSequence sequence, int step)
         {
-            if (mark.replay == null || mark.replay.run < 0 || mark.replay.run >= cache.runs.Length) return "캐시 재생이 어긋남(기록 없음): Tools/Develop/캐시 제작으로 다시 기록하세요";
+            if (mark.replay == null || mark.replay.run < 0 || mark.replay.run >= cache.runs.Length) return "캐시 오래됨(재생 기록 없음): " + Remake;
             var run = cache.runs[mark.replay.run];
             stage = run.stage;
             var setup = MakeSetup(campaign, stage); setup.InitialWave = run.wave; setup.PreviousStageRewards = run.previous;
@@ -664,6 +684,7 @@ namespace CodingGame.Defense
                 catch (ArgumentException error) { diverged = error.Message; }
             diverged = diverged ?? PlayLog.Replay(Simulation, run.inputs ?? Array.Empty<PlayInput>(), mark.replay.input, mark.replay.tick);
             if (diverged == null && !string.IsNullOrEmpty(mark.replay.digest) && PlayLog.Digest(Simulation) != mark.replay.digest) diverged = "상태가 기록과 다릅니다";
+            if (diverged == null && cache.fingerprint != StageFingerprint(run.stage)) diverged = "캠페인·로봇·적·수업 데이터가 기록 뒤에 바뀜";
             stage = Simulation.Setup.Stage;
             // Only this wave's block drops are still on the ground.
             Simulation.Events.RemoveAll(e => e.Kind != "drop");
@@ -680,10 +701,10 @@ namespace CodingGame.Defense
             RefreshHUD();
             tutorial.JumpFromCache(sequence, step, mark);
             Trace($"jump {mark.id} replayed {mark.replay.input} inputs to tick {mark.replay.tick}" + (diverged == null ? "" : " · " + diverged));
-            return diverged == null ? null : "캐시 재생이 어긋남(" + diverged + "): Tools/Develop/캐시 제작으로 다시 기록하세요";
+            return diverged == null ? null : "캐시 오래됨(" + diverged + "): " + Remake;
         }
 
-        // Tools/Develop/캐시 제작: while Recording is set, every tutorial step this game enters (the first time a session
+        // The ideal play's recording (BeginnerLessonChecks.RecordStage*Cache): while Recording is set, every tutorial step this game enters (the first time a session
         // enters it) and every wave's start is saved with the session it belongs to. Static, so it goes on across sessions and
         // scenes until it is stopped.
         public static PlayRecording Recording { get; private set; }
@@ -1340,11 +1361,13 @@ namespace CodingGame.Defense
             {
                 var map = routes[0].Map;
                 float size = map ? map.cellSize * map.transform.lossyScale.x : 0;
-                floorParts = map ? map.floorCells.Select(c => new Bounds(map.CellPosition(c), new Vector3(size, .1f, size))).ToArray() : new[] { deploymentArea.bounds };
+                floorParts = map ? map.floorCells.Select(c => new Bounds(map.CellPosition(c), new Vector3(size, .1f, size))).ToArray() : new[] { MapArea(null) };
             }
             // 1-1's cell: one ground part, which the round focus shapes on the ground in perspective.
             if (FirstLessonPlacement && firstSpotPart == null) firstSpotPart = new[] { FirstSpotCell };
             tutorial.RegisterWorldTarget(TutorialKeys.Floor, gameObject, FirstLessonPlacement ? firstSpotPart : floorParts, box: !FirstLessonPlacement);
+            var placing = new Bounds(); placing.SetMinMax(new Vector3(min.x, 0, min.z), new Vector3(max.x, .1f, max.z));
+            tutorial.RegisterWorldTarget(TutorialKeys.Deployment, gameObject, new[] { placing }); // the active map's DeploymentArea (Setup.Min/Max)
         }
         void SyncViews(float elapsed)
         {
