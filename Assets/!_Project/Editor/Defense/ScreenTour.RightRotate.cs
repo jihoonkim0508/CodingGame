@@ -8,8 +8,8 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace CodingGame.Defense.Editor
 {
-    // The orbit round the world origin (2026-12-03, as 3ds Max's orbit, on the right button only) on 2-1, driven by a fake mouse and
-    // keyboard: a right drag across turns the yaw, up and down the pitch (kept in 15..85), and (0,0,0) keeps its screen
+    // The orbit round the map's centre (2026-12-03, as 3ds Max's orbit, on the right button only) on 2-1, driven by a fake mouse and
+    // keyboard: a right drag across turns the yaw, up and down the pitch (kept in 15..85), and the map's centre keeps its screen
     // spot; a middle drag, Alt held or not, pans and turns nothing; a plain right click while
     // placing still cancels. Logged as "[Orbit]"; the run fails on any of them. TestResults/Editor/right-rotate/rotate.mp4
     // (1920x1080) for the GIF. Batchmode without -nographics:
@@ -35,11 +35,11 @@ namespace CodingGame.Defense.Editor
             var battle = DevTest.Battle;
             float Yaw() => View.transform.eulerAngles.y;
             float Pitch() => Mathf.Asin(-View.transform.forward.y) * Mathf.Rad2Deg;
-            Vector2 Origin() => ScreenOf(Vector3.zero);
+            var area = (Bounds)typeof(DefenseSelectionCamera).GetField("area", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Object.FindAnyObjectByType<DefenseSelectionCamera>());
+            Vector2 Origin() => ScreenOf(new Vector3(area.center.x, 0, area.center.z)); // the pivot: the map's centre
             var mid = new Vector2(1500, 300); // off the HUD and off the selected robot's buttons (the screen's middle has them)
             bool ok = true;
             void Check(string what, bool pass, string detail) { ok &= pass; Debug.Log($"[Orbit] {what}: {detail} {(pass ? "OK" : "FAIL")}"); }
-            var area = typeof(DefenseSelectionCamera).GetField("area", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Object.FindAnyObjectByType<DefenseSelectionCamera>());
             Debug.Log($"[Orbit] 2-1 pan area {area}, origin on screen {Origin()}, yaw {Yaw():0.0}, pitch {Pitch():0.0}");
 
             Begin("rotate");
