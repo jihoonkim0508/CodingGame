@@ -251,6 +251,9 @@ namespace CodingGame.Defense
             // A tree legion's node shows its root's stun too: the whole tree stands.
             Sync(position, enemy.Stunned(time) || enemy.Node != null && enemy.Node.Root.Stunned(time), enemy.Speed(time) < enemy.Spec.speed, false);
         }
+        // Idle this frame though its enemy would walk (after SyncEnemy): the boss through its entrance, while the battle holds
+        // (2026-12-03). Only a model with an idle to go to (Walking): any other keeps playing as it was.
+        public void StandStill() { if (walkParams == 1) walkRate = 0; }
         public bool ShowsHealth { get; private set; } = true;
         double bornAt = -1; bool landed; float popScale = 1, sinceCast = float.PositiveInfinity;
         Vector3 shape = Vector3.one; // a pile layer's squash on landing and its taper
