@@ -33,10 +33,25 @@ namespace CodingGame
             foreach (var clip in Resources.LoadAll<AudioClip>("Sounds")) clips[clip.name] = clip;
         }
 
-        public static void Play(string kind, float volume = 1, bool evenPaused = false)
+        // pitch: 1 as recorded; another plays it higher or lower (a locked island's hover on the stage map, lower).
+        public static void Play(string kind, float volume = 1, bool evenPaused = false, float pitch = 1)
         {
             if (AudioListener.pause && !evenPaused) return; // the Esc menu is open: silent, clicks too, but its buttons' hover
-            if (instance && instance.clips.TryGetValue(kind, out var clip)) instance.source.PlayOneShot(clip, volume);
+            if (instance && instance.clips.TryGetValue(kind, out var clip)) instance.Source(pitch).PlayOneShot(clip, volume);
+        }
+
+        // A pitch other than 1 plays on a source of its own, one per pitch, made the first time and set up as the main one
+        // (into the mixer's Sound group, so the sound slider still holds it): a source's pitch also bends the one-shots still
+        // playing on it, so the clicks and hovers on the main one never change (2026-12-03, '잠겨져있는 맵 위에 커서를 올리면
+        // 소리가 조금 더 낮게 나오게 해줘').
+        readonly Dictionary<float, AudioSource> pitched = new Dictionary<float, AudioSource>();
+        AudioSource Source(float pitch)
+        {
+            if (Mathf.Approximately(pitch, 1)) return source;
+            if (pitched.TryGetValue(pitch, out var other)) return other;
+            other = VolumeSettings.Route(gameObject.AddComponent<AudioSource>());
+            other.playOnAwake = false; other.spatialBlend = 0; other.ignoreListenerPause = true; other.pitch = pitch;
+            return pitched[pitch] = other;
         }
 
         void Update()
