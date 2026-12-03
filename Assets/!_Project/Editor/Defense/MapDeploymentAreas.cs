@@ -8,7 +8,7 @@ namespace CodingGame.Defense.Editor
 {
     // Each map prefab's own DeploymentArea: a trigger box over its floor and road cells, where its tile models lie (the user,
     // 2026-12-03: 'collider랑 맵모델링을 똑같이 배치하면되잖아'). DefenseBattle takes the active map's box as the placement
-    // area, the camera's pan area and the orbit's centre; the scene's one shared box (the workshop's) goes. Re-run after
+    // area and the camera's pan area; the scene's one shared box (the workshop's) goes. Re-run after
     // painting a map's cells:
     //   Unity.exe -batchmode -quit -projectPath . -executeMethod CodingGame.Defense.Editor.MapDeploymentAreas.Fit -logFile fit.log
     public static class MapDeploymentAreas
