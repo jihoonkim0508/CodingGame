@@ -1,19 +1,18 @@
 using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
 namespace CodingGame.Defense.Editor
 {
-    // The right-button turn (2026-12-03) on 2-1, driven by a fake mouse: a drag from a map object turns the view round it
-    // (the yaw before and after, and the pointed point's screen spot, which should not move), a drag from the void does
-    // nothing, and a plain right click while placing still cancels. Logged as "[RightRotate]"; the run fails on any of the
-    // three. TestResults/Editor/right-rotate/rotate.mp4 (1920x1080) for the GIF. Batchmode without -nographics:
+    // The orbit round the world origin (2026-12-03, as 3ds Max's Alt + middle drag) on 2-1, driven by a fake mouse and
+    // keyboard: Alt + middle drag across turns the yaw, up and down the pitch (kept in 15..85), and (0,0,0) keeps its screen
+    // spot; a middle drag without Alt pans and turns nothing; a right drag orbits the same way; a plain right click while
+    // placing still cancels. Logged as "[Orbit]"; the run fails on any of them. TestResults/Editor/right-rotate/rotate.mp4
+    // (1920x1080) for the GIF. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunRightRotate -logFile rotate.log
     public static partial class ScreenTour
     {
@@ -26,76 +25,83 @@ namespace CodingGame.Defense.Editor
             var open = Object.Instantiate(settings); open.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             InputSystem.settings = open;
             DefenseSelectionCamera.InputLocked = false; // the fake mouse is the input under test
+            if (tourKeyboard == null) tourKeyboard = InputSystem.AddDevice<Keyboard>("TourKeyboard");
+            tourKeyboard.MakeCurrent();
             InputSystem.QueueStateEvent(FakeMouse, new MouseState { position = new Vector2(960, 540) });
 
             yield return Ready(2, 1);
             Deploy();
             yield return Seconds(.5);
             var battle = DevTest.Battle;
-            var pick = typeof(DefenseBattle).GetMethod("PivotUnder", BindingFlags.NonPublic | BindingFlags.Instance);
-            Vector3? PivotAt(Vector2 at) => (Vector3?)pick.Invoke(battle, new object[] { at });
-            bool OnUI(Vector2 at)
-            {
-                var hits = new List<RaycastResult>();
-                EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = at }, hits);
-                return hits.Count > 0;
-            }
             float Yaw() => View.transform.eulerAngles.y;
+            float Pitch() => Mathf.Asin(-View.transform.forward.y) * Mathf.Rad2Deg;
+            Vector2 Origin() => ScreenOf(Vector3.zero);
+            var mid = new Vector2(1500, 300); // off the HUD and off the selected robot's buttons (the screen's middle has them)
+            bool ok = true;
+            void Check(string what, bool pass, string detail) { ok &= pass; Debug.Log($"[Orbit] {what}: {detail} {(pass ? "OK" : "FAIL")}"); }
+            var area = typeof(DefenseSelectionCamera).GetField("area", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Object.FindAnyObjectByType<DefenseSelectionCamera>());
+            Debug.Log($"[Orbit] 2-1 pan area {area}, origin on screen {Origin()}, yaw {Yaw():0.0}, pitch {Pitch():0.0}");
 
-            // 1. From a map object: the core's model, a little off the screen's middle.
-            var core = battle.CoreModel.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
-            Vector2 on = ScreenOf(core.center);
-            var pivot = PivotAt(on);
-            float before = Yaw();
             Begin("rotate");
             yield return Seconds(.6);
-            yield return RightDrag(on, new Vector2(420, 0), 2.4);
+            // 1. Alt + middle drag across: yaw.
+            float y0 = Yaw(), p0 = Pitch(); var o0 = Origin();
+            yield return Drag(MouseButton.Middle, true, mid, new Vector2(420, 0), 2.2);
             yield return Seconds(.4);
-            yield return RightDrag(on, new Vector2(-260, 0), 1.6);
+            Check("alt+middle across", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) > 20 && Mathf.Abs(Pitch() - p0) < .5f && Vector2.Distance(o0, Origin()) < 3,
+                $"yaw {y0:0.0} -> {Yaw():0.0}, pitch {p0:0.0} -> {Pitch():0.0}, origin {o0} -> {Origin()}");
+            // 2. Alt + middle drag up and down: pitch, clamped.
+            p0 = Pitch(); o0 = Origin();
+            yield return Drag(MouseButton.Middle, true, mid, new Vector2(0, 90), 1.2);
+            yield return Seconds(.3);
+            Check("alt+middle up", Pitch() < p0 - 10 && Vector2.Distance(o0, Origin()) < 3, $"pitch {p0:0.0} -> {Pitch():0.0}, origin {o0} -> {Origin()}");
+            yield return Drag(MouseButton.Middle, true, new Vector2(1500, 200), new Vector2(0, 700), 1.2);
+            yield return Seconds(.3);
+            Check("alt+middle far up", Mathf.Abs(Pitch() - 15) < .5f && View.transform.position.y > 0, $"pitch {Pitch():0.0}, camera height {View.transform.position.y:0.0}");
+            yield return Drag(MouseButton.Middle, true, new Vector2(1500, 900), new Vector2(0, -700), 1.6);
+            yield return Seconds(.3);
+            Check("alt+middle far down", Mathf.Abs(Pitch() - 85) < .5f, $"pitch {Pitch():0.0}");
+            yield return Drag(MouseButton.Middle, true, mid, new Vector2(-120, 110), 1.4);
+            yield return Seconds(.4);
+            // 3. Middle drag without Alt: pans, turns nothing.
+            y0 = Yaw(); p0 = Pitch(); var at0 = View.transform.position;
+            yield return Drag(MouseButton.Middle, false, mid, new Vector2(-200, 80), 1.2);
+            yield return Seconds(.4);
+            Check("middle without alt", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) < .01f && Mathf.Abs(Pitch() - p0) < .01f && Vector3.Distance(at0, View.transform.position) > .5f,
+                $"yaw {y0:0.0} -> {Yaw():0.0}, pitch {p0:0.0} -> {Pitch():0.0}, moved {Vector3.Distance(at0, View.transform.position):0.00}");
+            // 4. Right drag: the same orbit.
+            y0 = Yaw(); p0 = Pitch(); o0 = Origin();
+            yield return Drag(MouseButton.Right, false, mid, new Vector2(-300, -60), 1.8);
             yield return Seconds(.6);
+            Check("right drag", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) > 20 && Pitch() > p0 + 5 && Vector2.Distance(o0, Origin()) < 3,
+                $"yaw {y0:0.0} -> {Yaw():0.0}, pitch {p0:0.0} -> {Pitch():0.0}, origin {o0} -> {Origin()}");
             End();
-            float after = Yaw();
-            Vector2 spotAfter = pivot is Vector3 p ? ScreenOf(p) : Vector2.zero;
-            float turned = Mathf.DeltaAngle(before, after), drift = Vector2.Distance(on, spotAfter);
-            bool turnOk = pivot != null && Mathf.Abs(turned) > 20 && drift < 3;
-            Debug.Log($"[RightRotate] object: pressed at {on} on {(pivot?.ToString() ?? "nothing")}, yaw {before:0.0} -> {after:0.0} ({turned:0.0}), " +
-                $"pivot on screen {on} -> {spotAfter} (drift {drift:0.0} px) {(turnOk ? "OK" : "FAIL")}");
             yield return Shot("turned");
 
-            // 2. From the void: a screen point with nothing under it and no UI.
-            Vector2? empty = null;
-            for (int y = 1060; y > 0 && empty == null; y -= 40)
-                for (int x = 20; x < 1920 && empty == null; x += 40)
-                    if (PivotAt(new Vector2(x, y)) == null && !OnUI(new Vector2(x, y))) empty = new Vector2(x, y);
-            before = Yaw();
-            if (empty is Vector2 v) yield return RightDrag(v, new Vector2(400, 0), 1);
-            after = Yaw();
-            bool voidOk = empty != null && Mathf.Abs(Mathf.DeltaAngle(before, after)) < .01f;
-            Debug.Log($"[RightRotate] void: pressed at {(empty?.ToString() ?? "no empty spot found")}, yaw {before:0.0} -> {after:0.0} {(voidOk ? "OK" : "FAIL")}");
-
-            // 3. A plain right click while placing a robot cancels it and turns nothing.
+            // 5. A plain right click while placing a robot cancels it and turns nothing.
             int melee = Enumerable.Range(0, Rules.RoleCount).First(i => battle.DefinitionRole(i) == RobotRole.Melee);
             if (battle.Simulation.RobotAvailable(RobotRole.Melee) < 1) battle.Simulation.GrantRobot(RobotRole.Melee, 1);
             battle.ChooseRobot(melee);
             yield return Seconds(.3);
-            bool placing = (bool)typeof(DefenseBattle).GetProperty("Placing", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(battle);
-            before = Yaw();
-            yield return RightDrag(on, Vector2.zero, .15);
-            after = Yaw();
-            bool stillPlacing = (bool)typeof(DefenseBattle).GetProperty("Placing", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(battle);
-            bool clickOk = placing && !stillPlacing && Mathf.Abs(Mathf.DeltaAngle(before, after)) < .01f;
-            Debug.Log($"[RightRotate] click while placing: placing {placing} -> {stillPlacing}, yaw {before:0.0} -> {after:0.0}, status \"{battle.StatusMessage}\" {(clickOk ? "OK" : "FAIL")}");
+            var placingProp = typeof(DefenseBattle).GetProperty("Placing", BindingFlags.NonPublic | BindingFlags.Instance);
+            bool placing = (bool)placingProp.GetValue(battle);
+            y0 = Yaw(); p0 = Pitch();
+            yield return Drag(MouseButton.Right, false, mid, Vector2.zero, .15);
+            bool still = (bool)placingProp.GetValue(battle);
+            Check("right click while placing", placing && !still && Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) < .01f && Mathf.Abs(Pitch() - p0) < .01f,
+                $"placing {placing} -> {still}, status \"{battle.StatusMessage}\"");
 
-            if (!turnOk || !voidOk || !clickOk) failed = true;
+            if (!ok) failed = true;
             ShaderUtil.allowAsyncCompilation = async;
             if (settings) InputSystem.settings = settings;
             DefenseSelectionCamera.InputLocked = false;
         }
 
-        // The right button pressed at `from`, moved by `by` over `seconds`, released.
-        static IEnumerator RightDrag(Vector2 from, Vector2 by, double seconds)
+        // A button pressed at `from` (Alt held throughout if alt), moved by `by` over `seconds`, released.
+        static IEnumerator Drag(MouseButton button, bool alt, Vector2 from, Vector2 by, double seconds)
         {
-            MouseState State(Vector2 at, bool down) => new MouseState { position = at }.WithButton(MouseButton.Right, down);
+            MouseState State(Vector2 at, bool down) => new MouseState { position = at }.WithButton(button, down);
+            InputSystem.QueueStateEvent(tourKeyboard, alt ? new KeyboardState(Key.LeftAlt) : new KeyboardState());
             InputSystem.QueueStateEvent(FakeMouse, State(from, false));
             yield return Seconds(.05);
             InputSystem.QueueStateEvent(FakeMouse, State(from, true));
@@ -108,6 +114,7 @@ namespace CodingGame.Defense.Editor
             InputSystem.QueueStateEvent(FakeMouse, State(from + by, true));
             yield return Seconds(.05);
             InputSystem.QueueStateEvent(FakeMouse, State(from + by, false));
+            InputSystem.QueueStateEvent(tourKeyboard, new KeyboardState());
             yield return Seconds(.1);
         }
     }

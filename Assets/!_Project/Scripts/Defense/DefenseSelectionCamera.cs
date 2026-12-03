@@ -77,16 +77,16 @@ namespace CodingGame.Defense
         // Dragging pans too (2026-11-28): the middle button pressed anywhere off UI, the left one pressed on empty ground
         // (GrabGround). The ground under the cursor follows it once the cursor is DragPixels from the press; less stays a click.
         // A drag is not smoothed ('러프 없애봐'): the ground stays under the cursor every frame and nothing glides after release.
-        // The right button pressed on something (Pivot: the point on the map, a prop, a robot or an enemy under the pointer;
-        // null over the void) and dragged turns the view round the world's up axis through that point (2026-12-03: '우클릭으로
-        // 회전 ... 허공에다가 우클릭하면 안되도록'). Pitch and distance stay; less than DragPixels stays a plain right click.
+        // Orbit as in 3ds Max (2026-12-03: '회전축을 0,0,0을 기준으로 해 ... alt+휠로 하는 기능이랑 똑같이'): the middle button
+        // with Alt held, or the right button, dragged turns the view round the world origin: across round the up axis, up and
+        // down round the view's horizontal axis, its pitch kept between MinPitch and MaxPitch. Less than DragPixels stays a
+        // plain right click.
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
         // text fields, menus, the lesson's locks and the pointer over UI); drag: nothing blocks a held drag.
         public Func<(bool keys, bool wheel, bool drag)> Gate;
         // Recordings (ScreenTour) lock out the real mouse and keyboard.
         public static bool InputLocked;
-        public Func<Vector2, Vector3?> Pivot;
-        const float DegreesPerPixel = .3f;
+        const float DegreesPerPixel = .3f, MinPitch = 15, MaxPitch = 85;
         public const float MinDistance = .42f, MaxDistance = 1.5f; // of the home view's distance to the ground
         const float SmoothSeconds = .1f, ZoomSeconds = .11f, WheelStep = .88f, PanSpeed = .85f;
         public const float DragPixels = 7;
@@ -94,7 +94,7 @@ namespace CodingGame.Defense
         float dolly, dollyTarget, dollyVelocity;
         // Not kept over a script reload in Play: the reload brought it back, held or not, as an empty control with no device
         // that threw every frame (2026-11-29, CameraReloadCheck).
-        [NonSerialized] UnityEngine.InputSystem.Controls.ButtonControl held; Vector2 pressAt, dragAt; bool dragging, groundPress; Vector3 pivot;
+        [NonSerialized] UnityEngine.InputSystem.Controls.ButtonControl held; Vector2 pressAt, dragAt; bool dragging, groundPress;
         // DefenseBattle: this left press found nothing to click (empty ground, no robot, no placement), so dragging it may pan.
         public void GrabGround() => groundPress = true;
         Bounds area = new Bounds(Vector3.zero, Vector3.one * 30);
@@ -120,7 +120,7 @@ namespace CodingGame.Defense
             if (mouse != null)
             {
                 var at = mouse.position.ReadValue();
-                DragPan(mouse, at, wheelOn, drag);
+                DragPan(mouse, at, wheelOn, drag, keyboard != null && keyboard.altKey.isPressed);
                 if (at.x >= 0 && at.y >= 0 && at.x <= Screen.width && at.y <= Screen.height)
                 {
                     float wheel = mouse.scroll.ReadValue().y;
@@ -141,12 +141,12 @@ namespace CodingGame.Defense
             if ((battleCamera.transform.position - position).sqrMagnitude > 1e-8f || battleCamera.transform.rotation != homeRotation)
                 battleCamera.transform.SetPositionAndRotation(position, homeRotation);
         }
-        void DragPan(Mouse mouse, Vector2 at, bool offUI, bool open)
+        void DragPan(Mouse mouse, Vector2 at, bool offUI, bool open, bool alt)
         {
             if (held == null && open)
             {
-                held = mouse.middleButton.wasPressedThisFrame && offUI ? mouse.middleButton : groundPress && mouse.leftButton.isPressed ? mouse.leftButton : null;
-                if (held == null && mouse.rightButton.wasPressedThisFrame && offUI && Pivot?.Invoke(at) is Vector3 on) { held = mouse.rightButton; pivot = on; }
+                held = mouse.middleButton.wasPressedThisFrame && offUI ? mouse.middleButton : mouse.rightButton.wasPressedThisFrame && offUI ? mouse.rightButton :
+                    groundPress && mouse.leftButton.isPressed ? mouse.leftButton : null;
                 pressAt = dragAt = at; dragging = false;
             }
             groundPress = false;
@@ -155,7 +155,8 @@ namespace CodingGame.Defense
             if (!dragging && (at - pressAt).sqrMagnitude < DragPixels * DragPixels) return;
             if (!dragging) { panTarget = pan; panVelocity = Vector3.zero; } // the drag holds the view where it is drawn: a glide under way stops
             dragging = true;
-            if (held == mouse.rightButton) { Orbit(pivot, (at.x - dragAt.x) * DegreesPerPixel); dragAt = at; return; }
+            if (held == mouse.rightButton || held == mouse.middleButton && alt)
+            { Orbit(Vector3.zero, (at.x - dragAt.x) * DegreesPerPixel, (dragAt.y - at.y) * DegreesPerPixel); dragAt = at; return; }
             // The rays through the two points keep their directions wherever the camera is: it moves by the ground between them.
             var from = homePosition + homeRotation * Vector3.forward * dollyTarget;
             Vector3 a = battleCamera.ScreenPointToRay(dragAt).direction, b = battleCamera.ScreenPointToRay(at).direction;
@@ -179,13 +180,18 @@ namespace CodingGame.Defense
             var shift = before - after; shift.y = 0;
             panTarget = ClampPan(panTarget + shift, dollyTarget);
         }
-        // The whole view (home, pan and the glide under way) turned round the vertical through point: the camera keeps its
-        // pitch and its distance to it, and the point stays where it is on screen.
-        public void Orbit(Vector3 point, float degrees)
+        // The camera turned rigidly round point: by yaw round the up axis, by pitch (down is +) round its horizontal axis,
+        // clamped to MinPitch..MaxPitch; the point stays where it is on screen. The pan so far goes into the turned home view
+        // (the pan's limits then count from where the view looks, so they cannot pull it off the point), the glide under way
+        // turns with the yaw and stays level.
+        public void Orbit(Vector3 point, float yaw, float pitch)
         {
-            var turn = Quaternion.AngleAxis(degrees, Vector3.up);
-            homePosition = point + turn * (homePosition - point); homeRotation = turn * homeRotation;
-            pan = turn * pan; panTarget = turn * panTarget; panVelocity = turn * panVelocity;
+            float now = Mathf.Asin(Mathf.Clamp(-(homeRotation * Vector3.forward).y, -1, 1)) * Mathf.Rad2Deg;
+            pitch = Mathf.Clamp(now + pitch, Mathf.Min(MinPitch, now), Mathf.Max(MaxPitch, now)) - now;
+            var spin = Quaternion.AngleAxis(yaw, Vector3.up);
+            var turn = spin * Quaternion.AngleAxis(pitch, homeRotation * Vector3.right);
+            homePosition = point + turn * (homePosition + pan - point); homeRotation = turn * homeRotation;
+            panTarget = spin * (panTarget - pan); panVelocity = spin * panVelocity; pan = Vector3.zero;
         }
         public void Pan(Vector3 worldShift) { panTarget = ClampPan(panTarget + new Vector3(worldShift.x, 0, worldShift.z), dollyTarget); }
         // The view's centre (where the home view's centre ray meets the ground, moved by the pan) stays over the map: at home it

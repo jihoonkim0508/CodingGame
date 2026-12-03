@@ -244,7 +244,7 @@ namespace CodingGame.Defense
             sounds = gameObject.AddComponent<DefenseSounds>();
             fx = gameObject.AddComponent<DefenseBattleFx>(); fx.Setup(this, battleCamera);
             gameObject.AddComponent<DefenseSeeBehind>().Setup(this, hologram); // robots over the desk props, the props faded round them
-            selectionCamera.Gate = CameraInput; selectionCamera.Pivot = PivotUnder;
+            selectionCamera.Gate = CameraInput;
             developerRoot.SetActive(false);
             developerHint.SetActive(false); // PR #19's header puts the coin stat in this corner; F1 still works in developer mode
             startButton.onClick.AddListener(RequestStartBattle);
@@ -1150,20 +1150,6 @@ namespace CodingGame.Defense
             effectRing.Hide();
             foreach (var view in robotViews.Values) view.ClearVisuals();
             foreach (var view in enemyViews.Values) view.ClearVisuals();
-        }
-        // What a right-button drag turns the view round (DefenseSelectionCamera.Pivot): the nearest point where the ray through
-        // screen enters the box of a model of the map in use (floor, road, props, the gate, the core; not the blueprint backdrop)
-        // or of a robot or an enemy; null over the void. The map has no colliders, so the boxes stand in for them.
-        Vector3? PivotUnder(Vector2 screen)
-        {
-            var map = CoreModel ? CoreModel.GetComponentInParent<CodingGame.Art.MapPainter.ModularMapRoot>() : null;
-            if (!map || !battleCamera.pixelRect.Contains(screen)) return null;
-            var ray = battleCamera.ScreenPointToRay(screen);
-            float best = float.MaxValue;
-            foreach (var r in map.GetComponentsInChildren<Renderer>().Concat(actorsRoot.GetComponentsInChildren<Renderer>()))
-                if (r.enabled && (r is MeshRenderer || r is SkinnedMeshRenderer) && !r.GetComponentInParent<CodingGame.Art.MapPainter.BlueprintBackdrop>() &&
-                    r.bounds.IntersectRay(ray, out float d) && d < best) best = d;
-            return best < float.MaxValue ? ray.GetPoint(best) : (Vector3?)null;
         }
         bool PointerPosition(Vector2 screen, out Vector3 point)
         {
