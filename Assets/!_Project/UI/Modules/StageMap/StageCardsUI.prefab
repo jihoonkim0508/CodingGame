@@ -74,13 +74,16 @@ MonoBehaviour:
     number: {fileID: 7348832306920615832}
     title: {fileID: 5642068670349740862}
     state: {fileID: 4576776595067581446}
-  lockedColor: {r: 1, g: 0.64, b: 0.19, a: 1}
-  openColor: {r: 1, g: 0.72, b: 0.3, a: 1}
-  clearedColor: {r: 0.35, g: 1, b: 0.67, a: 1}
+  lockedColor: {r: 0.47843137, g: 0.5411765, b: 0.61960787, a: 1}
+  openColor: {r: 1, g: 0.78431374, b: 0.23921569, a: 1}
+  clearedColor: {r: 0.34901962, g: 1, b: 0.67058825, a: 1}
+  lockedStripe: {r: 0.2901961, g: 0.3372549, b: 0.40784314, a: 1}
+  titleColor: {r: 0.9411765, g: 0.95686275, b: 0.98039216, a: 1}
+  lockedTitleColor: {r: 0.5882353, g: 0.63529414, b: 0.69803923, a: 1}
   lockedState: "\uBD09\uC778 \uC911"
   openState: "\uB3C4\uC804 \uAC00\uB2A5"
   clearedState: "\uCEF4\uD30C\uC77C \uC131\uACF5"
-  clearedStateSize: 32
+  lockRoom: 30
   widthShare: 0.28
   sideMargin: 12
   bottomMargin: 48
