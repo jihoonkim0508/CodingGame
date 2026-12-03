@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: c8acc242a86e06042b6e0ea1ca67c395
+guid: 7a7f2e2d787bf724c9b94098b490fb31
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -40,7 +40,7 @@ TextureImporter:
     wrapU: 1
     wrapV: 1
     wrapW: 1
-  nPOTScale: 1
+  nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
   spriteMode: 0
