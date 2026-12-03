@@ -380,8 +380,10 @@ namespace CodingGame.Defense.Editor
         // 2026-12-03: the robot's own def card (the one the game calls) is red; a def card placed from the list (func_1) stays green.
         static IEnumerator MainDef1203()
         {
+            panel.SetMode(CodingMode.Python); // a def is a function card only through the Python tab's reader (FunctionCardChecks)
+            panel.TypePython("def robot_1():\n    func_1()\n    wait(1)\n\ndef func_1():\n    slash()\n"); panel.ReadPython();
+            yield return Wait(.3);
             panel.SetMode(CodingMode.Block);
-            panel.LoadProgram("robot_1", PythonTreeParser.Parse("while True:\n    func_1()\n    wait(1)\ndef func_1():\n    slash()\n").ToArray());
             yield return Wait(.5);
             var placed = panel.Program.Functions().First();
             Require(panel.DefBlock.GetComponent<CommandBlockShape>().color == UITheme.MainDef && placed.GetComponent<CommandBlockShape>().color != UITheme.MainDef &&
