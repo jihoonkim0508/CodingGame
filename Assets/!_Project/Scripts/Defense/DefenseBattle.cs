@@ -211,8 +211,11 @@ namespace CodingGame.Defense
         // The battle's pace: the player's speed under the tutorial's hold, or the tutorial's own rush in its place.
         // The effects' hit-stop (a boss's fall) dips it for a moment.
         float Pace => (tutorial && tutorial.Rushing ? tutorial.BattlePace : BattleSpeed * (tutorial ? tutorial.BattlePace : 1f)) * (fx ? fx.TimeScale : 1);
-        // The views' pace: still while paused, the battle's pace in a wave, normal outside one.
-        public float ViewPace => Simulation == null ? 1 : Simulation.Phase == BattlePhase.Paused ? 0 : Simulation.Phase == BattlePhase.Running ? Pace : 1;
+        // The views' pace: still while paused, the battle's pace in a wave, normal outside one and through the boss's entrance
+        // (the battle stands still for it, so 2x/3x does not hurry its effects or the boss's idle either).
+        public float ViewPace => Simulation == null ? 1 : Simulation.Phase == BattlePhase.Paused ? 0 : BossEntering ? 1 : Simulation.Phase == BattlePhase.Running ? Pace : 1;
+        // The boss's entrance is under way: the battle holds for it (on GameClock, still behind the Esc menu).
+        public bool BossEntering => bossEntranceStarted && GameClock.Now < bossEntranceUntil;
         public string DefinitionName(int index) => robots[index].displayName;
         public RobotRole DefinitionRole(int index) => robots[index].stats.role;
         // A robot button's tutorial key names its role's int (Battle.Robot.1 is the melee robot's), not its place in robots: the
@@ -409,6 +412,34 @@ namespace CodingGame.Defense
                 }
             }
         }
+        // The same props' renderers one by one, for the boss's shot to keep clear of (DefenseSelectionCamera.FocusBoss): the
+        // gate a boss comes out of is pillars, a panel and a screen round it, where one box round them all would hold the boss.
+        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map)
+        {
+            var parts = new List<Bounds>();
+            if (!map) return parts;
+            foreach (Transform group in map.transform)
+            {
+                if (group == map.floorGroup || group == map.roadGroup || group.GetComponent<CodingGame.Art.MapPainter.BlueprintBackdrop>()) continue;
+                foreach (var part in group.GetComponentsInChildren<Renderer>())
+                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled) parts.Add(part.bounds);
+            }
+            return parts;
+        }
+        // The map's floor and road cells as squares on the ground (x-z, as MapTiles), for the boss's shot to fill the screen
+        // with the map rather than the grid round it (2026-12-03).
+        static List<UnityEngine.Rect> ShotFloor(CodingGame.Art.MapPainter.ModularMapRoot map)
+        {
+            var cells = new List<UnityEngine.Rect>();
+            if (!map) return cells;
+            foreach (var cell in map.floorCells.Concat(map.roadCells))
+            {
+                Vector3 a = map.transform.TransformPoint(new Vector3((cell.x - .5f) * map.cellSize, 0, (cell.z - .5f) * map.cellSize));
+                Vector3 b = map.transform.TransformPoint(new Vector3((cell.x + .5f) * map.cellSize, 0, (cell.z + .5f) * map.cellSize));
+                cells.Add(UnityEngine.Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)));
+            }
+            return cells;
+        }
         public void Restart()
         {
             if (!TutorialAllows("Battle.Restart") && !(Simulation != null && Simulation.Phase == BattlePhase.Defeat && TutorialAllows("Battle.ContinueCampaign"))) return;
@@ -419,10 +450,13 @@ namespace CodingGame.Defense
         // A lost wave starts over as it began (robots, code, levels, coins, core health), so a defeat costs one wave, not the
         // stage. The new session replays the wave's tutorial sequence, so only one that just talks before the battle allows
         // it (1-2, 1-4, 1-5); 1-1 and 1-3 would ask for placing and coding again.
-        bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null &&
-            !(tutorial && Simulation.Options.tutorial && tutorial.Sequences.Any(s => s && s.enabled && s.stage == stage && s.wave == Simulation.Checkpoint.Wave + 1 && !s.OnlyTalksBeforeBattle));
+        bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
+        bool LessonRedoes(int wave) => tutorial && Simulation.Options.tutorial && tutorial.Sequences.Any(s => s && s.enabled && s.stage == stage && s.wave == wave + 1 && !s.OnlyTalksBeforeBattle);
         public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && CheckpointRetryable;
-        // 웨이브 재시작 (the HUD button, 2026-12-02): the same retry taken while the wave runs or is paused.
+        // The same retry taken while the wave runs or is paused, from two places (2026-12-02): the HUD's 웨이브 재시작 (bottom
+        // right, WaveController) and the pause menu's 이 웨이브 다시하기 ('일시정지에서 이 웨이브 다시하기', DefensePlayerHUD hands
+        // it to EscMenuController.CanRetryWave). Both start it over from where it began, the same lessons only, and only while
+        // the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
         public bool CanRestartWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) && CheckpointRetryable && TutorialAllows("Battle.ContinueCampaign");
         public void RetryWave()
         {
@@ -1183,7 +1217,7 @@ namespace CodingGame.Defense
             double previous = Simulation.Time;
             // The entrance runs on GameClock, which stands still behind the Esc menu.
             if (bossEntranceStarted && !bossCameraRestored && GameClock.Now >= bossCameraRestoreAt)
-            { selectionCamera.Restore(); bossCameraRestored = true; }
+            { selectionCamera.Restore(DefenseSelectionCamera.ShotBackSeconds); bossCameraRestored = true; }
             if (!bossEntranceStarted || GameClock.Now >= bossEntranceUntil)
                 Simulation.Advance(UnityEngine.Time.deltaTime * Pace);
             float elapsed = (float)(Simulation.Time - previous);
@@ -1401,18 +1435,16 @@ namespace CodingGame.Defense
                     view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.prefab, DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
                     if (enemy.Boss)
                     {
-                        view.gameObject.AddComponent<DefenseBossAura>();
                         // It stands still through its entrance (the battle waits), so it faces down its road from the start
-                        // instead of the new view's identity until its first step ('보스배치될때 오른쪽 봐야해').
+                        // instead of the new view's identity until its first step ('보스배치될때 오른쪽 봐야해'). Set before the aura
+                        // comes, which takes it as the way to face once the entrance's turn to the camera is over.
                         var road = Simulation.Setup.Routes[enemy.RouteIndex].Points;
                         var ahead = DefenseViews.World(road[Math.Min(enemy.NextPoint, road.Length - 1)]) - view.transform.position; ahead.y = 0;
                         if (ahead.sqrMagnitude > 1e-6f) view.transform.rotation = Quaternion.LookRotation(ahead);
+                        var aura = view.gameObject.AddComponent<DefenseBossAura>();
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
-                            bossEntranceStarted = true; bossCameraRestored = false;
-                            bossCameraRestoreAt = GameClock.Now + 2.1f;
-                            bossEntranceUntil = GameClock.Now + 2.9f;
-                            selectionCamera.FocusBoss(DefenseViews.World(enemy.Position, 1f));
+                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position));
                             Tell("보스 출현! · 작은 오류 코드를 모두 막아 낸 뒤 강력한 오류 코드가 등장했습니다.");
                             BossWarning.Play(DefenseBossWarning.Style);
                         }
@@ -1420,12 +1452,31 @@ namespace CodingGame.Defense
                     enemyViews.Add(enemy.Id, view);
                 }
                 view.SyncEnemy(enemy, Simulation.Time, DefenseViews.World(enemy.Position), battleCamera.transform.rotation);
+                if (enemy.Boss && BossEntering) view.StandStill(); // it roars standing, not walking on the spot
                 if (view.FollowsRoute) { var road = WorldRoute(enemy.RouteIndex); view.FollowRoute(road.points, road.length - Simulation.RemainingPath(enemy)); }
                 view.TickVisual(elapsed); view.SetPace(pace);
                 view.ShowHealth(enemy, battleCamera.transform.rotation);
             }
             bool boss = false; foreach (var e in Simulation.Enemies) boss |= e.Active && e.Boss;
             if (boss != bossMusic) GameFlow.PlayMusic((bossMusic = boss) ? "boss" : "battle");
+        }
+        // The boss's entrance, standing at feet (2026-12-02; grander and seen from further off, 2026-12-03: '보스 등장 애니메이션인데
+        // 조금 더 웅장하면 좋을 거 같아', '조금 떨어진 상태에서 애니메이션을 적용 시켜'). The battle holds for DefenseBossWarning.Seconds.
+        // The camera frames the boss from about the player's own view, the map round it, clear of the props in front of it and
+        // of the WARNING band (DefenseSelectionCamera.FocusBoss, ShotParts, ShotFloor) and comes back at CameraBackAt; the effects and a rumble build up at the spawn (DefenseBattleFx.BossBuildUp) until the boss drops
+        // in; its landing slams (rings, dust, a thud, the lens kicked) and its roar rolls out (a ring, a red pulse, the layered
+        // roar, the lens kicked harder), on DefenseBossAura's beats.
+        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
+        {
+            aura.Entrance = true; aura.Viewer = battleCamera.transform;
+            aura.Landed = (at, height) => { fx.BossLanded(at, height); selectionCamera.Punch(2.5f); PlaySound("boss-slam"); };
+            aura.Roared = (at, height) => { fx.BossRoared(at, height); selectionCamera.Punch(5); PlaySound("boss-roar"); };
+            bossEntranceStarted = true; bossCameraRestored = false;
+            bossCameraRestoreAt = GameClock.Now + DefenseBossAura.CameraBackAt;
+            bossEntranceUntil = GameClock.Now + DefenseBossWarning.Seconds;
+            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map), ShotFloor(routes[0].Map));
+            fx.BossBuildUp(feet);
+            PlaySound("boss-rumble");
         }
         void RefreshHUD()
         {

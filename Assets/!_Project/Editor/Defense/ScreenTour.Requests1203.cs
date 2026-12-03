@@ -135,6 +135,48 @@ namespace CodingGame.Defense.Editor
             yield return Shot("stage_map");
         }
 
+        // Fix 2: the result's inner window as tall as its list (3-7's tip alone, 1-1, 1-5) and the block guide's example right
+        // under the description (the owned block with the shortest and the longest one). TestResults/Editor/requests1203fix/*.png.
+        public static void RunRequests1203Fix() { DefenseSelectionCamera.InputLocked = true; Start("TestResults/Editor/requests1203fix", Requests1203Fix()); }
+        static IEnumerator Requests1203Fix()
+        {
+            yield return Ready(2, 1);
+            var help = Object.FindFirstObjectByType<DefenseBlockHelp>();
+            help.Open();
+            var owned = Private<DefenseBlockHelp.Entry[]>(help, "entries").Where(e => e.button.gameObject.activeSelf).OrderBy(e => e.description.Length).ToArray();
+            foreach (var (entry, name) in new[] { (owned.First(), "block_guide_short"), (owned.Last(), "block_guide_long") })
+            {
+                entry.button.onClick.Invoke();
+                yield return Seconds(.6);
+                Debug.Log($"[Req1203] {name}: {entry.title}");
+                yield return Shot(name);
+            }
+            help.Close();
+
+            foreach (var (stage, wave, name) in new[] { (1, 1, "reward_1-1"), (1, 5, "reward_1-5") })
+            {
+                DevTest.PlayDefense(stage, wave, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, baseDamage = false });
+                yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+                yield return Seconds(1);
+                DevTest.AutoDeploy();
+                DevTest.Battle.StartBattle(); DevTest.RunWave();
+                yield return Until(() => DevTest.Sim.Phase != BattlePhase.Running, 60);
+                yield return Seconds(4);
+                LogResult(name);
+                yield return Shot(name);
+            }
+            DevTest.PlayDefense(3, 7, true, Sandbox);
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(1);
+            DevTest.AutoDeploy();
+            foreach (var extra in DevTest.Sim.Robots.Skip(1).ToArray()) DevTest.Sim.RemoveRobot(extra.Id);
+            DevTest.Battle.StartBattle(); DevTest.RunWave();
+            yield return Until(() => DevTest.Sim.Phase != BattlePhase.Running, 60);
+            yield return Seconds(4);
+            LogResult("defeat_3-7");
+            yield return Shot("defeat_3-7");
+        }
+
         static bool Jump1203(int stage, int wave, int step)
         {
             try { if (stage == 1) DevTest.JumpTutorial(1, step); else DevTest.JumpTutorial(stage, wave, step); return true; }

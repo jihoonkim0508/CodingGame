@@ -18,7 +18,8 @@ namespace CodingGame.Art.StageSelection
         readonly Dictionary<Renderer,Color> originalColors=new Dictionary<Renderer,Color>();
         Renderer[] boundsRenderers;
         MaterialPropertyBlock block;
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), EmissionColor = Shader.PropertyToID("_EmissionColor");
+        readonly Dictionary<Renderer,Color> originalEmission=new Dictionary<Renderer,Color>(); // emissive surfaces (서버실's white floor) dim while locked
         Vector3 rest, restScale = Vector3.one;
         bool hovering;
         float hover;
@@ -46,11 +47,15 @@ namespace CodingGame.Art.StageSelection
         }
         void OnEnable()
         {
-            originalColors.Clear();shown=(StageState)(-1);boundsCached=false;
+            originalColors.Clear();originalEmission.Clear();shown=(StageState)(-1);boundsCached=false;
             boundsRenderers=CollectRenderers();
             if (block == null) block = new MaterialPropertyBlock();
             foreach(var renderer in boundsRenderers)
-                if(renderer.sharedMaterial&&renderer.sharedMaterial.HasProperty(BaseColor))originalColors[renderer]=renderer.sharedMaterial.GetColor(BaseColor);
+                if(renderer.sharedMaterial&&renderer.sharedMaterial.HasProperty(BaseColor))
+                {
+                    originalColors[renderer]=renderer.sharedMaterial.GetColor(BaseColor);
+                    if(renderer.sharedMaterial.IsKeywordEnabled("_EMISSION"))originalEmission[renderer]=renderer.sharedMaterial.GetColor(EmissionColor);
+                }
             if(visualRoot){rest=visualRoot.localPosition;restScale=visualRoot.localScale;}
             RefreshState(Application.isPlaying?StageProgress.GetState(stageNumber):stageNumber==1?StageState.Available:StageState.Locked);
         }
@@ -80,6 +85,7 @@ namespace CodingGame.Art.StageSelection
                 else if(shown==StageState.Locked)color=Color.Lerp(color,new Color(.25f,.32f,.42f),.65f)*.68f;
                 else color=Color.Lerp(Color.Lerp(color,new Color(.39f,.3f,.23f),.16f)*.80f,Color.Lerp(color,new Color(.68f,1,.82f),.18f)*1.16f,Purification);
                 color.a=1;block.SetColor(BaseColor,color);
+                if(originalEmission.TryGetValue(pair.Key,out var emission))block.SetColor(EmissionColor,emission*(shown==StageState.Locked?.2f:Mathf.Lerp(1,.4f,Purification)));
                 block.SetFloat("_PurifyAmount",Purification);
                 block.SetFloat("_PurifyScanY",scanY);
                 block.SetFloat("_PurifyFlash",IsPurifying?Mathf.Sin(Purification*Mathf.PI):0);

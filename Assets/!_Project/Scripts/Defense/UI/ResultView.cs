@@ -191,21 +191,33 @@ namespace CodingGame.Defense
             LayoutRebuilder.ForceRebuildLayoutImmediate(debriefRoot);
             float height = debriefRoot.gameObject.activeSelf ? debriefRoot.rect.height : 0;
             debriefRoot.anchoredPosition = Vector2.zero;
-            var m = items.margin; m.w = height > 0 ? height + 28 : 0; items.margin = m;
+            var m = items.margin; m.w = height > 0 ? height + 28 : 0;
+            // The tip alone (no reward pictures, stars or text, a defeat): the list is that one line, laid over the text's
+            // blank line, so the inner window is one line high (2026-12-03).
+            if (height > 0 && popping.Count == 0 && items.text == NoText && !(starRow && starRow.gameObject.activeSelf))
+            {
+                m.y = m.w = 0; items.margin = m;
+                float line = items.GetPreferredValues(NoText).y, room = Mathf.Max(line, height);
+                m.y = m.w = TipPad + (room - line) * .5f;
+                debriefRoot.anchoredPosition = new Vector2(0, TipPad + (room - height) * .5f);
+            }
+            items.margin = m;
         }
+        const float TipPad = 14;
 
 
         // The list back at its top, and the tutorial's focus ended just under the reward text (1-1 E06a), so the dialogue box
         // below does not cover it.
         public void Settle()
         {
-            // The card as tall as its list (a list cut off under a scroll bar hid the tip, 2026-12-03), up to cardMaxHeight.
+            // The card as tall as its list, shorter or taller (a list cut off under a scroll bar hid the tip; a tip alone sat in
+            // a mostly empty window, 2026-12-03), up to cardMaxHeight.
             if (card && scroll)
             {
                 card.sizeDelta = new Vector2(card.sizeDelta.x, cardHeight);
                 Canvas.ForceUpdateCanvases();
                 float over = scroll.content.rect.height - scroll.viewport.rect.height;
-                card.sizeDelta = new Vector2(card.sizeDelta.x, Mathf.Min(cardMaxHeight, cardHeight + Mathf.Max(0, over)));
+                card.sizeDelta = new Vector2(card.sizeDelta.x, Mathf.Min(cardMaxHeight, cardHeight + over));
             }
             Canvas.ForceUpdateCanvases();
             if (scroll) scroll.verticalNormalizedPosition = 1;
