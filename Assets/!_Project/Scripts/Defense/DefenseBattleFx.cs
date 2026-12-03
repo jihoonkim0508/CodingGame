@@ -255,14 +255,6 @@ namespace CodingGame.Defense
             Motes(sim);
         }
         GameObject Made(string name) { var go = new GameObject(name); go.transform.SetParent(root, false); mapMade.Add(go); return go; }
-        Transform Quad(string name, Transform parent, Material material, float size)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = name;
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false); go.transform.localScale = Vector3.one * size;
-            var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = material; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
-            return go.transform;
-        }
         // The desk's glowing parts (Stage01 props: CyanGlow, AmberGlow, WhiteGlow) breathe, the monitor's and the core's
         // code lines (Coral/Gold/Azure/Mint under Monitor or CodeBase) blink like code being run, the coffee steams.
         void Props(Transform root)
@@ -277,11 +269,7 @@ namespace CodingGame.Defense
                     (n == "Coral" || n == "Gold" || n == "Azure" || n == "Mint") && (parent.StartsWith("Monitor") || core) ? 4 : 0;
                 if (n == "Coffee") Steam(r.bounds);
                 if (role != 0) props.Add((r, r.sharedMaterial.GetColor("_BaseColor"), role, Random.value * 6.28f));
-                if (n == "AmberGlow")
-                {
-                    var halo = Quad("Lamp halo", Made("Lamp glow").transform, Tinted("FxGlow", new Color(1.2f, .7f, .25f, .55f)), 3.2f);
-                    halo.parent.position = new Vector3(r.bounds.center.x, .05f, r.bounds.center.z); halo.localRotation = Quaternion.Euler(90, 0, 0);
-                }
+                // No light pool under the desk lamp (2026-12-03, '조명에서 나오는 spot light를 삭제해').
             }
         }
         void Steam(Bounds cup)
