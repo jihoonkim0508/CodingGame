@@ -11,8 +11,8 @@ namespace CodingGame.Defense.Editor
     // The orbit round the map's centre (2026-12-03, as 3ds Max's orbit, on the right button only) on 2-1, driven by a fake mouse and
     // keyboard: a right drag across turns the yaw, up and down the pitch (kept in 15..85), and the map's centre keeps its screen
     // spot; a middle drag, Alt held or not, pans and turns nothing; a plain right click while
-    // placing still cancels. Logged as "[Orbit]"; the run fails on any of them. TestResults/Editor/right-rotate/rotate.mp4
-    // (1920x1080) for the GIF. Batchmode without -nographics:
+    // placing still cancels; on stages 1, 2 and 4 the pivot is the map model's x-z centre. Logged as "[Orbit]"; the run fails on
+    // any of them. TestResults/Editor/right-rotate/rotate.mp4 and stage<N>.mp4 (1920x1080) for the GIFs. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunRightRotate -logFile rotate.log
     public static partial class ScreenTour
     {
@@ -36,7 +36,7 @@ namespace CodingGame.Defense.Editor
             float Yaw() => View.transform.eulerAngles.y;
             float Pitch() => Mathf.Asin(-View.transform.forward.y) * Mathf.Rad2Deg;
             var area = (Bounds)typeof(DefenseSelectionCamera).GetField("area", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(Object.FindAnyObjectByType<DefenseSelectionCamera>());
-            Vector2 Origin() => ScreenOf(new Vector3(area.center.x, 0, area.center.z)); // the pivot: the map's centre
+            Vector2 Origin() => ScreenOf(Pivot()); // the pivot: the map's centre
             var mid = new Vector2(1500, 300); // off the HUD and off the selected robot's buttons (the screen's middle has them)
             bool ok = true;
             void Check(string what, bool pass, string detail) { ok &= pass; Debug.Log($"[Orbit] {what}: {detail} {(pass ? "OK" : "FAIL")}"); }
@@ -91,11 +91,32 @@ namespace CodingGame.Defense.Editor
             Check("right click while placing", placing && !still && Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) < .01f && Mathf.Abs(Pitch() - p0) < .01f,
                 $"placing {placing} -> {still}, status \"{battle.StatusMessage}\"");
 
+            // 6. Every map (stage 1's, the workshop of 2, 3 and 5, stage 4's): the pivot is its tile models' x-z centre, not the
+            // placement collider's (sized for the workshop, off stage 1's and 4's models), and keeps its screen spot through a turn.
+            foreach (int stage in new[] { 1, 2, 4 })
+            {
+                yield return Ready(stage, 1);
+                var map = Object.FindObjectsByType<CodingGame.Art.MapPainter.ModularMapRoot>(FindObjectsSortMode.None).First(m => m.isActiveAndEnabled);
+                var tiles = new[] { map.floorGroup, map.roadGroup }.Where(g => g).SelectMany(g => g.GetComponentsInChildren<MeshRenderer>()).Select(r => r.bounds).ToArray();
+                var model = tiles[0]; foreach (var b in tiles) model.Encapsulate(b);
+                Check($"stage {stage} pivot", Mathf.Abs(Pivot().x - model.center.x) < .05f && Mathf.Abs(Pivot().z - model.center.z) < .05f,
+                    $"pivot ({Pivot().x:0.00}, {Pivot().z:0.00}), the map model's x-z centre ({model.center.x:0.00}, {model.center.z:0.00})");
+                Begin($"stage{stage}");
+                yield return Seconds(.4);
+                o0 = Origin(); y0 = Yaw();
+                yield return Drag(MouseButton.Right, false, mid, new Vector2(-900, 0), 4);
+                yield return Seconds(.4);
+                End();
+                Check($"stage {stage} turn", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) > 20 && Vector2.Distance(o0, Origin()) < 3, $"yaw {y0:0.0} -> {Yaw():0.0}, centre on screen {o0} -> {Origin()}");
+            }
+
             if (!ok) failed = true;
             ShaderUtil.allowAsyncCompilation = async;
             if (settings) InputSystem.settings = settings;
             DefenseSelectionCamera.InputLocked = false;
         }
+
+        static Vector3 Pivot() => (Vector3)typeof(DefenseSelectionCamera).GetField("pivot", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(PlayerCamera);
 
         // A button pressed at `from` (Alt held throughout if alt), moved by `by` over `seconds`, released.
         static IEnumerator Drag(MouseButton button, bool alt, Vector2 from, Vector2 by, double seconds)

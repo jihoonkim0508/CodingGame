@@ -284,10 +284,12 @@ namespace CodingGame.Defense
             var bounds=deploymentArea.bounds;
             var map=routes[0].Map;
             var tiles=MapTiles(map).ToArray();
+            var mapBox=bounds; // no map tiles: the area's own centre
+            if(tiles.Length>0){mapBox=new Bounds(new Vector3(tiles[0].Min.X,0,tiles[0].Min.Y),Vector3.zero);foreach(var t in tiles){mapBox.Encapsulate(new Vector3(t.Min.X,0,t.Min.Y));mapBox.Encapsulate(new Vector3(t.Max.X,0,t.Max.Y));}}
             // The area was sized for the workshop map: grow it over the active map's floor (stage 1's right column lay outside).
-            foreach(var t in tiles){bounds.Encapsulate(new Vector3(t.Min.X,0,t.Min.Y));bounds.Encapsulate(new Vector3(t.Max.X,0,t.Max.Y));}
+            bounds.Encapsulate(mapBox);
             if(map&&map.hasBase&&core)core.position=map.CellPosition(map.baseCell);
-            selectionCamera.SetArea(bounds); // the player's pan keeps the view over this ground
+            selectionCamera.SetArea(bounds,mapBox.center); // the pan keeps the view over this ground; the orbit turns round the map's own x-z centre (the area's was off it on stage 1)
 #if UNITY_EDITOR
             var options = EditorOptions;
 #else
