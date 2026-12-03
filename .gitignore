@@ -132,3 +132,6 @@ InitTestScene*.unity*
 
 # Local secrets (Typecast API key)
 .env
+
+# Work screenshots stay on the author PC only (Report/<date>/), not on GitHub
+/Report/
