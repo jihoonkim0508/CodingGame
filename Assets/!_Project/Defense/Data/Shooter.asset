@@ -29,6 +29,9 @@ MonoBehaviour:
     projectileSpeed: 15
     guard: 10
     knockback: 3
+    guardPerLevel: 5
+    knockbackPerLevel: 0.5
+    holds: 3
     strikeShare: 0.4
     shieldBreakInterval: 3
     shieldBreakDamage: 2

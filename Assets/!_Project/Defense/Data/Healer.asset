@@ -23,6 +23,7 @@ MonoBehaviour:
     damage: 6
     attackInterval: 1.2
     leakDamage: 1
+    weight: 1
     abilityInterval: 2.5
     abilityRadius: 3
     abilityAmount: 10
