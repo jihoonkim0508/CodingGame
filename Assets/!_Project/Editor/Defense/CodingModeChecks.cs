@@ -242,10 +242,15 @@ namespace CodingGame.Defense.Editor
             Require(lines.Any(b => b.ProblemIsError && b.Kind == BlockKind.Shot) && lines.Any(b => !b.ProblemIsError && b.Kind == BlockKind.While), "red on shoot(___) and yellow on the loop together");
             Require(panel.StatusLine.GetComponent<TMP_Text>().text.Contains("오류 1 · 에러 1"), "status counts both: " + panel.StatusLine.GetComponent<TMP_Text>().text);
             var stale = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.While);
-            stale.OnPointerEnter(null);
-            Require(panel.TipText != null && panel.TipText.Contains(CodeLint.StaleEnemy), "hovering the yellow line shows its message: " + panel.TipText);
+            var panelFrame = typeof(CommandCodingPanel).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            stale.OnPointerEnter(null); panelFrame.Invoke(panel, null);
+            Require(panel.TipText == null, "pointing at the yellow line: no message at once");
+            // Rested HoverDelay (batchmode plays few frames: the pointer's arrival set back by hand, then a frame).
+            typeof(CommandCodingPanel).GetField("hoverBlockSince", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(panel, Time.unscaledTime - CommandCodingPanel.HoverDelay - .01f);
+            panelFrame.Invoke(panel, null);
             yield return Wait(.3);
-            yield return Shot("2026-11-25_블록 탭 오류 테두리");
+            Require(panel.TipText != null && panel.TipText.Contains(CodeLint.StaleEnemy), "resting " + CommandCodingPanel.HoverDelay + " s on the yellow line shows its message: " + panel.TipText);
+            yield return Shot("2026-12-02_오류 블록에 0.5초 올리면 메시지");
             yield return Wait(.2);
             stale.OnPointerExit(null);
             Require(panel.TipText == null, "the message goes when the pointer leaves");
@@ -255,27 +260,29 @@ namespace CodingGame.Defense.Editor
             Require(stale.Problem != null && !stale.ProblemIsError && panel.IsApplied && !panel.Program.AllBlocks().Any(b => b.ProblemIsError && b.Problem != null),
                 "the slot filled: red gone, yellow stays on the loop, the robot runs");
 
-            // Message bubbles: a new 오류 blinks in, stays 1.5 s and fades; nothing pops again on an unchanged line; ! shows it again.
-            // After the load (before it, the slot just filled could still be popping its own message: the variable's name came second).
+            // A new 오류 shows no message: its ! blinks three times (the message does not); nothing blinks again on an unchanged
+            // line; clicking ! shows the message, still. After the load (before it, the slot just filled could still be blinking).
             panel.LoadProgram("robot_1", PythonTreeParser.Parse("while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)\n").ToArray());
-            yield return Wait(.3);
-            Require(panel.BubbleText == null, "an opened program's problems do not pop up");
+            yield return Wait(.8);
+            Require(panel.BlinkingMark == null && panel.TipText == null, "an opened program's problems do not blink");
             panel.Program.StartChain()[0].Body.Insert(Palette(BlockKind.Shot), 2);
-            string popped = panel.BubbleText;
-            Require(popped != null && popped.Contains("공격 대상"), "a new 오류 pops its message: " + popped);
-            yield return Wait(.15);
-            yield return Shot("2026-11-25_오류 메시지 깜박임 등장");
-            float shownAt = Time.realtimeSinceStartup;
-            for (double end = EditorApplication.timeSinceStartup + 20; panel.BubbleText != null && EditorApplication.timeSinceStartup < end;) yield return null;
-            float lasted = Time.realtimeSinceStartup - shownAt;
-            Require(panel.BubbleText == null && panel.TipText == null && panel.BubbleBlinks == 3 && lasted >= CommandCodingPanel.BubbleHold,
-                $"it blinked {panel.BubbleBlinks} times, then went after {lasted:0.0} s");
             var shot = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Shot && b.Problem != null);
+            string popped = shot.Problem;
+            Require(popped.Contains("공격 대상") && panel.TipText == null && panel.BlinkingMark && panel.BlinkingMark == shot.ProblemBadge,
+                "a new 오류: no message, its ! blinks (" + popped + ")");
+            yield return Wait(.05);
+            yield return Shot("2026-12-02_새 오류는 느낌표만 깜박임");
+            var badgeGroup = shot.ProblemBadge.GetComponent<CanvasGroup>();
+            for (double end = EditorApplication.timeSinceStartup + 10; panel.BlinkingMark && EditorApplication.timeSinceStartup < end;) yield return null;
+            Require(!panel.BlinkingMark && panel.BubbleBlinks == 3 && panel.TipText == null && badgeGroup && badgeGroup.alpha == 1, $"the ! blinked {panel.BubbleBlinks} times and stays lit, no message");
             Require(shot.ProblemIsError && shot.GetComponentsInChildren<Button>().Any(b => b.name == "Badge"), "the red border and ! stay");
             panel.FunctionName = "robot_9"; panel.FunctionName = "robot_1";
-            Require(panel.BubbleText == null, "an edit that leaves the 오류 as it was does not pop it again");
+            Require(!panel.BlinkingMark, "an edit that leaves the 오류 as it was does not blink it again");
             shot.GetComponentsInChildren<Button>().First(b => b.name == "Badge").onClick.Invoke();
-            Require(panel.BubbleText == popped, "clicking ! shows the message again");
+            Require(panel.BubbleText == popped && panel.TipText == popped, "clicking ! shows the message");
+            yield return Wait(.1);
+            var tipGroup = panel.TipText != null ? GameObject.Find("ProblemTip").GetComponent<CanvasGroup>() : null;
+            Require(!tipGroup || tipGroup.alpha == 1, "the message does not blink");
             yield return Wait(.15);
             yield return Shot("2026-11-25_느낌표 눌러 다시 보기");
             panel.SetMode(CodingMode.Python); yield return Wait(.3);
@@ -340,7 +347,22 @@ namespace CodingGame.Defense.Editor
             Image picture = Field<Image>(view, "hintPicture"); TMP_Text text = Field<TMP_Text>(view, "hintText");
             string Shown() => picture.gameObject.activeSelf ? "picture " + (picture.sprite ? picture.sprite.name : "none") : text.gameObject.activeSelf ? "text " + text.text : "nothing";
             Require(Field<Button>(view, "hint").gameObject.activeSelf, "the hint button shows outside a lesson");
+            Require(Field<Button>(view, "hint").GetComponentInChildren<TMP_Text>(true).text == "힌트", "the button reads 힌트");
+            yield return Wait(.2); // the blocks laid out after the tab change
+            yield return Shot("2026-12-02_힌트 버튼 이름과 글꼴");
             Field<Button>(view, "hint").onClick.Invoke();
+            yield return Wait(.3);
+            var gate = Field<GameObject>(view, "hintGate");
+            Require(editor.HintOpen && !view.HintRevealed && gate.activeInHierarchy && Shown() == "nothing" &&
+                gate.GetComponentsInChildren<TMP_Text>().Any(t => t.text.StartsWith("사고하는 과정이 중요해요!")) && gate.GetComponentsInChildren<TMP_Text>().Any(t => t.text == "디버"),
+                "힌트 first shows 디버's gate, not the hint");
+            yield return Shot("2026-12-02_힌트 누르면 디버가 먼저 말함");
+            Field<Button>(view, "hintClose").onClick.Invoke();
+            Require(!editor.HintOpen, "닫기 closes the hint");
+            Field<Button>(view, "hint").onClick.Invoke();
+            yield return Wait(.3);
+            Field<Button>(view, "hintReveal").onClick.Invoke();
+            Require(view.HintRevealed && !gate.activeSelf, "보기 shows the hint");
             foreach (var (mode, tab) in new[] { (CodingMode.Block, "블록"), (CodingMode.Natural, "자연어"), (CodingMode.Python, "파이썬") })
             {
                 panel.SetMode(mode); yield return Wait(.5);
@@ -352,6 +374,98 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block);
             Field<Button>(view, "hint").onClick.Invoke();
             Require(!editor.HintOpen, "the hint button closes the hint");
+            yield return Blocks1202();
+            yield return MainDef1203();
+        }
+        // 2026-12-03: the robot's own def card (the one the game calls) is pastel blue; a def card placed from the list (func_1) stays green.
+        static IEnumerator MainDef1203()
+        {
+            panel.SetMode(CodingMode.Python); // a def is a function card only through the Python tab's reader (FunctionCardChecks)
+            panel.TypePython("def robot_1():\n    func_1()\n    wait(1)\n\ndef func_1():\n    slash()\n"); panel.ReadPython();
+            yield return Wait(.3);
+            panel.SetMode(CodingMode.Block);
+            yield return Wait(.5);
+            var placed = panel.Program.Functions().First();
+            Require(panel.DefBlock.GetComponent<CommandBlockShape>().color == UITheme.MainDef && placed.GetComponent<CommandBlockShape>().color != UITheme.MainDef &&
+                placed.GetComponent<CommandBlockShape>().color.g > placed.GetComponent<CommandBlockShape>().color.r, "the main def card is pastel blue, the placed def func_1 is green");
+            yield return Shot("2026-12-03_main def 파스텔 파랑");
+        }
+        // 2026-12-02: the block list without sideways scrolling, 자연어 blocks as wide as their words and left-aligned, the 적
+        // slot's word in its pill's middle, an empty slot drawn empty, and the drop preview on the code's very top.
+        static IEnumerator Blocks1202()
+        {
+            var list = panel.Palette[0].view.GetComponentInParent<ScrollRect>(true);
+            var viewCorners = new Vector3[4]; list.viewport.GetWorldCorners(viewCorners);
+            foreach (var mode in new[] { CodingMode.Block, CodingMode.Natural })
+            {
+                panel.SetMode(mode);
+                for (int category = 0; category < 4; category++)
+                {
+                    panel.ShowCategory(category); yield return Wait(.3);
+                    var c = new Vector3[4];
+                    var wide = panel.Palette.Where(p => p.view.gameObject.activeInHierarchy).Select(p => p.view).Concat(new[] { panel.VariableTemplate }.Where(v => v.gameObject.activeInHierarchy))
+                        .Where(v => { v.Rect.GetWorldCorners(c); return c[2].x > viewCorners[2].x + .5f; }).Select(v => v.Kind).ToList();
+                    Require(!list.horizontal && list.content.rect.width <= list.viewport.rect.width + .5f && wide.Count == 0,
+                        $"{mode} tab, list {category}: no sideways scroll, every block inside the list ({string.Join(", ", wide)})");
+                }
+            }
+            // The list with the block drawn smallest to fit, in the 자연어 tab.
+            int smallest = Enumerable.Range(0, 4).OrderBy(c => panel.Palette.Where(p => p.category == c).Select(p => p.view.Rect.localScale.x).DefaultIfEmpty(1).Min()).First();
+            panel.ShowCategory(smallest); yield return Wait(.3);
+            Log("smallest list " + smallest + ": " + string.Join(", ", panel.Palette.Where(p => p.category == smallest && p.view.Rect.localScale.x < 1).Select(p => p.view.Kind + " " + p.view.Rect.localScale.x.ToString("0.00"))));
+            yield return Shot("2026-12-02_블록 인벤토리 가로 스크롤 없음");
+
+            // 자연어: a short line as wide as its words, words from the left; 적 in the middle of its pill.
+            panel.LoadProgram("robot_1", PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    slash()\n    shoot(___)\n").ToArray());
+            yield return Wait(.4);
+            var slash = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Slash);
+            var row = slash.Rect.GetChild(0).GetComponent<HorizontalLayoutGroup>();
+            Require(slash.Rect.rect.width < 100 && row.childAlignment == TextAnchor.MiddleLeft, $"자연어 베기: {slash.Rect.rect.width:0} wide, words {row.childAlignment}");
+            yield return Shot("2026-12-02_자연어 블록 왼쪽 정렬 글자 크기만큼");
+            foreach (var shotBlock in new[] { panel.Palette.First(p => p.view.BaseKind == BlockKind.Shot).view, panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Shot) })
+            {
+                var slot = shotBlock.Arguments[0];
+                var hint = slot.GetComponentsInChildren<TMP_Text>().First(t => t.transform.parent == slot.transform);
+                hint.ForceMeshUpdate();
+                var info = hint.textInfo; float left = float.MaxValue, right = float.MinValue;
+                for (int i = 0; i < info.characterCount; i++) if (info.characterInfo[i].isVisible) { left = Mathf.Min(left, info.characterInfo[i].bottomLeft.x); right = Mathf.Max(right, info.characterInfo[i].topRight.x); }
+                float middle = slot.Rect.InverseTransformPoint(hint.rectTransform.TransformPoint(new Vector3((left + right) / 2, 0))).x - slot.Rect.rect.center.x;
+                Require(Mathf.Abs(middle) <= 1, $"'{hint.text}' in its pill ({(shotBlock.IsPalette ? "list" : "code")}): {middle:0.0} off the middle");
+            }
+            panel.ShowCategory(1); yield return Wait(.3);
+            yield return Shot("2026-12-02_적에게 쏘기 적 글자 가운데");
+            // The empty slot in the Python tab: a blank box where ___ is (the text keeps ___ for the parser).
+            panel.SetMode(CodingMode.Python); yield return Wait(.4);
+            var painted = panel.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => t.text.Contains("<mark="));
+            Require(panel.PythonText.Contains("shoot(" + PythonTreeCompiler.Hole + ")") && painted && !System.Text.RegularExpressions.Regex.Replace(painted.text, "<color=#00000000>___</color>", "").Contains("___"),
+                "the Python tab draws the empty slot as a blank box");
+            yield return Shot("2026-12-02_파이썬 탭 빈칸은 빈 슬롯으로");
+            panel.SetMode(CodingMode.Block); yield return Wait(.3);
+
+            // A line dragged from the list onto the very top of the code: the preview shows there, the code moves down.
+            panel.LoadProgram("robot_1", PythonTreeParser.Parse("wait(1)\nwait(2)\n").ToArray());
+            yield return Wait(.4);
+            var raycaster = panel.GetComponentInParent<GraphicRaycaster>(true); var camera = raycaster.eventCamera;
+            var source = panel.Palette.First(p => p.view.BaseKind == BlockKind.Slash).view;
+            panel.ShowCategory(panel.Palette.First(p => p.view.BaseKind == BlockKind.Slash).category); yield return Wait(.3);
+            var first = panel.Program.StartChain()[0];
+            var cs = new Vector3[4]; source.Rect.GetWorldCorners(cs);
+            Vector2 press = RectTransformUtility.WorldToScreenPoint(camera, cs[1]) + new Vector2(12, -12);
+            first.Rect.GetWorldCorners(cs);
+            Vector2 top = RectTransformUtility.WorldToScreenPoint(camera, cs[1]) + new Vector2(12, -12 + 20);
+            var drag = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left,
+                position = press, pressPosition = press, pointerPressRaycast = new UnityEngine.EventSystems.RaycastResult { module = raycaster } };
+            float firstTop = first.Rect.anchoredPosition.y;
+            panel.BeginDrag(source, drag);
+            drag.position = Vector2.Lerp(press, top, .5f); panel.MoveDrag(drag); yield return null;
+            drag.position = top; panel.MoveDrag(drag); yield return null;
+            Canvas.ForceUpdateCanvases(); yield return Wait(.2);
+            Require(panel.SnapPreviewShown && first.Rect.anchoredPosition.y < firstTop - 20, $"the very top: preview shown {panel.SnapPreviewShown}, the first line moved {first.Rect.anchoredPosition.y - firstTop:0} down");
+            yield return Shot("2026-12-02_맨 위에 끌어다 놓기 미리보기");
+            panel.FinishDrag(drag); yield return Wait(.3);
+            var chain = panel.Program.StartChain();
+            Require(chain.Count == 3 && chain[0].Kind == BlockKind.Slash && Mathf.Approximately(chain[0].Rect.anchoredPosition.y, firstTop),
+                "dropped there it is the first line: " + string.Join(", ", chain.Select(b => b.Kind)));
         }
         // 2026-12-02: typing in the Python page as in VS Code (pairs that close, Tab out, Enter, undo, a list from the first
         // letter) and its D2Coding font. A key goes to the field as its own key event, then the panel's frame is run by hand
@@ -361,12 +475,18 @@ namespace CodingGame.Defense.Editor
             var frame = typeof(CommandCodingPanel).GetMethod("Update", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             var keyboard = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
             void Hold(params UnityEngine.InputSystem.Key[] keys) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(keys)); UnityEngine.InputSystem.InputSystem.Update(); }
+            // The field's own end of frame: the caret snapped to the indent stops, what it held remembered.
+            var lateFrame = typeof(CodeInputField).GetMethod("LateUpdate", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            void Late() => lateFrame.Invoke(input, null);
             void Press(char c, KeyCode code = KeyCode.None)
             {
+                Late();
+                input.textComponent.ForceMeshUpdate(); // the arrow keys read the letters' places
                 input.ProcessEvent(new Event { type = EventType.KeyDown, character = c, keyCode = code });
                 // As the field's own key loop goes on (OnUpdateSelected): the label drawn again with the new text.
                 typeof(TMP_InputField).GetField("m_IsTextComponentUpdateRequired", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(input, true);
                 input.ForceLabelUpdate();
+                Late();
                 frame.Invoke(panel, null);
             }
             const string head = "def robot_1():\n    ";
@@ -467,6 +587,99 @@ namespace CodingGame.Defense.Editor
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Require(input.text == full + "k", "Ctrl+Z then Ctrl+Shift+Z: the same text again: " + Typed());
+
+            // 2026-12-02 (2): the page edits as in VS Code. Lines of 8, 4 and 6 blanks: the indent is one unit for the caret, the mouse and
+            // Backspace/Delete; Shift+Tab takes one indent off; a click only places the caret and a double click is two clicks close by.
+            const string code = "def robot_1():\n        shoot()\n    wait(1)\n      x = 1\n";
+            int shoot = code.IndexOf("shoot"), line2 = shoot - 8, six = code.IndexOf("x = 1"), line4 = six - 6;
+            var rootCanvas = panel.GetComponentInParent<Canvas>().rootCanvas;
+            var raycaster = rootCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+            var page = input.textComponent;
+            Vector2 Point(int i) // a quarter into the character (TMP puts a click on a blank after it: Click(i) on a blank is the caret at i + 1)
+            {
+                page.ForceMeshUpdate(); var c = page.textInfo.characterInfo[i];
+                var camera = rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : rootCanvas.worldCamera;
+                return RectTransformUtility.WorldToScreenPoint(camera, page.transform.TransformPoint(new Vector3(c.origin + (c.xAdvance - c.origin) * .25f, (c.ascender + c.descender) / 2)));
+            }
+            UnityEngine.EventSystems.PointerEventData Mouse(Vector2 at) =>
+                new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = at, button = UnityEngine.EventSystems.PointerEventData.InputButton.Left, pointerPressRaycast = new UnityEngine.EventSystems.RaycastResult { module = raycaster } };
+            void Click(int i) { UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, Mouse(Point(i)), UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); Late(); }
+            bool Selected() => input.selectionAnchorPosition != input.selectionFocusPosition;
+            string Chosen() => Selected() ? input.text.Substring(Mathf.Min(input.selectionAnchorPosition, input.selectionFocusPosition), Mathf.Abs(input.selectionAnchorPosition - input.selectionFocusPosition)) : "";
+            string Where() => $"anchor {input.selectionAnchorPosition} focus {input.selectionFocusPosition} of {input.text.Length}, selected \"{Chosen().Replace("\n", "\\n")}\"";
+            void Put(int caret) { panel.TypePython(code, caret); input.textComponent.ForceMeshUpdate(); Late(); }
+
+            // A click only places the caret (no select-all), on a stop of the indent.
+            input.DeactivateInputField(); UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); Put(0);
+            Click(shoot);
+            Require(input.isFocused && !Selected() && input.caretPosition == shoot, "a click on the code places the caret, nothing selected: " + Where());
+            Click(line2 + 4); Require(!Selected() && input.caretPosition == line2 + 4, "a click inside the indent lands on the stop nearer: " + Where());
+            Click(line2 + 6); Require(!Selected() && input.caretPosition == line2 + 8, "and on the other side the stop after: " + Where());
+            Click(line4 + 4); Require(input.caretPosition == line4 + 4, "the 6 blanks have stops at 4 and 6: " + Where());
+            Click(line4 + 5); Require(input.caretPosition == line4 + 6, "the end of the blanks is a stop: " + Where());
+
+            // Left and Right step over an indent in one move.
+            Put(shoot);
+            Press('\0', KeyCode.LeftArrow); Require(input.caretPosition == line2 + 4, "Left over 4 blanks: " + Where());
+            Press('\0', KeyCode.LeftArrow); Require(input.caretPosition == line2, "Left again: " + Where());
+            Press('\0', KeyCode.RightArrow); Require(input.caretPosition == line2 + 4, "Right: " + Where());
+            Press('\0', KeyCode.RightArrow); Press('\0', KeyCode.RightArrow);
+            Require(input.caretPosition == shoot + 1, "Right to the stop at 8, then into the word: " + Where());
+            Put(six); Press('\0', KeyCode.LeftArrow);
+            Require(input.caretPosition == line4 + 4, "Left in 6 blanks: the stop at 4: " + Where());
+            Put(line4); Press('\0', KeyCode.RightArrow); Press('\0', KeyCode.RightArrow);
+            Require(input.caretPosition == line4 + 6, "Right in 6 blanks: 4, then the end of the blanks: " + Where());
+
+            // Backspace and Delete take the whole indent.
+            Put(shoot); Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(shoot - 4, 4) && input.caretPosition == shoot - 4, "Backspace at an indent takes the 4: " + Where());
+            Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(line2, 8) && input.caretPosition == line2, "again: the line has no indent: " + Where());
+            Put(six); Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(line4 + 4, 2) && input.caretPosition == line4 + 4, "Backspace at the end of 6 blanks takes the 2 to the stop: " + Where());
+            Put(line2); Press('\0', KeyCode.Delete);
+            Require(input.text == code.Remove(line2, 4) && input.caretPosition == line2, "Delete at an indent takes the 4 after it: " + Where());
+            Put(shoot + 3); Press('\0', KeyCode.Backspace);
+            Require(input.text == code.Remove(shoot + 2, 1), "Backspace in a word is one character: " + Where());
+            Put(line4 + 6); Press('\0', KeyCode.Delete);
+            Require(input.text == code.Remove(six, 1), "Delete before a character is one character: " + Where());
+
+            // Shift+Tab: a line, or every line the selection touches.
+            Put(shoot + 2); Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(input.text == code.Remove(line2, 4) && input.caretPosition == shoot - 2, "Shift+Tab takes one indent off the caret's line, the caret with its letter: " + Where());
+            yield return Wait(.1);
+            Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\0', KeyCode.Tab); Hold();
+            Require(input.text == code.Remove(line2, 8), "the key alone does it too: " + Where());
+            yield return Wait(.1);
+            Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(input.text == code.Remove(line2, 8), "nothing left to take off: " + Where());
+            Put(shoot); input.selectionFocusPosition = six + 2; Late();
+            yield return Wait(.1);
+            Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
+            Require(input.text == "def robot_1():\n    shoot()\nwait(1)\n    x = 1\n" && Chosen().StartsWith("shoot()") && Chosen().EndsWith("x "),
+                "Shift+Tab over a selection: every line one indent, the selection with its letters: " + Where());
+            yield return Wait(.1);
+
+            // A drag takes the stops too.
+            Put(0); Click(line2);
+            var drag = Mouse(Point(line2 + 6));
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, drag, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, drag, UnityEngine.EventSystems.ExecuteEvents.dragHandler); Late();
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, drag, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+            Require(input.selectionAnchorPosition == line2 && input.selectionFocusPosition == line2 + 8, "a drag over the indent ends on a stop: " + Where());
+
+            // A double click is two clicks close in time and place, on the focused code.
+            void Deselect() { UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); Late(); }
+            Put(0); Click(shoot); Click(shoot);
+            Require(Chosen() == "shoot", "two clicks together select the word: " + Where());
+            Deselect(); Click(shoot);
+            Require(input.isFocused && !Selected(), "a click on the code after leaving it is a single click: " + Where());
+            Put(0); Click(shoot); Click(shoot + 6);
+            Require(!Selected(), "two clicks far apart are two single clicks: " + Where());
+            Put(0); Click(shoot); yield return Wait(.6); Click(shoot);
+            Require(!Selected(), "two clicks far apart in time too: " + Where());
+            Put(0); Click(shoot); Deselect(); Click(shoot + 1); Click(shoot + 1);
+            Require(Chosen() == "shoot", "after a click elsewhere, two clicks on the code still select the word: " + Where());
 
             input.caretBlinkRate = blink; input.DeactivateInputField(); yield return Wait(.2);
         }

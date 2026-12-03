@@ -23,9 +23,10 @@ namespace CodingGame.Defense
             if (escMenu)
             {
                 escMenu.Toggled += MenuToggled;
-                // 이 웨이브 다시하기 (2026-12-02): offered while a wave is under way and the battle can start it over.
-                escMenu.CanRetryWave = () => battle.CanRetryRunningWave;
-                escMenu.RetryWaveChosen += battle.RetryRunningWave;
+                // 이 웨이브 다시하기 (2026-12-02): offered while a wave is under way and the battle can start it over, the same
+                // restart as the HUD's 웨이브 재시작 (DefenseBattle.CanRestartWave, RetryWave).
+                escMenu.CanRetryWave = () => battle.CanRestartWave;
+                escMenu.RetryWaveChosen += battle.RetryWave;
             }
             if (canvasRoot.transform is RectTransform canvas) DefenseBossBar.Make(canvas, battle);
         }

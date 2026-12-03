@@ -19,6 +19,11 @@ namespace CodingGame.Defense
         public string[] focusKeys = Array.Empty<string>();
         [Tooltip("이 대화창이 떠 있는 동안 빛나게 할 대상(하이라이트). 화면을 어둡게 하지 않습니다. 지금은 Robot.Range.N(사거리 원)만.")]
         public string[] highlightKeys = Array.Empty<string>();
+        [Tooltip("이 개발 경험 단계부터 이 대사를 건너뜁니다(제목 뒤에 고른 단계, StageProgress.Experience). 1 변수·조건·반복을 앎, 2 기본 문법을 앎, 3 감히 날 평가하려해?(꼭 필요한 대사만), 4 언제나 보임.")]
+        [Range(1, 4)] public int hiddenFromLevel = 3;
+        [Tooltip("'블록코딩 해봤어요'를 고르면 건너뜁니다(블록 끌어 놓기·끼우기·팔레트 탭처럼 블록코딩 자체의 설명).")]
+        public bool blockHowTo;
+        public bool Hidden(int level, bool blockCoding) => level >= hiddenFromLevel || blockCoding && blockHowTo;
     }
 
     [Serializable]
@@ -72,7 +77,7 @@ namespace CodingGame.Defense
         public bool prepareDistanceExample;
         [Tooltip("단계 진입 시 원거리 로봇을 입구 근처 길 옆에 세웁니다(1-3).")] public bool placeShooter;
         [Tooltip("단계 진입 시 근접 로봇을 길 옆에 세우고 while True: slash()를 줍니다. 이미 서 있으면 그대로 두고(2-8), robotIndex가 -1이면 한 대 더 세웁니다(2-3).")] public bool placeWarrior;
-        [Tooltip("단계 진입 시 탱커 로봇을 길 옆에 세웁니다(4-5). 이미 서 있으면 그대로 둡니다.")] public bool placeTank;
+        [Tooltip("단계 진입 시 탱커 로봇을 길 위에 세웁니다(4-5). 이미 서 있으면 그대로 둡니다.")] public bool placeTank;
         public bool prepareBaselineExample;
         [Tooltip("단계 진입 시 이 웨이브의 준비 코드를 넣습니다(2-5, 2-6, 2-8). 비우면 넣지 않습니다.")] public string prepareExample;
         public bool restartPreview;
@@ -102,5 +107,24 @@ namespace CodingGame.Defense
         // Only lines until its first waiting step (no placing or coding asked): safe to replay over a wave that was retried
         // with its robots and code put back (the free-play waves 1-2, 1-4, 1-5; 1-1 and 1-3 guide placing and coding).
         public bool OnlyTalksBeforeBattle => steps.TakeWhile(s => string.IsNullOrEmpty(s.trigger)).All(s => s.kind == TutorialStepKind.Dialogue);
+
+        // The lesson for the player's coding experience: lines the level or the block-coding answer hides are left out, a step
+        // with none left goes (dropped, in order: the director still stands the robots they would have), and with block coding
+        // known no drag demo plays. This sequence itself when nothing changes, else a copy the caller destroys.
+        public TutorialSequence ForExperience(int level, bool blockCoding, out TutorialStep[] dropped)
+        {
+            dropped = steps.Where(s => s.texts.All(t => t.Hidden(level, blockCoding))).ToArray();
+            if (dropped.Length == 0 && !steps.Any(s => s.texts.Any(t => t.Hidden(level, blockCoding)) || blockCoding && !string.IsNullOrEmpty(s.dragDemo)))
+                return this;
+            var copy = Instantiate(this);
+            copy.name = name;
+            copy.steps = copy.steps.Where(s => !s.texts.All(t => t.Hidden(level, blockCoding))).ToArray();
+            foreach (var step in copy.steps)
+            {
+                step.texts = step.texts.Where(t => !t.Hidden(level, blockCoding)).ToArray();
+                if (blockCoding) step.dragDemo = null;
+            }
+            return copy;
+        }
     }
 }

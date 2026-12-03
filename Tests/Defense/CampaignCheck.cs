@@ -16,7 +16,7 @@ static class CampaignCheck
     };
     // Shots land within one .1 s interval, so five program runs kill five enemies (real shooters fire every 1.2 s).
     static RobotSpec Spec(RobotRole role) => new RobotSpec{role=role,damage=100,range=8,interval=.1f,projectileSpeed=200};
-    static RobotState Place(DefenseSimulation sim, RobotRole role, float x=-8) => sim.Place(Spec(role),(int)role,new Vector2(x,2),out _);
+    static RobotState Place(DefenseSimulation sim, RobotRole role, float x=-8) => sim.Place(Spec(role),(int)role,new Vector2(x,role==RobotRole.Tank?0:2),out _); // the tank on the road
     // A player who presses each robot's Play whenever its function has ended (play feedback 4).
     static void RunWave(DefenseSimulation sim) { for(int i=0;i<6000&&sim.Phase==BattlePhase.Running;i++){foreach(var r in sim.Robots)sim.Invoke(r.Id);sim.Advance(1.0/60);} }
     static void Reject(Action action,string label) { bool rejected=false;try{action();}catch(FormatException){rejected=true;}Assert(rejected,label); }
@@ -139,7 +139,7 @@ static class CampaignCheck
         Assert(battle.Coins==60&&!battle.RemoveRobot(tank.Id),"destroyed tank has no upgrade refund");
 
         var guards=new DefenseSimulation(Setup());var wall=Place(guards,RobotRole.Tank);guards.UpgradeRobot(wall.Id);
-        Assert(Math.Abs(wall.MaxGuard-wall.Spec.guard*1.2f)<.001f&&wall.Guard==wall.MaxGuard,"tank upgrade raises its guard by twenty percent");
+        Assert(Math.Abs(wall.MaxGuard-wall.Spec.guard-wall.Spec.guardPerLevel)<.001f&&wall.Guard==wall.MaxGuard&&wall.HoldLimit==wall.Spec.holds+1&&wall.Knockback<wall.Spec.knockback,"tank upgrade: more guard, one more held, a shorter fall");
 
         var leakSetup=Setup();leakSetup.Waves=new[]{new[]{new SpawnGroup{Count=1,Interval=1,Enemy=new EnemySpec{speed=500}}}};
         var leak=new DefenseSimulation(leakSetup);Place(leak,RobotRole.Melee);leak.Start();RunWave(leak);

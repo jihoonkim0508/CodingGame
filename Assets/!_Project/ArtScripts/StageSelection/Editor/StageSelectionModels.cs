@@ -8,7 +8,7 @@ using Object=UnityEngine.Object;
 
 namespace CodingGame.Art.StageSelection.Editor
 {
-    public static class StageSelectionModels
+    public static partial class StageSelectionModels
     {
         public const string Root="Assets/!_Project/Resources/Models/Stage01_Prop/StageSelection";
         public static readonly string[] Titles={"개발자의 작업실","데이터 분기 구역","자동화 생산 공장"};
@@ -22,6 +22,12 @@ namespace CodingGame.Art.StageSelection.Editor
         public static Material Material(string name)=>AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/"+name+".mat");
         public static void Bake()
         {
+            Materials();
+            try{for(int i=0;i<3;i++)Island(i);BridgePrefab();AssetDatabase.SaveAssets();}
+            finally{foreach(var mesh in temporary)if(mesh&&!EditorUtility.IsPersistent(mesh))Object.DestroyImmediate(mesh);temporary.Clear();}
+        }
+        static void Materials()
+        {
             foreach(string dir in new[]{Root,Root+"/Materials",Root+"/Meshes",Root+"/Prefabs"})MapPainterAssets.EnsureFolder(dir);
             Mat("Ink","192D40");Mat("Slate","3C566B");Mat("Rock","263E51");Mat("RockLight","345267");
             Mat("Cream","F1E5CA");Mat("White","E3F0F0");Mat("Wood","D9AC73",false,.6f);Mat("WoodEdge","A2734D",false,.5f);
@@ -30,8 +36,6 @@ namespace CodingGame.Art.StageSelection.Editor
             Mat("MintGlow","8DF1CB",true);Mat("CyanGlow","66DFFF",true);Mat("AmberGlow","FFC36B",true);Mat("VioletGlow","BDA2F1",true);Mat("WhiteGlow","DDFFF8",true);
             box=BeveledBox();cube=Primitive(PrimitiveType.Cube);cylinder=Primitive(PrimitiveType.Cylinder);sphere=LowSphere();
             temporary.Add(box);temporary.Add(sphere);
-            try{for(int i=0;i<3;i++)Island(i);BridgePrefab();AssetDatabase.SaveAssets();}
-            finally{foreach(var mesh in temporary)if(mesh&&!EditorUtility.IsPersistent(mesh))Object.DestroyImmediate(mesh);temporary.Clear();}
         }
         static void Mat(string name,string color,bool glow=false,float grain=0)
         {
@@ -74,35 +78,42 @@ namespace CodingGame.Art.StageSelection.Editor
         }
         static void Island(int index)
         {
+            string edge=index==0?"WoodEdge":index==1?"Slate":"OrangeDark",floor=index==0?"Wood":index==1?"IceFloor":"Steel",path=index==0?"Cream":index==1?"Ice":"Belt";
+            string arrow=index==1?"WhiteGlow":index==0?"WoodEdge":"AmberGlow",port=index==0?"Cream":index==1?"Ice":"Steel";
+            Island(index,Names[index],Titles[index],AccentNames[index],index==0?"8DF1CB":index==1?"66DFFF":"FFC36B",edge,floor,path,arrow,port,index==0?Workshop:index==1?Data:(Action)Factory);
+        }
+        // One island prefab: the shared plinth, front strip, landing ports and selection ring around a theme.
+        static void Island(int index,string name,string title,string accent,string accentHex,string edge,string floor,string path,string arrow,string port,Action theme)
+        {
             prefix="Stage"+(index+1);var root=new GameObject("Stage");
             try
             {
                 var ring=Ring(2.88f,2.53f,.055f);ring.name=prefix+"_SelectionRing";string ringPath=Root+"/Meshes/"+ring.name+".asset";MapPainterAssets.SaveMesh(ring,ringPath);
                 root.AddComponent<MeshFilter>().sharedMesh=AssetDatabase.LoadAssetAtPath<Mesh>(ringPath);
-                var status=root.AddComponent<MeshRenderer>();status.sharedMaterial=materials[AccentNames[index]];
+                var status=root.AddComponent<MeshRenderer>();status.sharedMaterial=materials[accent];
                 current=root.transform;parts=new List<GameObject>();
                 Group("IslandVisual",()=>
                 {
-                    Group("FloatingFoundation",()=>Foundation(index));
-                    Group("Theme",()=>{if(index==0)Workshop();else if(index==1)Data();else Factory();});
+                    Group("FloatingFoundation",()=>Foundation(accent,edge,floor,path,arrow));
+                    Group("Theme",theme);
                     Group("LandingPorts",()=>
                     {
                         foreach(float side in new[]{-1f,1f})
                         {
                             Box(new Vector3(side*2.56f,.16f,-1.15f),new Vector3(.62f,.24f,.95f),"Ink");
-                            Box(new Vector3(side*2.56f,.292f,-1.15f),new Vector3(.58f,.025f,.76f),index==0?"Cream":index==1?"Ice":"Steel");
-                            foreach(float z in new[]{-.27f,.27f})Box(new Vector3(side*2.56f,.32f,-1.15f+z),new Vector3(.43f,.03f,.035f),AccentNames[index],default,false);
+                            Box(new Vector3(side*2.56f,.292f,-1.15f),new Vector3(.58f,.025f,.76f),port);
+                            foreach(float z in new[]{-.27f,.27f})Box(new Vector3(side*2.56f,.32f,-1.15f+z),new Vector3(.43f,.03f,.035f),accent,default,false);
                         }
                     });
                 });
                 var collider=root.AddComponent<BoxCollider>();collider.center=new Vector3(0,.7f,0);collider.size=new Vector3(5.4f,4.5f,4.7f);
-                var view=root.AddComponent<StageIslandView>();view.stageNumber=index+1;view.stageTitle=Titles[index];view.accent=Hex(index==0?"8DF1CB":index==1?"66DFFF":"FFC36B");
+                var view=root.AddComponent<StageIslandView>();view.stageNumber=index+1;view.stageTitle=title;view.accent=Hex(accentHex);
                 view.visualRoot=root.transform.Find("IslandVisual");view.statusRing=status;view.rotors=root.GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("Rotor_")).ToArray();view.RefreshState(index==0?StageMap.StageState.Available:StageMap.StageState.Locked);
-                PrefabUtility.SaveAsPrefabAsset(root,Root+"/Prefabs/"+Names[index]+".prefab");
+                PrefabUtility.SaveAsPrefabAsset(root,Root+"/Prefabs/"+name+".prefab");
             }
             finally{Object.DestroyImmediate(root);}
         }
-        static void Foundation(int index)
+        static void Foundation(string accent,string edge,string floor,string pathMat,string arrow)
         {
             var outline=Outline(2.7f,2.35f,.5f);
             var levels=new[]{new Vector3(1,.02f,1),new Vector3(1.025f,-.32f,1.025f),new Vector3(.82f,-1.15f,.80f),new Vector3(.58f,-1.58f,.56f)};
@@ -117,19 +128,18 @@ namespace CodingGame.Art.StageSelection.Editor
                 for(int i=1;i<outline.Length-1;i++)indices.AddRange(bottom?new[]{0,i,i+1}:new[]{0,i+1,i});
                 var cap=new Mesh();cap.vertices=vertices;cap.triangles=indices.ToArray();cap.RecalculateNormals();temporary.Add(cap);Part(cap,Vector3.zero,Vector3.one,"Rock");
             }
-            Box(new Vector3(0,.09f,0),new Vector3(5.32f,.23f,4.62f),index==0?"WoodEdge":index==1?"Slate":"OrangeDark");
-            Box(new Vector3(0,.205f,0),new Vector3(5.2f,.12f,4.5f),index==0?"Wood":index==1?"IceFloor":"Steel");
+            Box(new Vector3(0,.09f,0),new Vector3(5.32f,.23f,4.62f),edge);
+            Box(new Vector3(0,.205f,0),new Vector3(5.2f,.12f,4.5f),floor);
             for(int i=0;i<4;i++)
             {
                 float x=i%2==0?-2.54f:2.54f,z=i<2?-1.74f:1.74f;
-                Cyl(new Vector3(x,-.6f,z),.24f,.23f,"Ink");Cyl(new Vector3(x,-.735f,z),.18f,.035f,AccentNames[index]);
-                var plume=Frustum(.06f,.14f,.33f);temporary.Add(plume);Part(plume,new Vector3(x,-.91f,z),Vector3.one,AccentNames[index]);
+                Cyl(new Vector3(x,-.6f,z),.24f,.23f,"Ink");Cyl(new Vector3(x,-.735f,z),.18f,.035f,accent);
+                var plume=Frustum(.06f,.14f,.33f);temporary.Add(plume);Part(plume,new Vector3(x,-.91f,z),Vector3.one,accent);
             }
             Box(new Vector3(-2.28f,-1.35f,.9f),Vector3.one*.35f,"RockLight",new Vector3(18,30,22));
             Box(new Vector3(1.7f,-1.63f,-.25f),new Vector3(.28f,.4f,.31f),"Rock",new Vector3(13,48,-17));
-            string pathMat=index==0?"Cream":index==1?"Ice":"Belt";
             Box(new Vector3(0,.285f,-1.15f),new Vector3(5.12f,.035f,.67f),pathMat);
-            for(int i=-2;i<=2;i++)Arrow(new Vector3(i*.9f,.31f,-1.15f),.16f,index==1?"WhiteGlow":index==0?"WoodEdge":"AmberGlow");
+            for(int i=-2;i<=2;i++)Arrow(new Vector3(i*.9f,.31f,-1.15f),.16f,arrow);
         }
         static void Workshop()
         {

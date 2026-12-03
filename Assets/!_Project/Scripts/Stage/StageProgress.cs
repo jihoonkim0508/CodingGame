@@ -16,6 +16,12 @@ namespace CodingGame.StageMap
         // The islands' names (the map's StageIslandView titles), for the battle HUD.
         static readonly string[] Titles = { "개발자의 작업실", "데이터 분기 구역", "자동화 생산 공장" };
         public static string Title(int number) => number >= 1 && number <= Titles.Length ? Titles[number - 1] : "";
+        // The player's coding experience, asked after the title (TitleExperienceUI) and kept with the progress: -1 not asked yet
+        // (a new launch or a reset asks again), 0 코딩은 처음, 1 변수·조건문·반복문, 2 기본 문법, 3 감히 날 평가하려해?;
+        // BlockCoding: 블록코딩 해봤어요. The tutorial leaves out what they know (TutorialSequence.ForExperience).
+        public static int Experience = -1;
+        public static bool BlockCoding;
+        public static void SetExperience(int level, bool blockCoding) { Experience = System.Math.Clamp(level, 0, 3); BlockCoding = blockCoding; }
         public static int PendingUnlock { get; private set; }
         public static int PendingPurification { get; private set; }
 
@@ -36,6 +42,7 @@ namespace CodingGame.StageMap
             PendingUnlock = 0;
             PendingPurification = 0;
             previewClears.Clear();
+            Experience = -1; BlockCoding = false;
             cleared.Clear();
             stars.Clear();
         }
@@ -76,6 +83,7 @@ namespace CodingGame.StageMap
         public static void ResetAll(int count)
         {
             previewClears.Clear();
+            Experience = -1; BlockCoding = false;
             SelectedStage = 0;
             PendingUnlock = 0;
             PendingPurification = 0;

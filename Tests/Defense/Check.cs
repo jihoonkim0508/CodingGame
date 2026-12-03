@@ -32,7 +32,7 @@ static class Check
         Assert(sim.Place(Spec(RobotRole.Melee), 1, warrior.Position, out _) == null, "overlap rejected");
         // The road is drawn past its walking half-width and a warrior's model is wider than its radius: just outside the
         // old line (half-width + radius) the body still stood on the drawn road (play test).
-        Assert(sim.PlacementError(Spec(RobotRole.Melee), new Vector2(-5, 1.5f)) == "적 경로에는 로봇을 설치할 수 없습니다.", "robot body on the drawn road edge rejected");
+        Assert(sim.PlacementError(Spec(RobotRole.Melee), new Vector2(-5, 1.5f)) == "적 경로에는 탱커만 설치할 수 있습니다.", "robot body on the drawn road edge rejected");
         Assert(sim.PlacementError(Spec(RobotRole.Melee), new Vector2(-5, 2.05f)) == null, "robot clear of the drawn road allowed");
         // A map that is not a rectangle: robots stand only on its tiles, with the whole body on them.
         var floored = Setup(); floored.Floor = new[] { new PlacementObstacle { Min = new Vector2(-10, 1), Max = new Vector2(0, 5) } };

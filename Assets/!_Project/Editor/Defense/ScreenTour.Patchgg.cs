@@ -11,7 +11,7 @@ using Point = System.Numerics.Vector2;
 namespace CodingGame.Defense.Editor
 {
     // patch.gg picks adopted (2026-11-30): the placement hologram (DefensePlacementHologram), the tank's guard shield
-    // (DefenseActorView.ShowShield), and the workshop's laptop and pencil (WorkshopProps). Batchmode without -nographics:
+    // (DefenseActorView.ShowShield, removed 2026-12-03), and the workshop's laptop and pencil (WorkshopProps). Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunPatchggPicks -logFile picks.log
     // TestResults/Editor/patchgg-picks/NN_*.png, 1920x1080: 2-1 the laptop's spot and the lower-right memo, 2-4 the tank holding
     // a line, 3-1 a shooter being placed on a free spot and on the road's edge. The same tour on the code before and after.

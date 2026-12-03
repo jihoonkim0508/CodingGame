@@ -406,8 +406,11 @@ namespace CodingGame.Defense
                 .Any(offset => !Setup.Floor.Any(tile => tile.Contains(point + offset)))) return "맵 밖에는 설치할 수 없습니다.";
             if (Robots.Any(bot => bot != moving && Vector2.Distance(bot.Position, point) < bot.Spec.radius + spec.radius)) return "다른 로봇과 겹칩니다.";
             if (Setup.Obstacles.Any(area => area.Overlaps(point, r))) return "장애물 또는 목표 시설과 겹칩니다.";
-            // Off the road, which is painted as wide as its walking half-width (WideRoadVerification).
-            if (Setup.Routes.Any(route => route.Distance(point) < route.HalfWidth + r)) return "적 경로에는 로봇을 설치할 수 없습니다.";
+            // The tank stands on the road, its whole body inside it, and holds it with its body (the pre-e3a5ad61 rule, brought
+            // back 2026-12-03); the others stay off the road, which is painted as wide as its walking half-width (WideRoadVerification).
+            if (spec.role == RobotRole.Tank)
+                return Setup.Routes.Any(route => route.Distance(point) + r <= route.HalfWidth) ? null : "탱커는 몸체가 경로 안에 들어가도록 설치하세요.";
+            if (Setup.Routes.Any(route => route.Distance(point) < route.HalfWidth + r)) return "적 경로에는 탱커만 설치할 수 있습니다.";
             return null;
         }
         public RobotState Place(RobotSpec spec, int definitionIndex, Vector2 point, out string error)
@@ -861,8 +864,9 @@ namespace CodingGame.Defense
             if (e.Boss) return false;
             foreach (var bot in Robots)
             {
-                if (!bot.Holding(Time)) continue;
+                if (!bot.Holding(Time) || e.PassedBy == bot.Id) continue;
                 if (!Rules.CircleEntry(start, end, bot.Position, bot.Spec.blockRadius, out float t) || t >= nearest) continue;
+                if (HeldBy(bot.Id) >= bot.HoldLimit) { e.PassedBy = bot.Id; continue; } // full: it walks past
                 nearest = t; chosen = bot;
             }
             if (chosen == null) return false;
@@ -889,37 +893,46 @@ namespace CodingGame.Defense
                 line.Clear();
                 foreach (var e in Enemies) if (e.Active && e.RouteIndex == route && !Rides(e) && !InPile(e)) line.Add(e);
                 line.Sort(byPath);
-                for (int i = 1; i < line.Count; i++)
+                // ahead: the line's last held one; the ones walking past it (PassedBy) do not break the line.
+                EnemyState ahead = null;
+                foreach (var e in line)
                 {
-                    var ahead = line[i - 1]; var e = line[i];
-                    if (ahead.BlockedBy != 0 && e.BlockedBy == 0 && !e.Boss && RemainingPath(e) - RemainingPath(ahead) < QueueGap)
-                    { e.BlockedBy = ahead.BlockedBy; e.Queued = true; }
+                    if (e.BlockedBy != 0) { ahead = e; continue; }
+                    if (ahead == null || e.PassedBy == ahead.BlockedBy) continue;
+                    if (!e.Boss && RemainingPath(e) - RemainingPath(ahead) < QueueGap && FindRobot(ahead.BlockedBy) is RobotState tank)
+                    {
+                        if (HeldBy(tank.Id) >= tank.HoldLimit) { e.PassedBy = tank.Id; continue; } // full: it walks on through the line and past
+                        e.BlockedBy = tank.Id; e.Queued = true; ahead = e;
+                    }
+                    else ahead = null;
                 }
             }
         }
-        // The tank's guard: each enemy it holds wears it GuardWear a second (a tank-type enemy TankWear, a stunned one nothing:
-        // block() buys time), a boss at its shield is slowed to BossSlow and wears it BossWear. At 0 the tank is knocked back
-        // for Spec.knockback seconds, the ones it held walk on, and the guard fills up again meanwhile; with nobody at the
-        // shield (stunned ones count as there) it recovers GuardRecover a second.
-        public const float GuardWear = 1, TankWear = 2.5f, BossWear = 3, GuardRecover = 2, BossSlow = .5f;
+        // The tank's guard: it drains GuardWear × the summed weight of the enemies it holds a second (EnemySpec.weight; a
+        // stunned one nothing: block() buys time), a boss at its shield is slowed to BossSlow and weighs BossWeight. At 0 the
+        // tank falls for Knockback seconds, the ones it held walk on, and the guard fills up again meanwhile; with nobody at
+        // the shield (stunned ones count as there) it recovers GuardRecover a second.
+        public const float GuardWear = 1, BossWeight = 3, GuardRecover = 2, BossSlow = .5f;
+        // Held and queued enemies on this tank (at most its HoldLimit).
+        int HeldBy(int tank) { int n = 0; foreach (var e in Enemies) if (e.Active && e.BlockedBy == tank) n++; return n; }
         void Guard(RobotState tank)
         {
             const float dt = (float)TickDuration;
-            if (!tank.Holding(Time)) { tank.Guard = tank.MaxGuard * (float)Math.Max(0, 1 - (tank.KnockedUntil - Time) / tank.Spec.knockback); return; }
+            if (!tank.Holding(Time)) { tank.Guard = tank.MaxGuard * (float)Math.Max(0, 1 - (tank.KnockedUntil - Time) / tank.Knockback); return; }
             float wear = 0, reach = tank.Spec.blockRadius * tank.Spec.blockRadius; bool pressed = false;
             foreach (var e in Enemies)
             {
                 if (!e.Active) continue;
                 bool stunned = e.Stunned(Time);
-                if (e.BlockedBy == tank.Id) { pressed = true; if (!stunned) wear += e.Spec.type == EnemyType.Tank ? TankWear : GuardWear; }
+                if (e.BlockedBy == tank.Id) { pressed = true; if (!stunned) wear += e.Spec.weight; }
                 else if (e.Boss && Vector2.DistanceSquared(e.Position, tank.Position) <= reach)
-                { pressed = true; if (!stunned) wear += BossWear; var slow = Effect(e, tank.Id); slow.SlowUntil = Time + .1; slow.Multiplier = BossSlow; }
+                { pressed = true; if (!stunned) wear += BossWeight; var slow = Effect(e, tank.Id); slow.SlowUntil = Time + .1; slow.Multiplier = BossSlow; }
             }
             if (!pressed) { tank.Guard = Math.Min(tank.MaxGuard, tank.Guard + GuardRecover * dt); return; }
             if (!Options.enemyAttack) return;
-            tank.Guard -= wear * dt;
+            tank.Guard -= GuardWear * wear * dt;
             if (tank.Guard > 0) return;
-            tank.Guard = 0; tank.KnockedThisWave++; tank.KnockedUntil = Time + tank.Spec.knockback; tank.NextAction = Math.Max(tank.NextAction, tank.KnockedUntil);
+            tank.Guard = 0; tank.KnockedThisWave++; tank.KnockedUntil = Time + tank.Knockback; tank.NextAction = Math.Max(tank.NextAction, tank.KnockedUntil);
             foreach (var e in Enemies) if (e.BlockedBy == tank.Id) { e.BlockedBy = 0; e.Queued = false; }
             Emit("guard-break", tank.Id, 0, tank.Position, 0, tank.Spec.blockRadius);
         }

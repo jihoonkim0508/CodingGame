@@ -391,8 +391,8 @@ MonoBehaviour:
     - stage: 2
       wave: 6
       topic: "\uC790\uC720: \uD0F1\uCEE4 \uB85C\uBD07 \uAE38\uB9C9\uAE30"
-      goal: "\uD0F1\uCEE4 \uB85C\uBD07\uC744 \uAE38 \uBC14\uB85C \uC606\uC5D0 \uC138\uC6CC
-        \uC801\uC744 \uBD99\uC7A1\uACE0, \uB2E4\uB978 \uB85C\uBD07\uC73C\uB85C \uCC98\uCE58\uD558\uAE30"
+      goal: "\uD0F1\uCEE4 \uB85C\uBD07\uC744 \uAE38 \uC704\uC5D0 \uC138\uC6CC \uC801\uC744
+        \uBAB8\uC73C\uB85C \uB9C9\uACE0, \uB2E4\uB978 \uB85C\uBD07\uC73C\uB85C \uCC98\uCE58\uD558\uAE30"
       robots: []
       blocks: []
       rewards: []
@@ -962,14 +962,14 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 0.72
-        healthOverride: 35.13
+        healthOverride: 35
         speedOverride: 2.4
         leakDamageOverride: 0
         boss: 0
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 1
-        count: 3
+        count: 6
         delay: 0
         interval: 2
         healthOverride: 25.28
@@ -981,7 +981,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 204.68
+        healthOverride: 183.68
         speedOverride: 0.72
         leakDamageOverride: 12
         boss: 1

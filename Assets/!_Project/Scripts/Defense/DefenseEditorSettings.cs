@@ -6,7 +6,7 @@ namespace CodingGame.Defense
     [Serializable]
     public sealed class DefenseTestOptions
     {
-        public bool tutorial, tutorialInput = true, robotCode = true; // the guided lessons stay off unless a dev tool turns them on
+        public bool tutorial, tutorialInput = true, robotCode = true; // the battle sets the lessons' default (DefenseBattle.TutorialDefault), a dev tool its own
         public bool enemyMovement = true, enemyAttack = true, enemySpawn = true;
         public bool baseDamage = true, robotDamage = true, attackDamage = true;
         public bool deploymentLimit = true, inventoryLimit = true;

@@ -67,7 +67,7 @@ namespace CodingGame.Defense
             {
                 shownPlaced = placed;
                 string Limit(RobotRole role) => sim.RobotUnlocked(role) ? $"  ·  {Rules.RoleName(role).Replace(" 로봇", "")} 최대 {sim.Setup.RulesConfig.roleLimits[(int)role]}대" : "";
-                view.ShowPlaced($"설치 {sim.Robots.Count} / {sim.Setup.RobotLimit}대{Limit(RobotRole.Tank)}  ·  Esc 메뉴", sim.Robots.Count >= sim.Setup.RobotLimit);
+                view.ShowPlaced($"설치 {sim.Robots.Count} / {sim.Setup.RobotLimit}대{Limit(RobotRole.Tank)}", sim.Robots.Count >= sim.Setup.RobotLimit);
             }
             view.ShowStart(sim.CanPrepare);
             RefreshRobotButtons(battle, view.RobotButtons, view.RobotLabels, "\nx");

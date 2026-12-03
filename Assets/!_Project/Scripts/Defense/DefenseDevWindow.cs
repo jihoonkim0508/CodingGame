@@ -49,7 +49,7 @@ namespace CodingGame.Defense
             }
             if (pending.HasValue && InBattle) { var (wave, id) = pending.Value; pending = null; message = Jump(wave, id); }
             float width = Screen.width / (Screen.height / 1080f);
-            jumpArea = new Rect(width / 2 - 640, 908, InBattle ? 1030 : 920, 52); // the battle's strip ends with 블록 해금
+            jumpArea = new Rect(width / 2 - 640, 908, InBattle ? 1330 : 1070, 52); // the battle's strip ends with 블록 해금, 캐싱 불러오기 and 튜토리얼
             var groups = balanceOpen ? Groups(out _, out _) : null;
             balanceArea = new Rect(width / 2 - 600, 180, 1200, 176 + 44 * (groups?.Length ?? 0));
             Block(ref jumpBlocker, JumpShown && GameFlow.Developer, jumpArea);
@@ -106,15 +106,29 @@ namespace CodingGame.Defense
             if (GUI.Button(new Rect(area.x + 566, area.y + 8, 60, 36), "Go")) message = Jump(true, waveId);
             GUI.Label(new Rect(area.x + 640, area.y + 10, 280, 34), "예: 1-3.C05 · 1-3 / 2-4");
             if (InBattle && GUI.Button(new Rect(area.x + 920, area.y + 8, 110, 36), "블록 해금")) message = Battle.DeveloperUnlockBlocks();
+            if (InBattle && GUI.Button(new Rect(area.x + 1040, area.y + 8, 140, 36), "캐싱 불러오기")) message = Battle.DeveloperLoadCache();
+            if (GUI.Button(new Rect(area.x + (InBattle ? 1190 : 920), area.y + 8, 140, 36), TutorialOn ? "튜토리얼 켜짐" : "튜토리얼 꺼짐")) message = ToggleTutorial();
             // Notices run long ("캐시 없음: Tools/Develop/캐시 제작으로 기록하세요"): a line of their own over the strip.
             if (!string.IsNullOrEmpty(message)) GUI.Box(new Rect(area.x, area.y - 44, area.width, 38), message);
         }
+        // 튜토리얼: the guided lessons on or off for the game's run (DefenseBattle.TutorialChoice; off by default with developer
+        // rights, on in normal play). Off ends the lesson on screen at once; on starts the wave's lesson at its next entry
+        // (this wave's preparation or battle start, if not passed yet, else the next wave's).
+        bool TutorialOn => InBattle ? Battle.Simulation.Options.tutorial : DefenseBattle.TutorialDefault;
+        string ToggleTutorial()
+        {
+            bool on = !TutorialOn;
+            DefenseBattle.TutorialChoice = on;
+            if (InBattle) Battle.Simulation.Options.tutorial = on;
+            return on ? "튜토리얼 켜짐 · 다음 수업이 시작될 때부터 나옵니다" : "튜토리얼 꺼짐";
+        }
+
         // In the battle the battle jumps itself. Elsewhere the id's first number is the stage ("1-3.C05", "2-4"): the Defense
         // scene starts it as the stage map does (StageProgress.SelectedStage, so the battle counts as entered from the map),
         // and the jump is made once its battle has started.
         string Jump(bool wave, string id)
         {
-            if (InBattle) return wave ? Battle.DeveloperJumpWave(id) : Battle.DeveloperJump(id);
+            if (InBattle) return wave ? Battle.DeveloperGoToWave(id) : Battle.DeveloperJump(id);
             if (!int.TryParse((id ?? "").Trim().Split('-')[0], out int stage) || stage < 1 || stage > DefenseBattle.PrototypeLastStage)
                 return "없는 스테이지: " + id;
             if (!GameFlow.LoadScene(GameFlow.DefenseScene)) return "장면을 바꾸는 중입니다. 잠시 뒤 다시 누르세요.";

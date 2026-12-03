@@ -31,8 +31,24 @@ namespace CodingGame.Defense.Editor
             EditorApplication.update += Tick;
             EditorApplication.playModeStateChanged += state => {
                 if (state == PlayModeStateChange.ExitingPlayMode && SessionState.GetBool(Running, false)) End("INTERRUPTED: left Play mode");
+                // Play resets the session's progress (StageProgress): the experience the run is for goes back in before the lesson begins.
+                if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Running, false))
+                    StageMap.StageProgress.SetExperience(SessionState.GetInt(Level, 0), SessionState.GetBool(LevelBlock, false));
             };
         }
+
+        // LESSON_LEVEL=3, 1b, 0b ...: the run plays the lessons cut down for that coding experience (the title's question; b:
+        // 블록코딩 해봤어요). 3 leaves the lessons out up to a line or two, so the waves are set up and fought as free waves.
+        const string Level = "CodingGame.BeginnerLessons.Level", LevelBlock = "CodingGame.BeginnerLessons.LevelBlock";
+        static void ReadLevel()
+        {
+            string level = Environment.GetEnvironmentVariable("LESSON_LEVEL");
+            if (string.IsNullOrEmpty(level)) level = "0";
+            SessionState.SetInt(Level, level[0] - '0'); SessionState.SetBool(LevelBlock, level.EndsWith("b"));
+            if (level != "0") File.AppendAllText(LogPath, "EXPERIENCE " + level + "\n");
+        }
+        static string shownWait; static int shownFrom;
+        static bool Expert => SessionState.GetInt(Level, 0) >= 3;
 
         public static void PreviewCondition()
         {
@@ -82,6 +98,7 @@ namespace CodingGame.Defense.Editor
             coreAtThirdWave = -1; next = 0;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", true);
+            ReadLevel();
             DevTest.PlayDefense(1, 1, true, false);
         }
 
@@ -117,6 +134,7 @@ namespace CodingGame.Defense.Editor
             coreAtThirdWave = -1; next = 0;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", false);
+            ReadLevel();
             DevTest.PlayDefense(stage, 1, true, true);
         }
 
@@ -177,7 +195,7 @@ namespace CodingGame.Defense.Editor
         }
         static void End(string result)
         {
-            Log(result); SessionState.SetBool(Running, false); Time.timeScale = 1;
+            Log(result); SessionState.SetBool(Running, false); Time.timeScale = 1; SessionState.EraseInt(Level); SessionState.EraseBool(LevelBlock);
             if (SessionState.GetBool(Record, false))
             {
                 SessionState.SetBool(Record, false);
@@ -204,7 +222,7 @@ namespace CodingGame.Defense.Editor
                         sim.Enemies.Any(e => e.Active && System.Numerics.Vector2.Distance(e.Position, robot.Position) <= robot.Range))
                         battle.PlayRobot(robot.Id);
             bool allFive = SessionState.GetBool("CodingGame.BeginnerLessons.AllFive", false);
-            if (battle.Stage >= 2)
+            if (battle.Stage >= 2 || Expert)
             {
                 if (sim.Phase == BattlePhase.Victory)
                 {
@@ -372,8 +390,13 @@ namespace CodingGame.Defense.Editor
                 Require(sim.Phase == BattlePhase.Running, "1-2's controls lines came before its battle at " + key);
             // 1-2 A00a, A00b (레벨업, 회수 on the selected warrior) and A04, A05: what the line tells about is on screen.
             if (key == "2/A00a" || key == "2/A00b" || key == "2/A04" || key == "2/A05")
-                Require(step.texts.All(t => t.focusKeys.All(k => director.EditorBridge.TryGetArea(k, out _))) && director.EditorBridge.TryGetArea(step.pointerKey ?? step.texts[0].focusKeys[0], out _),
-                    "What the line tells about is not on screen at " + key);
+            {
+                bool shown = step.texts.All(t => t.focusKeys.All(k => director.EditorBridge.TryGetArea(k, out _))) && director.EditorBridge.TryGetArea(string.IsNullOrEmpty(step.pointerKey) ? step.texts[0].focusKeys[0] : step.pointerKey, out _); // an asset read back has "" for none
+                // The pause and speed buttons show in the HUD's LateUpdate after the battle starts: a few frames for them.
+                if (!shown && shownWait != key) { shownWait = key; shownFrom = Time.frameCount; }
+                if (!shown && Time.frameCount - shownFrom < 10) return;
+                Require(shown, "What the line tells about is not on screen at " + key);
+            }
             if (key == "2/A00b") Require(sim.RecallUnlocked && sim.UpgradeUnlocked, "레벨업 or 회수 is still locked as 1-2 tells about them");
             director.EditorFinishTyping(); Canvas.ForceUpdateCanvases();
             foreach (var text in view.GetComponentsInChildren<TMP_Text>().Where(t => t.name == "Dialogue"))
@@ -545,7 +568,9 @@ namespace CodingGame.Defense.Editor
         // The name a member step's variable takes: the dotted one the step before named (EnemyIn's DraftValueMatches), else enemy.
         static string Dotted(TutorialDirector director, TutorialStep step)
         {
-            var steps = director.Sequences.SelectMany(s => s.steps).ToList(); int at = steps.IndexOf(step);
+            // The lesson on screen may be a copy cut down for the experience: its step found again in the asset.
+            var steps = director.Sequences.SelectMany(s => s.steps).ToList();
+            int at = steps.FindIndex(s => s == step || s.stepId == step.stepId && s.expectedCode == step.expectedCode && s.pointerKey == step.pointerKey);
             var before = at > 0 ? steps[at - 1] : null;
             string value = before?.completionSignal == TutorialSignals.DraftValueMatches ? before.expectedCode.Split('|').Last() : "";
             return value.EndsWith(".") ? value : "enemy.";
@@ -617,13 +642,13 @@ namespace CodingGame.Defense.Editor
                 var before = planWave > 1 ? LessonCodes.At(planStage, planWave - 1) : LessonCodes.At(planStage - 1, LessonCodes.Waves(planStage - 1));
                 plan = new LessonCodes.Plan { Ranged = before.Ranged ?? (planWave > 1 ? plan.Ranged : null), Melee = before.Melee ?? plan.Melee, Tank = before.Tank ?? plan.Tank, Board = before.Board ?? plan.Board };
             }
-            if (!naive && ShooterLessons.TryGetValue(wave, out int nth))
+            if (!naive && !Expert && ShooterLessons.TryGetValue(wave, out int nth))
             {
                 var taught = TutorialWatcher.Robot(sim, battle.Stage >= 3 ? TutorialKeys.NthOf(RobotRole.Ranged, nth) : 0);
                 Require(TutorialWatcher.Matches(taught?.Program, plan.For(RobotRole.Ranged, nth)), wave + "'s lesson did not leave its answer on the taught robot: " + taught?.Program?.Source);
             }
             // 4-5 leaves the board and the tank's code as its lesson built them.
-            if (!naive && wave == "4-5")
+            if (!naive && !Expert && wave == "4-5")
                 Require(sim.Board.Source.Trim() == plan.Board && TutorialWatcher.Matches(TutorialWatcher.Robot(sim, TutorialKeys.FirstOf(RobotRole.Tank))?.Program, plan.Tank),
                     "4-5's lesson did not leave the team board or the tank as taught: " + sim.Board.Source);
             if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
@@ -695,7 +720,7 @@ namespace CodingGame.Defense.Editor
         {
             var sim = battle.Simulation;
             var groups = sim.UpcomingWave.ToArray();
-            Require(groups.Length == 2 && !groups[0].Boss && groups[1].Boss && groups[0].Count == 3 &&
+            Require(groups.Length == 2 && !groups[0].Boss && groups[1].Boss && groups[0].Count == 6 &&
                 groups[0].DefinitionIndex == groups[1].DefinitionIndex &&
                 groups[1].Enemy.health >= 80 && groups[1].Enemy.health > groups[0].Enemy.health * 3,
                 "1-5 boss must strengthen the existing basic enemy only");
@@ -738,6 +763,8 @@ namespace CodingGame.Defense.Editor
                     var p = new System.Numerics.Vector2(x, z);
                     if (sim.PlacementError(spec, p) == null) candidates.Add(p);
                 }
+            // The tank stands on the road: its middle line too, as the grid may miss a narrow road.
+            if (spec.role == RobotRole.Tank) candidates.AddRange(samples.Where(q => sim.PlacementError(spec, q) == null));
             // A tank stands where its shield holds the road the other robots cover most (as the 2-6 lines tell the player).
             float Score(System.Numerics.Vector2 p) => spec.role != RobotRole.Tank ? samples.Count(q => System.Numerics.Vector2.Distance(p, q) <= spec.range) :
                 samples.Where(q => System.Numerics.Vector2.Distance(p, q) <= spec.blockRadius)

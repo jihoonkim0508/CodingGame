@@ -126,7 +126,7 @@ namespace CodingGame.Defense.Editor
             if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
         }
         // The camera at the view spot, rendered whole-screen to a PNG (the scene's own camera pose and viewport are put back).
-        static void Photo(Camera camera, Transform view, string path)
+        internal static void Photo(Camera camera, Transform view, string path)
         {
             var pose = (camera.transform.position, camera.transform.rotation); var rect = camera.rect;
             camera.transform.SetPositionAndRotation(view.position, view.rotation); camera.rect = new Rect(0, 0, 1, 1);
@@ -139,7 +139,7 @@ namespace CodingGame.Defense.Editor
 
         // The box corners of every renderer of the map but the blueprint backdrop (far larger than the map). Per renderer, not one
         // box round the map: that box's top corners would lift the tall monitor's height over the whole desk.
-        static Vector3[] Visible(ModularMapRoot map) => map.GetComponentsInChildren<Renderer>()
+        internal static Vector3[] Visible(ModularMapRoot map) => map.GetComponentsInChildren<Renderer>()
             .Where(r => r.enabled && (r is MeshRenderer || r is SkinnedMeshRenderer) && !r.GetComponentInParent<BlueprintBackdrop>())
             .SelectMany(r => Enumerable.Range(0, 8).Select(i => r.bounds.center + Vector3.Scale(r.bounds.extents,
                 new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)))).ToArray();
@@ -147,7 +147,7 @@ namespace CodingGame.Defense.Editor
         const float Margin = 40;
         // The camera position, at the camera's own angle, that shows all the points inside its view on a 16:9 screen. The battle
         // camera already draws only between the HUD's top bar and robot cards (its viewport rect), so the margin is all it needs.
-        static Vector3 Fit(Camera camera, Vector3[] corners)
+        internal static Vector3 Fit(Camera camera, Vector3[] corners)
         {
             var rotation = camera.transform.rotation;
             Vector3 forward = rotation * Vector3.forward, right = rotation * Vector3.right, up = rotation * Vector3.up;
@@ -171,7 +171,7 @@ namespace CodingGame.Defense.Editor
             return fitted;
         }
 
-        static void Restyle(Transform group, Transform from)
+        internal static void Restyle(Transform group, Transform from)
         {
             var materials = from.GetComponentsInChildren<MeshRenderer>(true).Select(r => r.sharedMaterials).FirstOrDefault(m => m.Length > 0 && m.All(x => x));
             if (materials == null) throw new System.InvalidOperationException(from.name + ": 작업실 맵의 머티리얼을 찾을 수 없습니다.");

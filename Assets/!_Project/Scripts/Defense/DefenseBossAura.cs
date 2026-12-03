@@ -20,18 +20,19 @@ namespace CodingGame.Defense
         // The entrance (2026-12-02, '보스 출현할때 소리를 지른다는 등의 등장 애니메이션 ... 뒤돌아 있는 상태는 고쳐줘'): the battle
         // stands still for it (DefenseBattle.bossEntranceUntil) and the boss, made before its first step, faced away from the
         // camera. It turns to face Viewer, roars at RoarAt (a swell, the camera's kick and its growl, Roared), and turns back
-        // to the road once it walks. On GameClock, as the entrance's hold is, so 2x-5x does not hurry it.
+        // down its road when the entrance ends (heading: the way the battle faced it before adding this, down its road from its
+        // entrance), then the way it walks. On GameClock, as the entrance's hold is, so 2x-5x does not hurry it.
         public Transform Viewer;
         public bool Entrance;
         public System.Action Roared;
         const float RoarAt = 1.25f, RoarSeconds = .45f, EntranceSeconds = 2.9f, TurnDegrees = 420; // a second
         float enteredAt; bool roared;
-        Quaternion shownTurn;
+        Quaternion shownTurn, heading;
         void Awake()
         {
             fullScale = transform.localScale * 1.65f;
             transform.localScale = fullScale * .08f;
-            enteredAt = GameClock.Now; shownTurn = transform.rotation;
+            enteredAt = GameClock.Now; shownTurn = heading = transform.rotation;
             view = GetComponent<DefenseActorView>();
             if (!looked) { visual = Resources.Load<GameObject>("Effects/BossAura"); looked = true; }
             if (visual)
@@ -119,10 +120,12 @@ namespace CodingGame.Defense
             if (halo) halo.widthMultiplier = .05f + .015f * Mathf.Sin(clock * 3.2f);
         }
         // After the enemy view's SyncEnemy (which faces it the way it stepped, and leaves it be while it stands): through the
-        // entrance it faces the viewer, then the way it walks, turning at TurnDegrees a second instead of snapping round.
+        // entrance it faces the viewer, then its heading (down its road until it steps, then the way it walks), turning at
+        // TurnDegrees a second instead of snapping round. A rotation other than the one written here last frame is a step's.
         void LateUpdate()
         {
-            Quaternion want = transform.rotation;
+            if (Quaternion.Angle(transform.rotation, shownTurn) > .01f) heading = transform.rotation;
+            Quaternion want = heading;
             if (Entrance && Viewer && GameClock.Now - enteredAt < EntranceSeconds)
             {
                 var toward = Viewer.position - transform.position; toward.y = 0;

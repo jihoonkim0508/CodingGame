@@ -35,7 +35,7 @@ namespace CodingGame.Defense
                 case Issue.NoCode: return bot.Spec.role == RobotRole.Tank ? "코드 없이도 길은 막았어요. block(enemy)로 방패를 휘두르면 붙잡은 적이 기절해 가드가 덜 닳아요."
                     : "코드가 없어 아무것도 하지 않았어요. 로봇을 클릭해 '개발'에서 코드를 넣어 보세요.";
                 case Issue.Fault: return "코드가 실행 중에 멈췄어요: " + bot.Program.Fault;
-                case Issue.NoEnemyInRange: return bot.Spec.role == RobotRole.Tank ? "적을 한 번도 붙잡지 못했어요. 방패가 길에 닿도록 길 바로 옆에 세워 보세요."
+                case Issue.NoEnemyInRange: return bot.Spec.role == RobotRole.Tank ? "적을 한 번도 붙잡지 못했어요. 적이 지나가는 길 위에 세워 보세요."
                     : "사거리 안에 적이 한 번도 들어오지 않았어요. 길 가까이 옮겨 보세요.";
                 case Issue.NeverActed:
                     return bot.Program.BlockCount(BlockKind.If) > 0
@@ -92,7 +92,7 @@ namespace CodingGame.Defense
             var lines = issues.Select(x => new Line
             {
                 Bot = x.bot, Issue = x.issue, Name = name(x.bot), Mvp = x.bot == mvp && mvp.DamageThisWave > 0,
-                Stats = x.bot.Spec.role == RobotRole.Tank ? $"붙잡기 {x.bot.HeldThisWave} · 방패 {x.bot.ActionsThisWave}" + (x.bot.KnockedThisWave > 0 ? $" · 밀려남 {x.bot.KnockedThisWave}" : "")
+                Stats = x.bot.Spec.role == RobotRole.Tank ? $"붙잡기 {x.bot.HeldThisWave} · 방패 {x.bot.ActionsThisWave}" + (x.bot.KnockedThisWave > 0 ? $" · 쓰러짐 {x.bot.KnockedThisWave}" : "")
                     : $"공격 {x.bot.ActionsThisWave} · 피해 {x.bot.DamageThisWave:0} · 처치 {x.bot.KillsThisWave}",
                 Advice = x.bot == worst.bot ? null : Advice(sim, x.bot, x.issue),
             }).ToArray();

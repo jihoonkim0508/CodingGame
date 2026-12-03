@@ -31,6 +31,8 @@ MonoBehaviour:
         \uB9C9\uC544 \uBCF4\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -83,6 +85,8 @@ MonoBehaviour:
         \uBC30\uC6B4 \uAC78 \uBAA8\uB450 \uC368 \uBCF4\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -134,6 +138,8 @@ MonoBehaviour:
         <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -185,6 +191,8 @@ MonoBehaviour:
         \uAC78 \uD63C\uC790\uC11C\uB3C4 \uB2E4 \uC368\uBA39\uC5C8\uC5B4!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -238,6 +246,8 @@ MonoBehaviour:
         \uC2E0\uD638</b>\uAC00 \uC7A1\uD600.\n\uB2E8\uB2E8\uD788 \uC900\uBE44\uD558\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -288,6 +298,8 @@ MonoBehaviour:
       text: "<b>\u2018\uBCF4\uC0C1 \uC218\uB839\u2019</b>\uC744 \uB20C\uB7EC \uCC59\uAE30\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0

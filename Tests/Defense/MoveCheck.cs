@@ -33,8 +33,8 @@ static class MoveCheck
             "the moved robot keeps its id, level, code and health");
         Assert(play.RobotAvailable(RobotRole.Ranged) == stock && play.Coins == coins && play.Robots.Count == count, "a move costs nothing and changes no stock");
         Assert(!play.MoveRobot(bot.Id, new Vector2(6.5f, 4), out error) && error == "다른 로봇과 겹칩니다." && bot.Position == new Vector2(-8, 6), "onto another robot: refused, it stays");
-        Assert(!play.MoveRobot(bot.Id, new Vector2(2, .2f), out error) && error == "적 경로에는 로봇을 설치할 수 없습니다.", "a shooter onto the road: refused");
-        Assert(!play.MoveRobot(tank.Id, new Vector2(3, 0), out error) && error == "적 경로에는 로봇을 설치할 수 없습니다.", "a melee robot onto the road: refused");
+        Assert(!play.MoveRobot(bot.Id, new Vector2(2, .2f), out error) && error == "적 경로에는 탱커만 설치할 수 있습니다.", "a shooter onto the road: refused");
+        Assert(!play.MoveRobot(tank.Id, new Vector2(3, 0), out error) && error == "적 경로에는 탱커만 설치할 수 있습니다.", "a melee robot onto the road: refused");
         Assert(play.MoveRobot(tank.Id, new Vector2(3, -4), out error), "a melee robot beside the road: " + error);
         Assert(!play.MoveRobot(bot.Id, new Vector2(-30, 6), out error) && error == "설치 허용 영역 밖입니다.", "off the map: refused");
         Assert(!play.MoveRobot(999, new Vector2(-8, 6), out _), "no such robot");

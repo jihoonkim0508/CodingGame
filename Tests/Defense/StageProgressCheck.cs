@@ -17,7 +17,10 @@ static class StageProgressCheck
         StageProgress.ConsumePendingUnlock(); StageProgress.ConsumePendingPurification();
         StageProgress.MarkCleared(3);
         Assert(StageProgress.PendingPurification == 0 && StageProgress.PendingUnlock == 0, "a cleared stage played again queues nothing");
+        StageProgress.SetExperience(7, true);
+        Assert(StageProgress.Experience == 3 && StageProgress.BlockCoding, "the experience answer is kept, within 0 to 3");
         StageProgress.ResetAll(3);
+        Assert(StageProgress.Experience == -1 && !StageProgress.BlockCoding, "a reset asks the experience again");
         Console.WriteLine($"Stage progress checks passed: {checks}");
     }
 }

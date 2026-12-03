@@ -32,6 +32,8 @@ MonoBehaviour:
         \uD574."
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -83,6 +85,8 @@ MonoBehaviour:
         \uB20C\uB7EC \uC918!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Robot.Unit.-1
     dim: 0
@@ -134,6 +138,8 @@ MonoBehaviour:
       text: "<b>\u2018\uAC1C\uBC1C\u2019</b>\uC744 \uB20C\uB7EC \uC918!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Battle.Develop
     dim: 0
@@ -182,11 +188,13 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC67C\uCABD\uC744 \uBD10. \uC9C0\uAE08 \uBA85\uB839\uC740\n\uC801\uC774
+      text: "\uC67C\uCABD\uC744 \uBD10. \uC9C0\uAE08 \uCF54\uB4DC\uB294\n\uC801\uC774
         \uC624\uB4E0 \uB9D0\uB4E0 <b>\uACC4\uC18D \uBCA0.</b>"
       focusKeys:
       - Editor.Preview
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.Preview
     dim: 0
@@ -236,10 +244,12 @@ MonoBehaviour:
     - textId: t1
       speaker: "\uB514\uBC84"
       text: "\uBD24\uC9C0? \uD5C8\uACF5\uC744 \uBCA0\uACE0 \uC26C\uB294 \uC0AC\uC774\n\uC801\uC774
-        <b>\uACF5\uACA9 \uBC94\uC704\uB97C \uC9C0\uB098\uAC00 \uBC84\uB838\uC5B4!</b>"
+        <b>\uC9C0\uB098\uAC00 \uBC84\uB838\uC5B4!</b>"
       focusKeys:
       - Editor.Preview
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -293,6 +303,8 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Line.1/1
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -340,11 +352,13 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uADF8\uB798\uC11C \uC774\uAC78 \uD655\uC778\uD560 \uAC70\uC57C.\n<b>\uC801\uAE4C\uC9C0\uC758
-        \uAC70\uB9AC\uAC00 \uACF5\uACA9 \uBC94\uC704\uBCF4\uB2E4 \uC791\uAC70\uB098
+      text: "\uADF8\uB798\uC11C \uC774\uAC78 \uD655\uC778\uD560 \uAC70\uC57C. <b>\uC801\uAE4C\uC9C0\uC758
+        \uAC70\uB9AC\uAC00\n\uACF5\uACA9 \uBC94\uC704\uBCF4\uB2E4 \uC791\uAC70\uB098
         \uAC19\uB2E4\uBA74!</b>"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -397,6 +411,8 @@ MonoBehaviour:
         \uB420 \uAC70\uC57C."
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 1
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -444,13 +460,14 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC870\uAC74\uC740 <b>`if`</b>(\uB9CC\uC57D ~\uB77C\uBA74) \uBE14\uB85D\uC73C\uB85C
-        \uB9CC\uB4E4\uC5B4.\n<b>`if`</b>\uB97C `enemy` \uC904 \uBC14\uB85C \uC544\uB798\uC5D0
+      text: "<b>`if`</b> \uBE14\uB85D\uC744 `enemy` \uC904 \uBC14\uB85C \uC544\uB798\uC5D0
         \uB193\uC544 \uC918!"
       focusKeys:
       - Editor.Palette.If
       - Editor.Code.After.1/1
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -500,12 +517,14 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "`if` \uC606 \uBE48\uCE78\uC5D4 \uBE44\uAD50\uAC00 \uB4E4\uC5B4\uAC00.\n\uAC00\uC6B4\uB370\uC758
-        <b>\uBE44\uAD50 \uBE14\uB85D</b>\uC744 \uB20C\uB7EC \uB123\uC5B4 \uC918."
+      text: "`if` \uC606 \uBE48\uCE78\uC5D0 <b>\uBE44\uAD50 \uBE14\uB85D</b>\uC744
+        \uB123\uC5B4 \uC918."
       focusKeys:
       - Editor.Palette.Comparison
       - Editor.Code.Arg.1/2.0
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -560,6 +579,8 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Option.1/2.0
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -609,14 +630,14 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC67C\uCABD \uCE78\uC5D0\uB294 \uC801\uAE4C\uC9C0\uC758 \uAC70\uB9AC\uB97C
-        \uB123\uC744 \uAC70\uC57C. \uAC12 \uD0ED\uC5D0\uC11C <b>\u2018variable\u2019</b>\uC744
-        \uAEBC\uB0B4 \uB123\uACE0,\n\uC774\uB984\uC744 <b>`enemy`.</b> \uB85C \uBC14\uAFD4
-        \uC918. \uB05D\uC5D0 \uC810(.)\uB3C4 \uAF2D!"
+      text: "\uC67C\uCABD \uCE78\uC5D0 <b>\u2018variable\u2019</b>\uC744 \uB123\uACE0\n\uC774\uB984\uC744
+        <b>`enemy`.</b> \uB85C \uBC14\uAFD4 \uC918. \uC810(.)\uAE4C\uC9C0!"
       focusKeys:
       - Editor.Palette.Variable
       - Editor.Code.Arg.1/2.0.0
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -666,12 +687,13 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC810\uC744 \uCC0D\uC73C\uB2C8 \uACE0\uB97C \uC218 \uC788\uB294 \uBAA9\uB85D\uC774
-        \uB098\uC654\uC9C0?\n\uC5EC\uAE30\uC11C <b>distance()</b>\uB97C \uACE8\uB77C
-        \uC918."
+      text: "\uC810\uC744 \uCC0D\uC73C\uBA74 \uBAA9\uB85D\uC774 \uB098\uC640.\n\uC5EC\uAE30\uC11C
+        <b>distance()</b>\uB97C \uACE8\uB77C \uC918!"
       focusKeys:
       - Editor.Code.Option.1/2.0.0
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -727,6 +749,8 @@ MonoBehaviour:
       - Editor.Palette.MyPos
       - Editor.Code.Arg.1/2.0.0.0
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -776,12 +800,14 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC624\uB978\uCABD\uC5D4 \uACF5\uACA9 \uBC94\uC704! \uAC12 \uD0ED\uC758\n<b>`my_attack_range()`</b>
-        \uBE14\uB85D\uC744 \uB20C\uB7EC \uC918."
+      text: "\uC624\uB978\uCABD \uCE78\uC5D4 <b>`my_attack_range()`</b>\uB97C \uB123\uC5B4
+        \uC918."
       focusKeys:
       - Editor.Palette.MyAttackRange
       - Editor.Code.Arg.1/2.0.1
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -836,6 +862,8 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Arg.1/2.0
       highlightKeys: []
+      hiddenFromLevel: 1
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -883,13 +911,14 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "`if` \uC548\uCABD\uC5D4 \uB2F9\uC5F0\uD788 \uBCA0\uAE30!\n\uBA85\uB839
-        \uD0ED\uC758 <b>\u2018`slash()`\u2019</b>\uB97C `if` \uC548\uC5D0 \uB123\uC5B4
-        \uC918."
+      text: "`if` \uC548\uCABD\uC5D0 <b>\u2018`slash()`\u2019</b>\uB97C \uB123\uC5B4
+        \uC918!"
       focusKeys:
       - Editor.Palette.Slash
       - Editor.Code.Body.1/2
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -940,12 +969,13 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uCCAB \uC870\uAC74\uBB38 \uC644\uC131! \uC67C\uCABD\uC744 \uBD10.\n\uC774\uBC88\uC5D4
-        \uC801\uC774 \uB4E4\uC5B4\uC62C \uB54C\uAE4C\uC9C0 \uAE30\uB2E4\uB838\uB2E4
-        \uBCA8 \uAC70\uC57C."
+      text: "\uC644\uC131! \uC67C\uCABD\uC744 \uBD10.\n\uC774\uBC88\uC5D4 \uC801\uC774
+        \uB4E4\uC5B4\uC624\uBA74 \uBCA8 \uAC70\uC57C."
       focusKeys:
       - Editor.Preview
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.Preview
     dim: 0
@@ -1000,6 +1030,8 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Body.1/2
       highlightKeys: []
+      hiddenFromLevel: 1
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1047,10 +1079,11 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC \uC791\uC5C5 \uACF5\uAC04\uC744
-        \uB2EB\uC544 \uC918."
+      text: "<b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC \uC918."
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Editor.Close
     dim: 0
@@ -1093,56 +1126,6 @@ MonoBehaviour:
     dismissable: 0
     holdSeconds: 0
     triggerDelay: 0
-  - stepId: E01
-    kind: 0
-    dialoguePosition: 0
-    texts:
-    - textId: t1
-      speaker: "\uB514\uBC84"
-      text: "\uC774\uC81C \uC9C4\uC9DC \uC624\uB958 \uCF54\uB4DC\uC5D0 \uC368 \uBCF4\uC790!"
-      focusKeys: []
-      highlightKeys: []
-    targetKeys: []
-    dim: 0
-    undimmed: 0
-    blockInput: 1
-    outline: 1
-    roundFocus: 0
-    completionMode: 0
-    completionSignal: 
-    requiredSlotBlock: 
-    sourceKey: 
-    destinationKey: 
-    pauseBattle: 1
-    slowBattle: 0
-    allowPreview: 0
-    rushTank: 0
-    highlightPadding: 10
-    trigger: 
-    skipIf: 
-    expectedCode: 
-    pointerKey: 
-    autoSelectSlot: 
-    hintCode: 
-    pointerDelay: 0
-    closeEditor: 0
-    clearProgram: 0
-    openEditor: 0
-    robotIndex: -1
-    prepareDistanceExample: 0
-    placeShooter: 0
-    placeWarrior: 0
-    placeTank: 0
-    prepareBaselineExample: 0
-    prepareExample: 
-    restartPreview: 0
-    introEntrance: 0
-    alertCards: 0
-    dragDemo: 
-    autoAdvance: 0
-    dismissable: 0
-    holdSeconds: 0
-    triggerDelay: 0
   - stepId: E02
     kind: 1
     dialoguePosition: 1
@@ -1152,6 +1135,8 @@ MonoBehaviour:
       text: "<b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>\uC744 \uB20C\uB7EC \uC918!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Battle.Start
     dim: 0
@@ -1204,6 +1189,8 @@ MonoBehaviour:
         \uC21C\uAC04\n\uC870\uAC74\uC774 <b>\uCC38</b>\uC774 \uB410\uC5B4!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 1
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1251,10 +1238,11 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uD574\uB0C8\uB2E4! <b>\uC801\uC774 \uB4E4\uC5B4\uC624\uBA74, \uBCA4\uB2E4!</b>\n\uBCA8
-        \uB54C\uB97C \uACE0\uB974\uB294 \uAC8C \uBC14\uB85C \uC870\uAC74\uBB38\uC774\uC57C."
+      text: "\uD574\uB0C8\uB2E4! <b>\uC801\uC774 \uB4E4\uC5B4\uC624\uBA74, \uBCA4\uB2E4!</b>"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1306,6 +1294,8 @@ MonoBehaviour:
       text: "<b>\u2018\uBCF4\uC0C1 \uC218\uB839\u2019</b>\uC744 \uB20C\uB7EC \uCC59\uAE30\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0

@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace CodingGame.StageMap
 {
-    // The pointer's view (UI/Modules/StageMap/StageHintUI.prefab): "<place> · 여기야!" on a pill over a down arrow, bouncing.
+    // The pointer's view (UI/Modules/StageMap/StageHintUI.prefab): a down arrow, bouncing. Its "<place> · 여기야!" pill (Plate)
+    // is off since 2026-12-02 ('라벨 없애'): Diver's dialogue hid it, and the card under the island names the place.
     // It stands where it is told (its bottom middle), as wide as its line plus padding; the rest is the prefab's.
     public sealed class StageHintView : MonoBehaviour
     {

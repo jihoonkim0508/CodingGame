@@ -138,6 +138,7 @@ namespace CodingGame.BlockCoding
         public CommandDropZone Program => program;
         // The line under the code that reports what is wrong with it (the tutorial calls it the debugging line).
         public RectTransform StatusLine => status.rectTransform;
+        public RectTransform ModeTabs => modeTabs.Length > 0 ? (RectTransform)modeTabs[0].transform.parent : null;
         public CommandDropZone SelectedZone => selected;
 #if UNITY_EDITOR
         public CommandDropZone EditorSnapTarget => snapTarget;
@@ -181,6 +182,7 @@ namespace CodingGame.BlockCoding
             foreach (var item in palette) item.view.Bind(this, null, true);
             var list = palette.Length > 0 && palette[0].view ? palette[0].view.GetComponentInParent<ScrollRect>(true) : null;
             if (list) list.inertia = false; // the block list stops where the pointer lets go, like the code area
+            paletteList = list;
             variablePrefab.Bind(this, null, true);
             for (int i = 0; i < categoryButtons.Length; i++)
             {
@@ -192,6 +194,23 @@ namespace CodingGame.BlockCoding
             selected = program;
             ShowCategory(0);
             Changed();
+        }
+        // The block list scrolls up and down only (play feedback: it scrolled sideways): a block wider than the list is drawn
+        // smaller to fit its width (the list's layout groups count the children's scale).
+        ScrollRect paletteList;
+        void FitPalette()
+        {
+            if (!paletteList || !paletteList.content || !paletteList.gameObject.activeInHierarchy) return;
+            var content = paletteList.content;
+            var group = content.GetComponent<LayoutGroup>();
+            float room = content.rect.width - (group ? group.padding.horizontal : 0) - 4;
+            if (room <= 0) return;
+            foreach (var view in content.GetComponentsInChildren<CommandBlockView>())
+            {
+                if (view.transform.parent.GetComponentInParent<CommandBlockView>()) continue; // a block inside a palette block
+                float scale = Mathf.Min(1, room / Mathf.Max(1, view.preferredWidth));
+                if (!Mathf.Approximately(view.Rect.localScale.x, scale)) { view.Rect.localScale = new Vector3(scale, scale, 1); LayoutRebuilder.MarkLayoutForRebuild(content); }
+            }
         }
         public void ShowCategory(int category)
         {
@@ -258,9 +277,11 @@ namespace CodingGame.BlockCoding
             if (!defBlock) return;
             defBlock.Configure(BlockSlotKind.Statement, true, true);
             defBlock.Card = true;
+            defBlock.color = UITheme.MainDef; // placed def cards (CommandBlockView) keep the prefab's green
             defBlock.HeaderHeight = DefHeader;
             titleBar = (RectTransform)functionName.transform.parent;
             defWord = titleBar.Find("Def")?.GetComponent<TMP_Text>();
+            foreach (var word in titleBar.GetComponentsInChildren<TMP_Text>(true)) word.color = UITheme.Ink; // dark words on the light card
             defMouth = DefEmptyMouth;
             LayoutDef();
         }
@@ -488,6 +509,7 @@ namespace CodingGame.BlockCoding
             var template = variable ? variablePrefab : palette.FirstOrDefault(item => item.view.BaseKind == data.Kind).view;
             if (!template) throw new FormatException("블록 프리팹이 연결되지 않았습니다: " + data.Kind);
             var view = Instantiate(template, parent);
+            view.transform.localScale = Vector3.one; // the template may be drawn smaller in the list (FitPalette)
             view.Bind(this, null); view.gameObject.SetActive(true); view.LoadData(data);
             return view;
         }
@@ -1126,6 +1148,12 @@ namespace CodingGame.BlockCoding
             }
         }
         public IReadOnlyList<Button> GutterMarks => gutterMarks.Where(b => b.gameObject.activeSelf).ToList();
+        // The gutter's ! on a line (they go in the order of the lines with a problem, as PlaceGutterMarks lays them).
+        Graphic GutterMark(int line)
+        {
+            int i = Squiggles.Select(s => s.line).Distinct().ToList().IndexOf(line);
+            return i >= 0 && i < gutterMarks.Count && gutterMarks[i].gameObject.activeSelf ? gutterMarks[i].targetGraphic : null;
+        }
         // The commit under the def block's header line, one indent in (ReadPython takes the name back from it).
         void ShowCommitText()
         {
@@ -1271,6 +1299,7 @@ namespace CodingGame.BlockCoding
             var keys = UnityEngine.InputSystem.Keyboard.current;
             if (keys == null) return c;
             bool tab = c == '\t' && Down(keys.tabKey), enter = c == '\n' && (Down(keys.enterKey) || Down(keys.numpadEnterKey));
+            if (c == '\t' && Down(keys.tabKey) && keys.shiftKey.isPressed) { outdentAsked |= Time.frameCount - outdentFrame > 1; return '\0'; } // Shift+Tab (done in Update)
             if (c == ' ' && keys.ctrlKey.isPressed && Down(keys.spaceKey)) { RefreshCompletion(true); return '\0'; }
             if ((enter || tab) && completion.Count > 0) { AcceptCompletion(); return '\0'; }
             if (tab) { pending = CodeTyping.TabsOut(text, index) ? (0, "", 1) : (0, "    ", 4); return '\0'; }
@@ -1300,6 +1329,18 @@ namespace CodingGame.BlockCoding
         // What the key just typed still does at the caret, on the panel's next frame (the field puts its own character in first):
         // characters to take out after it, text to put in, and how far the caret goes on.
         (int delete, string insert, int advance)? pending;
+        // Shift+Tab takes one indent off the caret's line (every selected line). The field may hand the key over as a '\t' (asked) or
+        // not at all (the keyboard says it was pressed); either way once, outdentFrame keeping the second report of one press out.
+        bool outdentAsked; int outdentFrame = -10;
+        void Outdent()
+        {
+            int anchor = pythonInput.selectionAnchorPosition, focus = pythonInput.selectionFocusPosition;
+            string text = CodeTyping.Outdent(pythonInput.text, ref anchor, ref focus);
+            if (text == pythonInput.text) return;
+            pythonInput.text = text;
+            pythonInput.selectionAnchorPosition = anchor; pythonInput.selectionFocusPosition = focus;
+            pythonInput.ForceLabelUpdate();
+        }
         // Held, or pressed and let go within this frame.
         static bool Down(UnityEngine.InputSystem.Controls.KeyControl key) => key.isPressed || key.wasPressedThisFrame;
 
@@ -1398,8 +1439,18 @@ namespace CodingGame.BlockCoding
             hovered.RemoveWhere(v => !v);
             // The innermost line with a problem under the pointer.
             var line = hovered.Where(v => v.Problem != null).OrderByDescending(v => v.transform.GetComponentsInParent<CommandBlockView>().Length).FirstOrDefault();
-            if (line) { StopBubble(); ShowTip(line.Problem, BesideLine(line), line.ProblemIsError); }
-            else if (bubble == null) ShowTip(null, default);
+            if (line == hoverBlock) return;
+            // The message waits till the pointer has rested HoverDelay on the line (play feedback: popping at once got in the
+            // way while coding); it goes when the pointer leaves.
+            hoverBlock = line; hoverBlockSince = Time.unscaledTime; hoverBlockShown = false;
+            HideTip();
+        }
+        CommandBlockView hoverBlock; float hoverBlockSince; bool hoverBlockShown;
+        void HoverBlock()
+        {
+            if (!hoverBlock || hoverBlockShown || hoverBlock.Problem == null || Time.unscaledTime - hoverBlockSince < HoverDelay) return;
+            hoverBlockShown = true;
+            if (TipText == null) ShowTip(hoverBlock.Problem, BesideLine(hoverBlock), hoverBlock.ProblemIsError);
         }
         // Right of the line's header, at its middle height, so a taller bubble spreads evenly instead of over the next line.
         static Vector3 BesideLine(CommandBlockView line) => line.Rect.TransformPoint(new Vector3(line.Rect.rect.xMin + LineWidth(line) + 12, line.Rect.rect.yMax - line.HeaderHeight / 2));
@@ -1416,10 +1467,31 @@ namespace CodingGame.BlockCoding
             return field.rectTransform.TransformPoint(new Vector3(x + 18, (row.ascender + row.descender) / 2));
         }
 
-        // ---- Message bubbles: a new 오류 or 에러 (and a click on its !) shows its message blinking, for 1.5 s, then fading ----
-        Coroutine bubble;
+        // ---- Message bubbles: a click on a ! shows its message for 1.5 s, then it fades; a new 오류 or 에러 blinks its ! (block
+        // badge or Python gutter mark) and shows no message (play feedback: the message popping up got in the way) ----
+        Coroutine bubble, markBlink;
         public string BubbleText { get; private set; }
         public int BubbleBlinks { get; private set; }
+        public Graphic BlinkingMark { get; private set; }
+        void BlinkMark(Graphic mark)
+        {
+            if (markBlink != null) StopCoroutine(markBlink);
+            if (BlinkingMark && BlinkingMark.TryGetComponent<CanvasGroup>(out var last)) last.alpha = 1;
+            BlinkingMark = mark; BubbleBlinks = 0; markBlink = null;
+            if (mark && isActiveAndEnabled) markBlink = StartCoroutine(BlinkMarkRoutine(mark));
+        }
+        System.Collections.IEnumerator BlinkMarkRoutine(Graphic mark)
+        {
+            if (!mark.TryGetComponent<CanvasGroup>(out var group)) group = mark.gameObject.AddComponent<CanvasGroup>();
+            for (int i = 0; i < 3 && group; i++)
+            {
+                group.alpha = .1f; yield return new WaitForSecondsRealtime(.15f);
+                if (!group) break;
+                group.alpha = 1; BubbleBlinks++; yield return new WaitForSecondsRealtime(.2f);
+            }
+            if (group) group.alpha = 1;
+            markBlink = null; BlinkingMark = null;
+        }
         HashSet<string> seenProblems = new HashSet<string>();
         bool quietProblems; // a robot's code just opened: its problems are not new
         void StopBubble()
@@ -1434,19 +1506,14 @@ namespace CodingGame.BlockCoding
             StopBubble();
             ShowTip(text, world, error);
             if (!isActiveAndEnabled) return;
-            BubbleText = text; BubbleBlinks = 0;
-            bubble = StartCoroutine(Blink());
+            BubbleText = text;
+            bubble = StartCoroutine(Hold());
         }
         public const float BubbleHold = 1.5f, BubbleFade = .4f;
-        System.Collections.IEnumerator Blink()
+        System.Collections.IEnumerator Hold()
         {
             if (!tip.TryGetComponent<CanvasGroup>(out var group)) group = tip.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
-            for (int i = 0; i < 3; i++)
-            {
-                group.alpha = .15f; yield return new WaitForSecondsRealtime(.09f);
-                group.alpha = 1; BubbleBlinks++; yield return new WaitForSecondsRealtime(.12f);
-            }
             yield return new WaitForSecondsRealtime(BubbleHold);
             for (float start = Time.unscaledTime; Time.unscaledTime - start < BubbleFade;) { group.alpha = 1 - (Time.unscaledTime - start) / BubbleFade; yield return null; }
             group.alpha = 1; bubble = null; BubbleText = null;
@@ -1476,29 +1543,29 @@ namespace CodingGame.BlockCoding
             }
             return view;
         }
-        // After each read of the code: the first problem not on screen before pops up (오류 first).
+        // After each read of the code: the first problem not on screen before blinks its ! (오류 first).
         void PopNewProblem()
         {
             var places = Places();
-            var current = new List<(string key, string text, bool error, Func<Vector3?> where)>();
+            var current = new List<(string key, bool error, Func<Graphic> mark)>();
             bool python = Mode == CodingMode.Python && pythonInput;
             if (python && SyntaxError != null)
             {
                 var syntax = SyntaxError;
-                current.Add(("syntax " + syntax.Line + " " + syntax.Message, syntax.Text, true, () => BesideLine(syntax.Line)));
+                current.Add(("syntax " + syntax.Line + " " + syntax.Message, true, () => GutterMark(syntax.Line)));
             }
             else foreach (var problem in problems.OrderByDescending(p => p.error))
                 {
                     if (problem.statement == null || !places.TryGetValue(problem.statement, out var place)) continue;
                     var statement = problem.statement;
-                    current.Add((place + " " + problem.message, python && pythonLines.TryGetValue(statement, out int at) ? at + "번째 줄: " + problem.message : problem.message, problem.error,
-                        () => python ? (pythonLines.TryGetValue(statement, out int line) ? BesideLine(line) : (Vector3?)null) : ViewAt(place) is CommandBlockView view ? BesideLine(view) : (Vector3?)null));
+                    current.Add((place + " " + problem.message, problem.error,
+                        () => python ? (pythonLines.TryGetValue(statement, out int line) ? GutterMark(line) : null) : ViewAt(place)?.ProblemBadge));
                 }
             var fresh = current.FirstOrDefault(c => !seenProblems.Contains(c.key));
             seenProblems = new HashSet<string>(current.Select(c => c.key));
             if (fresh.key == null || quietProblems || loading || restoringHistory) return;
             Canvas.ForceUpdateCanvases();
-            if (fresh.where() is Vector3 world) Bubble(fresh.text, world, fresh.error);
+            BlinkMark(fresh.mark());
             if (fresh.error) Feedback?.Invoke("code-error"); // a new 오류 (not a warning) is heard too
         }
         // The line block's ! clicked.
@@ -1544,6 +1611,8 @@ namespace CodingGame.BlockCoding
         void Update()
         {
             CompletionWasOpen = false;
+            HoverBlock();
+            FitPalette();
             if (Mode != CodingMode.Python || !pythonInput || !pythonInput.gameObject.activeInHierarchy) return;
             // TMP makes its caret (selection too) the text area's first child, under the text's opaque current-line band: last, it shows.
             if (!pythonCaret && (pythonCaret = pythonInput.textViewport.GetComponentInChildren<TMP_SelectionCaret>(true))) pythonCaret.transform.SetAsLastSibling();
@@ -1564,6 +1633,8 @@ namespace CodingGame.BlockCoding
             // An undo goes back to where the caret was left in that text.
             if (pythonUndo.Count > 0 && pythonUndo[pythonUndoIndex].text == pythonInput.text) pythonUndo[pythonUndoIndex] = (pythonInput.text, pythonInput.caretPosition);
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (outdentAsked || keyboard != null && keyboard.tabKey.wasPressedThisFrame && keyboard.shiftKey.isPressed && Time.frameCount - outdentFrame > 1)
+            { outdentAsked = false; outdentFrame = Time.frameCount; Outdent(); }
             if (keyboard != null && completion.Count > 0)
             {
                 if (keyboard.escapeKey.wasPressedThisFrame) { CloseCompletion(); CompletionWasOpen = true; }

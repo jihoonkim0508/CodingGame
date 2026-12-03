@@ -81,6 +81,17 @@ namespace CodingGame.Defense
         // The rigged models (CharacterAnimation): robots idle and play "Attack" on each attack, the monster walks on its own.
         Animator animator;
         static readonly int AttackTrigger = Animator.StringToHash("Attack"), AttackState = Animator.StringToHash("Attack");
+        // The enemy robots (Resources/Models/CasualEnemyRobots, QueueEnemy; EnemyArtModels): Walking switches Idle/Walk,
+        // WalkSpeed plays the walk at the enemy's speed. -1: not looked yet (the animator's parameters are read once it runs).
+        static readonly int WalkingId = Animator.StringToHash("Walking"), WalkSpeedId = Animator.StringToHash("WalkSpeed");
+        int walkParams = -1;
+        // The queue's cargo train (EnemyQueue): each segment's view shows one car of it, following the road (FollowRoute).
+        CodingGame.Art.EnemyRobots.QueueEnemyVisual train;
+        CodingGame.Art.EnemyRobots.QueueTrainPathFollower follower;
+        int car = -1; Vector3 trainScale; Vector3[] route; float routeAt;
+        // A dequeue: the face slides back from where the fallen front car was onto this car (the next target), on the battle clock.
+        bool wasFront; float headSlide; Vector3[] faceRest;
+        const float HeadSlideSeconds = .4f;
         // The attack clip plays faster when the robot attacks more often than the clip lasts (0.8 s ranged clip);
         // a slash plays it so the sword passes straight ahead when the simulation's strike lands.
         float attackClip, attackInterval, strikeSpeed, pace = 1, walkRate = 1;
@@ -107,6 +118,8 @@ namespace CodingGame.Defense
             healthRoot.position += Vector3.up * HealthLift; // clear of the head (9차 100: the bar sat on it)
             beam.enabled = false;
             animator = GetComponentInChildren<Animator>();
+            train = GetComponentInChildren<CodingGame.Art.EnemyRobots.QueueEnemyVisual>(true);
+            if (train) { follower = train.GetComponent<CodingGame.Art.EnemyRobots.QueueTrainPathFollower>(); trainScale = train.transform.localScale; faceRest = train.faces.Select(f => f.transform.localPosition).ToArray(); }
             partScales = parts.Select(p => p.transform.localScale).ToArray();
             if (hover) { hoverY = hover.localPosition.y; hoverTime = UnityEngine.Random.value * 10; }
             if (animator) attackClip = animator.runtimeAnimatorController.animationClips.Where(c => c.name.Contains("Attack")).Select(c => c.length).DefaultIfEmpty(0).First();
@@ -143,75 +156,40 @@ namespace CodingGame.Defense
         }
         // The world height the tag's top reaches over the bar (the tutorial's box round the robot takes it in).
         public float TagTop => HealthAnchor.y + HealthWidth * DefenseWorldBar.Aspect + TagGap + DefenseWorldTag.ChipHeight;
-        // The tank (2026-11-26): its guard bar on the near edge of its hold zone; the zone round its feet (lilac, bright while it
-        // holds someone); knocked back, the model pushed back and greyed, the guard bar red as it fills again, a countdown under it.
-        Transform holdRing; Renderer holdShown; TMPro.TextMeshPro knockLabel; bool knocked;
-        static Material holdDim, holdLit;
+        // The tank (2026-11-26): its guard bar on the near edge of its hold zone (a robot health bar's thickness since
+        // 2026-12-03); with the guard gone the shield shatters (the enemy shield's ShieldShatter) and the tank falls: the whole
+        // model leans 25 deg forward round its feet, eased in, held while down, eased back up as it recovers; greyed, the guard
+        // bar red as it fills again, a countdown under it. The lilac ring round its feet is gone (2026-12-03).
+        TMPro.TextMeshPro knockLabel; bool knocked;
         Vector3 headRest;
+        const float FallAngle = 25, FallIn = .25f, FallOut = .4f;
         public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera)
         {
-            double time = sim.Time; knocked = !bot.Holding(time);
-            int held = 0; bool pressed = false; float reach = bot.Spec.blockRadius * bot.Spec.blockRadius;
-            foreach (var e in sim.Enemies)
-            {
-                if (!e.Active) continue;
-                if (e.BlockedBy == bot.Id) held++;
-                else if (e.Boss && System.Numerics.Vector2.DistanceSquared(e.Position, bot.Position) <= reach) pressed = true;
-            }
-            ShowShield(!knocked && (held > 0 || pressed));
+            double time = sim.Time; bool was = knocked; knocked = !bot.Holding(time);
+            if (knocked && !was && time - (bot.KnockedUntil - bot.Knockback) < .2) Burst("ShieldShatter", body.bounds.center);
             // On the hold zone's near edge, under the robot: the code hologram stands over its head.
             var near = camera.transform.forward; near.y = 0; near = near.sqrMagnitude > 1e-4f ? near.normalized : Vector3.forward;
             var gauge = transform.position - near * (bot.Spec.blockRadius * .8f) + Vector3.up * .1f;
             guardBar ??= new DefenseWorldBar(transform, "Guard bar");
             guardBar.Show(gauge, camera.transform.rotation, 1.6f, bot.Guard, bot.MaxGuard,
-                knocked ? DefenseHealthBars.KnockedColor : DefenseHealthBars.GuardColor, 2.2f);
-            if (!holdRing)
-            {
-                var shell = DefenseBattleFx.Find("FxMarkerRing"); if (!shell) return;
-                if (!holdDim) { holdDim = Tint(shell, shell.mainTexture, new Color(.8f, .66f, 1, .4f)); holdLit = Tint(shell, shell.mainTexture, new Color(.86f, .74f, 1, 1)); }
-                holdRing = BeaconQuad(transform, holdDim, 1, 0); holdRing.name = "Hold zone"; holdShown = holdRing.GetComponent<Renderer>();
-                knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; headRest = head.localPosition;
-            }
-            holdRing.gameObject.SetActive(!knocked);
-            holdShown.sharedMaterial = held > 0 ? holdLit : holdDim;
-            holdRing.SetPositionAndRotation(transform.position + Vector3.up * .04f, Quaternion.Euler(90, 0, 0));
-            holdRing.localScale = Vector3.one * (2 * bot.Spec.blockRadius / Mathf.Max(.01f, transform.lossyScale.x)) * (held > 0 ? 1 + .025f * Mathf.Sin((float)time * 9) : 1);
+                knocked ? DefenseHealthBars.KnockedColor : DefenseHealthBars.GuardColor);
+            if (!knockLabel) { knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; headRest = head.localPosition; }
             knockLabel.enabled = knocked;
-            float push = knocked ? Mathf.Clamp01((float)(bot.KnockedUntil - time) / Mathf.Max(.01f, bot.Spec.knockback)) : 0;
+            float lean = 0;
             if (knocked)
             {
-                knockLabel.text = "밀려남 " + (bot.KnockedUntil - time).ToString("0.0") + "s"; knockLabel.color = DefenseHealthBars.KnockedColor;
+                float left = (float)(bot.KnockedUntil - time), down = bot.Knockback - left;
+                lean = FallAngle * Mathf.SmoothStep(0, 1, Mathf.Min(down / FallIn, left / FallOut));
+                knockLabel.text = "쓰러짐 " + left.ToString("0.0") + "s"; knockLabel.color = DefenseHealthBars.KnockedColor;
                 knockLabel.transform.SetPositionAndRotation(gauge - near * .55f, camera.transform.rotation);
             }
-            head.localPosition = headRest - head.localRotation * Vector3.forward * (.55f * Mathf.Sqrt(push));
+            // Round the feet (the actor's origin), about the axis across its facing; Face() keeps setting the facing.
+            var facing = head.localRotation * Vector3.forward; facing.y = 0;
+            var yaw = facing.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(facing) : Quaternion.identity;
+            var tilt = Quaternion.AngleAxis(lean, yaw * Vector3.right);
+            head.localRotation = tilt * yaw; head.localPosition = tilt * headRest;
         }
-        // While it guards (DefenseSimulation.Guard: someone held at its shield, or a boss pressing on it, wears the guard down),
-        // an energy shield round the model (2026-11-30, patch.gg's CC0 Energy Shield, Resources/Effects/Robots/GuardShield):
-        // sized to the model, sunk into the ground so its edge glows there, faded in and out on the battle's clock.
-        Renderer shield; MaterialPropertyBlock shieldFade; float shieldShown;
-        static readonly int FadeId = Shader.PropertyToID("_Fade");
-        const float ShieldFadeSeconds = .25f;
-        void ShowShield(bool guarding)
-        {
-            if (!shield)
-            {
-                var look = guarding ? Resources.Load<Material>("Effects/Robots/GuardShield") : null;
-                if (!look) return;
-                var box = body.bounds; float across = Mathf.Max(box.size.x, box.size.z) * 1.15f;
-                var bubble = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                DestroyImmediate(bubble.GetComponent<Collider>()); // now: nothing may pick the shield this frame
-                bubble.name = "Guard shield"; bubble.layer = gameObject.layer;
-                bubble.transform.SetParent(transform, false);
-                bubble.transform.position = new Vector3(box.center.x, box.min.y + box.size.y * .4f, box.center.z);
-                bubble.transform.localScale = new Vector3(across, box.size.y * 1.25f, across) / Mathf.Max(.01f, transform.lossyScale.x);
-                shield = bubble.GetComponent<Renderer>(); shield.sharedMaterial = look;
-                shield.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; shield.receiveShadows = false;
-                shieldFade = new MaterialPropertyBlock();
-            }
-            shieldShown = Mathf.MoveTowards(shieldShown, guarding ? 1 : 0, Time.deltaTime / ShieldFadeSeconds);
-            shield.gameObject.SetActive(shieldShown > 0);
-            shieldFade.SetFloat(FadeId, shieldShown); shield.SetPropertyBlock(shieldFade);
-        }
+        // No energy shield round it while it guards (removed 2026-12-03, the user: '탱커로봇 보호막 이펙트 빼').
         public void SyncEnemy(EnemyState enemy, double time, Vector3 position, Quaternion viewRotation)
         {
             // Faces the way it walks (the monster model has a walk cycle).
@@ -232,6 +210,7 @@ namespace CodingGame.Defense
             if (enemy.Chain != null)
             {
                 int at = ShowPart(enemy);
+                if (train) ShowCar(enemy, at);
                 float fall = Mathf.Clamp01((float)(time - bornAt) / .3f);
                 if (enemy.Chain.Stack && at > 0)
                 {
@@ -253,7 +232,8 @@ namespace CodingGame.Defense
             ShowBubble(enemy.Shield > 0);
             bool open = enemy.Chain != null && enemy.Chain.Hittable == enemy;
             ShowsHealth = enemy.Chain == null || !enemy.Chain.Stack || open; // a pile shows one bar, its top layer's
-            ShowOpenEnd(open, open ? enemy.Chain.Segments.Count : 0, viewRotation, (float)time);
+            // The arrow and count over the open end: a pile's only, none over the queue train (the user asked it gone, 2026-12-03).
+            ShowOpenEnd(open && enemy.Chain.Stack, open ? enemy.Chain.Segments.Count : 0, viewRotation, (float)time);
             ShowMirror(enemy.Spec.type == EnemyType.Reflector, enemy.Reflecting, Math.Max(0, enemy.PhaseEnds - time), viewRotation);
             // A tree legion's node shows its root's stun too: the whole tree stands.
             Sync(position, enemy.Stunned(time) || enemy.Node != null && enemy.Node.Root.Stunned(time), enemy.Speed(time) < enemy.Spec.speed, false);
@@ -278,6 +258,41 @@ namespace CodingGame.Defense
             // A pile's layers sit a little askew, alternately, so their edges show.
             if (enemy.Chain.Stack && at > 0) parts[want].transform.localRotation = Quaternion.Euler(0, 180 + (at % 2 == 0 ? 4 : -4), 0);
             return at;
+        }
+        // A queue segment's car: the one it joined as (the head car first), kept for its life; its face on while it is the
+        // queue's front, so a dequeue takes the front car away and lights the next one's face (as QueueEnemyVisual.RemoveFront).
+        void ShowCar(EnemyState enemy, int at)
+        {
+            if (car < 0)
+            {
+                car = at % train.modules.Length;
+                for (int i = 0; i < train.modules.Length; i++) train.modules[i].SetActive(i == car);
+                follower.modules = new[] { train.modules[car].transform };
+                body = train.modules[car].GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name == "Body") ?? train.modules[car].GetComponentInChildren<Renderer>();
+                shownTint = new Color(-1, -1, -1, -1);
+                wasFront = at == 0;
+            }
+            bool front = enemy.Chain.Front == enemy;
+            if (front && !wasFront) headSlide = 1;
+            wasFront = front;
+            for (int i = 0; i < train.faces.Length; i++) if (train.faces[i].activeSelf != (front && i == car)) train.faces[i].SetActive(front && i == car);
+        }
+        // The face one segment gap ahead (where the fallen front car was) eased back onto this car in a low hop.
+        void SlideHead()
+        {
+            var face = train.faces[car].transform;
+            face.localPosition = faceRest[car];
+            if (headSlide <= 0) return;
+            float k = headSlide * headSlide * (3 - 2 * headSlide);
+            // A low hop on the way, so it reads over the cars from the battle camera's height.
+            face.position += train.modules[car].transform.forward * DefenseSimulation.SegmentGap * k + Vector3.up * .45f * Mathf.Sin(Mathf.PI * k);
+        }
+        public bool FollowsRoute => follower;
+        // The road in the world and how far along it the segment is: its car is placed on it round corners (after the animator).
+        public void FollowRoute(Vector3[] path, float distance)
+        {
+            if (route != path) { route = path; follower.SetPath(path, false); }
+            routeAt = distance;
         }
         static readonly System.Collections.Generic.Dictionary<string, GameObject> effects = new System.Collections.Generic.Dictionary<string, GameObject>();
         internal static GameObject Effect(string name)
@@ -454,6 +469,7 @@ namespace CodingGame.Defense
             // After the walk clip has posed the bones: the cast pulse swells its part, a new segment pops in, the open end stands bigger.
             if (pulsePart && sinceCast < .5f) pulsePart.localScale *= 1 + .7f * Mathf.Sin(Mathf.PI * sinceCast / .5f);
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
+            if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); SlideHead(); }
         }
         Vector3[] partScales;
         // Animation speed follows the battle clock: 0 while paused, 2-3 at 2x/3x.
@@ -520,7 +536,15 @@ namespace CodingGame.Defense
         }
         public void TickVisual(float delta)
         {
-            if (animator)
+            if (animator && walkParams < 0 && animator.isInitialized) walkParams = animator.parameters.Any(p => p.nameHash == WalkingId) ? 1 : 0;
+            if (animator && walkParams == 1)
+            {
+                // Idle while blocked or stunned, the walk at the enemy's speed; the battle clock (still while paused) runs both.
+                animator.SetBool(WalkingId, walkRate > 0);
+                if (walkRate > 0) animator.SetFloat(WalkSpeedId, walkRate);
+                animator.speed = pace;
+            }
+            else if (animator)
             {
                 bool attacking = animator.GetCurrentAnimatorStateInfo(0).shortNameHash == AttackState || animator.GetNextAnimatorStateInfo(0).shortNameHash == AttackState;
                 animator.speed = pace * (attacking ? AttackSpeed : walkRate);
@@ -537,7 +561,7 @@ namespace CodingGame.Defense
                 hoverTime += delta;
                 var at = hover.localPosition; at.y = hoverY + HoverHeight * Mathf.Sin(hoverTime * HoverHz * 2 * Mathf.PI); hover.localPosition = at;
             }
-            beamTime -= delta; flash -= delta;
+            beamTime -= delta; flash -= delta; headSlide = Mathf.Max(0, headSlide - delta / HeadSlideSeconds);
             if (beamTime <= 0) beam.enabled = false;
         }
         // A wave ending mid-spin would leave the model turned: the clock stops with the wave, so put it back at its facing.
@@ -552,13 +576,14 @@ namespace CodingGame.Defense
         {
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
-            if (holdRing) { holdRing.gameObject.SetActive(false); knockLabel.enabled = false; head.localPosition = headRest; knocked = false; }
-            if (shield) { shieldShown = 0; shield.gameObject.SetActive(false); }
+            if (knockLabel) { knockLabel.enabled = false; head.localPosition = headRest; knocked = false; }
             healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }
             // An enemy's view (the battle's pool): the next one is unborn, without the last one's shield, marker, mirror or tint.
             bornAt = -1; landed = false; popScale = 1; shape = Vector3.one; sinceCast = float.PositiveInfinity; flash = 0; walkRate = 1;
-            part = -1; ShowsHealth = true; shownTint = new Color(-1, -1, -1, -1);
+            part = -1; ShowsHealth = true; car = -1; route = null; headSlide = 0; wasFront = false;
+            shownTint = new Color(-1, -1, -1, -1);
+            if (train) { train.ResetQueue(); train.transform.localScale = trainScale; for (int i = 0; i < faceRest.Length; i++) train.faces[i].transform.localPosition = faceRest[i]; }
             if (bubble) bubble.SetActive(false);
             if (marker) { marker.SetActive(false); segmentCount.enabled = false; }
             if (mirror) mirror.SetActive(false);

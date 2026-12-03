@@ -35,7 +35,7 @@ namespace CodingGame.Defense.Editor
             LogoPrefab = TitleFolder + "/TitleLogoUI.prefab", MenuPrefab = TitleFolder + "/TitleMenuUI.prefab", SkipPrefab = TitleFolder + "/TitleSkipUI.prefab";
         // In drawing order (the Esc menu after them).
         public static readonly string[] StageMapModules = { CardsPrefab, LocksPrefab, SealsPrefab, HintPrefab, DevPrefab, GuidePrefab };
-        public static readonly string[] TitleModules = { BattlefieldPrefab, LogoPrefab, MenuPrefab, SplashPrefab, SkipPrefab };
+        public static readonly string[] TitleModules = { BattlefieldPrefab, LogoPrefab, MenuPrefab, SplashPrefab, SkipPrefab, TitleExperienceModule.Prefab };
         const string OldGuide = "Assets/!_Project/Resources/UI/GuideDialogue.prefab", LockOpen = "Assets/ThirdParty/Kenney/BoardGameIcons/lock_open.png";
 
         public static void BuildAll()
