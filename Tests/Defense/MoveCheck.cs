@@ -41,12 +41,6 @@ static class MoveCheck
 
         play.Start();
         Assert(!play.MoveRobot(bot.Id, new Vector2(-6, 6), out error) && error == "로봇 이동은 웨이브 준비 중에만 가능합니다.", "no move during a wave");
-        for (int i = 0; i < 300; i++) play.Advance(1.0 / 30);
-
-        var replay = new DefenseSimulation(Setup(2));
-        Assert(PlayLog.Replay(replay, play.Inputs, play.Inputs.Count, play.Ticks) == null && PlayLog.Digest(replay) == PlayLog.Digest(play),
-            "a log with moves replays to the same session:\n" + PlayLog.Digest(replay) + "\n" + PlayLog.Digest(play));
-        Assert(replay.FindRobot(bot.Id).Position == new Vector2(-8, 6) && replay.FindRobot(tank.Id).Position == new Vector2(3, -4), "the replay's robots stand where they were moved");
 
         // Recall's gate: Stage 1's first waves keep both locked.
         var first = new DefenseSimulation(Setup(1));

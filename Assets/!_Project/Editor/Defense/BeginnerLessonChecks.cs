@@ -153,16 +153,18 @@ namespace CodingGame.Defense.Editor
             DevTest.JumpTutorial(4, 0);
         }
 
-        // The play cache (Resources/Dev/PlayCache_N.json, what the F1 panel's 캐싱 불러오기 and jumps replay) is made from this
-        // ideal play alone: the level-0 lesson run as a player takes it, recorded and, once it passes, written over that
-        // stage's file (a run that fails writes nothing). Tools/Develop/캐시 제작 and Tools/record-play-caches.sh start these;
-        // Defense/PlayCacheCheck says which caches are out of date.
+        // The wave table the developer jumps build from (WaveSetupTable, Resources/Dev/WaveSetups.json) is seeded from this
+        // ideal play: the level-0 lesson run as a player takes it, each wave's 전투 시작 (the battle's checkpoint: robots,
+        // code, board, coins) taken and, once the run passes, written over that stage's rows (a run that fails writes
+        // nothing). After that the table is plain data; redo it only to start over from the lessons. WaveSetupCheck checks it.
         const string Record = "CodingGame.BeginnerLessons.Record", RecordNext = "CodingGame.BeginnerLessons.RecordNext";
         static readonly Action[] StageRuns = { RunAllFive, RunStageTwo, RunStageThree, RunStageFour };
+        static readonly System.Collections.Generic.Dictionary<string, WaveSetup> recorded = new System.Collections.Generic.Dictionary<string, WaveSetup>();
         public static void RecordStage1Cache() => RecordFrom("1");
         public static void RecordStage2Cache() => RecordFrom("2");
         public static void RecordStage3Cache() => RecordFrom("3");
         public static void RecordStage4Cache() => RecordFrom("4");
+        [MenuItem("Tools/Develop/캐시 표 다시 만들기 (1 → 4스테이지)")]
         public static void RecordAllCaches() => RecordFrom("1234");
         // queue: the stages to record, one after the other in this editor (batchmode too); a failed run ends the queue.
         public static void RecordFrom(string queue)
@@ -170,11 +172,23 @@ namespace CodingGame.Defense.Editor
             string level = Environment.GetEnvironmentVariable("LESSON_LEVEL");
             if (!string.IsNullOrEmpty(level) && level != "0") throw new InvalidOperationException("The cache is the ideal play: LESSON_LEVEL must be 0 or unset, not " + level);
             StageRuns[queue[0] - '1']();
-            SessionState.SetBool(Record, true);
+            SessionState.SetBool(Record, true); recorded.Clear();
             SessionState.SetString(RecordNext, queue.Substring(1)); // taken up when this run ends (End)
         }
 
         static void Log(string value) => File.AppendAllText(LogPath, value + "\n");
+        // A passed run's rows replace their stages' rows; a failed run keeps every wave start it reached (rows are taken at 전투 시작).
+        static string WriteTable(bool passed)
+        {
+            int Stage(WaveSetup row) => int.Parse(row.id.Split('-')[0]);
+            int Wave(WaveSetup row) => int.Parse(row.id.Split('-')[1]);
+            var table = File.Exists(WaveSetupTable.File) ? JsonUtility.FromJson<WaveSetupTable>(File.ReadAllText(WaveSetupTable.File)) : new WaveSetupTable();
+            var stages = recorded.Values.Select(Stage).Distinct().ToArray();
+            table.waves = table.waves.Where(row => passed ? !stages.Contains(Stage(row)) : !recorded.ContainsKey(row.id)).Concat(recorded.Values).OrderBy(Stage).ThenBy(Wave).ToArray();
+            File.WriteAllText(WaveSetupTable.File, JsonUtility.ToJson(table, true));
+            AssetDatabase.Refresh();
+            return string.Join(", ", recorded.Keys.OrderBy(k => k));
+        }
         // What each tank did this wave: enemies its shield stopped, times its guard broke, where it stands.
         static string Tanks(DefenseSimulation sim) => string.Concat(sim.Robots.Where(r => r.Spec.role == RobotRole.Tank)
             .Select(t => $" tank held={t.HeldThisWave} knocked={t.KnockedThisWave} at={t.Position.X:0.0},{t.Position.Y:0.0}"));
@@ -216,8 +230,7 @@ namespace CodingGame.Defense.Editor
             if (recorded)
             {
                 SessionState.SetBool(Record, false);
-                var recording = DefenseBattle.StopRecording();
-                if (result.StartsWith("PASS")) Log("PLAY CACHE " + PlayCacheStore.Write(recording).Replace("\n", "; "));
+                if (BeginnerLessonChecks.recorded.Count > 0) Log("WAVE TABLE " + WriteTable(result.StartsWith("PASS")));
             }
             if (result.StartsWith("FAIL")) Debug.LogError(result); else Debug.Log(result);
             if (recorded && result.StartsWith("PASS") && next != "") // the next stage, from Edit mode (EnteredEditMode above)
@@ -234,7 +247,7 @@ namespace CodingGame.Defense.Editor
             next = now + .4;
             var battle = DevTest.Battle; var sim = DevTest.Sim; var director = battle.Tutorial;
             if (!director.EditorSynced) return;
-            if (SessionState.GetBool(Record, false) && DefenseBattle.Recording == null) DefenseBattle.StartRecording();
+            if (SessionState.GetBool(Record, false) && sim.Checkpoint != null) recorded[sim.Checkpoint.Stage + "-" + (sim.Checkpoint.Wave + 1)] = WaveSetup.From(sim.Checkpoint);
             if (sim.Phase == BattlePhase.Running && !director.DialogueView.IsVisible)
                 foreach (var robot in sim.Robots.ToArray())
                     if (robot.Program != null && !robot.Program.Running &&

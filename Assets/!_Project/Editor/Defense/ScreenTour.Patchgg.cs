@@ -135,8 +135,8 @@ namespace CodingGame.Defense.Editor
         // Where on the workshop desk the laptop (as WorkshopProps.Build stands it) costs the fewest placement cells: the 1-unit
         // grid BeginnerLessonChecks.PlaceBest picks robots from, each cell counted when a robot could stand there before and
         // the laptop's box refuses it. The laptop must lie on the desk off the road, clear of every prop, in the home view
-        // above the deck, and away from where lessons and checks stand robots: the cached plays' placements
-        // (Resources/Dev/PlayCache_N), the lessons' robot by the road (DefenseBattle.PlaceLessonRobot: 8 to 20 along, 2 to
+        // above the deck, and away from where lessons and checks stand robots: the wave table's placements
+        // (Resources/Dev/WaveSetups.json), the lessons' robot by the road (DefenseBattle.PlaceLessonRobot: 8 to 20 along, 2 to
         // 2.8 off) and each robot's five best cells by PlaceBest's score on an empty field.
         static IEnumerator LaptopSpots()
         {
@@ -163,11 +163,8 @@ namespace CodingGame.Defense.Editor
 
             // Where robots stand in lessons and checks.
             var kept = new List<Point>();
-            foreach (int stage in new[] { 2, 3, 4 })
-                if (Resources.Load<TextAsset>(DefenseBattle.PlayCachePath(stage)) is TextAsset text)
-                    foreach (var run in JsonUtility.FromJson<PlayCacheFile>(text.text).runs)
-                        foreach (var input in run.inputs ?? new PlayInput[0])
-                            if (input.kind == "place" || input.kind == "move") kept.Add(new Point(input.x, input.y));
+            foreach (var row in DefenseBattle.LoadWaveTable().waves.Where(row => !row.id.StartsWith("1-")))
+                foreach (var robot in row.robots) kept.Add(new Point(robot.x, robot.y));
             int cached = kept.Count;
             var along = typeof(DefenseBattle).GetMethod("Along", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             foreach (var road in setup.Routes)
