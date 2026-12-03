@@ -22,8 +22,8 @@ namespace CodingGame.Defense.Editor
         public const string Folder = "Assets/!_Project/Resources/Models/Stage01_Prop/Polyfork/";
         public const string Laptop = "Laptop (Polyfork)", Pencil = "Pencil (Polyfork)";
         // Map local, on the desk top, turned to the camera, ×9 as tried.
-        public static readonly Vector3 LaptopSpot = new Vector3(-3.5f, .025f, -7.5f);
-        public const float LaptopYaw = 180, LaptopScale = 9;
+        public static readonly Vector3 LaptopSpot = new Vector3(16.66f, .025f, -6.41f); // the user's spot (2026-12-03), not the cheapest one
+        public const float LaptopYaw = -163.229f, LaptopScale = 9;
         public static readonly Vector2 Memo = new Vector2(19.12f, -7.03f);
 
         public static void Build()
