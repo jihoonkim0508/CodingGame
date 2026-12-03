@@ -2,7 +2,7 @@ Balance and run tools of the 2026-12-01 stage rework (5 / 7 / 7 / 10 waves). The
 
   balance.py         the monster rows (S-W, kind, count, delay, interval, health, speed, boss) of every wave in the game's real
                      numbers; write_balance.py . balance.py rewrites GameData/Balance.md's monster table and Award.md's coin table.
-  runs.sh <method>   runs BeginnerLessonChecks.<method> headless one after another (RunStageTwo, RecordStageFourForCheck ...) and
+  runs.sh <method>   runs BeginnerLessonChecks.<method> headless one after another (RunStageTwo, RecordStage4Cache ...) and
                      keeps TestResults/Editor/<method>.log; the worktree path in it is this worktree's.
 
 Tuning loop: edit balance.py, run write_balance.py, then

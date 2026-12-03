@@ -54,17 +54,11 @@ static class PlayLogCheck
         var direct = Over(play.Checkpoint); var saved = Over(PlayLog.Load(PlayLog.Save(play.Checkpoint), Setup()));
         Assert(PlayLog.Digest(direct) == PlayLog.Digest(saved) && saved.Inputs.Count == 0, "a saved wave start restores as the checkpoint does, with nothing in the log:\n" + PlayLog.Digest(direct) + "\n" + PlayLog.Digest(saved));
 
-        // A file recorded again in part keeps the steps the new recording did not reach, each replaying its own run.
-        PlayStep Step(string id, int run, int input) => new PlayStep { id = id, replay = new PlayReplay { run = run, input = input } };
-        PlayRun Run(int inputs) => new PlayRun { inputs = new PlayInput[inputs] };
-        var old = new PlayCacheFile { fingerprint = "a", steps = new[] { Step("1-1.A01", 0, 1), Step("1-1.E07", 1, 5), Step("1-3.B01", 1, 9) }, runs = new[] { Run(1), Run(9) } };
-        var again = new PlayCacheFile { fingerprint = "a", steps = new[] { Step("1-3.B01", 0, 3) }, runs = new[] { Run(3) } };
-        var merged = PlayLog.Merge(old, again);
-        Assert(string.Join(" ", merged.steps.Select(s => s.id)) == "1-1.A01 1-1.E07 1-3.B01" && merged.runs.Length == 3 &&
-            merged.steps.All(s => merged.runs[s.replay.run].inputs.Length >= s.replay.input) && merged.runs[merged.steps[2].replay.run].inputs.Length == 3,
-            "a merge keeps the old steps with their runs and takes the new one: " + string.Join(", ", merged.steps.Select(s => s.id + "@" + s.replay.run)));
-        // Other data does not drop the old steps: a jump checks its own replay.
-        Assert(PlayLog.Merge(new PlayCacheFile { fingerprint = "b", steps = old.steps, runs = old.runs }, again).steps.Length == 3, "a file from other data is merged too");
+        // A later step of the same run goes on from where the earlier one left the session (CacheStale checks every mark of a run in one pass).
+        var stepwise = new DefenseSimulation(Setup());
+        int middle = atReward / 2;
+        Assert(PlayLog.Replay(stepwise, play.Inputs, middle, play.Inputs[middle].tick) == null && PlayLog.Replay(stepwise, play.Inputs, atReward, rewardTick, middle) == null &&
+            PlayLog.Digest(stepwise) == rewardState, "a replay taken up from an earlier step ends where one from the start does:\n" + PlayLog.Digest(stepwise) + "\n" + rewardState);
         Console.WriteLine("Play log checks passed");
     }
 }

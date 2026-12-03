@@ -31,6 +31,9 @@ namespace CodingGame.Defense.Editor
             EditorApplication.update += Tick;
             EditorApplication.playModeStateChanged += state => {
                 if (state == PlayModeStateChange.ExitingPlayMode && SessionState.GetBool(Running, false)) End("INTERRUPTED: left Play mode");
+                // 전체 제작: the next stage of the queue starts once the editor is out of Play mode again.
+                if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetString(RecordNext, "") is string next && next != "")
+                { SessionState.EraseString(RecordNext); EditorApplication.delayCall += () => RecordFrom(next); }
                 // Play resets the session's progress (StageProgress): the experience the run is for goes back in before the lesson begins.
                 if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Running, false))
                     StageMap.StageProgress.SetExperience(SessionState.GetInt(Level, 0), SessionState.GetBool(LevelBlock, false));
@@ -150,14 +153,26 @@ namespace CodingGame.Defense.Editor
             DevTest.JumpTutorial(4, 0);
         }
 
-        // The play cache's checks (Tests/Unity/BattleAuditCheck J1-J4): the run records as a person's play would
-        // (Tools/Develop/캐시 제작) and, once it passes, writes its files to CheckCache instead of Resources/Dev.
-        const string Record = "CodingGame.BeginnerLessons.Record";
-        public const string CheckCache = "TestResults/Editor/PlayCacheCheck";
-        public static void RecordAllFiveForCheck() { RunAllFive(); SessionState.SetBool(Record, true); }
-        public static void RecordStageTwoForCheck() { RunStageTwo(); SessionState.SetBool(Record, true); }
-        public static void RecordStageThreeForCheck() { RunStageThree(); SessionState.SetBool(Record, true); }
-        public static void RecordStageFourForCheck() { RunStageFour(); SessionState.SetBool(Record, true); }
+        // The play cache (Resources/Dev/PlayCache_N.json, what the F1 panel's 캐싱 불러오기 and jumps replay) is made from this
+        // ideal play alone: the level-0 lesson run as a player takes it, recorded and, once it passes, written over that
+        // stage's file (a run that fails writes nothing). Tools/Develop/캐시 제작 and Tools/record-play-caches.sh start these;
+        // Defense/PlayCacheCheck says which caches are out of date.
+        const string Record = "CodingGame.BeginnerLessons.Record", RecordNext = "CodingGame.BeginnerLessons.RecordNext";
+        static readonly Action[] StageRuns = { RunAllFive, RunStageTwo, RunStageThree, RunStageFour };
+        public static void RecordStage1Cache() => RecordFrom("1");
+        public static void RecordStage2Cache() => RecordFrom("2");
+        public static void RecordStage3Cache() => RecordFrom("3");
+        public static void RecordStage4Cache() => RecordFrom("4");
+        public static void RecordAllCaches() => RecordFrom("1234");
+        // queue: the stages to record, one after the other in this editor (batchmode too); a failed run ends the queue.
+        public static void RecordFrom(string queue)
+        {
+            string level = Environment.GetEnvironmentVariable("LESSON_LEVEL");
+            if (!string.IsNullOrEmpty(level) && level != "0") throw new InvalidOperationException("The cache is the ideal play: LESSON_LEVEL must be 0 or unset, not " + level);
+            StageRuns[queue[0] - '1']();
+            SessionState.SetBool(Record, true);
+            SessionState.SetString(RecordNext, queue.Substring(1)); // taken up when this run ends (End)
+        }
 
         static void Log(string value) => File.AppendAllText(LogPath, value + "\n");
         // What each tank did this wave: enemies its shield stopped, times its guard broke, where it stands.
@@ -196,13 +211,17 @@ namespace CodingGame.Defense.Editor
         static void End(string result)
         {
             Log(result); SessionState.SetBool(Running, false); Time.timeScale = 1; SessionState.EraseInt(Level); SessionState.EraseBool(LevelBlock);
-            if (SessionState.GetBool(Record, false))
+            bool recorded = SessionState.GetBool(Record, false);
+            string next = SessionState.GetString(RecordNext, ""); SessionState.EraseString(RecordNext);
+            if (recorded)
             {
                 SessionState.SetBool(Record, false);
                 var recording = DefenseBattle.StopRecording();
-                if (result.StartsWith("PASS")) Log("PLAY CACHE " + PlayCacheWindow.Write(recording, CheckCache).Replace("\n", "; "));
+                if (result.StartsWith("PASS")) Log("PLAY CACHE " + PlayCacheStore.Write(recording).Replace("\n", "; "));
             }
             if (result.StartsWith("FAIL")) Debug.LogError(result); else Debug.Log(result);
+            if (recorded && result.StartsWith("PASS") && next != "") // the next stage, from Edit mode (EnteredEditMode above)
+            { SessionState.SetString(RecordNext, next); EditorApplication.isPlaying = false; return; }
             // A batchmode run (a worktree without the open editor) ends with the result.
             if (Application.isBatchMode) EditorApplication.Exit(result.StartsWith("PASS") ? 0 : 1); // INTERRUPTED is not a pass
         }

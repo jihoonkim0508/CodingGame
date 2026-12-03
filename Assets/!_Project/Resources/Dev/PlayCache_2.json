@@ -1,919 +1,11 @@
 {
-    "fingerprint": "ea4b90d7b05507fc",
-    "recordedAt": "2026-12-02 02:52:58",
+    "fingerprint": "17cfde580efb1e3e",
+    "recordedAt": "2026-12-03 14:45:42",
     "stage": 2,
     "steps": [
         {
-            "id": "2-1.D01",
-            "recordedAt": "2026-12-01 20:50:32",
-            "stage": 2,
-            "wave": 1,
-            "phase": "Ready",
-            "coins": 100,
-            "core": 12,
-            "kills": 0,
-            "leaks": 0,
-            "enemies": 0,
-            "inventory": [
-                {
-                    "kind": "While",
-                    "count": 2
-                },
-                {
-                    "kind": "NearestEnemy",
-                    "count": 1
-                },
-                {
-                    "kind": "DeclareVariable",
-                    "count": 1
-                },
-                {
-                    "kind": "Variable",
-                    "count": 1
-                },
-                {
-                    "kind": "Slash",
-                    "count": 1
-                },
-                {
-                    "kind": "Shot",
-                    "count": 1
-                }
-            ],
-            "robotStock": [
-                {
-                    "kind": "Melee",
-                    "count": 0
-                },
-                {
-                    "kind": "Ranged",
-                    "count": 0
-                }
-            ],
-            "robots": [
-                {
-                    "id": 1,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "robot_1",
-                    "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                },
-                {
-                    "id": 2,
-                    "definition": 0,
-                    "role": "Melee",
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "warrior_2",
-                    "source": "def warrior_2():\n    while True:\n        slash()\n",
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ]
-                }
-            ],
-            "ui": {
-                "selected": 2,
-                "editing": 0,
-                "draftName": "",
-                "draft": [],
-                "inventory": false,
-                "paused": false,
-                "reward": false
-            },
-            "signals": [
-                "ProgramApplied",
-                "EditorOpened",
-                "CodeLinePlaced",
-                "SlotFilled",
-                "ProgramMatches",
-                "PreviewHit",
-                "EditorClosed",
-                "PreviewSingleHit"
-            ],
-            "completed": [
-                "A04",
-                "A05",
-                "B01",
-                "B02",
-                "B03",
-                "B05",
-                "B06",
-                "B07",
-                "C02",
-                "C02a",
-                "C04",
-                "C05",
-                "C06",
-                "C07",
-                "C08"
-            ],
-            "launched": [
-                "2-1"
-            ],
-            "replay": {
-                "run": 0,
-                "input": 16,
-                "tick": 0,
-                "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 2, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
-            }
-        },
-        {
-            "id": "2-2.A01",
-            "recordedAt": "2026-12-01 20:50:44",
-            "stage": 2,
-            "wave": 2,
-            "phase": "Ready",
-            "coins": 140,
-            "core": 12,
-            "kills": 8,
-            "leaks": 0,
-            "enemies": 0,
-            "inventory": [
-                {
-                    "kind": "While",
-                    "count": 2
-                },
-                {
-                    "kind": "NearestEnemy",
-                    "count": 1
-                },
-                {
-                    "kind": "DeclareVariable",
-                    "count": 1
-                },
-                {
-                    "kind": "Variable",
-                    "count": 1
-                },
-                {
-                    "kind": "Slash",
-                    "count": 1
-                },
-                {
-                    "kind": "Shot",
-                    "count": 1
-                }
-            ],
-            "robotStock": [
-                {
-                    "kind": "Melee",
-                    "count": 0
-                },
-                {
-                    "kind": "Ranged",
-                    "count": 0
-                }
-            ],
-            "robots": [
-                {
-                    "id": 1,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_1",
-                    "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                },
-                {
-                    "id": 2,
-                    "definition": 0,
-                    "role": "Melee",
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_2",
-                    "source": "def code_2():\n    while True:\n        slash()\n",
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ]
-                }
-            ],
-            "ui": {
-                "selected": 0,
-                "editing": 0,
-                "draftName": "",
-                "draft": [],
-                "inventory": false,
-                "paused": false,
-                "reward": false
-            },
-            "signals": [],
-            "completed": [],
-            "launched": [
-                "2-1",
-                "2-2"
-            ],
-            "replay": {
-                "run": 0,
-                "input": 20,
-                "tick": 1555,
-                "digest": "tick 1555 stage 2 wave 2 Ready core 12 coins 140 kills 8 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 2, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
-            }
-        },
-        {
-            "id": "2-4.A01",
-            "recordedAt": "2026-12-01 20:51:36",
-            "stage": 2,
-            "wave": 4,
-            "phase": "Ready",
-            "coins": 235,
-            "core": 12,
-            "kills": 27,
-            "leaks": 0,
-            "enemies": 0,
-            "inventory": [
-                {
-                    "kind": "While",
-                    "count": 2
-                },
-                {
-                    "kind": "If",
-                    "count": 1
-                },
-                {
-                    "kind": "NearestEnemy",
-                    "count": 1
-                },
-                {
-                    "kind": "Comparison",
-                    "count": 1
-                },
-                {
-                    "kind": "DeclareVariable",
-                    "count": 1
-                },
-                {
-                    "kind": "Variable",
-                    "count": 1
-                },
-                {
-                    "kind": "Slash",
-                    "count": 1
-                },
-                {
-                    "kind": "Shot",
-                    "count": 1
-                },
-                {
-                    "kind": "MyAttackRange",
-                    "count": 1
-                },
-                {
-                    "kind": "MyPos",
-                    "count": 1
-                }
-            ],
-            "robotStock": [
-                {
-                    "kind": "Melee",
-                    "count": 0
-                },
-                {
-                    "kind": "Ranged",
-                    "count": 0
-                },
-                {
-                    "kind": "Tank",
-                    "count": 1
-                }
-            ],
-            "robots": [
-                {
-                    "id": 1,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_1",
-                    "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                },
-                {
-                    "id": 2,
-                    "definition": 0,
-                    "role": "Melee",
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_2",
-                    "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ]
-                }
-            ],
-            "ui": {
-                "selected": 0,
-                "editing": 0,
-                "draftName": "",
-                "draft": [],
-                "inventory": false,
-                "paused": false,
-                "reward": false
-            },
-            "signals": [],
-            "completed": [],
-            "launched": [
-                "2-1",
-                "2-2",
-                "2-3",
-                "2-4"
-            ],
-            "replay": {
-                "run": 0,
-                "input": 43,
-                "tick": 5338,
-                "digest": "tick 5338 stage 2 wave 4 Ready core 12 coins 235 kills 27 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 2, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0, Tank 1"
-            }
-        },
-        {
-            "id": "2-5.A01",
-            "recordedAt": "2026-12-01 20:51:48",
-            "stage": 2,
-            "wave": 5,
-            "phase": "Ready",
-            "coins": 285,
-            "core": 12,
-            "kills": 37,
-            "leaks": 0,
-            "enemies": 0,
-            "inventory": [
-                {
-                    "kind": "While",
-                    "count": 2
-                },
-                {
-                    "kind": "If",
-                    "count": 1
-                },
-                {
-                    "kind": "NearestEnemy",
-                    "count": 1
-                },
-                {
-                    "kind": "Comparison",
-                    "count": 1
-                },
-                {
-                    "kind": "DeclareVariable",
-                    "count": 1
-                },
-                {
-                    "kind": "Variable",
-                    "count": 1
-                },
-                {
-                    "kind": "Slash",
-                    "count": 1
-                },
-                {
-                    "kind": "Shot",
-                    "count": 1
-                },
-                {
-                    "kind": "MyAttackRange",
-                    "count": 1
-                },
-                {
-                    "kind": "MyPos",
-                    "count": 1
-                },
-                {
-                    "kind": "IsDead",
-                    "count": 1
-                },
-                {
-                    "kind": "WhileCondition",
-                    "count": 1
-                },
-                {
-                    "kind": "Not",
-                    "count": 1
-                }
-            ],
-            "robotStock": [
-                {
-                    "kind": "Melee",
-                    "count": 0
-                },
-                {
-                    "kind": "Ranged",
-                    "count": 0
-                },
-                {
-                    "kind": "Tank",
-                    "count": 0
-                }
-            ],
-            "robots": [
-                {
-                    "id": 1,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_1",
-                    "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                },
-                {
-                    "id": 2,
-                    "definition": 0,
-                    "role": "Melee",
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_2",
-                    "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ]
-                },
-                {
-                    "id": 81,
-                    "definition": 2,
-                    "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "",
-                    "source": "",
-                    "code": []
-                }
-            ],
-            "ui": {
-                "selected": 0,
-                "editing": 0,
-                "draftName": "",
-                "draft": [],
-                "inventory": false,
-                "paused": false,
-                "reward": false
-            },
-            "signals": [],
-            "completed": [],
-            "launched": [
-                "2-1",
-                "2-2",
-                "2-3",
-                "2-4",
-                "2-5"
-            ],
-            "replay": {
-                "run": 0,
-                "input": 48,
-                "tick": 6820,
-                "digest": "tick 6820 stage 2 wave 5 Ready core 12 coins 285 kills 37 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 2, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
-            }
-        },
-        {
-            "id": "2-6.A01",
-            "recordedAt": "2026-12-01 20:52:26",
-            "stage": 2,
-            "wave": 6,
-            "phase": "Ready",
-            "coins": 315,
-            "core": 11,
-            "kills": 43,
-            "leaks": 1,
-            "enemies": 0,
-            "inventory": [
-                {
-                    "kind": "While",
-                    "count": 2
-                },
-                {
-                    "kind": "If",
-                    "count": 1
-                },
-                {
-                    "kind": "NearestEnemy",
-                    "count": 1
-                },
-                {
-                    "kind": "Comparison",
-                    "count": 1
-                },
-                {
-                    "kind": "DeclareVariable",
-                    "count": 1
-                },
-                {
-                    "kind": "Variable",
-                    "count": 1
-                },
-                {
-                    "kind": "Slash",
-                    "count": 1
-                },
-                {
-                    "kind": "Shot",
-                    "count": 1
-                },
-                {
-                    "kind": "MyAttackRange",
-                    "count": 1
-                },
-                {
-                    "kind": "MyPos",
-                    "count": 1
-                },
-                {
-                    "kind": "IsDead",
-                    "count": 1
-                },
-                {
-                    "kind": "WhileCondition",
-                    "count": 1
-                },
-                {
-                    "kind": "Not",
-                    "count": 1
-                }
-            ],
-            "robotStock": [
-                {
-                    "kind": "Melee",
-                    "count": 0
-                },
-                {
-                    "kind": "Ranged",
-                    "count": 1
-                },
-                {
-                    "kind": "Tank",
-                    "count": 0
-                }
-            ],
-            "robots": [
-                {
-                    "id": 1,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_1",
-                    "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                },
-                {
-                    "id": 2,
-                    "definition": 0,
-                    "role": "Melee",
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_2",
-                    "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ]
-                },
-                {
-                    "id": 81,
-                    "definition": 2,
-                    "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "",
-                    "source": "",
-                    "code": []
-                }
-            ],
-            "ui": {
-                "selected": 0,
-                "editing": 0,
-                "draftName": "",
-                "draft": [],
-                "inventory": false,
-                "paused": false,
-                "reward": false
-            },
-            "signals": [],
-            "completed": [],
-            "launched": [
-                "2-1",
-                "2-2",
-                "2-3",
-                "2-4",
-                "2-5",
-                "2-6"
-            ],
-            "replay": {
-                "run": 0,
-                "input": 64,
-                "tick": 9287,
-                "digest": "tick 9287 stage 2 wave 6 Ready core 11 coins 315 kills 43 leaks 1 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 2, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 1, Tank 0"
-            }
-        },
-        {
-            "id": "2-7.A01",
-            "recordedAt": "2026-12-01 20:52:46",
-            "stage": 2,
-            "wave": 7,
-            "phase": "Ready",
-            "coins": 385,
-            "core": 9,
-            "kills": 57,
-            "leaks": 3,
-            "enemies": 0,
-            "inventory": [
-                {
-                    "kind": "While",
-                    "count": 2
-                },
-                {
-                    "kind": "If",
-                    "count": 1
-                },
-                {
-                    "kind": "NearestEnemy",
-                    "count": 1
-                },
-                {
-                    "kind": "Comparison",
-                    "count": 1
-                },
-                {
-                    "kind": "DeclareVariable",
-                    "count": 1
-                },
-                {
-                    "kind": "Variable",
-                    "count": 1
-                },
-                {
-                    "kind": "Slash",
-                    "count": 1
-                },
-                {
-                    "kind": "Shot",
-                    "count": 1
-                },
-                {
-                    "kind": "MyAttackRange",
-                    "count": 1
-                },
-                {
-                    "kind": "MyPos",
-                    "count": 1
-                },
-                {
-                    "kind": "IsDead",
-                    "count": 1
-                },
-                {
-                    "kind": "WhileCondition",
-                    "count": 1
-                },
-                {
-                    "kind": "Not",
-                    "count": 1
-                }
-            ],
-            "robotStock": [
-                {
-                    "kind": "Melee",
-                    "count": 1
-                },
-                {
-                    "kind": "Ranged",
-                    "count": 0
-                },
-                {
-                    "kind": "Tank",
-                    "count": 0
-                }
-            ],
-            "robots": [
-                {
-                    "id": 1,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_1",
-                    "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                },
-                {
-                    "id": 2,
-                    "definition": 0,
-                    "role": "Melee",
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_2",
-                    "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ]
-                },
-                {
-                    "id": 81,
-                    "definition": 2,
-                    "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "",
-                    "source": "",
-                    "code": []
-                },
-                {
-                    "id": 133,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": 0.6999988555908203,
-                    "y": 1.8999996185302735,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_133",
-                    "source": "def code_133():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                }
-            ],
-            "ui": {
-                "selected": 0,
-                "editing": 0,
-                "draftName": "",
-                "draft": [],
-                "inventory": false,
-                "paused": false,
-                "reward": false
-            },
-            "signals": [],
-            "completed": [],
-            "launched": [
-                "2-1",
-                "2-2",
-                "2-3",
-                "2-4",
-                "2-5",
-                "2-6",
-                "2-7"
-            ],
-            "replay": {
-                "run": 0,
-                "input": 70,
-                "tick": 12074,
-                "digest": "tick 12074 stage 2 wave 7 Ready core 9 coins 385 kills 57 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:2@-6.300001,-0.100000381 L1 , 133:1@0.699998856,1.89999962 L1 def code_133():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n | enemies  | blocks While 2, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
-            }
-        },
-        {
             "id": "2-1",
-            "recordedAt": "2026-12-02 02:50:00",
+            "recordedAt": "2026-12-03 14:42:42",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -987,7 +79,7 @@
             "completed": [],
             "launched": [],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 1,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1  | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -995,7 +87,7 @@
         },
         {
             "id": "2-1.A04",
-            "recordedAt": "2026-12-02 02:50:00",
+            "recordedAt": "2026-12-03 14:42:42",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1071,7 +163,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 1,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1  | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1079,7 +171,7 @@
         },
         {
             "id": "2-1.A05",
-            "recordedAt": "2026-12-02 02:50:01",
+            "recordedAt": "2026-12-03 14:42:43",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1157,7 +249,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 1,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1  | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1165,7 +257,7 @@
         },
         {
             "id": "2-1.B01",
-            "recordedAt": "2026-12-02 02:50:02",
+            "recordedAt": "2026-12-03 14:42:44",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1247,7 +339,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 3,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1255,7 +347,7 @@
         },
         {
             "id": "2-1.B02",
-            "recordedAt": "2026-12-02 02:50:03",
+            "recordedAt": "2026-12-03 14:42:45",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1343,7 +435,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 4,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1351,7 +443,7 @@
         },
         {
             "id": "2-1.B03",
-            "recordedAt": "2026-12-02 02:50:04",
+            "recordedAt": "2026-12-03 14:42:45",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1440,7 +532,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 5,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1448,7 +540,7 @@
         },
         {
             "id": "2-1.B04",
-            "recordedAt": "2026-12-02 02:50:04",
+            "recordedAt": "2026-12-03 14:42:46",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1543,7 +635,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 6,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1551,7 +643,7 @@
         },
         {
             "id": "2-1.B05",
-            "recordedAt": "2026-12-02 02:50:05",
+            "recordedAt": "2026-12-03 14:42:47",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1646,7 +738,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 6,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1654,7 +746,7 @@
         },
         {
             "id": "2-1.B06",
-            "recordedAt": "2026-12-02 02:50:06",
+            "recordedAt": "2026-12-03 14:42:48",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1748,7 +840,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 7,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1756,7 +848,7 @@
         },
         {
             "id": "2-1.B07",
-            "recordedAt": "2026-12-02 02:50:07",
+            "recordedAt": "2026-12-03 14:42:49",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1851,7 +943,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 8,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1859,7 +951,7 @@
         },
         {
             "id": "2-1.C02",
-            "recordedAt": "2026-12-02 02:50:08",
+            "recordedAt": "2026-12-03 14:42:49",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1962,7 +1054,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 9,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -1970,7 +1062,7 @@
         },
         {
             "id": "2-1.C02a",
-            "recordedAt": "2026-12-02 02:50:10",
+            "recordedAt": "2026-12-03 14:42:52",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2075,7 +1167,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 9,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -2083,7 +1175,7 @@
         },
         {
             "id": "2-1.C03",
-            "recordedAt": "2026-12-02 02:50:11",
+            "recordedAt": "2026-12-03 14:42:53",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2183,7 +1275,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 9,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 1, Ranged 0"
@@ -2191,7 +1283,7 @@
         },
         {
             "id": "2-1.C04",
-            "recordedAt": "2026-12-02 02:50:12",
+            "recordedAt": "2026-12-03 14:42:53",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2309,7 +1401,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 11,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -2317,7 +1409,7 @@
         },
         {
             "id": "2-1.C05",
-            "recordedAt": "2026-12-02 02:50:13",
+            "recordedAt": "2026-12-03 14:42:54",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2433,7 +1525,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 12,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -2441,7 +1533,7 @@
         },
         {
             "id": "2-1.C06",
-            "recordedAt": "2026-12-02 02:50:14",
+            "recordedAt": "2026-12-03 14:42:55",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2558,7 +1650,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 14,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -2566,7 +1658,7 @@
         },
         {
             "id": "2-1.C07",
-            "recordedAt": "2026-12-02 02:50:14",
+            "recordedAt": "2026-12-03 14:42:56",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2688,7 +1780,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 15,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        pass\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -2696,7 +1788,7 @@
         },
         {
             "id": "2-1.C08",
-            "recordedAt": "2026-12-02 02:50:15",
+            "recordedAt": "2026-12-03 14:42:57",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2821,7 +1913,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 16,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -2829,7 +1921,7 @@
         },
         {
             "id": "2-1.D02",
-            "recordedAt": "2026-12-02 02:50:16",
+            "recordedAt": "2026-12-03 14:42:57",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2953,7 +2045,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 16,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -2961,7 +2053,7 @@
         },
         {
             "id": "2-1.E01",
-            "recordedAt": "2026-12-02 02:50:17",
+            "recordedAt": "2026-12-03 14:42:58",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -3085,7 +2177,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 16,
                 "tick": 0,
                 "digest": "tick 0 stage 2 wave 1 Ready core 12 coins 100 kills 0 leaks 0 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3093,7 +2185,7 @@
         },
         {
             "id": "2-1.E02",
-            "recordedAt": "2026-12-02 02:50:27",
+            "recordedAt": "2026-12-03 14:43:08",
             "stage": 2,
             "wave": 1,
             "phase": "Reward",
@@ -3223,7 +2315,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 19,
                 "tick": 1555,
                 "digest": "tick 1555 stage 2 wave 1 Reward core 12 coins 140 kills 8 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3231,7 +2323,7 @@
         },
         {
             "id": "2-2",
-            "recordedAt": "2026-12-02 02:50:27",
+            "recordedAt": "2026-12-03 14:43:09",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -3347,7 +2439,7 @@
                 "2-1"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 20,
                 "tick": 1555,
                 "digest": "tick 1555 stage 2 wave 2 Ready core 12 coins 140 kills 8 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3355,7 +2447,7 @@
         },
         {
             "id": "2-2.A02",
-            "recordedAt": "2026-12-02 02:50:27",
+            "recordedAt": "2026-12-03 14:43:09",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -3455,7 +2547,7 @@
                 "2-2"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 20,
                 "tick": 1555,
                 "digest": "tick 1555 stage 2 wave 2 Ready core 12 coins 140 kills 8 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3463,7 +2555,7 @@
         },
         {
             "id": "2-2.A03",
-            "recordedAt": "2026-12-02 02:50:28",
+            "recordedAt": "2026-12-03 14:43:09",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -3563,7 +2655,7 @@
                 "2-2"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 20,
                 "tick": 1555,
                 "digest": "tick 1555 stage 2 wave 2 Ready core 12 coins 140 kills 8 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3571,7 +2663,7 @@
         },
         {
             "id": "2-2.A04",
-            "recordedAt": "2026-12-02 02:50:29",
+            "recordedAt": "2026-12-03 14:43:10",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -3671,7 +2763,7 @@
                 "2-2"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 20,
                 "tick": 1555,
                 "digest": "tick 1555 stage 2 wave 2 Ready core 12 coins 140 kills 8 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3679,7 +2771,7 @@
         },
         {
             "id": "2-2.B01",
-            "recordedAt": "2026-12-02 02:50:30",
+            "recordedAt": "2026-12-03 14:43:11",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -3779,7 +2871,7 @@
                 "2-2"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 20,
                 "tick": 1555,
                 "digest": "tick 1555 stage 2 wave 2 Ready core 12 coins 140 kills 8 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3787,7 +2879,7 @@
         },
         {
             "id": "2-2.B02",
-            "recordedAt": "2026-12-02 02:50:39",
+            "recordedAt": "2026-12-03 14:43:20",
             "stage": 2,
             "wave": 2,
             "phase": "Reward",
@@ -3894,7 +2986,7 @@
                 "2-2"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 23,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 2 Reward core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, NearestEnemy 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1 | robot stock Melee 0, Ranged 0"
@@ -3902,7 +2994,7 @@
         },
         {
             "id": "2-3",
-            "recordedAt": "2026-12-02 02:50:39",
+            "recordedAt": "2026-12-03 14:43:21",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4020,7 +3112,7 @@
                 "2-2"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 24,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4028,7 +3120,7 @@
         },
         {
             "id": "2-3.A01",
-            "recordedAt": "2026-12-02 02:50:39",
+            "recordedAt": "2026-12-03 14:43:21",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4145,7 +3237,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 24,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4153,7 +3245,7 @@
         },
         {
             "id": "2-3.A03",
-            "recordedAt": "2026-12-02 02:50:40",
+            "recordedAt": "2026-12-03 14:43:21",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4270,7 +3362,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 24,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4278,7 +3370,7 @@
         },
         {
             "id": "2-3.A04",
-            "recordedAt": "2026-12-02 02:50:41",
+            "recordedAt": "2026-12-03 14:43:22",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4397,7 +3489,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 24,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4405,7 +3497,7 @@
         },
         {
             "id": "2-3.A05",
-            "recordedAt": "2026-12-02 02:50:42",
+            "recordedAt": "2026-12-03 14:43:23",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4531,7 +3623,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 26,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4539,7 +3631,7 @@
         },
         {
             "id": "2-3.B01",
-            "recordedAt": "2026-12-02 02:50:49",
+            "recordedAt": "2026-12-03 14:43:30",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4668,7 +3760,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 28,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4676,7 +3768,7 @@
         },
         {
             "id": "2-3.B02",
-            "recordedAt": "2026-12-02 02:50:49",
+            "recordedAt": "2026-12-03 14:43:30",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4805,7 +3897,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 28,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4813,7 +3905,7 @@
         },
         {
             "id": "2-3.B04",
-            "recordedAt": "2026-12-02 02:50:50",
+            "recordedAt": "2026-12-03 14:43:31",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4944,7 +4036,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 30,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -4952,7 +4044,7 @@
         },
         {
             "id": "2-3.B05",
-            "recordedAt": "2026-12-02 02:50:51",
+            "recordedAt": "2026-12-03 14:43:32",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5083,7 +4175,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 30,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -5091,7 +4183,7 @@
         },
         {
             "id": "2-3.C01",
-            "recordedAt": "2026-12-02 02:50:51",
+            "recordedAt": "2026-12-03 14:43:33",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5222,7 +4314,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 30,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -5230,7 +4322,7 @@
         },
         {
             "id": "2-3.C03",
-            "recordedAt": "2026-12-02 02:50:52",
+            "recordedAt": "2026-12-03 14:43:34",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5361,7 +4453,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 31,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -5369,7 +4461,7 @@
         },
         {
             "id": "2-3.C04",
-            "recordedAt": "2026-12-02 02:50:53",
+            "recordedAt": "2026-12-03 14:43:34",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5504,7 +4596,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 32,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -5512,7 +4604,7 @@
         },
         {
             "id": "2-3.C06",
-            "recordedAt": "2026-12-02 02:50:54",
+            "recordedAt": "2026-12-03 14:43:35",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5649,7 +4741,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 33,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -5657,7 +4749,7 @@
         },
         {
             "id": "2-3.C06a",
-            "recordedAt": "2026-12-02 02:50:55",
+            "recordedAt": "2026-12-03 14:43:36",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5795,7 +4887,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 35,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -5803,7 +4895,7 @@
         },
         {
             "id": "2-3.C07",
-            "recordedAt": "2026-12-02 02:50:56",
+            "recordedAt": "2026-12-03 14:43:37",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5944,7 +5036,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 36,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -5952,7 +5044,7 @@
         },
         {
             "id": "2-3.C09",
-            "recordedAt": "2026-12-02 02:50:57",
+            "recordedAt": "2026-12-03 14:43:38",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -6094,7 +5186,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 37,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -6102,7 +5194,7 @@
         },
         {
             "id": "2-3.C10",
-            "recordedAt": "2026-12-02 02:50:57",
+            "recordedAt": "2026-12-03 14:43:39",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -6255,7 +5347,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 38,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -6263,7 +5355,7 @@
         },
         {
             "id": "2-3.D02",
-            "recordedAt": "2026-12-02 02:50:58",
+            "recordedAt": "2026-12-03 14:43:40",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -6416,7 +5508,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 38,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            pass\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -6424,7 +5516,7 @@
         },
         {
             "id": "2-3.D06",
-            "recordedAt": "2026-12-02 02:50:59",
+            "recordedAt": "2026-12-03 14:43:40",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -6581,7 +5673,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 39,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -6589,7 +5681,7 @@
         },
         {
             "id": "2-3.D07",
-            "recordedAt": "2026-12-02 02:51:03",
+            "recordedAt": "2026-12-03 14:43:44",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -6747,7 +5839,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 39,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -6755,7 +5847,7 @@
         },
         {
             "id": "2-3.D07a",
-            "recordedAt": "2026-12-02 02:51:03",
+            "recordedAt": "2026-12-03 14:43:45",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -6913,15 +6005,15 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 39,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
             }
         },
         {
-            "id": "2-3.E01",
-            "recordedAt": "2026-12-02 02:51:04",
+            "id": "2-3.E02",
+            "recordedAt": "2026-12-03 14:43:46",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -7069,164 +6161,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
-                "input": 39,
-                "tick": 3060,
-                "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
-            }
-        },
-        {
-            "id": "2-3.E02",
-            "recordedAt": "2026-12-02 02:51:05",
-            "stage": 2,
-            "wave": 3,
-            "phase": "Ready",
-            "coins": 185,
-            "core": 12,
-            "kills": 17,
-            "leaks": 0,
-            "enemies": 0,
-            "inventory": [
-                {
-                    "kind": "While",
-                    "count": 1
-                },
-                {
-                    "kind": "If",
-                    "count": 1
-                },
-                {
-                    "kind": "NearestEnemy",
-                    "count": 1
-                },
-                {
-                    "kind": "Comparison",
-                    "count": 1
-                },
-                {
-                    "kind": "DeclareVariable",
-                    "count": 1
-                },
-                {
-                    "kind": "Variable",
-                    "count": 1
-                },
-                {
-                    "kind": "Slash",
-                    "count": 1
-                },
-                {
-                    "kind": "Shot",
-                    "count": 1
-                },
-                {
-                    "kind": "MyAttackRange",
-                    "count": 1
-                },
-                {
-                    "kind": "MyPos",
-                    "count": 1
-                }
-            ],
-            "robotStock": [
-                {
-                    "kind": "Melee",
-                    "count": 0
-                },
-                {
-                    "kind": "Ranged",
-                    "count": 0
-                }
-            ],
-            "robots": [
-                {
-                    "id": 1,
-                    "definition": 1,
-                    "role": "Ranged",
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "code_1",
-                    "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ]
-                },
-                {
-                    "id": 2,
-                    "definition": 0,
-                    "role": "Melee",
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "level": 1,
-                    "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
-                    "name": "warrior_2",
-                    "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ]
-                }
-            ],
-            "ui": {
-                "selected": 2,
-                "editing": 0,
-                "draftName": "",
-                "draft": [],
-                "inventory": false,
-                "paused": false,
-                "reward": false
-            },
-            "signals": [
-                "ProgramApplied",
-                "EditorOpened",
-                "PreviewHit",
-                "PreviewSingleHit",
-                "CodeLinePlaced",
-                "SlotFilled",
-                "DraftValueMatches",
-                "ProgramMatches",
-                "EditorClosed"
-            ],
-            "completed": [
-                "A03",
-                "A04",
-                "A05",
-                "C01",
-                "C03",
-                "C04",
-                "C06",
-                "C06a",
-                "C07",
-                "C09",
-                "D02",
-                "D06",
-                "D07a"
-            ],
-            "launched": [
-                "2-1",
-                "2-2",
-                "2-3"
-            ],
-            "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 39,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Ready core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -7234,7 +6169,7 @@
         },
         {
             "id": "2-3.E03",
-            "recordedAt": "2026-12-02 02:51:06",
+            "recordedAt": "2026-12-03 14:43:46",
             "stage": 2,
             "wave": 3,
             "phase": "Running",
@@ -7385,7 +6320,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 42,
                 "tick": 3060,
                 "digest": "tick 3060 stage 2 wave 3 Running core 12 coins 185 kills 17 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -7393,7 +6328,7 @@
         },
         {
             "id": "2-3.E04",
-            "recordedAt": "2026-12-02 02:51:07",
+            "recordedAt": "2026-12-03 14:43:48",
             "stage": 2,
             "wave": 3,
             "phase": "Running",
@@ -7548,7 +6483,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 42,
                 "tick": 3341,
                 "digest": "tick 3341 stage 2 wave 3 Running core 12 coins 190 kills 18 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies 52:1@-8.536026,0.8 hp 11.59 | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -7556,7 +6491,7 @@
         },
         {
             "id": "2-3.E06",
-            "recordedAt": "2026-12-02 02:51:19",
+            "recordedAt": "2026-12-03 14:43:59",
             "stage": 2,
             "wave": 3,
             "phase": "Reward",
@@ -7712,7 +6647,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 42,
                 "tick": 5338,
                 "digest": "tick 5338 stage 2 wave 3 Reward core 12 coins 235 kills 27 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -7720,7 +6655,7 @@
         },
         {
             "id": "2-4",
-            "recordedAt": "2026-12-02 02:51:19",
+            "recordedAt": "2026-12-03 14:44:00",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -7861,7 +6796,7 @@
                 "2-3"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 43,
                 "tick": 5338,
                 "digest": "tick 5338 stage 2 wave 4 Ready core 12 coins 235 kills 27 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 1"
@@ -7869,7 +6804,7 @@
         },
         {
             "id": "2-4.A02",
-            "recordedAt": "2026-12-02 02:51:19",
+            "recordedAt": "2026-12-03 14:44:00",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -7995,7 +6930,7 @@
                 "2-4"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 43,
                 "tick": 5338,
                 "digest": "tick 5338 stage 2 wave 4 Ready core 12 coins 235 kills 27 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 1"
@@ -8003,7 +6938,7 @@
         },
         {
             "id": "2-4.A03",
-            "recordedAt": "2026-12-02 02:51:20",
+            "recordedAt": "2026-12-03 14:44:01",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -8129,7 +7064,7 @@
                 "2-4"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 43,
                 "tick": 5338,
                 "digest": "tick 5338 stage 2 wave 4 Ready core 12 coins 235 kills 27 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 1"
@@ -8137,7 +7072,7 @@
         },
         {
             "id": "2-4.A04",
-            "recordedAt": "2026-12-02 02:51:21",
+            "recordedAt": "2026-12-03 14:44:02",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -8263,7 +7198,7 @@
                 "2-4"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 43,
                 "tick": 5338,
                 "digest": "tick 5338 stage 2 wave 4 Ready core 12 coins 235 kills 27 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 1"
@@ -8271,7 +7206,7 @@
         },
         {
             "id": "2-4.B01",
-            "recordedAt": "2026-12-02 02:51:22",
+            "recordedAt": "2026-12-03 14:44:02",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -8397,7 +7332,7 @@
                 "2-4"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 43,
                 "tick": 5338,
                 "digest": "tick 5338 stage 2 wave 4 Ready core 12 coins 235 kills 27 leaks 0 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 1"
@@ -8405,7 +7340,7 @@
         },
         {
             "id": "2-4.B02",
-            "recordedAt": "2026-12-02 02:51:31",
+            "recordedAt": "2026-12-03 14:44:11",
             "stage": 2,
             "wave": 4,
             "phase": "Reward",
@@ -8559,7 +7494,7 @@
                 "2-4"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 48,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 4 Reward core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1 | robot stock Melee 0, Ranged 0"
@@ -8567,7 +7502,7 @@
         },
         {
             "id": "2-5",
-            "recordedAt": "2026-12-02 02:51:31",
+            "recordedAt": "2026-12-03 14:44:12",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8727,7 +7662,7 @@
                 "2-4"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 49,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -8735,7 +7670,7 @@
         },
         {
             "id": "2-5.A02",
-            "recordedAt": "2026-12-02 02:51:31",
+            "recordedAt": "2026-12-03 14:44:12",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8894,7 +7829,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 49,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -8902,7 +7837,7 @@
         },
         {
             "id": "2-5.A03",
-            "recordedAt": "2026-12-02 02:51:32",
+            "recordedAt": "2026-12-03 14:44:13",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9061,7 +7996,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 49,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -9069,7 +8004,7 @@
         },
         {
             "id": "2-5.A04",
-            "recordedAt": "2026-12-02 02:51:33",
+            "recordedAt": "2026-12-03 14:44:14",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9230,7 +8165,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 49,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -9238,7 +8173,7 @@
         },
         {
             "id": "2-5.A05",
-            "recordedAt": "2026-12-02 02:51:34",
+            "recordedAt": "2026-12-03 14:44:14",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9409,7 +8344,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 51,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -9417,7 +8352,7 @@
         },
         {
             "id": "2-5.B01",
-            "recordedAt": "2026-12-02 02:51:35",
+            "recordedAt": "2026-12-03 14:44:15",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9584,7 +8519,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 53,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -9592,7 +8527,7 @@
         },
         {
             "id": "2-5.C01",
-            "recordedAt": "2026-12-02 02:51:35",
+            "recordedAt": "2026-12-03 14:44:16",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9759,7 +8694,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 53,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -9767,7 +8702,7 @@
         },
         {
             "id": "2-5.C02",
-            "recordedAt": "2026-12-02 02:51:36",
+            "recordedAt": "2026-12-03 14:44:17",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9934,7 +8869,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 54,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -9942,7 +8877,7 @@
         },
         {
             "id": "2-5.C03",
-            "recordedAt": "2026-12-02 02:51:37",
+            "recordedAt": "2026-12-03 14:44:18",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10112,7 +9047,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 55,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -10120,7 +9055,7 @@
         },
         {
             "id": "2-5.C04",
-            "recordedAt": "2026-12-02 02:51:38",
+            "recordedAt": "2026-12-03 14:44:19",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10292,7 +9227,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 57,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -10300,7 +9235,7 @@
         },
         {
             "id": "2-5.C05",
-            "recordedAt": "2026-12-02 02:51:39",
+            "recordedAt": "2026-12-03 14:44:20",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10482,7 +9417,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 58,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            pass\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -10490,7 +9425,7 @@
         },
         {
             "id": "2-5.D01",
-            "recordedAt": "2026-12-02 02:51:40",
+            "recordedAt": "2026-12-03 14:44:20",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10672,7 +9607,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 58,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            pass\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -10680,7 +9615,7 @@
         },
         {
             "id": "2-5.D02",
-            "recordedAt": "2026-12-02 02:51:41",
+            "recordedAt": "2026-12-03 14:44:21",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10857,7 +9792,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 59,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    pass\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -10865,7 +9800,7 @@
         },
         {
             "id": "2-5.D03",
-            "recordedAt": "2026-12-02 02:51:42",
+            "recordedAt": "2026-12-03 14:44:23",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -11053,7 +9988,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 61,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -11061,7 +9996,7 @@
         },
         {
             "id": "2-5.D04",
-            "recordedAt": "2026-12-02 02:51:53",
+            "recordedAt": "2026-12-03 14:44:33",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -11251,7 +10186,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 61,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -11259,7 +10194,7 @@
         },
         {
             "id": "2-5.E00",
-            "recordedAt": "2026-12-02 02:51:53",
+            "recordedAt": "2026-12-03 14:44:34",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -11449,7 +10384,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 61,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -11457,7 +10392,7 @@
         },
         {
             "id": "2-5.E01",
-            "recordedAt": "2026-12-02 02:51:54",
+            "recordedAt": "2026-12-03 14:44:35",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -11638,7 +10573,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 61,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -11646,7 +10581,7 @@
         },
         {
             "id": "2-5.E02",
-            "recordedAt": "2026-12-02 02:51:55",
+            "recordedAt": "2026-12-03 14:44:35",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -11828,7 +10763,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 61,
                 "tick": 6825,
                 "digest": "tick 6825 stage 2 wave 5 Ready core 11 coins 295 kills 39 leaks 1 | robots 1:1@-8,-1.2 L1 def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -11836,7 +10771,7 @@
         },
         {
             "id": "2-5.E03",
-            "recordedAt": "2026-12-02 02:52:08",
+            "recordedAt": "2026-12-03 14:44:49",
             "stage": 2,
             "wave": 5,
             "phase": "Reward",
@@ -12002,8 +10937,8 @@
                 "PreviewHit",
                 "EditorClosed",
                 "BattleStarted",
-                "EnemyInRange",
                 "FirstAttack",
+                "EnemyInRange",
                 "FirstKill",
                 "KillSwingEnded",
                 "Leak",
@@ -12029,7 +10964,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 65,
                 "tick": 9200,
                 "digest": "tick 9200 stage 2 wave 5 Reward core 10 coins 340 kills 48 leaks 2 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0"
@@ -12037,7 +10972,7 @@
         },
         {
             "id": "2-6",
-            "recordedAt": "2026-12-02 02:52:09",
+            "recordedAt": "2026-12-03 14:44:50",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -12220,7 +11155,7 @@
                 "2-5"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 66,
                 "tick": 9200,
                 "digest": "tick 9200 stage 2 wave 6 Ready core 10 coins 340 kills 48 leaks 2 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 1"
@@ -12228,7 +11163,7 @@
         },
         {
             "id": "2-6.A02",
-            "recordedAt": "2026-12-02 02:52:09",
+            "recordedAt": "2026-12-03 14:44:50",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -12400,7 +11335,7 @@
                 "2-6"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 66,
                 "tick": 9200,
                 "digest": "tick 9200 stage 2 wave 6 Ready core 10 coins 340 kills 48 leaks 2 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 1"
@@ -12408,7 +11343,7 @@
         },
         {
             "id": "2-6.A03",
-            "recordedAt": "2026-12-02 02:52:10",
+            "recordedAt": "2026-12-03 14:44:51",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -12580,7 +11515,7 @@
                 "2-6"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 66,
                 "tick": 9200,
                 "digest": "tick 9200 stage 2 wave 6 Ready core 10 coins 340 kills 48 leaks 2 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 1"
@@ -12588,7 +11523,7 @@
         },
         {
             "id": "2-6.A04",
-            "recordedAt": "2026-12-02 02:52:11",
+            "recordedAt": "2026-12-03 14:44:51",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -12760,7 +11695,7 @@
                 "2-6"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 66,
                 "tick": 9200,
                 "digest": "tick 9200 stage 2 wave 6 Ready core 10 coins 340 kills 48 leaks 2 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 1"
@@ -12768,7 +11703,7 @@
         },
         {
             "id": "2-6.B01",
-            "recordedAt": "2026-12-02 02:52:12",
+            "recordedAt": "2026-12-03 14:44:52",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -12940,7 +11875,7 @@
                 "2-6"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 66,
                 "tick": 9200,
                 "digest": "tick 9200 stage 2 wave 6 Ready core 10 coins 340 kills 48 leaks 2 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 1"
@@ -12948,14 +11883,14 @@
         },
         {
             "id": "2-6.B02",
-            "recordedAt": "2026-12-02 02:52:30",
+            "recordedAt": "2026-12-03 14:45:12",
             "stage": 2,
             "wave": 6,
             "phase": "Reward",
-            "coins": 385,
-            "core": 8,
-            "kills": 57,
-            "leaks": 4,
+            "coins": 390,
+            "core": 9,
+            "kills": 58,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -13103,8 +12038,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -13130,6 +12065,7 @@
                 "FirstKill",
                 "KillSwingEnded",
                 "Leak",
+                "LeakTank",
                 "WaveCleared"
             ],
             "completed": [],
@@ -13142,22 +12078,22 @@
                 "2-6"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 71,
-                "tick": 12365,
-                "digest": "tick 12365 stage 2 wave 6 Reward core 8 coins 385 kills 57 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
+                "tick": 12651,
+                "digest": "tick 12651 stage 2 wave 6 Reward core 9 coins 390 kills 58 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-6.B03",
-            "recordedAt": "2026-12-02 02:52:30",
+            "recordedAt": "2026-12-03 14:45:13",
             "stage": 2,
             "wave": 6,
             "phase": "Reward",
-            "coins": 385,
-            "core": 8,
-            "kills": 57,
-            "leaks": 4,
+            "coins": 390,
+            "core": 9,
+            "kills": 58,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -13305,8 +12241,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -13332,6 +12268,7 @@
                 "FirstKill",
                 "KillSwingEnded",
                 "Leak",
+                "LeakTank",
                 "WaveCleared"
             ],
             "completed": [],
@@ -13344,22 +12281,22 @@
                 "2-6"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 71,
-                "tick": 12365,
-                "digest": "tick 12365 stage 2 wave 6 Reward core 8 coins 385 kills 57 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
+                "tick": 12651,
+                "digest": "tick 12651 stage 2 wave 6 Reward core 9 coins 390 kills 58 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-7",
-            "recordedAt": "2026-12-02 02:52:31",
+            "recordedAt": "2026-12-03 14:45:13",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
-            "coins": 385,
-            "core": 8,
-            "kills": 57,
-            "leaks": 4,
+            "coins": 390,
+            "core": 9,
+            "kills": 58,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -13507,8 +12444,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -13540,22 +12477,22 @@
                 "2-6"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 72,
-                "tick": 12365,
-                "digest": "tick 12365 stage 2 wave 7 Ready core 8 coins 385 kills 57 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
+                "tick": 12651,
+                "digest": "tick 12651 stage 2 wave 7 Ready core 9 coins 390 kills 58 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-7.A02",
-            "recordedAt": "2026-12-02 02:52:31",
+            "recordedAt": "2026-12-03 14:45:13",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
-            "coins": 385,
-            "core": 8,
-            "kills": 57,
-            "leaks": 4,
+            "coins": 390,
+            "core": 9,
+            "kills": 58,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -13703,8 +12640,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -13735,22 +12672,22 @@
                 "2-7"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 72,
-                "tick": 12365,
-                "digest": "tick 12365 stage 2 wave 7 Ready core 8 coins 385 kills 57 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
+                "tick": 12651,
+                "digest": "tick 12651 stage 2 wave 7 Ready core 9 coins 390 kills 58 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-7.A03",
-            "recordedAt": "2026-12-02 02:52:32",
+            "recordedAt": "2026-12-03 14:45:14",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
-            "coins": 385,
-            "core": 8,
-            "kills": 57,
-            "leaks": 4,
+            "coins": 390,
+            "core": 9,
+            "kills": 58,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -13898,8 +12835,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -13930,22 +12867,22 @@
                 "2-7"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 72,
-                "tick": 12365,
-                "digest": "tick 12365 stage 2 wave 7 Ready core 8 coins 385 kills 57 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
+                "tick": 12651,
+                "digest": "tick 12651 stage 2 wave 7 Ready core 9 coins 390 kills 58 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-7.A04",
-            "recordedAt": "2026-12-02 02:52:33",
+            "recordedAt": "2026-12-03 14:45:15",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
-            "coins": 385,
-            "core": 8,
-            "kills": 57,
-            "leaks": 4,
+            "coins": 390,
+            "core": 9,
+            "kills": 58,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -14093,8 +13030,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -14125,22 +13062,22 @@
                 "2-7"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 72,
-                "tick": 12365,
-                "digest": "tick 12365 stage 2 wave 7 Ready core 8 coins 385 kills 57 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
+                "tick": 12651,
+                "digest": "tick 12651 stage 2 wave 7 Ready core 9 coins 390 kills 58 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-7.B01",
-            "recordedAt": "2026-12-02 02:52:34",
+            "recordedAt": "2026-12-03 14:45:16",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
-            "coins": 385,
-            "core": 8,
-            "kills": 57,
-            "leaks": 4,
+            "coins": 390,
+            "core": 9,
+            "kills": 58,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -14288,8 +13225,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -14320,22 +13257,22 @@
                 "2-7"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 72,
-                "tick": 12365,
-                "digest": "tick 12365 stage 2 wave 7 Ready core 8 coins 385 kills 57 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
+                "tick": 12651,
+                "digest": "tick 12651 stage 2 wave 7 Ready core 9 coins 390 kills 58 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1  | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 1, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-7.B02",
-            "recordedAt": "2026-12-02 02:52:56",
+            "recordedAt": "2026-12-03 14:45:40",
             "stage": 2,
             "wave": 7,
             "phase": "Reward",
-            "coins": 425,
-            "core": 8,
-            "kills": 65,
-            "leaks": 4,
+            "coins": 430,
+            "core": 9,
+            "kills": 66,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -14483,8 +13420,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -14494,7 +13431,7 @@
                     "code": []
                 },
                 {
-                    "id": 220,
+                    "id": 223,
                     "definition": 0,
                     "role": "Melee",
                     "x": 5.69999885559082,
@@ -14503,8 +13440,8 @@
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
                     "health": 100.0,
-                    "name": "code_220",
-                    "source": "def code_220():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
+                    "name": "code_223",
+                    "source": "def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
                         "While 0 2 0",
                         "DeclareVariable 1 0 enemy",
@@ -14520,7 +13457,7 @@
                 }
             ],
             "ui": {
-                "selected": 220,
+                "selected": 223,
                 "editing": 0,
                 "draftName": "",
                 "draft": [],
@@ -14530,8 +13467,8 @@
             },
             "signals": [
                 "BattleStarted",
-                "EnemyInRange",
                 "FirstAttack",
+                "EnemyInRange",
                 "FirstKill",
                 "KillSwingEnded",
                 "WaveCleared"
@@ -14547,22 +13484,22 @@
                 "2-7"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 78,
-                "tick": 15863,
-                "digest": "tick 15863 stage 2 wave 7 Reward core 8 coins 425 kills 65 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1 , 220:0@5.699999,-0.100000381 L1 def code_220():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
+                "tick": 16284,
+                "digest": "tick 16284 stage 2 wave 7 Reward core 9 coins 430 kills 66 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1 , 223:0@5.699999,-0.100000381 L1 def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
             }
         },
         {
             "id": "2-7.B03",
-            "recordedAt": "2026-12-02 02:52:57",
+            "recordedAt": "2026-12-03 14:45:40",
             "stage": 2,
             "wave": 7,
             "phase": "Reward",
-            "coins": 425,
-            "core": 8,
-            "kills": 65,
-            "leaks": 4,
+            "coins": 430,
+            "core": 9,
+            "kills": 66,
+            "leaks": 3,
             "enemies": 0,
             "inventory": [
                 {
@@ -14710,8 +13647,8 @@
                     "id": 167,
                     "definition": 2,
                     "role": "Tank",
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
@@ -14721,7 +13658,7 @@
                     "code": []
                 },
                 {
-                    "id": 220,
+                    "id": 223,
                     "definition": 0,
                     "role": "Melee",
                     "x": 5.69999885559082,
@@ -14730,8 +13667,8 @@
                     "upgradeCostPaid": 0,
                     "hasHealth": true,
                     "health": 100.0,
-                    "name": "code_220",
-                    "source": "def code_220():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
+                    "name": "code_223",
+                    "source": "def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
                         "While 0 2 0",
                         "DeclareVariable 1 0 enemy",
@@ -14747,7 +13684,7 @@
                 }
             ],
             "ui": {
-                "selected": 220,
+                "selected": 223,
                 "editing": 0,
                 "draftName": "",
                 "draft": [],
@@ -14757,8 +13694,8 @@
             },
             "signals": [
                 "BattleStarted",
-                "EnemyInRange",
                 "FirstAttack",
+                "EnemyInRange",
                 "FirstKill",
                 "KillSwingEnded",
                 "WaveCleared"
@@ -14774,10 +13711,10 @@
                 "2-7"
             ],
             "replay": {
-                "run": 1,
+                "run": 0,
                 "input": 78,
-                "tick": 15863,
-                "digest": "tick 15863 stage 2 wave 7 Reward core 8 coins 425 kills 65 leaks 4 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-6.300001,-0.100000381 L1 , 220:0@5.699999,-0.100000381 L1 def code_220():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
+                "tick": 16284,
+                "digest": "tick 16284 stage 2 wave 7 Reward core 9 coins 430 kills 66 leaks 3 | robots 1:1@-8,-1.2 L1 def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 2:0@-6,1.3 L1 def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n, 81:1@0.699998856,1.89999962 L1 def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n, 167:2@-8.300001,1.89999962 L1 , 223:0@5.699999,-0.100000381 L1 def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n | enemies  | blocks While 1, If 1, NearestEnemy 1, Comparison 1, DeclareVariable 1, Variable 1, Slash 1, Shot 1, MyAttackRange 1, MyPos 1, IsDead 1, WhileCondition 1, Not 1 | robot stock Melee 0, Ranged 0, Tank 0"
             }
         }
     ],
@@ -15441,1207 +14378,6 @@
                     "kind": "place",
                     "name": "",
                     "id": 0,
-                    "index": 2,
-                    "count": 0,
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 5338,
-                    "kind": "program",
-                    "name": "code_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 5338,
-                    "kind": "program",
-                    "name": "code_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 5338,
-                    "kind": "start",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "claim",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 0 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "code_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "program",
-                    "name": "code_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 6820,
-                    "kind": "start",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 9287,
-                    "kind": "claim",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 9287,
-                    "kind": "place",
-                    "name": "",
-                    "id": 0,
-                    "index": 1,
-                    "count": 0,
-                    "x": 0.6999988555908203,
-                    "y": 1.8999996185302735,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 9287,
-                    "kind": "program",
-                    "name": "code_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 9287,
-                    "kind": "program",
-                    "name": "code_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 9287,
-                    "kind": "program",
-                    "name": "code_133",
-                    "id": 133,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 9287,
-                    "kind": "start",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 12074,
-                    "kind": "claim",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 12074,
-                    "kind": "place",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 5.69999885559082,
-                    "y": -0.10000038146972656,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 12074,
-                    "kind": "program",
-                    "name": "code_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 12074,
-                    "kind": "program",
-                    "name": "code_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 12074,
-                    "kind": "program",
-                    "name": "code_133",
-                    "id": 133,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "WhileCondition 1 1 0",
-                        "Not 1 0 0",
-                        "IsDead 1 0 0",
-                        "Variable 0 0 enemy",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 12074,
-                    "kind": "program",
-                    "name": "code_186",
-                    "id": 186,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 12074,
-                    "kind": "start",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                }
-            ]
-        },
-        {
-            "stage": 2,
-            "wave": 0,
-            "previous": true,
-            "options": {
-                "tutorial": true,
-                "tutorialInput": true,
-                "robotCode": true,
-                "enemyMovement": true,
-                "enemyAttack": true,
-                "enemySpawn": true,
-                "baseDamage": true,
-                "robotDamage": true,
-                "attackDamage": true,
-                "deploymentLimit": true,
-                "inventoryLimit": true,
-                "unlockAll": false,
-                "supply": true,
-                "rewards": true,
-                "drops": true,
-                "ranges": true,
-                "hitRanges": false,
-                "launchEffects": true,
-                "hitEffects": true,
-                "slashEffects": true,
-                "projectiles": true,
-                "preview": true,
-                "detailedLog": false
-            },
-            "retry": false,
-            "restore": {
-                "stage": 0,
-                "wave": 0,
-                "coins": 0,
-                "core": 0,
-                "kills": 0,
-                "leaks": 0,
-                "robotStock": [],
-                "groups": [],
-                "robots": []
-            },
-            "inputs": [
-                {
-                    "tick": 0,
-                    "kind": "place",
-                    "name": "",
-                    "id": 0,
-                    "index": 1,
-                    "count": 0,
-                    "x": -8.0,
-                    "y": -1.2000000476837159,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "robot_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "place",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": -6.0,
-                    "y": 1.2999999523162842,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "code_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "program",
-                    "name": "code_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 0,
-                    "kind": "start",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 1555,
-                    "kind": "claim",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 1555,
-                    "kind": "program",
-                    "name": "code_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 1555,
-                    "kind": "program",
-                    "name": "code_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 1555,
-                    "kind": "start",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "claim",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 1 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 0 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "warrior_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "code_1",
-                    "id": 1,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "Shot 1 0 0",
-                        "Variable 0 0 enemy"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "program",
-                    "name": "code_2",
-                    "id": 2,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [
-                        "While 0 2 0",
-                        "DeclareVariable 1 0 enemy",
-                        "NearestEnemy 0 0 0",
-                        "If 1 1 0",
-                        "Comparison 2 0 <=",
-                        "Distance 2 0 0",
-                        "Variable 0 0 enemy",
-                        "MyPos 0 0 0",
-                        "MyAttackRange 0 0 0",
-                        "Slash 0 0 0"
-                    ],
-                    "kinds": []
-                },
-                {
-                    "tick": 3060,
-                    "kind": "start",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 5338,
-                    "kind": "claim",
-                    "name": "",
-                    "id": 0,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 5338,
-                    "kind": "place",
-                    "name": "",
-                    "id": 0,
                     "index": 1,
                     "count": 0,
                     "x": 0.6999988555908203,
@@ -17012,8 +14748,8 @@
                     "id": 0,
                     "index": 2,
                     "count": 0,
-                    "x": -6.30000114440918,
-                    "y": -0.10000038146972656,
+                    "x": -8.30000114440918,
+                    "y": 1.8999996185302735,
                     "code": [],
                     "kinds": []
                 },
@@ -17097,7 +14833,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 12365,
+                    "tick": 12651,
                     "kind": "claim",
                     "name": "",
                     "id": 0,
@@ -17109,7 +14845,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 12365,
+                    "tick": 12651,
                     "kind": "place",
                     "name": "",
                     "id": 0,
@@ -17121,7 +14857,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 12365,
+                    "tick": 12651,
                     "kind": "program",
                     "name": "code_1",
                     "id": 1,
@@ -17143,7 +14879,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 12365,
+                    "tick": 12651,
                     "kind": "program",
                     "name": "code_2",
                     "id": 2,
@@ -17166,7 +14902,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 12365,
+                    "tick": 12651,
                     "kind": "program",
                     "name": "code_81",
                     "id": 81,
@@ -17188,10 +14924,10 @@
                     "kinds": []
                 },
                 {
-                    "tick": 12365,
+                    "tick": 12651,
                     "kind": "program",
-                    "name": "code_220",
-                    "id": 220,
+                    "name": "code_223",
+                    "id": 223,
                     "index": 0,
                     "count": 0,
                     "x": 0.0,
@@ -17211,7 +14947,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 12365,
+                    "tick": 12651,
                     "kind": "start",
                     "name": "",
                     "id": 0,

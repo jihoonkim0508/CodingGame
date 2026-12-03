@@ -8,7 +8,7 @@ using CodingGame.BlockCoding;
 namespace CodingGame.Defense
 {
     // The play cache behind the F1 panel's dialogue jump. A session logs every input that changes it (DefenseSimulation.Inputs)
-    // by tick from its start; while Tools/Develop/캐시 제작 records, every tutorial step a person's play enters (and every wave's
+    // by tick from its start; while the ideal play is recorded, every tutorial step its play enters (and every wave's
     // start) is saved with what the battle and the screen held then and where the session's log stood (Resources/Dev/
     // PlayCache_N.json). A jump starts the step's session over the same way and replays its log to the step's tick, so
     // enemies and shots in mid-battle come back too. The battle steps at a fixed 60 Hz, so speed, pause and the lessons' slow
@@ -162,10 +162,11 @@ namespace CodingGame.Defense
         }
 
         // Plays inputs[0..count) on a new session set up as the play's was, at their ticks, then on to tick. Null, or where
-        // the replay went another way than the play (it can only run ticks while the battle runs, as the play did).
-        public static string Replay(DefenseSimulation sim, IReadOnlyList<PlayInput> inputs, int count, long tick)
+        // the replay went another way than the play (it can only run ticks while the battle runs, as the play did). from: the
+        // session has played inputs[0..from) already (an earlier step of the same run, CacheStale).
+        public static string Replay(DefenseSimulation sim, IReadOnlyList<PlayInput> inputs, int count, long tick, int from = 0)
         {
-            for (int i = 0; i <= count; i++)
+            for (int i = from; i <= count; i++)
             {
                 long until = i < count ? inputs[i].tick : tick;
                 while (sim.Ticks < until)
@@ -249,20 +250,6 @@ namespace CodingGame.Defense
             Robots = r.robots.Select(b => new RobotSnapshot { Spec = setup.ActionProfiles[b.definition].Copy(), DefinitionIndex = b.definition, Position = new Vector2(b.x, b.y),
                 Level = b.level, UpgradeCostPaid = b.upgradeCostPaid, Health = b.hasHealth ? b.health : (float?)null, Name = b.name, Code = b.code == null ? null : Unflatten(b.code) }).ToArray(),
         };
-
-        // A stage's file after a recording: the steps recorded now in place of the same ids, the others kept, also when they
-        // were made from other campaign or lesson data (a jump checks its replay). The runs are those the steps replay.
-        public static PlayCacheFile Merge(PlayCacheFile old, PlayCacheFile recorded)
-        {
-            if (old?.steps == null || old.runs == null) return recorded;
-            var replaced = new HashSet<string>(recorded.steps.Select(s => s.id));
-            var kept = old.steps.Where(s => !replaced.Contains(s.id)).ToList();
-            var oldRuns = kept.Select(s => s.replay.run).Distinct().OrderBy(r => r).ToList();
-            var steps = kept.Select(s => s.WithRun(oldRuns.IndexOf(s.replay.run)))
-                .Concat(recorded.steps.Select(s => s.WithRun(oldRuns.Count + s.replay.run))).ToArray();
-            return new PlayCacheFile { fingerprint = recorded.fingerprint, recordedAt = recorded.recordedAt, stage = recorded.stage, steps = steps,
-                runs = oldRuns.Select(r => old.runs[r]).Concat(recorded.runs).ToArray() };
-        }
 
     }
 }
