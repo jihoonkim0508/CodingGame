@@ -11,7 +11,8 @@ namespace CodingGame.Defense
     // - the desk alive: glowing monitor code and lamp, coffee steam, dust motes (the road's chevrons and the core's dome went
     //   on 2026-11-26: not asked for; the road's data packets and the spawn rift on 2026-11-28, the user's request);
     // - combat juice: a burst on every kill (big for a boss, with hit-stop), bomb blasts, leaks, screen shake on big moments
-    //   (boss footsteps, boss fall, blasts, leaks, the wave's last kill), slow motion on the last kill.
+    //   (boss footsteps, boss fall, blasts, leaks, the wave's last kill), slow motion on the last kill;
+// - the boss's entrance (2026-12-03): its build-up, landing and roar (BossBuildUp, BossLanded, BossRoared).
     // Everything moves on the battle's pace (still while paused, faster at 2x/3x); shakes go through the lens
     // (DefenseCameraLensOffset.Shake), so they sit on top of the player's pan and zoom and never move the camera.
     [DefaultExecutionOrder(900)]
@@ -118,12 +119,13 @@ namespace CodingGame.Defense
             float danger = defeat ? 0 : Mathf.InverseLerp(.4f, .1f, health);
             float pulse = .5f + .5f * Mathf.Sin(Time.unscaledTime * 4.2f);
             bloomKick = Mathf.MoveTowards(bloomKick, 0, dt * 1.2f);
+            roarPulse = Mathf.MoveTowards(roarPulse, 0, dt * 1.6f); // the boss's roar: red at the edges for a moment (BossRoared)
             float k = 1 - Mathf.Exp(-dt * 6);
             bloom.intensity.value = Mathf.Lerp(bloom.intensity.value, .45f + bloomKick * .7f + (boss ? .1f : 0), k);
-            vignette.intensity.value = Mathf.Lerp(vignette.intensity.value, defeat ? .42f : .2f + danger * (.12f + .08f * pulse) + (boss ? .05f : 0), k);
-            vignette.color.value = Color.Lerp(vignette.color.value, defeat ? new Color(.25f, 0, .05f) : Color.Lerp(Color.black, new Color(.55f, 0, .05f), danger), k);
+            vignette.intensity.value = Mathf.Lerp(vignette.intensity.value, defeat ? .42f : .2f + danger * (.12f + .08f * pulse) + (boss ? .05f : 0) + .22f * roarPulse, k);
+            vignette.color.value = Color.Lerp(vignette.color.value, defeat ? new Color(.25f, 0, .05f) : Color.Lerp(Color.black, new Color(.55f, 0, .05f), Mathf.Max(danger, roarPulse)), k);
             grade.saturation.value = Mathf.Lerp(grade.saturation.value, defeat ? -55 : 8, k * .6f);
-            aberration.intensity.value = Mathf.Lerp(aberration.intensity.value, defeat ? .55f + .3f * pulse : boss ? .12f : 0, k);
+            aberration.intensity.value = Mathf.Lerp(aberration.intensity.value, defeat ? .55f + .3f * pulse : (boss ? .12f : 0) + .35f * roarPulse, k);
         }
 
         // ---- Bursts: a few long-lived world-space particle systems that emit where something happens (no object per hit).
@@ -164,12 +166,72 @@ namespace CodingGame.Defense
             smoke = Burster("Smoke", Tinted("FxSmoke", new Color(1, 1, 1, .8f)), ParticleSystemRenderMode.Billboard, 200, 1.1f, .4f, 1.4f, gravity: -.08f, radius: .35f, grow: 1.8f);
             shards = Burster("Shards", Tinted("FxShard", Color.white), ParticleSystemRenderMode.Billboard, 300, .7f, 3, 6.5f, gravity: 2.6f, radius: .15f, grow: .3f);
             stars = Burster("Stars", Tinted("FxStar", new Color(2, 2, 2)), ParticleSystemRenderMode.Billboard, 300, .8f, 1.5f, 4.5f, gravity: .4f, radius: .25f, grow: .2f);
+            // The boss's entrance: a ring drawing in on the floor while it gathers, a ring rolling out at the camera as it roars.
+            gather = Burster("Gather", Tinted("FxRing", new Color(2.2f, 2.2f, 2.2f)), ParticleSystemRenderMode.HorizontalBillboard, 32, .5f, 0, 0, grow: .12f);
+            wave = Burster("Wave", Tinted("FxRing", new Color(2.2f, 2.2f, 2.2f)), ParticleSystemRenderMode.Billboard, 16, .55f, 0, 0, grow: 5f);
         }
         static void Emit(ParticleSystem ps, Vector3 at, Color color, float size, int count = 1)
         {
             if (!ps) return;
             var p = new ParticleSystem.EmitParams { position = at, startColor = color, startSize = size, applyShapeToPosition = true };
             ps.Emit(p, count);
+        }
+        // One particle sent off with its own velocity (a dust ring rolling out).
+        static void Emit(ParticleSystem ps, Vector3 at, Vector3 velocity, Color color, float size)
+        {
+            if (!ps) return;
+            ps.Emit(new ParticleSystem.EmitParams { position = at, velocity = velocity, startColor = color, startSize = size, applyShapeToPosition = true }, 1);
+        }
+
+        // ---- The boss's entrance (2026-12-03, '보스 등장 애니메이션인데 조금 더 웅장하면 좋을 거 같아'), on DefenseBossAura's
+        // beats and GameClock (still behind the Esc menu): before it drops in, a rumble growing in the shake, dust and violet
+        // sparks puffing up off the floor round its spawn and rings drawing in on it (BossBuildUp); its landing slams (two
+        // rings out over the floor, a dust ring rolling out, chips of floor, a flash, a hard shake: BossLanded); its roar rolls
+        // out (a ring at the camera, a red flash, a red pulse at the screen's edges with a colour split, the hardest shake:
+        // BossRoared). Only the bursts above and the found materials (no new material: URP draws them).
+        ParticleSystem gather, wave;
+        static readonly Color Violet = new Color(.75f, .3f, 1), Dust = new Color(.6f, .55f, .66f, .6f), Rage = new Color(1, .22f, .25f);
+        Vector3 buildAt; float buildFrom = -1, nextPuff, nextGather, roarPulse;
+        public void BossBuildUp(Vector3 feet) { buildAt = feet; buildFrom = GameClock.Now; nextPuff = nextGather = 0; }
+        void BuildUp()
+        {
+            if (buildFrom < 0) return;
+            float t = GameClock.Now - buildFrom;
+            if (t >= DefenseBossAura.DropAt) { buildFrom = -1; return; }
+            float k = t / DefenseBossAura.DropAt;
+            trauma = Mathf.Max(trauma, .3f + .45f * k); // the rumble: the shake is trauma², about 1 px growing to 6
+            if (t >= nextPuff)
+            {
+                nextPuff = t + Mathf.Lerp(.14f, .05f, k);
+                float angle = Random.value * Mathf.PI * 2, reach = Random.Range(.3f, 1.5f);
+                var at = buildAt + new Vector3(Mathf.Cos(angle) * reach, .1f, Mathf.Sin(angle) * reach);
+                Emit(smoke, at, Dust, Mathf.Lerp(.45f, .85f, k));
+                Emit(sparks, at, Violet, .12f, 1 + (int)(3 * k));
+            }
+            if (t >= nextGather) { nextGather = t + .24f; Emit(gather, buildAt + Vector3.up * .06f, Violet, 4.5f + 2 * k); }
+        }
+        public void BossLanded(Vector3 feet, float height)
+        {
+            var floor = feet + Vector3.up * .08f;
+            Emit(ring, floor, Violet, 10); Emit(ring, floor + Vector3.up * .02f, Color.white, 6.5f);
+            Emit(flash, feet + Vector3.up * (height * .3f), Violet, 6); Emit(flash, feet + Vector3.up * .3f, Color.white, 3);
+            for (int i = 0; i < 20; i++)
+            {
+                float angle = i * Mathf.PI * 2 / 20; var outward = new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                Emit(smoke, feet + outward * .7f + Vector3.up * .25f, outward * Random.Range(2.2f, 3.2f) + Vector3.up * .3f, Dust, Random.Range(.7f, 1.1f));
+            }
+            Emit(shards, feet + Vector3.up * .3f, new Color(.45f, .48f, .6f), .3f, 22);
+            Emit(sparks, feet + Vector3.up * .4f, Violet, .25f, 36);
+            Kick(.8f); bloomKick = Mathf.Max(bloomKick, 1);
+        }
+        public void BossRoared(Vector3 feet, float height)
+        {
+            var chest = feet + Vector3.up * (height * .6f);
+            Emit(wave, chest, Rage, height * 2.6f); Emit(wave, chest, Color.white, height * 1.6f);
+            Emit(ring, feet + Vector3.up * .08f, Rage, 12);
+            Emit(flash, chest, Rage, height * 2);
+            Emit(sparks, chest, Violet, .2f, 30);
+            Kick(.95f); roarPulse = 1; bloomKick = Mathf.Max(bloomKick, 1.2f);
         }
         static readonly Color Error = new Color(1, .3f, .45f), Cyan = new Color(.35f, .9f, 1), Gold = new Color(1, .82f, .3f), Mint = new Color(.3f, 1, .7f), Ember = new Color(1, .55f, .2f);
         static Color Accent(EnemyType type) => type == EnemyType.Healer ? Mint : type == EnemyType.Shielder ? Cyan : type == EnemyType.Tank ? Ember :
@@ -328,6 +390,7 @@ namespace CodingGame.Defense
             float pace = menu ? 0 : battle.ViewPace * EffectScale;
             foreach (var ps in paced) if (ps) { var main = ps.main; if (main.simulationSpeed != pace) main.simulationSpeed = pace; }
             Phase(sim);
+            BuildUp();
             Shake(sim, real, Time.deltaTime * battle.ViewPace);
             Look(sim, real);
             Map(sim);
@@ -344,6 +407,7 @@ namespace CodingGame.Defense
         readonly HashSet<int> spawned = new HashSet<int>();
         void Spawned(EnemyState e, Vector3 at)
         {
+            if (e.Boss && battle.BossEntering) return; // its entrance builds up and slams down instead (BossBuildUp, BossLanded)
             // A burst where it comes in.
             var color = Accent(e.Spec.type);
             Emit(flash, at + Vector3.up * .6f, new Color(1, .4f, .9f), e.Boss ? 6 : 2.2f);
@@ -371,7 +435,7 @@ namespace CodingGame.Defense
             var s = new Vector2(Mathf.PerlinNoise(shakeClock * 21, 3.1f) - .5f, Mathf.PerlinNoise(7.7f, shakeClock * 21) - .5f) * (2 * amp);
             // The boss's footsteps: a jolt down and back 1.6 times a battle second, left and right foot by foot, while it walks.
             var boss = BossOnRoad(sim);
-            bool walks = boss != null && sim.Phase == BattlePhase.Running && boss.BlockedBy == 0 && !boss.Stunned(sim.Time);
+            bool walks = boss != null && sim.Phase == BattlePhase.Running && boss.BlockedBy == 0 && !boss.Stunned(sim.Time) && !battle.BossEntering;
             walking = Mathf.MoveTowards(walking, walks ? 1 : 0, real * 4);
             steps += battleDelta * 1.6f;
             float u = steps - Mathf.Floor(steps);

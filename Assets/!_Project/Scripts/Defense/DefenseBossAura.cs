@@ -22,17 +22,36 @@ namespace CodingGame.Defense
         // camera. It turns to face Viewer, roars at RoarAt (a swell, the camera's kick and its growl, Roared), and turns back
         // down its road when the entrance ends (heading: the way the battle faced it before adding this, down its road from its
         // entrance), then the way it walks. On GameClock, as the entrance's hold is, so 2x-5x does not hurry it.
+        // Grander (2026-12-03, '보스 등장 애니메이션인데 조금 더 웅장하면 좋을 거 같아'): it only scaled up where it stood. Now it is
+        // not there while the battle's effects gather at its spawn (DefenseBattleFx.BossBuildUp); at DropAt it falls in from
+        // DropHeight at full size, drawn out, already turned to the camera, and slams down at LandAt (Landed: the slam's rings,
+        // dust and thud, the lens's kick), squashed for SquashSeconds; at RoarAt it roars (Roared).
         public Transform Viewer;
         public bool Entrance;
-        public System.Action Roared;
-        const float RoarAt = 1.25f, RoarSeconds = .45f, EntranceSeconds = 2.9f, TurnDegrees = 420; // a second
-        float enteredAt; bool roared;
+        // Where it stands (on the ground, not lifted by the fall) and its full height: the slam's and the roar's bursts go by them.
+        public System.Action<Vector3, float> Landed, Roared;
+        // The entrance's beats, in seconds from the boss's first frame. The battle's hold (DefenseBossWarning.Seconds is
+        // EntranceSeconds), the camera's way back (CameraBackAt) and the WARNING's middle band (folded away by then) count from
+        // the same frame.
+        public const float DropAt = .95f, DropSeconds = .28f, LandAt = DropAt + DropSeconds, RoarAt = 1.8f, RoarSeconds = .6f,
+            CameraBackAt = 2.75f, EntranceSeconds = 3.4f;
+        // How much bigger the roar swells it at its height (the camera's shot leaves it the room under the WARNING band).
+        public const float RoarSwell = .2f;
+        const float Grow = 1.65f, DropHeight = 7, SquashSeconds = .28f, TurnDegrees = 420; // a second
+        float enteredAt; bool landed, roared;
         Quaternion shownTurn, heading;
+        Vector3 ground, shownAt;
+        // Its full size (its renderers at the prefab's scale, times Grow), measured before it is shrunk: the camera frames it by it.
+        public float Height { get; private set; } = 2.4f;
+        public float Radius { get; private set; } = .9f;
+        // Standing at its full size: grown in, or (entering) landed and its squash over.
+        public bool Grown => Entrance ? GameClock.Now - enteredAt >= LandAt + SquashSeconds : clock >= 1.15f;
         void Awake()
         {
-            fullScale = transform.localScale * 1.65f;
+            Measure();
+            fullScale = transform.localScale * Grow;
             transform.localScale = fullScale * .08f;
-            enteredAt = GameClock.Now; shownTurn = heading = transform.rotation;
+            enteredAt = GameClock.Now; shownTurn = heading = transform.rotation; ground = shownAt = transform.position;
             view = GetComponent<DefenseActorView>();
             if (!looked) { visual = Resources.Load<GameObject>("Effects/BossAura"); looked = true; }
             if (visual)
@@ -43,6 +62,22 @@ namespace CodingGame.Defense
             else Build(transform, out glow, out halo, out haloMaterial);
             motes = GetComponentsInChildren<ParticleSystem>(true);
         }
+        // The model's height over its feet and its reach round them (its mesh renderers only: the beam and effects are not it).
+        void Measure()
+        {
+            Bounds? hull = null;
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (!(r is MeshRenderer || r is SkinnedMeshRenderer) || !r.enabled) continue;
+                if (hull is Bounds h) { h.Encapsulate(r.bounds); hull = h; } else hull = r.bounds;
+            }
+            if (!(hull is Bounds b)) return;
+            var feet = transform.position;
+            Height = Mathf.Max(.5f, (b.max.y - feet.y) * Grow);
+            Radius = Mathf.Max(.3f, Mathf.Max(Mathf.Max(b.max.x - feet.x, feet.x - b.min.x), Mathf.Max(b.max.z - feet.z, feet.z - b.min.z)) * Grow);
+        }
+        // The entrance again from its first beat (the editor's replay, DefenseBattle.EditorReplayBossEntrance).
+        public void Replay() { Entrance = true; enteredAt = GameClock.Now; landed = roared = false; }
         // The visuals under parent (the boss, or the prefab's root when the editor saves them).
         public static void Build(Transform parent, out Light glow, out LineRenderer halo, out Material haloMaterial)
         {
@@ -109,29 +144,56 @@ namespace CodingGame.Defense
             if (pace != shownPace) { shownPace = pace; foreach (var p in motes) { var main = p.main; main.simulationSpeed = pace; } }
             clock += Time.deltaTime * pace;
             float since = GameClock.Now - enteredAt, roar = Entrance ? Mathf.Clamp01((since - RoarAt) / RoarSeconds) : 0;
-            float swell = roar > 0 && roar < 1 ? 1 + .2f * Mathf.Sin(Mathf.PI * roar) : 1;
-            transform.localScale = fullScale * Mathf.SmoothStep(.08f, 1f, Mathf.Clamp01(clock / 1.15f)) * swell;
+            float swell = roar > 0 && roar < 1 ? 1 + RoarSwell * Mathf.Sin(Mathf.PI * roar) : 1;
+            transform.localScale = Vector3.Scale(fullScale, Shape(since)) * swell;
+            if (Entrance && !landed && since >= LandAt)
+            {
+                landed = true; Landed?.Invoke(ground, Height);
+                foreach (var p in motes) p.Emit(30); // its motes knocked up off it
+            }
             if (Entrance && !roared && since >= RoarAt)
             {
-                roared = true; Roared?.Invoke();
-                foreach (var p in motes) p.Emit(40); // a puff of its motes with the roar
+                roared = true; Roared?.Invoke(ground, Height);
+                foreach (var p in motes) p.Emit(60); // a puff of its motes with the roar
             }
-            if (glow) glow.intensity = (1.6f + .45f * Mathf.Sin(clock * 3.2f)) * (1 + 1.5f * (swell - 1) / .2f);
+            // Its light gathers at the spawn through the build-up (it is not there yet) and flares as it lands.
+            float gathered = Entrance && since < DropAt ? since / DropAt : 1, flare = Entrance && since >= LandAt ? 3 * Mathf.Exp(-(since - LandAt) * 5) : 0;
+            if (glow) glow.intensity = (1.6f + .45f * Mathf.Sin(clock * 3.2f)) * (1 + 1.5f * (swell - 1) / .2f) * gathered + flare;
             if (halo) halo.widthMultiplier = .05f + .015f * Mathf.Sin(clock * 3.2f);
         }
-        // After the enemy view's SyncEnemy (which faces it the way it stepped, and leaves it be while it stands): through the
-        // entrance it faces the viewer, then its heading (down its road until it steps, then the way it walks), turning at
-        // TurnDegrees a second instead of snapping round. A rotation other than the one written here last frame is a step's.
+        // Its shape: grown in on the battle clock as before; entering, not there until DropAt (1% of its size), drawn out while it
+        // falls, squashed flat for a moment as it lands and back up.
+        Vector3 Shape(float since)
+        {
+            if (!Entrance) return Vector3.one * Mathf.SmoothStep(.08f, 1f, Mathf.Clamp01(clock / 1.15f));
+            if (since < DropAt) return Vector3.one * .01f;
+            if (since < LandAt) return new Vector3(.88f, 1.18f, .88f);
+            float v = (since - LandAt) / SquashSeconds;
+            if (v >= 1) return Vector3.one;
+            float thump = Mathf.Sin(Mathf.PI * v) * (1 - v);
+            return new Vector3(1 + .22f * thump, 1 - .3f * thump, 1 + .22f * thump);
+        }
+        // After the enemy view's SyncEnemy (which places it, faces it the way it stepped, and leaves it be while it stands):
+        // falling, it is lifted over where the battle put it this frame (falling faster and faster, DropHeight up at DropAt, on
+        // the ground at LandAt); a position other than the one written here last frame is the battle's.
+        // Through the entrance it faces the viewer, then its heading (down its road until it steps, then the way it walks): it
+        // drops in already turned to the viewer, then turns at TurnDegrees a second instead of snapping round. A rotation other
+        // than the one written here last frame is a step's.
         void LateUpdate()
         {
+            float since = GameClock.Now - enteredAt;
+            if (transform.position != shownAt) ground = transform.position;
+            float fall = Entrance && since >= DropAt && since < LandAt ? (since - DropAt) / DropSeconds : 1;
+            transform.position = shownAt = ground + Vector3.up * (DropHeight * (1 - fall * fall));
             if (Quaternion.Angle(transform.rotation, shownTurn) > .01f) heading = transform.rotation;
             Quaternion want = heading;
-            if (Entrance && Viewer && GameClock.Now - enteredAt < EntranceSeconds)
+            bool facing = Entrance && Viewer && since < EntranceSeconds;
+            if (facing)
             {
                 var toward = Viewer.position - transform.position; toward.y = 0;
                 if (toward.sqrMagnitude > 1e-4f) want = Quaternion.LookRotation(toward);
             }
-            shownTurn = Quaternion.RotateTowards(shownTurn, want, TurnDegrees * Time.deltaTime);
+            shownTurn = facing && since < LandAt ? want : Quaternion.RotateTowards(shownTurn, want, TurnDegrees * Time.deltaTime);
             transform.rotation = shownTurn;
         }
 
