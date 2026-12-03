@@ -23,6 +23,7 @@ namespace CodingGame.Defense
         [SerializeField] TMP_Text hintTitle;
         [SerializeField, Tooltip("Shown first when the hint opens (HintPopup/Gate: 디버 asks to think first); its 보기 shows the hint")] GameObject hintGate;
         [SerializeField] Button hintReveal;
+        [SerializeField, Tooltip("The gate's 닫기: closes the popup")] Button hintClose;
         [SerializeField, Tooltip("Room around the picture or text, and the title's height above it")] float hintPad = 12, hintTitleHeight = 38;
         [SerializeField, Tooltip("The largest the picture (captured at 1080p) or text is drawn")] Vector2 hintMax = new Vector2(760, 640);
         [SerializeField] DefenseRobotStatsCard statsCard;
@@ -42,6 +43,7 @@ namespace CodingGame.Defense
             if (clear) clear.onClick.AddListener(() => ClearClicked?.Invoke());
             if (hint) hint.onClick.AddListener(() => HintClicked?.Invoke());
             if (hintReveal) hintReveal.onClick.AddListener(RevealHint);
+            if (hintClose) hintClose.onClick.AddListener(() => ShowHintPopup(false));
         }
         public void Show(bool shown) { Ready(); if (window) window.SetActive(shown); }
         public void SetTitle(string text) { if (title) title.text = text; }
