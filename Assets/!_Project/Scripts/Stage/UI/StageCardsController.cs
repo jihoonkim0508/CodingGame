@@ -27,10 +27,13 @@ namespace CodingGame.StageMap
             if (!map || !view) return;
             bool refresh = shown != map.Version; shown = map.Version;
             var area = (RectTransform)view.transform;
+            // The cards stand on one line: each under its island across, all as low as the lowest one's spot (2026-12-03).
+            float line = float.MaxValue;
+            foreach (var node in map.Nodes) line = Mathf.Min(line, map.OnCanvas(area, node.transform.position + islandOffset).y);
             foreach (var node in map.Nodes)
             {
                 if (refresh) view.Show(node.Number, node.State, node.Number - 1);
-                view.Place(node.Number, map.OnCanvas(area, node.transform.position + islandOffset) + screenOffset, !map.Quiet);
+                view.Place(node.Number, new Vector2(map.OnCanvas(area, node.transform.position + islandOffset).x, line) + screenOffset, !map.Quiet);
             }
         }
     }

@@ -17,7 +17,7 @@ namespace CodingGame.Defense.Editor
     {
         const string Pretendard = "Assets/!_Project/Resources/UI/Pretendard Bold SDF.asset", Jalnan = "Assets/!_Project/Resources/UI/Jalnan2 SDF.asset",
             Lock = "Assets/ThirdParty/Kenney/BoardGameIcons/lock_closed.png";
-        const float Width = 400, Height = 128, Radius = 12, Stripe = 10, Edge = 3, LockSize = 26;
+        const float Width = 352, Height = 128, Radius = 12, Stripe = 10, Edge = 3, LockSize = 26;
         const int Navy = 0x142030, Yellow = 0xFFC83D;
 
         public static void Apply()
