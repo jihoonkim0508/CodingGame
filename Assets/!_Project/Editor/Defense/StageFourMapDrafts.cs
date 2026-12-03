@@ -13,7 +13,7 @@ namespace CodingGame.Defense.Editor
     // saved, nothing is wired). Each layout is a grid drawn row by row from the top (far) row: '#' floor, '=' road, 'S' a gate's
     // road cell, 'B' the core's, '.' nothing; a letter on floor is a prop there (q crate, s block stack, T team board,
     // Y tree sculpture, t round tree, p/b/n/m/l/v the workshop's plant, books, notes, mug, lamp, speaker). The chosen one can be built from its grid.
-    public static class StageFourMapDrafts
+    public static partial class StageFourMapDrafts
     {
         const string Scene = WorldModules.MapsScene, Folder = "시안/2026-12-02/4스테이지 맵";
         const int Left = -1; // the x of each row's first character
@@ -133,7 +133,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // StageOneMap.Make's map (the workshop's look, wide road, gate and core) from a grid, plus the grid's props.
-        internal static ModularMapRoot Build(UnityEngine.SceneManagement.Scene scene, ModularMapRoot workshop, string[] rows, Color upper, Color lower)
+        internal static ModularMapRoot Build(UnityEngine.SceneManagement.Scene scene, ModularMapRoot workshop, string[] rows, Color upper, Color lower, Color? roadInner = null, Color? roadBorder = null)
         {
             var floor = new List<GridCell>(); var road = new List<GridCell>(); var props = new List<(GridCell cell, char kind)>();
             var starts = new List<GridCell>(); GridCell end = default;
@@ -152,7 +152,7 @@ namespace CodingGame.Defense.Editor
             map.transform.localScale = workshop.transform.localScale;
             map.cellSize = workshop.cellSize; map.floorHeight = workshop.floorHeight;
             map.useFloorColors = true; map.upperColor = upper; map.lowerColor = lower;
-            map.useRoadColors = workshop.useRoadColors; map.roadInnerColor = workshop.roadInnerColor; map.roadBorderColor = workshop.roadBorderColor;
+            map.useRoadColors = workshop.useRoadColors; map.roadInnerColor = roadInner ?? workshop.roadInnerColor; map.roadBorderColor = roadBorder ?? workshop.roadBorderColor;
             map.lightSoftness = workshop.lightSoftness; map.shadowStrength = workshop.shadowStrength; map.bodyGradient = workshop.bodyGradient;
             map.bevelHighlight = workshop.bevelHighlight; map.blueprintBackground = workshop.blueprintBackground; map.blueprintBlue = workshop.blueprintBlue;
             map.blueprintLines = workshop.blueprintLines; map.blueprintSpacing = workshop.blueprintSpacing; map.blueprintLineWidth = workshop.blueprintLineWidth;
@@ -264,7 +264,7 @@ namespace CodingGame.Defense.Editor
             part.transform.SetParent(art, true);
             part.transform.SetPositionAndRotation(at, rotation ?? Quaternion.identity);
             part.transform.localScale = size / art.lossyScale.x;
-            part.GetComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"Assets/!_Project/Resources/Models/Stage01_Prop/Materials/{material}.mat");
+            part.GetComponent<MeshRenderer>().sharedMaterial = DraftMaterial(material) ?? AssetDatabase.LoadAssetAtPath<Material>($"Assets/!_Project/Resources/Models/Stage01_Prop/Materials/{material}.mat");
         }
     }
 }

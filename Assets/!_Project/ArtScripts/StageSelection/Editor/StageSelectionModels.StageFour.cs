@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace CodingGame.Art.StageSelection.Editor
@@ -7,17 +7,27 @@ namespace CodingGame.Art.StageSelection.Editor
     // To ship option n: add its name/title/accent to Names/Titles/AccentNames, call BuildStageFour(n) from Bake(), then lay out four islands.
     public static partial class StageSelectionModels
     {
-        public static readonly string[] StageFourTitles={"큐 물류 센터","스택 크레인 타워","팀 보드 작전실","트리 분류 센터"};
+        public static readonly string[] StageFourTitles={"큐 물류 센터","스택 크레인 타워","팀 보드 작전실","트리 분류 센터","서버실"};
         public static string StageFourName(int option)=>"StageFourOption"+option;
         public static void BuildStageFour(int option)
         {
             Materials();
             Mat("MintFloor","C3E4DE");Mat("MintEdge","6C9EA2");Mat("Road","F4E2A2");
             Mat("CrateRed","E26A45");Mat("CrateSky","5EC1E4");Mat("CrateYellow","F3C24C");Mat("CrateGreen","7EA968");
+            Mat("ServerFloor","F6F9FB");Mat("ServerEdge","7B90A3");Mat("CableTray","A6D2F0");Mat("CableBlue","3F78AD");Mat("ServerWhite","FFFFFF");
+            Mat("ServerGrey","BFC9D2");Mat("ServerDark","2A3440");Mat("Amber","F0A63A");Mat("FloorSeam","C8D3DC");Mat("DiskSilver","A9B7C2");Mat("ScreenBlue","1E3347");
             foreach(var pair in new[]{('Q',"111|101|101|110|011"),('U',"101|101|101|101|111"),('N',"101|111|111|101|101"),('T',"111|010|010|010|010"),('A',"010|101|111|101|101"),
-                ('C',"111|100|100|100|111"),('K',"101|101|110|101|101"),('P',"111|101|111|100|100"),('H',"101|101|111|101|101"),('M',"101|111|111|101|101")})letters[pair.Item1]=pair.Item2.Split('|');
-            Action theme=option==1?QueueCenter:option==2?StackTower:option==3?TeamBoard:(Action)TreeSorter;
-            try{Island(3,StageFourName(option),StageFourTitles[option-1],"VioletGlow","BDA2F1","MintEdge","MintFloor","Road","OrangeDark","Cream",()=>{QueueStrip();theme();});UnityEditor.AssetDatabase.SaveAssets();}
+                ('C',"111|100|100|100|111"),('K',"101|101|110|101|101"),('P',"111|101|111|100|100"),('H',"101|101|111|101|101"),('M',"101|111|111|101|101"),('V',"101|101|101|101|010")})letters[pair.Item1]=pair.Item2.Split('|');
+            try
+            {
+                if(option==5)Island(3,StageFourName(option),StageFourTitles[option-1],"VioletGlow","BDA2F1","ServerEdge","ServerFloor","CableTray","CableBlue","ServerWhite",ServerRoom);
+                else
+                {
+                    Action theme=option==1?QueueCenter:option==2?StackTower:option==3?TeamBoard:(Action)TreeSorter;
+                    Island(3,StageFourName(option),StageFourTitles[option-1],"VioletGlow","BDA2F1","MintEdge","MintFloor","Road","OrangeDark","Cream",()=>{QueueStrip();theme();});
+                }
+                UnityEditor.AssetDatabase.SaveAssets();
+            }
             finally{foreach(var mesh in temporary)if(mesh&&!UnityEditor.EditorUtility.IsPersistent(mesh))UnityEngine.Object.DestroyImmediate(mesh);temporary.Clear();}
         }
         static readonly string[] crates={"CrateRed","CrateSky","CrateYellow","CrateGreen"};
@@ -166,6 +176,68 @@ namespace CodingGame.Art.StageSelection.Editor
         {
             Cyl(p+Vector3.up*(.265f+h*.5f),r,h,"Ink");Cyl(p+Vector3.up*(.265f+h+.03f),r*1.06f,.06f,"Blue");Cyl(p+Vector3.up*(.265f+h*.55f),r*1.02f,.03f,"VioletGlow");
             Ball(p+Vector3.up*(.265f+h+.06f),new Vector3(r*1.3f,r*.7f,r*1.3f),"Ice");
+        }
+
+        // 5: a server room - raised-floor seams, a cable-tray road with two cables and data packets queued on it, a back row of
+        // racks under a SERVER sign, a monitoring screen (team board), a disk pile (stack), a firewall door (shield), a switch tree.
+        static void ServerRoom()
+        {
+            for(int i=0;i<9;i++)Box(new Vector3(-2.4f+i*.6f,.2665f,0),new Vector3(.014f,.004f,4.4f),"FloorSeam",default,false);
+            for(int j=0;j<8;j++)Box(new Vector3(0,.2665f,-2.1f+j*.6f),new Vector3(5.1f,.004f,.014f),"FloorSeam",default,false);
+            foreach(float z in new[]{-.2f,.2f})Box(new Vector3(0,.306f,-1.15f+z),new Vector3(5.1f,.008f,.03f),"CableBlue",default,false);
+            for(int i=0;i<4;i++)Packet(new Vector3(-1.35f+i*.9f,.3025f,-1.15f),.24f,i%2==0?"Amber":"CableBlue");
+            // Racks (back left) under the sign.
+            foreach(float x in new[]{-2.05f,-1.4f,-.75f})Rack(new Vector3(x,.265f,1.75f),.6f,1.3f,.62f,(int)(x*10));
+            Box(new Vector3(-1.4f,1.82f,1.75f),new Vector3(1.75f,.4f,.06f),"ServerDark");Glyph("SERVER",new Vector3(-1.4f,1.83f,1.715f),.055f,"Amber");
+            // Monitoring screen on a console (back right): four columns of cards like the team board.
+            Box(new Vector3(1.35f,.45f,1.8f),new Vector3(1.6f,.36f,.5f),"ServerWhite");Box(new Vector3(1.35f,.5f,1.545f),new Vector3(1.4f,.035f,.01f),"ServerGrey",default,false);
+            foreach(float x in new[]{.85f,1.85f})Box(new Vector3(x,.85f,1.9f),new Vector3(.07f,.45f,.07f),"ServerGrey");
+            Box(new Vector3(1.35f,1.35f,1.9f),new Vector3(1.6f,.92f,.08f),"ServerDark");Box(new Vector3(1.35f,1.35f,1.855f),new Vector3(1.48f,.8f,.01f),"ScreenBlue",default,false);
+            for(int col=0;col<4;col++)
+            {
+                float x=.85f+col*.34f;Box(new Vector3(x,1.66f,1.845f),new Vector3(.28f,.06f,.01f),col%2==0?"Amber":"CableTray",default,false);
+                for(int row=0;row<3-col%2;row++)Box(new Vector3(x,1.5f-row*.16f,1.845f),new Vector3(.26f,.11f,.01f),"ServerGrey",default,false);
+            }
+            // Disk pile (right middle): platters stacked on a spindle, the top one's label amber.
+            Cyl(new Vector3(1.95f,.305f,.3f),.42f,.08f,"ServerGrey");
+            for(int i=0;i<5;i++)Cyl(new Vector3(1.95f,.38f+i*.09f,.3f),.34f,.07f,i%2==0?"ServerWhite":"DiskSilver");
+            Cyl(new Vector3(1.95f,.6f,.3f),.035f,.7f,"ServerDark");Cyl(new Vector3(1.95f,.74f,.3f),.1f,.012f,"Amber");
+            // Firewall door (left front): a dark frame round a brick-patterned panel, an amber bar on top.
+            var f=new Vector3(-1.95f,.265f,-.25f);
+            foreach(float x in new[]{-.5f,.5f})Box(f+new Vector3(x,.52f,0),new Vector3(.1f,1.04f,.16f),"ServerDark");
+            Box(f+new Vector3(0,1.07f,0),new Vector3(1.1f,.1f,.16f),"ServerDark");Box(f+new Vector3(0,1.07f,-.085f),new Vector3(.6f,.04f,.01f),"Amber",default,false);
+            Box(f+new Vector3(0,.5f,0),new Vector3(.9f,.96f,.06f),"ServerGrey");
+            for(int row=0;row<6;row++)
+            {
+                float y=.1f+row*.16f;Box(f+new Vector3(0,y,-.035f),new Vector3(.9f,.014f,.008f),"ServerDark",default,false);
+                for(float x=row%2==0?-.3f:-.15f;x<.45f;x+=.3f)Box(f+new Vector3(x,y+.08f,-.035f),new Vector3(.014f,.16f,.008f),"ServerDark",default,false);
+            }
+            // Switch tree (middle): one cable from the root switch splits to two, then four, lying low on the floor.
+            var root=new Vector3(0,.3f,1.05f);var kids=new[]{new Vector3(-.6f,.3f,.35f),new Vector3(.6f,.3f,.35f)};
+            for(int k=0;k<2;k++)
+            {
+                Beam(root,kids[k],.035f,"CableBlue");
+                for(int l=0;l<2;l++){var leaf=new Vector3(kids[k].x+(l==0?-.3f:.3f),.3f,-.35f);Beam(kids[k],leaf,.03f,"CableBlue");Switch(leaf,.24f);}
+                Switch(kids[k],.3f);
+            }
+            Switch(root,.42f);
+        }
+        // A rack: white body facing the camera (-z), dark grille with thin slats, small status lights top right.
+        static void Rack(Vector3 bottom,float w,float h,float d,int seed)
+        {
+            Box(bottom+Vector3.up*h*.5f,new Vector3(w,h,d),"ServerWhite");Box(bottom+Vector3.up*(h+.015f),new Vector3(w*1.02f,.03f,d*1.02f),"ServerGrey");
+            var front=bottom+new Vector3(0,h*.47f,-d*.5f-.008f);Box(front,new Vector3(w*.78f,h*.8f,.02f),"ServerDark",default,false);
+            for(float y=-h*.34f;y<h*.3f;y+=.09f)Box(front+new Vector3(0,y,-.012f),new Vector3(w*.66f,.016f,.008f),"ServerGrey",default,false);
+            for(int i=0;i<3;i++)Box(front+new Vector3(w*.25f-i*.07f,h*.36f,-.014f),new Vector3(.045f,.03f,.008f),(i+seed)%3==0?"Amber":"CableTray",default,false);
+        }
+        static void Packet(Vector3 bottom,float s,string label)
+        {
+            Box(bottom+Vector3.up*s*.4f,new Vector3(s,s*.8f,s),"ServerWhite");Box(bottom+new Vector3(0,s*.45f,-s*.505f),new Vector3(s*.6f,s*.18f,.01f),label,default,false);
+        }
+        static void Switch(Vector3 at,float w)
+        {
+            Box(at+Vector3.up*.06f,new Vector3(w,.14f,w*.65f),"ServerWhite");Box(at+new Vector3(-w*.1f,.07f,-w*.33f),new Vector3(w*.6f,.03f,.01f),"ServerDark",default,false);
+            Box(at+new Vector3(w*.35f,.07f,-w*.33f),new Vector3(.035f,.03f,.01f),"Amber",default,false);
         }
     }
 }
