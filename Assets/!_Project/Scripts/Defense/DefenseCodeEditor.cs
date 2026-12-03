@@ -54,6 +54,9 @@ namespace CodingGame.Defense
             view.CloseClicked += () => Close();
             view.ClearClicked += RestoreAutomatic;
             view.HintClicked += ToggleHint;
+            // 보기 on 디버's gate, once: from then on 힌트 opens the hint itself, after a restart too (2026-12-03, '한 번 힌트를 누르면
+            // 그 후에는 저 창이 안 뜨게 해줘'). No lesson step points at the gate or 보기 (none targets Editor.Hint either), so none waits on it.
+            view.RevealClicked += () => StageMap.StageProgress.HintGatePassed = true;
             panel.ModeChanged += ShowHint;
             ShowHint();
             panel.UseModeTabs();
@@ -136,7 +139,9 @@ namespace CodingGame.Defense
         void ToggleHint()
         {
             // Not held by a lesson's step (2026-12-02: the hint shows this wave's code in every state); a step teaching it still hears the click.
-            view.ShowHintPopup(!view.HintOpen);
+            // 디버's gate only until its 보기 has been pressed once (StageProgress.HintGatePassed). A press off the open hint closes
+            // it too (CodeEditorView.Update), but not one on this button: its click is the toggle.
+            view.ShowHintPopup(!view.HintOpen, !StageMap.StageProgress.HintGatePassed);
             ShowHint(); // sized once shown: a text never yet enabled measures as nothing (the first Python hint opened 258×73)
             battle.ReportTutorialAction(TutorialKeys.Hint, TutorialSignals.TargetClicked);
         }

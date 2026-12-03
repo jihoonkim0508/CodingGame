@@ -30,6 +30,9 @@ namespace CodingGame.Defense
         // count and robot limit stay in it, '설치제한은 표시되야해') over one row of cards, 12 under the strip, in every state (it was
         // 164 tall with 72 empty over the cards).
         const float Height = 128;
+        // The whole dock drawn 1.3 times its laid-out size (2026-12-02 mockup: '창 자체를 조금 더 크게', its texts with it); the
+        // layout below stays in its own units, the slide and the screen's width are measured in the parent's.
+        const float Scale = 1.3f;
         // While a wave runs the dock slides down till only its header strip shows (Peek); the strip opens and closes it at any
         // time (DeckController closes it when a wave starts and opens it for the next preparation).
         const float Peek = 32, SlideSeconds = .25f; // the strip with its placed count whole
@@ -50,7 +53,7 @@ namespace CodingGame.Defense
             if (shown != target || previousMask < 0)
             {
                 shown = Mathf.MoveTowards(shown, target, Time.unscaledDeltaTime / SlideSeconds);
-                root.anchoredPosition = new Vector2(0, Mathf.Lerp(Peek - Height, BottomGap, Mathf.SmoothStep(0, 1, shown)));
+                root.anchoredPosition = new Vector2(0, Mathf.Lerp((Peek - Height) * Scale, BottomGap, Mathf.SmoothStep(0, 1, shown)));
                 if (arrow) arrow.localEulerAngles = new Vector3(0, 0, open ? -90 : 90); // the Start icon points right: down to close, up to open
             }
             int mask = 0, count = 0;
@@ -59,9 +62,9 @@ namespace CodingGame.Defense
             if (previousMask == mask && Mathf.Approximately(previousWidth, available)) return;
             previousMask = mask; previousWidth = available;
             float gapWidth = Mathf.Max(0, count - 1) * CardGap;
-            float width = Mathf.Min(available, Mathf.Max(760, count * PreferredCardWidth + gapWidth + 292));
+            float width = Mathf.Min(available / Scale, Mathf.Max(760, count * PreferredCardWidth + gapWidth + 292));
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(.5f, 0);
-            root.sizeDelta = new Vector2(width, Height);
+            root.sizeDelta = new Vector2(width, Height); root.localScale = Vector3.one * Scale;
             float actionWidth = Mathf.Min(220, width * .29f), rosterWidth = width - actionWidth - 72;
             Place(roster, 24, 14, rosterWidth, 78);
             Place(action, width - 24 - actionWidth, 14, actionWidth, 78);

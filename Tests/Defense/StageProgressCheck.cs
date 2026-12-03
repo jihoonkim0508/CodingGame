@@ -27,7 +27,15 @@ static class StageProgressCheck
 
 namespace UnityEngine
 {
-    // StageProgress's only Unity use (its session reset), for this .NET check.
+    // StageProgress's Unity uses (its session reset, the hint gate's PlayerPrefs), for this .NET check.
     enum RuntimeInitializeLoadType { SubsystemRegistration }
     sealed class RuntimeInitializeOnLoadMethodAttribute : System.Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType type) { } }
+    static class PlayerPrefs
+    {
+        static readonly System.Collections.Generic.Dictionary<string, int> ints = new System.Collections.Generic.Dictionary<string, int>();
+        public static int GetInt(string key, int fallback) => ints.TryGetValue(key, out var value) ? value : fallback;
+        public static void SetInt(string key, int value) => ints[key] = value;
+        public static void DeleteKey(string key) => ints.Remove(key);
+        public static void Save() { }
+    }
 }

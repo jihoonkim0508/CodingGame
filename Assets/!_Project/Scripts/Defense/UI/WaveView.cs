@@ -51,6 +51,9 @@ namespace CodingGame.Defense
             if (pause) pause.onClick.AddListener(() => PauseClicked?.Invoke());
             if (speed) speed.onClick.AddListener(() => SpeedClicked?.Invoke());
             if (restart) restart.onClick.AddListener(() => RestartClicked?.Invoke());
+            // Their icons dim with them when pressed or switched off (ButtonTintFollower).
+            foreach (var button in new[] { pause, speed })
+                if (button) foreach (var image in button.GetComponentsInChildren<Image>(true)) if (image != button.targetGraphic) UI.ButtonTintFollower.Follow(image, button);
             if (call) { callAt = call.rectTransform.anchoredPosition; callScale = call.rectTransform.localScale; }
             if (band) bandScale = band.rectTransform.localScale;
         }

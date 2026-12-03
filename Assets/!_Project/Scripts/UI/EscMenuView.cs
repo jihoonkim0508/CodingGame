@@ -25,8 +25,11 @@ namespace CodingGame.UI
         [SerializeField, Tooltip("끔, 2x, 4x: GraphicsOptions.MsaaLevels in order")] Button[] msaa = Array.Empty<Button>();
         [SerializeField, Tooltip("Fill of the anti-aliasing level in use; the others keep the colour the prefab gives them")] Color msaaChosen = new Color(1f, .8f, .42f);
         [SerializeField, Tooltip("Battle note: leaving mid-stage loses it")] GameObject note;
+        [SerializeField, Tooltip("이 웨이브 다시하기: shown while the battle can start its wave over (the controller asks)")] Button retryWave;
+        [SerializeField, Tooltip("The i beside 안티에일리어싱 (a picture, not a button), and the note it shows while pointed at")] Graphic msaaInfo;
+        [SerializeField] GameObject msaaTip;
 
-        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, SoundReleased; // SoundReleased: the 전체 음량 slider let go
+        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, SoundReleased, RetryWaveChosen; // SoundReleased: the 전체 음량 slider let go
         public event Action<float> SoundChanged, VoiceChanged;
         public event Action<int> MsaaChosen; // index into msaa
 
@@ -45,6 +48,18 @@ namespace CodingGame.UI
             if (stageSelect) stageSelect.onClick.AddListener(() => StageSelectChosen?.Invoke());
             if (toTitle) toTitle.onClick.AddListener(() => TitleChosen?.Invoke());
             if (quit) quit.onClick.AddListener(() => QuitChosen?.Invoke());
+            if (retryWave) retryWave.onClick.AddListener(() => RetryWaveChosen?.Invoke());
+            // What anti-aliasing is (2026-12-02): the note shows only while the i is pointed at (2026-12-03: '마우스 커서가 위로
+            // 올려져 있을 때만 ... 클릭 기능을 없애줘').
+            if (msaaInfo && msaaTip)
+            {
+                msaaTip.SetActive(false);
+                msaaInfo.raycastTarget = true;
+                var info = msaaInfo.gameObject.AddComponent<EventTrigger>();
+                var over = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter }; over.callback.AddListener(_ => msaaTip.SetActive(true));
+                var off = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit }; off.callback.AddListener(_ => msaaTip.SetActive(false));
+                info.triggers.Add(over); info.triggers.Add(off);
+            }
             if (sound) sound.onValueChanged.AddListener(v => { ShowPercent(soundPercent, v); SoundChanged?.Invoke(v); });
             if (voice) voice.onValueChanged.AddListener(v => { ShowPercent(voicePercent, v); VoiceChanged?.Invoke(v); });
             if (sound)
@@ -56,7 +71,7 @@ namespace CodingGame.UI
             for (int i = 0; i < msaa.Length; i++) { int index = i; if (msaa[i]) msaa[i].onClick.AddListener(() => MsaaChosen?.Invoke(index)); }
             msaaPlain = msaa.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
             // The title buttons' hover sound, heard though the menu silences the rest.
-            foreach (var b in new[] { resume, stageSelect, toTitle, quit }.Concat(msaa).Where(b => b))
+            foreach (var b in new[] { resume, retryWave, stageSelect, toTitle, quit }.Concat(msaa).Where(b => b))
             {
                 var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
                 enter.callback.AddListener(_ => { if (b.IsInteractable()) UISound.Play("hover", .6f, true); });
@@ -75,6 +90,15 @@ namespace CodingGame.UI
             Ready();
             if (title) title.text = paused ? pausedTitle : menuTitle;
             if (menu) menu.SetActive(open); // its own canvas (sorting order 90) draws it over the scene's other UI
+            if (msaaTip && !open) msaaTip.SetActive(false);
+        }
+        // 이 웨이브 다시하기's row, closing up when it is off (CloseUp).
+        public void ShowRetry(bool shown)
+        {
+            Ready();
+            if (!retryWave || retryWave.gameObject.activeSelf == shown) return;
+            retryWave.gameObject.SetActive(shown);
+            CloseUp();
         }
         // The scene's own rows; the note goes with 스테이지 선택 (it is about leaving a stage).
         public void ShowRows(bool stageSelectRow, bool titleRow, bool quitRow)

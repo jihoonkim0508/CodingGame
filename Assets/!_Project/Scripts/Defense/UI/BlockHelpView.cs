@@ -14,6 +14,7 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("The window, shown while open")] GameObject window;
         [SerializeField] Button close;
         [SerializeField] TMP_Text title, description, example;
+        [SerializeField, Tooltip("사용 예제: it and the example's box follow right under the description")] RectTransform exampleTitle;
         [SerializeField] ScrollRect list;
         [SerializeField, Tooltip("A list button not chosen: its category colour this far toward the dark")] Color dark = new Color(.1f, .14f, .2f);
         [SerializeField, Range(0, 1)] float darken = .6f;
@@ -36,6 +37,26 @@ namespace CodingGame.Defense
             if (title) title.text = name;
             if (description) description.text = text;
             if (example) example.text = code;
+            FollowDescription();
+        }
+        // 사용 예제 and its box right under the description's last line: anchored at the area's bottom they left a large gap
+        // under a short description (2026-12-03). The box keeps the prefab's height and the prefab's gap under the title.
+        const float ExampleGap = 16;
+        float boxHeight = -1, boxGap;
+        void FollowDescription()
+        {
+            if (!description || !example || !exampleTitle) return;
+            var box = (RectTransform)example.transform.parent; var area = (RectTransform)exampleTitle.parent;
+            if (boxHeight < 0) { boxHeight = box.rect.height; boxGap = exampleTitle.offsetMin.y + exampleTitle.anchorMin.y * area.rect.height - box.offsetMax.y - box.anchorMax.y * area.rect.height; }
+            description.ForceMeshUpdate(true);
+            float top = area.InverseTransformPoint(description.rectTransform.TransformPoint(new Vector3(0, description.textBounds.min.y))).y - area.rect.yMax - ExampleGap;
+            float titleHeight = exampleTitle.rect.height;
+            TopAt(exampleTitle, top, titleHeight); TopAt(box, top - titleHeight - boxGap, boxHeight);
+        }
+        static void TopAt(RectTransform r, float top, float height)
+        {
+            r.anchorMin = new Vector2(r.anchorMin.x, 1); r.anchorMax = new Vector2(r.anchorMax.x, 1); r.pivot = new Vector2(r.pivot.x, 1);
+            r.anchoredPosition = new Vector2(r.anchoredPosition.x, top); r.sizeDelta = new Vector2(r.sizeDelta.x, height);
         }
         public void Mark(Button button, Color category, bool chosen) { if (button && button.targetGraphic) button.targetGraphic.color = chosen ? category : Color.Lerp(category, dark, darken); }
         // The list back at its top (after the window opens with its buttons for the blocks the player has).

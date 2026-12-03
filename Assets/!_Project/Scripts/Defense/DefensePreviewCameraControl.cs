@@ -4,13 +4,17 @@ using UnityEngine.EventSystems;
 
 namespace CodingGame.Defense
 {
-    // The code preview's camera: left drag pans, the wheel zooms. Frame (on opening) centres the robot's range ring with all of
-    // it in the picture; panning and zooming stop where the picture would show past the floor's edge.
+    // The code preview's camera: left drag pans, the wheel zooms. Frame (on opening) centres the robot, close enough that it, the
+    // enemies near it and its attack read clearly (the user, 2026-12-03: "미리보기는 전체를 담을 필요는 없어. 로봇, 몬스터,
+    // 공격장면 이런게 정확하게 다 보이는 정도면 되는거야": the whole range ring need not fit); panning and zooming stop where the
+    // picture would show past the floor's edge.
     public sealed class DefensePreviewCameraControl : MonoBehaviour, IBeginDragHandler, IDragHandler, IScrollHandler
     {
         [SerializeField] Camera previewCamera;
         [SerializeField] RectTransform viewport;
-        [SerializeField, Tooltip("Room left round the range ring when the preview opens, in world units")] float ringMargin = .8f;
+        [SerializeField, Tooltip("Share of the range shown each side of the robot when the preview opens")] float rangeShown = .4f;
+        [SerializeField, Tooltip("Room added each side of that, in world units")] float ringMargin = 1;
+        [SerializeField, Tooltip("Closest the preview opens (camera size), for a short range")] float closestSize = 3;
         [SerializeField, Tooltip("Smallest and largest camera size (half the picture's height)")] float minSize = 2, maxSize = 16;
         Vector3 homePosition;
         float homeSize, sceneSize;
@@ -29,8 +33,8 @@ namespace CodingGame.Defense
             Initialize(); previewCamera.transform.position = homePosition;
             previewCamera.orthographicSize = homeSize;
         }
-        // The ring (centre on the floor, radius) whole in the picture, at least as large as the scene's own view; ground: the
-        // floor's renderer bounds, which the picture keeps inside.
+        // The robot (centre on the floor) in the middle, rangeShown of its range (radius) and ringMargin each side of it across
+        // the picture, from closestSize up to the scene's own view; ground: the floor's renderer bounds, which the picture keeps inside.
         public void Frame(Vector3 centre, float radius, Bounds ground)
         {
             Initialize();
@@ -39,9 +43,8 @@ namespace CodingGame.Defense
             // The camera kept at its distance along its view, moved so the ring's centre is the picture's middle.
             float along = Vector3.Dot(homePosition - centre, -cam.forward);
             previewCamera.transform.position = centre - cam.forward * along;
-            // Seen from above at an angle the ring is as wide as it is, and shorter by the view's tilt.
-            float aspect = Mathf.Max(.1f, previewCamera.aspect), tilt = Mathf.Abs(Vector3.Dot(cam.forward, Vector3.down));
-            float size = Mathf.Max(sceneSize, (radius + ringMargin) / aspect, radius * tilt + ringMargin);
+            float aspect = Mathf.Max(.1f, previewCamera.aspect);
+            float size = Mathf.Clamp((radius * rangeShown + ringMargin) / aspect, closestSize, Mathf.Max(closestSize, sceneSize));
             previewCamera.orthographicSize = Mathf.Clamp(size, minSize, maxSize);
             homePosition = previewCamera.transform.position; homeSize = previewCamera.orthographicSize;
         }
