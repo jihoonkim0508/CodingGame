@@ -340,7 +340,6 @@ namespace CodingGame.Defense
                 case BlockKind.PositionX: return Val.Of(robot.Position.X);
                 case BlockKind.PositionY: return Val.Of(robot.Position.Y);
                 case BlockKind.MyAttackRange: return Val.Of(robot.Range); // the same range the attack uses
-                case BlockKind.MyHp: return Val.Of(robot.Health ?? 0);
                 case BlockKind.And: return Val.Of(Truth(Arg(0)) && Truth(Arg(1))); // the right side only when the left is true
                 case BlockKind.Reflecting: return Val.Of(Active(sim, EnemyId(Arg(0)))?.Reflecting ?? false);
                 case BlockKind.MyPos: return Val.Of(robot.Position);
@@ -445,11 +444,7 @@ namespace CodingGame.Defense
                     }
                     break;
                 case BlockKind.Hp:
-                {
-                    var of = Arg(0);
-                    if (of.Kind == ValueKind.Robot) return Val.Of(sim.FindRobot(of.Enemy)?.Health ?? 0); // a robot gone for the wave reads 0
-                    return Val.Of(Active(sim, EnemyId(of))?.Health ?? 0); // a defeated enemy reads as 0 hp
-                }
+                    return Val.Of(Active(sim, EnemyId(Arg(0)))?.Health ?? 0); // a defeated enemy reads as 0 hp
                 case BlockKind.Shield:
                     return Val.Of(Active(sim, EnemyId(Arg(0)))?.Shield ?? 0);
                 // A centipede's ends and length; any other enemy is a centipede of one (itself). A defeated one is no enemy.

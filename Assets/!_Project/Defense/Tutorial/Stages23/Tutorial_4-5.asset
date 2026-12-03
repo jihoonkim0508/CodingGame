@@ -587,8 +587,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC \uD300 \uBCF4\uB4DC\uB97C
-        \uB2EB\uC544 \uC918."
+      text: "<b>X \uBC84\uD2BC</b>\uC744 \uB20C\uB7EC \uD300 \uBCF4\uB4DC\uB97C \uB2EB\uC544
+        \uC918."
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
@@ -1034,7 +1034,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC \uC918."
+      text: "<b>X \uBC84\uD2BC</b>\uC744 \uB20C\uB7EC \uC918."
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
@@ -1591,7 +1591,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC \uC918."
+      text: "<b>X \uBC84\uD2BC</b>\uC744 \uB20C\uB7EC \uC918."
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3

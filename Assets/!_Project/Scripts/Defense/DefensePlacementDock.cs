@@ -12,7 +12,9 @@ namespace CodingGame.Defense
         [SerializeField] RectTransform roster, action, divider;
         [SerializeField] Button[] robots;
         int previousMask = -1;
-        float previousWidth = -1;
+        float previousWidth = -1, width, widthSpeed;
+        TMPro.TMP_Text placed; // the header's 설치 n / 6대 label
+        string headerText; float headerWidth;
 
         public void Configure(RectTransform list, RectTransform start, RectTransform rule, Button[] buttons)
         {
@@ -78,13 +80,20 @@ namespace CodingGame.Defense
             int mask = 0, count = 0;
             for (int i = 0; i < robots.Length; i++) if (robots[i] && robots[i].gameObject.activeSelf) { mask |= 1 << i; count++; }
             float available = Mathf.Max(360, parent.rect.width - 48);
-            if (previousMask == mask && Mathf.Approximately(previousWidth, available)) return;
+            float gapWidth = Mathf.Max(0, count - 1) * CardGap, actionWidth = Mathf.Min(220, available / Scale * .29f);
+            // 2026-12-03 ('좌우동적으로'): as wide as its cards and 전투 시작, and the header's count clear of the middle arrow.
+            if (!placed) placed = transform.Find("DeploymentCount")?.GetComponent<TMPro.TMP_Text>();
+            if (placed && !ReferenceEquals(placed.text, headerText)) { headerText = placed.text; headerWidth = 2 * (placed.preferredWidth + 46); } // measured once per new text
+            float goal = Mathf.Min(available / Scale, Mathf.Max(count * PreferredCardWidth + gapWidth + actionWidth + 72, headerWidth));
+            bool snap = previousMask < 0 || !Mathf.Approximately(previousWidth, available);
+            if (!snap && previousMask == mask && width == goal) return;
             previousMask = mask; previousWidth = available;
-            float gapWidth = Mathf.Max(0, count - 1) * CardGap;
-            float width = Mathf.Min(available / Scale, Mathf.Max(760, count * PreferredCardWidth + gapWidth + 292));
+            // A new robot kind widens it in a short ease (centred, the pivot is the bottom middle).
+            width = snap ? goal : Mathf.SmoothDamp(width, goal, ref widthSpeed, .08f, Mathf.Infinity, Time.unscaledDeltaTime);
+            if (Mathf.Abs(width - goal) < .5f) width = goal;
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(.5f, 0);
             root.sizeDelta = new Vector2(width, Height); root.localScale = Vector3.one * Scale;
-            float actionWidth = Mathf.Min(220, width * .29f), rosterWidth = width - actionWidth - 72;
+            float rosterWidth = width - actionWidth - 72;
             Place(roster, 24, 14, rosterWidth, 78);
             Place(action, width - 24 - actionWidth, 14, actionWidth, 78);
             Place(divider, width - 37 - actionWidth, 20, 1, 66);

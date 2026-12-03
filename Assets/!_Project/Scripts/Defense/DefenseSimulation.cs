@@ -79,7 +79,8 @@ namespace CodingGame.Defense
         public bool LoopsUnlocked => Setup.PlayerFlow && (Inventory.ContainsKey(BlockKind.For) || Inventory.ContainsKey(BlockKind.While));
         // The robot's Play button: calls its function during a battle unless it is still running (play feedback 4).
         // Not while the last attack's cooldown runs: a press then would sit on the attack line doing nothing (the button reads 실행 중 until then).
-        public bool CoolingDown(RobotState bot) => Time + .000001 < bot.NextAction;
+        // A knocked-down robot cools down until it is up (KnockDown).
+        public bool CoolingDown(RobotState bot) => Time + .000001 < bot.NextAction || bot.Down(Time);
         public bool CanInvoke(int robotId) => Phase == BattlePhase.Running && FindRobot(robotId) is { Program: DefenseProgram p } bot && !p.IsEmpty && !p.Running && p.Fault == null && !CoolingDown(bot);
         public bool Invoke(int robotId) { if (!CanInvoke(robotId) || !FindRobot(robotId).Program.Invoke()) return false; Log("invoke", robotId); return true; }
         // Every input from outside, by tick from the session's start (PlayLog: the F1 dialogue jump replays them).
@@ -190,8 +191,8 @@ namespace CodingGame.Defense
             foreach(var bot in Robots)
             {
                 bot.Spec=robots[bot.DefinitionIndex].Copy();bot.LevelCap=Setup.RulesConfig.maxLevel;bot.UpgradeFactor=Setup.RulesConfig.upgradeMultiplier;
-                bot.Level=Math.Min(bot.Level,bot.LevelCap);bot.Health=bot.MaxHealth;
-                bot.Guard=bot.MaxGuard;bot.KnockedUntil=0;bot.NextAction=Time;
+                bot.Level=Math.Min(bot.Level,bot.LevelCap);
+                bot.Guard=bot.MaxGuard;bot.KnockedUntil=0;bot.DownUntil=0;bot.NextAction=Time;
             }
             foreach(var enemy in Enemies){enemy.Spec=Setup.RulesConfig.Scale(enemies[enemy.DefinitionIndex],Setup.Stage,WaveIndex);enemy.Health=enemy.Spec.health;}
             for(int i=0;i<authoredGroups;i++){currentWave[i].Count=Math.Max(groupCounts[i],replacement[i].Count);currentWave[i].Delay=replacement[i].Delay;currentWave[i].Interval=replacement[i].Interval;}
@@ -236,7 +237,7 @@ namespace CodingGame.Defense
             foreach (var bot in Robots)
             {
                 // Ready from battle start, so a slow shooter can fire as soon as an enemy comes in range.
-                bot.Guard = bot.MaxGuard; bot.KnockedUntil = 0; bot.NextAction = Time;
+                bot.Guard = bot.MaxGuard; bot.KnockedUntil = 0; bot.DownUntil = 0; bot.NextAction = Time;
                 if (bot.Program != null) bot.Program = Compiled(bot.Program.Name, bot.Program.CopyBlocks()) ?? bot.Program;
             }
         }
@@ -291,7 +292,7 @@ namespace CodingGame.Defense
             RobotStock = new Dictionary<RobotRole, int>(RobotInventory),
             Groups = currentWave.Select(CopyGroup).ToArray(), Board = Board.Blocks.Select(DefenseProgram.Clone).ToArray(),
             Robots = Robots.Select(r => new RobotSnapshot { Spec = r.Spec.Copy(), DefinitionIndex = r.DefinitionIndex, Position = r.Position,
-                Level = r.Level, UpgradeCostPaid = r.UpgradeCostPaid, Health = r.Health, Name = r.Program?.Name, Code = r.Program?.CopyBlocks() }).ToArray() };
+                Level = r.Level, UpgradeCostPaid = r.UpgradeCostPaid, Name = r.Program?.Name, Code = r.Program?.CopyBlocks() }).ToArray() };
         static SpawnGroup CopyGroup(SpawnGroup g) => new SpawnGroup { Enemy = g.Enemy.Copy(), DefinitionIndex = g.DefinitionIndex, RouteIndex = g.RouteIndex,
             Count = g.Count, Delay = g.Delay, Interval = g.Interval, Boss = g.Boss };
         // The attack preview's enemies: the wave's own (type, this wave's scaled and overridden numbers, damage), one from each
@@ -333,7 +334,7 @@ namespace CodingGame.Defense
             {
                 var bot = Place(saved.Spec, saved.DefinitionIndex, saved.Position, out var error);
                 if (bot == null) throw new ArgumentException("로봇을 다시 놓지 못했습니다: " + error);
-                bot.Level = saved.Level; bot.UpgradeCostPaid = saved.UpgradeCostPaid; bot.Health = saved.Health; bot.Guard = bot.MaxGuard;
+                bot.Level = saved.Level; bot.UpgradeCostPaid = saved.UpgradeCostPaid; bot.Guard = bot.MaxGuard;
                 if (saved.Code != null) ApplyProgram(bot.Id, saved.Name, saved.Code);
             }
             if (checkpoint.RobotStock != null) { RobotInventory.Clear(); foreach (var stock in checkpoint.RobotStock) RobotInventory[stock.Key] = stock.Value; }
@@ -419,7 +420,7 @@ namespace CodingGame.Defense
             if (error != null) {Events.Add(new CombatEvent{Kind="placement-failed",Reason=error,Target=definitionIndex,Position=point});return null;}
             var bot = new RobotState { Id = nextId++, DefinitionIndex = definitionIndex, Position = point, Spec = spec.Copy(),
                 LevelCap = Setup.RulesConfig.maxLevel, UpgradeFactor = Setup.RulesConfig.upgradeMultiplier,
-                Action = spec.NativeAction, Health = spec.health, Guard = spec.guard,
+                Action = spec.NativeAction, Guard = spec.guard,
                 NextAction = Time };
             if (Setup.PlayerFlow && Options.inventoryLimit) RobotInventory[spec.role]--;
             Robots.Add(bot);
@@ -439,7 +440,7 @@ namespace CodingGame.Defense
             Detach(bot); Log("remove", id);
             return true;
         }
-        // Moving follows recall's rules: while preparing, from 1-3. The robot keeps its id, level, code, name and health.
+        // Moving follows recall's rules: while preparing, from 1-3. The robot keeps its id, level, code and name; it is up.
         string MoveBlocked() => Setup.PlayerFlow && !CanPrepare ? "로봇 이동은 웨이브 준비 중에만 가능합니다." : !RecallUnlocked ? MoveLocked : null;
         // No stage named: the gate is recall's (RecallUnlocked), wherever that opens.
         public const string MoveLocked = "이동은 회수와 함께 열립니다.";
@@ -449,7 +450,7 @@ namespace CodingGame.Defense
             error = MoveError(id, point);
             if (error != null) return false;
             var bot = FindRobot(id);
-            bot.Position = point;
+            bot.Position = point; bot.DownUntil = 0;
             foreach (var e in Enemies) if (e.BlockedBy == bot.Id) e.BlockedBy = 0;
             var input = Log("move", id); input.x = point.X; input.y = point.Y;
             return true;
@@ -470,10 +471,8 @@ namespace CodingGame.Defense
         {
             if (UpgradeError(id) != null) return false;
             var bot = FindRobot(id);
-            float healthRatio = bot.Health.HasValue ? bot.Health.Value / bot.MaxHealth : 0;
             int cost = UpgradeCostFor(bot);
             Coins -= cost; bot.UpgradeCostPaid += cost; bot.Level++;
-            if (bot.Health.HasValue) bot.Health = bot.MaxHealth * healthRatio;
             bot.Guard = bot.MaxGuard;
             Log("upgrade", id);
             return true;
@@ -483,14 +482,17 @@ namespace CodingGame.Defense
             Robots.Remove(bot);
             foreach (var e in Enemies) if (e.BlockedBy == bot.Id) e.BlockedBy = 0;
         }
-        public bool DamageRobot(int id, float damage, int source = 0)
+        // A hit a reflector sent back knocks the robot that made it down for KnockdownSeconds (the editor's robotDamage
+        // switches it off): it attacks, breaks shields, bashes and holds the road no more until it is up, and its code waits
+        // at its next action as in a cooldown (RequestAction, CoolingDown). A wave's end, a retry or a move stands it up.
+        public const double KnockdownSeconds = 5;
+        public bool KnockDown(int id, int source = 0)
         {
             var bot = FindRobot(id);
-            if (bot == null || !bot.Health.HasValue || !Rules.Nonnegative(damage) || Phase != BattlePhase.Running) return false;
-            Events.Add(new CombatEvent {Kind="robot-damage",Source=source,Target=id,Position=bot.Position,Amount=damage,AppliedAmount=Options.robotDamage?Math.Min(damage,bot.Health.Value):0});
-            if (!Options.robotDamage) return true;
-            bot.Health = Math.Max(0, bot.Health.Value - damage);
-            if (bot.Health <= 0) { Emit("robot-destroyed", 0, id, bot.Position); Detach(bot); } // gone for the wave; a retry brings it back
+            if (bot == null || Phase != BattlePhase.Running || !Options.robotDamage) return false;
+            bot.DownUntil = Math.Max(bot.DownUntil, Time + KnockdownSeconds);
+            foreach (var e in Enemies) if (e.BlockedBy == bot.Id) { e.BlockedBy = 0; e.Queued = false; } // a tank lets go
+            Emit("robot-down", source, id, bot.Position, (float)KnockdownSeconds);
             return true;
         }
         public void ApplyProgram(int id, string name, IReadOnlyList<CodingGame.BlockCoding.CodeBlock> blocks)
@@ -519,7 +521,7 @@ namespace CodingGame.Defense
             var bot = FindRobot(robotId);
             if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow || action == RobotAction.Slow) return ActionResult.Unavailable;
             bool breaking = action == RobotAction.BreakShield; // its own cooldown, so it can go right before a shot
-            if (Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
+            if (bot.Down(Time) || Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
             var profile = bot.Spec;
             var targets = Enemies.Where(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range).ToList();
             var target = targetId == 0 ? Rules.Nearest(targets, bot.Position) : targets.FirstOrDefault(e => e.Id == targetId);
@@ -614,7 +616,7 @@ namespace CodingGame.Defense
             foreach (var strike in dueStrikes)
             {
                 strikes.Remove(strike);
-                if (!Robots.Contains(strike.bot)) continue;
+                if (!Robots.Contains(strike.bot) || strike.bot.Down(Time)) continue; // knocked down mid-swing: it does not land
                 float range = strike.bot.Range;
                 foreach (var enemy in strike.inRing.Where(e => e.Active && (e.Node == null || e.Node.Open) && Vector2.DistanceSquared(e.Position, strike.bot.Position) <= range * range).ToArray())
                     Hit(enemy, strike.damage, strike.bot.Id, meleeSource: strike.bot);
@@ -644,14 +646,14 @@ namespace CodingGame.Defense
             if (e.Chain != null && e.Chain.Hittable != e) { Emit("blocked", source, e.Id, e.Position, damage); return; }
             // A tree node takes 1 / 2^k of it, k its living descendants: a leaf takes it whole.
             if (e.Node != null) damage *= e.Node.DamageScale;
-            // A reflecting reflector takes nothing and the robot that hit it takes the hit instead.
+            // A reflecting reflector takes nothing and knocks the robot that hit it down (KnockDown).
             if (reflect ?? e.Reflecting)
             {
                 if (FindRobot(source) is RobotState hitter)
                 {
                     Events.Add(new CombatEvent { Kind = "reflect", Source = e.Id, Target = hitter.Id, Origin = e.Position, Position = hitter.Position, Amount = damage });
                     hitter.LastReflected = Time;
-                    DamageRobot(hitter.Id, damage, e.Id);
+                    KnockDown(hitter.Id, e.Id);
                 }
                 return;
             }
@@ -754,6 +756,7 @@ namespace CodingGame.Defense
                 // A stack's books ride on its bottom book (it moved earlier in this loop: it is older).
                 if (InPile(e)) { var bottom = e.Chain.Front; e.Position = bottom.Position; e.RouteIndex = bottom.RouteIndex; e.NextPoint = bottom.NextPoint; continue; }
                 if (e.Stunned(Time)) continue;
+                if (e.Reflecting) continue; // a reflector stands still while it reflects, then walks on from there
                 if (Options.enemyMovement && e.BlockedBy == 0 && !Crowded(e)) Move(e, e.Speed(Time) * dt);
             }
             if (BaseHealth <= 0 || ObjectiveFailed) { Enemies.RemoveAll(e => !e.Active); Projectiles.Clear(); strikes.Clear(); Phase = BattlePhase.Defeat; return; }
@@ -765,6 +768,7 @@ namespace CodingGame.Defense
         void CompleteWave()
         {
             Projectiles.Clear(); strikes.Clear();
+            foreach (var bot in Robots) bot.DownUntil = 0; // no robot stays down after its wave
             Emit("wave-completed", 0, WaveIndex, Vector2.Zero);
             if (Setup.PlayerFlow)
             {
@@ -864,7 +868,7 @@ namespace CodingGame.Defense
             if (e.Boss) return false;
             foreach (var bot in Robots)
             {
-                if (!bot.Holding(Time) || e.PassedBy == bot.Id) continue;
+                if (!bot.Holding(Time) || bot.Down(Time) || e.PassedBy == bot.Id) continue;
                 if (!Rules.CircleEntry(start, end, bot.Position, bot.Spec.blockRadius, out float t) || t >= nearest) continue;
                 if (HeldBy(bot.Id) >= bot.HoldLimit) { e.PassedBy = bot.Id; continue; } // full: it walks past
                 nearest = t; chosen = bot;
@@ -918,6 +922,7 @@ namespace CodingGame.Defense
         void Guard(RobotState tank)
         {
             const float dt = (float)TickDuration;
+            if (tank.Down(Time)) return; // knocked down: it holds nothing, its guard waits
             if (!tank.Holding(Time)) { tank.Guard = tank.MaxGuard * (float)Math.Max(0, 1 - (tank.KnockedUntil - Time) / tank.Knockback); return; }
             float wear = 0, reach = tank.Spec.blockRadius * tank.Spec.blockRadius; bool pressed = false;
             foreach (var e in Enemies)

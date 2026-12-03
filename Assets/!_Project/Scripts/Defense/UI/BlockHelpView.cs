@@ -40,18 +40,21 @@ namespace CodingGame.Defense
             FollowDescription();
         }
         // 사용 예제 and its box right under the description's last line: anchored at the area's bottom they left a large gap
-        // under a short description (2026-12-03). The box keeps the prefab's height and the prefab's gap under the title.
+        // under a short description (2026-12-03). The box keeps the prefab's gap under the title.
         const float ExampleGap = 16;
-        float boxHeight = -1, boxGap;
+        float boxGap = float.NaN;
         void FollowDescription()
         {
             if (!description || !example || !exampleTitle) return;
             var box = (RectTransform)example.transform.parent; var area = (RectTransform)exampleTitle.parent;
-            if (boxHeight < 0) { boxHeight = box.rect.height; boxGap = exampleTitle.offsetMin.y + exampleTitle.anchorMin.y * area.rect.height - box.offsetMax.y - box.anchorMax.y * area.rect.height; }
+            if (float.IsNaN(boxGap)) boxGap = exampleTitle.offsetMin.y + exampleTitle.anchorMin.y * area.rect.height - box.offsetMax.y - box.anchorMax.y * area.rect.height;
             description.ForceMeshUpdate(true);
             float top = area.InverseTransformPoint(description.rectTransform.TransformPoint(new Vector3(0, description.textBounds.min.y))).y - area.rect.yMax - ExampleGap;
-            float titleHeight = exampleTitle.rect.height;
-            TopAt(exampleTitle, top, titleHeight); TopAt(box, top - titleHeight - boxGap, boxHeight);
+            float titleHeight = exampleTitle.rect.height, boxTop = top - titleHeight - boxGap;
+            // The box fits its code with the same room on all four sides (2026-12-03, '4방면 똑같이'), at most down to the area's bottom.
+            var code = example.rectTransform; float pad = code.offsetMin.x; // the prefab's room left of the code, used on every side
+            float fit = example.GetPreferredValues(example.text, box.rect.width - 2 * pad, 0).y + 2 * pad;
+            TopAt(exampleTitle, top, titleHeight); TopAt(box, boxTop, Mathf.Min(Mathf.Ceil(fit), area.rect.height + boxTop - ExampleGap));
         }
         static void TopAt(RectTransform r, float top, float height)
         {

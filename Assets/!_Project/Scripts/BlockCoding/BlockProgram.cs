@@ -21,7 +21,7 @@ namespace CodingGame.BlockCoding
         // (they were 39..42 on that branch; the merge rewrote its scene/asset ints, see BlockKindOrderCheck).
         And, // a and b: two conditions
         Reflecting, // enemy.reflecting: a member condition like is_dead() (a Reflector bouncing hits back)
-        MyHp, // my_hp(): the robot's own health
+        MyHp, // my_hp(): retired with robot health (2026-12-03), kept for the ints after it: nothing parses, compiles or runs it
         Left, Right, // enemy.left / enemy.right: a tree node's child as an Enemy, None when it has none (or it died)
         Or, // a or b: two conditions
         WhileCondition, // while <condition>: a loop that tests its condition before every turn
@@ -48,7 +48,7 @@ namespace CodingGame.BlockCoding
     public static class BlockKinds
     {
         // The buff (2026-11-26) and slow() (2026-12-01) left the game; their ints stay, nothing grants, lists, compiles or runs them.
-        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow;
+        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow || kind == BlockKind.MyHp;
     }
 
     [Serializable]

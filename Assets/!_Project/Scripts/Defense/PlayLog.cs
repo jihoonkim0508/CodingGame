@@ -30,7 +30,6 @@ namespace CodingGame.Defense
         public string role;
         public float x, y;
         public int level, upgradeCostPaid;
-        public bool hasHealth; public float health;
         public string name, source; // source: the code as the player reads it
         public string[] code;       // the same code as a block tree (PlayLog.Flatten)
     }
@@ -225,13 +224,13 @@ namespace CodingGame.Defense
             coins = sim.Coins, core = sim.BaseHealth, kills = sim.Kills, leaks = sim.Leaks, enemies = sim.Enemies.Count(e => e.Active),
             inventory = sim.Inventory.OrderBy(p => p.Key).Select(p => new PlayStock { kind = p.Key.ToString(), count = p.Value }).ToArray(),
             robotStock = sim.RobotInventory.OrderBy(p => p.Key).Select(p => new PlayStock { kind = p.Key.ToString(), count = p.Value }).ToArray(),
-            robots = sim.Robots.Select(r => Robot(r.Id, r.DefinitionIndex, r.Spec.role, r.Position, r.Level, r.UpgradeCostPaid, r.Health, r.Program?.Name, r.Program?.CopyBlocks(), r.Program?.Source)).ToArray(),
+            robots = sim.Robots.Select(r => Robot(r.Id, r.DefinitionIndex, r.Spec.role, r.Position, r.Level, r.UpgradeCostPaid, r.Program?.Name, r.Program?.CopyBlocks(), r.Program?.Source)).ToArray(),
             replay = new PlayReplay { input = sim.Inputs.Count, tick = sim.Ticks, digest = Digest(sim) },
         };
-        static PlayRobot Robot(int id, int definition, RobotRole role, Vector2 at, int level, int paid, float? health, string name, IReadOnlyList<CodeBlock> code, string source) => new PlayRobot
+        static PlayRobot Robot(int id, int definition, RobotRole role, Vector2 at, int level, int paid, string name, IReadOnlyList<CodeBlock> code, string source) => new PlayRobot
         {
             id = id, definition = definition, role = role.ToString(), x = at.X, y = at.Y, level = level, upgradeCostPaid = paid,
-            hasHealth = health.HasValue, health = health ?? 0, name = name, source = source, code = code == null ? null : Flatten(code),
+            name = name, source = source, code = code == null ? null : Flatten(code),
         };
 
         // A wave start (DefenseSimulation.Checkpoint) for the file, and back.
@@ -240,7 +239,7 @@ namespace CodingGame.Defense
             stage = c.Stage, wave = c.Wave, coins = c.Coins, core = c.BaseHealth, kills = c.Kills, leaks = c.Leaks,
             robotStock = c.RobotStock == null ? null : Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => c.RobotStock.TryGetValue(r, out int n) ? n : 0).ToArray(),
             groups = c.Groups.Select(g => new PlaySpawn { enemy = g.Enemy.Copy(), definition = g.DefinitionIndex, route = g.RouteIndex, count = g.Count, delay = g.Delay, interval = g.Interval, boss = g.Boss }).ToArray(),
-            robots = c.Robots.Select(r => Robot(0, r.DefinitionIndex, r.Spec.role, r.Position, r.Level, r.UpgradeCostPaid, r.Health, r.Name, r.Code, null)).ToArray(),
+            robots = c.Robots.Select(r => Robot(0, r.DefinitionIndex, r.Spec.role, r.Position, r.Level, r.UpgradeCostPaid, r.Name, r.Code, null)).ToArray(),
         };
         public static WaveCheckpoint Load(PlayRestore r, BattleSetup setup) => new WaveCheckpoint
         {
@@ -248,7 +247,7 @@ namespace CodingGame.Defense
             RobotStock = r.robotStock == null || r.robotStock.Length == 0 ? null : r.robotStock.Select((n, i) => (role: (RobotRole)i, n)).ToDictionary(p => p.role, p => p.n),
             Groups = r.groups.Select(g => new SpawnGroup { Enemy = g.enemy.Copy(), DefinitionIndex = g.definition, RouteIndex = g.route, Count = g.count, Delay = g.delay, Interval = g.interval, Boss = g.boss }).ToArray(),
             Robots = r.robots.Select(b => new RobotSnapshot { Spec = setup.ActionProfiles[b.definition].Copy(), DefinitionIndex = b.definition, Position = new Vector2(b.x, b.y),
-                Level = b.level, UpgradeCostPaid = b.upgradeCostPaid, Health = b.hasHealth ? b.health : (float?)null, Name = b.name, Code = b.code == null ? null : Unflatten(b.code) }).ToArray(),
+                Level = b.level, UpgradeCostPaid = b.upgradeCostPaid, Name = b.name, Code = b.code == null ? null : Unflatten(b.code) }).ToArray(),
         };
 
     }

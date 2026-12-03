@@ -13,7 +13,7 @@ namespace CodingGame.Defense.Editor
     // Its grid built by StageFourMapDrafts.Build (wide road, gate, core) in Defense.unity beside the other maps in the draft's
     // colours, then dressed with Resources/Models/Stage04_Server (made by Art~/ServerRoom/server_room.py) as the draft places
     // them: a seam on each raised-floor tile, two cables along the tray road, a rack-corridor door for the gate, racks at the
-    // outer bumps, the packet queue, firewall, monitoring screen, disk stack and switch tree. DefenseBattle shows it for Stage 4
+    // outer bumps, the packet queue, firewall, monitoring screen, disk stack and cooling unit. DefenseBattle shows it for Stage 4
     // (stageFourMap, its home camera Stage4View). Saved as its module (WorldModules.StageFourPrefab). Rerunnable.
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.StageFourMap.Build -quit
     public static class StageFourMap
@@ -22,7 +22,7 @@ namespace CodingGame.Defense.Editor
         const string Models = "Assets/!_Project/Resources/Models/Stage04_Server", Materials = Models + "/Materials";
         // The server room draft's grid: same floor, road, gate and core cells as the conveyor map it replaces. Props stay off the
         // robot bands between the lanes (lesson check 2026-12-03: props there lost 4-8): r rack (outer bumps), Q packet queue,
-        // F firewall, M monitoring screen, D disk stack, C switch tree (root here, branches into the cells in front).
+        // F firewall, M monitoring screen, D disk stack, C cooling unit (the model sits centred in the notch in front of this cell).
         static readonly string[] Rows =
         {
             "..rrr......rrr..",
@@ -206,7 +206,7 @@ namespace CodingGame.Defense.Editor
                     string model = k switch
                     {
                         'r' => cell.z == 0 ? "ServerRack_Low" : "ServerRack", 'Q' => "ServerPacketTray", 'F' => "ServerFirewall",
-                        'M' => "ServerMonitor", 'D' => "ServerDiskStack", _ => "ServerSwitchTree",
+                        'M' => "ServerMonitor", 'D' => "ServerDiskStack", _ => "ServerCooler",
                     };
                     Place(art, model, at, face, unit, $"{Prop}{model.Substring(6)}_{cell.x}_{cell.z}");
                 }

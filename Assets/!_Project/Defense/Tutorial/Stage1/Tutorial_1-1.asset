@@ -1177,8 +1177,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC624\uB978\uCABD \uC704 <b>\u2018\uB2EB\uAE30\u2019</b>\uB97C \uB20C\uB7EC
-        \uC918.\n\uCF54\uB4DC\uB294 \uC790\uB3D9\uC73C\uB85C \uC800\uC7A5\uB3FC!"
+      text: "\uC624\uB978\uCABD \uC704 <b>X \uBC84\uD2BC</b>\uC744 \uB20C\uB7EC \uC918.\n\uCF54\uB4DC\uB294
+        \uC790\uB3D9\uC73C\uB85C \uC800\uC7A5\uB3FC!"
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3

@@ -89,9 +89,8 @@ namespace CodingGame.Defense.Editor
                 fields.FindProperty("input").objectReferenceValue = input;
                 fields.ApplyModifiedPropertiesWithoutUndo();
             });
-            // my_hp() from my_attack_range(); `[ ] and [ ]` from the comparison: its picker gives way to an `and` label and both
-            // holes take conditions (the reflector lesson's `e.type == Enemy.Reflector and e.reflecting`).
-            Append(BlockKind.MyHp, BlockKind.MyAttackRange, 2, view => Relabel(view, "my_attack_range()", "my_hp()"));
+            // `[ ] and [ ]` from the comparison: its picker gives way to an `and` label and both holes take conditions (the
+            // reflector lesson's `e.type == Enemy.Reflector and e.reflecting`). my_hp() left with robot health (2026-12-03).
             int logic = Enumerable.Range(0, palette.arraySize).First(i => View(i) && View(i).BaseKind == BlockKind.Comparison);
             Append(BlockKind.And, BlockKind.Comparison, palette.GetArrayElementAtIndex(logic).FindPropertyRelative("category").intValue, view =>
             {
@@ -300,7 +299,7 @@ namespace CodingGame.Defense.Editor
             // (The 도감's live text is BlockHelpUI.prefab, edited with Tools > Develop > blockDict; Help keeps an entry it finds,
             // so these texts only seed a missing one.)
             // The team (stage 4): lists (the pop(0) entry points back to the queue centipede's front). The dict, robots as
-            // objects, weak_point(), and, elif and my_hp() have no entry: no wave hands them out (2026-12-01).
+            // objects, weak_point(), and and elif have no entry: no wave hands them out (2026-12-01).
             Help(BlockKind.EmptyList, BlockKind.GetEnemies, "[] · 빈 리스트",
                 "값을 차례로 담는 리스트를 새로 만듭니다. 팀 보드에 jobs = []처럼 두면 모든 로봇이 같은 리스트 하나를 함께 씁니다: 한 로봇이 넣은 것을 다른 로봇이 꺼내요.\n" +
                 "팀 보드는 웨이브가 시작할 때마다 한 번 실행되어, 매 웨이브 새 빈 리스트로 시작합니다.", "# 팀 보드\njobs = []");

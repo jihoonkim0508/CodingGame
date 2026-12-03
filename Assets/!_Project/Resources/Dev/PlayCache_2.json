@@ -1,11 +1,11 @@
 {
-    "fingerprint": "17cfde580efb1e3e",
-    "recordedAt": "2026-12-03 14:45:42",
+    "fingerprint": "438ca427e7f12a4b",
+    "recordedAt": "2026-12-03 20:03:00",
     "stage": 2,
     "steps": [
         {
             "id": "2-1",
-            "recordedAt": "2026-12-03 14:42:42",
+            "recordedAt": "2026-12-03 19:59:57",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -59,8 +59,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -87,7 +85,7 @@
         },
         {
             "id": "2-1.A04",
-            "recordedAt": "2026-12-03 14:42:42",
+            "recordedAt": "2026-12-03 19:59:58",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -141,8 +139,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -171,7 +167,7 @@
         },
         {
             "id": "2-1.A05",
-            "recordedAt": "2026-12-03 14:42:43",
+            "recordedAt": "2026-12-03 19:59:59",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -225,8 +221,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -257,7 +251,7 @@
         },
         {
             "id": "2-1.B01",
-            "recordedAt": "2026-12-03 14:42:44",
+            "recordedAt": "2026-12-03 19:59:59",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -311,8 +305,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -347,7 +339,7 @@
         },
         {
             "id": "2-1.B02",
-            "recordedAt": "2026-12-03 14:42:45",
+            "recordedAt": "2026-12-03 20:00:01",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -401,8 +393,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        pass\n",
                     "code": [
@@ -443,7 +433,7 @@
         },
         {
             "id": "2-1.B03",
-            "recordedAt": "2026-12-03 14:42:45",
+            "recordedAt": "2026-12-03 20:00:01",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -497,8 +487,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -540,7 +528,7 @@
         },
         {
             "id": "2-1.B04",
-            "recordedAt": "2026-12-03 14:42:46",
+            "recordedAt": "2026-12-03 20:00:02",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -594,8 +582,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n",
                     "code": [
@@ -643,7 +629,7 @@
         },
         {
             "id": "2-1.B05",
-            "recordedAt": "2026-12-03 14:42:47",
+            "recordedAt": "2026-12-03 20:00:03",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -697,8 +683,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n",
                     "code": [
@@ -746,7 +730,7 @@
         },
         {
             "id": "2-1.B06",
-            "recordedAt": "2026-12-03 14:42:48",
+            "recordedAt": "2026-12-03 20:00:04",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -800,8 +784,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -848,7 +830,7 @@
         },
         {
             "id": "2-1.B07",
-            "recordedAt": "2026-12-03 14:42:49",
+            "recordedAt": "2026-12-03 20:00:05",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -902,8 +884,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -951,7 +931,7 @@
         },
         {
             "id": "2-1.C02",
-            "recordedAt": "2026-12-03 14:42:49",
+            "recordedAt": "2026-12-03 20:00:05",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1005,8 +985,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1062,7 +1040,7 @@
         },
         {
             "id": "2-1.C02a",
-            "recordedAt": "2026-12-03 14:42:52",
+            "recordedAt": "2026-12-03 20:00:08",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1116,8 +1094,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1175,7 +1151,7 @@
         },
         {
             "id": "2-1.C03",
-            "recordedAt": "2026-12-03 14:42:53",
+            "recordedAt": "2026-12-03 20:00:09",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1229,8 +1205,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1283,7 +1257,7 @@
         },
         {
             "id": "2-1.C04",
-            "recordedAt": "2026-12-03 14:42:53",
+            "recordedAt": "2026-12-03 20:00:09",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1337,8 +1311,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1357,8 +1329,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -1409,7 +1379,7 @@
         },
         {
             "id": "2-1.C05",
-            "recordedAt": "2026-12-03 14:42:54",
+            "recordedAt": "2026-12-03 20:00:10",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1463,8 +1433,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1483,8 +1451,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -1533,7 +1499,7 @@
         },
         {
             "id": "2-1.C06",
-            "recordedAt": "2026-12-03 14:42:55",
+            "recordedAt": "2026-12-03 20:00:11",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1587,8 +1553,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1607,8 +1571,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -1658,7 +1620,7 @@
         },
         {
             "id": "2-1.C07",
-            "recordedAt": "2026-12-03 14:42:56",
+            "recordedAt": "2026-12-03 20:00:12",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1712,8 +1674,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1732,8 +1692,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        pass\n",
                     "code": [
@@ -1788,7 +1746,7 @@
         },
         {
             "id": "2-1.C08",
-            "recordedAt": "2026-12-03 14:42:57",
+            "recordedAt": "2026-12-03 20:00:13",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1842,8 +1800,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1862,8 +1818,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -1921,7 +1875,7 @@
         },
         {
             "id": "2-1.D02",
-            "recordedAt": "2026-12-03 14:42:57",
+            "recordedAt": "2026-12-03 20:00:13",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -1975,8 +1929,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -1995,8 +1947,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2053,7 +2003,7 @@
         },
         {
             "id": "2-1.E01",
-            "recordedAt": "2026-12-03 14:42:58",
+            "recordedAt": "2026-12-03 20:00:14",
             "stage": 2,
             "wave": 1,
             "phase": "Ready",
@@ -2107,8 +2057,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2127,8 +2075,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2185,7 +2131,7 @@
         },
         {
             "id": "2-1.E02",
-            "recordedAt": "2026-12-03 14:43:08",
+            "recordedAt": "2026-12-03 20:00:24",
             "stage": 2,
             "wave": 1,
             "phase": "Reward",
@@ -2239,8 +2185,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2259,8 +2203,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2323,7 +2265,7 @@
         },
         {
             "id": "2-2",
-            "recordedAt": "2026-12-03 14:43:09",
+            "recordedAt": "2026-12-03 20:00:25",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -2377,8 +2319,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2397,8 +2337,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2447,7 +2385,7 @@
         },
         {
             "id": "2-2.A02",
-            "recordedAt": "2026-12-03 14:43:09",
+            "recordedAt": "2026-12-03 20:00:25",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -2501,8 +2439,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2521,8 +2457,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2555,7 +2489,7 @@
         },
         {
             "id": "2-2.A03",
-            "recordedAt": "2026-12-03 14:43:09",
+            "recordedAt": "2026-12-03 20:00:25",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -2609,8 +2543,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2629,8 +2561,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2663,7 +2593,7 @@
         },
         {
             "id": "2-2.A04",
-            "recordedAt": "2026-12-03 14:43:10",
+            "recordedAt": "2026-12-03 20:00:26",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -2717,8 +2647,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2737,8 +2665,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2771,7 +2697,7 @@
         },
         {
             "id": "2-2.B01",
-            "recordedAt": "2026-12-03 14:43:11",
+            "recordedAt": "2026-12-03 20:00:27",
             "stage": 2,
             "wave": 2,
             "phase": "Ready",
@@ -2825,8 +2751,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2845,8 +2769,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2879,7 +2801,7 @@
         },
         {
             "id": "2-2.B02",
-            "recordedAt": "2026-12-03 14:43:20",
+            "recordedAt": "2026-12-03 20:00:36",
             "stage": 2,
             "wave": 2,
             "phase": "Reward",
@@ -2933,8 +2855,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -2953,8 +2873,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -2994,7 +2912,7 @@
         },
         {
             "id": "2-3",
-            "recordedAt": "2026-12-03 14:43:21",
+            "recordedAt": "2026-12-03 20:00:37",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3064,8 +2982,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3084,8 +3000,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -3120,7 +3034,7 @@
         },
         {
             "id": "2-3.A01",
-            "recordedAt": "2026-12-03 14:43:21",
+            "recordedAt": "2026-12-03 20:00:37",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3190,8 +3104,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3210,8 +3122,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -3245,7 +3155,7 @@
         },
         {
             "id": "2-3.A03",
-            "recordedAt": "2026-12-03 14:43:21",
+            "recordedAt": "2026-12-03 20:00:38",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3315,8 +3225,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3335,8 +3243,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -3370,7 +3276,7 @@
         },
         {
             "id": "2-3.A04",
-            "recordedAt": "2026-12-03 14:43:22",
+            "recordedAt": "2026-12-03 20:00:40",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3440,8 +3346,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3460,8 +3364,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -3497,7 +3399,7 @@
         },
         {
             "id": "2-3.A05",
-            "recordedAt": "2026-12-03 14:43:23",
+            "recordedAt": "2026-12-03 20:00:41",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3567,8 +3469,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3587,8 +3487,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -3631,7 +3529,7 @@
         },
         {
             "id": "2-3.B01",
-            "recordedAt": "2026-12-03 14:43:30",
+            "recordedAt": "2026-12-03 20:00:48",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3701,8 +3599,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3721,8 +3617,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -3768,7 +3662,7 @@
         },
         {
             "id": "2-3.B02",
-            "recordedAt": "2026-12-03 14:43:30",
+            "recordedAt": "2026-12-03 20:00:49",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3838,8 +3732,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3858,8 +3750,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        slash()\n",
                     "code": [
@@ -3905,7 +3795,7 @@
         },
         {
             "id": "2-3.B04",
-            "recordedAt": "2026-12-03 14:43:31",
+            "recordedAt": "2026-12-03 20:00:49",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -3975,8 +3865,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -3995,8 +3883,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n",
                     "code": [
@@ -4044,7 +3930,7 @@
         },
         {
             "id": "2-3.B05",
-            "recordedAt": "2026-12-03 14:43:32",
+            "recordedAt": "2026-12-03 20:00:50",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4114,8 +4000,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -4134,8 +4018,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n",
                     "code": [
@@ -4183,7 +4065,7 @@
         },
         {
             "id": "2-3.C01",
-            "recordedAt": "2026-12-03 14:43:33",
+            "recordedAt": "2026-12-03 20:00:51",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4253,8 +4135,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -4273,8 +4153,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n",
                     "code": [
@@ -4322,7 +4200,7 @@
         },
         {
             "id": "2-3.C03",
-            "recordedAt": "2026-12-03 14:43:34",
+            "recordedAt": "2026-12-03 20:00:52",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4392,8 +4270,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -4412,8 +4288,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -4461,7 +4335,7 @@
         },
         {
             "id": "2-3.C04",
-            "recordedAt": "2026-12-03 14:43:34",
+            "recordedAt": "2026-12-03 20:00:53",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4531,8 +4405,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -4551,8 +4423,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -4604,7 +4474,7 @@
         },
         {
             "id": "2-3.C06",
-            "recordedAt": "2026-12-03 14:43:35",
+            "recordedAt": "2026-12-03 20:00:53",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4674,8 +4544,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -4694,8 +4562,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -4749,7 +4615,7 @@
         },
         {
             "id": "2-3.C06a",
-            "recordedAt": "2026-12-03 14:43:36",
+            "recordedAt": "2026-12-03 20:00:55",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4819,8 +4685,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -4839,8 +4703,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -4895,7 +4757,7 @@
         },
         {
             "id": "2-3.C07",
-            "recordedAt": "2026-12-03 14:43:37",
+            "recordedAt": "2026-12-03 20:00:55",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -4965,8 +4827,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -4985,8 +4845,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -5044,7 +4902,7 @@
         },
         {
             "id": "2-3.C09",
-            "recordedAt": "2026-12-03 14:43:38",
+            "recordedAt": "2026-12-03 20:00:56",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5114,8 +4972,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -5134,8 +4990,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    pass\n",
                     "code": []
@@ -5194,7 +5048,7 @@
         },
         {
             "id": "2-3.C10",
-            "recordedAt": "2026-12-03 14:43:39",
+            "recordedAt": "2026-12-03 20:00:57",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5264,8 +5118,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -5284,8 +5136,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            pass\n",
                     "code": [
@@ -5355,7 +5205,7 @@
         },
         {
             "id": "2-3.D02",
-            "recordedAt": "2026-12-03 14:43:40",
+            "recordedAt": "2026-12-03 20:00:58",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5425,8 +5275,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -5445,8 +5293,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            pass\n",
                     "code": [
@@ -5516,7 +5362,7 @@
         },
         {
             "id": "2-3.D06",
-            "recordedAt": "2026-12-03 14:43:40",
+            "recordedAt": "2026-12-03 20:00:59",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5586,8 +5432,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -5606,8 +5450,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -5681,7 +5523,7 @@
         },
         {
             "id": "2-3.D07",
-            "recordedAt": "2026-12-03 14:43:44",
+            "recordedAt": "2026-12-03 20:01:02",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5751,8 +5593,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -5771,8 +5611,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -5847,7 +5685,7 @@
         },
         {
             "id": "2-3.D07a",
-            "recordedAt": "2026-12-03 14:43:45",
+            "recordedAt": "2026-12-03 20:01:03",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -5917,8 +5755,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -5937,8 +5773,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -6013,7 +5847,7 @@
         },
         {
             "id": "2-3.E02",
-            "recordedAt": "2026-12-03 14:43:46",
+            "recordedAt": "2026-12-03 20:01:04",
             "stage": 2,
             "wave": 3,
             "phase": "Ready",
@@ -6083,8 +5917,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -6103,8 +5935,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "warrior_2",
                     "source": "def warrior_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -6169,7 +5999,7 @@
         },
         {
             "id": "2-3.E03",
-            "recordedAt": "2026-12-03 14:43:46",
+            "recordedAt": "2026-12-03 20:01:05",
             "stage": 2,
             "wave": 3,
             "phase": "Running",
@@ -6239,8 +6069,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -6259,8 +6087,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -6328,7 +6154,7 @@
         },
         {
             "id": "2-3.E04",
-            "recordedAt": "2026-12-03 14:43:48",
+            "recordedAt": "2026-12-03 20:01:06",
             "stage": 2,
             "wave": 3,
             "phase": "Running",
@@ -6398,8 +6224,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -6418,8 +6242,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -6491,7 +6313,7 @@
         },
         {
             "id": "2-3.E06",
-            "recordedAt": "2026-12-03 14:43:59",
+            "recordedAt": "2026-12-03 20:01:17",
             "stage": 2,
             "wave": 3,
             "phase": "Reward",
@@ -6561,8 +6383,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -6581,8 +6401,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -6655,7 +6473,7 @@
         },
         {
             "id": "2-4",
-            "recordedAt": "2026-12-03 14:44:00",
+            "recordedAt": "2026-12-03 20:01:18",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -6725,8 +6543,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -6745,8 +6561,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -6804,7 +6618,7 @@
         },
         {
             "id": "2-4.A02",
-            "recordedAt": "2026-12-03 14:44:00",
+            "recordedAt": "2026-12-03 20:01:18",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -6874,8 +6688,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -6894,8 +6706,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -6938,7 +6748,7 @@
         },
         {
             "id": "2-4.A03",
-            "recordedAt": "2026-12-03 14:44:01",
+            "recordedAt": "2026-12-03 20:01:19",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -7008,8 +6818,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7028,8 +6836,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -7072,7 +6878,7 @@
         },
         {
             "id": "2-4.A04",
-            "recordedAt": "2026-12-03 14:44:02",
+            "recordedAt": "2026-12-03 20:01:20",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -7142,8 +6948,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7162,8 +6966,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -7206,7 +7008,7 @@
         },
         {
             "id": "2-4.B01",
-            "recordedAt": "2026-12-03 14:44:02",
+            "recordedAt": "2026-12-03 20:01:21",
             "stage": 2,
             "wave": 4,
             "phase": "Ready",
@@ -7276,8 +7078,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7296,8 +7096,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -7340,7 +7138,7 @@
         },
         {
             "id": "2-4.B02",
-            "recordedAt": "2026-12-03 14:44:11",
+            "recordedAt": "2026-12-03 20:01:29",
             "stage": 2,
             "wave": 4,
             "phase": "Reward",
@@ -7410,8 +7208,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7430,8 +7226,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -7455,8 +7249,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7502,7 +7294,7 @@
         },
         {
             "id": "2-5",
-            "recordedAt": "2026-12-03 14:44:12",
+            "recordedAt": "2026-12-03 20:01:30",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -7584,8 +7376,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7604,8 +7394,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -7629,8 +7417,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7670,7 +7456,7 @@
         },
         {
             "id": "2-5.A02",
-            "recordedAt": "2026-12-03 14:44:12",
+            "recordedAt": "2026-12-03 20:01:30",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -7752,8 +7538,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7772,8 +7556,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -7797,8 +7579,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7837,7 +7617,7 @@
         },
         {
             "id": "2-5.A03",
-            "recordedAt": "2026-12-03 14:44:13",
+            "recordedAt": "2026-12-03 20:01:31",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -7919,8 +7699,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -7939,8 +7717,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -7964,8 +7740,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8004,7 +7778,7 @@
         },
         {
             "id": "2-5.A04",
-            "recordedAt": "2026-12-03 14:44:14",
+            "recordedAt": "2026-12-03 20:01:32",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8086,8 +7860,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8106,8 +7878,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -8131,8 +7901,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8173,7 +7941,7 @@
         },
         {
             "id": "2-5.A05",
-            "recordedAt": "2026-12-03 14:44:14",
+            "recordedAt": "2026-12-03 20:01:33",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8255,8 +8023,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8275,8 +8041,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -8300,8 +8064,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8352,7 +8114,7 @@
         },
         {
             "id": "2-5.B01",
-            "recordedAt": "2026-12-03 14:44:15",
+            "recordedAt": "2026-12-03 20:01:33",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8434,8 +8196,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n",
                     "code": [
@@ -8452,8 +8212,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -8477,8 +8235,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8527,7 +8283,7 @@
         },
         {
             "id": "2-5.C01",
-            "recordedAt": "2026-12-03 14:44:16",
+            "recordedAt": "2026-12-03 20:01:34",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8609,8 +8365,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n",
                     "code": [
@@ -8627,8 +8381,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -8652,8 +8404,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8702,7 +8452,7 @@
         },
         {
             "id": "2-5.C02",
-            "recordedAt": "2026-12-03 14:44:17",
+            "recordedAt": "2026-12-03 20:01:35",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8784,8 +8534,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -8798,8 +8546,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -8823,8 +8569,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -8877,7 +8621,7 @@
         },
         {
             "id": "2-5.C03",
-            "recordedAt": "2026-12-03 14:44:18",
+            "recordedAt": "2026-12-03 20:01:36",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -8959,8 +8703,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -8973,8 +8715,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -8998,8 +8738,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -9055,7 +8793,7 @@
         },
         {
             "id": "2-5.C04",
-            "recordedAt": "2026-12-03 14:44:19",
+            "recordedAt": "2026-12-03 20:01:37",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9137,8 +8875,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -9151,8 +8887,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -9176,8 +8910,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -9235,7 +8967,7 @@
         },
         {
             "id": "2-5.C05",
-            "recordedAt": "2026-12-03 14:44:20",
+            "recordedAt": "2026-12-03 20:01:38",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9317,8 +9049,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            pass\n",
                     "code": [
@@ -9339,8 +9069,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -9364,8 +9092,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -9425,7 +9151,7 @@
         },
         {
             "id": "2-5.D01",
-            "recordedAt": "2026-12-03 14:44:20",
+            "recordedAt": "2026-12-03 20:01:39",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9507,8 +9233,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            pass\n",
                     "code": [
@@ -9529,8 +9253,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -9554,8 +9276,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -9615,7 +9335,7 @@
         },
         {
             "id": "2-5.D02",
-            "recordedAt": "2026-12-03 14:44:21",
+            "recordedAt": "2026-12-03 20:01:40",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9697,8 +9417,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -9711,8 +9429,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -9736,8 +9452,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -9800,7 +9514,7 @@
         },
         {
             "id": "2-5.D03",
-            "recordedAt": "2026-12-03 14:44:23",
+            "recordedAt": "2026-12-03 20:01:41",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -9882,8 +9596,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -9906,8 +9618,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -9931,8 +9641,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -9996,7 +9704,7 @@
         },
         {
             "id": "2-5.D04",
-            "recordedAt": "2026-12-03 14:44:33",
+            "recordedAt": "2026-12-03 20:01:52",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10078,8 +9786,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -10102,8 +9808,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -10127,8 +9831,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -10194,7 +9896,7 @@
         },
         {
             "id": "2-5.E00",
-            "recordedAt": "2026-12-03 14:44:34",
+            "recordedAt": "2026-12-03 20:01:52",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10276,8 +9978,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -10300,8 +10000,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -10325,8 +10023,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -10392,7 +10088,7 @@
         },
         {
             "id": "2-5.E01",
-            "recordedAt": "2026-12-03 14:44:35",
+            "recordedAt": "2026-12-03 20:01:53",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10474,8 +10170,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -10498,8 +10192,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -10523,8 +10215,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -10581,7 +10271,7 @@
         },
         {
             "id": "2-5.E02",
-            "recordedAt": "2026-12-03 14:44:35",
+            "recordedAt": "2026-12-03 20:01:54",
             "stage": 2,
             "wave": 5,
             "phase": "Ready",
@@ -10663,8 +10353,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -10687,8 +10375,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -10712,8 +10398,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n",
                     "code": [
@@ -10771,7 +10455,7 @@
         },
         {
             "id": "2-5.E03",
-            "recordedAt": "2026-12-03 14:44:49",
+            "recordedAt": "2026-12-03 20:02:07",
             "stage": 2,
             "wave": 5,
             "phase": "Reward",
@@ -10853,8 +10537,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -10877,8 +10559,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -10902,8 +10582,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -10972,7 +10650,7 @@
         },
         {
             "id": "2-6",
-            "recordedAt": "2026-12-03 14:44:50",
+            "recordedAt": "2026-12-03 20:02:08",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -11058,8 +10736,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11082,8 +10758,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -11107,8 +10781,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11163,7 +10835,7 @@
         },
         {
             "id": "2-6.A02",
-            "recordedAt": "2026-12-03 14:44:50",
+            "recordedAt": "2026-12-03 20:02:08",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -11249,8 +10921,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11273,8 +10943,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -11298,8 +10966,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11343,7 +11009,7 @@
         },
         {
             "id": "2-6.A03",
-            "recordedAt": "2026-12-03 14:44:51",
+            "recordedAt": "2026-12-03 20:02:09",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -11429,8 +11095,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11453,8 +11117,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -11478,8 +11140,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11523,7 +11183,7 @@
         },
         {
             "id": "2-6.A04",
-            "recordedAt": "2026-12-03 14:44:51",
+            "recordedAt": "2026-12-03 20:02:10",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -11609,8 +11269,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11633,8 +11291,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -11658,8 +11314,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11703,7 +11357,7 @@
         },
         {
             "id": "2-6.B01",
-            "recordedAt": "2026-12-03 14:44:52",
+            "recordedAt": "2026-12-03 20:02:10",
             "stage": 2,
             "wave": 6,
             "phase": "Ready",
@@ -11789,8 +11443,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11813,8 +11465,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -11838,8 +11488,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11883,7 +11531,7 @@
         },
         {
             "id": "2-6.B02",
-            "recordedAt": "2026-12-03 14:45:12",
+            "recordedAt": "2026-12-03 20:02:30",
             "stage": 2,
             "wave": 6,
             "phase": "Reward",
@@ -11969,8 +11617,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -11993,8 +11639,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -12018,8 +11662,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12042,8 +11684,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -12086,7 +11726,7 @@
         },
         {
             "id": "2-6.B03",
-            "recordedAt": "2026-12-03 14:45:13",
+            "recordedAt": "2026-12-03 20:02:31",
             "stage": 2,
             "wave": 6,
             "phase": "Reward",
@@ -12172,8 +11812,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12196,8 +11834,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -12221,8 +11857,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12245,8 +11879,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -12289,7 +11921,7 @@
         },
         {
             "id": "2-7",
-            "recordedAt": "2026-12-03 14:45:13",
+            "recordedAt": "2026-12-03 20:02:32",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
@@ -12375,8 +12007,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12399,8 +12029,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -12424,8 +12052,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12448,8 +12074,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -12485,7 +12109,7 @@
         },
         {
             "id": "2-7.A02",
-            "recordedAt": "2026-12-03 14:45:13",
+            "recordedAt": "2026-12-03 20:02:32",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
@@ -12571,8 +12195,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12595,8 +12217,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -12620,8 +12240,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12644,8 +12262,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -12680,7 +12296,7 @@
         },
         {
             "id": "2-7.A03",
-            "recordedAt": "2026-12-03 14:45:14",
+            "recordedAt": "2026-12-03 20:02:33",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
@@ -12766,8 +12382,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12790,8 +12404,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -12815,8 +12427,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12839,8 +12449,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -12875,7 +12483,7 @@
         },
         {
             "id": "2-7.A04",
-            "recordedAt": "2026-12-03 14:45:15",
+            "recordedAt": "2026-12-03 20:02:33",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
@@ -12961,8 +12569,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -12985,8 +12591,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -13010,8 +12614,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -13034,8 +12636,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -13070,7 +12670,7 @@
         },
         {
             "id": "2-7.B01",
-            "recordedAt": "2026-12-03 14:45:16",
+            "recordedAt": "2026-12-03 20:02:34",
             "stage": 2,
             "wave": 7,
             "phase": "Ready",
@@ -13156,8 +12756,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -13180,8 +12778,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -13205,8 +12801,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -13229,8 +12823,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -13265,7 +12857,7 @@
         },
         {
             "id": "2-7.B02",
-            "recordedAt": "2026-12-03 14:45:40",
+            "recordedAt": "2026-12-03 20:02:58",
             "stage": 2,
             "wave": 7,
             "phase": "Reward",
@@ -13351,8 +12943,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -13375,8 +12965,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -13400,8 +12988,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -13424,8 +13010,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -13438,8 +13022,6 @@
                     "y": -0.10000038146972656,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_223",
                     "source": "def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -13467,8 +13049,8 @@
             },
             "signals": [
                 "BattleStarted",
-                "FirstAttack",
                 "EnemyInRange",
+                "FirstAttack",
                 "FirstKill",
                 "KillSwingEnded",
                 "WaveCleared"
@@ -13492,7 +13074,7 @@
         },
         {
             "id": "2-7.B03",
-            "recordedAt": "2026-12-03 14:45:40",
+            "recordedAt": "2026-12-03 20:02:59",
             "stage": 2,
             "wave": 7,
             "phase": "Reward",
@@ -13578,8 +13160,6 @@
                     "y": -1.2000000476837159,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_1",
                     "source": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -13602,8 +13182,6 @@
                     "y": 1.2999999523162842,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_2",
                     "source": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -13627,8 +13205,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_81",
                     "source": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n",
                     "code": [
@@ -13651,8 +13227,6 @@
                     "y": 1.8999996185302735,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -13665,8 +13239,6 @@
                     "y": -0.10000038146972656,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "code_223",
                     "source": "def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n",
                     "code": [
@@ -13694,8 +13266,8 @@
             },
             "signals": [
                 "BattleStarted",
-                "FirstAttack",
                 "EnemyInRange",
+                "FirstAttack",
                 "FirstKill",
                 "KillSwingEnded",
                 "WaveCleared"
