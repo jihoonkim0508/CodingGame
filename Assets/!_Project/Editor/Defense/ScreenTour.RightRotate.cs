@@ -91,16 +91,17 @@ namespace CodingGame.Defense.Editor
             Check("right click while placing", placing && !still && Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) < .01f && Mathf.Abs(Pitch() - p0) < .01f,
                 $"placing {placing} -> {still}, status \"{battle.StatusMessage}\"");
 
-            // 6. Every map (stage 1's, the workshop of 2, 3 and 5, stage 4's): the pivot is its tile models' x-z centre, not the
-            // placement collider's (sized for the workshop, off stage 1's and 4's models), and keeps its screen spot through a turn.
+            // 6. Every map (stage 1's, the workshop of 2, 3 and 5, stage 4's): its own DeploymentArea lies on its tile models (the
+            // scene's one shared box was the workshop's, off stage 1's and 4's), and its centre keeps its screen spot through a turn.
             foreach (int stage in new[] { 1, 2, 4 })
             {
                 yield return Ready(stage, 1);
                 var map = Object.FindObjectsByType<CodingGame.Art.MapPainter.ModularMapRoot>(FindObjectsSortMode.None).First(m => m.isActiveAndEnabled);
                 var tiles = new[] { map.floorGroup, map.roadGroup }.Where(g => g).SelectMany(g => g.GetComponentsInChildren<MeshRenderer>()).Select(r => r.bounds).ToArray();
                 var model = tiles[0]; foreach (var b in tiles) model.Encapsulate(b);
-                Check($"stage {stage} pivot", Mathf.Abs(Pivot().x - model.center.x) < .05f && Mathf.Abs(Pivot().z - model.center.z) < .05f,
-                    $"pivot ({Pivot().x:0.00}, {Pivot().z:0.00}), the map model's x-z centre ({model.center.x:0.00}, {model.center.z:0.00})");
+                Check($"stage {stage} area", Mathf.Abs(Pivot().x - model.center.x) < .05f && Mathf.Abs(Pivot().z - model.center.z) < .05f &&
+                    Mathf.Abs(Area().size.x - model.size.x) < .05f && Mathf.Abs(Area().size.z - model.size.z) < .05f,
+                    $"DeploymentArea centre ({Pivot().x:0.00}, {Pivot().z:0.00}) size ({Area().size.x:0.0}, {Area().size.z:0.0}), the map model ({model.center.x:0.00}, {model.center.z:0.00}) size ({model.size.x:0.0}, {model.size.z:0.0})");
                 Begin($"stage{stage}");
                 yield return Seconds(.4);
                 o0 = Origin(); y0 = Yaw();
@@ -116,7 +117,8 @@ namespace CodingGame.Defense.Editor
             DefenseSelectionCamera.InputLocked = false;
         }
 
-        static Vector3 Pivot() => (Vector3)typeof(DefenseSelectionCamera).GetField("pivot", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(PlayerCamera);
+        static Bounds Area() => (Bounds)typeof(DefenseSelectionCamera).GetField("area", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(PlayerCamera);
+        static Vector3 Pivot() => new Vector3(Area().center.x, 0, Area().center.z);
 
         // A button pressed at `from` (Alt held throughout if alt), moved by `by` over `seconds`, released.
         static IEnumerator Drag(MouseButton button, bool alt, Vector2 from, Vector2 by, double seconds)

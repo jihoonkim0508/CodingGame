@@ -36,7 +36,6 @@ namespace CodingGame.Defense
         Pose workshopView; bool workshopViewKnown;
         [SerializeField] EventSystem eventSystem;
         [SerializeField] DefenseCodeEditor codeEditor;
-        [SerializeField] BoxCollider deploymentArea;
         [SerializeField] Collider[] blockedAreas = Array.Empty<Collider>();
         [SerializeField] Transform actorsRoot;
         [SerializeField] DefenseRoute[] routes = Array.Empty<DefenseRoute>();
@@ -267,7 +266,7 @@ namespace CodingGame.Defense
         {
             if (!hitEffects.IsConfigured) throw new InvalidOperationException("피격 이펙트 프리팹을 Inspector에 연결하세요.");
             if (!selectionCamera || !inventoryUI || !attackPreview) throw new InvalidOperationException("선택 카메라·인벤토리·미리보기 참조를 연결하세요.");
-            if (!projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !deploymentArea || !actorsRoot || !rangeRing || !effectRing ||
+            if (!projectilePrefab || !blockDropPrefab || !developerRoot || !developerHint || !playerHUD || !battleCamera || !eventSystem || !codeEditor || !actorsRoot || !rangeRing || !effectRing ||
                 !header || !selectionText || !message || !stateText || !resultText || !resultPanel || !startButton || !pauseButton ||
                 !speedButton || !resetButton || !removeButton || !pauseLabel || !speedLabel)
                 throw new InvalidOperationException("DefenseBattle의 필수 Inspector 참조가 누락되었습니다.");
@@ -281,15 +280,11 @@ namespace CodingGame.Defense
             content.ValidateContent();
             if (selectedStage < 1 || selectedStage > content.stages.Length) throw new ArgumentException("스테이지 범위 오류");
             UseStageMap(selectedStage);
-            var bounds=deploymentArea.bounds;
             var map=routes[0].Map;
+            var bounds=MapArea(map);
             var tiles=MapTiles(map).ToArray();
-            var mapBox=bounds; // no map tiles: the area's own centre
-            if(tiles.Length>0){mapBox=new Bounds(new Vector3(tiles[0].Min.X,0,tiles[0].Min.Y),Vector3.zero);foreach(var t in tiles){mapBox.Encapsulate(new Vector3(t.Min.X,0,t.Min.Y));mapBox.Encapsulate(new Vector3(t.Max.X,0,t.Max.Y));}}
-            // The area was sized for the workshop map: grow it over the active map's floor (stage 1's right column lay outside).
-            bounds.Encapsulate(mapBox);
             if(map&&map.hasBase&&core)core.position=map.CellPosition(map.baseCell);
-            selectionCamera.SetArea(bounds,mapBox.center); // the pan keeps the view over this ground; the orbit turns round the map's own x-z centre (the area's was off it on stage 1)
+            selectionCamera.SetArea(bounds); // the pan keeps the view over the map, the orbit turns round its centre
 #if UNITY_EDITOR
             var options = EditorOptions;
 #else
@@ -357,6 +352,15 @@ namespace CodingGame.Defense
             coreRenderers = CoreModel ? routeEnds[routeEnds.Length - 1] : null;
             if (coreGlitch) coreGlitch.SetModel(CoreModel);
             StartCoroutine(CombineTiles(map));
+        }
+        // The map's own DeploymentArea, a trigger box placed over its floor and road tiles as the model is (the user: 'collider랑
+        // 맵모델링을 똑같이 배치'; Tools/Develop/Fit Map Deployment Areas places it); without a map, 30 x 30 round the origin.
+        static Bounds MapArea(CodingGame.Art.MapPainter.ModularMapRoot map)
+        {
+            var box = map ? map.GetComponentsInChildren<BoxCollider>(true).FirstOrDefault(c => c.name == "DeploymentArea") : null;
+            if (!box) return new Bounds(Vector3.zero, new Vector3(30, .1f, 30));
+            var t = box.transform; // off the transform: a box just switched on with its map may not have its physics bounds yet
+            return new Bounds(t.TransformPoint(box.center), Vector3.Scale(box.size, t.lossyScale));
         }
         // Stage 1 on its ㄷ road, Stage 4 on the queue conveyor map (when built), the rest on the workshop.
         CodingGame.Art.MapPainter.ModularMapRoot MapFor(int selectedStage) =>
@@ -532,17 +536,34 @@ namespace CodingGame.Defense
             tutorial.JumpWhenBegun(sequence.sequenceId, step);
             return Notice((cache == null ? "캐시 없음" : "캐시에 없는 대사") + ": Tools/Develop/캐시 제작으로 기록하세요");
         }
-        // F1 panel (developer rights): "2-4" starts that stage-wave in its preparation as the recorded play began it
+        // F1 panel's S-W Go ("2-4"): that stage-wave's preparation from scratch, nothing replayed (the user: '캐싱불러오기 기능도
+        // 안쓰고 그냥 맨땅으로 이동', '해당 s-w의 대기로'): the stock the waves before it give (BattleSetup.PreviousStageRewards),
+        // no robot placed, the battle not started, the lessons left on or off as they are ('onoff를 이 기능이 건드리면 안돼').
+        public string DeveloperGoToWave(string id)
+        {
+            if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
+            if (!WaveId(id, out int s, out int w)) return "없는 스테이지-웨이브: " + id;
+            var options = (Simulation.Options ?? new DefenseTestOptions()).Copy();
+            SetDeveloperMode(false);
+            stage = s;
+            var setup = MakeSetup(campaign, s); setup.InitialWave = w - 1; setup.PreviousStageRewards = true; setup.TestOptions = options;
+            ResetSession(setup);
+            return Notice(s + "-" + w + " 대기로 이동");
+        }
+        bool WaveId(string id, out int s, out int w)
+        {
+            var parts = (id ?? "").Trim().Split('-'); s = w = 0;
+            return parts.Length == 2 && int.TryParse(parts[0], out s) && int.TryParse(parts[1], out w) &&
+                s >= 1 && s <= Math.Min(campaign.stages.Length, PrototypeLastStage) && w >= 1 && w <= campaign.stages[s - 1].waves.Length;
+        }
+        // DevTest's jumps (editor checks): "2-4" starts that stage-wave in its preparation as the recorded play began it
         // (Tools/Develop/캐시 제작), robots and code included; a wave whose lesson begins in its preparation opens at the
         // lesson's first line. Without a recording, the wave starts with the stock the waves before it give
         // (BattleSetup.PreviousStageRewards). Returns a notice, or null.
         public string DeveloperJumpWave(string id, string folder = null)
         {
             if (!DeveloperTools || !tutorial) return "개발자 권한이 없습니다.";
-            var parts = (id ?? "").Trim().Split('-');
-            if (parts.Length != 2 || !int.TryParse(parts[0], out int s) || !int.TryParse(parts[1], out int w) ||
-                s < 1 || s > Math.Min(campaign.stages.Length, PrototypeLastStage) || w < 1 || w > campaign.stages[s - 1].waves.Length)
-                return "없는 스테이지-웨이브: " + id;
+            if (!WaveId(id, out int s, out int w)) return "없는 스테이지-웨이브: " + id;
             var lesson = tutorial.Sequences.FirstOrDefault(q => q && q.enabled && q.stage == s && q.wave == w && q.entryPhase == TutorialEntryPhase.Preparation && q.steps.Length > 0);
             if (lesson) return DeveloperJump(lesson.sequenceId, folder);
             SetDeveloperMode(false);
@@ -557,10 +578,11 @@ namespace CodingGame.Defense
             ResetSession(setup);
             return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브") + ": Tools/Develop/캐시 제작으로 기록하세요");
         }
-        // F1 panel's 캐싱 불러오기: this stage-wave's start ("2-4") as the play cache has it (PlayCache_<stage>.json, the play
-        // recorded with Tools/Develop/캐시 제작: the session's setup and inputs, replayed to the wave's preparation), the lessons
-        // kept as they are now, on or off. A wave not in the cache is first saved from this session in its preparation (editor
-        // only: the file lands in Assets), then loaded. folder: the cache files' folder instead of Resources (checks).
+        // F1 panel's 캐싱 불러오기: this stage-wave set up as the play cache has it, robots placed and their code typed, just
+        // before its 전투 시작 (the user: '로봇 배치랑 코드입력까지 되어있는 상태'; PlayCache_<stage>.json, the play recorded with
+        // Tools/Develop/캐시 제작: the session's setup and inputs, replayed), the lessons kept as they are now, on or off. A wave
+        // not in the cache is first saved from this session as it stands in its preparation (editor only: the file lands in
+        // Assets), then loaded. folder: the cache files' folder instead of Resources (checks).
         public string DeveloperLoadCache(string folder = null)
         {
             if (!DeveloperTools || Simulation == null || !tutorial) return "개발자 권한이 없습니다.";
@@ -583,9 +605,23 @@ namespace CodingGame.Defense
                 made = true;
             }
             SetDeveloperMode(false);
-            string diverged = ReplayTo(cache, mark, null, 0);
+            string diverged = ReplayTo(cache, SetUp(cache, mark), null, 0);
             Simulation.Options.tutorial = lessons; // the recorded play's own setting gives way to the panel's 튜토리얼
             return Notice((made ? "캐시를 만들고 " : "") + id + " 캐시 불러옴" + (diverged == null ? "" : " · " + diverged));
+        }
+        // The wave-start mark carried on to the input before the recorded run's next "start" (전투 시작), so the robots and code
+        // the play set up in the preparation are in; a run cut before it (a wave saved from a session) stays at its mark. The
+        // wave's own lessons count as begun, so they do not start over the robots already placed.
+        PlayStep SetUp(PlayCacheFile cache, PlayStep start)
+        {
+            var ready = JsonUtility.FromJson<PlayStep>(JsonUtility.ToJson(start));
+            ready.launched = (start.launched ?? new string[0]).Concat(tutorial.Sequences.Where(q => q && q.stage == start.stage && q.wave == start.wave).Select(q => q.sequenceId)).Distinct().ToArray();
+            var replay = start.replay;
+            var inputs = replay != null && replay.run >= 0 && replay.run < cache.runs.Length ? cache.runs[replay.run].inputs ?? new PlayInput[0] : new PlayInput[0];
+            int battle = replay != null && replay.input < inputs.Length ? Array.FindIndex(inputs, replay.input, i => i.kind == "start") : -1;
+            if (battle < 0) return ready;
+            ready.replay.input = battle; ready.replay.tick = inputs[battle].tick; ready.replay.digest = null; ready.ui = null; // no snapshot was taken there
+            return ready;
         }
         // The F1 panel closes with the jump (SetDeveloperMode(false)), its notice line with it: the HUD's status line keeps it.
         string Notice(string text) { if (text != null) Tell(text); return text; }
@@ -628,7 +664,7 @@ namespace CodingGame.Defense
                 try { Simulation.Restore(PlayLog.Load(run.restore, Simulation.Setup)); sessionRun.retry = true; sessionRun.restore = run.restore; }
                 catch (ArgumentException error) { diverged = error.Message; }
             diverged = diverged ?? PlayLog.Replay(Simulation, run.inputs ?? Array.Empty<PlayInput>(), mark.replay.input, mark.replay.tick);
-            if (diverged == null && PlayLog.Digest(Simulation) != mark.replay.digest) diverged = "상태가 기록과 다릅니다";
+            if (diverged == null && !string.IsNullOrEmpty(mark.replay.digest) && PlayLog.Digest(Simulation) != mark.replay.digest) diverged = "상태가 기록과 다릅니다";
             stage = Simulation.Setup.Stage;
             // Only this wave's block drops are still on the ground.
             Simulation.Events.RemoveAll(e => e.Kind != "drop");
@@ -1305,11 +1341,13 @@ namespace CodingGame.Defense
             {
                 var map = routes[0].Map;
                 float size = map ? map.cellSize * map.transform.lossyScale.x : 0;
-                floorParts = map ? map.floorCells.Select(c => new Bounds(map.CellPosition(c), new Vector3(size, .1f, size))).ToArray() : new[] { deploymentArea.bounds };
+                floorParts = map ? map.floorCells.Select(c => new Bounds(map.CellPosition(c), new Vector3(size, .1f, size))).ToArray() : new[] { MapArea(null) };
             }
             // 1-1's cell: one ground part, which the round focus shapes on the ground in perspective.
             if (FirstLessonPlacement && firstSpotPart == null) firstSpotPart = new[] { FirstSpotCell };
             tutorial.RegisterWorldTarget(TutorialKeys.Floor, gameObject, FirstLessonPlacement ? firstSpotPart : floorParts, box: !FirstLessonPlacement);
+            var placing = new Bounds(); placing.SetMinMax(new Vector3(min.x, 0, min.z), new Vector3(max.x, .1f, max.z));
+            tutorial.RegisterWorldTarget(TutorialKeys.Deployment, gameObject, new[] { placing }); // the active map's DeploymentArea (Setup.Min/Max)
         }
         void SyncViews(float elapsed)
         {

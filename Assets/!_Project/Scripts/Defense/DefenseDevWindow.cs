@@ -128,7 +128,7 @@ namespace CodingGame.Defense
         // and the jump is made once its battle has started.
         string Jump(bool wave, string id)
         {
-            if (InBattle) return wave ? Battle.DeveloperJumpWave(id) : Battle.DeveloperJump(id);
+            if (InBattle) return wave ? Battle.DeveloperGoToWave(id) : Battle.DeveloperJump(id);
             if (!int.TryParse((id ?? "").Trim().Split('-')[0], out int stage) || stage < 1 || stage > DefenseBattle.PrototypeLastStage)
                 return "없는 스테이지: " + id;
             if (!GameFlow.LoadScene(GameFlow.DefenseScene)) return "장면을 바꾸는 중입니다. 잠시 뒤 다시 누르세요.";
