@@ -8,8 +8,8 @@ namespace CodingGame.Defense
     // The deck's controller, on the DeckUI module in Defense.unity (UI.unity holds one with no battle, for editing). The dock
     // shows how many robots stand (with the one-of-a-kind limits once that robot is in the game),
     // a card per unlocked robot kind (pickable while preparing with one left) and 전투 시작 while a wave can start. The
-    // selected robot's menu shows while the battle allows it (preparing, no window open); a Play button stands under each
-    // robot with code while a battle is on and calls its function (locked while it runs).
+    // selected robot's menu shows while the battle allows it (preparing, no window open), the robot's outline glowing with
+    // it; a Play button stands under each robot with code while a battle is on and calls its function (locked while it runs).
     public sealed class DeckController : MonoBehaviour
     {
         [SerializeField] DeckView view;
@@ -104,12 +104,25 @@ namespace CodingGame.Defense
             var selected = sim.FindRobot(battle.SelectedId);
             bool open = ActionsOpen && battleCamera;
             view.ShowActions(open);
+            Glow(open ? battle.RobotView(selected.Id) : null);
             if (!open) return;
             // Above the robot's head and below its feet, measured on screen (the robot models are 2.5 tall).
             view.PlaceActions(battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, 0)), battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, DefenseBattle.RobotHeight)));
             view.ShowActionState(sim.UpgradeError(selected.Id) == null, sim.RecallUnlocked,
                 !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인");
         }
+        // The menu's robot glows (DefenseActorView.ShowSelected; 2026-12-03, the user: "로봇 선택했을 때 로봇 지금 선택된거
+        // 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"), one robot at a time, on and off in the frame the menu shows
+        // and hides: another robot clicked, the ground clicked, 이동 (back on where it lands), 회수, 개발, a wave starting.
+        DefenseActorView glowing;
+        void Glow(DefenseActorView robot)
+        {
+            if (robot == glowing) return;
+            if (glowing) glowing.ShowSelected(false); // a recalled robot's view is switched off or destroyed by now
+            glowing = robot;
+            if (robot) robot.ShowSelected(true);
+        }
+        void OnDisable() => Glow(null);
 
         // A Play button under each robot with code while a battle is on (play feedback 4, like 'The Farmer Was Replaced'): it
         // calls the robot's function and shows a small "···" (locked) until the function ends. Registered for the tutorial.
