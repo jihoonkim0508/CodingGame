@@ -286,7 +286,7 @@ namespace CodingGame.Defense
             var bounds=MapArea(map);
             var tiles=MapTiles(map).ToArray();
             if(map&&map.hasBase&&core)core.position=map.CellPosition(map.baseCell);
-            selectionCamera.SetArea(bounds); // the pan keeps the view over the map, the orbit turns round its centre
+            selectionCamera.SetArea(bounds); // the pan keeps the view over the map
 #if UNITY_EDITOR
             var options = EditorOptions;
 #else
