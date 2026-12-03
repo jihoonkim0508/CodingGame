@@ -10,8 +10,8 @@ namespace CodingGame.Defense
 {
     // The result's view (UI/Modules/ResultUI.prefab): the banner across the screen (its own canvas, over the whole HUD), and
     // the full-screen shade with the result card: title, the stage's stars, the rewarded blocks as they look in the editor,
-    // the reward text, the debrief's one-line tip, the claim button and, on a defeat that can go back one wave, a small
-    // 스테이지 처음부터 under the card. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
+    // the reward text, the debrief's one-line tip under that window, the claim button and, on a defeat that can go back one
+    // wave, a small 스테이지 처음부터 under the card; beside the card a small window with the record, kills and leaks. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
     // earned star's landing; layout, colours, fonts and sprites are the prefab's. The banner, the panel's fade, the stars'
     // spin and the blocks' pop run by the time the result began (GameClock, so they wait behind the Esc menu); the card's
     // move under a tutorial line, its height (grown to its list) and the list's top and bottom room are offsets from the prefab.
@@ -31,6 +31,8 @@ namespace CodingGame.Defense
         [SerializeField] List<TextMeshProUGUI> stars = new List<TextMeshProUGUI>();
         [SerializeField] RectTransform debriefRoot;
         [SerializeField] TextMeshProUGUI debriefHeadline;
+        [SerializeField, Tooltip("The small window beside the card (2026-12-03): the record and the core on a stage clear, kills and leaks; grows to its text")] RectTransform statsWindow;
+        [SerializeField] TMP_Text statsText;
         [SerializeField, Tooltip("Room between a tutorial line at the top and the card")] float cardLineGap = 12;
         [SerializeField, Tooltip("The card grows to show its whole list, up to this height; past it the list scrolls")] float cardMaxHeight = 640;
         [SerializeField, Tooltip("The tutorial focus ends this far under the reward text")] float focusMargin = 24;
@@ -180,30 +182,27 @@ namespace CodingGame.Defense
             if (items) { var m = items.margin; m.y = ListTop + StarRowHeight + 8; items.margin = m; }
         }
 
-        // The debrief's tip under the reward text, one line (the prefab's text does not wrap); it sits in the reward text's
-        // bottom room, so the tutorial's reward focus above it is unchanged. Empty: none.
+        // The debrief's tip on one line (the prefab's text does not wrap), its own line between the reward window and the
+        // claim button (2026-12-03, '보상이랑 안내문구는 따로둬'). Empty: none.
         public void ShowTip(string tip)
         {
             Ready();
-            if (!debriefRoot || !items) return;
+            if (!debriefRoot) return;
             if (debriefHeadline) debriefHeadline.text = tip;
             debriefRoot.gameObject.SetActive(!string.IsNullOrEmpty(tip));
-            LayoutRebuilder.ForceRebuildLayoutImmediate(debriefRoot);
-            float height = debriefRoot.gameObject.activeSelf ? debriefRoot.rect.height : 0;
-            debriefRoot.anchoredPosition = Vector2.zero;
-            var m = items.margin; m.w = height > 0 ? height + 28 : 0;
-            // The tip alone (no reward pictures, stars or text, a defeat): the list is that one line, laid over the text's
-            // blank line, so the inner window is one line high (2026-12-03).
-            if (height > 0 && popping.Count == 0 && items.text == NoText && !(starRow && starRow.gameObject.activeSelf))
-            {
-                m.y = m.w = 0; items.margin = m;
-                float line = items.GetPreferredValues(NoText).y, room = Mathf.Max(line, height);
-                m.y = m.w = TipPad + (room - line) * .5f;
-                debriefRoot.anchoredPosition = new Vector2(0, TipPad + (room - height) * .5f);
-            }
-            items.margin = m;
         }
-        const float TipPad = 14;
+        // The window beside the card, as tall as its text; empty: hidden.
+        public void ShowStats(string text)
+        {
+            Ready();
+            if (!statsWindow || !statsText) return;
+            statsWindow.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            if (!statsWindow.gameObject.activeSelf) return;
+            statsText.text = text;
+            var r = statsText.rectTransform;
+            float height = statsText.GetPreferredValues(text, r.rect.width, 0).y + r.offsetMin.y - r.offsetMax.y;
+            statsWindow.sizeDelta = new Vector2(statsWindow.sizeDelta.x, Mathf.Ceil(height));
+        }
 
 
         // The list back at its top, and the tutorial's focus ended just under the reward text (1-1 E06a), so the dialogue box
@@ -211,12 +210,15 @@ namespace CodingGame.Defense
         public void Settle()
         {
             // The card as tall as its list, shorter or taller (a list cut off under a scroll bar hid the tip; a tip alone sat in
-            // a mostly empty window, 2026-12-03), up to cardMaxHeight.
+            // a mostly empty window, 2026-12-03), up to cardMaxHeight. Nothing in the list (a defeat, a wave with no reward): no
+            // reward window, the card closes up round the title, the tip and the button.
+            bool empty = popping.Count == 0 && (!items || items.text == NoText) && !(starRow && starRow.gameObject.activeSelf);
             if (card && scroll)
             {
                 card.sizeDelta = new Vector2(card.sizeDelta.x, cardHeight);
+                scroll.gameObject.SetActive(!empty);
                 Canvas.ForceUpdateCanvases();
-                float over = scroll.content.rect.height - scroll.viewport.rect.height;
+                float over = empty ? -((RectTransform)scroll.transform).rect.height : scroll.content.rect.height - scroll.viewport.rect.height;
                 card.sizeDelta = new Vector2(card.sizeDelta.x, Mathf.Min(cardMaxHeight, cardHeight + over));
             }
             Canvas.ForceUpdateCanvases();
