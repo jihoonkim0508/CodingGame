@@ -21,13 +21,14 @@ namespace CodingGame.Defense.Editor
         static readonly Stack<IEnumerator> run = new Stack<IEnumerator>();
         static readonly List<string> made = new List<string>();
         static bool failed; // a batchmode run exits 1
+        static bool booth; // the booth run writes outside Resources: no hint pictures to sweep or import
 
         [MenuItem("Tools/Develop/예제 힌트 그림 만들기")]
         public static void Make()
         {
             var codes = Codes();
             Directory.CreateDirectory(Folder);
-            made.Clear(); run.Clear(); failed = false; run.Push(Shoot(codes));
+            made.Clear(); run.Clear(); failed = false; booth = false; run.Push(Shoot(codes));
             EditorApplication.update += Tick;
         }
         // Every hint code of the campaign (GameData/Hint.md, applied: each wave's code per robot and the team board's).
@@ -52,7 +53,7 @@ namespace CodingGame.Defense.Editor
         {
             if (state != PlayModeStateChange.EnteredEditMode) return;
             EditorApplication.playModeStateChanged -= Finish;
-            foreach (var old in Directory.GetFiles(Folder, "*.png").Select(p => p.Replace('\\', '/')).Where(p => !made.Contains(p))) AssetDatabase.DeleteAsset(old);
+            if (!booth) foreach (var old in Directory.GetFiles(Folder, "*.png").Select(p => p.Replace('\\', '/')).Where(p => !made.Contains(p))) AssetDatabase.DeleteAsset(old);
             AssetDatabase.Refresh();
             foreach (var path in made)
             {
@@ -132,6 +133,117 @@ namespace CodingGame.Defense.Editor
             program.localScale = Vector3.one; program.localPosition = home;
             panel.SetMode(CodingMode.Block);
             if (def) def.enabled = true;
+        }
+        // The booth trailer's pictures: LessonCodes.Code43 built up one statement at a time in the real editor (step_01..11.png, one
+        // crop: the whole program's), the Python tab (python.png) and blocks.json with each new block's and line's pixel rect.
+        //   Unity.exe -batchmode -force-d3d11 -projectPath . -executeMethod CodingGame.Defense.Editor.TutorialHintPictures.MakeBooth -logFile blocks.log
+        const string BoothFolder = "C:/Dev/CodingGame/My/부스영상/blocks";
+        const int BoothHeight = 1440;
+        public static void MakeBooth()
+        {
+            Directory.CreateDirectory(BoothFolder);
+            made.Clear(); run.Clear(); failed = false; booth = true; run.Push(Booth());
+            EditorApplication.update += Tick;
+        }
+        static IEnumerator Booth()
+        {
+            string code = LessonCodes.Code43; var lines = code.Split('\n');
+            DevTest.PlayDefense(2, 1, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, unlockAll = true, inventoryLimit = false });
+            for (double end = EditorApplication.timeSinceStartup + 60; !DevTest.Ready && EditorApplication.timeSinceStartup < end;) yield return null;
+            var battle = DevTest.Battle;
+            try { DevTest.AutoDeploy(); } catch (System.FormatException) { }
+            battle.CodeEditor.Open(battle.Simulation.Robots[0].Id);
+            var panel = battle.CodeEditor.Panel;
+            // The whole program (about 907 px) is taller than the 1080p code area: a taller screen at the UI scale of 1920x1080,
+            // so the code area grows and nothing is drawn smaller.
+            foreach (var scaler in Object.FindObjectsByType<UnityEngine.UI.CanvasScaler>(FindObjectsSortMode.None).Where(s => s.uiScaleMode == UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize))
+            {
+                var r = scaler.referenceResolution;
+                scaler.scaleFactor = Mathf.Pow(2, Mathf.Lerp(Mathf.Log(Width / r.x, 2), Mathf.Log(Height / r.y, 2), scaler.matchWidthOrHeight));
+                scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ConstantPixelSize;
+            }
+            var target = new RenderTexture(Width, BoothHeight, 24);
+            var camera = Camera.main;
+            camera.targetTexture = target;
+            foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay))
+            { canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = camera; canvas.planeDistance = camera.nearClipPlane + .05f; }
+            var program = panel.Program.Rect;
+            var def = program.Find("DefBlock") ? program.Find("DefBlock").GetComponent<UnityEngine.UI.Graphic>() : null;
+            if (def) def.enabled = false;
+            var mask = program.GetComponentInParent<UnityEngine.UI.RectMask2D>();
+            var view = mask ? (RectTransform)mask.transform : (RectTransform)program.parent;
+            for (double end = EditorApplication.timeSinceStartup + 1.5; EditorApplication.timeSinceStartup < end;) yield return null;
+            panel.SetMode(CodingMode.Block);
+            Rect crop = default; var json = new System.Text.StringBuilder(); var finals = new List<Rect>();
+            // The first pass (the whole program) fixes the crop and each block's final rect; then steps 1..11 under that crop.
+            for (int n = lines.Length; n <= lines.Length * 2; n++)
+            {
+                int count = n == lines.Length ? lines.Length : n - lines.Length;
+                panel.LoadProgram(panel.FunctionName, Upto(code, count));
+                for (double end = EditorApplication.timeSinceStartup + .8; EditorApplication.timeSinceStartup < end;) yield return null;
+                Canvas.ForceUpdateCanvases();
+                var statements = Statements(panel.Program.StartChain()).ToList();
+                if (statements.Count != count) { Debug.LogError($"[Booth] step {count}: {statements.Count} statement blocks"); failed = true; yield break; }
+                foreach (var marked in panel.Program.AllBlocks().Where(b => b.Problem != null)) Debug.LogWarning($"[Booth] step {count}: a block is marked \"{marked.Problem}\"");
+                if (n == lines.Length)
+                {
+                    var bounds = Bounds(statements, camera); var area = Bounds(new[] { view }, camera);
+                    Debug.Log($"[Booth] program {bounds} in code area {area}");
+                    // ponytail: no shrink (the trailer wants 1.0 scale); a program past the code area fails here instead of being cut.
+                    if (bounds.yMin < area.yMin || bounds.xMax > area.xMax) { Debug.LogError("[Booth] the program does not fit the code area"); failed = true; yield break; }
+                    crop = Rect.MinMaxRect(Mathf.Floor(bounds.xMin) - Margin, Mathf.Floor(bounds.yMin) - Margin, Mathf.Ceil(bounds.xMax) + Margin, Mathf.Ceil(bounds.yMax) + Margin);
+                    finals = statements.Select(s => Picture(Bounds(new[] { s }, camera), crop)).ToList();
+                    continue;
+                }
+                Snap(camera, target, crop, $"{BoothFolder}/step_{count:00}.png");
+                var rect = Picture(Bounds(new[] { statements[count - 1] }, camera), crop); var final = finals[count - 1];
+                json.Append(count == 1 ? "" : ",\n  ").Append($"{{\"line\":{Quote(lines[count - 1])}, \"rect\":[{rect.x},{rect.y},{rect.width},{rect.height}], \"final\":[{final.x},{final.y},{final.width},{final.height}]}}");
+            }
+            // The Python tab: the text field's lines (the def header included), cropped to the text.
+            panel.SetMode(CodingMode.Python);
+            for (double end = EditorApplication.timeSinceStartup + .8; EditorApplication.timeSinceStartup < end;) yield return null;
+            Canvas.ForceUpdateCanvases();
+            var field = panel.GetComponentsInChildren<TMPro.TMP_InputField>(true).First(f => f.text.Contains("while True")).textComponent;
+            field.ForceMeshUpdate();
+            var info = field.textInfo; var rows = new List<(string text, Rect rect)>();
+            for (int i = 0; i < info.lineCount; i++)
+            {
+                var row = info.lineInfo[i];
+                var visible = Enumerable.Range(row.firstCharacterIndex, row.characterCount).Where(c => info.characterInfo[c].isVisible).ToList();
+                if (visible.Count == 0) continue;
+                float left = info.characterInfo[visible[0]].bottomLeft.x, right = info.characterInfo[visible.Last()].topRight.x;
+                Vector2 a = RectTransformUtility.WorldToScreenPoint(camera, field.transform.TransformPoint(new Vector3(left, row.descender))),
+                    b = RectTransformUtility.WorldToScreenPoint(camera, field.transform.TransformPoint(new Vector3(right, row.ascender)));
+                rows.Add((field.text.Substring(row.firstCharacterIndex, row.characterCount).TrimEnd('\n', '\r'), Rect.MinMaxRect(a.x, a.y, b.x, b.y)));
+            }
+            var all = Rect.MinMaxRect(rows.Min(r => r.rect.xMin), rows.Min(r => r.rect.yMin), rows.Max(r => r.rect.xMax), rows.Max(r => r.rect.yMax));
+            var pyCrop = Rect.MinMaxRect(Mathf.Floor(all.xMin) - Margin, Mathf.Floor(all.yMin) - Margin, Mathf.Ceil(all.xMax) + Margin, Mathf.Ceil(all.yMax) + Margin);
+            Snap(camera, target, pyCrop, $"{BoothFolder}/python.png");
+            var pyLines = rows.Select(r => Picture(r.rect, pyCrop)).Select(r => $"[{r.x},{r.y},{r.width},{r.height}]");
+            File.WriteAllText($"{BoothFolder}/blocks.json", $"{{\"size\":[{crop.width},{crop.height}], \"steps\":[\n  {json}],\n \"python\":{{\"size\":[{pyCrop.width},{pyCrop.height}], \"text\":[{string.Join(", ", rows.Select(r => Quote(r.text)))}],\n  \"lines\":[{string.Join(", ", pyLines)}]}}}}\n");
+            Debug.Log($"[Booth] steps {crop.width}x{crop.height}, python {pyCrop.width}x{pyCrop.height} in {BoothFolder}");
+            panel.SetMode(CodingMode.Block);
+            if (def) def.enabled = true;
+        }
+        // The first n statements in reading order (an if with its condition); a container left empty is drawn as the game draws one.
+        static List<CodeBlock> Upto(string code, int n) { var tree = PythonTreeParser.Parse(code); Keep(tree, n); return tree; }
+        static int Keep(List<CodeBlock> list, int n)
+        { int i = 0; for (; i < list.Count && n > 0; i++) n = Keep(list[i].Body, n - 1); list.RemoveRange(i, list.Count - i); return n; }
+        static IEnumerable<CommandBlockView> Statements(IEnumerable<CommandBlockView> chain) =>
+            chain.SelectMany(b => new[] { b }.Concat(b.Body ? Statements(b.Body.Blocks) : Enumerable.Empty<CommandBlockView>()));
+        static string Quote(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+        // A screen rect (bottom-left origin) in the picture's pixels (top-left origin), whole pixels.
+        static Rect Picture(Rect screen, Rect crop) => Rect.MinMaxRect(Mathf.Floor(screen.xMin - crop.xMin), Mathf.Floor(crop.yMax - screen.yMax),
+            Mathf.Ceil(screen.xMax - crop.xMin), Mathf.Ceil(crop.yMax - screen.yMin));
+        static void Snap(Camera camera, RenderTexture target, Rect crop, string path)
+        {
+            camera.Render();
+            var prior = RenderTexture.active; RenderTexture.active = target;
+            var image = new Texture2D((int)crop.width, (int)crop.height, TextureFormat.RGB24, false);
+            image.ReadPixels(crop, 0, 0); image.Apply();
+            RenderTexture.active = prior;
+            File.WriteAllBytes(path, image.EncodeToPNG());
+            Object.DestroyImmediate(image);
         }
         // Screen-pixel bounds of rects drawn by camera.
         static Rect Bounds(IEnumerable<Component> rects, Camera camera)
