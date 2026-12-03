@@ -76,7 +76,7 @@ namespace CodingGame.Defense.Editor
                 var key = new SerializedObject(build); key.FindProperty("playbackKey").stringValue = ""; key.ApplyModifiedPropertiesWithoutUndo();
                 build.EnsureIdentity();
             }
-            build.playOnStart = true;
+            build.playOnStart = false; // no build animation on entering a battle (2026-12-03, '맵로딩 애니메이션 삭제')
 
             var camera = Camera.main;
             // A first fit by the camera's viewport; ScreenTour.RunStage4Map logs the spot between the goal bar and the dock that
