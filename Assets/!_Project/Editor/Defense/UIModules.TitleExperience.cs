@@ -13,7 +13,7 @@ namespace CodingGame.Defense.Editor
 {
     // TitleExperienceUI: after 게임 시작, the question "코딩, 얼마나 해 봤어?" on a dark plate over the title, four level cards (no
     // level numbers, each with its colour on a stripe), the 블록코딩 해봤어요 toggle under them and 시작하기 (the chosen draft,
-    // 시안/코딩경험선택UI/3차/3차2_막대없음_문구만.png, 2026-12-03). The plate covers the title logo; rounded shapes are
+    // 시안/2026-12-03/코딩경험선택UI/3차/3차2_막대없음_문구만.png, 2026-12-03). The plate covers the title logo; rounded shapes are
     // CommandProblemFrame. Placed on Title.unity's canvas before the Esc menu; UI.unity's Title group holds the same prefab.
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.TitleExperienceModule.Build -quit
     public static class TitleExperienceModule
