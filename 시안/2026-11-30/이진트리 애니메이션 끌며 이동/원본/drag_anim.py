@@ -1,7 +1,7 @@
 # 이진트리 몬스터 이동 애니메이션 시안: the 3차 VFX tree (depth 3) dragging itself along the floor, with stone dust.
 #   blender -b --factory-startup -P drag_anim.py -- <frames dir>      then      python gif.py <frames dir> <out dir>
 # Renders <frames dir>/<view>/0000.png.. for two views (3-4 보기, 전투 카메라) over two drag cycles at 20 fps; gif.py makes
-# the GIFs. The model, materials, outline and bloom come from 시안/이진트리 모델링 3차 VFX/원본/binary_tree_vfx.py (its
+# the GIFs. The model, materials, outline and bloom come from 시안/2026-11-30/이진트리 모델링 3차 VFX/원본/binary_tree_vfx.py (its
 # definitions are run here, not copied).
 #
 # The motion (the same numbers go to the game's DefenseTreeView): period T = 1.2 s, u = frac(t / T).

@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace CodingGame.Defense
 {
-    // The look of a tree legion (Enemy.Tree) node on its DefenseActorView, in the approved 자연물 design (시안/이진트리 모델링
+    // The look of a tree legion (Enemy.Tree) node on its DefenseActorView, in the approved 자연물 design (시안/2026-11-30/이진트리 모델링
     // 2차 자연물 and 3차 VFX; models from Art~/TreeLegion/tree_nature.py). In the simulation every node stands where the root
-    // stands; here the root glides through a patch of mud on its five roots (시안/이진트리 애니메이션 진흙 속 이동) and each node
+    // stands; here the root glides through a patch of mud on its five roots (시안/2026-11-30/이진트리 애니메이션 진흙 속 이동) and each node
     // below it sits up on its branches: depth d at HeightOf(d), spread along the trunk's side by its slot, a quarter smaller
     // per depth, the whole tree one rigid model that leans and turns with the trunk (a tree walking across the screen shows
     // its crown edge-on, as the 시안 does). Each view draws the branches to its own children: bark while the child lives,

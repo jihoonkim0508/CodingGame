@@ -9,13 +9,13 @@ using UnityEngine;
 namespace CodingGame.Defense.Editor
 {
     // Four 시안 for a Stage 4 map (자료구조: queue, stack, team board, legion tree), built like StageOneMap beside the workshop
-    // map in the Maps edit scene (the battle look), photographed from the battle camera's angle into 시안/4스테이지 맵/ and thrown away (the scene is not
+    // map in the Maps edit scene (the battle look), photographed from the battle camera's angle into 시안/2026-12-02/4스테이지 맵/ and thrown away (the scene is not
     // saved, nothing is wired). Each layout is a grid drawn row by row from the top (far) row: '#' floor, '=' road, 'S' a gate's
     // road cell, 'B' the core's, '.' nothing; a letter on floor is a prop there (q crate, s block stack, T team board,
     // Y tree sculpture, t round tree, p/b/n/m/l/v the workshop's plant, books, notes, mug, lamp, speaker). The chosen one can be built from its grid.
     public static class StageFourMapDrafts
     {
-        const string Scene = WorldModules.MapsScene, Folder = "시안/4스테이지 맵";
+        const string Scene = WorldModules.MapsScene, Folder = "시안/2026-12-02/4스테이지 맵";
         const int Left = -1; // the x of each row's first character
 
         internal static readonly (string name, Color upper, Color lower, string[] rows)[] Drafts =

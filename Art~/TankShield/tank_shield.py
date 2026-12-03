@@ -1,4 +1,4 @@
-# The tank robot's shield-block drafts (시안/탱커 방패 막기): the game's TankRobot.fbx with its T-pose arms and side shield
+# The tank robot's shield-block drafts (시안/2026-12-03/탱커 방패 막기): the game's TankRobot.fbx with its T-pose arms and side shield
 # swapped for new arms, two options, each with Idle and Block clips and a front-only shield effect (fx bone, own mesh).
 #   A: a tower shield held up in front, both hands on it (IK hands on the shield bone); also Fall and Rise. The game's tank
 #      since 2026-12-03: copy the FBX to Resources/Models/CharacterAnimation/FBX, then Tools/Develop/Tank Shield Model.

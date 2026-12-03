@@ -1,7 +1,7 @@
 # 이진트리 눈 시안: ten eye designs, each put on the approved 3차 VFX tree (depth 3) and rendered three ways.
 #   blender -b --factory-startup -P eye_options.py -- <frames dir> [--only 0,3,5] [--shots face,34,battle]
 #   then    python compose.py <frames dir>
-# The model comes from 시안/이진트리 모델링 3차 VFX/원본/binary_tree_vfx.py's own functions (run here, not copied). The root is
+# The model comes from 시안/2026-11-30/이진트리 모델링 3차 VFX/원본/binary_tree_vfx.py's own functions (run here, not copied). The root is
 # built by its build_root() with only the eye, shine and brow pieces held back; everything else is the approved model.
 # Each option then adds its eyes as two objects: "Eyes" (with the same navy inverted-hull outline) and "EyeInner" (shines,
 # irises, pupils that sit on an outlined part, so they get no outline ring). Eye parts are modelled in a local face frame
