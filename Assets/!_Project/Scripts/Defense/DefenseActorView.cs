@@ -124,6 +124,7 @@ namespace CodingGame.Defense
             if (hover) { hoverY = hover.localPosition.y; hoverTime = UnityEngine.Random.value * 10; }
             if (animator) attackClip = animator.runtimeAnimatorController.animationClips.Where(c => c.name.Contains("Attack")).Select(c => c.length).DefaultIfEmpty(0).First();
             if (animator) { model = animator.transform; modelRest = model.localRotation; headBone = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Head"); }
+            shield = GetComponentsInChildren<SkinnedMeshRenderer>(true).FirstOrDefault(r => r.name == "ReflectShield");
             if (body.sharedMaterial.HasProperty(SaturationId)) materialSaturation = body.sharedMaterial.GetFloat(SaturationId);
         }
         public void SyncRobot(RobotState bot, double time, Vector3 position, Quaternion viewRotation)
@@ -413,14 +414,19 @@ namespace CodingGame.Defense
         public void Die() { if (!string.IsNullOrEmpty(deathEffect)) Burst(deathEffect, body.bounds.center); }
         GameObject bubble, marker;
         TMPro.TextMeshPro segmentCount;
-        // The Reflector (3-3): while reflecting, the mirror shimmer round its model (SupportMonsterArt's ReflectShimmer); the
-        // seconds to its next flip over its bar.
+        // The Reflector (3-3): while reflecting, the 육각 거북봇 (ReflectorTurtleModel) curls up under its spiked shield (its
+        // controller's Reflecting: Curl, Curled, then Uncurl back to the walk; the Shield bone grows the shield with the curl);
+        // a look without that shield (the 4-10 boss) shows the mirror shimmer round its model (SupportMonsterArt's ReflectShimmer).
+        // The seconds to its next flip over its bar.
         GameObject mirror; TMPro.TextMeshPro phaseTimer;
+        SkinnedMeshRenderer shield; // off in the prefab, so the next-wave card's photo leaves it out
+        static readonly int ReflectingId = Animator.StringToHash("Reflecting");
         void ShowMirror(bool reflector, bool reflecting, double left, Quaternion viewRotation)
         {
             if (!reflector) return;
             if (!phaseTimer) phaseTimer = OverheadLabel("Reflect timer");
-            if (reflecting && !mirror && Effect("ReflectShimmer"))
+            if (shield) { shield.enabled = true; animator.SetBool(ReflectingId, reflecting); }
+            else if (reflecting && !mirror && Effect("ReflectShimmer"))
             {
                 mirror = Instantiate(Effect("ReflectShimmer"), transform);
                 var bounds = body.bounds;

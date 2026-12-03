@@ -9,8 +9,8 @@ namespace CodingGame.Defense.Editor
 {
     // The 2-4 / 3-4 monsters' own models and effects in place of the tinted placeholders (SupportEnemies). Art~/monsters/
     // build_new_monsters.py (Blender, headless) writes the models into Models/Monsters/Support: one skinned mesh per model,
-    // palette coloured, a looping "Walk" take. Apply() imports them, makes Healer/Shielder/QueueCentipede/StackCentipede (and the
-    // Reflector) prefabs from Enemy.prefab, builds the effect prefabs (Resources/Effects/Monsters, loaded by
+    // palette coloured, a looping "Walk" take. Apply() imports them, makes Healer/Shielder/QueueCentipede/StackCentipede prefabs
+    // from Enemy.prefab (the Reflector's model: ReflectorTurtleModel), builds the effect prefabs (Resources/Effects/Monsters, loaded by
     // DefenseActorView and DefenseHitVisuals), points the enemy definitions at the prefabs and photographs their icons.
     // Needs a GPU for the icons: Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.SupportMonsterArt.Apply -quit
     public static class SupportMonsterArt
@@ -32,7 +32,6 @@ namespace CodingGame.Defense.Editor
             Effects();
             Single("Healer", "MonsterHealer", "Cross");
             Single("Shielder", "MonsterShielder", "Dome");
-            Single("Reflector", "MonsterReflector", "Crystal");
             Parts("QueueCentipede", QueueScale, new[] { "MonsterQueueHead", "MonsterQueueBody", "MonsterQueueTail" }, 0, 0);
             Parts("StackCentipede", StackScale, new[] { "MonsterStackBase", "MonsterStackLayer0", "MonsterStackLayer1", "MonsterStackLayer2", "MonsterStackLayer3" },
                 BaseTop * StackScale, LayerStep * StackScale);
