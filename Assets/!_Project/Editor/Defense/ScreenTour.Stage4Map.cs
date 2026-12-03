@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace CodingGame.Defense.Editor
 {
     // 2026-12-03 Stage 4's server room map (StageFourMap): 4-1's home view with the goal bar up (the spot that fits the map
-    // between the goal bar and the robot dock logged, as RunBattle1202), its first wave running, and a closer look at the monitoring screen and the disk stack.
+    // between the goal bar and the robot dock logged, as RunBattle1202), its first wave running, and a closer look at the monitoring screen and the disk stack, and one at the cooling unit.
     // TestResults/Editor/stage4map/NN_*.png, 1920x1080. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunStage4Map -logFile stage4.log
     public static partial class ScreenTour
@@ -54,6 +54,11 @@ namespace CodingGame.Defense.Editor
             DevTest.Battle.TogglePause();
             yield return Seconds(1);
             yield return Shot("4-1_closeup");
+            // And the cooling unit in the front-left notch, same angle.
+            var cooler = map.GetComponentsInChildren<Transform>(true).First(t => t.name.StartsWith("Server_Cooler")).GetComponentInChildren<Renderer>().bounds.center;
+            camera.transform.position = cooler - camera.transform.forward * 6;
+            yield return Seconds(1);
+            yield return Shot("4-1_cooler");
             ShaderUtil.allowAsyncCompilation = async;
         }
     }

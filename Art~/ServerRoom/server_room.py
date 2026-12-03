@@ -4,6 +4,7 @@
 # materials StageFourMap makes in Resources/Models/Stage04_Server/Materials. Run headless:
 #   blender -b --factory-startup -P "Art~/ServerRoom/server_room.py" -- <output folder> [preview.png]
 import math, sys, bpy
+from mathutils import Matrix, Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 out = args[0]
@@ -144,25 +145,71 @@ def disks():
     export("ServerDiskStack")
 
 
-def switch(x, z, w):
-    box((x, .1, z), (w, .2, w * .6), "ServerWhite", .02, 3)
-    box((x - w * .1, .1, z - w * .3 - .004), (w * .6, .04, .008), "ServerDark", .0)
-    box((x + w * .36, .1, z - w * .3 - .004), (.05, .04, .008), "Amber", .0)
-
-
-def switch_tree():
-    # One root switch, two, then four, joined by low cables, branching towards the camera.
+def cooler():
+    # The cooling unit (항온항습기) in the switch tree's old spot, centred in the notch (x .45, z -.8 from that cell, the 시안's
+    # spot): a white cabinet on a dark kick plate, two recessed fans behind round grilles on its face, slatted side vents,
+    # a grey top panel with an amber status window and small buttons. Top .47, under ServerRack_Low's .53.
     clear()
-    root, kids = (0, 0), [(-.8, -.5), (.8, -.5)]
-    for k in range(2):
-        link(root, kids[k], .05, .06, .04, "CableBlue")
-        for l in range(2):
-            leaf = (kids[k][0] + (-.4 if l == 0 else .4), -1.05)
-            link(kids[k], leaf, .05, .06, .04, "CableBlue")
-            switch(leaf[0], leaf[1], .3)
-        switch(kids[k][0], kids[k][1], .38)
-    switch(0, 0, .5)
-    export("ServerSwitchTree")
+    cx, cz, w, d = .45, -.8, 1.3, .62
+    front, y0, y1 = cz - d / 2, .05, .43
+    box((cx, .025, cz), (w - .1, .05, d - .08), "ServerDark", .008, 2)  # kick plate
+    for x in (cx - w / 2 + .09, cx + w / 2 - .09):
+        for z in (cz - d / 2 + .09, cz + d / 2 - .09):
+            cyl((x, .012, z), .07, .024, "ServerDark", 16)
+    box((cx, (y0 + y1) / 2, cz), (w, y1 - y0, d), "ServerWhite", .03, 5)
+    box((cx, y1 + .014, cz), (w + .02, .028, d + .02), "ServerGrey", .012, 4)
+    # Seams: a band under the top panel and a split between the two fans; one on each side.
+    box((cx, y1 - .05, front - .001), (w - .05, .008, .006), "ServerGrey")
+    box((cx, (y0 + y1 - .05) / 2, front - .001), (.008, y1 - y0 - .09, .006), "ServerGrey")
+    for s in (-1, 1):
+        box((cx + s * (w / 2 + .001), (y0 + y1) / 2, cz + .17), (.006, y1 - y0 - .06, .008), "ServerGrey")
+        # side vent: a dark recess with light slats
+        box((cx + s * (w / 2 + .001), .22, cz - .06), (.006, .24, .32), "ServerDark", .002)
+        for k in range(6):
+            box((cx + s * (w / 2 + .005), .125 + k * .038, cz - .06), (.008, .012, .3), "ServerGrey")
+    fy = .225
+    for x in (cx - .32, cx + .32):
+        fan(x, fy, front)
+    # Top panel: an amber status window in a dark frame and three small buttons beside it.
+    top = y1 + .028
+    box((cx + .36, top + .004, cz - .12), (.26, .008, .14), "ServerDark", .002)
+    box((cx + .36, top + .009, cz - .12), (.2, .006, .09), "Amber", .001)
+    for k in range(3):
+        cyl((cx + .12 - k * .06, top + .006, cz - .12), .034, .012, "ServerDark" if k else "ServerGrey", 20)
+    export("ServerCooler")
+
+
+def fan(x, y, front):
+    # One fan on the face (draft -z): a grey rim round a dark recessed housing, five tilted blades on a hub, and a grille of
+    # three thin rings and four spokes over it.
+    r = .15
+    c = Vector(to_b((x, y, front)))
+    def ring(radius, minor, depth, material, seg=48, sides=4):
+        bpy.ops.mesh.primitive_torus_add(major_radius=radius, minor_radius=minor, major_segments=seg, minor_segments=sides,
+                                         location=c + Vector((0, depth, 0)), rotation=(math.pi / 2, 0, 0))
+        finish(bpy.context.active_object, material, 0)
+    def disc(radius, depth, thick, material, verts=48, bevel=0.0):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=radius, depth=thick, location=c + Vector((0, depth, 0)),
+                                            rotation=(math.pi / 2, 0, 0))
+        finish(bpy.context.active_object, material, bevel)
+    disc(r, -.002, .012, "Void", 56)                # housing floor, set into the face
+    ring(r + .006, .012, .006, "ServerGrey", 56, 6)    # rim
+    disc(.035, .012, .016, "ServerGrey", 32, .004)  # hub
+    for k in range(5):
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        o = bpy.context.active_object
+        o.scale = (.1, .006, .05)
+        bpy.ops.object.transform_apply(scale=True)
+        a = k * 2 * math.pi / 5
+        o.matrix_world = (Matrix.Translation(c + Vector((0, .008, 0))) @ Matrix.Rotation(a, 4, "Y") @
+                          Matrix.Translation((.085, 0, 0)) @ Matrix.Rotation(math.radians(30), 4, "X"))
+        finish(o, "RackGrey", .003, 1)
+    for k, radius in enumerate((.05, .09, .128)):
+        ring(radius, .0035, .018, "ServerGrey")
+    for k in range(4):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=.0035, depth=2 * r, location=c + Vector((0, .018, 0)),
+                                            rotation=(0, math.pi / 4 + k * math.pi / 4, 0))
+        finish(bpy.context.active_object, "ServerGrey", 0)
 
 
 def gate_door():
@@ -200,7 +247,7 @@ def cable():
 
 rack(.75, "ServerRack")
 rack(.5, "ServerRack_Low")
-packet_tray(); firewall(); monitor(); disks(); switch_tree(); gate_door(); floor_seam(); cable()
+packet_tray(); firewall(); monitor(); disks(); cooler(); gate_door(); floor_seam(); cable()
 
 if preview:
     # A quick look at every model in a row (Workbench, object colours by material name).
