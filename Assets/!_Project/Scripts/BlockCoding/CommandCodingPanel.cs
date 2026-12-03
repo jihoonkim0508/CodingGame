@@ -280,6 +280,7 @@ namespace CodingGame.BlockCoding
             defBlock.HeaderHeight = DefHeader;
             titleBar = (RectTransform)functionName.transform.parent;
             defWord = titleBar.Find("Def")?.GetComponent<TMP_Text>();
+            foreach (var word in titleBar.GetComponentsInChildren<TMP_Text>(true)) word.color = UITheme.Ink; // dark words on the light card
             defMouth = DefEmptyMouth;
             LayoutDef();
         }

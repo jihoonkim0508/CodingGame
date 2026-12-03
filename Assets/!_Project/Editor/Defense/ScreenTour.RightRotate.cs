@@ -8,9 +8,9 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace CodingGame.Defense.Editor
 {
-    // The orbit round the world origin (2026-12-03, as 3ds Max's Alt + middle drag) on 2-1, driven by a fake mouse and
-    // keyboard: Alt + middle drag across turns the yaw, up and down the pitch (kept in 15..85), and (0,0,0) keeps its screen
-    // spot; a middle drag without Alt pans and turns nothing; a right drag orbits the same way; a plain right click while
+    // The orbit round the world origin (2026-12-03, as 3ds Max's orbit, on the right button only) on 2-1, driven by a fake mouse and
+    // keyboard: a right drag across turns the yaw, up and down the pitch (kept in 15..85), and (0,0,0) keeps its screen
+    // spot; a middle drag, Alt held or not, pans and turns nothing; a plain right click while
     // placing still cancels. Logged as "[Orbit]"; the run fails on any of them. TestResults/Editor/right-rotate/rotate.mp4
     // (1920x1080) for the GIF. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunRightRotate -logFile rotate.log
@@ -44,30 +44,30 @@ namespace CodingGame.Defense.Editor
 
             Begin("rotate");
             yield return Seconds(.6);
-            // 1. Alt + middle drag across: yaw.
+            // 1. Right drag across: yaw (the right button only turns the view).
             float y0 = Yaw(), p0 = Pitch(); var o0 = Origin();
-            yield return Drag(MouseButton.Middle, true, mid, new Vector2(420, 0), 2.2);
+            yield return Drag(MouseButton.Right, false, mid, new Vector2(420, 0), 2.2);
             yield return Seconds(.4);
-            Check("alt+middle across", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) > 20 && Mathf.Abs(Pitch() - p0) < .5f && Vector2.Distance(o0, Origin()) < 3,
+            Check("right across", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) > 20 && Mathf.Abs(Pitch() - p0) < .5f && Vector2.Distance(o0, Origin()) < 3,
                 $"yaw {y0:0.0} -> {Yaw():0.0}, pitch {p0:0.0} -> {Pitch():0.0}, origin {o0} -> {Origin()}");
-            // 2. Alt + middle drag up and down: pitch, clamped.
+            // 2. Right drag up and down: pitch, clamped.
             p0 = Pitch(); o0 = Origin();
-            yield return Drag(MouseButton.Middle, true, mid, new Vector2(0, 90), 1.2);
+            yield return Drag(MouseButton.Right, false, mid, new Vector2(0, 90), 1.2);
             yield return Seconds(.3);
-            Check("alt+middle up", Pitch() < p0 - 10 && Vector2.Distance(o0, Origin()) < 3, $"pitch {p0:0.0} -> {Pitch():0.0}, origin {o0} -> {Origin()}");
-            yield return Drag(MouseButton.Middle, true, new Vector2(1500, 200), new Vector2(0, 700), 1.2);
+            Check("right up", Pitch() < p0 - 10 && Vector2.Distance(o0, Origin()) < 3, $"pitch {p0:0.0} -> {Pitch():0.0}, origin {o0} -> {Origin()}");
+            yield return Drag(MouseButton.Right, false, new Vector2(1500, 200), new Vector2(0, 700), 1.2);
             yield return Seconds(.3);
-            Check("alt+middle far up", Mathf.Abs(Pitch() - 15) < .5f && View.transform.position.y > 0, $"pitch {Pitch():0.0}, camera height {View.transform.position.y:0.0}");
-            yield return Drag(MouseButton.Middle, true, new Vector2(1500, 900), new Vector2(0, -700), 1.6);
+            Check("right far up", Mathf.Abs(Pitch() - 15) < .5f && View.transform.position.y > 0, $"pitch {Pitch():0.0}, camera height {View.transform.position.y:0.0}");
+            yield return Drag(MouseButton.Right, false, new Vector2(1500, 900), new Vector2(0, -700), 1.6);
             yield return Seconds(.3);
-            Check("alt+middle far down", Mathf.Abs(Pitch() - 85) < .5f, $"pitch {Pitch():0.0}");
-            yield return Drag(MouseButton.Middle, true, mid, new Vector2(-120, 110), 1.4);
+            Check("right far down", Mathf.Abs(Pitch() - 85) < .5f, $"pitch {Pitch():0.0}");
+            yield return Drag(MouseButton.Right, false, mid, new Vector2(-120, 110), 1.4);
             yield return Seconds(.4);
-            // 3. Middle drag without Alt: pans, turns nothing.
+            // 3. Middle drag, Alt held: pans, turns nothing (no orbit on the middle button).
             y0 = Yaw(); p0 = Pitch(); var at0 = View.transform.position;
-            yield return Drag(MouseButton.Middle, false, mid, new Vector2(-200, 80), 1.2);
+            yield return Drag(MouseButton.Middle, true, mid, new Vector2(-200, 80), 1.2);
             yield return Seconds(.4);
-            Check("middle without alt", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) < .01f && Mathf.Abs(Pitch() - p0) < .01f && Vector3.Distance(at0, View.transform.position) > .5f,
+            Check("alt+middle pans", Mathf.Abs(Mathf.DeltaAngle(y0, Yaw())) < .01f && Mathf.Abs(Pitch() - p0) < .01f && Vector3.Distance(at0, View.transform.position) > .5f,
                 $"yaw {y0:0.0} -> {Yaw():0.0}, pitch {p0:0.0} -> {Pitch():0.0}, moved {Vector3.Distance(at0, View.transform.position):0.00}");
             // 4. Right drag: the same orbit.
             y0 = Yaw(); p0 = Pitch(); o0 = Origin();

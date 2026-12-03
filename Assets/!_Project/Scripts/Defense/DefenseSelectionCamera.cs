@@ -77,8 +77,8 @@ namespace CodingGame.Defense
         // Dragging pans too (2026-11-28): the middle button pressed anywhere off UI, the left one pressed on empty ground
         // (GrabGround). The ground under the cursor follows it once the cursor is DragPixels from the press; less stays a click.
         // A drag is not smoothed ('러프 없애봐'): the ground stays under the cursor every frame and nothing glides after release.
-        // Orbit as in 3ds Max (2026-12-03: '회전축을 0,0,0을 기준으로 해 ... alt+휠로 하는 기능이랑 똑같이'): the middle button
-        // with Alt held, or the right button, dragged turns the view round the world origin: across round the up axis, up and
+        // Orbit as in 3ds Max (2026-12-03: '회전축을 0,0,0을 기준으로 해 ... alt+휠로 하는 기능이랑 똑같이'): the right button
+        // (only it: '회전은 우클릭으로만', the middle button pans with or without Alt) dragged turns the view round the world origin: across round the up axis, up and
         // down round the view's horizontal axis, its pitch kept between MinPitch and MaxPitch. Less than DragPixels stays a
         // plain right click.
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
@@ -120,7 +120,7 @@ namespace CodingGame.Defense
             if (mouse != null)
             {
                 var at = mouse.position.ReadValue();
-                DragPan(mouse, at, wheelOn, drag, keyboard != null && keyboard.altKey.isPressed);
+                DragPan(mouse, at, wheelOn, drag);
                 if (at.x >= 0 && at.y >= 0 && at.x <= Screen.width && at.y <= Screen.height)
                 {
                     float wheel = mouse.scroll.ReadValue().y;
@@ -141,7 +141,7 @@ namespace CodingGame.Defense
             if ((battleCamera.transform.position - position).sqrMagnitude > 1e-8f || battleCamera.transform.rotation != homeRotation)
                 battleCamera.transform.SetPositionAndRotation(position, homeRotation);
         }
-        void DragPan(Mouse mouse, Vector2 at, bool offUI, bool open, bool alt)
+        void DragPan(Mouse mouse, Vector2 at, bool offUI, bool open)
         {
             if (held == null && open)
             {
@@ -155,7 +155,7 @@ namespace CodingGame.Defense
             if (!dragging && (at - pressAt).sqrMagnitude < DragPixels * DragPixels) return;
             if (!dragging) { panTarget = pan; panVelocity = Vector3.zero; } // the drag holds the view where it is drawn: a glide under way stops
             dragging = true;
-            if (held == mouse.rightButton || held == mouse.middleButton && alt)
+            if (held == mouse.rightButton)
             { Orbit(Vector3.zero, (at.x - dragAt.x) * DegreesPerPixel, (dragAt.y - at.y) * DegreesPerPixel); dragAt = at; return; }
             // The rays through the two points keep their directions wherever the camera is: it moves by the ground between them.
             var from = homePosition + homeRotation * Vector3.forward * dollyTarget;
