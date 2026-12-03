@@ -38,7 +38,7 @@ try
     Check(label.text.Contains("코드 없음"),"empty tank status");
     Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
     // The three enemies come 1.4 s apart; the tank holds the road by its role (the first at its shield, the others queued
-    // behind), and three held wear its guard of 10 for less than 10 s in all by 3.5 s (DefenseSimulation.Guard).
+    // behind), and three held wear its guard of 20 for less than 10 s in all by 3.5 s (DefenseSimulation.Guard).
     preview.PreviewSimulation.Advance(3.5); Status();
     Check(label.text.Contains("함수 끝"),"ended function named apart from the tank's hold");
     Check(preview.PreviewSimulation.Enemies.Count==3&&preview.PreviewSimulation.Enemies.All(e=>e.BlockedBy!=0&&e.Position.X>0),"preview enemies held in front of the tank");

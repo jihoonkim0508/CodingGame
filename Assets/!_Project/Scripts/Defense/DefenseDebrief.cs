@@ -92,7 +92,7 @@ namespace CodingGame.Defense
             var lines = issues.Select(x => new Line
             {
                 Bot = x.bot, Issue = x.issue, Name = name(x.bot), Mvp = x.bot == mvp && mvp.DamageThisWave > 0,
-                Stats = x.bot.Spec.role == RobotRole.Tank ? $"붙잡기 {x.bot.HeldThisWave} · 방패 {x.bot.ActionsThisWave}" + (x.bot.KnockedThisWave > 0 ? $" · 밀려남 {x.bot.KnockedThisWave}" : "")
+                Stats = x.bot.Spec.role == RobotRole.Tank ? $"붙잡기 {x.bot.HeldThisWave} · 방패 {x.bot.ActionsThisWave}" + (x.bot.KnockedThisWave > 0 ? $" · 쓰러짐 {x.bot.KnockedThisWave}" : "")
                     : $"공격 {x.bot.ActionsThisWave} · 피해 {x.bot.DamageThisWave:0} · 처치 {x.bot.KillsThisWave}",
                 Advice = x.bot == worst.bot ? null : Advice(sim, x.bot, x.issue),
             }).ToArray();

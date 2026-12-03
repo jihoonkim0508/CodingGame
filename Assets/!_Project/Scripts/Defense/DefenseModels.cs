@@ -23,9 +23,11 @@ namespace CodingGame.Defense
         public float health = 100, blockRadius = 1.1f;
         public float effectRadius = 2, duration = 2;
         public float projectileSpeed = 4;
-        // The tank: the guard it starts a wave with (held enemies wear it down, DefenseSimulation.Guard) and the seconds it stands
-        // knocked back once the guard is gone. blockRadius is how far from it the road is held.
-        public float guard = 10, knockback = 3;
+        // The tank: its guard at level 1 (held enemies wear it down, DefenseSimulation.Guard) and the seconds it lies fallen once
+        // the guard is gone; each level adds guardPerLevel and takes knockbackPerLevel off. It holds at most holds enemies at
+        // level 1, one more a level. blockRadius is how far from it the road is held.
+        public float guard = 20, knockback = 3, guardPerLevel = 5, knockbackPerLevel = .5f;
+        public int holds = 3;
         // Slash: the sword passes the front (and the damage lands) this share of the interval after the swing starts.
         public double strikeShare = .4; // double: the strike time is computed in double
         // break_shield(enemy) (the shooter's second action): its own cooldown, apart from the shot's, and a little damage.
@@ -38,7 +40,8 @@ namespace CodingGame.Defense
                 !Rules.Positive(interval) || !Rules.Positive(radius) || !Rules.Positive(effectRadius) || !Rules.Positive(projectileSpeed) ||
                 !Rules.Positive(duration) || !(strikeShare >= 0 && strikeShare <= 1) ||
                 !Rules.Positive(shieldBreakInterval) || !Rules.Nonnegative(shieldBreakDamage) || !Rules.Positive(health) ||
-                !Rules.Positive(blockRadius) || !Rules.Positive(guard) || !Rules.Positive(knockback))
+                !Rules.Positive(blockRadius) || !Rules.Positive(guard) || !Rules.Positive(knockback) || holds < 1 ||
+                !Rules.Nonnegative(guardPerLevel) || !Rules.Nonnegative(knockbackPerLevel))
                 throw new ArgumentException("로봇 수치가 올바르지 않습니다: " + role);
         }
     }
@@ -49,6 +52,8 @@ namespace CodingGame.Defense
         public EnemyType type;
         public float health = 40, speed = 1.7f, damage = 8, attackInterval = 1;
         public int leakDamage = 1;
+        // How hard it presses on a tank's guard: the guard drains by the summed weight of the ones it holds a second.
+        public float weight = 1;
         // Healer: heals the other active enemies within abilityRadius by abilityAmount every abilityInterval seconds (up to
         // their health). Shielder: gives them a shield of abilityAmount that takes damage before health. Others: unused.
         public float abilityInterval = 2.5f, abilityRadius = 3, abilityAmount = 10;
@@ -61,7 +66,7 @@ namespace CodingGame.Defense
         public void Validate()
         {
             if (!Enum.IsDefined(typeof(EnemyType), type) || !Rules.Positive(health) || !Rules.Positive(speed) || !Rules.Nonnegative(damage) ||
-                !Rules.Positive(attackInterval) || leakDamage < 1 ||
+                !Rules.Positive(attackInterval) || leakDamage < 1 || !Rules.Nonnegative(weight) ||
                 !Rules.Positive(abilityInterval) || !Rules.Positive(abilityRadius) || !Rules.Nonnegative(abilityAmount) || segmentCap < 1 ||
                 !Rules.Positive(reflectOn) || !Rules.Positive(reflectOff)) throw new ArgumentException("적 수치가 올바르지 않습니다.");
         }
@@ -227,7 +232,11 @@ namespace CodingGame.Defense
         // The tank's guard (Spec.guard when full) and when its knock-back ends; it holds the road while not knocked back.
         public float Guard;
         public double KnockedUntil;
-        public float MaxGuard => Spec.guard * LevelMultiplier;
+        public float GuardAt(int level) => Spec.guard + Spec.guardPerLevel * (level - 1);
+        public float KnockbackAt(int level) => Math.Max(.5f, Spec.knockback - Spec.knockbackPerLevel * (level - 1));
+        public float MaxGuard => GuardAt(Level);
+        public float Knockback => KnockbackAt(Level);
+        public int HoldLimit => Spec.holds + Level - 1; // 3, 4, 5
         public bool Holding(double time) => Spec.role == RobotRole.Tank && time >= KnockedUntil;
         public double LastReflected = double.NegativeInfinity; // when a reflector last sent a hit back (the view flashes)
         public int Job; // the enemy this robot last took out of a list with pop(0) (the team board's line to it), 0 for none
@@ -247,6 +256,7 @@ namespace CodingGame.Defense
     {
         public int Id, DefinitionIndex, RouteIndex, NextPoint = 1, BlockedBy;
         public bool Queued; // waiting in the line behind one a tank holds (BlockedBy is that tank); worked out again every tick
+        public int PassedBy; // the tank that was full (HoldLimit) when it came: it walks past that one, first come first held
         public bool Boss;
         public Vector2 Position;
         public EnemySpec Spec;

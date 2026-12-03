@@ -11,7 +11,9 @@ using Point = System.Numerics.Vector2;
 namespace CodingGame.Defense.Editor
 {
     // The tank back on the road (2026-12-03): 2-6 with the tank standing on the road holding a line (the others hold their
-    // fire), a close look at its feet, and 2-1's laptop on the desk. Batchmode without -nographics:
+    // fire), a close look at its feet, and 2-1's laptop on the desk. Then (holds 3, weight drain, the fall): a close look at
+    // its thinner guard bar, and a clip (tank_hold.mp4) of it holding three while the rest walk past, the guard draining by
+    // their weight, the shield breaking and the tank falling forward, standing up again; the log samples the drain. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunTankRoad -logFile tank.log
     // TestResults/Editor/tank-road/NN_*.png, 1920x1080.
     public static partial class ScreenTour
@@ -61,6 +63,30 @@ namespace CodingGame.Defense.Editor
             yield return Shot("tank_holding");
             yield return Frame(body.center, .4f);
             yield return Shot("tank_close");
+            var bar = tankView.transform.Find("Guard bar");
+            if (bar) { yield return Frame(bar.position, .22f); yield return Shot("guard_bar"); }
+
+            // Holding three (the rest walk past), the drain by weight, the break and the fall, the stand-up.
+            yield return Frame(body.center, .6f);
+            Begin("tank_hold"); GameClock.Pause(false); DevTest.Speed(2);
+            float lastGuard = tank.Guard; double lastTime = sim.Time, sample = sim.Time; int most = 0; float lean = 0; bool fell = false;
+            var head = Private<Transform>(tankView, "head");
+            for (double end = EditorApplication.timeSinceStartup + 40; EditorApplication.timeSinceStartup < end && sim.Phase == BattlePhase.Running;)
+            {
+                yield return null;
+                most = Mathf.Max(most, Held(sim, tank));
+                if (!tank.Holding(sim.Time)) { fell = true; lean = Mathf.Max(lean, Vector3.Angle(head.up, Vector3.up)); }
+                if (sim.Time - sample >= 1)
+                {
+                    float weight = sim.Enemies.Where(e => e.Active && e.BlockedBy == tank.Id && !e.Stunned(sim.Time)).Sum(e => e.Spec.weight);
+                    Debug.Log($"[TankRoad] t {sim.Time:0.0} held {Held(sim, tank)} weight {weight:0.0} guard {tank.Guard:0.0}/{tank.MaxGuard:0} " +
+                        $"drain {(lastGuard - tank.Guard) / (sim.Time - lastTime):0.00}/s, past it {sim.Enemies.Count(e => e.Active && e.PassedBy == tank.Id)}, leaks {sim.Leaks}");
+                    lastGuard = tank.Guard; lastTime = sample = sim.Time;
+                }
+                if (fell && tank.Holding(sim.Time)) { yield return Seconds(1.5); break; }
+            }
+            End(); DevTest.Speed(1);
+            Debug.Log($"[TankRoad] most held {most} (limit {tank.HoldLimit}), fell {fell}, deepest lean {lean:0.0} deg, knocked {tank.KnockedThisWave}");
             GameClock.Pause(false);
             foreach (var bot in others) bot.NextAction = sim.Time;
 

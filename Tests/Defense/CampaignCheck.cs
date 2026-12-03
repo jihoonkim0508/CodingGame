@@ -139,7 +139,7 @@ static class CampaignCheck
         Assert(battle.Coins==60&&!battle.RemoveRobot(tank.Id),"destroyed tank has no upgrade refund");
 
         var guards=new DefenseSimulation(Setup());var wall=Place(guards,RobotRole.Tank);guards.UpgradeRobot(wall.Id);
-        Assert(Math.Abs(wall.MaxGuard-wall.Spec.guard*1.2f)<.001f&&wall.Guard==wall.MaxGuard,"tank upgrade raises its guard by twenty percent");
+        Assert(Math.Abs(wall.MaxGuard-wall.Spec.guard-wall.Spec.guardPerLevel)<.001f&&wall.Guard==wall.MaxGuard&&wall.HoldLimit==wall.Spec.holds+1&&wall.Knockback<wall.Spec.knockback,"tank upgrade: more guard, one more held, a shorter fall");
 
         var leakSetup=Setup();leakSetup.Waves=new[]{new[]{new SpawnGroup{Count=1,Interval=1,Enemy=new EnemySpec{speed=500}}}};
         var leak=new DefenseSimulation(leakSetup);Place(leak,RobotRole.Melee);leak.Start();RunWave(leak);

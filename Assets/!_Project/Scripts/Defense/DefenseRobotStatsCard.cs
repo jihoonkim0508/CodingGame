@@ -16,7 +16,7 @@ namespace CodingGame.Defense {
    damage.text=Upgrade(bot.Damage,bot.Damage/bot.LevelMultiplier*next);
    range.text=$"{bot.Range:0.##}";interval.text=$"{bot.Interval:0.##}초";
    health.text=bot.IsMaxLevel?$"{bot.Health:0} / {bot.MaxHealth:0}":Upgrade(bot.MaxHealth,spec.health*next);
-   extra.text=spec.role==RobotRole.Tank?$"가드 {Upgrade(bot.MaxGuard,spec.guard*next)} · 길막기 거리 {spec.blockRadius:0.#}\n가드가 다 닳으면 {spec.knockback:0.#}초 밀려나요":"";
+   extra.text=spec.role==RobotRole.Tank?$"가드 {Upgrade(bot.MaxGuard,bot.GuardAt(bot.Level+1))} · 막는 적 {Upgrade(bot.HoldLimit,bot.HoldLimit+1)}마리 · 길막기 거리 {spec.blockRadius:0.#}\n가드가 다 닳으면 {Upgrade(bot.Knockback,bot.KnockbackAt(bot.Level+1))}초 쓰러져요":"";
    coins.text=$"보유 코인   {battle.Simulation.Coins:N0}";
    AlignRows(false);
   }
