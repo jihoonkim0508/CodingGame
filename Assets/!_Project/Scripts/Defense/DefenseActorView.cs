@@ -155,10 +155,10 @@ namespace CodingGame.Defense
         }
         // The world height the tag's top reaches over the bar (the tutorial's box round the robot takes it in).
         public float TagTop => HealthAnchor.y + HealthWidth * DefenseWorldBar.Aspect + TagGap + DefenseWorldTag.ChipHeight;
-        // The tank (2026-11-26): its guard bar on the near edge of its hold zone; the zone round its feet (lilac, bright while it
-        // holds someone); knocked back, the model pushed back and greyed, the guard bar red as it fills again, a countdown under it.
-        Transform holdRing; Renderer holdShown; TMPro.TextMeshPro knockLabel; bool knocked;
-        static Material holdDim, holdLit;
+        // The tank (2026-11-26): its guard bar on the near edge of its hold zone; knocked back, the model pushed back and greyed,
+        // the guard bar red as it fills again, a countdown under it. The lilac ring round its feet is gone (2026-12-03, the user:
+        // the purple effect under the tank).
+        TMPro.TextMeshPro knockLabel; bool knocked;
         Vector3 headRest;
         public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera)
         {
@@ -177,17 +177,7 @@ namespace CodingGame.Defense
             guardBar ??= new DefenseWorldBar(transform, "Guard bar");
             guardBar.Show(gauge, camera.transform.rotation, 1.6f, bot.Guard, bot.MaxGuard,
                 knocked ? DefenseHealthBars.KnockedColor : DefenseHealthBars.GuardColor, 2.2f);
-            if (!holdRing)
-            {
-                var shell = DefenseBattleFx.Find("FxMarkerRing"); if (!shell) return;
-                if (!holdDim) { holdDim = Tint(shell, shell.mainTexture, new Color(.8f, .66f, 1, .4f)); holdLit = Tint(shell, shell.mainTexture, new Color(.86f, .74f, 1, 1)); }
-                holdRing = BeaconQuad(transform, holdDim, 1, 0); holdRing.name = "Hold zone"; holdShown = holdRing.GetComponent<Renderer>();
-                knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; headRest = head.localPosition;
-            }
-            holdRing.gameObject.SetActive(!knocked);
-            holdShown.sharedMaterial = held > 0 ? holdLit : holdDim;
-            holdRing.SetPositionAndRotation(transform.position + Vector3.up * .04f, Quaternion.Euler(90, 0, 0));
-            holdRing.localScale = Vector3.one * (2 * bot.Spec.blockRadius / Mathf.Max(.01f, transform.lossyScale.x)) * (held > 0 ? 1 + .025f * Mathf.Sin((float)time * 9) : 1);
+            if (!knockLabel) { knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; headRest = head.localPosition; }
             knockLabel.enabled = knocked;
             float push = knocked ? Mathf.Clamp01((float)(bot.KnockedUntil - time) / Mathf.Max(.01f, bot.Spec.knockback)) : 0;
             if (knocked)
@@ -214,7 +204,9 @@ namespace CodingGame.Defense
                 DestroyImmediate(bubble.GetComponent<Collider>()); // now: nothing may pick the shield this frame
                 bubble.name = "Guard shield"; bubble.layer = gameObject.layer;
                 bubble.transform.SetParent(transform, false);
-                bubble.transform.position = new Vector3(box.center.x, box.min.y + box.size.y * .4f, box.center.z);
+                // Round the body, the robot's spot (where the rules hold the road from), not the whole model's box: the shield and
+                // the arm held out pulled that off to one side (2026-12-03, the user).
+                bubble.transform.position = new Vector3(transform.position.x, box.min.y + box.size.y * .4f, transform.position.z);
                 bubble.transform.localScale = new Vector3(across, box.size.y * 1.25f, across) / Mathf.Max(.01f, transform.lossyScale.x);
                 shield = bubble.GetComponent<Renderer>(); shield.sharedMaterial = look;
                 shield.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; shield.receiveShadows = false;
@@ -610,7 +602,7 @@ namespace CodingGame.Defense
         {
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
-            if (holdRing) { holdRing.gameObject.SetActive(false); knockLabel.enabled = false; head.localPosition = headRest; knocked = false; }
+            if (knockLabel) { knockLabel.enabled = false; head.localPosition = headRest; knocked = false; }
             if (shield) { shieldShown = 0; shield.gameObject.SetActive(false); }
             healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }

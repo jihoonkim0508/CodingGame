@@ -24,8 +24,8 @@ static class PlacementCheck
         var warrior = Spec(RobotRole.Melee);
         // Road: half-width 1, radius .75: the disc may touch the road (1.75 out), not cover it. Before, 1.7 fitted with the lean.
         Assert(sim.PlacementError(warrior, new Vector2(-5, 1.76f)) == null, "a warrior whose disc touches the road's edge fits");
-        Assert(sim.PlacementError(warrior, new Vector2(-5, 1.7f)) == "적 경로에는 로봇을 설치할 수 없습니다.", "a warrior whose disc covers the road's edge is turned away");
-        Assert(sim.PlacementError(Spec(RobotRole.Ranged, .5f), new Vector2(-5, .6f)) != null, "no robot stands on the road (the tank that did is gone)");
+        Assert(sim.PlacementError(warrior, new Vector2(-5, 1.7f)) == "적 경로에는 탱커만 설치할 수 있습니다.", "a warrior whose disc covers the road's edge is turned away");
+        Assert(sim.PlacementError(Spec(RobotRole.Ranged, .5f), new Vector2(-5, .6f)) != null, "only the tank stands on the road");
         // Neighbours: two radii .75 need 1.5 apart (discs touching); 1.35 fitted with the lean.
         var first = sim.Place(warrior, 1, new Vector2(-5, 4), out var error);
         Assert(first != null, "first warrior placed: " + error);

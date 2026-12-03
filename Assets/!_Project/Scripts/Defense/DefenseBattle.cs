@@ -847,8 +847,9 @@ namespace CodingGame.Defense
             if (index < 0 || sim == null || !sim.CanEdit || !another && sim.Robots.Count(r => r.Spec.role == role) >= count || sim.DeploymentError(role) != null) return;
             var groups = sim.Setup.Waves[sim.WaveIndex];
             var road = sim.Setup.Routes[groups.Length > 0 ? groups[0].RouteIndex : 0].Points;
+            float near = role == RobotRole.Tank ? 0 : 2, far = role == RobotRole.Tank ? 0 : 2.81f; // the tank on the road's middle
             for (float along = 8; along < 20; along += .5f)
-                for (float off = 2; off <= 2.81f; off += .2f)
+                for (float off = near; off <= far + .001f; off += .2f)
                     foreach (float side in new[] { 1f, -1f })
                     {
                         var (point, normal) = Along(road, along);
@@ -867,7 +868,7 @@ namespace CodingGame.Defense
                         if (!another) PlaceLessonRobot(role, false, count);
                         return;
                     }
-            throw new InvalidOperationException("수업 로봇을 세울 길 옆 자리가 없습니다.");
+            throw new InvalidOperationException("수업 로봇을 세울 자리가 없습니다.");
         }
         // The point at distance s along a polyline and the unit normal to its left there.
         static (Point point, Point normal) Along(Point[] points, float s)

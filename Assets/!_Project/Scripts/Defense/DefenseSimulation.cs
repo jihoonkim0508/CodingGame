@@ -406,8 +406,11 @@ namespace CodingGame.Defense
                 .Any(offset => !Setup.Floor.Any(tile => tile.Contains(point + offset)))) return "맵 밖에는 설치할 수 없습니다.";
             if (Robots.Any(bot => bot != moving && Vector2.Distance(bot.Position, point) < bot.Spec.radius + spec.radius)) return "다른 로봇과 겹칩니다.";
             if (Setup.Obstacles.Any(area => area.Overlaps(point, r))) return "장애물 또는 목표 시설과 겹칩니다.";
-            // Off the road, which is painted as wide as its walking half-width (WideRoadVerification).
-            if (Setup.Routes.Any(route => route.Distance(point) < route.HalfWidth + r)) return "적 경로에는 로봇을 설치할 수 없습니다.";
+            // The tank stands on the road, its whole body inside it, and holds it with its body (the pre-e3a5ad61 rule, brought
+            // back 2026-12-03); the others stay off the road, which is painted as wide as its walking half-width (WideRoadVerification).
+            if (spec.role == RobotRole.Tank)
+                return Setup.Routes.Any(route => route.Distance(point) + r <= route.HalfWidth) ? null : "탱커는 몸체가 경로 안에 들어가도록 설치하세요.";
+            if (Setup.Routes.Any(route => route.Distance(point) < route.HalfWidth + r)) return "적 경로에는 탱커만 설치할 수 있습니다.";
             return null;
         }
         public RobotState Place(RobotSpec spec, int definitionIndex, Vector2 point, out string error)

@@ -249,6 +249,7 @@ namespace CodingGame.Defense.Editor
             for (float x = sim.Setup.Min.X + .5f; x < sim.Setup.Max.X; x += 1)
                 for (float y = sim.Setup.Min.Y + .5f; y < sim.Setup.Max.Y; y += 1)
                 { var p = new Point(x, y); if (sim.PlacementError(spec, p) == null) cells.Add(p); }
+            if (spec.role == RobotRole.Tank) cells.AddRange(RoadLine(sim).Where(p => sim.PlacementError(spec, p) == null)); // it stands on the road
             if (cells.Count == 0) throw new InvalidOperationException("교육용 로봇을 놓을 자리가 없습니다.");
             var best = cells.OrderByDescending(p => Coverage(sim, spec, p)).First();
             bool limited = sim.Options.tutorialInput; sim.Options.tutorialInput = false;
@@ -329,6 +330,7 @@ namespace CodingGame.Defense.Editor
                 for (float x = sim.Setup.Min.X + .5f; x < sim.Setup.Max.X; x += 1)
                     for (float y = sim.Setup.Min.Y + .5f; y < sim.Setup.Max.Y; y += 1)
                     { var p = new Point(x, y); if (sim.PlacementError(def.stats, p) == null) candidates.Add(p); }
+                if (def.stats.role == RobotRole.Tank) candidates.AddRange(RoadLine(sim).Where(p => sim.PlacementError(def.stats, p) == null));
                 if (candidates.Count == 0) continue;
                 var best = candidates.OrderByDescending(p => Coverage(sim, def.stats, p)).First();
                 b.PlaceRobot(index, new Vector3(best.X, 0, best.Y));
@@ -346,6 +348,9 @@ namespace CodingGame.Defense.Editor
             { var loop = new CodeBlock(BlockKind.For, "0", new CodeBlock(BlockKind.Number, "100")); loop.Body.Add(command); command = loop; }
             sim.ApplyProgram(bot.Id, "robot_" + bot.Id, new[] { command });
         }
+        // Points every half unit along the roads' middle lines (the tank's spots).
+        static IEnumerable<Point> RoadLine(DefenseSimulation sim) => sim.Setup.Routes.SelectMany(route => route.Points.Skip(1).Select((b, i) => (a: route.Points[i], b))
+            .SelectMany(s => Enumerable.Range(0, (int)(Point.Distance(s.a, s.b) * 2) + 1).Select(k => Point.Lerp(s.a, s.b, k / Math.Max(1f, Point.Distance(s.a, s.b) * 2)))));
         static float Coverage(DefenseSimulation sim, RobotSpec spec, Point p)
         {
             // A tank: the road its shield holds, counted once for every other robot that covers it there.
