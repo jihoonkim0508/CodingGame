@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -67,6 +68,20 @@ namespace CodingGame.Defense.Editor
             typeof(DefenseDevWindow).GetField("message", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, battle.DeveloperGrantRobot(1));
             yield return Seconds(.5);
             yield return Report("Dev F1 튜토리얼 토글·로봇 지급·캐싱 불러오기");
+
+            // 1-1 from the game's cache (the user: '로봇 배치랑 코드입력까지 되어있는 상태'): the wave set up as the recorded play
+            // left it, robots placed with their code, still before 전투 시작.
+            DevTest.PlayDefense(1, 1, false);
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            yield return Seconds(1);
+            battle = DevTest.Battle;
+            Expect(battle.Simulation.Robots.Count == 0, "1-1 begins with no robot placed");
+            string setUp = battle.DeveloperLoadCache();
+            yield return Seconds(.5);
+            var at = battle.Simulation;
+            Expect(setUp.StartsWith("1-1 캐시 불러옴") && at.Phase == BattlePhase.Ready && at.WaveIndex == 0 && at.Robots.Count > 0 && at.Robots.All(r => !string.IsNullOrEmpty(r.Program?.Source)),
+                $"1-1 loads placed and coded, before 전투 시작 · {setUp} · {at.Phase}, robots: {string.Join(" / ", at.Robots.Select(r => r.Program?.Source))}");
+            yield return Report("캐싱 불러오기 - 1-1 배치·코드까지");
         }
     }
 }

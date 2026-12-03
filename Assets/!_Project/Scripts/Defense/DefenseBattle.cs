@@ -557,10 +557,11 @@ namespace CodingGame.Defense
             ResetSession(setup);
             return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브") + ": Tools/Develop/캐시 제작으로 기록하세요");
         }
-        // F1 panel's 캐싱 불러오기: this stage-wave's start ("2-4") as the play cache has it (PlayCache_<stage>.json, the play
-        // recorded with Tools/Develop/캐시 제작: the session's setup and inputs, replayed to the wave's preparation), the lessons
-        // kept as they are now, on or off. A wave not in the cache is first saved from this session in its preparation (editor
-        // only: the file lands in Assets), then loaded. folder: the cache files' folder instead of Resources (checks).
+        // F1 panel's 캐싱 불러오기: this stage-wave set up as the play cache has it, robots placed and their code typed, just
+        // before its 전투 시작 (the user: '로봇 배치랑 코드입력까지 되어있는 상태'; PlayCache_<stage>.json, the play recorded with
+        // Tools/Develop/캐시 제작: the session's setup and inputs, replayed), the lessons kept as they are now, on or off. A wave
+        // not in the cache is first saved from this session as it stands in its preparation (editor only: the file lands in
+        // Assets), then loaded. folder: the cache files' folder instead of Resources (checks).
         public string DeveloperLoadCache(string folder = null)
         {
             if (!DeveloperTools || Simulation == null || !tutorial) return "개발자 권한이 없습니다.";
@@ -583,9 +584,23 @@ namespace CodingGame.Defense
                 made = true;
             }
             SetDeveloperMode(false);
-            string diverged = ReplayTo(cache, mark, null, 0);
+            string diverged = ReplayTo(cache, SetUp(cache, mark), null, 0);
             Simulation.Options.tutorial = lessons; // the recorded play's own setting gives way to the panel's 튜토리얼
             return Notice((made ? "캐시를 만들고 " : "") + id + " 캐시 불러옴" + (diverged == null ? "" : " · " + diverged));
+        }
+        // The wave-start mark carried on to the input before the recorded run's next "start" (전투 시작), so the robots and code
+        // the play set up in the preparation are in; a run cut before it (a wave saved from a session) stays at its mark. The
+        // wave's own lessons count as begun, so they do not start over the robots already placed.
+        PlayStep SetUp(PlayCacheFile cache, PlayStep start)
+        {
+            var ready = JsonUtility.FromJson<PlayStep>(JsonUtility.ToJson(start));
+            ready.launched = (start.launched ?? new string[0]).Concat(tutorial.Sequences.Where(q => q && q.stage == start.stage && q.wave == start.wave).Select(q => q.sequenceId)).Distinct().ToArray();
+            var replay = start.replay;
+            var inputs = replay != null && replay.run >= 0 && replay.run < cache.runs.Length ? cache.runs[replay.run].inputs ?? new PlayInput[0] : new PlayInput[0];
+            int battle = replay != null && replay.input < inputs.Length ? Array.FindIndex(inputs, replay.input, i => i.kind == "start") : -1;
+            if (battle < 0) return ready;
+            ready.replay.input = battle; ready.replay.tick = inputs[battle].tick; ready.replay.digest = null; ready.ui = null; // no snapshot was taken there
+            return ready;
         }
         // The F1 panel closes with the jump (SetDeveloperMode(false)), its notice line with it: the HUD's status line keeps it.
         string Notice(string text) { if (text != null) Tell(text); return text; }
@@ -628,7 +643,7 @@ namespace CodingGame.Defense
                 try { Simulation.Restore(PlayLog.Load(run.restore, Simulation.Setup)); sessionRun.retry = true; sessionRun.restore = run.restore; }
                 catch (ArgumentException error) { diverged = error.Message; }
             diverged = diverged ?? PlayLog.Replay(Simulation, run.inputs ?? Array.Empty<PlayInput>(), mark.replay.input, mark.replay.tick);
-            if (diverged == null && PlayLog.Digest(Simulation) != mark.replay.digest) diverged = "상태가 기록과 다릅니다";
+            if (diverged == null && !string.IsNullOrEmpty(mark.replay.digest) && PlayLog.Digest(Simulation) != mark.replay.digest) diverged = "상태가 기록과 다릅니다";
             stage = Simulation.Setup.Stage;
             // Only this wave's block drops are still on the ground.
             Simulation.Events.RemoveAll(e => e.Kind != "drop");
