@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CodingGame.Defense
 {
     // Writes a play recording as one Resources/Dev/PlayCache_<stage>.json per stage, merged with the file already there.
-    // Shared by Tools/Develop/캐시 제작 (PlayCacheWindow) and the F1 panel's 캐싱 button (DefenseDevWindow).
+    // Shared by Tools/Develop/캐시 제작 (PlayCacheWindow) and the F1 panel's 캐싱 불러오기 (DefenseBattle.DeveloperLoadCache).
     public static class PlayCacheStore
     {
         public const string Folder = "Assets/!_Project/Resources/Dev";

@@ -69,7 +69,9 @@ namespace CodingGame.Defense.Editor
             Code45 = LessonCodes.Code45, Tank45 = LessonCodes.Tank45, Code47 = LessonCodes.Code47, Code49 = LessonCodes.Code49;
         const string StagesFolder = "Assets/!_Project/Defense/Tutorial/Stages23";
 
-        sealed class Line { public string Speaker, Text; }
+        // Hidden: the experience level from which the line is left out (the script's {1}, {2}; untagged 3; {!} 4, never);
+        // Block: {b}, left out for a player who has done block coding (TutorialText.Hidden).
+        sealed class Line { public string Speaker, Text; public int Hidden = 3; public bool Block; }
 
         // One step per script ID; options shape the step (see 튜토리얼_아키텍처.md §6). An ID written on several lines gives
         // the step several texts in order; an action step waits on its last text, so that line carries the instruction.
@@ -125,7 +127,9 @@ namespace CodingGame.Defense.Editor
             // the hole never lined up with the ring (play test).
             L("1-1.B04", Highlight(Range0)),
             L("1-1.C01", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
-            L("1-1.C02", Focus(Drop)), L("1-1.C03", Focus(Preview)),
+            L("1-1.C02", Focus(Drop)),
+            // The three tabs show the same code (자연어 · 블록 · 파이썬), told about once the editor is first open.
+            L("1-1.C02a", Focus(TutorialKeys.Modes)), L("1-1.C03", Focus(Preview)),
             L("1-1.C05", Code(Code11, With(
                 s => { s.Pointer = "Editor.Palette.Slash"; s.Demo = "Editor.Palette.Slash>Editor.Code.Start"; },
                 Focus("Editor.Palette.Slash", "Editor.Code.Start")))),
@@ -160,7 +164,6 @@ namespace CodingGame.Defense.Editor
             L("1-1.E05a", With(Focus(Core), s => { s.Trigger = TutorialSignals.Leak; s.SkipIf = TutorialSignals.LeakTank; s.Rush = true; })),
             L("1-1.E05", With(Focus(Core), s => { s.Trigger = TutorialSignals.LeakTank; s.Rush = true; })),
             L("1-1.E06", s => s.Trigger = TutorialSignals.WaveCleared),
-            L("1-1.E07"),
             // Claiming the reward starts 1-2, so it comes last.
             L("1-1.E09", Click("Battle.ClaimRewards", s => { s.Pointer = "Battle.ClaimRewards"; s.Top = true; })),
         };
@@ -174,7 +177,7 @@ namespace CodingGame.Defense.Editor
                 L("1-2.A00", Click(Unit0, s => s.Pointer = Unit0)),
                 L("1-2.A00a", With(Focus("Battle.Upgrade"), s => s.Pointer = "Battle.Upgrade")),
                 L("1-2.A00b", With(Focus("Battle.Recall"), s => s.Pointer = "Battle.Recall")),
-                L("1-2.A01"), L("1-2.A02"), L("1-2.A03"),
+                L("1-2.A02"), L("1-2.A03"),
                 // The battle's controls show from its start: told about there, under a held battle, no click asked (both work
                 // from 1-2 on, DefenseBattle.SpeedUnlocked).
                 // A04 waits, hidden, through the free setup: the hint (slash()) is there already.
@@ -294,7 +297,6 @@ namespace CodingGame.Defense.Editor
             L("2-3.D06", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 3; }, Focus(Preview)))),
             L("2-3.D07", With(Ed, Focus("Editor.Code.Body.1/2"))),
             L("2-3.D07a", CloseClick),
-            L("2-3.E01"),
             L("2-3.E02", Signal(TutorialSignals.BattleStarted, new[] { Start }, s => s.Top = true)),
             // A beat after the warrior's first swing, so the player sees it before '벴다!'.
             L("2-3.E03", With(s => { s.Trigger = TutorialSignals.FirstAttack; s.TriggerDelay = 1.2f; })),
@@ -619,15 +621,17 @@ namespace CodingGame.Defense.Editor
         static Dictionary<string, List<Line>> ParseScript(string path)
         {
             var result = new Dictionary<string, List<Line>>();
-            var pattern = new Regex(@"^\[(\d-\d+\.[A-Z]\d\d[a-z]?)\] (?:\((?:ui|UI)로 표시\)\s*)?(\S+) : (.*)$");
+            var pattern = new Regex(@"^\[(\d-\d+\.[A-Z]\d\d[a-z]?)\] (?:\{(!|[12]?b?)\} )?(?:\((?:ui|UI)로 표시\)\s*)?(\S+) : (.*)$");
             foreach (var raw in File.ReadAllLines(path))
             {
                 var m = pattern.Match(raw);
                 if (!m.Success) continue;
-                string text = m.Groups[3].Value.Trim().Replace("\\n", "\n").Replace(" \n ", "\n");
+                string text = m.Groups[4].Value.Trim().Replace("\\n", "\n").Replace(" \n ", "\n");
                 if (!text.Contains("`")) text = CodeNames.Replace(text, "`$1`");
                 if (!result.TryGetValue(m.Groups[1].Value, out var said)) result.Add(m.Groups[1].Value, said = new List<Line>());
-                said.Add(new Line { Speaker = m.Groups[2].Value, Text = text });
+                string tag = m.Groups[2].Value;
+                said.Add(new Line { Speaker = m.Groups[3].Value, Text = text, Block = tag.EndsWith("b"),
+                    Hidden = tag == "!" ? 4 : tag.StartsWith("1") ? 1 : tag.StartsWith("2") ? 2 : 3 });
             }
             return result;
         }
@@ -643,7 +647,8 @@ namespace CodingGame.Defense.Editor
             {
                 return new TutorialStep {
                     stepId = s.Id, kind = s.Kind, dialoguePosition = s.Top ? TutorialDialoguePosition.Top : TutorialDialoguePosition.Bottom,
-                    texts = s.Lines.Select((line, i) => new TutorialText { textId = "t" + (i + 1), speaker = line.Speaker, text = line.Text, focusKeys = s.Focus, highlightKeys = s.Highlight }).ToArray(),
+                    texts = s.Lines.Select((line, i) => new TutorialText { textId = "t" + (i + 1), speaker = line.Speaker, text = line.Text, focusKeys = s.Focus, highlightKeys = s.Highlight,
+                        hiddenFromLevel = line.Hidden, blockHowTo = line.Block }).ToArray(),
                     targetKeys = s.Targets, dim = s.Dim, blockInput = true, outline = true, roundFocus = s.Round, rushTank = s.Rush,
                     completionMode = s.Kind == TutorialStepKind.ActionGuide ? s.Mode : TutorialCompletionMode.Unconfigured, completionSignal = s.Signal,
                     requiredSlotBlock = s.RequiredSlotBlock,
@@ -825,6 +830,42 @@ namespace CodingGame.Defense.Editor
             return summary.ToString();
         }
 
+        // Each experience level, with and without block coding: a lesson cut down must not get stuck. An action left out (but
+        // a palette tab's click, whose tab the next step opens by itself) leaves out every action after it; so does a left-out
+        // step that sets up the code (clears it, puts in an example), as the code is then not what the actions build on.
+        // Robots a left-out step stands are stood at the lesson's start (TutorialDirector).
+        public static string CheckExperience(IEnumerable<TutorialSequence> sequences)
+        {
+            var summary = new System.Text.StringBuilder("experience:");
+            foreach (int level in new[] { 0, 1, 2, 3 })
+                foreach (bool block in new[] { false, true })
+                {
+                    int lines = 0, steps = 0;
+                    foreach (var sequence in sequences)
+                    {
+                        var shown = sequence.ForExperience(level, block, out var dropped);
+                        try
+                        {
+                            lines += sequence.steps.Sum(s => s.texts.Length) - shown.steps.Sum(s => s.texts.Length); steps += dropped.Length;
+                            for (int i = 0; i < sequence.steps.Length; i++)
+                            {
+                                var step = sequence.steps[i];
+                                if (!dropped.Contains(step)) continue;
+                                bool tab = step.targetKeys.Any(k => k.StartsWith(TutorialKeys.PaletteTabPrefix, StringComparison.Ordinal));
+                                bool setsCode = step.clearProgram || step.prepareDistanceExample || step.prepareBaselineExample || !string.IsNullOrEmpty(step.prepareExample);
+                                if (step.kind != TutorialStepKind.ActionGuide && !setsCode || step.kind == TutorialStepKind.ActionGuide && tab) continue;
+                                var after = sequence.steps.Skip(i + 1).FirstOrDefault(s => s.kind == TutorialStepKind.ActionGuide && !dropped.Contains(s));
+                                if (after != null) throw new InvalidOperationException($"경험 {level}{(block ? "+블록" : "")}: {sequence.sequenceId}.{step.stepId}을 건너뛰면 뒤의 {after.stepId}에서 막힙니다.");
+                            }
+                            if (level == 0 && !block && shown != sequence) throw new InvalidOperationException(sequence.sequenceId + ": 0단계에서 대사가 빠졌습니다.");
+                        }
+                        finally { if (shown != sequence) UnityEngine.Object.DestroyImmediate(shown); }
+                    }
+                    summary.Append($" {level}{(block ? "b" : "")}=-{lines} lines/-{steps} steps");
+                }
+            return summary.ToString();
+        }
+
         public static string Run()
         {
             var log = new System.Text.StringBuilder();
@@ -846,6 +887,7 @@ namespace CodingGame.Defense.Editor
                 if (Path.GetFileName(stale).StartsWith("Tutorial_") && !sequences.Any(q => AssetDatabase.GetAssetPath(q) == stale)) { AssetDatabase.DeleteAsset(stale); log.AppendLine("removed " + stale); }
             }
             foreach (var s in sequences) log.AppendLine(s.sequenceId + ": " + s.steps.Length + " steps");
+            log.AppendLine(CheckExperience(sequences));
             log.AppendLine(Campaign());
             AssetDatabase.SaveAssets();
             var director = UnityEngine.Object.FindObjectsByType<TutorialDirector>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();

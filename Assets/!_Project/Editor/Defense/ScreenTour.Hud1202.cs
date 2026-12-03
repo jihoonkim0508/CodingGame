@@ -90,13 +90,10 @@ namespace CodingGame.Defense.Editor
             Debug.Log("[Hud] F1: developer mode " + battle.DeveloperMode);
             yield return Shot("f1_panel");
             ToReport("F1 패널 캐싱 버튼", "f1_panel");
-            var window = Object.FindFirstObjectByType<DefenseDevWindow>();
-            var cache = typeof(DefenseDevWindow).GetMethod("Cache", BindingFlags.NonPublic | BindingFlags.Instance);
-            Debug.Log("[Hud] 캐싱 press 1: " + cache.Invoke(window, null) + $" | recording {DefenseBattle.Recording != null}");
+            // 캐싱 became 캐싱 불러오기 (2026-12-03): the wave's start from the play cache (ScreenTour.RunDevPanel checks it).
+            Debug.Log("[Hud] 캐싱 불러오기: " + battle.DeveloperLoadCache("TestResults/Editor/hud1202/cache"));
             yield return Seconds(1);
             yield return Shot("f1_recording");
-            var recording = DefenseBattle.StopRecording();
-            Debug.Log("[Hud] cache write: " + PlayCacheStore.Write(recording, "TestResults/Editor/hud1202/cache"));
 
             // 4. 1-5: the stage's last wave: no confetti on the victory, the reward window's hint.
             DevTest.PlayDefense(1, 5, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, baseDamage = false });

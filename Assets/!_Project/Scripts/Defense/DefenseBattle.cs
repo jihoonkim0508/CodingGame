@@ -187,6 +187,9 @@ namespace CodingGame.Defense
         public bool DeveloperMode { get; private set; }
         // The developer panel (F1) and the balance window (F2) are for the team only: developer rights (GameFlow.Developer).
         public static bool DeveloperTools => GameFlow.Developer;
+        // The guided lessons: on in normal play, off with developer rights; the F1 panel's 튜토리얼 button picks for the game's run.
+        public static bool? TutorialChoice;
+        public static bool TutorialDefault => TutorialChoice ?? !GameFlow.Developer;
         public bool HelpOpen { get; internal set; }
         public bool HasDialogueBlockingWindow => HelpOpen || (inventoryUI && inventoryUI.IsOpen) || (codeEditor && codeEditor.HintOpen) || (playerHUD && playerHUD.MenuOpen);
         int palette = -1, selected, moving; // moving: the placed robot being moved (MoveSelected), 0 for none
@@ -252,6 +255,7 @@ namespace CodingGame.Defense
             speedButton.onClick.AddListener(ToggleSpeed);
             resetButton.onClick.AddListener(Restart);
             removeButton.onClick.AddListener(RemoveSelected);
+            for (int i = 0; i < robotButtons.Length; i++) { int index = i; robotButtons[i].onClick.AddListener(() => DeveloperGrantRobot(index)); }
             if (FromStageMap) stage = StageMap.StageProgress.SelectedStage;
             devWindow = DefenseDevWindow.Instance; // on GameFlow's root, in every scene
             if (devWindow) devWindow.Battle = this;
@@ -287,7 +291,7 @@ namespace CodingGame.Defense
 #if UNITY_EDITOR
             var options = EditorOptions;
 #else
-            var options = new DefenseTestOptions();
+            var options = new DefenseTestOptions { tutorial = TutorialDefault };
 #endif
             // A cleared stage played again from the map: its battles without the lessons' guided steps, in every session made
             // for it (a restart and a wave retry alike; a retry with the lesson on would relaunch it and its steps could wipe code).
@@ -467,7 +471,7 @@ namespace CodingGame.Defense
         static readonly Dictionary<(int stage, int wave, int group), GroupEdit> waveEdits = new Dictionary<(int, int, int), GroupEdit>();
         DefenseDevWindow devWindow;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetBalance() => waveEdits.Clear();
+        static void ResetBalance() { waveEdits.Clear(); TutorialChoice = null; }
         public IReadOnlyList<EnemyDefinition> EnemyDefinitions => enemies;
         public static bool WaveGroupEdited(int stage, int wave, int group) => waveEdits.ContainsKey((stage, wave, group));
         // A stage's waves as authored, with the edits made in F2.
@@ -550,6 +554,36 @@ namespace CodingGame.Defense
 #endif
             ResetSession(setup);
             return Notice((cache == null ? "캐시 없음" : "캐시에 없는 웨이브") + ": Tools/Develop/캐시 제작으로 기록하세요");
+        }
+        // F1 panel's 캐싱 불러오기: this stage-wave's start ("2-4") as the play cache has it (PlayCache_<stage>.json, the play
+        // recorded with Tools/Develop/캐시 제작: the session's setup and inputs, replayed to the wave's preparation), the lessons
+        // kept as they are now, on or off. A wave not in the cache is first saved from this session in its preparation (editor
+        // only: the file lands in Assets), then loaded. folder: the cache files' folder instead of Resources (checks).
+        public string DeveloperLoadCache(string folder = null)
+        {
+            if (!DeveloperTools || Simulation == null || !tutorial) return "개발자 권한이 없습니다.";
+            int at = Simulation.Setup.Stage; string id = at + "-" + (Simulation.WaveIndex + 1);
+            bool lessons = Simulation.Options.tutorial;
+            var cache = PlayCache(at, folder);
+            var mark = cache?.steps.FirstOrDefault(m => m.id == id);
+            bool made = false;
+            if (mark == null)
+            {
+                if (!Application.isEditor) return Notice("캐시 없음: 에디터에서 만들 수 있습니다");
+                if (Simulation.Phase != BattlePhase.Ready) return Notice("캐시 없음: 웨이브 준비 중에 누르면 만들어 둡니다");
+                var kept = Recording; Recording = new PlayRecording();
+                MarkWave();
+                var recording = Recording; Recording = kept;
+                PlayCacheStore.Write(recording, folder ?? PlayCacheStore.Folder);
+                cache = PlayCache(at, folder ?? PlayCacheStore.Folder); // the file just written (Resources may not have it yet)
+                mark = cache?.steps.FirstOrDefault(m => m.id == id);
+                if (mark == null) return Notice("캐시를 만들지 못했습니다: " + id);
+                made = true;
+            }
+            SetDeveloperMode(false);
+            string diverged = ReplayTo(cache, mark, null, 0);
+            Simulation.Options.tutorial = lessons; // the recorded play's own setting gives way to the panel's 튜토리얼
+            return Notice((made ? "캐시를 만들고 " : "") + id + " 캐시 불러옴" + (diverged == null ? "" : " · " + diverged));
         }
         // The F1 panel closes with the jump (SetDeveloperMode(false)), its notice line with it: the HUD's status line keeps it.
         string Notice(string text) { if (text != null) Tell(text); return text; }
@@ -791,6 +825,17 @@ namespace CodingGame.Defense
             foreach (var kind in DefenseProgression.ItemKinds) if (Simulation.Available(kind) == 0) { Simulation.GrantBlock(kind, 1); count++; }
             RefreshHUD();
             return Notice(count == 0 ? "블록이 모두 해금되어 있습니다." : $"블록 {count}종 해금");
+        }
+        // F1 panel: a press grants one robot of that kind, up to 50 in stock (as a reward grants it, so a recorded play replays it).
+        public const int DeveloperRobotMax = 50;
+        public string DeveloperGrantRobot(int index)
+        {
+            if (!DeveloperTools || Simulation == null || index < 0 || index >= robots.Length) return "개발자 권한이 없습니다.";
+            var role = robots[index].stats.role;
+            Simulation.RobotInventory.TryGetValue(role, out int have);
+            if (have >= DeveloperRobotMax) return Notice($"{robots[index].displayName}: 최대 {DeveloperRobotMax}대");
+            Simulation.GrantRobot(role, 1); RefreshHUD();
+            return Notice($"{robots[index].displayName} 지급 · 보유 {have + 1}대");
         }
         public void ToggleSpeed()
         {
@@ -1347,7 +1392,7 @@ namespace CodingGame.Defense
             speedButton.interactable = SpeedUnlocked &&
                 (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused);
             for (int i = 0; i < robotButtons.Length; i++)
-                developerRobotLabels[i].text = robots[i].displayName + "   ×" + Simulation.RobotAvailable(robots[i].stats.role);
+                developerRobotLabels[i].text = robots[i].displayName + " 지급";
             var bot = Simulation.FindRobot(selected);
             removeButton.interactable = bot != null && Simulation.CanPrepare;
             if (bot != null)

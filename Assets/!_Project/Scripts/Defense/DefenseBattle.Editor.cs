@@ -7,7 +7,9 @@ namespace CodingGame.Defense
 {
     public sealed partial class DefenseBattle
     {
-        public DefenseTestOptions EditorOptions { get; private set; } = new DefenseTestOptions();
+        // Made when first asked for (in play, after GameFlow's reset), with the lessons' default; a dev tool's run sets its own.
+        DefenseTestOptions editorOptions;
+        public DefenseTestOptions EditorOptions { get => editorOptions ??= new DefenseTestOptions { tutorial = TutorialDefault }; private set => editorOptions = value; }
         public DefenseCampaignDefinition EditorCampaign => campaign;
         public DefenseCodeEditor EditorCode => codeEditor;
         public event Action<string, DefenseSimulation, CombatEvent> EditorCombatEvent;

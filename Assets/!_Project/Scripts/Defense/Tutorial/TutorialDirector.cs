@@ -367,11 +367,24 @@ namespace CodingGame.Defense
         void Begin(TutorialSequence sequence)
         {
             // Step ids repeat across waves (A05a in 1-2 and 1-3), so completion is per sequence run.
-            active = sequence; launched.Add(sequence.sequenceId); shownText = null; completedStep.Clear();
+            launched.Add(sequence.sequenceId); shownText = null; completedStep.Clear();
+            // The player's coding experience (asked after the title) leaves out what they know; the robots a left-out step
+            // would have stood are stood now (only a lesson left out up to its end drops one: TutorialSequenceBuilder checks).
+            var shown = sequence.ForExperience(Mathf.Max(0, StageMap.StageProgress.Experience), StageMap.StageProgress.BlockCoding, out var dropped);
+            if (shown != sequence) copies.Add(shown);
+            if (Editor) foreach (var step in dropped) Place(step);
+            if (shown.steps.Length == 0) return;
+            active = shown;
             int start = 0;
-            if (sequence.sequenceId == jumpSequence) { start = jumpStep; jumping = sequence.steps[start].kind == TutorialStepKind.ActionGuide; jumpSequence = null; }
+            if (sequence.sequenceId == jumpSequence)
+            {
+                start = Mathf.Max(0, Array.FindIndex(shown.steps, s => s.stepId == sequence.steps[jumpStep].stepId));
+                jumping = shown.steps[start].kind == TutorialStepKind.ActionGuide; jumpSequence = null;
+            }
             Enter(start);
         }
+        // Lessons cut down for the player's experience, made at run time.
+        readonly List<TutorialSequence> copies = new List<TutorialSequence>();
 
         // A developer jump (the F1 panel's dialogue id): the sequence opens at that step. An action whose target is not on
         // screen yet (no robot placed, the editor closed) steps back to the previous action until one can be done; the lines
@@ -421,11 +434,8 @@ namespace CodingGame.Defense
         void ApplyEntry(TutorialStep step)
         {
             if (!Editor) return;
-            var robot = TutorialWatcher.Robot(session, step.robotIndex);
-            // As many shooters as the step's robot needs (NthOf: Stage 4's second or third shooter).
-            if (step.placeShooter) battle.PlaceLessonRobot(RobotRole.Ranged, false, TutorialKeys.NthIn(step.robotIndex) + 1);
-            if (step.placeWarrior) battle.PlaceLessonRobot(RobotRole.Melee, step.robotIndex < 0);
-            if (step.placeTank) battle.PlaceLessonRobot(RobotRole.Tank);
+            var robot = TutorialWatcher.Robot(session, step.robotIndex); // the robot before this step stands one, as it always was
+            Place(step);
             if (step.closeEditor) Editor.Close(false);
             if (step.clearProgram && robot != null) Editor.ClearRobotProgram(robot.Id);
             if (step.openEditor && robot != null) { Editor.Close(false); Editor.Open(robot.Id); }
@@ -438,6 +448,14 @@ namespace CodingGame.Defense
                 pendingAutoSlot = true;
                 Editor.Panel.ShowMessage("안내할 값 칸을 찾을 수 없습니다. 필요한 블록을 시작 위치에 연결하고 값 칸을 확인해 주세요.");
             }
+        }
+
+        void Place(TutorialStep step)
+        {
+            // As many shooters as the step's robot needs (NthOf: Stage 4's second or third shooter).
+            if (step.placeShooter) battle.PlaceLessonRobot(RobotRole.Ranged, false, TutorialKeys.NthIn(step.robotIndex) + 1);
+            if (step.placeWarrior) battle.PlaceLessonRobot(RobotRole.Melee, step.robotIndex < 0);
+            if (step.placeTank) battle.PlaceLessonRobot(RobotRole.Tank);
         }
 
         string TextKey(TutorialStep step, TutorialText text) => active.sequenceId + "/" + step.stepId + "/" + text.textId;
@@ -615,6 +633,7 @@ namespace CodingGame.Defense
         }
 #endif
         void OnDestroy() { if (bridge) bridge.Completed -= CompleteAction;
+            foreach (var copy in copies) if (copy) Destroy(copy);
 #if UNITY_EDITOR
             if(editorSequence)Destroy(editorSequence);
 #endif

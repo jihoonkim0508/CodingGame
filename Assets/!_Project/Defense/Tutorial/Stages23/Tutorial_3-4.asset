@@ -31,6 +31,8 @@ MonoBehaviour:
         \uC3DC \uB85C\uBD07\uC5D0\uAC8C <b>\uB418\uB3CC\uC544\uC640</b>!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 4
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -84,6 +86,8 @@ MonoBehaviour:
         \uC3D8\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -137,6 +141,8 @@ MonoBehaviour:
       focusKeys:
       - Battle.Goal
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -188,6 +194,8 @@ MonoBehaviour:
         \uAEBC\uC84C\uC744 \uB54C\uB9CC \uACF5\uACA9\uD588\uC5B4!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -240,6 +248,8 @@ MonoBehaviour:
       text: "<b>\u2018\uBCF4\uC0C1 \uC218\uB839\u2019</b>\uC744 \uB20C\uB7EC \uCC59\uAE30\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0
