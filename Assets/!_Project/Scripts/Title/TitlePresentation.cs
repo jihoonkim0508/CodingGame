@@ -47,9 +47,12 @@ namespace CodingGame.TitleScreen
 
         float elapsed, idleTime;
         UI.EscMenuController escMenu; // the scene's EscMenuUI module: Esc opens it once the intro is over
+        TitleExperienceView experience; // the scene's TitleExperienceUI: the coding-experience question after 게임 시작
         int readyFrame = -1;
         bool preview;
         public bool IsReady { get; private set; }
+        // The Esc menu or the coding-experience question is up over the title (the turret takes no clicks then).
+        public bool OverlayOpen => (escMenu && escMenu.IsOpen) || (experience && experience.IsShowing);
         public bool CanSkipTeamLogo => !IsReady && elapsed < TeamEnd;
         public float Elapsed => elapsed;
         static bool On(Component module) => module && module.gameObject.activeInHierarchy;
@@ -72,6 +75,7 @@ namespace CodingGame.TitleScreen
             if (backdrop && backdrop.TryGetComponent<Image>(out var black)) black.color = Color.black;
             ConfigureMouseOnlyMenu();
             escMenu = FindFirstObjectByType<UI.EscMenuController>();
+            experience = FindFirstObjectByType<TitleExperienceView>();
             Apply(0);
             SetInteraction(false);
         }
