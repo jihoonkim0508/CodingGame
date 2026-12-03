@@ -532,17 +532,34 @@ namespace CodingGame.Defense
             tutorial.JumpWhenBegun(sequence.sequenceId, step);
             return Notice((cache == null ? "캐시 없음" : "캐시에 없는 대사") + ": Tools/Develop/캐시 제작으로 기록하세요");
         }
-        // F1 panel (developer rights): "2-4" starts that stage-wave in its preparation as the recorded play began it
+        // F1 panel's S-W Go ("2-4"): that stage-wave's preparation from scratch, nothing replayed (the user: '캐싱불러오기 기능도
+        // 안쓰고 그냥 맨땅으로 이동', '해당 s-w의 대기로'): the stock the waves before it give (BattleSetup.PreviousStageRewards),
+        // no robot placed, the battle not started, the lessons left on or off as they are ('onoff를 이 기능이 건드리면 안돼').
+        public string DeveloperGoToWave(string id)
+        {
+            if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
+            if (!WaveId(id, out int s, out int w)) return "없는 스테이지-웨이브: " + id;
+            var options = (Simulation.Options ?? new DefenseTestOptions()).Copy();
+            SetDeveloperMode(false);
+            stage = s;
+            var setup = MakeSetup(campaign, s); setup.InitialWave = w - 1; setup.PreviousStageRewards = true; setup.TestOptions = options;
+            ResetSession(setup);
+            return Notice(s + "-" + w + " 대기로 이동");
+        }
+        bool WaveId(string id, out int s, out int w)
+        {
+            var parts = (id ?? "").Trim().Split('-'); s = w = 0;
+            return parts.Length == 2 && int.TryParse(parts[0], out s) && int.TryParse(parts[1], out w) &&
+                s >= 1 && s <= Math.Min(campaign.stages.Length, PrototypeLastStage) && w >= 1 && w <= campaign.stages[s - 1].waves.Length;
+        }
+        // DevTest's jumps (editor checks): "2-4" starts that stage-wave in its preparation as the recorded play began it
         // (Tools/Develop/캐시 제작), robots and code included; a wave whose lesson begins in its preparation opens at the
         // lesson's first line. Without a recording, the wave starts with the stock the waves before it give
         // (BattleSetup.PreviousStageRewards). Returns a notice, or null.
         public string DeveloperJumpWave(string id, string folder = null)
         {
             if (!DeveloperTools || !tutorial) return "개발자 권한이 없습니다.";
-            var parts = (id ?? "").Trim().Split('-');
-            if (parts.Length != 2 || !int.TryParse(parts[0], out int s) || !int.TryParse(parts[1], out int w) ||
-                s < 1 || s > Math.Min(campaign.stages.Length, PrototypeLastStage) || w < 1 || w > campaign.stages[s - 1].waves.Length)
-                return "없는 스테이지-웨이브: " + id;
+            if (!WaveId(id, out int s, out int w)) return "없는 스테이지-웨이브: " + id;
             var lesson = tutorial.Sequences.FirstOrDefault(q => q && q.enabled && q.stage == s && q.wave == w && q.entryPhase == TutorialEntryPhase.Preparation && q.steps.Length > 0);
             if (lesson) return DeveloperJump(lesson.sequenceId, folder);
             SetDeveloperMode(false);
