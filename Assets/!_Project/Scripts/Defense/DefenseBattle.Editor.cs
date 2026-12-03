@@ -72,11 +72,11 @@ namespace CodingGame.Defense
         }
         public void EditorGrantAll() { Simulation.GrantAll(); RefreshHUD(); }
         public void EditorSetCoins(int value) { Simulation.SetCoins(value); RefreshHUD(); }
-        public void EditorRestoreRobotState(int id,int level,float health)
+        public void EditorRestoreRobotState(int id,int level)
         {
             var bot=Simulation.Robots.Single(r=>r.Id==id);
-            if(level<1||level>bot.LevelCap||!Rules.Finite(health))throw new ArgumentException("시나리오 레벨·체력 오류");
-            bot.Level=level;if(bot.Health.HasValue&&health>=0)bot.Health=Math.Min(health,bot.MaxHealth);
+            if(level<1||level>bot.LevelCap)throw new ArgumentException("시나리오 레벨 오류");
+            bot.Level=level;
             SyncViews(0);RefreshHUD();
         }
     }

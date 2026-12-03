@@ -10,7 +10,7 @@ using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
 // The team (stage 4): lists and dicts in the interpreter, the team board's names shared by reference across robots,
-// get_robots()/r.hp/r.role, e.weak_point() per enemy kind, and the two snippets the stage is built on, as blocks.
+// get_robots()/r.role, e.weak_point() per enemy kind, and the two snippets the stage is built on, as blocks.
 static class TeamCheck
 {
     static int checks;
@@ -48,7 +48,7 @@ static class TeamCheck
         new SpawnGroup { Enemy = new EnemySpec { type = type, health = health, speed = speed }, Count = count, Interval = interval, Delay = delay };
     static RobotState Robot(DefenseSimulation sim, RobotRole role, Vector2 at, string code = null, RobotSpec spec = null)
     {
-        var bot = sim.Place(spec ?? new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 }, (int)role, at, out var error);
+        var bot = sim.Place(spec ?? new RobotSpec { role = role, range = 40, damage = 7, interval = 1.6f, projectileSpeed = 1000 }, (int)role, at, out var error);
         Assert(bot != null, "robot placed: " + error);
         if (code != null) sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse(code));
         return bot;
@@ -176,7 +176,7 @@ static class TeamCheck
             ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
             Routes = new[] { new Route(new[] { new Vector2(-18, 0), new Vector2(18, 0) }, 1) },
             Waves = new[] { new[] { Group(EnemyType.Tree, 1, health: 5, speed: .01f) } } });
-        var cutter = Robot(tree, RobotRole.Ranged, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    shoot(e.weak_point())\n", new RobotSpec { role = RobotRole.Ranged, range = 40, damage = 30, interval = .5f, health = 100, projectileSpeed = 1000 });
+        var cutter = Robot(tree, RobotRole.Ranged, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    shoot(e.weak_point())\n", new RobotSpec { role = RobotRole.Ranged, range = 40, damage = 30, interval = .5f, projectileSpeed = 1000 });
         tree.Start(); Seconds(tree, .05);
         var root = tree.Enemies.Single(e => e.Node != null && e.Node.Parent == null);
         EnemyState Leftmost(EnemyState n) { while (true) { var l = n.Node.Left; var r = n.Node.Right; if (l != null && l.Active) n = l; else if (r != null && r.Active) n = r; else return n; } }
@@ -186,19 +186,20 @@ static class TeamCheck
         Seconds(tree, nodes * .5 + 3);
         Assert(!root.Active && tree.Events.Where(e => e.Kind == "projectile-hit").All(e => e.Amount == 30), $"shoot(e.weak_point()) fells the whole tree ({nodes} nodes), every shot at full damage");
     }
-    // get_robots(), r.hp, r.role: the tank looks over the team and bashes the nearest enemy only while another robot is hurt.
+    // get_robots() and r.role: the tank bashes the nearest enemy only while a melee robot is on the team, wherever it stands.
+    // A robot has no hp (robot health left the game 2026-12-03).
     static void Robots()
     {
-        bool Bashed(bool hurt)
+        bool Bashed(bool melee)
         {
             var sim = Make(Group(EnemyType.Normal, 1));
-            var far = Robot(sim, RobotRole.Ranged, new Vector2(15, 8)); Robot(sim, RobotRole.Melee, new Vector2(-1, 3));
-            Robot(sim, RobotRole.Tank, new Vector2(-15, -8), "for r in get_robots():\n    if r.hp < 30 and r.role != Robot.Tank:\n        e = get_nearest_enemy()\n        block(e)\n");
-            if (hurt) far.Health = 20;
+            Robot(sim, RobotRole.Ranged, new Vector2(15, 8)); if (melee) Robot(sim, RobotRole.Melee, new Vector2(-1, 3));
+            Robot(sim, RobotRole.Tank, new Vector2(-15, 0), "for r in get_robots():\n    if r.role == Robot.Melee:\n        e = get_nearest_enemy()\n        block(e)\n");
             sim.Start(); Seconds(sim, .5);
             var e = sim.Enemies.Single(); return e.Health < e.Spec.health;
         }
-        Assert(Bashed(true) && !Bashed(false), "get_robots() finds the hurt robot by r.hp and r.role anywhere on the map");
+        Assert(Bashed(true) && !Bashed(false), "get_robots() finds the melee robot by r.role anywhere on the map");
+        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.hp < 30:\n        break"))) != null, "r.hp: a robot has no hp");
     }
     // The second snippet as written: one pass that shoots the most urgent kind's weak point, the nearer normal aside.
     static void PrioritySnippet()
@@ -225,12 +226,12 @@ static class TeamCheck
         const int healers = 2;
         var sim = Make(Group(EnemyType.Healer, healers, health: 30, speed: .3f, interval: 2), Group(EnemyType.Normal, 3, health: 30, speed: .3f, delay: .5f));
         sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
-        var spec = new RobotSpec { role = RobotRole.Ranged, range = 7, damage = 7, interval = 1.6f, health = 100, projectileSpeed = 1000 };
+        var spec = new RobotSpec { role = RobotRole.Ranged, range = 7, damage = 7, interval = 1.6f, projectileSpeed = 1000 };
         // The shooters A, B, C on 4-5's plan (4-3's code, the jobs, 3-5's search), along the road.
         var plan = LessonCodes.At(4, 5);
         var b = new[] { -6f, 2f, 10f }.Select((x, n) => Robot(sim, RobotRole.Ranged, new Vector2(x, 3), plan.For(RobotRole.Ranged, n), spec)).ToArray()[1];
         Assert(b.Program.Source.Contains("jobs.pop(0)"), "B runs the jobs code");
-        var tank = Robot(sim, RobotRole.Tank, new Vector2(-12, 3), LessonCodes.Tank45, new RobotSpec { role = RobotRole.Tank, range = 2.6f, damage = 2, interval = 2.5f, health = 100, blockRadius = .5f });
+        var tank = Robot(sim, RobotRole.Tank, new Vector2(-12, 3), LessonCodes.Tank45, new RobotSpec { role = RobotRole.Tank, range = 2.6f, damage = 2, interval = 2.5f, blockRadius = .5f });
         sim.Start();
         for (int i = 0; i < 60 * 120 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
         Assert(sim.Robots.All(r => r.Program.Fault == null), "the codes run: " + string.Join(" ", sim.Robots.Select(r => r.Program.Fault)));

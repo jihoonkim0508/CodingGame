@@ -80,8 +80,8 @@ namespace CodingGame.Defense
                     float lit = Mathf.Clamp01(1 - (now - h.actedAt) / FlashSeconds);
                     float turned = Mathf.Clamp01(1 - (now - h.turnedAt) / .2f);
                     view.Light(h.chip, shown, lit, turned);
-                    // Over the head, above the health bar of a robot that has one (the tank's).
-                    float height = DefenseBattle.RobotHeight + (bot.Health.HasValue ? DefenseActorView.HealthLift + .45f : 0);
+                    // Over the head, clear of the repair icon a knocked-down robot shows there (DefenseActorView.ShowRepair).
+                    float height = DefenseBattle.RobotHeight + DefenseActorView.HealthLift + .45f;
                     placed.Add((h, view.Above(battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position, height)), now * 2.4f + bot.Id)));
                 }
             // Robots side by side: a chip that would cover one up before it stays down until its next wake.

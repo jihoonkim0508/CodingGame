@@ -32,8 +32,8 @@ namespace CodingGame.Defense
                 float amount = evt.AppliedAmount; usualHit = usualHit <= 0 ? amount : Mathf.Lerp(usualHit, amount, .08f);
                 view.Hit(evt.Target, head, amount, amount >= 6 && amount >= usualHit * 1.6f);
             }
-            else if (evt.Kind == "reflect") // a reflector sent the hit back: over the robot that made it
-                view.Say(head, "반사 -" + evt.Amount.ToString("0.#"), new Color(1, .42f, .36f), 32, .8f, 60);
+            else if (evt.Kind == "reflect") // a reflector sent the hit back: over the robot that made it (knocked down, no damage)
+                view.Say(head, "반사", new Color(1, .42f, .36f), 32, .8f, 60);
             else if (evt.Kind == "reflect-on")
                 view.Say(head, "반사!", new Color(.8f, .97f, 1), 28, .7f, 50);
             else if (evt.Kind == "hold") // a tank's shield stopped an enemy on the road

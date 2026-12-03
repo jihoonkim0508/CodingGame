@@ -1,11 +1,11 @@
 {
-    "fingerprint": "6d854d67a9252032",
-    "recordedAt": "2026-12-03 14:42:37",
+    "fingerprint": "ab52d76ca765f067",
+    "recordedAt": "2026-12-03 19:59:25",
     "stage": 1,
     "steps": [
         {
             "id": "1-1",
-            "recordedAt": "2026-12-03 14:40:45",
+            "recordedAt": "2026-12-03 19:57:35",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -48,7 +48,7 @@
         },
         {
             "id": "1-1.A02",
-            "recordedAt": "2026-12-03 14:40:50",
+            "recordedAt": "2026-12-03 19:57:40",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -93,7 +93,7 @@
         },
         {
             "id": "1-1.A03",
-            "recordedAt": "2026-12-03 14:40:51",
+            "recordedAt": "2026-12-03 19:57:41",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -138,7 +138,7 @@
         },
         {
             "id": "1-1.A04a",
-            "recordedAt": "2026-12-03 14:40:52",
+            "recordedAt": "2026-12-03 19:57:42",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -183,7 +183,7 @@
         },
         {
             "id": "1-1.A04b",
-            "recordedAt": "2026-12-03 14:40:52",
+            "recordedAt": "2026-12-03 19:57:43",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -228,7 +228,7 @@
         },
         {
             "id": "1-1.A05",
-            "recordedAt": "2026-12-03 14:40:53",
+            "recordedAt": "2026-12-03 19:57:43",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -273,7 +273,7 @@
         },
         {
             "id": "1-1.B01",
-            "recordedAt": "2026-12-03 14:40:54",
+            "recordedAt": "2026-12-03 19:57:44",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -318,7 +318,7 @@
         },
         {
             "id": "1-1.B02",
-            "recordedAt": "2026-12-03 14:40:55",
+            "recordedAt": "2026-12-03 19:57:45",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -365,7 +365,7 @@
         },
         {
             "id": "1-1.B03",
-            "recordedAt": "2026-12-03 14:40:56",
+            "recordedAt": "2026-12-03 19:57:46",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -395,8 +395,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -428,7 +426,7 @@
         },
         {
             "id": "1-1.B04",
-            "recordedAt": "2026-12-03 14:40:56",
+            "recordedAt": "2026-12-03 19:57:47",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -458,8 +456,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -492,7 +488,7 @@
         },
         {
             "id": "1-1.C01",
-            "recordedAt": "2026-12-03 14:40:57",
+            "recordedAt": "2026-12-03 19:57:47",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -522,8 +518,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "",
                     "source": "",
                     "code": []
@@ -556,7 +550,7 @@
         },
         {
             "id": "1-1.C02",
-            "recordedAt": "2026-12-03 14:40:58",
+            "recordedAt": "2026-12-03 19:57:48",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -586,8 +580,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -624,7 +616,7 @@
         },
         {
             "id": "1-1.C02a",
-            "recordedAt": "2026-12-03 14:40:59",
+            "recordedAt": "2026-12-03 19:57:49",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -654,8 +646,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -692,7 +682,7 @@
         },
         {
             "id": "1-1.C03",
-            "recordedAt": "2026-12-03 14:41:00",
+            "recordedAt": "2026-12-03 19:57:50",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -722,8 +712,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -760,7 +748,7 @@
         },
         {
             "id": "1-1.C05",
-            "recordedAt": "2026-12-03 14:41:01",
+            "recordedAt": "2026-12-03 19:57:51",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -790,8 +778,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -828,7 +814,7 @@
         },
         {
             "id": "1-1.C09",
-            "recordedAt": "2026-12-03 14:41:02",
+            "recordedAt": "2026-12-03 19:57:52",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -858,8 +844,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -902,7 +886,7 @@
         },
         {
             "id": "1-1.C10",
-            "recordedAt": "2026-12-03 14:41:02",
+            "recordedAt": "2026-12-03 19:57:53",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -932,8 +916,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -978,7 +960,7 @@
         },
         {
             "id": "1-1.D06",
-            "recordedAt": "2026-12-03 14:41:03",
+            "recordedAt": "2026-12-03 19:57:53",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1008,8 +990,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1054,7 +1034,7 @@
         },
         {
             "id": "1-1.D08",
-            "recordedAt": "2026-12-03 14:41:04",
+            "recordedAt": "2026-12-03 19:57:54",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1084,8 +1064,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1130,7 +1108,7 @@
         },
         {
             "id": "1-1.D09",
-            "recordedAt": "2026-12-03 14:41:08",
+            "recordedAt": "2026-12-03 19:57:58",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1160,8 +1138,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1207,7 +1183,7 @@
         },
         {
             "id": "1-1.D09a",
-            "recordedAt": "2026-12-03 14:41:08",
+            "recordedAt": "2026-12-03 19:57:59",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1237,8 +1213,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1284,7 +1258,7 @@
         },
         {
             "id": "1-1.D09b",
-            "recordedAt": "2026-12-03 14:41:09",
+            "recordedAt": "2026-12-03 19:58:00",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1314,8 +1288,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1361,7 +1333,7 @@
         },
         {
             "id": "1-1.D10",
-            "recordedAt": "2026-12-03 14:41:10",
+            "recordedAt": "2026-12-03 19:58:00",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1391,8 +1363,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1437,7 +1407,7 @@
         },
         {
             "id": "1-1.E01",
-            "recordedAt": "2026-12-03 14:41:13",
+            "recordedAt": "2026-12-03 19:58:04",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1467,8 +1437,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1514,7 +1482,7 @@
         },
         {
             "id": "1-1.E03",
-            "recordedAt": "2026-12-03 14:41:14",
+            "recordedAt": "2026-12-03 19:58:04",
             "stage": 1,
             "wave": 1,
             "phase": "Ready",
@@ -1544,8 +1512,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1591,7 +1557,7 @@
         },
         {
             "id": "1-1.E03a",
-            "recordedAt": "2026-12-03 14:41:15",
+            "recordedAt": "2026-12-03 19:58:05",
             "stage": 1,
             "wave": 1,
             "phase": "Running",
@@ -1621,8 +1587,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1670,7 +1634,7 @@
         },
         {
             "id": "1-1.E03b",
-            "recordedAt": "2026-12-03 14:41:16",
+            "recordedAt": "2026-12-03 19:58:06",
             "stage": 1,
             "wave": 1,
             "phase": "Running",
@@ -1700,8 +1664,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1752,7 +1714,7 @@
         },
         {
             "id": "1-1.E03c",
-            "recordedAt": "2026-12-03 14:41:17",
+            "recordedAt": "2026-12-03 19:58:07",
             "stage": 1,
             "wave": 1,
             "phase": "Running",
@@ -1782,8 +1744,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1835,7 +1795,7 @@
         },
         {
             "id": "1-1.E04",
-            "recordedAt": "2026-12-03 14:41:18",
+            "recordedAt": "2026-12-03 19:58:08",
             "stage": 1,
             "wave": 1,
             "phase": "Running",
@@ -1865,8 +1825,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -1920,7 +1878,7 @@
         },
         {
             "id": "1-1.E04d",
-            "recordedAt": "2026-12-03 14:41:18",
+            "recordedAt": "2026-12-03 19:58:09",
             "stage": 1,
             "wave": 1,
             "phase": "Running",
@@ -1950,8 +1908,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2007,7 +1963,7 @@
         },
         {
             "id": "1-1.E05a",
-            "recordedAt": "2026-12-03 14:41:19",
+            "recordedAt": "2026-12-03 19:58:10",
             "stage": 1,
             "wave": 1,
             "phase": "Running",
@@ -2037,8 +1993,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2094,7 +2048,7 @@
         },
         {
             "id": "1-1.E05",
-            "recordedAt": "2026-12-03 14:41:26",
+            "recordedAt": "2026-12-03 19:58:17",
             "stage": 1,
             "wave": 1,
             "phase": "Reward",
@@ -2124,8 +2078,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2184,7 +2136,7 @@
         },
         {
             "id": "1-1.E06",
-            "recordedAt": "2026-12-03 14:41:27",
+            "recordedAt": "2026-12-03 19:58:18",
             "stage": 1,
             "wave": 1,
             "phase": "Reward",
@@ -2214,8 +2166,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2274,7 +2224,7 @@
         },
         {
             "id": "1-1.E09",
-            "recordedAt": "2026-12-03 14:41:28",
+            "recordedAt": "2026-12-03 19:58:18",
             "stage": 1,
             "wave": 1,
             "phase": "Reward",
@@ -2304,8 +2254,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2364,7 +2312,7 @@
         },
         {
             "id": "1-2",
-            "recordedAt": "2026-12-03 14:41:29",
+            "recordedAt": "2026-12-03 19:58:19",
             "stage": 1,
             "wave": 2,
             "phase": "Ready",
@@ -2394,8 +2342,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2438,7 +2384,7 @@
         },
         {
             "id": "1-2.A00",
-            "recordedAt": "2026-12-03 14:41:29",
+            "recordedAt": "2026-12-03 19:58:19",
             "stage": 1,
             "wave": 2,
             "phase": "Ready",
@@ -2468,8 +2414,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2501,7 +2445,7 @@
         },
         {
             "id": "1-2.A00a",
-            "recordedAt": "2026-12-03 14:41:30",
+            "recordedAt": "2026-12-03 19:58:20",
             "stage": 1,
             "wave": 2,
             "phase": "Ready",
@@ -2531,8 +2475,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2566,7 +2508,7 @@
         },
         {
             "id": "1-2.A00b",
-            "recordedAt": "2026-12-03 14:41:30",
+            "recordedAt": "2026-12-03 19:58:21",
             "stage": 1,
             "wave": 2,
             "phase": "Ready",
@@ -2596,8 +2538,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2631,7 +2571,7 @@
         },
         {
             "id": "1-2.A02",
-            "recordedAt": "2026-12-03 14:41:31",
+            "recordedAt": "2026-12-03 19:58:22",
             "stage": 1,
             "wave": 2,
             "phase": "Ready",
@@ -2661,8 +2601,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2696,7 +2634,7 @@
         },
         {
             "id": "1-2.A03",
-            "recordedAt": "2026-12-03 14:41:32",
+            "recordedAt": "2026-12-03 19:58:22",
             "stage": 1,
             "wave": 2,
             "phase": "Ready",
@@ -2726,8 +2664,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2761,7 +2697,7 @@
         },
         {
             "id": "1-2.A04",
-            "recordedAt": "2026-12-03 14:41:33",
+            "recordedAt": "2026-12-03 19:58:23",
             "stage": 1,
             "wave": 2,
             "phase": "Ready",
@@ -2791,8 +2727,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2826,7 +2760,7 @@
         },
         {
             "id": "1-2.A05",
-            "recordedAt": "2026-12-03 14:41:34",
+            "recordedAt": "2026-12-03 19:58:24",
             "stage": 1,
             "wave": 2,
             "phase": "Running",
@@ -2856,8 +2790,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2868,12 +2800,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -2908,13 +2838,13 @@
             "replay": {
                 "run": 0,
                 "input": 26,
-                "tick": 2237,
-                "digest": "tick 2237 stage 1 wave 2 Running core 11 coins 115 kills 3 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies 7:0@0.3,-2.4 hp 24.49 | blocks Slash 1 | robot stock Melee 0"
+                "tick": 2238,
+                "digest": "tick 2238 stage 1 wave 2 Running core 11 coins 115 kills 3 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies 7:0@0.333333343,-2.4 hp 24.49 | blocks Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-2.B01",
-            "recordedAt": "2026-12-03 14:41:35",
+            "recordedAt": "2026-12-03 19:58:25",
             "stage": 1,
             "wave": 2,
             "phase": "Running",
@@ -2944,8 +2874,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -2956,12 +2884,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -2996,20 +2922,20 @@
             "replay": {
                 "run": 0,
                 "input": 26,
-                "tick": 2237,
-                "digest": "tick 2237 stage 1 wave 2 Running core 11 coins 115 kills 3 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies 7:0@0.3,-2.4 hp 24.49 | blocks Slash 1 | robot stock Melee 0"
+                "tick": 2238,
+                "digest": "tick 2238 stage 1 wave 2 Running core 11 coins 115 kills 3 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies 7:0@0.333333343,-2.4 hp 24.49 | blocks Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-2.B02",
-            "recordedAt": "2026-12-03 14:41:41",
+            "recordedAt": "2026-12-03 19:58:32",
             "stage": 1,
             "wave": 2,
             "phase": "Reward",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3032,8 +2958,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -3044,12 +2968,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3077,6 +2999,7 @@
                 "PlayEnded",
                 "FirstKill",
                 "KillSwingEnded",
+                "Leak",
                 "WaveCleared"
             ],
             "completed": [
@@ -3089,20 +3012,20 @@
             "replay": {
                 "run": 0,
                 "input": 37,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 2 Reward core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 2 Reward core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-2.B03",
-            "recordedAt": "2026-12-03 14:41:42",
+            "recordedAt": "2026-12-03 19:58:33",
             "stage": 1,
             "wave": 2,
             "phase": "Reward",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3125,8 +3048,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -3137,12 +3058,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3170,6 +3089,7 @@
                 "PlayEnded",
                 "FirstKill",
                 "KillSwingEnded",
+                "Leak",
                 "WaveCleared"
             ],
             "completed": [
@@ -3182,20 +3102,20 @@
             "replay": {
                 "run": 0,
                 "input": 37,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 2 Reward core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 2 Reward core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3",
-            "recordedAt": "2026-12-03 14:41:42",
+            "recordedAt": "2026-12-03 19:58:34",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3222,8 +3142,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -3234,12 +3152,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3268,20 +3184,20 @@
             "replay": {
                 "run": 0,
                 "input": 38,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.A01",
-            "recordedAt": "2026-12-03 14:41:42",
+            "recordedAt": "2026-12-03 19:58:34",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3308,8 +3224,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -3320,12 +3234,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3352,20 +3264,20 @@
             "replay": {
                 "run": 0,
                 "input": 38,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.A03",
-            "recordedAt": "2026-12-03 14:41:43",
+            "recordedAt": "2026-12-03 19:58:35",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3392,8 +3304,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -3404,12 +3314,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3436,20 +3344,20 @@
             "replay": {
                 "run": 0,
                 "input": 38,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.A04",
-            "recordedAt": "2026-12-03 14:41:44",
+            "recordedAt": "2026-12-03 19:58:36",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3476,8 +3384,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -3488,12 +3394,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3522,20 +3426,20 @@
             "replay": {
                 "run": 0,
                 "input": 38,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.C01a",
-            "recordedAt": "2026-12-03 14:41:45",
+            "recordedAt": "2026-12-03 19:58:36",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3562,8 +3466,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    slash()\n",
                     "code": [
@@ -3574,12 +3476,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3614,20 +3514,20 @@
             "replay": {
                 "run": 0,
                 "input": 40,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.C04",
-            "recordedAt": "2026-12-03 14:41:46",
+            "recordedAt": "2026-12-03 19:58:37",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3654,8 +3554,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -3664,12 +3562,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3702,20 +3598,20 @@
             "replay": {
                 "run": 0,
                 "input": 41,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    pass\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    pass\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.C05",
-            "recordedAt": "2026-12-03 14:41:46",
+            "recordedAt": "2026-12-03 19:58:38",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3742,8 +3638,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    pass\n",
                     "code": []
@@ -3752,12 +3646,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3791,20 +3683,20 @@
             "replay": {
                 "run": 0,
                 "input": 41,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    pass\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    pass\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.C06",
-            "recordedAt": "2026-12-03 14:41:47",
+            "recordedAt": "2026-12-03 19:58:39",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3831,8 +3723,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        pass\n",
                     "code": [
@@ -3843,12 +3733,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3886,20 +3774,20 @@
             "replay": {
                 "run": 0,
                 "input": 42,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        pass\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        pass\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.C08",
-            "recordedAt": "2026-12-03 14:41:48",
+            "recordedAt": "2026-12-03 19:58:40",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -3926,8 +3814,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        pass\n",
                     "code": [
@@ -3938,12 +3824,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -3981,20 +3865,20 @@
             "replay": {
                 "run": 0,
                 "input": 42,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        pass\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        pass\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.C10",
-            "recordedAt": "2026-12-03 14:41:49",
+            "recordedAt": "2026-12-03 19:58:40",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4021,8 +3905,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4034,12 +3916,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4080,20 +3960,20 @@
             "replay": {
                 "run": 0,
                 "input": 43,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.D01",
-            "recordedAt": "2026-12-03 14:41:50",
+            "recordedAt": "2026-12-03 19:58:41",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4120,8 +4000,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4133,12 +4011,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4181,20 +4057,20 @@
             "replay": {
                 "run": 0,
                 "input": 43,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.D01a",
-            "recordedAt": "2026-12-03 14:41:50",
+            "recordedAt": "2026-12-03 19:58:42",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4221,8 +4097,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4234,12 +4108,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4282,20 +4154,20 @@
             "replay": {
                 "run": 0,
                 "input": 43,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.E01",
-            "recordedAt": "2026-12-03 14:41:51",
+            "recordedAt": "2026-12-03 19:58:43",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4322,8 +4194,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4335,12 +4205,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4381,20 +4249,20 @@
             "replay": {
                 "run": 0,
                 "input": 43,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.B01",
-            "recordedAt": "2026-12-03 14:41:52",
+            "recordedAt": "2026-12-03 19:58:44",
             "stage": 1,
             "wave": 3,
             "phase": "Ready",
-            "coins": 135,
-            "core": 11,
-            "kills": 7,
-            "leaks": 1,
+            "coins": 130,
+            "core": 10,
+            "kills": 6,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4421,8 +4289,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4434,12 +4300,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4481,20 +4345,20 @@
             "replay": {
                 "run": 0,
                 "input": 43,
-                "tick": 3287,
-                "digest": "tick 3287 stage 1 wave 3 Ready core 11 coins 135 kills 7 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 3499,
+                "digest": "tick 3499 stage 1 wave 3 Ready core 10 coins 130 kills 6 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-3.B03",
-            "recordedAt": "2026-12-03 14:42:00",
+            "recordedAt": "2026-12-03 19:58:50",
             "stage": 1,
             "wave": 3,
             "phase": "Reward",
-            "coins": 175,
-            "core": 11,
-            "kills": 15,
-            "leaks": 1,
+            "coins": 170,
+            "core": 10,
+            "kills": 14,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4521,8 +4385,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4534,12 +4396,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4587,20 +4447,20 @@
             "replay": {
                 "run": 0,
                 "input": 50,
-                "tick": 4480,
-                "digest": "tick 4480 stage 1 wave 3 Reward core 11 coins 175 kills 15 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "tick": 4478,
+                "digest": "tick 4478 stage 1 wave 3 Reward core 10 coins 170 kills 14 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-4",
-            "recordedAt": "2026-12-03 14:42:00",
+            "recordedAt": "2026-12-03 19:58:51",
             "stage": 1,
             "wave": 4,
             "phase": "Ready",
-            "coins": 175,
-            "core": 11,
-            "kills": 15,
-            "leaks": 1,
+            "coins": 170,
+            "core": 10,
+            "kills": 14,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4627,8 +4487,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4640,12 +4498,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4680,20 +4536,20 @@
             "replay": {
                 "run": 0,
                 "input": 51,
-                "tick": 4480,
-                "digest": "tick 4480 stage 1 wave 4 Ready core 11 coins 175 kills 15 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "tick": 4478,
+                "digest": "tick 4478 stage 1 wave 4 Ready core 10 coins 170 kills 14 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-4.A02",
-            "recordedAt": "2026-12-03 14:42:00",
+            "recordedAt": "2026-12-03 19:58:51",
             "stage": 1,
             "wave": 4,
             "phase": "Ready",
-            "coins": 175,
-            "core": 11,
-            "kills": 15,
-            "leaks": 1,
+            "coins": 170,
+            "core": 10,
+            "kills": 14,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4720,8 +4576,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4733,12 +4587,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4766,20 +4618,20 @@
             "replay": {
                 "run": 0,
                 "input": 51,
-                "tick": 4480,
-                "digest": "tick 4480 stage 1 wave 4 Ready core 11 coins 175 kills 15 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "tick": 4478,
+                "digest": "tick 4478 stage 1 wave 4 Ready core 10 coins 170 kills 14 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-4.A03",
-            "recordedAt": "2026-12-03 14:42:01",
+            "recordedAt": "2026-12-03 19:58:52",
             "stage": 1,
             "wave": 4,
             "phase": "Ready",
-            "coins": 175,
-            "core": 11,
-            "kills": 15,
-            "leaks": 1,
+            "coins": 170,
+            "core": 10,
+            "kills": 14,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4806,8 +4658,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4819,12 +4669,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4852,20 +4700,20 @@
             "replay": {
                 "run": 0,
                 "input": 51,
-                "tick": 4480,
-                "digest": "tick 4480 stage 1 wave 4 Ready core 11 coins 175 kills 15 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "tick": 4478,
+                "digest": "tick 4478 stage 1 wave 4 Ready core 10 coins 170 kills 14 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-4.A04",
-            "recordedAt": "2026-12-03 14:42:02",
+            "recordedAt": "2026-12-03 19:58:52",
             "stage": 1,
             "wave": 4,
             "phase": "Ready",
-            "coins": 175,
-            "core": 11,
-            "kills": 15,
-            "leaks": 1,
+            "coins": 170,
+            "core": 10,
+            "kills": 14,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4892,8 +4740,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4905,12 +4751,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -4938,20 +4782,20 @@
             "replay": {
                 "run": 0,
                 "input": 51,
-                "tick": 4480,
-                "digest": "tick 4480 stage 1 wave 4 Ready core 11 coins 175 kills 15 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "tick": 4478,
+                "digest": "tick 4478 stage 1 wave 4 Ready core 10 coins 170 kills 14 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-4.B01",
-            "recordedAt": "2026-12-03 14:42:03",
+            "recordedAt": "2026-12-03 19:58:53",
             "stage": 1,
             "wave": 4,
             "phase": "Ready",
-            "coins": 175,
-            "core": 11,
-            "kills": 15,
-            "leaks": 1,
+            "coins": 170,
+            "core": 10,
+            "kills": 14,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -4978,8 +4822,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -4991,12 +4833,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5024,20 +4864,20 @@
             "replay": {
                 "run": 0,
                 "input": 51,
-                "tick": 4480,
-                "digest": "tick 4480 stage 1 wave 4 Ready core 11 coins 175 kills 15 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "tick": 4478,
+                "digest": "tick 4478 stage 1 wave 4 Ready core 10 coins 170 kills 14 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-4.B03",
-            "recordedAt": "2026-12-03 14:42:08",
+            "recordedAt": "2026-12-03 19:58:59",
             "stage": 1,
             "wave": 4,
             "phase": "Reward",
-            "coins": 215,
-            "core": 11,
-            "kills": 23,
-            "leaks": 1,
+            "coins": 210,
+            "core": 10,
+            "kills": 22,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5064,8 +4904,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5077,12 +4915,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5093,12 +4929,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5136,21 +4970,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 60,
-                "tick": 5241,
-                "digest": "tick 5241 stage 1 wave 4 Reward core 11 coins 215 kills 23 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "input": 61,
+                "tick": 5286,
+                "digest": "tick 5286 stage 1 wave 4 Reward core 10 coins 210 kills 22 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-4.B04",
-            "recordedAt": "2026-12-03 14:42:09",
+            "recordedAt": "2026-12-03 19:59:00",
             "stage": 1,
             "wave": 4,
             "phase": "Reward",
-            "coins": 215,
-            "core": 11,
-            "kills": 23,
-            "leaks": 1,
+            "coins": 210,
+            "core": 10,
+            "kills": 22,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5177,8 +5011,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5190,12 +5022,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5206,12 +5036,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5249,21 +5077,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 60,
-                "tick": 5241,
-                "digest": "tick 5241 stage 1 wave 4 Reward core 11 coins 215 kills 23 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "input": 61,
+                "tick": 5286,
+                "digest": "tick 5286 stage 1 wave 4 Reward core 10 coins 210 kills 22 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-5",
-            "recordedAt": "2026-12-03 14:42:10",
+            "recordedAt": "2026-12-03 19:59:01",
             "stage": 1,
             "wave": 5,
             "phase": "Ready",
-            "coins": 215,
-            "core": 11,
-            "kills": 23,
-            "leaks": 1,
+            "coins": 210,
+            "core": 10,
+            "kills": 22,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5290,8 +5118,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5303,12 +5129,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5319,12 +5143,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5354,21 +5176,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 61,
-                "tick": 5241,
-                "digest": "tick 5241 stage 1 wave 5 Ready core 11 coins 215 kills 23 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "input": 62,
+                "tick": 5286,
+                "digest": "tick 5286 stage 1 wave 5 Ready core 10 coins 210 kills 22 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-5.A02",
-            "recordedAt": "2026-12-03 14:42:10",
+            "recordedAt": "2026-12-03 19:59:01",
             "stage": 1,
             "wave": 5,
             "phase": "Ready",
-            "coins": 215,
-            "core": 11,
-            "kills": 23,
-            "leaks": 1,
+            "coins": 210,
+            "core": 10,
+            "kills": 22,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5395,8 +5217,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5408,12 +5228,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5424,12 +5242,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5458,21 +5274,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 61,
-                "tick": 5241,
-                "digest": "tick 5241 stage 1 wave 5 Ready core 11 coins 215 kills 23 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "input": 62,
+                "tick": 5286,
+                "digest": "tick 5286 stage 1 wave 5 Ready core 10 coins 210 kills 22 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-5.A03",
-            "recordedAt": "2026-12-03 14:42:11",
+            "recordedAt": "2026-12-03 19:59:01",
             "stage": 1,
             "wave": 5,
             "phase": "Ready",
-            "coins": 215,
-            "core": 11,
-            "kills": 23,
-            "leaks": 1,
+            "coins": 210,
+            "core": 10,
+            "kills": 22,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5499,8 +5315,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5512,12 +5326,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5528,12 +5340,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5562,21 +5372,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 61,
-                "tick": 5241,
-                "digest": "tick 5241 stage 1 wave 5 Ready core 11 coins 215 kills 23 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "input": 62,
+                "tick": 5286,
+                "digest": "tick 5286 stage 1 wave 5 Ready core 10 coins 210 kills 22 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-5.A04",
-            "recordedAt": "2026-12-03 14:42:11",
+            "recordedAt": "2026-12-03 19:59:02",
             "stage": 1,
             "wave": 5,
             "phase": "Ready",
-            "coins": 215,
-            "core": 11,
-            "kills": 23,
-            "leaks": 1,
+            "coins": 210,
+            "core": 10,
+            "kills": 22,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5603,8 +5413,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5616,12 +5424,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5632,12 +5438,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5666,21 +5470,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 61,
-                "tick": 5241,
-                "digest": "tick 5241 stage 1 wave 5 Ready core 11 coins 215 kills 23 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "input": 62,
+                "tick": 5286,
+                "digest": "tick 5286 stage 1 wave 5 Ready core 10 coins 210 kills 22 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-5.B01",
-            "recordedAt": "2026-12-03 14:42:12",
+            "recordedAt": "2026-12-03 19:59:03",
             "stage": 1,
             "wave": 5,
             "phase": "Ready",
-            "coins": 215,
-            "core": 11,
-            "kills": 23,
-            "leaks": 1,
+            "coins": 210,
+            "core": 10,
+            "kills": 22,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5707,8 +5511,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5720,12 +5522,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5736,12 +5536,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5770,21 +5568,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 61,
-                "tick": 5241,
-                "digest": "tick 5241 stage 1 wave 5 Ready core 11 coins 215 kills 23 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
+                "input": 62,
+                "tick": 5286,
+                "digest": "tick 5286 stage 1 wave 5 Ready core 10 coins 210 kills 22 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 1"
             }
         },
         {
             "id": "1-5.B02",
-            "recordedAt": "2026-12-03 14:42:34",
+            "recordedAt": "2026-12-03 19:59:23",
             "stage": 1,
             "wave": 5,
             "phase": "Reward",
-            "coins": 250,
-            "core": 11,
-            "kills": 30,
-            "leaks": 1,
+            "coins": 245,
+            "core": 10,
+            "kills": 29,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5811,8 +5609,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5824,12 +5620,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5840,12 +5634,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5857,12 +5649,10 @@
                     "id": 28,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 15.69999885559082,
-                    "y": 0.8999996185302734,
+                    "x": 3.1000003814697267,
+                    "y": -4.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5901,21 +5691,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 76,
-                "tick": 8545,
-                "digest": "tick 8545 stage 1 wave 5 Reward core 11 coins 250 kills 30 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n, 28:0@15.6999989,0.8999996 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "input": 81,
+                "tick": 8110,
+                "digest": "tick 8110 stage 1 wave 5 Reward core 10 coins 245 kills 29 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n, 28:0@3.10000038,-4.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-5.B03",
-            "recordedAt": "2026-12-03 14:42:35",
+            "recordedAt": "2026-12-03 19:59:23",
             "stage": 1,
             "wave": 5,
             "phase": "Reward",
-            "coins": 250,
-            "core": 11,
-            "kills": 30,
-            "leaks": 1,
+            "coins": 245,
+            "core": 10,
+            "kills": 29,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -5942,8 +5732,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -5955,12 +5743,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -5971,12 +5757,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -5988,12 +5772,10 @@
                     "id": 28,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 15.69999885559082,
-                    "y": 0.8999996185302734,
+                    "x": 3.1000003814697267,
+                    "y": -4.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -6032,21 +5814,21 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 76,
-                "tick": 8545,
-                "digest": "tick 8545 stage 1 wave 5 Reward core 11 coins 250 kills 30 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n, 28:0@15.6999989,0.8999996 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "input": 81,
+                "tick": 8110,
+                "digest": "tick 8110 stage 1 wave 5 Reward core 10 coins 245 kills 29 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n, 28:0@3.10000038,-4.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         },
         {
             "id": "1-5.B04",
-            "recordedAt": "2026-12-03 14:42:36",
+            "recordedAt": "2026-12-03 19:59:24",
             "stage": 1,
             "wave": 5,
             "phase": "Reward",
-            "coins": 250,
-            "core": 11,
-            "kills": 30,
-            "leaks": 1,
+            "coins": 245,
+            "core": 10,
+            "kills": 29,
+            "leaks": 2,
             "enemies": 0,
             "inventory": [
                 {
@@ -6073,8 +5855,6 @@
                     "y": 0.2199999988079071,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "robot_1",
                     "source": "def robot_1():\n    while True:\n        slash()\n",
                     "code": [
@@ -6086,12 +5866,10 @@
                     "id": 6,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "practice",
                     "source": "def practice():\n    slash()\n",
                     "code": [
@@ -6102,12 +5880,10 @@
                     "id": 19,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -6119,12 +5895,10 @@
                     "id": 28,
                     "definition": 0,
                     "role": "Melee",
-                    "x": 15.69999885559082,
-                    "y": 0.8999996185302734,
+                    "x": 3.1000003814697267,
+                    "y": -4.5,
                     "level": 1,
                     "upgradeCostPaid": 0,
-                    "hasHealth": true,
-                    "health": 100.0,
                     "name": "loop_practice",
                     "source": "def loop_practice():\n    while True:\n        slash()\n",
                     "code": [
@@ -6163,9 +5937,9 @@
             ],
             "replay": {
                 "run": 0,
-                "input": 76,
-                "tick": 8545,
-                "digest": "tick 8545 stage 1 wave 5 Reward core 11 coins 250 kills 30 leaks 1 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@10.6999989,1.89999962 L1 def practice():\n    slash()\n, 19:0@7.699999,1.89999962 L1 def loop_practice():\n    while True:\n        slash()\n, 28:0@15.6999989,0.8999996 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
+                "input": 81,
+                "tick": 8110,
+                "digest": "tick 8110 stage 1 wave 5 Reward core 10 coins 245 kills 29 leaks 2 | robots 1:0@2.18,0.22 L1 def robot_1():\n    while True:\n        slash()\n, 6:0@7.10000038,1.5 L1 def practice():\n    slash()\n, 19:0@10.1,1.5 L1 def loop_practice():\n    while True:\n        slash()\n, 28:0@3.10000038,-4.5 L1 def loop_practice():\n    while True:\n        slash()\n | enemies  | blocks While 1, Slash 1 | robot stock Melee 0"
             }
         }
     ],
@@ -6323,7 +6097,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 650,
+                    "tick": 652,
                     "kind": "invoke",
                     "name": "",
                     "id": 1,
@@ -6335,7 +6109,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 795,
+                    "tick": 796,
                     "kind": "invoke",
                     "name": "",
                     "id": 1,
@@ -6347,7 +6121,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 939,
+                    "tick": 940,
                     "kind": "invoke",
                     "name": "",
                     "id": 1,
@@ -6359,7 +6133,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 1084,
+                    "tick": 1086,
                     "kind": "invoke",
                     "name": "",
                     "id": 1,
@@ -6389,8 +6163,8 @@
                     "id": 0,
                     "index": 0,
                     "count": 0,
-                    "x": 10.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 7.100000381469727,
+                    "y": 1.5,
                     "code": [],
                     "kinds": []
                 },
@@ -6535,7 +6309,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 2381,
+                    "tick": 2382,
                     "kind": "invoke",
                     "name": "",
                     "id": 1,
@@ -6547,7 +6321,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 2381,
+                    "tick": 2382,
                     "kind": "pause",
                     "name": "",
                     "id": 0,
@@ -6559,10 +6333,22 @@
                     "kinds": []
                 },
                 {
-                    "tick": 2381,
+                    "tick": 2382,
                     "kind": "pause",
                     "name": "",
                     "id": 0,
+                    "index": 0,
+                    "count": 0,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "code": [],
+                    "kinds": []
+                },
+                {
+                    "tick": 2454,
+                    "kind": "invoke",
+                    "name": "",
+                    "id": 6,
                     "index": 0,
                     "count": 0,
                     "x": 0.0,
@@ -6583,6 +6369,18 @@
                     "kinds": []
                 },
                 {
+                    "tick": 2598,
+                    "kind": "invoke",
+                    "name": "",
+                    "id": 6,
+                    "index": 0,
+                    "count": 0,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "code": [],
+                    "kinds": []
+                },
+                {
                     "tick": 2671,
                     "kind": "invoke",
                     "name": "",
@@ -6595,7 +6393,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 2671,
+                    "tick": 2742,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6619,7 +6417,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 2815,
+                    "tick": 2887,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6631,7 +6429,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 2958,
+                    "tick": 3031,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6643,31 +6441,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3103,
-                    "kind": "invoke",
-                    "name": "",
-                    "id": 6,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3247,
-                    "kind": "invoke",
-                    "name": "",
-                    "id": 6,
-                    "index": 0,
-                    "count": 0,
-                    "x": 0.0,
-                    "y": 0.0,
-                    "code": [],
-                    "kinds": []
-                },
-                {
-                    "tick": 3287,
+                    "tick": 3499,
                     "kind": "claim",
                     "name": "",
                     "id": 0,
@@ -6679,7 +6453,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3287,
+                    "tick": 3499,
                     "kind": "program",
                     "name": "robot_1",
                     "id": 1,
@@ -6693,7 +6467,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3287,
+                    "tick": 3499,
                     "kind": "program",
                     "name": "robot_1",
                     "id": 1,
@@ -6707,7 +6481,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3287,
+                    "tick": 3499,
                     "kind": "program",
                     "name": "robot_1",
                     "id": 1,
@@ -6719,7 +6493,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3287,
+                    "tick": 3499,
                     "kind": "program",
                     "name": "robot_1",
                     "id": 1,
@@ -6733,7 +6507,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3287,
+                    "tick": 3499,
                     "kind": "program",
                     "name": "robot_1",
                     "id": 1,
@@ -6748,7 +6522,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3287,
+                    "tick": 3499,
                     "kind": "start",
                     "name": "",
                     "id": 0,
@@ -6760,7 +6534,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3719,
+                    "tick": 3716,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6772,7 +6546,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 3863,
+                    "tick": 3860,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6784,7 +6558,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4008,
+                    "tick": 4004,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6796,7 +6570,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4152,
+                    "tick": 4149,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6808,7 +6582,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4295,
+                    "tick": 4294,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6820,7 +6594,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4440,
+                    "tick": 4438,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6832,7 +6606,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4480,
+                    "tick": 4478,
                     "kind": "claim",
                     "name": "",
                     "id": 0,
@@ -6844,19 +6618,19 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4480,
+                    "tick": 4478,
                     "kind": "place",
                     "name": "",
                     "id": 0,
                     "index": 0,
                     "count": 0,
-                    "x": 7.69999885559082,
-                    "y": 1.8999996185302735,
+                    "x": 10.100000381469727,
+                    "y": 1.5,
                     "code": [],
                     "kinds": []
                 },
                 {
-                    "tick": 4480,
+                    "tick": 4478,
                     "kind": "program",
                     "name": "robot_19",
                     "id": 19,
@@ -6868,7 +6642,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4480,
+                    "tick": 4478,
                     "kind": "program",
                     "name": "robot_19",
                     "id": 19,
@@ -6880,7 +6654,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4480,
+                    "tick": 4478,
                     "kind": "program",
                     "name": "loop_practice",
                     "id": 19,
@@ -6895,7 +6669,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4480,
+                    "tick": 4478,
                     "kind": "program",
                     "name": "loop_practice",
                     "id": 19,
@@ -6910,7 +6684,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4480,
+                    "tick": 4478,
                     "kind": "start",
                     "name": "",
                     "id": 0,
@@ -6922,7 +6696,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 4912,
+                    "tick": 4695,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6934,7 +6708,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5056,
+                    "tick": 4840,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6946,7 +6720,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5201,
+                    "tick": 4985,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -6958,7 +6732,19 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5241,
+                    "tick": 5130,
+                    "kind": "invoke",
+                    "name": "",
+                    "id": 6,
+                    "index": 0,
+                    "count": 0,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "code": [],
+                    "kinds": []
+                },
+                {
+                    "tick": 5286,
                     "kind": "claim",
                     "name": "",
                     "id": 0,
@@ -6970,19 +6756,19 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5241,
+                    "tick": 5286,
                     "kind": "place",
                     "name": "",
                     "id": 0,
                     "index": 0,
                     "count": 0,
-                    "x": 15.69999885559082,
-                    "y": 0.8999996185302734,
+                    "x": 3.1000003814697267,
+                    "y": -4.5,
                     "code": [],
                     "kinds": []
                 },
                 {
-                    "tick": 5241,
+                    "tick": 5286,
                     "kind": "program",
                     "name": "robot_28",
                     "id": 28,
@@ -6994,7 +6780,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5241,
+                    "tick": 5286,
                     "kind": "program",
                     "name": "robot_28",
                     "id": 28,
@@ -7006,7 +6792,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5241,
+                    "tick": 5286,
                     "kind": "program",
                     "name": "loop_practice",
                     "id": 28,
@@ -7021,7 +6807,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5241,
+                    "tick": 5286,
                     "kind": "program",
                     "name": "loop_practice",
                     "id": 28,
@@ -7036,7 +6822,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5241,
+                    "tick": 5286,
                     "kind": "start",
                     "name": "",
                     "id": 0,
@@ -7048,7 +6834,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 5748,
+                    "tick": 5502,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -7060,7 +6846,55 @@
                     "kinds": []
                 },
                 {
-                    "tick": 6242,
+                    "tick": 5647,
+                    "kind": "invoke",
+                    "name": "",
+                    "id": 6,
+                    "index": 0,
+                    "count": 0,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "code": [],
+                    "kinds": []
+                },
+                {
+                    "tick": 5792,
+                    "kind": "invoke",
+                    "name": "",
+                    "id": 6,
+                    "index": 0,
+                    "count": 0,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "code": [],
+                    "kinds": []
+                },
+                {
+                    "tick": 5936,
+                    "kind": "invoke",
+                    "name": "",
+                    "id": 6,
+                    "index": 0,
+                    "count": 0,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "code": [],
+                    "kinds": []
+                },
+                {
+                    "tick": 6079,
+                    "kind": "invoke",
+                    "name": "",
+                    "id": 6,
+                    "index": 0,
+                    "count": 0,
+                    "x": 0.0,
+                    "y": 0.0,
+                    "code": [],
+                    "kinds": []
+                },
+                {
+                    "tick": 6121,
                     "kind": "pause",
                     "name": "",
                     "id": 0,
@@ -7072,7 +6906,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 6242,
+                    "tick": 6121,
                     "kind": "pause",
                     "name": "",
                     "id": 0,
@@ -7084,7 +6918,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 7465,
+                    "tick": 6642,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -7096,7 +6930,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 7609,
+                    "tick": 6787,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -7108,7 +6942,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 7753,
+                    "tick": 6932,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -7120,7 +6954,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 7898,
+                    "tick": 7077,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -7132,7 +6966,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 8042,
+                    "tick": 7222,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,
@@ -7144,7 +6978,7 @@
                     "kinds": []
                 },
                 {
-                    "tick": 8187,
+                    "tick": 7366,
                     "kind": "invoke",
                     "name": "",
                     "id": 6,

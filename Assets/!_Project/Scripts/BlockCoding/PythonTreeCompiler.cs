@@ -47,7 +47,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.Distance: case BlockKind.Hp:
                 case BlockKind.MyAttackRange: case BlockKind.MyPos: case BlockKind.Arithmetic:
                 case BlockKind.EnemyTypeOf: case BlockKind.EnemyTypeName: case BlockKind.GetEnemies: case BlockKind.Shield:
-                case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.MyHp: case BlockKind.Left: case BlockKind.Right:
+                case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.Left: case BlockKind.Right:
                 case BlockKind.EmptyList: case BlockKind.DictLiteral: case BlockKind.Pop: case BlockKind.Len: case BlockKind.Index:
                 case BlockKind.GetRobots: case BlockKind.Role: case BlockKind.RobotRoleName: case BlockKind.WeakPoint:
                     return BlockSlotKind.Value;
@@ -395,7 +395,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Number:
                     return NormalizeNumber(block.Value).Contains(".") ? ValueType.Float : ValueType.Integer;
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.Distance: case BlockKind.Hp:
-                case BlockKind.MyAttackRange: case BlockKind.Shield: case BlockKind.MyHp: return ValueType.Float;
+                case BlockKind.MyAttackRange: case BlockKind.Shield: return ValueType.Float;
                 case BlockKind.Size: case BlockKind.Len: return ValueType.Integer;
                 case BlockKind.Front: case BlockKind.Top: case BlockKind.Left: case BlockKind.Right: case BlockKind.WeakPoint: return ValueType.Enemy;
                 case BlockKind.GetEnemies: return ValueType.EnemyList;
@@ -451,7 +451,6 @@ namespace CodingGame.BlockCoding
                 case BlockKind.PositionX: return "get_pos_x()";
                 case BlockKind.PositionY: return "get_pos_y()";
                 case BlockKind.MyAttackRange: return "my_attack_range()";
-                case BlockKind.MyHp: return "my_hp()";
                 case BlockKind.MyPos: return "get_my_pos()";
                 case BlockKind.NearestEnemy: return "get_nearest_enemy()";
                 case BlockKind.GetEnemies: return "get_enemies()";
@@ -479,7 +478,7 @@ namespace CodingGame.BlockCoding
                     TypeOf(block, variables);
                     return NormalizeIdentifier(block.Value);
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.MyAttackRange: case BlockKind.MyPos: case BlockKind.NearestEnemy:
-                case BlockKind.MyHp: case BlockKind.GetEnemies: case BlockKind.True: case BlockKind.False: case BlockKind.Slash:
+                case BlockKind.GetEnemies: case BlockKind.True: case BlockKind.False: case BlockKind.Slash:
                 case BlockKind.GetRobots: case BlockKind.EmptyList:
                     break;
                 case BlockKind.DictLiteral:
@@ -531,7 +530,7 @@ namespace CodingGame.BlockCoding
                     Require(block.Arguments[1], variables, ValueType.Vector2, "distance에는 위치(Vector2)가 필요합니다. 예: enemy.distance(get_my_pos())");
                     break;
                 case BlockKind.Hp:
-                    Require(block.Arguments[0], variables, ValueType.Enemy | ValueType.Robot, "hp는 적이나 로봇에서만 읽을 수 있습니다.");
+                    Require(block.Arguments[0], variables, ValueType.Enemy, "hp는 Enemy 객체에서만 읽을 수 있습니다. 예: enemy.hp");
                     break;
                 case BlockKind.Shield:
                     Require(block.Arguments[0], variables, ValueType.Enemy, "shield는 Enemy 객체에서만 읽을 수 있습니다. 예: enemy.shield");
