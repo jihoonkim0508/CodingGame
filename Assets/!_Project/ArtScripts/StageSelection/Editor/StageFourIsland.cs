@@ -53,7 +53,7 @@ namespace CodingGame.Art.StageSelection.Editor
 
             SaveEffects(island);
             var cards=Object.FindFirstObjectByType<StageCardsView>(FindObjectsInactive.Include);
-            var card=Copy(cards,"cards","Stage 4 card","root","button","accent","number","title","state","goal");
+            var card=Copy(cards,"cards","Stage 4 card","root","button","accent","number","title","state"); // no goal line since 5744eb60
             Text(card,"number","STAGE 04");Text(card,"title",title);
             Copy(Object.FindFirstObjectByType<StageLocksView>(FindObjectsInactive.Include),"badges","Stage 4 lock","root","group","glow","icon");
 
