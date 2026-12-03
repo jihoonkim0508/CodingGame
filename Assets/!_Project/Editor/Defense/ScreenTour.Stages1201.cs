@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CodingGame.Defense.Editor
 {
     // The 2026-12-01 stage rework as a first-time player meets it: the first screen of each new or changed lesson (3-6 without
-    // the utility robot, stage 4's 4-1 ... 4-10) and the step where its new piece is built, jumped to through the play cache
+    // the utility robot, stage 4's 4-1 ... 4-10) and the step where its new piece is built, jumped to through the wave table
     // (DevTest.JumpTutorial; a jump does not reopen the team board's editor, so 4-5 is shot at B01, its 편집), and a reward
     // screen with nothing handed out (2-1, its robots looping their own action). TestResults/Editor/stages1201/NN_*.png,
     // 1920x1080. Batchmode without -nographics:
@@ -40,19 +40,6 @@ namespace CodingGame.Defense.Editor
                 Debug.Log($"[Stages1201] {stage}-{wave} {step}: {DevTest.LastJump}, editor {(DevTest.Battle.CodeEditor.IsOpen ? "open" : "shut")}, robots {DevTest.Sim.Robots.Count}");
                 yield return Shot($"{stage}-{wave}_{step}");
             }
-            // The F1 jump with no recording of the line (DevTest.RestoreTutorialWork): 4-5 D07 with the board, the tank and B.
-            DevTest.CacheFolder = "TestResults/Editor/NoPlayCache";
-            DevTest.PlayDefense(4, 5, true, new DefenseTestOptions { tutorial = true, tutorialInput = true });
-            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
-            yield return Seconds(1);
-            DevTest.JumpTutorial(4, 5, System.Array.FindIndex(DevTest.Sequence(4, 5).steps, s => s.stepId == "D07"));
-            yield return Seconds(5);
-            DevTest.Battle.Tutorial.EditorFinishTyping();
-            yield return Seconds(.5);
-            Debug.Log($"[Stages1201] 4-5 D07 no cache: {DevTest.LastJump}, board '{DevTest.Sim.Board.Source.Trim().Replace("\n", "; ")}', robots " +
-                string.Join(",", TutorialWatcher.OrderedRobots(DevTest.Sim).Select(r => r.Spec.role)) + $", status '{DevTest.Battle.StatusMessage}'");
-            yield return Shot("4-5_D07_nocache");
-            DevTest.CacheFolder = null;
             DevTest.PlayDefense(2, 1, true, Sandbox);
             yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
             yield return Seconds(1);

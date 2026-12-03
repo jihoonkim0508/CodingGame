@@ -91,19 +91,16 @@ static class FunctionCheck
         blocks[2].Arguments.Add(new CodeBlock(BlockKind.Number, "420")); blocks[2].Arguments.Add(new CodeBlock(BlockKind.Number, "-180"));
         Assert(PythonTreeCompiler.Compile("robot_1", blocks) == called, "a card's place does not change the code");
         Assert(DefenseProgression.Used(blocks).SequenceEqual(new[] { BlockKind.Wait, BlockKind.Number, BlockKind.Slash }), "def, call and a card's place take nothing from the inventory");
-        var back = PlayLog.Unflatten(PlayLog.Flatten(blocks));
-        Assert(back.Count == 3 && back[2].Kind == BlockKind.Def && back[2].Value == "helper" && back[2].Body.Single().Kind == BlockKind.Slash &&
-            back[2].Arguments.Select(a => a.Value).SequenceEqual(new[] { "420", "-180" }) && back[0].Kind == BlockKind.Call && back[0].Value == "helper", "functions survive the play log");
         var sim = Make();
         var saved = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 6, damage = 20, interval = .1f }, (int)RobotRole.Melee, new Vector2(-9, 2), out _);
         sim.ApplyProgram(saved.Id, "robot_1", blocks); sim.Start();
-        var restored = PlayLog.Load(PlayLog.Save(sim.Checkpoint), sim.Setup).Robots.Single();
-        Assert(PythonTreeCompiler.Compile(restored.Name, restored.Code) == called && restored.Code[2].Arguments.Count == 2, "a wave's save carries the functions");
-        // A save from before functions: one flat list with no def in it.
-        var old = PlayLog.Unflatten(new[] { "While 0 1 0", "Slash 0 0 0" });
-        sim = Make(); saved = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 6, damage = 20, interval = .1f }, (int)RobotRole.Melee, new Vector2(-9, 2), out _);
-        sim.ApplyProgram(saved.Id, "robot_1", old);
-        Assert(saved.Program.Source == "def robot_1():\n    while True:\n        slash()\n", "an old save loads as before");
+        var restored = sim.Checkpoint.Robots.Single();
+        Assert(PythonTreeCompiler.Compile(restored.Name, restored.Code) == called && restored.Code[2].Arguments.Count == 2, "a wave's checkpoint carries the functions");
+        // The wave table's row (WaveSetup.From): the code as text, read back by the jump to the same program.
+        var row = WaveSetup.From(sim.Checkpoint).robots.Single();
+        var back = PythonTreeParser.Parse(row.code, out string name);
+        Assert(row.role == "Melee" && row.x == -9 && row.y == 2 && row.level == 1 && name == "robot_1" && PythonTreeCompiler.Compile(name, back) == called,
+            "a wave table row carries the robot and its functions: " + row.code);
 
         // A lesson's answer is compared with the robot's own function.
         robot = Play("def robot_1():\n    slash()\n" + Helper + "    wait(1)\n", 1);

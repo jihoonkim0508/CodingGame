@@ -153,7 +153,6 @@ static class Check
         MoveCheck.Run();
         TankCheck.Run();
         AuditCheck.Run();
-        PlayLogCheck.Run();
         GameDataCheck.Run();
         BalanceCheck.Run();
         RoleCheck.Run();

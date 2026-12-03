@@ -401,31 +401,41 @@ namespace CodingGame.Defense
         // after it then play in order up to the one asked for.
         string jumpSequence; int jumpStep; bool jumping;
         public void JumpWhenBegun(string sequenceId, int step) { jumpSequence = sequenceId; jumpStep = step; }
-        // A jump replayed from the play cache (DefenseBattle.DeveloperJump): the lesson at the step as the recorded play left
-        // it, on the replayed session (sequence null: a wave's start, whose lesson then begins by itself). The watcher takes the
-        // replayed state as already seen, so its signals do not come again.
-        public void JumpFromCache(TutorialSequence sequence, int step, PlayStep mark)
+        // A developer jump built from the wave table (DefenseBattle.DeveloperJump, DeveloperLoadCache), on its new session: the
+        // wave's lessons count as begun, so none starts over the robots the table placed (sequence null: none shown, 캐싱
+        // 불러오기). A battle the jump has started runs headless, each robot called again once its code has ended with an enemy
+        // in reach (the ideal play's 실행), until the trigger of the line or of the last line before it with one has come (or
+        // the wave is over); then the line opens.
+        public void JumpFromTable(TutorialSequence sequence, int step)
         {
             if (!initialized) return;
             Finish(); session = battle.Simulation; jumpSequence = null; jumping = false;
-            launched.Clear(); launched.UnionWith(mark.launched ?? new string[0]); rejected.Clear(); duplicateEntries.Clear(); visitedText.Clear();
-            completedStep.Clear(); completedStep.UnionWith(mark.completed ?? new string[0]);
+            launched.Clear(); launched.UnionWith(sequences.Where(q => q && q.stage == battle.Stage && q.wave == session.WaveIndex + 1).Select(q => q.sequenceId));
+            rejected.Clear(); duplicateEntries.Clear(); visitedText.Clear(); completedStep.Clear();
             signals.Clear(); signalAt.Clear(); signalWave = session.WaveIndex;
-            foreach (var signal in mark.signals ?? new string[0]) Remember(signal);
             watcher.Poll(session);
             if (!sequence) return;
+            if (session.Phase == BattlePhase.Running)
+            {
+                Remember(TutorialSignals.BattleStarted);
+                string wait = sequence.steps.Take(step + 1).Select(s => s.trigger).LastOrDefault(t => !string.IsNullOrWhiteSpace(t));
+                for (int tick = 0; wait != null && !signals.Contains(wait) && session.Phase == BattlePhase.Running && tick < 60 * 900; tick++)
+                {
+                    session.Advance(DefenseSimulation.TickDuration);
+                    foreach (var bot in session.Robots.ToArray())
+                        if (session.CanInvoke(bot.Id) && session.Enemies.Any(e => e.Active && System.Numerics.Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range))
+                            session.Invoke(bot.Id);
+                    foreach (var signal in watcher.Poll(session)) Remember(signal);
+                }
+            }
             active = sequence; shownText = null;
             Enter(step);
         }
-        // What a recorded wave start keeps of the lesson: the steps done in the lesson under way and the lessons begun.
-        public string[][] CacheState() => new[] { completedStep.ToArray(), launched.ToArray() };
 
         // Makes step index the progress step: applies its entry effects, then shows it unless it waits for a trigger.
         void Enter(int index)
         {
             if (index >= active.steps.Length) { Finish(); return; }
-            // The play cache's mark, before the step's own entry effects: a cached jump replays to here and lets Enter do them.
-            battle.MarkTutorialStep(active.sequenceId + "." + active.steps[index].stepId, signals, completedStep, launched);
             progressStep = viewedStep = index; viewedText = 0; stepEntered = GameClock.Now; guideDismissed = false;
             targetsSeen = false; targetsLostAt = -1;
             if (pointer) pointer.Hide();

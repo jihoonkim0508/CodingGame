@@ -82,15 +82,11 @@ namespace CodingGame.Defense
         // A knocked-down robot cools down until it is up (KnockDown).
         public bool CoolingDown(RobotState bot) => Time + .000001 < bot.NextAction || bot.Down(Time);
         public bool CanInvoke(int robotId) => Phase == BattlePhase.Running && FindRobot(robotId) is { Program: DefenseProgram p } bot && !p.IsEmpty && !p.Running && p.Fault == null && !CoolingDown(bot);
-        public bool Invoke(int robotId) { if (!CanInvoke(robotId) || !FindRobot(robotId).Program.Invoke()) return false; Log("invoke", robotId); return true; }
-        // Every input from outside, by tick from the session's start (PlayLog: the F1 dialogue jump replays them).
-        public readonly List<PlayInput> Inputs = new List<PlayInput>();
+        public bool Invoke(int robotId) { if (!CanInvoke(robotId) || !FindRobot(robotId).Program.Invoke()) return false; return true; }
         public long Ticks { get; private set; }
-        PlayInput Log(string kind, int id = 0, int index = 0, int count = 0)
-        { var input = new PlayInput { tick = Ticks, kind = kind, id = id, index = index, count = count }; Inputs.Add(input); return input; }
         // The robot's function runs as `for i in range(5): f()` per wave; once loops unlock it runs once, so the player writes the loop.
-        public void GrantRobot(RobotRole role, int count) { AddRobots(role, count); Log("robot", 0, (int)role, count); }
-        public void GrantBlock(BlockKind kind, int count) { AddBlocks(kind, count); Log("block", 0, (int)kind, count); }
+        public void GrantRobot(RobotRole role, int count) { AddRobots(role, count); }
+        public void GrantBlock(BlockKind kind, int count) { AddBlocks(kind, count); }
         void AddRobots(RobotRole role, int count)
         {
             if (!Enum.IsDefined(typeof(RobotRole), role) || count < 1) throw new ArgumentException("아이템 종류와 양수 수량을 확인하세요.");
@@ -230,7 +226,7 @@ namespace CodingGame.Defense
             Setup.Stage++; WaveIndex = 0;
             if (Setup.CampaignWaves != null) Setup.Waves = Setup.CampaignWaves[Setup.Stage-1]; BaseHealth = Setup.BaseHealth;
             nextWave = null;
-            PrepareWave(); ResetPrograms(); Phase = BattlePhase.Ready; Log("advance"); return true;
+            PrepareWave(); ResetPrograms(); Phase = BattlePhase.Ready; return true;
         }
         void ResetPrograms()
         {
@@ -255,7 +251,6 @@ namespace CodingGame.Defense
             if (Setup.PlayerFlow) foreach (var kind in DefenseProgression.Used(blocks).Distinct())
                 if (Available(kind) < 1) throw new FormatException(DefenseProgression.Label(kind) + " 블록은 아직 해금되지 않았습니다.");
             Board.Apply(blocks);
-            var input = Log("board", BoardId); input.name = "team_board"; input.code = PlayLog.Flatten(blocks);
             foreach (var bot in Robots) if (bot.Program != null) bot.Program = Compiled(bot.Program.Name, bot.Program.CopyBlocks()) ?? bot.Program;
         }
         SpawnGroup[] ScaledWave(int waveIndex)
@@ -280,7 +275,6 @@ namespace CodingGame.Defense
         public void Start()
         {
             if (StartError() != null) return;
-            Log("start");
             Checkpoint = Capture(); accumulated = 0; Phase = BattlePhase.Running;
             Board.Run(this); // the board's lines first: the robots' code finds jobs = [] already there
             foreach (var bot in Robots) { bot.Job = 0; bot.Program?.Invoke(); }
@@ -328,7 +322,6 @@ namespace CodingGame.Defense
         {
             if (Phase != BattlePhase.Ready || Robots.Count > 0 || checkpoint.Stage != Setup.Stage || checkpoint.Wave != WaveIndex)
                 throw new ArgumentException("웨이브 재도전은 같은 웨이브의 빈 정비 단계에서만 할 수 있습니다.");
-            int logged = Inputs.Count; // the play log keeps the restore as the session's start, not as its placings (PlayRun.restore)
             if (checkpoint.Board != null) Board.Apply(checkpoint.Board);
             foreach (var saved in checkpoint.Robots)
             {
@@ -341,12 +334,10 @@ namespace CodingGame.Defense
             currentWave = checkpoint.Groups.Select(CopyGroup).ToArray(); groupCounts = new int[currentWave.Length]; groupChains = new Centipede[currentWave.Length];
             Coins = checkpoint.Coins; BaseHealth = checkpoint.BaseHealth; Kills = checkpoint.Kills;
             Leaks = waveLeaksAtStart = checkpoint.Leaks;
-            Inputs.RemoveRange(logged, Inputs.Count - logged);
         }
         public bool ClaimRewards()
         {
             if (Phase != BattlePhase.Reward) return false;
-            Log("claim");
             Emit("rewards",0,WaveIndex+1,Vector2.Zero,PendingDrops.Count);
             foreach (var kind in PendingDrops) AddStock(Inventory, kind, 1);
             foreach (var role in PendingRobots) AddStock(RobotInventory, role, 1);
@@ -356,11 +347,10 @@ namespace CodingGame.Defense
             ResetPrograms();
             Phase = BattlePhase.Ready; return true;
         }
-        public void SetCoins(int value) { if (value < 0) throw new ArgumentException("코인은 0 이상"); Coins = value; Log("coins", 0, 0, value); }
+        public void SetCoins(int value) { if (value < 0) throw new ArgumentException("코인은 0 이상"); Coins = value; }
         public void StepOnce()
         {
             if (Phase != BattlePhase.Paused) throw new InvalidOperationException("일시정지 상태 필요");
-            Log("step");
             Phase = BattlePhase.Running; Tick();
             if (Phase == BattlePhase.Running) Phase = BattlePhase.Paused;
         }
@@ -371,14 +361,12 @@ namespace CodingGame.Defense
                 DefenseProgression.ItemKinds.Any(k=>Inventory.TryGetValue(k,out int n) && n > int.MaxValue-50)) throw new OverflowException();
             foreach(var r in roles) AddRobots(r,10);
             foreach(var k in DefenseProgression.ItemKinds) AddBlocks(k,50);
-            Log("grantall");
         }
         public void TogglePause()
         {
             if (Phase == BattlePhase.Running) Phase = BattlePhase.Paused;
             else if (Phase == BattlePhase.Paused) Phase = BattlePhase.Running;
             else return;
-            Log("pause");
         }
         public string DeploymentError(RobotRole role)
         {
@@ -424,7 +412,6 @@ namespace CodingGame.Defense
                 NextAction = Time };
             if (Setup.PlayerFlow && Options.inventoryLimit) RobotInventory[spec.role]--;
             Robots.Add(bot);
-            var input = Log("place", 0, definitionIndex); input.spec = spec.Copy(); input.x = point.X; input.y = point.Y;
             return bot;
         }
         // Recall opens with 1-2, whose start tells about it (1-1's warrior keeps its code through the first lesson).
@@ -437,7 +424,7 @@ namespace CodingGame.Defense
             if (Setup.PlayerFlow) AddRobots(bot.Spec.role, 1);
             // 인벤토리는 종류별 수량만 보관하므로 강화 비용을 환급하고 Lv.1 로봇으로 돌려줍니다.
             Coins = (int)Math.Min(int.MaxValue, (long)Coins + bot.UpgradeCostPaid);
-            Detach(bot); Log("remove", id);
+            Detach(bot);
             return true;
         }
         // Moving follows recall's rules: while preparing, from 1-3. The robot keeps its id, level, code and name; it is up.
@@ -452,7 +439,6 @@ namespace CodingGame.Defense
             var bot = FindRobot(id);
             bot.Position = point; bot.DownUntil = 0;
             foreach (var e in Enemies) if (e.BlockedBy == bot.Id) e.BlockedBy = 0;
-            var input = Log("move", id); input.x = point.X; input.y = point.Y;
             return true;
         }
         // Level-up opens from Stage 1 wave 2 in the campaign.
@@ -474,7 +460,6 @@ namespace CodingGame.Defense
             int cost = UpgradeCostFor(bot);
             Coins -= cost; bot.UpgradeCostPaid += cost; bot.Level++;
             bot.Guard = bot.MaxGuard;
-            Log("upgrade", id);
             return true;
         }
         void Detach(RobotState bot)
@@ -505,7 +490,6 @@ namespace CodingGame.Defense
             if (Setup.PlayerFlow) foreach (var kind in DefenseProgression.Used(blocks).Distinct())
                 if (Available(kind) < 1) throw new FormatException(DefenseProgression.Label(kind) + " 블록은 아직 해금되지 않았습니다.");
             bot.Program = program; bot.AutoExecute = false;
-            var input = Log("program", id); input.name = name; input.code = PlayLog.Flatten(blocks);
         }
         public void RestoreAutomatic(int id)
         {

@@ -44,8 +44,7 @@
     <Compile Include="../../Assets/!_Project/Scripts/Defense/DefenseModels.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Defense/DefenseEditorSettings.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Defense/DefenseSimulation.cs" />
-    <Compile Include="../../Assets/!_Project/Scripts/Defense/PlayLog.cs" />
-    <Compile Include="PlayLogCheck.cs" />
+    <Compile Include="../../Assets/!_Project/Scripts/Defense/WaveSetupTable.cs" />
     <Compile Include="GameDataCheck.cs" />
     <Compile Include="BalanceCheck.cs" />
     <Compile Include="../../Assets/!_Project/Editor/Defense/GameDataTables.cs" />

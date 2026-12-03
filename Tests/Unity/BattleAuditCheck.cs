@@ -52,8 +52,8 @@ public static class BattleAuditCheck
             ("A4b every stage's boss gets the entrance", EveryBossGetsEntrance),
             ("A6 the deployment bounds cover the map's floor", BoundsCoverFloor),
             ("J1 the F1 jump to 1-1.E07 opens on the won wave's reward, and its claim goes on to 1-2", JumpToRewardLine),
-            ("J2 the F1 jump to 2-3.D07 has the robots, code and editor the recorded play had", JumpMidLesson),
-            ("J3 a jump into mid-battle stands where the recorded play stood, enemies too", ReplayMatchesPlay),
+            ("J2 the F1 jump to 2-3.D07 stands the wave table's 2-2 robots", JumpMidLesson),
+            ("J3 a jump to a line in mid-battle opens in a battle under way, enemies too", ReplayMatchesPlay),
             ("F1 the F2 window's edit of 2-3's first group comes with the wave, Reset gives the authored one back", WaveBalanceEdit),
             ("F2 the F1 jump to 2-4 opens that wave's preparation", JumpToWave),
             // Last: these leave the Defense scene for the stage map, and the battle the run began with is gone after them.
@@ -372,33 +372,25 @@ public static class BattleAuditCheck
         return Task.CompletedTask;
     }
 
-    // The F1 panel's dialogue jump, at the step it names, as the recorded play left it (the jump's session is its own). The
-    // recordings are the committed Resources/Dev files: the ideal play the lesson runners record (BeginnerLessonChecks.
-    // RecordStage1Cache ... RecordStage4Cache, Tools/record-play-caches.sh).
-    static string CacheFolder => CodingGame.Defense.PlayCacheStore.Folder;
-    static async Task<string> Jump(DefenseBattle battle, string id, string folder = null)
+    // The F1 panel's dialogue jump, at the step it names, on a wave built from the wave table (Resources/Dev/WaveSetups.json).
+    static async Task<string> Jump(DefenseBattle battle, string id)
     {
         battle.EditorStartSession(1, 1, true, Lesson); // the lessons on, not the sandbox's options
-        string message = battle.DeveloperJump(id, folder ?? CacheFolder);
+        string message = battle.DeveloperJump(id);
         var director = battle.Tutorial;
         await Until(() => director.EditorSynced && director.EditorStep != null, 10, $"setup: the lesson of {id} did not begin ({message})");
         await Frames(5);
         return message;
     }
     static string Active(TutorialDirector director) => Field<TutorialSequence>(director, "active")?.sequenceId;
-    static PlayCacheFile Cache(int stage, string folder = null)
+    // The robots standing (role and place), and a table row's.
+    static string[] Standing(DefenseSimulation sim) => sim.Robots.Select(r => FormattableString.Invariant($"{r.Spec.role}@{r.Position.X:0.00},{r.Position.Y:0.00}")).ToArray();
+    static string[] Row(string id)
     {
-        string path = $"{folder ?? CacheFolder}/PlayCache_{stage}.json";
-        Require(File.Exists(path), $"setup: no recorded stage {stage} play at {path} (run BeginnerLessonChecks.RecordStage{stage}Cache)");
-        return JsonUtility.FromJson<PlayCacheFile>(File.ReadAllText(path));
+        var row = DefenseBattle.LoadWaveTable().waves.FirstOrDefault(w => w.id == id);
+        Require(row != null && row.robots.Length > 0, $"setup: the wave table has no robots for {id}");
+        return row.robots.Select(r => FormattableString.Invariant($"{r.role}@{r.x:0.00},{r.y:0.00}")).ToArray();
     }
-    static PlayStep Mark(PlayCacheFile cache, string id)
-    {
-        var mark = cache.steps.FirstOrDefault(m => m.id == id);
-        Require(mark != null, $"setup: the stage {cache.stage} recording has no step {id}");
-        return mark;
-    }
-
     // J1. 1-1.E07 comes after the wave is won: the jump opens on its reward screen, and E09's 보상 받기 claims it and goes on to
     // 1-2. (A jump that only starts the wave over has no robot, no fought wave, no reward, so E09 could never be done.)
     static async Task JumpToRewardLine(DefenseBattle battle)
@@ -417,46 +409,23 @@ public static class BattleAuditCheck
         Require(battle.Simulation == sim && sim.WaveIndex == 1 && sim.Phase == BattlePhase.Ready, $"after the claim: wave {sim.WaveIndex + 1} in {sim.Phase}");
     }
 
-    // J2. 2-3.D07 comes once the warrior's if is written: the jump has the robots the play had then, where it had them, each
-    // with the code it had, and the editor open on the robot the play had it open on.
+    // J2. 2-3.D07 is a line of the preparation: the jump stands what the table has the player bring into 2-3 (2-2's row).
     static async Task JumpMidLesson(DefenseBattle battle)
     {
-        var mark = Mark(Cache(2), "2-3.D07");
         string message = await Jump(battle, "2-3.D07");
-        var sim = battle.Simulation;
-        string Robot(int definition, float x, float y, string source) => FormattableString.Invariant($"{definition}@{x:0.000},{y:0.000} {source}");
-        var recorded = mark.robots.Select(r => Robot(r.definition, r.x, r.y, r.source)).OrderBy(s => s).ToArray();
-        var standing = sim.Robots.Select(r => Robot(r.DefinitionIndex, r.Position.X, r.Position.Y, r.Program?.Source)).OrderBy(s => s).ToArray();
-        Require(recorded.Length > 0 && recorded.Any(r => r.Contains("if")), "setup: the recording has no robot with an if at 2-3.D07");
-        Require(standing.SequenceEqual(recorded), $"2-3.D07 has robots\n{string.Join("\n", standing)}\nthe play had\n{string.Join("\n", recorded)}" + (message != null ? $" ({message})" : ""));
-        Require(mark.ui.editing != 0 && battle.CodeEditor.IsOpen && battle.CodeEditor.EditingId == mark.ui.editing,
-            $"2-3.D07: the play had robot {mark.ui.editing}'s editor open, the jump has {(battle.CodeEditor.IsOpen ? "robot " + battle.CodeEditor.EditingId + "'s" : "none")}");
-        Require(battle.Tutorial.EditorStep?.stepId == "D07" && message == null, $"2-3.D07: at {battle.Tutorial.EditorStep?.stepId} ({message})");
+        var standing = Standing(battle.Simulation); var row = Row("2-2");
+        Require(message == null && standing.SequenceEqual(row), $"2-3.D07 has robots {string.Join(" / ", standing)}, the table's 2-2 {string.Join(" / ", row)} ({message})");
     }
 
-    // J3. A step in mid-battle comes back with the battle as it was, enemies too: the jump replays its session to the step and
-    // says when the state differs from the recorded one (robots, enemies, coins, kills, core, wave, phase, stock), and a second
-    // replay on a session of its own, the same way, matches it here.
+    // J3. A line in mid-battle opens in a battle under way, enemies on the map: 1-1's first line waiting for an enemy in reach.
     static async Task ReplayMatchesPlay(DefenseBattle battle)
     {
-        var wrong = new List<string>();
-        var battleSteps = new[] { 1, 2 }.Select(stage => Cache(stage)).SelectMany(cache => cache.steps.Where(s => s.phase == "Running" && s.enemies > 0).Select(s => (cache, s))).ToArray();
-        Require(battleSteps.Length > 0, "setup: the recordings have no step in mid-battle with enemies on the map");
-        foreach (var (cache, mark) in new[] { battleSteps[0], battleSteps[battleSteps.Length / 2], battleSteps[battleSteps.Length - 1] }.Distinct())
-        {
-            string message = await Jump(battle, mark.id);
-            var run = cache.runs[mark.replay.run];
-            var setup = battle.EditorReadSetup(); setup.Stage = run.stage; setup.InitialWave = run.wave; setup.PreviousStageRewards = run.previous; setup.TestOptions = run.options;
-            if (run.stage != battle.Stage) { wrong.Add($"{mark.id}: setup: the jump left stage {battle.Stage}, the run began in {run.stage}"); continue; }
-            var sim = new DefenseSimulation(setup);
-            if (run.retry) sim.Restore(PlayLog.Load(run.restore, sim.Setup));
-            string diverged = PlayLog.Replay(sim, run.inputs, mark.replay.input, mark.replay.tick), now = PlayLog.Digest(sim);
-            if (now != mark.replay.digest || message != null || diverged != null) wrong.Add($"{mark.id}: {message ?? diverged}\n  replayed {now}\n  recorded {mark.replay.digest}");
-            else if (battle.Simulation.Enemies.Count(e => e.Active) == 0) wrong.Add($"{mark.id}: the jump has no enemy on the map, the play had {mark.enemies}");
-        }
-        Require(wrong.Count == 0, "replay differs from the play at " + string.Join("; ", wrong));
+        var step = battle.Tutorial.Sequences.First(s => s && s.sequenceId == "1-1").steps.First(s => s.trigger == TutorialSignals.EnemyInRange);
+        string message = await Jump(battle, "1-1." + step.stepId);
+        var sim = battle.Simulation;
+        Require(message == null && (sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused) && sim.Enemies.Any(e => e.Active) && battle.Tutorial.EditorStep?.stepId == step.stepId,
+            $"1-1.{step.stepId}: {sim.Phase}, {sim.Enemies.Count(e => e.Active)} enemies, at {battle.Tutorial.EditorStep?.stepId} ({message})");
     }
-
     // F1. The F2 window edits the stage-wave on screen: 2-3's first group with another health comes out with it (as the stage
     // scales it), the wave's other group and the other waves keep theirs, later battles of 2-3 keep the edit, and Reset gives
     // the authored numbers back.
@@ -488,28 +457,16 @@ public static class BattleAuditCheck
         Require(battle.Simulation.Setup.Waves[2][0].Enemy.health == authored[0], "a new battle after Reset still has the edit");
     }
 
-    // F2. The F1 panel's stage-wave jump: "2-4" (a wave without a lesson) opens its preparation, with the robots the recorded
-    // play had then, or with the stage's stock when there is no recording.
+    // F2. The stage-wave jump: "2-4" opens its preparation with the robots the table has for 2-3.
     static async Task JumpToWave(DefenseBattle battle)
     {
-        string none = CacheFolder + "/none";
-        Directory.CreateDirectory(none);
         battle.EditorStartSession(1, 1, true, Lesson);
-        string message = battle.DeveloperJumpWave("2-4", none);
+        string message = battle.DeveloperJumpWave("2-4");
         await Frames(5);
-        var sim = battle.Simulation;
-        Require(battle.Stage == 2 && sim.WaveIndex == 3 && sim.Phase == BattlePhase.Ready && message != null && message.StartsWith("캐시 없음"),
-            $"without a recording, the jump to 2-4 is at stage {battle.Stage} wave index {sim.WaveIndex} in {sim.Phase} ({message})");
-        var mark = Mark(Cache(2), "2-4");
-        battle.EditorStartSession(1, 1, true, Lesson);
-        message = battle.DeveloperJumpWave("2-4", CacheFolder);
-        await Frames(5);
-        sim = battle.Simulation;
-        Require(message == null && battle.Stage == 2 && sim.WaveIndex == 3 && sim.Phase == BattlePhase.Ready && mark.robots.Length > 0 &&
-            sim.Robots.Select(r => r.Program?.Source).OrderBy(s => s).SequenceEqual(mark.robots.Select(r => r.source).OrderBy(s => s)),
-            $"with the recording, the jump to 2-4 is at stage {battle.Stage} wave index {sim.WaveIndex} in {sim.Phase} with {sim.Robots.Count} robots, the play had {mark.robots.Length} ({message})");
+        var sim = battle.Simulation; var standing = Standing(sim); var row = Row("2-3");
+        Require(message == null && battle.Stage == 2 && sim.WaveIndex == 3 && sim.Phase == BattlePhase.Ready && standing.SequenceEqual(row),
+            $"the jump to 2-4 is at stage {battle.Stage} wave index {sim.WaveIndex} in {sim.Phase} with {string.Join(" / ", standing)}, the table's 2-3 {string.Join(" / ", row)} ({message})");
     }
-
     // The F1 and F2 windows outside the battle (DefenseDevWindow on GameFlow's root): the stage map up, no battle.
     static async Task<DefenseDevWindow> ToStageMap()
     {
