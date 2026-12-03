@@ -22,6 +22,7 @@ namespace CodingGame.StageMap
         UI.EscMenuController menu; // the scene's EscMenuUI module (none if it is switched off or missing)
         public const string GuideSpeaker = "디버"; // 디버 talks in the battle's dialogue box (11차 116), StageGuideUI on the map
         bool entering, unlocking; // entering: a stage was chosen, the camera flies there and the scene fades
+        const float LockedHoverPitch = .78f, LockedHoverVolume = .8f; // a locked island's hover: about four semitones down, 0.8x as loud
         float enteredAt;
         StageNode recommendedStage, hovered;
         string guideMessage = "지켜 낸 구역에도 언제든 다시 갈 수 있어. 섬을 눌러 봐!";
@@ -94,7 +95,10 @@ namespace CodingGame.StageMap
             if (over != hovered)
             {
                 hovered = over;
-                if (over) UISound.Play("hover", .6f);
+                // A locked island's hover lower and a little softer, so it already sounds shut (2026-12-03, '잠겨져있는 맵 위에
+                // 커서를 올리면 소리가 조금 더 낮게 나오게 해줘'); an open or cleared one as before.
+                bool locked = over && over.State == StageState.Locked;
+                if (over) UISound.Play("hover", locked ? .6f * LockedHoverVolume : .6f, false, locked ? LockedHoverPitch : 1);
                 for (int i = 0; i < nodes.Length; i++) if (islands[i]) islands[i].SetHovered(nodes[i] == over);
             }
             if (busy) return;
