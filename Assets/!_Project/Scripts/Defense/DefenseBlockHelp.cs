@@ -26,7 +26,7 @@ namespace CodingGame.Defense
         }
         [SerializeField] DefenseBattle battle;
         [SerializeField] BlockHelpView view;
-        [SerializeField, Tooltip("The i buttons that open the guide (the top bar's, the code editor's)")] Button[] infoButtons = Array.Empty<Button>();
+        [SerializeField, Tooltip("The buttons that open the guide (the code editor's 블록 도감)")] Button[] infoButtons = Array.Empty<Button>();
         [SerializeField] Entry[] entries = Array.Empty<Entry>();
         Entry selected;
         public bool IsOpen => isActiveAndEnabled && view && view.IsOpen;
@@ -48,7 +48,9 @@ namespace CodingGame.Defense
             foreach (var entry in entries)
             {
                 entry.button.gameObject.SetActive(Owned(entry));
-                entry.label.text = entry.title;
+                // The list: the name on the inventory's block; a kind the inventory counts as another (enemy.distance is a
+                // variable's) keeps its own name, the title's part before " · ".
+                entry.label.text = DefenseProgression.Canonical(entry.kind) == entry.kind ? DefenseProgression.Label(entry.kind) : entry.title.Split(" · ")[0];
             }
             view.Show(true);
             battle.HelpOpen = true;

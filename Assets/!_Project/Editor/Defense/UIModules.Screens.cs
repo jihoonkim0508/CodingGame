@@ -130,6 +130,7 @@ namespace CodingGame.Defense.Editor
 
         // A card per island, each an instance of one card (Parts/StageCard), so one edit changes them all; its lines span the
         // card, whose width narrows on a narrow screen (StageCardsView).
+        const float StageCardGoalRoom = 42;
         static void BuildCards(Transform canvas)
         {
             var olds = PerIsland(canvas, "card"); Check(olds.Length > 0, "Stage.unity has no island cards");
@@ -138,7 +139,9 @@ namespace CodingGame.Defense.Editor
             {
                 part.name = "StageCard"; part.anchoredPosition = Vector2.zero; part.gameObject.SetActive(true);
                 foreach (RectTransform line in part) { line.anchorMin = new Vector2(0, line.anchorMin.y); line.anchorMax = new Vector2(1, line.anchorMax.y); line.sizeDelta = new Vector2(0, line.sizeDelta.y); }
-                Text(part, "Availability").text = "도전 가능"; Text(part, "Unlock condition").text = "도전해서 오류를 고치세요"; // the map writes them
+                Text(part, "Availability").text = "도전 가능"; // the map writes it
+                // The card's last line (what to do there) is gone (2026-12-03): the number, the title and the state.
+                var goal = Text(part, "Unlock condition"); part.sizeDelta -= new Vector2(0, StageCardGoalRoom); Object.DestroyImmediate(goal.gameObject);
                 SaveAs(part.gameObject, CardPart);
             }
             finally { Object.DestroyImmediate(part.gameObject); }
@@ -154,7 +157,7 @@ namespace CodingGame.Defense.Editor
                     card.name = old.name; card.anchoredPosition = Spread(i, olds.Length, -190);
                     Text(card, "Stage number").text = Text(old, "Stage number").text; Text(card, "Island title").text = Text(old, "Island title").text;
                     entries.Add(new (string, object)[] { ("stage", stage), ("root", card), ("button", card.GetComponent<Button>()), ("accent", card.Find("Status accent").GetComponent<Graphic>()),
-                        ("number", Text(card, "Stage number")), ("title", Text(card, "Island title")), ("state", Text(card, "Availability")), ("goal", Text(card, "Unlock condition")) });
+                        ("number", Text(card, "Stage number")), ("title", Text(card, "Island title")), ("state", Text(card, "Availability")) });
                 }
                 WireList(view, "cards", entries);
                 Wire(root.gameObject.AddComponent<StageCardsController>(), ("view", view));

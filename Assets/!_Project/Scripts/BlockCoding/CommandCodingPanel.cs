@@ -480,7 +480,9 @@ namespace CodingGame.BlockCoding
             AppliedSource = source; IsApplied = true;
             // 에러 (CodeLint, the stale enemy loop among them) runs the robot all the same; the line says so.
             var warning = problems.FirstOrDefault(p => !p.error);
-            ShowMessage((appliedMessage ?? "자동 적용됨") + (warning.statement != null ? " · " + Counts(0, WarningCount) + LineOf(warning.statement) + warning.message : ""));
+            // No "자동 적용됨" line (2026-12-03): the line shows only what the target says (an empty robot) and warnings.
+            string warningText = warning.statement != null ? Counts(0, WarningCount) + LineOf(warning.statement) + warning.message : "";
+            ShowMessage(string.Join(" · ", new[] { appliedMessage, warningText }.Where(part => !string.IsNullOrEmpty(part))));
         }
         public void LoadProgram(string name, IReadOnlyList<CodeBlock> blocks)
         {

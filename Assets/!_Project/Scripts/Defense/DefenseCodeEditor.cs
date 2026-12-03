@@ -77,7 +77,6 @@ namespace CodingGame.Defense
             else panel.LoadProgram(robot.Program?.Name ?? "robot_" + id, robot.Program?.CopyBlocks() ?? Array.Empty<CodeBlock>());
             panel.ShowCategory(1); panel.RefreshPalette();
             view.ShowHintPopup(false); ShowHint(); // this robot's own hint, closed until asked for
-            if (panel.IsApplied) panel.ShowMessage("자동 적용됨 · Ctrl+Z 실행 취소 · Ctrl+Y 다시 실행");
         }
         // The team board in the same editor: its def row reads team_board (fixed), and its code compiles as the board's lines.
         public void OpenBoard()
@@ -111,7 +110,7 @@ namespace CodingGame.Defense
             editingSession.ApplyProgram(editingId, name, blocks);
             panel.RefreshPalette();
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
-            return blocks.Count == 0 ? "코드 없음 · 행동하지 않음" : "자동 적용됨";
+            return blocks.Count == 0 ? "코드 없음 · 행동하지 않음" : "";
         }
         void OnBlockDropped(BlockKind kind, RectTransform source, RectTransform destination)
             => battle.ReportTutorialDrop(source, destination, "BlockDropped:" + DefenseProgression.Canonical(kind));

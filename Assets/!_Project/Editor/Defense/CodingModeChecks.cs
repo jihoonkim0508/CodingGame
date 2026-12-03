@@ -347,7 +347,8 @@ namespace CodingGame.Defense.Editor
             Image picture = Field<Image>(view, "hintPicture"); TMP_Text text = Field<TMP_Text>(view, "hintText");
             string Shown() => picture.gameObject.activeSelf ? "picture " + (picture.sprite ? picture.sprite.name : "none") : text.gameObject.activeSelf ? "text " + text.text : "nothing";
             Require(Field<Button>(view, "hint").gameObject.activeSelf, "the hint button shows outside a lesson");
-            Require(Field<Button>(view, "hint").GetComponentInChildren<TMP_Text>(true).text == "힌트", "the button reads 힌트");
+            var hintIcon = Field<Button>(view, "hint").GetComponentsInChildren<Image>(true).FirstOrDefault(i => i.name == "Icon");
+            Require(hintIcon && hintIcon.sprite && hintIcon.sprite.name == "search", "the button shows the magnifier icon");
             yield return Wait(.2); // the blocks laid out after the tab change
             yield return Shot("2026-12-02_힌트 버튼 이름과 글꼴");
             Field<Button>(view, "hint").onClick.Invoke();

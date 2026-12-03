@@ -73,7 +73,7 @@ namespace CodingGame.Art.StageSelection.Editor
                 var cardsView=ui.GetComponent<StageCardsView>();var field=typeof(StageCardsView).GetField("cards",BindingFlags.NonPublic|BindingFlags.Instance);
                 var cards=(StageCardsView.Card[])field.GetValue(cardsView);var last=cards[2];var copy=Object.Instantiate(last.root,last.root.parent);
                 T Same<T>(Component c) where T:Component=>c?copy.Find(Relative(last.root,c.transform))?.GetComponent<T>():null;
-                var card=new StageCardsView.Card{stage=4,root=copy,button=Same<Button>(last.button),accent=Same<Graphic>(last.accent),number=Same<TMP_Text>(last.number),title=Same<TMP_Text>(last.title),state=Same<TMP_Text>(last.state),goal=Same<TMP_Text>(last.goal)};
+                var card=new StageCardsView.Card{stage=4,root=copy,button=Same<Button>(last.button),accent=Same<Graphic>(last.accent),number=Same<TMP_Text>(last.number),title=Same<TMP_Text>(last.title),state=Same<TMP_Text>(last.state)};
                 card.number.text="STAGE 04";card.title.text=islands[3].stageTitle;field.SetValue(cardsView,cards.Append(card).ToArray());
                 Canvas.ForceUpdateCanvases();
                 var states=new[]{StageState.Cleared,StageState.Cleared,StageState.Cleared,StageState.Available};

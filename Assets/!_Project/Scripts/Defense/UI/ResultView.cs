@@ -10,16 +10,13 @@ namespace CodingGame.Defense
 {
     // The result's view (UI/Modules/ResultUI.prefab): the banner across the screen (its own canvas, over the whole HUD), and
     // the full-screen shade with the result card: title, the stage's stars, the rewarded blocks as they look in the editor,
-    // the reward text, the debrief (a headline and a card per robot), the claim button and, on a defeat that can go back one
-    // wave, 스테이지 처음부터 beside it. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
+    // the reward text, the debrief's one-line tip, the claim button and, on a defeat that can go back one wave, a small
+    // 스테이지 처음부터 under the card. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
     // earned star's landing; layout, colours, fonts and sprites are the prefab's. The banner, the panel's fade, the stars'
     // spin and the blocks' pop run by the time the result began (GameClock, so they wait behind the Esc menu); the card's
-    // move under a tutorial line, the list's top and bottom room and the claim button's width are offsets from the prefab.
+    // move under a tutorial line, its height (grown to its list) and the list's top and bottom room are offsets from the prefab.
     public sealed class ResultView : MonoBehaviour
     {
-        [Serializable] public sealed class DebriefCard { public RectTransform root; public Image stripe, share; public TextMeshProUGUI title, advice; }
-        public enum Mark { Fine, Advice, Mvp }
-
         [SerializeField, Tooltip("The full-screen shade with the card")] GameObject panel;
         [SerializeField, Tooltip("On the panel: it fades in under the banner")] CanvasGroup fade;
         [SerializeField] RectTransform card;
@@ -34,10 +31,8 @@ namespace CodingGame.Defense
         [SerializeField] List<TextMeshProUGUI> stars = new List<TextMeshProUGUI>();
         [SerializeField] RectTransform debriefRoot;
         [SerializeField] TextMeshProUGUI debriefHeadline;
-        [SerializeField] List<DebriefCard> debriefCards = new List<DebriefCard>();
-        [SerializeField] Color mvpColor = UITheme.Hex(0x40C057), adviceColor = UITheme.Hex(0xFD7E14), fineColor = UITheme.Hex(0x4DABF7);
-        [SerializeField, Tooltip("The claim button's right edge while 스테이지 처음부터 stands beside it")] float splitClaimRight = .62f;
         [SerializeField, Tooltip("Room between a tutorial line at the top and the card")] float cardLineGap = 12;
+        [SerializeField, Tooltip("The card grows to show its whole list, up to this height; past it the list scrolls")] float cardMaxHeight = 640;
         [SerializeField, Tooltip("The tutorial focus ends this far under the reward text")] float focusMargin = 24;
 
         public event Action Claimed, Restarted;
@@ -60,8 +55,8 @@ namespace CodingGame.Defense
         // 시안 (블록 외곽선 보상창): the look the user picks stays.
         const CommandBlockShape.OutlineLook RewardOutline = CommandBlockShape.OutlineLook.Dark;
 
-        float shownAt = -100, cardShift; int starsEarned, starsRung, starsChimed;
-        Vector2 cardRest, claimRight; Vector4 margin;
+        float shownAt = -100, cardShift, cardHeight; int starsEarned, starsRung, starsChimed;
+        Vector2 cardRest; Vector4 margin;
         RectTransform rewardBlocks;
         readonly List<RectTransform> popping = new List<RectTransform>();
         readonly Dictionary<BlockKind, (RectTransform copy, TextMeshProUGUI count)> blocksShown = new Dictionary<BlockKind, (RectTransform, TextMeshProUGUI)>();
@@ -73,9 +68,9 @@ namespace CodingGame.Defense
         {
             if (ready) return;
             ready = true;
-            if (claim) { claim.onClick.AddListener(() => Claimed?.Invoke()); claimRight = ((RectTransform)claim.transform).anchorMax; }
+            if (claim) claim.onClick.AddListener(() => Claimed?.Invoke());
             if (restart) restart.onClick.AddListener(() => Restarted?.Invoke());
-            if (card) cardRest = card.anchoredPosition;
+            if (card) { cardRest = card.anchoredPosition; cardHeight = card.sizeDelta.y; }
             if (items) margin = items.margin;
         }
 
@@ -90,13 +85,13 @@ namespace CodingGame.Defense
         // No result up: a restart right after the result clears its banner too, not only after BannerSeconds.
         public void End() => shownAt = -100;
 
+        // The claim button stays the card's one main button; split adds the small 스테이지 처음부터 under the card (the prefab's place).
         public void ShowClaim(bool interactable, string label, bool split)
         {
             Ready();
             if (claim) claim.interactable = interactable;
             if (claimLabel) claimLabel.text = label;
             if (restart) restart.gameObject.SetActive(split);
-            if (claim) { var r = (RectTransform)claim.transform; r.anchorMax = new Vector2(split && restart ? splitClaimRight : claimRight.x, claimRight.y); }
         }
         // Never empty (a space instead): an empty text has no height at all (its margins do not count), and the reward pictures' room at its
         // top and the debrief at its bottom went with it (a reward of pictures only showed no debrief).
@@ -185,47 +180,18 @@ namespace CodingGame.Defense
             if (items) { var m = items.margin; m.y = ListTop + StarRowHeight + 8; items.margin = m; }
         }
 
-        // The debrief under the reward text: the headline, then a card per robot with a stripe in its state's colour
-        // (green MVP, yellow advice, blue fine), its numbers, a bar for its share of the wave's damage (share < 0: none) and
-        // its own advice. The cards sit in the reward text's bottom room, so the tutorial's reward focus above them is unchanged.
-        public void ShowDebrief(string headline, IReadOnlyList<(string name, bool mvp, string stats, Mark mark, float share, string advice)> lines)
+        // The debrief's tip under the reward text, one line (the prefab's text does not wrap); it sits in the reward text's
+        // bottom room, so the tutorial's reward focus above it is unchanged. Empty: none.
+        public void ShowTip(string tip)
         {
             Ready();
             if (!debriefRoot || !items) return;
-            if (debriefHeadline) debriefHeadline.text = headline;
-            while (debriefCards.Count < lines.Count && debriefCards.Count > 0) debriefCards.Add(CopyCard(debriefCards[0]));
-            for (int i = 0; i < lines.Count && i < debriefCards.Count; i++)
-            {
-                var line = lines[i]; var card = debriefCards[i];
-                card.root.gameObject.SetActive(true);
-                card.stripe.color = line.mark == Mark.Mvp ? mvpColor : line.mark == Mark.Advice ? adviceColor : fineColor;
-                card.title.color = UITheme.Ink; // the reward text's light colour left the robot's name unreadable on the paper card
-                card.title.text = $"<b>{line.name}</b>" + (line.mvp ? $"  <color={UITheme.GoodHex}><size=80%>MVP</size></color>" : "") +
-                    $"\n<color={UITheme.MutedHex}><size=88%>{line.stats}</size></color>";
-                card.share.rectTransform.anchorMax = new Vector2(Mathf.Max(0, line.share), 1);
-                card.share.color = card.stripe.color;
-                card.share.transform.parent.gameObject.SetActive(line.share >= 0);
-                card.advice.text = line.advice ?? "";
-                card.advice.gameObject.SetActive(line.advice != null);
-            }
-            for (int i = lines.Count; i < debriefCards.Count; i++) debriefCards[i].root.gameObject.SetActive(false);
-            debriefRoot.gameObject.SetActive(lines.Count > 0);
+            if (debriefHeadline) debriefHeadline.text = tip;
+            debriefRoot.gameObject.SetActive(!string.IsNullOrEmpty(tip));
             LayoutRebuilder.ForceRebuildLayoutImmediate(debriefRoot);
-            float height = lines.Count == 0 ? 0 : debriefRoot.rect.height;
+            float height = debriefRoot.gameObject.activeSelf ? debriefRoot.rect.height : 0;
             debriefRoot.anchoredPosition = Vector2.zero;
             var m = items.margin; m.w = height > 0 ? height + 28 : 0; items.margin = m;
-        }
-        // More robots than the prefab has cards: a copy of the first, its parts found at the same places.
-        DebriefCard CopyCard(DebriefCard like)
-        {
-            var root = Instantiate(like.root, like.root.parent);
-            T Same<T>(T part) where T : Component
-            {
-                var steps = new List<int>(); for (var x = part.transform; x != like.root; x = x.parent) steps.Add(x.GetSiblingIndex());
-                Transform there = root; for (int i = steps.Count - 1; i >= 0; i--) there = there.GetChild(steps[i]);
-                return there.GetComponent<T>();
-            }
-            return new DebriefCard { root = root, stripe = Same(like.stripe), share = Same(like.share), title = Same(like.title), advice = Same(like.advice) };
         }
 
 
@@ -233,6 +199,14 @@ namespace CodingGame.Defense
         // below does not cover it.
         public void Settle()
         {
+            // The card as tall as its list (a list cut off under a scroll bar hid the tip, 2026-12-03), up to cardMaxHeight.
+            if (card && scroll)
+            {
+                card.sizeDelta = new Vector2(card.sizeDelta.x, cardHeight);
+                Canvas.ForceUpdateCanvases();
+                float over = scroll.content.rect.height - scroll.viewport.rect.height;
+                card.sizeDelta = new Vector2(card.sizeDelta.x, Mathf.Min(cardMaxHeight, cardHeight + Mathf.Max(0, over)));
+            }
             Canvas.ForceUpdateCanvases();
             if (scroll) scroll.verticalNormalizedPosition = 1;
             if (!focus || !items) return;

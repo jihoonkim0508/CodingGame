@@ -134,9 +134,6 @@ namespace CodingGame.Defense.Editor
             module.transform.Find("Bar").gameObject.SetActive(false);
             var controller = module.GetComponent<TargetController>();
             Wire(controller, "battle", hud.FindProperty("battle").objectReferenceValue);
-            var info = HeaderInfo(scene);
-            Check(info, "TargetUI's neighbour, the i (HeaderUI's Header/Info)");
-            WireArray(controller, "beside", new Object[] { info });
             Wire(controller, "header", All<HeaderController>(scene).FirstOrDefault());
             foreach (var wave in All<WaveController>(scene)) Wire(wave, "goal", controller);
             Save(scene);
