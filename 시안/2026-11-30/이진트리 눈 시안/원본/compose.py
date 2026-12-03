@@ -1,5 +1,5 @@
 # Puts eye_options.py's frames together:  python compose.py <frames dir>
-# Into 시안/이진트리 눈 시안/: "N 이름.png" per option (face close-up, 3-4 view, battle camera at 1x and 3x) and 눈 10안 비교.png.
+# Into 시안/2026-11-30/이진트리 눈 시안/: "N 이름.png" per option (face close-up, 3-4 view, battle camera at 1x and 3x) and 눈 10안 비교.png.
 import os, sys
 from PIL import Image, ImageDraw, ImageFont
 

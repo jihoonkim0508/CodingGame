@@ -14,11 +14,11 @@ namespace CodingGame.Defense.Editor
     // from an installed face; with a Latin face, ASCII but the space comes from it (static, cap height matched to the main
     // face) and the main face is its fallback, so mixed strings need no rich text. It stands in for UITheme.Natural while the
     // tab is switched, so the game's own font pass and refits run. 4-6's second shooter with its hint's code:
-    // 시안/자연어 글꼴 추천/<option>.png (1920x1080) and "<option> (코드 부분 1대1).png". Batchmode without -nographics:
+    // 시안/2026-12-02/자연어 글꼴 추천/<option>.png (1920x1080) and "<option> (코드 부분 1대1).png". Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunNaturalFont -logFile font.log
     public static partial class ScreenTour
     {
-        const string NaturalFontFolder = "시안/자연어 글꼴 추천";
+        const string NaturalFontFolder = "시안/2026-12-02/자연어 글꼴 추천";
         const string D2Bold = "Assets/!_Project/Resources/UI/D2CodingBold.ttf";
         static string Installed(string file) => System.Environment.ExpandEnvironmentVariables(@"%LOCALAPPDATA%\Microsoft\Windows\Fonts\" + file);
 

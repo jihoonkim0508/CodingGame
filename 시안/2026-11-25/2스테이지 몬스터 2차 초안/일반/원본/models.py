@@ -7,7 +7,7 @@ import toon as T
 from toon import rbox, ball, tube, disc, blob, toon, begin
 from palette import WHITE, GREY, LGREY, CHAR, ORANGE, CORAL, YELLOW, MAGENTA, PINK, AMBER, CRIMSON
 
-ART = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../Assets/!_Project/Resources/Models/CharacterAnimation'))
+ART = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../../Assets/!_Project/Resources/Models/CharacterAnimation'))
 
 
 def dots(x, y, z, r=0.052, tilt=0):

@@ -1,7 +1,7 @@
 # Layout drafts for the 군단 트리 (tree legion): today's sideways fan next to a crown that leans back behind the root, built headless:
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup -P "Art~/TreeLegion/tree_legion_layout_drafts.py" [-- cur|A|B [percent]]
 # Places the current TreeLegion.fbx / TreeLegionNode.fbx as the full depth-3 tree (root + 2 + 4, the 4 leaves open with their halo)
-# and writes 1920x1080 PNGs to 시안/군단 트리 뒤로 빼기 배치/. Draft pictures only: nothing under Assets/ changes.
+# and writes 1920x1080 PNGs to 시안/2026-11-30/군단 트리 뒤로 빼기 배치/. Draft pictures only: nothing under Assets/ changes.
 import bpy, math, os, sys
 from mathutils import Matrix, Vector
 

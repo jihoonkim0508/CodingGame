@@ -1,4 +1,4 @@
-# Blender renders for the colour drafts, built on the round-3 models (시안/2스테이지 몬스터 3차 초안/<folder>/원본).
+# Blender renders for the colour drafts, built on the round-3 models (시안/2026-11-25/2스테이지 몬스터 3차 초안/<folder>/원본).
 # blender -b --factory-startup -P render.py -- <imp|raptor> views <out>    each colourway alone: big 3/4 and cmp (one scale),
 #                                                                         and the real melee robot at the cmp scale
 # blender -b --factory-startup -P render.py -- <imp|raptor> battle <out>   the six beside the real robot, battle camera

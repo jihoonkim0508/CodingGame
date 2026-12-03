@@ -13,10 +13,10 @@ using Object=UnityEngine.Object;
 namespace CodingGame.Art.StageSelection.Editor
 {
     // Batch-only: renders each stage 4 island option as the 4th island of the stage select (with the island cards)
-    // and a closer view, into 시안/4스테이지 선택 섬/. The scene is not saved; generated StageFourOption assets are scratch.
+    // and a closer view, into 시안/2026-12-03/4스테이지 선택 섬/. The scene is not saved; generated StageFourOption assets are scratch.
     public static class StageFourPreview
     {
-        const string Out="시안/4스테이지 선택 섬";
+        const string Out="시안/2026-12-03/4스테이지 선택 섬";
         public static void Run()
         {
             try

@@ -1,4 +1,4 @@
-"""Turns build_monsters.py's raw renders into the mockup sheets in 시안/몬스터 새 모델/.
+"""Turns build_monsters.py's raw renders into the mockup sheets in 시안/2026-11-24/몬스터 새 모델/.
 
     python compose.py [--work DIR] [--shot SCREENSHOT.png]
 

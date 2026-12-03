@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace CodingGame.Defense.Editor
 {
-    // The tank's model A (시안/탱커 방패 막기 A-2, 2026-12-03): TankShieldA.fbx (Art~/TankShield/tank_shield.py) with its
+    // The tank's model A (시안/2026-12-03/탱커 방패 막기 A-2, 2026-12-03): TankShieldA.fbx (Art~/TankShield/tank_shield.py) with its
     // Idle/Block/Fall/Rise clips, a controller the view drives by state name (DefenseActorView.ShowTank), the lens
     // (FX_Glass) in its own material, put in Tank.prefab in place of TankRobot: same height, feet on the same spot.
     // Rerun after re-exporting the FBX: Tools/Develop/Tank Shield Model, or batchmode

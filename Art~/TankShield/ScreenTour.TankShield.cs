@@ -10,7 +10,7 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace CodingGame.Defense.Editor
 {
-    // Mockup only (시안/탱커 방패 막기): records the two tank remodels (Art~/TankShield/tank_shield.py) in 2-6, the tank on the
+    // Mockup only (시안/2026-12-03/탱커 방패 막기): records the two tank remodels (Art~/TankShield/tank_shield.py) in 2-6, the tank on the
     // road holding a line, its model swapped at runtime for TankShieldA/B, Idle while free and Block while it holds, the front
     // shield effect (FX_Glass, FX_Lines, GuardShield's shader) on or off. Copy this file into Assets/!_Project/Editor/Defense and
     // the two FBX into Assets/_TankShieldMockup first, then batchmode without -nographics:

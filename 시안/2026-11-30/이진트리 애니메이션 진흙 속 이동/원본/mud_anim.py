@@ -1,6 +1,6 @@
 # 이진트리 몬스터 이동 애니메이션 2차 시안: the approved 3차 VFX tree (depth 3) gliding through mud at a constant speed.
 #   blender -b --factory-startup -P mud_anim.py -- <frames dir> [frame,frame..]      then      python gif.py <frames dir> <out dir>
-# The model is built by 시안/이진트리 모델링 3차 VFX/원본/binary_tree_vfx.py's own functions (run here, not copied) and moves
+# The model is built by 시안/2026-11-30/이진트리 모델링 3차 VFX/원본/binary_tree_vfx.py's own functions (run here, not copied) and moves
 # as one rigid piece at a constant speed, leaning forward a steady LEAN degrees and yawing YAW degrees left and right on the
 # roots' beat (pivot: the trunk's centre on the floor); nothing bends or lags, so no branch leaves the model's shape.
 # Only the five roots move, under the mud: each turns about its hip so its tip goes forward and back along the walk (never
