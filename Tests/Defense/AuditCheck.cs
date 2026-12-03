@@ -71,23 +71,6 @@ static class AuditCheck
         Assert(watcher.Poll(sim).Contains(TutorialSignals.FirstAttack), "FirstAttack missing after the teaching robot attacked");
     }
 
-    // S4: a tank destroyed in an earlier wave stays gone: a retry of a later wave does not give it back (a normal wave
-    // transition keeps it gone: ClaimRewards only adds the lesson's supply, nothing refunds a destroyed robot).
-    static void RetryKeepsLostTank()
-    {
-        BattleSetup S(int wave) => Setup(2, wave, new[] { Group(2, 1) }, new[] { Group(2, 1) }, new[] { Group(2, 1) });
-        var sim = new DefenseSimulation(S(0));
-        Place(sim, RobotRole.Ranged, 8, 9.5f); var tank = Place(sim, RobotRole.Melee, 0, 3);
-        sim.Start(); sim.DamageRobot(tank.Id, 1e6f);
-        Assert(sim.Robots.All(r => r.Spec.role != RobotRole.Melee), "setup: the tank is destroyed");
-        for (int i = 0; i < 6000 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
-        sim.ClaimRewards(); sim.Start();
-        Assert(sim.WaveIndex == 1 && sim.Checkpoint != null, "setup: wave 2 started");
-        int left = sim.RobotAvailable(RobotRole.Melee);
-        var retry = new DefenseSimulation(S(1)); retry.Restore(sim.Checkpoint);
-        Assert(retry.RobotAvailable(RobotRole.Melee) == left, $"tanks in stock: {left} when the wave began, {retry.RobotAvailable(RobotRole.Melee)} after the retry");
-    }
-
     // S5: a while loop that goes around counts as loop turns exactly like for.
     static void WhileCountsLoopTurns()
     {
@@ -104,7 +87,7 @@ static class AuditCheck
     public static void Run()
     {
         var checks = new (string Name, Action Body)[] { ("S1 boss-wave leak fails the objective", BossWaveLeak), ("S2 == / != with infinity", InfinityComparison),
-            ("S3 FirstAttack follows the teaching robot", FirstAttackIsTeachingRobot), ("S4 retry keeps a lost tank lost", RetryKeepsLostTank),
+            ("S3 FirstAttack follows the teaching robot", FirstAttackIsTeachingRobot),
             ("S5 while counts loop turns", WhileCountsLoopTurns) };
         int passed = 0;
         foreach (var (name, body) in checks)

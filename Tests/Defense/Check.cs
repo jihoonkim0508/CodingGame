@@ -28,7 +28,6 @@ static class Check
         Assert(sim.Place(Spec(RobotRole.Melee), 1, new Vector2(-8, 0), out _) == null, "ordinary robot cannot occupy path");
         var warrior = Place(sim, RobotRole.Melee, -8.123f, 2.123f);
         Assert(warrior.Position.X == -8.123f && warrior.Position.Y == 2.123f, "free position is not snapped");
-        Assert(warrior.Health == warrior.Spec.health, "every robot has health");
         Assert(sim.Place(Spec(RobotRole.Melee), 1, warrior.Position, out _) == null, "overlap rejected");
         // The road is drawn past its walking half-width and a warrior's model is wider than its radius: just outside the
         // old line (half-width + radius) the body still stood on the drawn road (play test).
@@ -41,7 +40,6 @@ static class Check
         Assert(floorSim.PlacementError(Spec(RobotRole.Melee), new Vector2(5, 3)) == "맵 밖에는 설치할 수 없습니다.", "robot off the map tiles rejected");
         Assert(floorSim.PlacementError(Spec(RobotRole.Melee), new Vector2(-.05f, 3)) != null, "robot hanging over the map edge rejected");
         sim.Start();
-        Assert(sim.DamageRobot(warrior.Id, 10) && warrior.Health == warrior.Spec.health - 10, "robots take damage");
         sim.TogglePause(); double time = sim.Time; sim.Advance(50);
         Assert(sim.Time == time && sim.Spawned == 0, "pause freezes time/spawns");
         sim.TogglePause();

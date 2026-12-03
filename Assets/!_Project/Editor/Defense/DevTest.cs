@@ -29,7 +29,7 @@ namespace CodingGame.Defense.Editor
         [Serializable] sealed class Request { public int stage = 1, wave = 1; public bool previousStageRewards = true; public DefenseTestOptions options; }
         [Serializable] public sealed class LogEntry { public string origin, kind, reason; public int stage, wave, source, target; public double time; public float amount, appliedAmount; }
         [Serializable] public sealed class Metric { public string origin, entity; public int id, kills, leaks; public float damageDealt, damageTaken; }
-        [Serializable] sealed class RobotInfo { public int id, level; public string role, lastResult, fault, code; public float health, x, y; public int attacks; }
+        [Serializable] sealed class RobotInfo { public int id, level; public string role, lastResult, fault, code; public float x, y; public int attacks; }
         [Serializable] sealed class Snapshot
         {
             public string scene, phase, status, tutorialStep;
@@ -173,7 +173,9 @@ namespace CodingGame.Defense.Editor
             var sequence = Sequence(1, wave);
             if (!sequence) throw new InvalidOperationException($"1-{wave} 튜토리얼 시퀀스가 없습니다.");
             b.Tutorial.EditorRun(sequence, step);
-        }        // Lifts the tutorial input lock just for this placement; the best route-coverage cell is used.
+        }
+
+        // Lifts the tutorial input lock just for this placement; the best route-coverage cell is used.
         internal static void PlaceTeachingRobot(DefenseBattle b, RobotRole role)
         {
             var sim = b.Simulation; int index = Enumerable.Range(0, sim.Setup.ActionProfiles.Length).First(i => b.DefinitionRole(i) == role);
@@ -348,7 +350,7 @@ namespace CodingGame.Defense.Editor
                 s.kills = sim.Kills; s.leaks = sim.Leaks; s.remainingEnemies = sim.RemainingEnemies; s.activeEnemies = sim.Enemies.Count(e => e.Active); s.time = sim.Time;
                 s.robotStock = sim.RobotInventory.Select(p => $"{p.Key}:{p.Value}").ToArray();
                 s.blockStock = sim.Inventory.Select(p => $"{p.Key}:{p.Value}").ToArray();
-                s.robots = sim.Robots.Select(r => new RobotInfo { id = r.Id, level = r.Level, role = r.Spec.role.ToString(), health = r.Health ?? -1, x = r.Position.X, y = r.Position.Y,
+                s.robots = sim.Robots.Select(r => new RobotInfo { id = r.Id, level = r.Level, role = r.Spec.role.ToString(), x = r.Position.X, y = r.Position.Y,
                     attacks = r.ActionsThisWave, lastResult = r.LastResult.ToString(), fault = r.Program?.Fault, code = r.Program?.Source }).ToArray();
             }
             return JsonUtility.ToJson(s, true);
@@ -379,7 +381,6 @@ namespace CodingGame.Defense.Editor
                 return m;
             }
             if (e.Kind == "hit" || e.Kind == "projectile-hit") { Get("robot", e.Source).damageDealt += e.AppliedAmount; Get("enemy", e.Target).damageTaken += e.AppliedAmount; }
-            if (e.Kind == "robot-damage") { Get("enemy", e.Source).damageDealt += e.AppliedAmount; Get("robot", e.Target).damageTaken += e.AppliedAmount; }
             if (e.Kind == "killed") Get("robot", e.Source).kills++;
             if (e.Kind == "leaked") Get("enemy", e.Source).leaks++;
             if (!Options.detailedLog) return;

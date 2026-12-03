@@ -66,11 +66,12 @@ namespace CodingGame.Defense
             if (tab) tab.SetActive(shown > 0);
             for (int i = 0; i < cards.Length; i++) if (cards[i]) cards[i].SetActive(i < shown);
         }
-        public void ShowEnemy(int card, EnemyDefinition definition, EnemySpec spec)
+        public void ShowEnemy(int card, EnemyDefinition definition, EnemySpec spec, bool boss = false)
         {
             Ready();
             if (card >= cards.Length) return;
-            if (definition.icon && pictures[card] && pictures[card].texture != Rimmed(definition.icon)) ShowPicture(pictures[card], definition.icon);
+            var icon = definition.IconFor(boss);
+            if (icon && pictures[card] && pictures[card].texture != Rimmed(icon)) ShowPicture(pictures[card], icon);
             if (hovers[card]) hovers[card].SetEnemy(definition, spec);
         }
         public void ShowCount(int card, string count) { if (card < counts.Length && counts[card]) counts[card].text = count; }

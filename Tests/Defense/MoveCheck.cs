@@ -4,11 +4,11 @@ using System.Numerics;
 using CodingGame.BlockCoding;
 using CodingGame.Defense;
 
-// 이동: a placed robot moves to a spot that fits, as it is (id, level, code, health), under recall's gate; the play log replays it.
+// 이동: a placed robot moves to a spot that fits, as it is (id, level, code), under recall's gate; the play log replays it.
 static class MoveCheck
 {
     static void Assert(bool value, string message) { if (!value) throw new Exception(message); }
-    static RobotSpec Spec(RobotRole role) => new RobotSpec { role = role, damage = 4, range = 8, interval = .1f, projectileSpeed = 200, radius = .75f, health = 50 };
+    static RobotSpec Spec(RobotRole role) => new RobotSpec { role = role, damage = 4, range = 8, interval = .1f, projectileSpeed = 200, radius = .75f };
     static BattleSetup Setup(int stage) => new BattleSetup { Progression = FixtureProgression.Create(), TestOptions = new DefenseTestOptions(),
         PlayerFlow = true, Stage = stage, Min = new Vector2(-20, -10), Max = new Vector2(20, 10), BaseHealth = 7,
         Routes = new[] { new Route(new[] { new Vector2(-10, 0), new Vector2(10, 0) }, 1.1f) },
@@ -24,13 +24,13 @@ static class MoveCheck
         Assert(bot != null && other != null && tank != null, "setup: robots placed: " + error);
         play.ApplyProgram(bot.Id, "fire", new[] { new CodeBlock(BlockKind.Shot, "0", new CodeBlock(BlockKind.NearestEnemy)) });
         play.SetCoins(500); Assert(play.UpgradeRobot(bot.Id), "setup: level-up");
-        int stock = play.RobotAvailable(RobotRole.Ranged), coins = play.Coins, count = play.Robots.Count; var program = bot.Program; float? health = bot.Health;
+        int stock = play.RobotAvailable(RobotRole.Ranged), coins = play.Coins, count = play.Robots.Count; var program = bot.Program;
 
         Assert(play.MoveRobot(bot.Id, new Vector2(.5f, 4.2f), out error), "a robot may move to a spot overlapping only its own: " + error);
         Assert(play.MoveRobot(bot.Id, new Vector2(-8, 6), out error), "a robot moves to a free spot: " + error);
         var moved = play.FindRobot(bot.Id);
-        Assert(moved == bot && moved.Position == new Vector2(-8, 6) && moved.Level == 2 && moved.Program == program && moved.Health == health,
-            "the moved robot keeps its id, level, code and health");
+        Assert(moved == bot && moved.Position == new Vector2(-8, 6) && moved.Level == 2 && moved.Program == program,
+            "the moved robot keeps its id, level and code");
         Assert(play.RobotAvailable(RobotRole.Ranged) == stock && play.Coins == coins && play.Robots.Count == count, "a move costs nothing and changes no stock");
         Assert(!play.MoveRobot(bot.Id, new Vector2(6.5f, 4), out error) && error == "다른 로봇과 겹칩니다." && bot.Position == new Vector2(-8, 6), "onto another robot: refused, it stays");
         Assert(!play.MoveRobot(bot.Id, new Vector2(2, .2f), out error) && error == "적 경로에는 탱커만 설치할 수 있습니다.", "a shooter onto the road: refused");

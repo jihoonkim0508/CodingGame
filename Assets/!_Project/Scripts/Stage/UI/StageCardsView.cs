@@ -10,6 +10,8 @@ namespace CodingGame.StageMap
     // number, title and state. It shows the state it is given in the colours and words below, places each
     // card where it is told (kept on the screen) and raises Chosen when a card is clicked. Fonts, sizes, sprites and the
     // inside of a card are the prefab's; the card's width only narrows on a narrow screen (widthShare of it).
+    // The look (시안/2026-12-03/스테이지 선택 패널/시안2, StageCardLook): a stripe on top in the state's colour, the yellow
+    // edge on a card that is open and not yet cleared, a lock before the locked state.
     public sealed class StageCardsView : MonoBehaviour
     {
         [Serializable] public sealed class Card
@@ -21,15 +23,16 @@ namespace CodingGame.StageMap
             public TMP_Text number, title, state;
         }
         [SerializeField] Card[] cards = Array.Empty<Card>();
-        [SerializeField] Color lockedColor = new Color(1f, .64f, .19f), openColor = new Color(1f, .72f, .30f), clearedColor = new Color(.35f, 1f, .67f);
+        [SerializeField, Tooltip("The number, the state and (unless locked) the stripe")] Color lockedColor = new Color32(122, 138, 158, 255), openColor = new Color32(255, 200, 61, 255), clearedColor = new Color32(89, 255, 171, 255);
+        [SerializeField] Color lockedStripe = new Color32(74, 86, 104, 255), titleColor = new Color32(240, 244, 250, 255), lockedTitleColor = new Color32(150, 162, 178, 255);
         [SerializeField] string lockedState = "봉인 중", openState = "도전 가능", clearedState = "컴파일 성공";
-        [SerializeField, Tooltip("The state line's size once cleared (otherwise the prefab's)")] float clearedStateSize = 32;
+        [SerializeField, Tooltip("Room the lock icon takes before the locked state")] float lockRoom = 30;
         [SerializeField, Tooltip("Widest share of the screen a card takes")] float widthShare = .28f;
         [SerializeField, Tooltip("Room kept at the screen's sides, bottom and top (under 디버's box)")] float sideMargin = 12, bottomMargin = 48, topMargin = 165;
 
         public event Action<int> Chosen; // the card's stage
 
-        float[] width, stateSize;
+        float[] width;
         bool ready;
         void Awake() => Ready();
         void Ready()
@@ -37,7 +40,6 @@ namespace CodingGame.StageMap
             if (ready) return;
             ready = true;
             width = cards.Select(c => c.root ? c.root.sizeDelta.x : 0).ToArray();
-            stateSize = cards.Select(c => c.state ? c.state.fontSize : 0).ToArray();
             foreach (var card in cards) { int stage = card.stage; if (card.button) card.button.onClick.AddListener(() => Chosen?.Invoke(stage)); }
         }
         int Index(int stage) => Array.FindIndex(cards, c => c.stage == stage && c.root);
@@ -49,9 +51,19 @@ namespace CodingGame.StageMap
             var card = cards[i];
             bool locked = state == StageState.Locked, cleared = state == StageState.Cleared;
             var tint = locked ? lockedColor : cleared ? clearedColor : openColor;
-            if (card.accent) card.accent.color = tint;
+            if (card.accent) card.accent.color = locked ? lockedStripe : tint;
             if (card.number) card.number.color = tint;
-            if (card.state) { card.state.color = tint; card.state.text = locked ? lockedState : cleared ? clearedState : openState; card.state.fontSize = cleared ? clearedStateSize : stateSize[i]; }
+            if (card.title) card.title.color = locked ? lockedTitleColor : titleColor;
+            var edge = card.root.Find("Edge"); if (edge) edge.gameObject.SetActive(state == StageState.Available);
+            if (!card.state) return;
+            card.state.color = tint; card.state.text = locked ? lockedState : cleared ? clearedState : openState;
+            // The lock and the words centred together: the words move right by half the lock's room.
+            var line = card.state.rectTransform; line.anchoredPosition = new Vector2(locked ? lockRoom * .5f : 0, line.anchoredPosition.y);
+            var icon = line.Find("Lock icon") as RectTransform; if (!icon) return;
+            icon.gameObject.SetActive(locked);
+            if (!locked) return;
+            icon.GetComponent<Graphic>().color = tint;
+            icon.anchoredPosition = new Vector2(-card.state.GetPreferredValues(card.state.text).x * .5f - lockRoom + icon.rect.width * .5f, icon.anchoredPosition.y);
         }
 
         // at: the card's top middle in this view's rect; the card stays inside the screen.

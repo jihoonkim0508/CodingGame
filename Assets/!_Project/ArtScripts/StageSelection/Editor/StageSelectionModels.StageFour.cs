@@ -188,14 +188,13 @@ namespace CodingGame.Art.StageSelection.Editor
             var floor=materials["ServerFloor"];floor.EnableKeyword("_EMISSION");floor.SetColor("_EmissionColor",new Color(.5f,.51f,.52f));
             floor.globalIlluminationFlags=MaterialGlobalIlluminationFlags.RealtimeEmissive;
             Model("ServerFloorGrid",new Vector3(0,.265f,0));
-            for(int i=0;i<4;i++)Model("ServerPacket",new Vector3(-1.35f+i*.9f,.3025f,-1.15f),i%2==0?"Amber":"CableBlue");
             foreach(float x in new[]{-2.05f,-1.4f,-.75f})Model("ServerRack",new Vector3(x,.265f,1.75f));
             Model("ServerSign",new Vector3(-1.4f,1.82f,1.75f));
             foreach(string name in new[]{"ServerMonitor","ServerDisks","ServerFirewall","ServerSwitchTree"})Model(name,new Vector3(0,.265f,0));
         }
         // A model as imported, unpacked under the current group; each part is named <model>_<material> and takes the stage
-        // selection's material of that name ("PacketLabel" takes label).
-        static void Model(string name,Vector3 at,string label=null)
+        // selection's material of that name.
+        static void Model(string name,Vector3 at)
         {
             string path=Root+"/Models/"+name+".fbx";
             if(UnityEditor.AssetImporter.GetAtPath(path) is UnityEditor.ModelImporter importer&&(importer.animationType!=UnityEditor.ModelImporterAnimationType.None||importer.importAnimation||importer.materialImportMode!=UnityEditor.ModelImporterMaterialImportMode.None))
@@ -207,7 +206,7 @@ namespace CodingGame.Art.StageSelection.Editor
             go.transform.SetParent(current,false);go.transform.localPosition=at;
             foreach(var renderer in go.GetComponentsInChildren<MeshRenderer>())
             {
-                string material=renderer.name.Substring(name.Length+1);if(material=="PacketLabel")material=label;
+                string material=renderer.name.Substring(name.Length+1);
                 if(!materials.TryGetValue(material,out var m))throw new InvalidOperationException("Material missing: "+material+" ("+name+")");
                 renderer.sharedMaterials=System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Repeat(m,renderer.sharedMaterials.Length));
             }

@@ -113,7 +113,7 @@ namespace CodingGame.Defense
             editingSession.ApplyProgram(editingId, name, blocks);
             panel.RefreshPalette();
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
-            return blocks.Count == 0 ? "코드 없음 · 행동하지 않음" : "";
+            return ""; // no "코드 없음 · 행동하지 않음" line under an empty robot (2026-12-03)
         }
         void OnBlockDropped(BlockKind kind, RectTransform source, RectTransform destination)
             => battle.ReportTutorialDrop(source, destination, "BlockDropped:" + DefenseProgression.Canonical(kind));

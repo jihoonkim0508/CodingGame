@@ -31,7 +31,7 @@ namespace CodingGame.Defense.Editor
             [BlockKind.Block] = "block(", [BlockKind.Boom] = "boom(", [BlockKind.Buff] = "buff(",
             [BlockKind.MyAttackRange] = "my_attack_range()", [BlockKind.MyPos] = "get_my_pos()", [BlockKind.EnemyTypeName] = "Enemy.",
             [BlockKind.ForEach] = "in", [BlockKind.GetEnemies] = "get_enemies()", [BlockKind.BreakShield] = "break_shield(",
-            [BlockKind.And] = "and", [BlockKind.MyHp] = "my_hp()", [BlockKind.WhileCondition] = "while", [BlockKind.Or] = "or",
+            [BlockKind.And] = "and", [BlockKind.WhileCondition] = "while", [BlockKind.Or] = "or",
             [BlockKind.EmptyList] = "[]", [BlockKind.DictLiteral] = "{", [BlockKind.Append] = ".append(", [BlockKind.Len] = "len(",
             [BlockKind.Not] = "not", [BlockKind.Index] = "[", [BlockKind.GetRobots] = "get_robots()", [BlockKind.RobotRoleName] = "Robot.",
             [BlockKind.BuffRobot] = "buff(" };
@@ -40,7 +40,7 @@ namespace CodingGame.Defense.Editor
         static readonly Dictionary<BlockKind, string> Titled = new Dictionary<BlockKind, string> {
             [BlockKind.ForEach] = "for e in", [BlockKind.GetEnemies] = "get_enemies()", [BlockKind.Shield] = "shield", [BlockKind.BreakShield] = "break_shield",
             [BlockKind.Front] = "front()", [BlockKind.Top] = "top()", [BlockKind.Reflecting] = "reflecting", [BlockKind.And] = "and",
-            [BlockKind.MyHp] = "my_hp()", [BlockKind.Left] = "left", [BlockKind.Right] = "right", [BlockKind.Or] = "or", [BlockKind.WhileCondition] = "while",
+            [BlockKind.Left] = "left", [BlockKind.Right] = "right", [BlockKind.Or] = "or", [BlockKind.WhileCondition] = "while",
             [BlockKind.EmptyList] = "[]", [BlockKind.DictLiteral] = "{", [BlockKind.Append] = "append", [BlockKind.Pop] = "pop(0)", [BlockKind.Len] = "len(",
             [BlockKind.In] = " in ", [BlockKind.Not] = "not", [BlockKind.Index] = "[", [BlockKind.GetRobots] = "get_robots()", [BlockKind.Role] = "role",
             [BlockKind.RobotRoleName] = "Robot.", [BlockKind.BuffRobot] = "buff(r)", [BlockKind.WeakPoint] = "weak_point()",

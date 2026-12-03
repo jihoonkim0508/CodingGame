@@ -45,7 +45,7 @@ namespace CodingGame.Defense
             var sim = battle.Simulation;
             if (sim != null) RefreshRobotStatus(sim);
         }
-        // A tag over each robot's head (DefenseDebrief.LiveStatus), a world object standing on its health bar
+        // A tag over each robot's head (DefenseDebrief.LiveStatus), a world object standing on its repair icon while it is down
         // (DefenseActorView.ShowTag, 2026-11-28); the selected robot's tag hides while its action menu is open over its head.
         void RefreshRobotStatus(DefenseSimulation sim)
         {

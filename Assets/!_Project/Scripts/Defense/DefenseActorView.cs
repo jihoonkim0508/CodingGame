@@ -61,7 +61,7 @@ namespace CodingGame.Defense
     {
         [SerializeField] Transform head;
         [SerializeField] Renderer body;
-        // Where the actor's health bar (a world bar, ShowHealth) stands.
+        // Where an enemy's health bar (a world bar, ShowHealth) stands, a knocked-down robot's repair icon (ShowRepair).
         [SerializeField] Transform healthRoot;
         [SerializeField] LineRenderer beam;
         [SerializeField, Tooltip("레이저가 나가는 곳(사격형: 포신 끝). 비우면 머리 위치")] Transform muzzle;
@@ -123,14 +123,89 @@ namespace CodingGame.Defense
             partScales = parts.Select(p => p.transform.localScale).ToArray();
             if (hover) { hoverY = hover.localPosition.y; hoverTime = UnityEngine.Random.value * 10; }
             if (animator) attackClip = animator.runtimeAnimatorController.animationClips.Where(c => c.name.Contains("Attack")).Select(c => c.length).DefaultIfEmpty(0).First();
+            if (animator) { model = animator.transform; modelRest = model.localRotation; headBone = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Head"); }
+            if (body.sharedMaterial.HasProperty(SaturationId)) materialSaturation = body.sharedMaterial.GetFloat(SaturationId);
         }
-        public void SyncRobot(RobotState bot, Vector3 position, Quaternion viewRotation)
+        public void SyncRobot(RobotState bot, double time, Vector3 position, Quaternion viewRotation)
         {
             attackInterval = bot.Interval;
+            down = bot.Down(time);
             Sync(position, false, false, knocked);
+            ShowRepair(down ? (float)(bot.DownUntil - time) : 0, (float)time, viewRotation);
         }
-        // A robot's or an enemy's health bar and a robot's status tag over its head, world objects turned to the camera
-        // (DefenseWorldBar), the tag standing on the bar so the two never overlap at any zoom.
+        // Knocked down by a reflected hit (DefenseSimulation.KnockDown), as Overwatch's hacked turret: over DownSeconds the
+        // model tilts forward DownTilt degrees, its head bone (the melee and ranged rigs'; the tank has none) droops and its
+        // colours drain (Sync); held while down, then it stands back up over UpSeconds. Run on the battle clock (TickVisual).
+        const float DownSeconds = .3f, UpSeconds = .4f, DownTilt = 15, HeadDroop = 30, DrainDark = .45f;
+        static readonly int SaturationId = Shader.PropertyToID("_TextureSaturation");
+        bool down, slumped; float downPose, materialSaturation = 1; // downPose: 0 standing .. 1 down
+        Transform model, headBone; Quaternion modelRest, headBase, headSet;
+        float Slump => Mathf.SmoothStep(0, 1, downPose);
+        // After the animator: the model's tilt about its facing's side axis, the head bone turned on from the pose the
+        // animator gave it this frame (or the one it had, when no clip keys it).
+        void Droop()
+        {
+            float k = Slump;
+            model.localRotation = Quaternion.AngleAxis(DownTilt * k, Vector3.right) * modelRest;
+            if (headBone)
+            {
+                if (headBone.localRotation != headSet) headBase = headBone.localRotation;
+                headBone.localRotation = headBase;
+                if (k > 0) headBone.rotation = Quaternion.AngleAxis(HeadDroop * k, model.right) * headBone.rotation;
+                headSet = headBone.localRotation;
+            }
+            slumped = k > 0;
+        }
+        // While down, where the health bar stood: a wrench working a bolt (a turn, then a quick swing back for the next) and
+        // the seconds left beside it, drawn over everything as the status tag is. Hidden while up.
+        Transform repair, wrench, bolt; TMPro.TextMeshPro repairTimer;
+        // RepairTop: how far the wrench's jaw reaches over the bolt (the tag stands on it).
+        const float RepairSize = .8f, BoltSize = .26f, RepairLift = .5f, RepairTop = .2f, WrenchRock = 30, RepairCycle = .7f;
+        static Material wrenchMaterial, boltMaterial, timerMaterial;
+        public bool RepairShown => repair && repair.gameObject.activeSelf;
+        void ShowRepair(float left, float time, Quaternion viewRotation)
+        {
+            if (left <= 0) { if (repair) { repair.gameObject.SetActive(false); repairTimer.enabled = false; } return; }
+            if (!repair) BuildRepair();
+            repair.gameObject.SetActive(true); repairTimer.enabled = true;
+            var at = HealthAnchor + viewRotation * Vector3.up * RepairLift;
+            repair.SetPositionAndRotation(at, viewRotation); WorldShape.KeepWorldScale(repair);
+            // A stroke turns the bolt with the wrench over 70% of the cycle (eased), the wrench swings back alone in the rest.
+            float phase = time / RepairCycle % 1, stroke = phase < .7f ? Mathf.SmoothStep(0, 1, phase / .7f) : 1 - (phase - .7f) / .3f;
+            wrench.localRotation = Quaternion.Euler(0, 0, -40 + WrenchRock * (stroke - .5f)); // the handle down to the left, clear of the timer
+            bolt.localRotation = Quaternion.Euler(0, 0, 60 * (Mathf.Floor(time / RepairCycle) + (phase < .7f ? stroke : 1)));
+            repairTimer.text = left.ToString("0.0") + "s";
+            repairTimer.transform.SetPositionAndRotation(at + viewRotation * Vector3.right * (BoltSize + repairTimer.rectTransform.sizeDelta.x * .5f), viewRotation);
+        }
+        void BuildRepair()
+        {
+            if (!wrenchMaterial)
+            {
+                var shader = Resources.Load<Shader>("Effects/WorldIconOnTop");
+                wrenchMaterial = new Material(shader) { name = "Repair wrench", mainTexture = Resources.Load<Texture2D>("Effects/Robots/RepairWrench"), renderQueue = 3001 };
+                boltMaterial = new Material(shader) { name = "Repair bolt", mainTexture = Resources.Load<Texture2D>("Effects/Robots/RepairBolt"), renderQueue = 3000 };
+            }
+            repair = new GameObject("Repair icon").transform; repair.gameObject.layer = gameObject.layer; repair.SetParent(transform, false);
+            bolt = IconQuad(repair, "Repair bolt", boltMaterial, BoltSize * 2, Vector3.zero);
+            // The wrench turns about its jaw, which holds the bolt: its texture's jaw is .45 of the way up from the middle.
+            wrench = new GameObject("Wrench").transform; wrench.gameObject.layer = gameObject.layer; wrench.SetParent(repair, false);
+            IconQuad(wrench, "Repair wrench", wrenchMaterial, RepairSize, new Vector3(0, -.45f * RepairSize * .5f, -.01f));
+            repairTimer = OverheadLabel("Repair timer"); repairTimer.alignment = TMPro.TextAlignmentOptions.Left;
+            repairTimer.color = UITheme.Sunny;
+            if (!timerMaterial) { timerMaterial = new Material(repairTimer.fontSharedMaterial) { name = "Repair timer (on top)" }; timerMaterial.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always); }
+            repairTimer.fontSharedMaterial = timerMaterial;
+        }
+        Transform IconQuad(Transform parent, string name, Material material, float size, Vector3 at)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(go.GetComponent<Collider>()); go.name = name;
+            go.layer = gameObject.layer; go.transform.SetParent(parent, false);
+            go.transform.localScale = Vector3.one * size; go.transform.localPosition = at;
+            var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            return go.transform;
+        }
+        // An enemy's health bar and a robot's status tag over its head, world objects turned to the camera (DefenseWorldBar),
+        // the tag standing on the bar, or on a knocked-down robot's repair icon, so they never overlap at any zoom.
         DefenseWorldBar healthBar, guardBar; DefenseWorldTag statusTag;
         const float TagGap = .1f;
         public void ShowHealth(float health, float maximum, Quaternion viewRotation, float thickness = 1)
@@ -146,12 +221,12 @@ namespace CodingGame.Defense
             // A boss's health is at the top of the screen while that bar is up (DefenseBossBar), not over its head.
             if (ShowsHealth && !(enemy.Boss && DefenseBossBar.Showing)) ShowHealth(enemy.Health, enemy.Spec.health, viewRotation, 1.15f); else healthBar.Hide();
         }
-        // text null: no tag. On the health bar, or where it would stand on a robot without one.
+        // text null: no tag. On the health bar or the repair icon, or where they would stand.
         public void ShowTag(string text, Quaternion viewRotation)
         {
             if (text == null && statusTag == null) return;
             statusTag ??= new DefenseWorldTag(transform);
-            float lift = healthBar != null && healthBar.Shown ? healthBar.Height + TagGap : 0;
+            float lift = healthBar != null && healthBar.Shown ? healthBar.Height + TagGap : RepairShown ? RepairLift + RepairTop + TagGap : 0;
             statusTag.Show(text, HealthAnchor + viewRotation * Vector3.up * lift, viewRotation);
         }
         // The world height the tag's top reaches over the bar (the tutorial's box round the robot takes it in).
@@ -213,9 +288,9 @@ namespace CodingGame.Defense
             if (step.sqrMagnitude > 1e-6f) transform.rotation = Quaternion.LookRotation(step);
             if (enemy.Node != null) position = DefenseTreeView.Of(this).Place(enemy, time, position);
             // Planted feet stay put at any speed (slowed, 1.0-1.95 by stage, the boss 1.65 times as big) and stand still while
-            // it is stunned or blocked.
+            // it is stunned, blocked or (a reflector) reflecting.
             if (walkSpeed > 0)
-                walkRate = enemy.BlockedBy != 0 || enemy.Stunned(time) ? 0 : enemy.Speed(time) / (walkSpeed * transform.lossyScale.z);
+                walkRate = enemy.BlockedBy != 0 || enemy.Stunned(time) || enemy.Reflecting ? 0 : enemy.Speed(time) / (walkSpeed * transform.lossyScale.z);
             baseColor = materialColor;
             sinceCast = (float)(time - enemy.LastAbility);
             if (bornAt < 0) bornAt = time;
@@ -356,6 +431,8 @@ namespace CodingGame.Defense
             phaseTimer.text = (reflecting ? "반사 " : "") + left.ToString("0.0") + "s";
             phaseTimer.color = reflecting ? new Color(.8f, .97f, 1) : new Color(.7f, .75f, .85f);
             phaseTimer.transform.SetPositionAndRotation(healthRoot.position + Vector3.up * .45f, viewRotation);
+            // Kept at one world size: a boss is made shrunk and grows in (DefenseBossAura), which blew the label up to fill the screen.
+            phaseTimer.transform.localScale = Vector3.one / Mathf.Max(.01f, transform.lossyScale.x);
         }
         TMPro.TextMeshPro OverheadLabel(string name)
         {
@@ -486,6 +563,7 @@ namespace CodingGame.Defense
             if (pulsePart && sinceCast < .5f) pulsePart.localScale *= 1 + .7f * Mathf.Sin(Mathf.PI * sinceCast / .5f);
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
             if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); SlideHead(); }
+            if (model && (downPose > 0 || slumped)) Droop();
         }
         Vector3[] partScales;
         // Animation speed follows the battle clock: 0 while paused, 2-3 at 2x/3x.
@@ -514,9 +592,14 @@ namespace CodingGame.Defense
             transform.position = position;
             Color tint = flash > 0 ? Color.Lerp(new Color(1, .25f, .2f), Color.white, flash * 2) :
                 stunned ? StunTint : slowed ? new Color(.2f,.8f,1) : dimmed ? Color.Lerp(baseColor, new Color(.45f, .45f, .5f), .6f) : baseColor;
+            // Knocked down: grey and darker, the texture's colours drained with it.
+            float drain = Slump;
+            if (drain > 0) tint = Color.Lerp(tint, new Color(tint.grayscale, tint.grayscale, tint.grayscale, tint.a) * DrainDark, drain);
             // Set only when it changes (13차 134): this ran for every actor every frame.
             if (tint == shownTint) return;
-            shownTint = tint; colors.SetColor(BaseColorId, tint); body.SetPropertyBlock(colors);
+            shownTint = tint; colors.SetColor(BaseColorId, tint);
+            if (body.sharedMaterial.HasProperty(SaturationId)) colors.SetFloat(SaturationId, Mathf.Lerp(materialSaturation, 0, drain));
+            body.SetPropertyBlock(colors);
         }
         // Called on every attack (slash, launch, ranged shot); strikeSeconds: a slash's time until its damage lands.
         public void AimAt(Vector3 target, float strikeSeconds = 0)
@@ -578,6 +661,7 @@ namespace CodingGame.Defense
                 var at = hover.localPosition; at.y = hoverY + HoverHeight * Mathf.Sin(hoverTime * HoverHz * 2 * Mathf.PI); hover.localPosition = at;
             }
             beamTime -= delta; flash -= delta; headSlide = Mathf.Max(0, headSlide - delta / HeadSlideSeconds);
+            downPose = down ? Mathf.Min(1, downPose + delta / DownSeconds) : Mathf.Max(0, downPose - delta / UpSeconds);
             if (beamTime <= 0) beam.enabled = false;
         }
         // A wave ending mid-spin would leave the model turned: the clock stops with the wave, so put it back at its facing.
@@ -585,6 +669,7 @@ namespace CodingGame.Defense
         {
             beamTime = 0; beam.enabled = false;
             if (spinSeconds > 0) { head.rotation = spinFrom; spinSeconds = 0; }
+            downPose = 0; // the wave is over: up at once
         }
         // Ready to stand for another actor (the code preview reuses its views): no beam, spin or strike under way, facing
         // ahead, the animator back at its first state.
@@ -593,6 +678,8 @@ namespace CodingGame.Defense
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
             if (knockLabel) { knockLabel.enabled = false; knocked = false; }
+            down = false; downPose = 0; if (model && slumped) Droop();
+            if (repair) { repair.gameObject.SetActive(false); repairTimer.enabled = false; }
             tankState = 0; if (lens) lens.enabled = false;
             healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }

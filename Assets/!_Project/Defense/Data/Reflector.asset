@@ -34,3 +34,5 @@ MonoBehaviour:
   prefab: {fileID: 8292641712839652615, guid: 58239d843f45c30458a5d89d766d3ce2, type: 3}
   nodePrefab: {fileID: 0}
   icon: {fileID: 2800000, guid: bed0b2d1a99b4b14c964ad678622b99a, type: 3}
+  bossPrefab: {fileID: 8292641712839652615, guid: 3811373e07402a74a9535ab7ad6d587b, type: 3}
+  bossIcon: {fileID: 2800000, guid: d91f40b8c7828e04e9d2e5178b926a4e, type: 3}

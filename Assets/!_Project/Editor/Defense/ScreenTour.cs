@@ -30,20 +30,60 @@ namespace CodingGame.Defense.Editor
         // 30 fps), cut, titled and scored afterwards. Batchmode like the tour:
         //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunDemo -logFile demo.log
         [MenuItem("Tools/Develop/시연 영상 촬영")]
-        public static void RunDemo() => Start("TestResults/Demo/footage", Demo());
+        public static void RunDemo() { only = null; fps = 30; Start("TestResults/Demo/footage", Demo()); }
+
+        // The booth trailer's clips (My/부스영상/footage/<name>.mp4, 60 fps): the demo's scenario, recorded only where the
+        // trailer cuts in. Re-run after a model or UI change; the edit picks the clips up by name. Batchmode, with no health bars
+        // (D3D12 crashed there):
+        //   Unity.exe -batchmode -force-d3d11 -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunBooth -logFile booth.log
+        static readonly string[] BoothClips = { "n01_horde", "c03_alert", "c09_code", "n02_python", "c12_battle_big", "c12b_stage3",
+            "c13_leak", "c14_defeat", "n03_fix", "c16_boss", "c17_boss_fight", "c18_clear" };
+        [MenuItem("Tools/Develop/부스 영상 촬영")]
+        public static void RunBooth() { only = BoothClips; fps = 60; DefenseSelectionCamera.InputLocked = true; Start("My/부스영상/footage", Demo()); }
+        static string[] only; // the clips Begin records; null: every clip
+        static int fps = 30;
+        static bool skipping;
 
         static void Start(string into, IEnumerator steps)
         {
             folder = into;
             if (Directory.Exists(folder)) foreach (var old in Directory.GetFiles(folder, "*.png")) File.Delete(old);
             Directory.CreateDirectory(folder);
-            PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "ScreenTour");
+            if (!Application.isBatchMode) PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "ScreenTour"); // no Game view in batchmode
             shot = 0; failed = false; tour.Clear(); tour.Push(steps);
+            clock = 0; lastReal = EditorApplication.timeSinceStartup; clockFrame = -1;
             EditorApplication.update += Tick;
+        }
+
+        // The tour's clock. Batchmode records on game frames (PlayRecorder), so there the game runs on Time.captureFramerate the
+        // whole tour and the clock counts its frames (the wall clock only before Play): the waits and the clips keep their
+        // game-time length however fast or slow it draws. Each game frame is also held to 1/fps of real time, since the UI, the
+        // camera and GameClock run on unscaled time, which captureFramerate does not set.
+        static double clock, lastReal;
+        static int clockFrame;
+        static double Now => Application.isBatchMode ? clock : EditorApplication.timeSinceStartup;
+        static void StepClock()
+        {
+            if (!Application.isBatchMode) return;
+            if (!EditorApplication.isPlaying) { clock += EditorApplication.timeSinceStartup - lastReal; clockFrame = -1; }
+            else
+            {
+                Time.captureFramerate = fps;
+                if (Time.frameCount == clockFrame) return;
+                if (clockFrame >= 0)
+                {
+                    clock += System.Math.Max(0, Time.frameCount - clockFrame) / (double)fps;
+                    for (double due = lastReal + 1.0 / fps, left; (left = due - EditorApplication.timeSinceStartup) > 0;)
+                        if (left > .002) System.Threading.Thread.Sleep(1); else System.Threading.Thread.Yield();
+                }
+                clockFrame = Time.frameCount;
+            }
+            lastReal = EditorApplication.timeSinceStartup;
         }
 
         static void Tick()
         {
+            StepClock();
             try
             {
                 if (tour.Peek().MoveNext()) { if (tour.Peek().Current is IEnumerator inner) tour.Push(inner); }
@@ -52,24 +92,27 @@ namespace CodingGame.Defense.Editor
             catch (System.Exception error) { Debug.LogError("[ScreenTour] " + error); tour.Clear(); failed = true; }
             if (tour.Count > 0) return;
             EditorApplication.update -= Tick;
+            if (PlayRecorder.Recording) Debug.Log("[ScreenTour] " + PlayRecorder.Stop()); // a clip cut short by an error still gets its file
+            if (Application.isBatchMode) Time.captureFramerate = 0;
+            DefenseSelectionCamera.InputLocked = false; // the player's camera answers the mouse again in the next Play
             Debug.Log($"[ScreenTour] {shot} shots → {folder}");
             // Quitting from inside Play Mode crashed the Editor on the way out: quit once it is back in Edit Mode. The play-mode
             // scene backup goes first, or a crash on exit leaves it and the next Editor launch stops on "Recovering Scene Backups".
             if (System.Environment.GetCommandLineArgs().Contains("-executeMethod"))
-                EditorApplication.playModeStateChanged += state =>
-                {
-                    if (state != PlayModeStateChange.EnteredEditMode) return;
-                    FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes");
-                    EditorApplication.delayCall += () => EditorApplication.Exit(failed ? 1 : 0);
-                };
+            {
+                void Exit() { FileUtil.DeleteFileOrDirectory("Temp/__Backupscenes"); EditorApplication.delayCall += () => EditorApplication.Exit(failed ? 1 : 0); }
+                if (!EditorApplication.isPlaying) Exit(); // ended before Play started: no state change will come
+                else EditorApplication.playModeStateChanged += state => { if (state == PlayModeStateChange.EnteredEditMode) Exit(); };
+            }
             EditorApplication.isPlaying = false;
         }
 
-        // Real seconds: the Editor runs at a few hundred frames a second, so frame counts end animations early.
-        static IEnumerator Seconds(double count) { for (double end = EditorApplication.timeSinceStartup + count; EditorApplication.timeSinceStartup < end;) yield return null; }
+        // Real seconds (game seconds in batchmode, see Now): the Editor runs at a few hundred frames a second, so frame counts
+        // end animations early.
+        static IEnumerator Seconds(double count) { for (double end = Now + count; Now < end;) yield return null; }
         static IEnumerator Until(System.Func<bool> done, double seconds = 60)
         {
-            for (double end = EditorApplication.timeSinceStartup + seconds; !done() && EditorApplication.timeSinceStartup < end;) yield return null;
+            for (double end = Now + seconds; !done() && Now < end;) yield return null;
         }
         static IEnumerator Shot(string name)
         {
@@ -81,8 +124,15 @@ namespace CodingGame.Defense.Editor
             if (host) Object.DestroyImmediate(host);
         }
 
-        static void Begin(string name) => PlayRecorder.Start(Path.Combine(folder, name + ".mp4"), 1920, 30, 14);
-        static void End() => Debug.Log("[ScreenTour] " + PlayRecorder.Stop());
+        static void Begin(string name)
+        {
+            skipping = only != null && !only.Contains(name); // the scene still plays, unrecorded
+            if (!skipping) PlayRecorder.Start(Path.Combine(folder, name + ".mp4"), 1920, fps, 14, hideHealthBars: only == BoothClips);
+            // GameFlow's developer mark ("Dev", bottom left) stays out of the booth clips: GameFlow toggles its object only, so the text stays off.
+            if (!skipping && only == BoothClips)
+                foreach (var mark in Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None)) if (mark.name == "Dev") mark.enabled = false;
+        }
+        static void End() { if (!skipping) Debug.Log("[ScreenTour] " + PlayRecorder.Stop()); }
         static IEnumerator Record(string name, double seconds) { Begin(name); yield return Seconds(seconds); End(); }
 
         // Shared by the tours in the other ScreenTour files.
@@ -125,68 +175,77 @@ namespace CodingGame.Defense.Editor
 
         // The demo video's scenario, one clip per shot. Every battle clip has each robot on a loop (Loop below) and
         // logs which robots are still running their code when it ends, since a robot that ran out of code stands still.
+        // Whether any of these clips is recorded this run: a segment none of them is in is not played at all.
+        static bool Wanted(params string[] clips) => only == null || clips.Any(only.Contains);
+
         static IEnumerator Demo()
         {
-            DevTest.PlayTitle();
-            yield return Until(() => EditorApplication.isPlaying);
-            yield return Record("c01_title", 9); // the intro, then the menu
-            DevTest.PlayStageMap();
-            yield return Seconds(.6);
-            yield return Record("c02_map", 4);
+            if (Wanted("c01_title", "c02_map"))
+            {
+                DevTest.PlayTitle();
+                yield return Until(() => EditorApplication.isPlaying);
+                yield return Record("c01_title", 9); // the intro, then the menu
+                DevTest.PlayStageMap();
+                yield return Seconds(.6);
+                yield return Record("c02_map", 4);
+            }
 
             // 1-1 as a new player meets it: the system alert and 디버; the road, the range, slash() going into the slot.
             DevTest.PlayDefense(1, 1, true);
             yield return Until(() => DevTest.Ready);
             yield return Record("c03_alert", 8);
-            var steps = DevTest.TutorialSections(1);
-            int Step(string[] list, string id) => System.Array.FindIndex(list, s => s.Split(' ')[0] == id);
-            foreach (var (id, clip) in new[] { ("A04a", "c04_road"), ("B04", "c05_range") })
+            if (Wanted("c04_road", "c05_range", "c06_slash", "c07_loop", "c08_first_battle"))
             {
-                DevTest.JumpTutorial(1, Step(steps, id));
+                var steps = DevTest.TutorialSections(1);
+                int Step(string[] list, string id) => System.Array.FindIndex(list, s => s.Split(' ')[0] == id);
+                foreach (var (id, clip) in new[] { ("A04a", "c04_road"), ("B04", "c05_range") })
+                {
+                    DevTest.JumpTutorial(1, Step(steps, id));
+                    yield return Seconds(.3);
+                    yield return Record(clip, 4);
+                }
+                // The editor opens first: C05 points at the slash() block in its palette.
+                LessonEditor("C05");
                 yield return Seconds(.3);
-                yield return Record(clip, 4);
-            }
-            // The editor opens first: C05 points at the slash() block in its palette.
-            LessonEditor("C05");
-            yield return Seconds(.3);
-            DevTest.JumpTutorial(1, Step(steps, "C05"));
-            yield return Seconds(.3);
-            Begin("c06_slash");
-            yield return Seconds(2);
-            Program(new CodeBlock(BlockKind.Slash)); // where the drag would put it; 디버 moves on to C09
-            yield return Seconds(3.5);
-            End();
+                DevTest.JumpTutorial(1, Step(steps, "C05"));
+                yield return Seconds(.3);
+                Begin("c06_slash");
+                yield return Seconds(2);
+                Program(new CodeBlock(BlockKind.Slash)); // where the drag would put it; 디버 moves on to C09
+                yield return Seconds(3.5);
+                End();
 
-            // 1-3, the loop lesson: while True goes in, then slash() inside it; then that wave with every robot looping.
-            var loopSteps = DevTest.TutorialSections(3);
-            // 1-3 is loaded on its 개발 line (A04), so its editor can be open before the jump to C05.
-            DevTest.JumpTutorial(3, Step(loopSteps, "A04"));
-            yield return Until(() => DevTest.Ready && DevTest.Sim.WaveIndex == 2, 30);
-            yield return Seconds(.5);
-            LessonEditor("C05");
-            yield return Seconds(.3);
-            DevTest.JumpTutorial(3, Step(loopSteps, "C05"));
-            yield return Seconds(.3);
-            Begin("c07_loop");
-            yield return Seconds(1.8);
-            Program(new CodeBlock(BlockKind.While));
-            yield return Seconds(2.2);
-            DevTest.JumpTutorial(3, Step(loopSteps, "C08"));
-            yield return Seconds(.3);
-            LessonEditor("C08");
-            yield return Seconds(1.2);
-            var loop = new CodeBlock(BlockKind.While); loop.Body.Add(new CodeBlock(BlockKind.Slash));
-            Program(loop);
-            yield return Seconds(3.5);
-            End();
-            // Its wave without the tutorial, whose last line holds 전투 시작 until it is clicked through.
-            DevTest.PlayDefense(1, 3, true, Sandbox);
-            yield return Until(() => DevTest.Ready);
-            yield return Seconds(.5);
-            Deploy();
-            DevTest.Battle.StartBattle();
-            yield return Engage(1); // of the two warriors only one stands where the enemies pass
-            yield return Battle("c08_first_battle", 8);
+                // 1-3, the loop lesson: while True goes in, then slash() inside it; then that wave with every robot looping.
+                var loopSteps = DevTest.TutorialSections(3);
+                // 1-3 is loaded on its 개발 line (A04), so its editor can be open before the jump to C05.
+                DevTest.JumpTutorial(3, Step(loopSteps, "A04"));
+                yield return Until(() => DevTest.Ready && DevTest.Sim.WaveIndex == 2, 30);
+                yield return Seconds(.5);
+                LessonEditor("C05");
+                yield return Seconds(.3);
+                DevTest.JumpTutorial(3, Step(loopSteps, "C05"));
+                yield return Seconds(.3);
+                Begin("c07_loop");
+                yield return Seconds(1.8);
+                Program(new CodeBlock(BlockKind.While));
+                yield return Seconds(2.2);
+                DevTest.JumpTutorial(3, Step(loopSteps, "C08"));
+                yield return Seconds(.3);
+                LessonEditor("C08");
+                yield return Seconds(1.2);
+                var loop = new CodeBlock(BlockKind.While); loop.Body.Add(new CodeBlock(BlockKind.Slash));
+                Program(loop);
+                yield return Seconds(3.5);
+                End();
+                // Its wave without the tutorial, whose last line holds 전투 시작 until it is clicked through.
+                DevTest.PlayDefense(1, 3, true, Sandbox);
+                yield return Until(() => DevTest.Ready);
+                yield return Seconds(.5);
+                Deploy();
+                DevTest.Battle.StartBattle();
+                yield return Engage(1); // of the two warriors only one stands where the enemies pass
+                yield return Battle("c08_first_battle", 8);
+            }
 
             // 2-1: a shooter's program built block by block (the preview runs it), the block help, then the wave.
             DevTest.PlayDefense(2, 1, true, Sandbox);
@@ -209,6 +268,14 @@ namespace CodingGame.Defense.Editor
             }
             yield return Seconds(2.5);
             End();
+            // The same program, whole (no pass), turned into Python by the tab.
+            Program(PythonTreeParser.Parse(string.Join("\n", lines)).ToArray());
+            Begin("n02_python");
+            yield return Seconds(1.5);
+            Relaxed(() => battle.CodeEditor.Panel.SetMode(CodingMode.Python)); // the tab reads its text back: the unlocks too
+            yield return Seconds(3);
+            End();
+            Relaxed(() => battle.CodeEditor.Panel.SetMode(CodingMode.Block));
             var help = Object.FindFirstObjectByType<DefenseBlockHelp>(FindObjectsInactive.Include);
             Begin("c10_help");
             yield return Seconds(.5);
@@ -224,6 +291,34 @@ namespace CodingGame.Defense.Editor
             End();
             yield return Engage(2);
             yield return Battle("c11_battle", 10);
+
+            // 3-5 with no robot and a denser wave: the column of enemies coming down the road's longest straight (the last one,
+            // into the core, left out) toward a low camera past its end, which closes in slowly. The HUD is hidden for the shot.
+            DevTest.PlayDefense(3, 5, true, Sandbox);
+            yield return Until(() => DevTest.Ready);
+            yield return Seconds(.5);
+            var horde = DevTest.Sim;
+            foreach (var bot in horde.Robots.ToArray()) horde.RemoveRobot(bot.Id);
+            var kinds = horde.Setup.CampaignWaves.SelectMany(s => s).SelectMany(w => w).Where(g => !g.Boss).ToArray();
+            horde.SetWaveGroups(horde.Setup.Stage, horde.WaveIndex, new[] { (EnemyType.Normal, 18, 0f, .35f), (EnemyType.Fast, 8, 1f, .5f), (EnemyType.Tank, 3, 2f, 1.6f) }
+                .Select(k => { var like = kinds.First(g => g.Enemy.type == k.Item1);
+                    return new SpawnGroup { Enemy = like.Enemy.Copy(), DefinitionIndex = like.DefinitionIndex, Count = k.Item2, Delay = k.Item3, Interval = k.Item4 }; }).ToArray());
+            var road = horde.Setup.Routes[0].Points;
+            int straight = Enumerable.Range(1, road.Length - 2).OrderByDescending(i => System.Numerics.Vector2.Distance(road[i - 1], road[i])).First();
+            Vector3 entry = new Vector3(road[straight - 1].X, 0, road[straight - 1].Y), exit = new Vector3(road[straight].X, 0, road[straight].Y);
+            var along = (exit - entry).normalized;
+            var eye = exit + along * 3 + Vector3.Cross(along, Vector3.up) * 1.2f + Vector3.up * 1.6f;
+            var look = Quaternion.LookRotation(Vector3.Lerp(exit, entry, .7f) + Vector3.up * .3f - eye);
+            DevTest.Battle.StartBattle(); DevTest.Speed(3);
+            yield return Until(() => horde.Enemies.Any(e => e.Active && e.NextPoint >= straight), 60);
+            DevTest.Speed(1);
+            var hud = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.enabled).ToArray();
+            foreach (var canvas in hud) canvas.enabled = false;
+            Begin("n01_horde");
+            for (double t0 = Now, t = 0; t < 1; t = (Now - t0) / 6)
+            { PlayerCamera.SetHome(eye + look * Vector3.forward * (1.5f * (float)t), look); yield return null; }
+            End();
+            foreach (var canvas in hud) canvas.enabled = true;
 
             // 3-5 with every robot out: six roles, spiders, flying runners and tanks.
             DevTest.PlayDefense(3, 5, true, Sandbox);
@@ -256,20 +351,47 @@ namespace CodingGame.Defense.Editor
             yield return Battle("c13_leak", 5);
             DevTest.RunWave();
             yield return Record("c14_defeat", 6);
+            // From the defeat, 다시 도전: the robot's check fixed in the editor (one block, the comparison the wrong way round),
+            // the editor closed and the wave started again.
+            string Gunner(string test) => "while True:\n    enemy = get_nearest_enemy()\n    d = enemy.distance(get_my_pos())\n" +
+                $"    r = my_attack_range()\n    if d {test} r:\n        shoot(enemy)";
+            Begin("n03_fix");
+            yield return Seconds(1);
+            DevTest.Battle.ContinueCampaign();
+            yield return Until(() => DevTest.Ready && DevTest.Sim.Phase == BattlePhase.Ready, 10);
+            var retry = DevTest.Sim;
+            var gunner = retry.Robots.FirstOrDefault(r => r.Spec.NativeAction == RobotAction.Attack);
+            if (gunner == null) Debug.LogWarning("[ScreenTour] n03_fix: no shooter after 다시 도전");
+            else
+            {
+                Relaxed(() => retry.ApplyProgram(gunner.Id, "robot_" + gunner.Id, PythonTreeParser.Parse(Gunner(">"))));
+                DevTest.Battle.SelectRobot(gunner.Id); DevTest.Battle.DevelopSelected();
+                yield return Seconds(1.2);
+                Program(PythonTreeParser.Parse(Gunner("<=")).ToArray());
+                yield return Seconds(1.5);
+                DevTest.Battle.CodeEditor.Close();
+                yield return Seconds(.4);
+                DevTest.Battle.StartBattle();
+                yield return Seconds(2.5);
+            }
+            End();
 
             // 2-1 won: the clear banner and 디버's debrief, scrolled down to its cards.
-            DevTest.PlayDefense(2, 1, true, Sandbox);
-            yield return Until(() => DevTest.Ready);
-            yield return Seconds(.5);
-            Deploy(); DevTest.Battle.StartBattle(); DevTest.RunWave();
-            Begin("c15_result");
-            yield return Seconds(5);
-            var scroll = GameObject.Find("Debrief") ? GameObject.Find("Debrief").GetComponentInParent<UnityEngine.UI.ScrollRect>() : null;
-            for (double t0 = EditorApplication.timeSinceStartup, t = 0; scroll && t < 1; t = (EditorApplication.timeSinceStartup - t0) / 1.5)
-            { scroll.verticalNormalizedPosition = 1 - (float)t; yield return null; }
-            if (scroll) scroll.verticalNormalizedPosition = 0;
-            yield return Seconds(2);
-            End();
+            if (Wanted("c15_result"))
+            {
+                DevTest.PlayDefense(2, 1, true, Sandbox);
+                yield return Until(() => DevTest.Ready);
+                yield return Seconds(.5);
+                Deploy(); DevTest.Battle.StartBattle(); DevTest.RunWave();
+                Begin("c15_result");
+                yield return Seconds(5);
+                var scroll = GameObject.Find("Debrief") ? GameObject.Find("Debrief").GetComponentInParent<UnityEngine.UI.ScrollRect>() : null;
+                for (double t0 = Now, t = 0; scroll && t < 1; t = (Now - t0) / 1.5)
+                { scroll.verticalNormalizedPosition = 1 - (float)t; yield return null; }
+                if (scroll) scroll.verticalNormalizedPosition = 0;
+                yield return Seconds(2);
+                End();
+            }
 
             // 1-5: the boss's entrance with the game's warning, then the fight to the wave's end.
             DevTest.PlayDefense(1, 5, true, Sandbox);
@@ -285,13 +407,19 @@ namespace CodingGame.Defense.Editor
             End();
             yield return Battle("c17_boss_fight", 12);
 
-            // 2-5 won: the last wave's reward, then the stage clear with its stars.
-            DevTest.PlayDefense(2, 5, true, Sandbox);
+            // Stage 2's last wave won: its reward, then the stage clear with all three stars (the core whole and unhurt in the
+            // unseen battle).
+            DevTest.PlayDefense(2, 1, true, Sandbox);
             yield return Until(() => DevTest.Ready);
+            var unhurt = Sandbox.Copy(); unhurt.baseDamage = false;
+            DevTest.PlayDefense(2, DevTest.Sim.Setup.Waves.Length, true, unhurt); // the stage grew past 5 waves
+            yield return Until(() => DevTest.Ready);
+            // ponytail: the play cache starts this wave at 9/12 (two stars); its setter is private, so reflection mends it for the clip.
+            typeof(DefenseSimulation).GetProperty(nameof(DefenseSimulation.BaseHealth)).SetValue(DevTest.Sim, DevTest.Sim.Setup.BaseHealth);
             yield return Seconds(.5);
             Deploy(); DevTest.Battle.StartBattle(); DevTest.RunWave();
             Begin("c18_clear");
-            yield return Seconds(4.5);
+            yield return Seconds(3); // the clear banner, then the reward card (still) until it is taken
             DevTest.Battle.ContinueCampaign();
             yield return Seconds(5.5);
             End();

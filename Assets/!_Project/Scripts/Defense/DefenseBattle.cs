@@ -145,6 +145,7 @@ namespace CodingGame.Defense
                 int count = definition.stats.type == EnemyType.Tree ? 0 : Mathf.Clamp(kind.Where(g => !g.Boss).Sum(g => g.Count), 1, WarmCopies);
                 foreach (var prefab in new[] { definition.prefab, definition.nodePrefab })
                     if (prefab) copies[prefab] = Mathf.Max(count, copies.TryGetValue(prefab, out int had) ? had : 0);
+                if (definition.bossPrefab && kind.Any(g => g.Boss)) copies.TryAdd(definition.bossPrefab, 0); // one, drawn, not pooled
             }
             var warmed = new List<DefenseActorView>();
             foreach (var pair in copies)
@@ -646,7 +647,7 @@ namespace CodingGame.Defense
                 var bot = sim.Place(robots[index].stats, index, new Point(r.x, r.y), out var error);
                 if (bot == null) { problems.Add($"{r.role} ({r.x}, {r.y}): {error}"); continue; }
                 // ponytail: the level is set, not bought, so recalling it refunds nothing (UpgradeCostPaid 0); fine for a dev jump.
-                bot.Level = Math.Max(1, Math.Min(r.level, bot.LevelCap)); if (bot.Health.HasValue) bot.Health = bot.MaxHealth; bot.Guard = bot.MaxGuard;
+                bot.Level = Math.Max(1, Math.Min(r.level, bot.LevelCap)); bot.Guard = bot.MaxGuard;
                 if (!string.IsNullOrWhiteSpace(r.code))
                     try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? "robot_" + bot.Id, blocks); }
                     catch (FormatException error2) { problems.Add($"{r.role} 코드: {error2.Message}"); }
@@ -965,7 +966,7 @@ namespace CodingGame.Defense
         {
             if (tutorial) tutorial.RegisterWorldTarget(TutorialKeys.SelectedRobot, view.gameObject, RobotBounds(robot, view));
         }
-        // A robot's clickable body as a tutorial target, tall enough to take the status tag over its health bar too (play
+        // A robot's clickable body as a tutorial target, tall enough to take the status tag over its head too (play
         // feedback 3: the focus box ran along the '코드 없음' tag's top edge).
         static Bounds RobotBounds(RobotState robot, DefenseActorView view)
         {
@@ -1307,8 +1308,7 @@ namespace CodingGame.Defense
             {
                 // A robot placed straight into the simulation (dev tools, tests) has no view; skip it instead of throwing every frame.
                 if (!robotViews.TryGetValue(bot.Id, out var view)) continue;
-                view.SyncRobot(bot, DefenseViews.World(bot.Position), battleCamera.transform.rotation); view.TickVisual(elapsed); view.SetPace(pace);
-                if (bot.Health.HasValue) view.ShowHealth(bot.Health.Value, bot.MaxHealth, battleCamera.transform.rotation);
+                view.SyncRobot(bot, Simulation.Time, DefenseViews.World(bot.Position), battleCamera.transform.rotation); view.TickVisual(elapsed); view.SetPace(pace);
                 if (bot.Spec.role == RobotRole.Tank) view.ShowTank(Simulation, bot, battleCamera);
             }
             foreach (var enemy in Simulation.Enemies)
@@ -1316,7 +1316,7 @@ namespace CodingGame.Defense
                 if (!enemyViews.TryGetValue(enemy.Id, out var view))
                 {
                     var definition = enemies[enemy.DefinitionIndex];
-                    view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.prefab, DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
+                    view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.ViewFor(enemy.Boss), DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
                     if (enemy.Boss)
                     {
                         // It stands still through its entrance (the battle waits), so it faces down its road from the start
@@ -1386,11 +1386,10 @@ namespace CodingGame.Defense
             removeButton.interactable = bot != null && Simulation.CanPrepare;
             if (bot != null)
             {
-                string health = $"HP {bot.Health:0}/{bot.MaxHealth:0}";
                 string control = bot.Program == null || bot.Program.IsEmpty ? "빈 로봇 · 코드 필요" : bot.Program.Fault == null ? "코드: " + bot.Program.Name : "코드 중지: " + bot.Program.Fault;
                 if (bot.Program != null && !bot.Program.IsEmpty) control += bot.Program.Running ? " · 실행 중" : $" · 실행 {bot.Program.CompletedRuns}번 끝";
                 string attacks = $"공격 {bot.ActionsThisWave}회";
-                selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n{health}\n사거리 {bot.Range:0.00}    피해 {bot.Damage:0.##}\n공격 간격 {bot.Interval:0.00}s\n\n{ActionName(bot.Action)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
+                selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n사거리 {bot.Range:0.00}    피해 {bot.Damage:0.##}\n공격 간격 {bot.Interval:0.00}s\n\n{ActionName(bot.Action)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
             }
             else if (palette >= 0) selectionText.text = robots[palette].displayName + "\n\n자유 배치 중\n초록: 설치 가능\n빨강: 설치 불가\n\n로봇: 경로 밖\n\n클릭 설치 / 우클릭 취소";
             else selectionText.text = "로봇 클릭: 코드 편집\nTAB 인벤토리\nSPACE 시작 / 정지";

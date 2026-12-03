@@ -39,7 +39,7 @@ static class LearningCheck
         for(int stage=1;stage<=3;stage++)
         {
             Require(sim.Setup.Stage==stage,"Stage advances sequentially");
-            if(stage==3) { tank=sim.Place(profiles[(int)RobotRole.Melee],1,new Vector2(0,-3),out _); tank.Health=37; }
+            if(stage==3) { tank=sim.Place(profiles[(int)RobotRole.Melee],1,new Vector2(0,-3),out _); }
             for(int wave=1;wave<=5;wave++)
             {
                 Require(sim.WaveIndex==wave-1 && sim.Lesson.stage==stage && sim.Lesson.wave==wave,"Correct lesson");
@@ -47,7 +47,7 @@ static class LearningCheck
                 sim.Start();for(int i=0;i<4000 && sim.Phase==BattlePhase.Running;i++)sim.Advance(.05);
                 Require(sim.Phase==BattlePhase.Reward && sim.PendingDrops.SequenceEqual(expected),"Fixed rewards independent of kills");
                 Require(sim.ClaimRewards() && !sim.ClaimRewards(),"Claim exactly once");
-                if(tank!=null)Require(tank.Health==37,"Tank health survives transitions");
+                if(tank!=null)Require(sim.Robots.Contains(tank),"Tank survives transitions");
             }
             Require(sim.Phase==BattlePhase.Victory,"Stage clear");
             int stock=sim.Inventory[BlockKind.Shot];
@@ -65,6 +65,6 @@ static class LearningCheck
         target.Health=1000;target.Position=new Vector2(0,-2);ranged.NextAction=0;
         Require(combat.RequestAction(ranged.Id,RobotAction.Attack)==ActionResult.Executed,"Far hit executes");
         Require(Math.Abs(near-2*(1000-target.Health))<.001f,"Actual hit damage halves at double distance");
-        Console.WriteLine("Learning checks passed: 15-wave flow, supplies, fixed rewards, retained tank health, distance damage");
+        Console.WriteLine("Learning checks passed: 15-wave flow, supplies, fixed rewards, retained tank, distance damage");
     }
 }
