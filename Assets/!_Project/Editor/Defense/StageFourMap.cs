@@ -9,47 +9,51 @@ using UnityEngine.Rendering;
 
 namespace CodingGame.Defense.Editor
 {
-    // Stage 4's map, the user's pick of the four 시안 (2026-12-03): 시안 1 큐 대기열 컨베이어. Its grid built by StageFourMapDrafts.Build
-    // (the workshop's tiles, wide road, gate, core and desk props) in Defense.unity beside the other maps, then each run of 'q'
-    // dressed as a queue conveyor (Resources/Models/Stage04_Queue, made by Art~/QueueConveyor/queue_conveyor.py): a tail, belt
-    // segments and a head with its scanner arch, crates queued along it towards the head. DefenseBattle shows it for Stage 4
+    // Stage 4's map, the user's pick (2026-12-03): 서버실, the server room draft (StageFourMapDrafts.ServerRoom) with real models.
+    // Its grid built by StageFourMapDrafts.Build (wide road, gate, core) in Defense.unity beside the other maps in the draft's
+    // colours, then dressed with Resources/Models/Stage04_Server (made by Art~/ServerRoom/server_room.py) as the draft places
+    // them: a seam on each raised-floor tile, two cables along the tray road, a rack-corridor door for the gate, racks at the
+    // outer bumps, the packet queue, firewall, monitoring screen, disk stack and switch tree. DefenseBattle shows it for Stage 4
     // (stageFourMap, its home camera Stage4View). Saved as its module (WorldModules.StageFourPrefab). Rerunnable.
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.StageFourMap.Build -quit
     public static class StageFourMap
     {
         const string Scene = "Assets/!_Project/Scenes/Defense.unity", Name = "Stage4Map", View = "Stage4View";
-        const string Models = "Assets/!_Project/Resources/Models/Stage04_Queue", Materials = "Assets/!_Project/Resources/Models/Stage01_Prop/Materials";
-        // 시안 1's grid, with the workshop's lamp and speaker on the back bumps and notes and a mug on the front ones. Robots fit
-        // only along the middle of the strips between the lanes (1.9 off each road), so the queues keep off the stretches the
-        // robots need (lesson check 2026-12-03: 시안 1's belts there lost 4-8): a short one by the gate, the middle one moved to
-        // the strip's end by the core, the upper right one behind the top lane, the bottom one as drawn.
+        const string Models = "Assets/!_Project/Resources/Models/Stage04_Server", Materials = Models + "/Materials";
+        // The server room draft's grid: same floor, road, gate and core cells as the conveyor map it replaces. Props stay off the
+        // robot bands between the lanes (lesson check 2026-12-03: props there lost 4-8): r rack (outer bumps), Q packet queue,
+        // F firewall, M monitoring screen, D disk stack, C switch tree (root here, branches into the cells in front).
         static readonly string[] Rows =
         {
-            "..#l#......#v#..",
-            "######qqqq######",
+            "..rrr......rrr..",
+            "######QQQQ######",
             "#S============##",
-            "#qq##########=##",
-            "###########p#=##",
+            "#FF##########=##",
+            "###########M#=##",
             "##============##",
-            "##=#######qqqb##",
+            "##=########D####",
             "##=#############",
             "##============B#",
-            "#qqq###########.",
-            ".n###......##m#.",
+            "##C############.",
+            ".####......rrr#.",
         };
         const int Left = -1; // StageFourMapDrafts' x of a row's first character
-        static readonly string[] CrateColors = { "Coral", "Mint", "Gold", "Azure" };
-        const float ModelCell = .76f; // one cell in the models' units (queue_conveyor.py's L): the belt top's and a crate's height
+        // The server colours (the draft's), each a copy of the props' Ivory (same shader and light).
+        static readonly Dictionary<string, string> Colors = new Dictionary<string, string>
+        {
+            ["ServerWhite"] = "F4F7F9", ["ServerGrey"] = "BCC7D0", ["ServerDark"] = "2E3843", ["RackGrey"] = "4A5662", ["Void"] = "151C24",
+            ["Amber"] = "F0A63A", ["CableTray"] = "B5D5EA", ["CableBlue"] = "3F78AD", ["Seam"] = "C9D3DB", ["DiskSilver"] = "A9B7C2", ["ScreenBlue"] = "1E3347",
+        };
+        const string Prop = "Server_"; // the dressed props' holders (DefenseBattle static-batches them once built)
 
-
-        [MenuItem("Tools/Develop/4스테이지 큐 컨베이어 맵 만들기")]
+        [MenuItem("Tools/Develop/4스테이지 서버실 맵 만들기")]
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Play 종료 후 실행하세요.");
             var setup = EditorSceneManager.GetSceneManagerSetup();
             if (Enumerable.Range(0, EditorSceneManager.sceneCount).Any(i => EditorSceneManager.GetSceneAt(i).isDirty))
                 throw new System.InvalidOperationException("저장하지 않은 씬이 있습니다. 저장 후 실행하세요.");
-            PrepareModels();
+            PrepareModels(); PrepareMaterials();
             var scene = EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
             var battle = Object.FindFirstObjectByType<DefenseBattle>(FindObjectsInactive.Include);
             var wiring = new SerializedObject(battle);
@@ -58,13 +62,12 @@ namespace CodingGame.Defense.Editor
             var world = workshop.transform.parent;
             foreach (var old in world.Cast<Transform>().Where(t => t.name == Name).ToArray()) Object.DestroyImmediate(old.gameObject);
 
-            // The draft's builder takes the props it knows; the queue cells are plain floor to it and dressed here.
+            // The draft's builder knows none of the server letters: they are plain floor to it and dressed here.
             bool workshopOn = workshop.gameObject.activeSelf; workshop.gameObject.SetActive(true);
-            var look = StageFourMapDrafts.Drafts[0];
-            var map = StageFourMapDrafts.Build(scene, workshop, Rows.Select(r => r.Replace('q', '#')).ToArray(), look.upper, look.lower);
+            var map = StageFourMapDrafts.Build(scene, workshop, Rows, new Color(.80f, .85f, .89f), new Color(.52f, .58f, .64f), new Color(.71f, .83f, .92f), new Color(.36f, .53f, .70f));
             map.name = Name;
             var art = map.transform.Find("Stage4_Art");
-            Conveyors(map, art);
+            Dress(map, art);
             foreach (var r in map.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off; // 160: the maps cast none
 
             // The build animation as on Stage 1's map (its timing), with an identity of its own.
@@ -131,106 +134,116 @@ namespace CodingGame.Defense.Editor
                 importer.SaveAndReimport();
             }
         }
+        static void PrepareMaterials()
+        {
+            System.IO.Directory.CreateDirectory(Materials);
+            var ivory = AssetDatabase.LoadAssetAtPath<Material>("Assets/!_Project/Resources/Models/Stage01_Prop/Materials/Ivory.mat");
+            foreach (var (name, hex) in Colors.Select(p => (p.Key, p.Value)))
+            {
+                string path = $"{Materials}/{name}.mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!material) { material = new Material(ivory) { name = name }; AssetDatabase.CreateAsset(material, path); }
+                ColorUtility.TryParseHtmlString("#" + hex, out var color);
+                material.SetColor("_BaseColor", color); EditorUtility.SetDirty(material);
+            }
+            AssetDatabase.SaveAssets();
+        }
 
-        // Each horizontal run of 'q': a belt from tail to head, the head where the road beside it flows to, crates queued
-        // towards it; a single 'q' is two crates stacked. Every piece is a prop of its own (its own footprint and turn in
-        // the build animation).
-        static void Conveyors(ModularMapRoot map, Transform art)
+        // The draft's dressing with the models. Seams and cables lie on the tiles, so they go into the floor and road groups
+        // (not props: no footprint for the robots' planner, combined with the tiles); every other model is a prop of its own.
+        static void Dress(ModularMapRoot map, Transform art)
         {
             float unit = map.cellSize * map.transform.lossyScale.x;
             float top = map.floorGroup.GetComponentsInChildren<Renderer>().Max(r => r.bounds.max.y);
+            float roadTop = map.roadGroup.GetComponentsInChildren<Renderer>().Max(r => r.bounds.max.y);
             var road = new HashSet<GridCell>(map.roadCells);
-            var path = map.routes[0].path;
-            int Order(GridCell c) => path.IndexOf(c);
-            int belts = 0, crates = 0;
-            for (int r = 0; r < Rows.Length; r++)
+            var face = Quaternion.LookRotation(Vector3.ProjectOnPlane(Camera.main.transform.forward, Vector3.up));
+
+            foreach (var cell in map.floorCells.Where(c => !road.Contains(c)))
             {
-                int z = Rows.Length - 1 - r;
-                for (int c = 0; c < Rows[r].Length; c++)
+                var c = map.CellPosition(cell); c.y = top;
+                Place(map.floorGroup, "ServerFloorSeam", c, map.transform.rotation, unit, $"Seam_{cell.x}_{cell.z}");
+            }
+
+            // Two cables along the tray road, gate to core, each offset from the centre line and mitred at the turns.
+            var route = map.routes[0];
+            var points = new List<GridCell> { route.start }; foreach (var p in route.path) if (!points[points.Count - 1].Equals(p)) points.Add(p);
+            if (!points[points.Count - 1].Equals(map.baseCell)) points.Add(map.baseCell);
+            var centres = points.Select(p => { var c = map.CellPosition(p); c.y = roadTop; return c; }).ToList();
+            Vector3 Side(int i) => Vector3.Cross(Vector3.up, (centres[i + 1] - centres[i]).normalized);
+            int pieces = 0;
+            foreach (float s in new[] { -.24f, .24f })
+            {
+                var line = centres.Select((c, i) =>
                 {
-                    if (Rows[r][c] != 'q' || c > 0 && Rows[r][c - 1] == 'q') continue;
-                    int n = 0; while (c + n < Rows[r].Length && Rows[r][c + n] == 'q') n++;
-                    var cells = Enumerable.Range(Left + c, n).Select(x => new GridCell(x, z)).ToList();
-                    // Away from the road beside the run (the wide road reaches into the cells next to it), as the drafts' props.
-                    int side = cells.Any(k => road.Contains(new GridCell(k.x, z + 1))) ? -1 : cells.Any(k => road.Contains(new GridCell(k.x, z - 1))) ? 1 : -1;
-                    var away = map.transform.forward * side * .3f * unit;
-                    Vector3 At(float x) => map.CellPosition(new GridCell(0, z)) + map.transform.right * (x * unit) + away + Vector3.up * (top - map.CellPosition(new GridCell(0, z)).y);
-                    var motor = map.transform.forward * side;
-                    if (n == 1)
-                    {
-                        var at = At(cells[0].x);
-                        Crate(art, at, unit, map.transform.right, motor, cells[0], 0, 0);
-                        Crate(art, at + Vector3.up * (.34f / ModelCell * unit), unit, map.transform.right, motor, cells[0], 1, 12);
-                        crates += 2; continue;
-                    }
-                    // Flow: the way the road next to it runs (by the route's order along the neighbour row).
-                    var beside = cells.Select(k => new GridCell(k.x, z - side)).Where(road.Contains).ToList();
-                    int flow = beside.Count >= 2 && Order(beside[beside.Count - 1]) < Order(beside[0]) ? -1 : 1;
-                    var forward = map.transform.right * flow;
-                    for (int i = 0; i < n; i++)
-                    {
-                        int along = flow > 0 ? i : n - 1 - i; // 0 = tail
-                        string model = along == 0 ? "QueueConveyor_Tail" : along == n - 1 ? "QueueConveyor_Head" : "QueueConveyor_Segment";
-                        Piece(art, model, At(cells[i].x), unit, forward, motor, $"Belt{belts}_{along:00}_{model.Substring(model.LastIndexOf('_') + 1)}");
-                    }
-                    float headX = flow > 0 ? cells[n - 1].x : cells[0].x;
-                    Piece(art, "QueueScanArch", At(headX), unit, forward, motor, $"Belt{belts}_Arch");
-                    // Crates from the head back: one under the arch, a gap behind it, then the queue .7 of a cell apart.
-                    var head = At(headX) + Vector3.up * (.3f / ModelCell * unit); // on the belt
-                    int count = 0;
-                    for (float back = 0; back <= n - .95f; back = back == 0 ? 1f : back + .7f, count++)
-                        Crate(art, head - forward * (back * unit), unit, forward, motor, cells[0], belts * 7 + count, (count * 37 % 11) - 5);
-                    crates += count; belts++;
+                    Vector3 n1 = Side(Mathf.Max(0, i - 1)), n2 = Side(Mathf.Min(centres.Count - 2, i));
+                    return c + (n1 + n2) * (s * unit / (1 + Vector3.Dot(n1, n2)));
+                }).ToList();
+                for (int i = 0; i + 1 < line.Count; i++)
+                {
+                    var cable = Place(map.roadGroup, "ServerCable", (line[i] + line[i + 1]) * .5f, Quaternion.LookRotation(line[i + 1] - line[i]), unit, $"Cable_{pieces++}");
+                    cable.localScale = Vector3.Scale(cable.localScale, new Vector3(1, 1, Vector3.Distance(line[i], line[i + 1]) / unit + .035f));
                 }
             }
-            Debug.Log($"[StageFourMap] {belts} belts, {crates} crates");
+
+            // The gate: the workshop's ErrorGate swapped for the rack-corridor door across the road's first step (the battle
+            // and the planner know the gate by its name).
+            var gate = art.Cast<Transform>().First(t => t.name.StartsWith("ErrorGate"));
+            var back = (map.CellPosition(route.start) - map.CellPosition(route.path.Count > 0 ? route.path[0] : map.baseCell)).normalized;
+            var doorAt = map.CellPosition(route.start) + back * unit * .45f; doorAt.y = top;
+            int index = gate.GetSiblingIndex(); Object.DestroyImmediate(gate.gameObject);
+            Place(art, "ServerGateDoor", doorAt, Quaternion.LookRotation(-back), unit, "ErrorGate").SetSiblingIndex(index);
+
+            // Props, off the road beside a cell as the drafts' props (the wide road reaches into the cells next to it).
+            for (int r = 0; r < Rows.Length; r++)
+                for (int c = 0; c < Rows[r].Length; c++)
+                {
+                    char k = Rows[r][c]; if ("rQFMDC".IndexOf(k) < 0) continue;
+                    var cell = new GridCell(Left + c, Rows.Length - 1 - r);
+                    var at = map.CellPosition(cell); at.y = top;
+                    foreach (var (dx, dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                        if (road.Contains(new GridCell(cell.x + dx, cell.z + dz))) at -= (map.CellPosition(new GridCell(cell.x + dx, cell.z + dz)) - map.CellPosition(cell)) * .22f;
+                    string model = k switch
+                    {
+                        'r' => cell.z == 0 ? "ServerRack_Low" : "ServerRack", 'Q' => "ServerPacketTray", 'F' => "ServerFirewall",
+                        'M' => "ServerMonitor", 'D' => "ServerDiskStack", _ => "ServerSwitchTree",
+                    };
+                    Place(art, model, at, face, unit, $"{Prop}{model.Substring(6)}_{cell.x}_{cell.z}");
+                }
         }
 
-        // A model as a prop: a holder (the prop the build animation and the placement planner see) with the model inside as
-        // imported. The models' head points along their local -X and the motor sits at local -Z (Blender +X, +Y): the head
-        // turns along `forward`, and the holder mirrors when the motor would face away from `motor`. One cell long.
-        static Transform Piece(Transform art, string model, Vector3 at, float unit, Vector3 forward, Vector3 motor, string name)
+        // A model (one cell = one unit in its own space) placed at `at`, turned to `rotation`, one cell to a unit: a holder with
+        // the model inside as imported, on the server materials by name.
+        static Transform Place(Transform parent, string model, Vector3 at, Quaternion rotation, float unit, string name)
         {
-            var holder = new GameObject(name).transform; holder.SetParent(art, false);
+            var holder = new GameObject(name).transform; holder.SetParent(parent, false);
             var piece = ((GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/{model}.fbx"))).transform;
             PrefabUtility.UnpackPrefabInstance(piece.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             piece.SetParent(holder, false);
-            holder.rotation = Quaternion.FromToRotation(-Vector3.right, forward);
-            float mirror = Vector3.Dot(holder.rotation * -Vector3.forward, motor) >= 0 ? 1 : -1;
-            holder.localScale = new Vector3(1, 1, mirror) * (unit / CellLength / art.lossyScale.x);
-            holder.position = at;
-            Dress(holder, null);
-            return holder;
-        }
-        static void Crate(Transform art, Vector3 at, float unit, Vector3 forward, Vector3 motor, GridCell cell, int index, float turn)
-        {
-            var crate = Piece(art, "QueueCrate", at, unit, forward, motor, $"Crate_{cell.x}_{cell.z}_{index}");
-            crate.Rotate(0, turn, 0, Space.World);
-            Dress(crate, CrateColors[Mathf.Abs(index * 3 + cell.x) % CrateColors.Length]);
-        }
-        // The belt segment's length (one cell) in the model's own units, as imported.
-        static float CellLength
-        {
-            get
-            {
-                var segment = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/QueueConveyor_Segment.fbx"));
-                float length = segment.GetComponentInChildren<Renderer>().bounds.size.x;
-                Object.DestroyImmediate(segment);
-                return length;
-            }
-        }
-        // The model's materials by name are the map's own (Stage01_Prop/Materials); CrateBody takes the crate's colour.
-        static void Dress(Transform piece, string body)
-        {
+            holder.SetPositionAndRotation(at, rotation);
+            holder.localScale = Vector3.one * (unit / ModelUnit / parent.lossyScale.x);
             foreach (var renderer in piece.GetComponentsInChildren<MeshRenderer>())
                 renderer.sharedMaterials = renderer.sharedMaterials.Select(m =>
                 {
-                    string name = m ? m.name.Split('.')[0] : "Ink";
-                    if (name == "CrateBody" || body != null && CrateColors.Contains(name)) name = body ?? "Coral";
-                    var material = AssetDatabase.LoadAssetAtPath<Material>($"{Materials}/{name}.mat");
-                    if (!material) throw new System.InvalidOperationException("머티리얼 없음: " + name);
+                    var material = m ? AssetDatabase.LoadAssetAtPath<Material>($"{Materials}/{m.name.Split('.')[0]}.mat") : null;
+                    if (!material) throw new System.InvalidOperationException("머티리얼 없음: " + (m ? m.name : "(none)"));
                     return material;
                 }).ToArray();
+            return holder;
+        }
+        // One model unit as imported: the floor seam is .96 wide in server_room.py.
+        static float modelUnit;
+        static float ModelUnit
+        {
+            get
+            {
+                if (modelUnit > 0) return modelUnit;
+                var seam = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{Models}/ServerFloorSeam.fbx"));
+                modelUnit = seam.GetComponentInChildren<Renderer>().bounds.size.x / .96f;
+                Object.DestroyImmediate(seam);
+                Debug.Log($"[StageFourMap] model unit {modelUnit:0.000}");
+                return modelUnit;
+            }
         }
     }
 }

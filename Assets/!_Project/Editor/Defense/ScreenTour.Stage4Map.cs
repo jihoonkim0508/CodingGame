@@ -7,8 +7,8 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense.Editor
 {
-    // 2026-12-03 Stage 4's queue conveyor map (StageFourMap): 4-1's home view with the goal bar up (the spot that fits the map
-    // between the goal bar and the robot dock logged, as RunBattle1202), its first wave running, and a closer look at a belt.
+    // 2026-12-03 Stage 4's server room map (StageFourMap): 4-1's home view with the goal bar up (the spot that fits the map
+    // between the goal bar and the robot dock logged, as RunBattle1202), its first wave running, and a closer look at the monitoring screen and the disk stack.
     // TestResults/Editor/stage4map/NN_*.png, 1920x1080. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunStage4Map -logFile stage4.log
     public static partial class ScreenTour
@@ -47,10 +47,10 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(9);
             yield return Shot("4-1_wave");
 
-            // Closer: the camera control off, the camera nearer the middle belt's head along its own angle.
+            // Closer: the camera control off, the camera nearer the monitoring screen along its own angle.
             var control = PlayerCamera; if (control) control.enabled = false;
-            var arch = map.GetComponentsInChildren<Transform>(true).First(t => t.name == "Belt2_Arch");
-            camera.transform.position = arch.position + Vector3.right * 2.4f - camera.transform.forward * 10;
+            var screen = map.GetComponentsInChildren<Transform>(true).First(t => t.name.StartsWith("Server_Monitor"));
+            camera.transform.position = screen.position + Vector3.right * 2.4f - camera.transform.forward * 10;
             DevTest.Battle.TogglePause();
             yield return Seconds(1);
             yield return Shot("4-1_closeup");
