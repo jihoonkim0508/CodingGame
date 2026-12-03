@@ -30,6 +30,9 @@ namespace CodingGame.Defense
         CodingGame.Art.MapPainter.ModularMapRoot stageOneMap;
         [SerializeField] CodingGame.Art.MapPainter.ModularMapRoot workshopMap;
         [SerializeField] Transform stageOneView;
+        [SerializeField, Tooltip("Stage 4 전용 큐 컨베이어 맵과 그 카메라 자리(Tools/Develop/4스테이지 큐 컨베이어 맵 만들기). 비우면 Stage 4도 작업실 맵")]
+        CodingGame.Art.MapPainter.ModularMapRoot stageFourMap;
+        [SerializeField] Transform stageFourView;
         Pose workshopView; bool workshopViewKnown;
         [SerializeField] EventSystem eventSystem;
         [SerializeField] DefenseCodeEditor codeEditor;
@@ -309,7 +312,7 @@ namespace CodingGame.Defense
                 CampaignWaves=Enumerable.Range(1,content.stages.Length).Select(s=>ReadWaves(content,s)).ToArray()
             };
         }
-        // Stage 1 plays on a short straight road and Stages 2·3 on the workshop (play feedback: the workshop was too big for the
+        // Stage 1 plays on a short road, Stage 4 on its queue conveyor map and Stages 2·3 on the workshop (play feedback: the workshop was too big for the
         // first lessons). Only one map is active, so routes, tiles and props (DefenseRoute.Map) come from it; the camera and the
         // core's glitch follow.
         // The core model of the map in use (the core bar stands over it) and the camera that shows it.
@@ -336,18 +339,22 @@ namespace CodingGame.Defense
         {
             if (!stageOneMap || !workshopMap || !stageOneView) return;
             if (!workshopViewKnown) { workshopView = new Pose(battleCamera.transform.position, battleCamera.transform.rotation); workshopViewKnown = true; }
-            bool first = selectedStage == 1;
-            stageOneMap.gameObject.SetActive(first); workshopMap.gameObject.SetActive(!first);
-            var view = first ? new Pose(stageOneView.position, stageOneView.rotation) : workshopView;
+            var map = MapFor(selectedStage);
+            foreach (var each in new[] { stageOneMap, workshopMap, stageFourMap }) if (each) each.gameObject.SetActive(each == map);
+            var spot = map == stageOneMap ? stageOneView : map == stageFourMap ? stageFourView : null;
+            var view = spot ? new Pose(spot.position, spot.rotation) : workshopView;
             selectionCamera.SetHome(view.position, view.rotation);
             floorParts = null;
-            CoreModel = (first ? stageOneMap : workshopMap).GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CodeBase");
-            var gate = (first ? stageOneMap : workshopMap).GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "ErrorGate");
+            CoreModel = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CodeBase");
+            var gate = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "ErrorGate");
             routeEnds = new[] { gate, CoreModel }.Where(t => t).Select(t => t.GetComponentsInChildren<Renderer>(true)).ToArray();
             coreRenderers = CoreModel ? routeEnds[routeEnds.Length - 1] : null;
             if (coreGlitch) coreGlitch.SetModel(CoreModel);
-            StartCoroutine(CombineTiles(first ? stageOneMap : workshopMap));
+            StartCoroutine(CombineTiles(map));
         }
+        // Stage 1 on its ㄷ road, Stage 4 on the queue conveyor map (when built), the rest on the workshop.
+        CodingGame.Art.MapPainter.ModularMapRoot MapFor(int selectedStage) =>
+            selectedStage == 1 ? stageOneMap : selectedStage == 4 && stageFourMap && stageFourView ? stageFourMap : workshopMap;
         // 163: the floor and road tiles (about 250 renderers) drawn as a few combined meshes once they stop moving. Not marked
         // static in the scene, since the map's build animation raises and scales each tile when the map first shows.
         System.Collections.IEnumerator CombineTiles(CodingGame.Art.MapPainter.ModularMapRoot map)
@@ -357,6 +364,13 @@ namespace CodingGame.Defense
             while (build && build.IsAnimating) yield return null;
             foreach (var group in new[] { map.floorGroup, map.roadGroup })
                 if (group && !group.GetComponentsInChildren<MeshRenderer>(true).Any(r => r.isPartOfStaticBatch)) StaticBatchingUtility.Combine(group.gameObject);
+            // Stage 4's conveyor pieces and crates (about 50 props) likewise; the gate and the core keep moving.
+            if (map == stageFourMap)
+            {
+                var parts = map.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.isPartOfStaticBatch && (r.transform.parent.name.StartsWith("Belt") || r.transform.parent.name.StartsWith("Crate_")))
+                    .Select(r => r.gameObject).ToArray();
+                if (parts.Length > 0) StaticBatchingUtility.Combine(parts, map.gameObject);
+            }
         }
         // The ground of the map, one square per floor or road cell (cells are centred on CellPosition).
         static IEnumerable<PlacementObstacle> MapTiles(CodingGame.Art.MapPainter.ModularMapRoot map)
@@ -705,11 +719,11 @@ namespace CodingGame.Defense
             if (Simulation.Phase == BattlePhase.Defeat) { if (CanRetryWave) RetryWave(); else Restart(); return; }
             if (!TutorialAllows("Battle.ContinueCampaign")) return;
             if (ReturnsToMap) { GameFlow.LoadScene(GameFlow.StageScene); return; }
-            if (Simulation.CanAdvanceStage && stageOneMap && stage == 1)
+            if (Simulation.CanAdvanceStage && stageOneMap && MapFor(stage + 1) != MapFor(stage))
             {
-                // Stage 2 is on another map, so it starts as a new session with Stage 1's rewards (as from the stage map).
+                // The next stage is on another map (1→2, 3→4), so it starts as a new session with the earlier rewards (as from the stage map).
                 codeEditor.Close(false); inventoryUI.Close();
-                stage = 2; var next = MakeSetup(campaign, stage); next.PreviousStageRewards = true;
+                stage++; var next = MakeSetup(campaign, stage); next.PreviousStageRewards = true;
                 ResetSession(next);
                 ReportTutorialAction("Battle.ContinueCampaign", "TargetClicked", "StageAdvanced");
                 return;
