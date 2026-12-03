@@ -10,6 +10,7 @@ Shader "CC0Shaders/Code/EnergyShield"
         
         _IntersectionPower("Intersection Power", Range(0.0, 100.0)) = 10.0
         _Fade("Fade (the game fades the shield in and out)", Range(0.0, 1.0)) = 1.0
+        _RimFade("Rim Fade (the tank's lens: fades out over this much UV radius before 0.5, so its cut edge does not show; 0 off)", Range(0.0, 0.5)) = 0.0
         
         [NoScaleOffset] [Normal] _NormalTexture("Normal Texture", 2D) = "bump" {}
         _NormalStrength("Normal Strength", Range(0.0, 2.0)) = 1.0
@@ -44,6 +45,7 @@ Shader "CC0Shaders/Code/EnergyShield"
             float _FresnelPower;
             float _IntersectionPower;
             float _Fade;
+            float _RimFade;
         CBUFFER_END
         
         ENDHLSL
@@ -198,7 +200,9 @@ Shader "CC0Shaders/Code/EnergyShield"
                 
                 float emissionStrength = saturate(fresnel + intersection);
                 
-                surfaceData.alpha = saturate(baseColor.a + emissionStrength) * _Fade;
+                float rim = _RimFade > 0 ? smoothstep(0, _RimFade, 0.5 - length(i.uv - 0.5)) : 1;
+                surfaceData.alpha = saturate(baseColor.a + emissionStrength) * _Fade * rim;
+                emissionStrength *= rim;
                 surfaceData.emission = emissionStrength * _FresnelColor;
                 
                 // Set up input data.
