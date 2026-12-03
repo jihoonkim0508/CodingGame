@@ -31,6 +31,8 @@ MonoBehaviour:
         \uC606\uC5D0 \uC138\uC6CC \uC918."
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -79,10 +81,11 @@ MonoBehaviour:
     - textId: t1
       speaker: "\uB514\uBC84"
       text: "\uC0C8 \uB85C\uBD07\uC758 \uCF54\uB4DC\uB294 <b>\uD63C\uC790</b> \uC9DC
-        \uBCF4\uC790.\n\uC9C0\uAE08\uAE4C\uC9C0 \uBC30\uC6B4 \uAC78 \uBAA8\uB450
-        \uC368\uB3C4 \uC88B\uC544!"
+        \uBCF4\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -135,6 +138,8 @@ MonoBehaviour:
       focusKeys:
       - Battle.Goal
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -186,6 +191,8 @@ MonoBehaviour:
         \uC368\uBA39\uC5C8\uC5B4!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -237,6 +244,8 @@ MonoBehaviour:
       text: "<b>\u2018\uBCF4\uC0C1 \uC218\uB839\u2019</b>\uC744 \uB20C\uB7EC \uCC59\uAE30\uC790!"
       focusKeys: []
       highlightKeys: []
+      hiddenFromLevel: 3
+      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0

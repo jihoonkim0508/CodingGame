@@ -48,6 +48,8 @@ namespace CodingGame.Defense
         public const string CodePrefix = "Editor.Code.", PalettePrefix = "Editor.Palette.";
         // The code editor's bottom line (errors and state): 1-1 introduces it as the debugging line.
         public const string Status = CodePrefix + "Status";
+        // The 자연어 · 블록 · 파이썬 tabs (the same code three ways): 1-1 tells about them.
+        public const string Modes = CodePrefix + "Modes";
         const string UnitPrefix = "Robot.Unit.", RangePrefix = "Robot.Range.", PlayPrefix = "Robot.Play.";
         public const string RobotButtonPrefix = "Battle.Robot.";
         public static string RobotButton(int index) => RobotButtonPrefix + index;

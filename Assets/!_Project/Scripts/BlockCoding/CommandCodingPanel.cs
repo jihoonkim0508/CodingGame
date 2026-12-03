@@ -138,6 +138,7 @@ namespace CodingGame.BlockCoding
         public CommandDropZone Program => program;
         // The line under the code that reports what is wrong with it (the tutorial calls it the debugging line).
         public RectTransform StatusLine => status.rectTransform;
+        public RectTransform ModeTabs => modeTabs.Length > 0 ? (RectTransform)modeTabs[0].transform.parent : null;
         public CommandDropZone SelectedZone => selected;
 #if UNITY_EDITOR
         public CommandDropZone EditorSnapTarget => snapTarget;
