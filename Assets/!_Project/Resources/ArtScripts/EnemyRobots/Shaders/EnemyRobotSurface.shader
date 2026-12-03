@@ -9,6 +9,7 @@ Shader "CodingGame/Art/Casual Enemy Robot"
   _AccentColor("Accent Light",Color)=(.1,.65,1,1)
   _LightSoftness("Soft Lighting",Range(0,1))=.65
   _ShadowStrength("Cast Shadow Strength",Range(0,1))=.65
+  [Toggle] _SoftArmorShadows("Soft Armor Shadow Edges",Float)=0
   _Smoothness("Surface Smoothness",Range(0,1))=.3
   _SpecularStrength("Soft Highlight",Range(0,1))=.14
   _RimStrength("Edge Light",Range(0,1))=.10
@@ -50,7 +51,7 @@ Shader "CodingGame/Art/Casual Enemy Robot"
     float _Dissolve, _DissolveScale, _DissolveEdgeWidth;
     float _OutlineWidth, _EmissionStrength;
     float _ToonShadowThreshold, _ToonLightThreshold;
-    float _CelStrength, _OutlineUseSmoothNormals;
+    float _CelStrength, _OutlineUseSmoothNormals, _SoftArmorShadows;
    CBUFFER_END
    struct Attributes
    {
@@ -94,6 +95,20 @@ Shader "CodingGame/Art/Casual Enemy Robot"
     half edge=max(softness,fwidth(value));
     return smoothstep(threshold-edge,threshold+edge,value);
    }
+   half ArmorShadow(float4 shadowCoord)
+   {
+    #if !defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+     return 1;
+    #elif defined(_MAIN_LIGHT_SHADOWS_SCREEN)
+     // Screen-space shadows have already been resolved by the renderer.
+     return MainLightRealtimeShadow(shadowCoord);
+    #else
+     // The boss's overlapping armor needs filtered receiving shadows even on
+     // a hard-shadow pipeline. Use URP's weighted 5x5 tent (nine comparisons).
+     half attenuation=SampleShadowmapFilteredMediumQuality(TEXTURE2D_SHADOW_ARGS(_MainLightShadowmapTexture,sampler_LinearClampCompare),shadowCoord,GetMainLightShadowSamplingData());
+     return BEYOND_SHADOW_FAR(shadowCoord)?1:LerpWhiteTo(attenuation,GetMainLightShadowParams().x);
+    #endif
+   }
    half4 Frag(Varyings i):SV_Target
    {
     UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -110,7 +125,9 @@ Shader "CodingGame/Art/Casual Enemy Robot"
     half softness=.06+.12*_LightSoftness;
     half3 tone=lerp(_ToonShadowColor.rgb,_ToonMidColor.rgb,CelBand(nDotL,_ToonShadowThreshold,softness));
     tone=lerp(tone,_ToonLightColor.rgb,CelBand(nDotL,_ToonLightThreshold,softness));
-    half shadow=lerp(1,CelBand(key.shadowAttenuation,.5,.06),_ShadowStrength);
+    half receivedShadow=CelBand(key.shadowAttenuation,.5,.06);
+    UNITY_BRANCH if(_SoftArmorShadows>.5)receivedShadow=ArmorShadow(shadowCoord);
+    half shadow=lerp(1,receivedShadow,_ShadowStrength);
     tone=lerp(_ToonShadowColor.rgb,tone,shadow);
     half3 ambient=max(SampleSH(n),half3(.16,.18,.22));
     half diffuse=smoothstep(0,1,saturate((nDotL+_LightSoftness)/(1+_LightSoftness)));

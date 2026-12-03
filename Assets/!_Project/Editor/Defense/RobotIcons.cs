@@ -50,8 +50,28 @@ namespace CodingGame.Defense.Editor
                 enemy.icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
                 EditorUtility.SetDirty(enemy);
             }
+            BuildBossIcons();
             AssetDatabase.SaveAssets();
             Debug.Log($"[RobotIcons] {definitions.Length} robot icons → {Folder}, {enemies.Length} enemy icons → {EnemyFolder}");
+        }
+
+        // The boss look (EnemyDefinition.bossPrefab, one picture a prefab, named after it) as each such enemy's bossIcon: the
+        // boss's next-wave card and the boss bar's portrait.
+        public static void BuildBossIcons()
+        {
+            var enemies = AssetDatabase.FindAssets("t:EnemyDefinition").Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<EnemyDefinition>).Where(d => d && d.bossPrefab).ToArray();
+            foreach (var boss in enemies.GroupBy(d => d.bossPrefab))
+            {
+                string path = $"{EnemyFolder}/{boss.Key.name}.png";
+                File.WriteAllBytes(path, Photograph(boss.Key.gameObject));
+                AssetDatabase.ImportAsset(path);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.alphaIsTransparency = true; importer.mipmapEnabled = true; importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+                foreach (var enemy in boss) { enemy.bossIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(path); EditorUtility.SetDirty(enemy); }
+            }
+            AssetDatabase.SaveAssets();
         }
 
         // The characters' own shader outline (CharacterSurface, screen-space pixels) is ~2 px and vanished once the 256 px photo

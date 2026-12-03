@@ -356,6 +356,8 @@ namespace CodingGame.Defense
             phaseTimer.text = (reflecting ? "반사 " : "") + left.ToString("0.0") + "s";
             phaseTimer.color = reflecting ? new Color(.8f, .97f, 1) : new Color(.7f, .75f, .85f);
             phaseTimer.transform.SetPositionAndRotation(healthRoot.position + Vector3.up * .45f, viewRotation);
+            // Kept at one world size: a boss is made shrunk and grows in (DefenseBossAura), which blew the label up to fill the screen.
+            phaseTimer.transform.localScale = Vector3.one / Mathf.Max(.01f, transform.lossyScale.x);
         }
         TMPro.TextMeshPro OverheadLabel(string name)
         {

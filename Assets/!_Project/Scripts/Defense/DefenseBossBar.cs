@@ -235,7 +235,7 @@ namespace CodingGame.Defense
             dropBorn = dropLast = -100; shownHp = -1;
             hpTail = "<size=70%><color=#AEB8CC> / " + Mathf.CeilToInt(maxHealth - .001f) + "</color></size>";
             var definition = battle.EnemyAt(e.DefinitionIndex);
-            ShowIcon(definition ? definition.icon : null);
+            ShowIcon(definition ? definition.IconFor(true) : null);
             stampText.gameObject.SetActive(false); dropText.gameObject.SetActive(false);
         }
         // The icons are whole bodies in a square (Defense/UI/EnemyIcons): a little closer in for a portrait; the old

@@ -73,7 +73,7 @@ namespace CodingGame.Defense
             view.ShowCards(fighting ? "이번 웨이브" : "다음 웨이브", typeCount);
             for (int i = 0; i < typeCount; i++)
             {
-                view.ShowEnemy(i, battle.EnemyAt(cardDefinitions[i]), cardSpecs[i]);
+                view.ShowEnemy(i, battle.EnemyAt(cardDefinitions[i]), cardSpecs[i], cardBosses[i]);
                 int count = fighting ? RemainingOnCard(sim, i) : cardCounts[i];
                 int shown = count * 2 + (cardBosses[i] ? 1 : 0); // strings only when the number changes
                 if (shownCounts[i] == shown) continue;
