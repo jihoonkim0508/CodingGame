@@ -245,8 +245,8 @@ MonoBehaviour:
     - textId: t1
       speaker: "\uB514\uBC84"
       text: "`slash()`\uB97C \uC5EC\uB7EC \uC904 \uB123\uC73C\uBA74 \uD55C \uBC88\uC5D0
-        \uC5EC\uB7EC \uBC88 \uBCA8 \uC218 \uC788\uC5B4.\n\uB9C9\uD788\uBA74 <b>\u2018\uD78C\uD2B8\u2019</b>,
-        \uC900\uBE44\uB418\uBA74 <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>!"
+        \uC5EC\uB7EC \uBC88 \uBCA8 \uC218 \uC788\uC5B4.\n\uB9C9\uD788\uBA74 <b>\uB3CB\uBCF4\uAE30
+        \uBC84\uD2BC</b>, \uC900\uBE44\uB418\uBA74 <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>!"
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3

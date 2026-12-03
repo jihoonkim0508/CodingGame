@@ -128,6 +128,9 @@ namespace CodingGame.Defense.Editor
         {
             skipping = only != null && !only.Contains(name); // the scene still plays, unrecorded
             if (!skipping) PlayRecorder.Start(Path.Combine(folder, name + ".mp4"), 1920, fps, 14, hideHealthBars: only == BoothClips);
+            // GameFlow's developer mark ("Dev", bottom left) stays out of the booth clips: GameFlow toggles its object only, so the text stays off.
+            if (!skipping && only == BoothClips)
+                foreach (var mark in Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None)) if (mark.name == "Dev") mark.enabled = false;
         }
         static void End() { if (!skipping) Debug.Log("[ScreenTour] " + PlayRecorder.Stop()); }
         static IEnumerator Record(string name, double seconds) { Begin(name); yield return Seconds(seconds); End(); }

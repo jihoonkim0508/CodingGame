@@ -93,9 +93,20 @@ namespace CodingGame.Defense
             view.ShowBlocks(blocks, robots);
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
             view.ShowTip(OneLine(DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot)).headline));
+            // Beside the card (2026-12-03, '다른창'): a stage clear's record and kills; a defeat's kills only; a wave's reward none.
+            string counts = $"처치 {sim.Kills}   /   돌파 {sim.Leaks}";
+            view.ShowStats(reward ? "" : victory ? StarLine(sim) + "\n" + counts : counts);
             view.Settle();
         }
 
+        // A new record (or the best one), then the core left and what the next star asks for.
+        string StarLine(DefenseSimulation sim)
+        {
+            int earned = sim.StageStars, max = sim.Setup.BaseHealth;
+            int best = battle.FromStageMap ? battle.BestStarsBefore : 0; // this clear is already recorded when the screen draws
+            string record = earned > best && best > 0 ? "<color=#8CE99A><b>새 기록!</b></color>\n" : best > earned ? $"최고 기록 {new string('★', best)}\n" : "";
+            return record + $"코어 {sim.BaseHealth} / {max} · " + (earned < 3 ? $"코어를 {DefenseSimulation.CoreForStars(earned + 1, max, sim.Setup.RulesConfig)} 이상 남기면 ★{earned + 1}" : "최고 등급!");
+        }
         // The tip on one line: its label (and robot) with only the advice's last sentence, the fix to try.
         internal static string OneLine(string headline)
         {
