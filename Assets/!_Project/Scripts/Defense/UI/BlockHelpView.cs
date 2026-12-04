@@ -142,7 +142,7 @@ namespace CodingGame.Defense
         // (#28415F), each under a header bar (#2A4468) with a Sky line at its foot, and brighter text (the prefab's).
         static readonly Color CardColor = UITheme.Hex(0x0B1322), CardEdge = UITheme.Hex(0x2C4A70), ListColor = UITheme.Hex(0x111E32),
             DetailColor = UITheme.Hex(0x15243B), PaneEdge = UITheme.Hex(0x28415F), BarColor = UITheme.Hex(0x2A4468);
-        const float CardCorner = 14, PaneCorner = 12, EdgeWidth = 2, BarHeight = 52, BarLine = 2;
+        const float CardCorner = 14, PaneCorner = 12, EdgeWidth = 2, BarHeight = 52, BarLine = 2, FootHeight = 16;
         void BuildWindow()
         {
             var pane = list ? (RectTransform)list.transform : null;
@@ -157,10 +157,12 @@ namespace CodingGame.Defense
         {
             if (pane.TryGetComponent<Image>(out var back)) Flat(back, fill, PaneCorner, EdgeWidth, PaneEdge);
             // The header bar inside the edge, BarHeight from the pane's top, behind its caption (보유 블록, the block's name): its
-            // top corners round as the pane's, its foot square (a square half under the rounded one), a Sky line along the foot.
-            var bar = Picture("HeaderBar", pane, BarColor); Top(bar.rectTransform, -EdgeWidth, BarHeight - EdgeWidth);
+            // top corners round as the pane's, its foot square (a square over its rounded foot corners), a Sky line along the foot.
+            // The bar ends on the line, not under it, so its rect is what shows: 2..50 under the pane's top, the captions' middle 26
+            // on its middle (2026-12-05, '상하 간격은 맞도록 전부 수정해'; it ran to 52 under the line, its foot square from 26).
+            var bar = Picture("HeaderBar", pane, BarColor); Top(bar.rectTransform, -EdgeWidth, BarHeight - EdgeWidth - BarLine);
             Shape(bar, PaneCorner - EdgeWidth, 0, Color.clear);
-            var foot = Picture("HeaderFoot", pane, BarColor); Top(foot.rectTransform, -BarHeight / 2, BarHeight / 2);
+            var foot = Picture("HeaderFoot", pane, BarColor); Top(foot.rectTransform, -(BarHeight - BarLine - FootHeight), FootHeight);
             var line = Picture("HeaderLine", pane, UITheme.Sky); Top(line.rectTransform, -(BarHeight - BarLine), BarLine);
             bar.transform.SetSiblingIndex(0); foot.transform.SetSiblingIndex(1); line.transform.SetSiblingIndex(2);
         }
