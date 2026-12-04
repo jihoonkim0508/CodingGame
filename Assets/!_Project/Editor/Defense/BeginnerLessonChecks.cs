@@ -341,10 +341,6 @@ namespace CodingGame.Defense.Editor
             Require(now - since < 85, "Stalled at " + key + " phase=" + sim.Phase + " time=" + sim.Time.ToString("0.0") +
                 " enemies=" + string.Join(",", sim.Enemies.Select(e => (e.Boss ? "boss" : "minion") + ":" + e.Health.ToString("0.0"))) +
                 " runs=" + string.Join(",", sim.Robots.Select(r => r.Program?.CompletedRuns.ToString() ?? "none")));
-            // 이동 and 회수 work from 1-1 (2026-12-04), but not under its lesson: its every step before the battle is on screen
-            // and takes neither, so the warrior it points at and codes stays where it is.
-            if (key.StartsWith("1/", StringComparison.Ordinal) && sim.Phase == BattlePhase.Ready)
-                Require(!battle.TutorialAllows("Battle.Recall") && !battle.TutorialAllows("Battle.Move"), "이동 or 회수 free under the 1-1 lesson at " + key);
             if (key == "1/B05")
             {
                 var bridge = Field<TutorialInputBridge>(director, "bridge");
@@ -433,8 +429,7 @@ namespace CodingGame.Defense.Editor
                 if (!shown && Time.frameCount - shownFrom < 10) return;
                 Require(shown, "What the line tells about is not on screen at " + key);
             }
-            // 회수 has no gate of its own (open from 1-1); 레벨업 opens with 1-2.
-            if (key == "2/A00b") Require(sim.UpgradeUnlocked, "레벨업 is still locked as 1-2 tells about it");
+            if (key == "2/A00b") Require(sim.RecallUnlocked && sim.UpgradeUnlocked, "레벨업 or 회수 is still locked as 1-2 tells about them");
             director.EditorFinishTyping(); Canvas.ForceUpdateCanvases();
             foreach (var text in view.GetComponentsInChildren<TMP_Text>().Where(t => t.name == "Dialogue"))
             { text.ForceMeshUpdate(); Require(!text.isTextOverflowing, "Dialogue overflow at " + key); }

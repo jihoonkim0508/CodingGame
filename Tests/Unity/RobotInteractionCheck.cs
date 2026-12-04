@@ -29,7 +29,6 @@ public static class RobotInteractionCheck
                 if (battle.Simulation.PlacementError(battle.RobotDefinition(warriorIndex).stats, new Point(x, y)) == null) battle.PlaceRobot(warriorIndex, new Vector3(x, 0, y));
         battle.SelectRobot(battle.SelectedId); hud.SendMessage("LateUpdate"); dock.SendMessage("LateUpdate");
         Require(!Ref<Button>(deck, "upgrade").interactable && Ref<TMPro.TMP_Text>(deck, "upgradeLabel").text.Contains("1-2"), "Level-up greyed out in 1-1");
-        Require(Ref<Button>(deck, "recall").interactable && Ref<Button>(deck, "move").interactable, "이동 and 회수 open in 1-1");
         battle.EditorStartSession(1, 2, true, new DefenseTestOptions { tutorial = false, tutorialInput = false }); var sim = battle.Simulation; // level-up opens in 1-2
         hud.SendMessage("LateUpdate"); dock.SendMessage("LateUpdate");
         var buttons = new SerializedObject(deck).FindProperty("robotButtons");
