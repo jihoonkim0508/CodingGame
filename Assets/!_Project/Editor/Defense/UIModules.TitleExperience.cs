@@ -20,7 +20,7 @@ namespace CodingGame.Defense.Editor
     {
         public const string Prefab = UIScreenModules.TitleFolder + "/TitleExperienceUI.prefab";
         const string Font = "Assets/!_Project/Resources/UI/Jalnan2 SDF.asset";
-        static readonly string[] Levels = { "코딩은 처음이에요", "변수랑 조건문, 반복문 알아요", "기본 문법은 다 알아요", "감히 날 평가하려해?" };
+        static readonly string[] Levels = { "코딩은 처음이에요", "변수랑 조건문, 반복문 알아요", "기본 문법은 다 알아요", "고인물" };
         static readonly int[] Stripes = { 0x2FCF86, 0x46A0FF, 0xFFC531, 0xFF5C8A }; // green, blue, yellow, pink: the logo's blocks
         const float CardWidth = 280, CardHeight = 240, CardGap = 24, Stripe = 18, Row = -149;
         const int Navy = 0x142636, Ink = 0x10202E, Yellow = 0xFFD43B;

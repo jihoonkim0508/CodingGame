@@ -5,8 +5,8 @@ using UnityEngine.Rendering.Universal;
 namespace CodingGame
 {
     // Frame pacing and anti-aliasing, set before the first scene.
-    // 140: as PC games ship it, VSync on (QualitySettings, PC level) and a frame cap at the display's refresh rate for when the
-    // driver forces VSync off; a build in the background drops to 30 frames a second. The Editor gets the cap only.
+    // Uncapped since 2026-12-04 (VSync off at start, though the PC quality level keeps it on in its asset); a build in the
+    // background still drops to 30 frames a second.
     // 164: MSAA off, 2x or 4x from the Esc menu, saved like the volume (the pipeline's 4x until changed).
     public static class GraphicsOptions
     {
@@ -30,13 +30,10 @@ namespace CodingGame
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
-            Application.targetFrameRate = DisplayHz;
+            // No frame cap (the user, 2026-12-04): VSync off and no target, so the game runs as fast as it can.
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
 #if !UNITY_EDITOR
-            Application.focusChanged += focused =>
-            {
-                QualitySettings.vSyncCount = focused ? 1 : 0; // a frame cap applies only with VSync off
-                Application.targetFrameRate = focused ? DisplayHz : BackgroundFps;
-            };
+            Application.focusChanged += focused => Application.targetFrameRate = focused ? -1 : BackgroundFps;
 #endif
             if (!Pipeline) return;
             pipelineMsaa = Pipeline.msaaSampleCount;
