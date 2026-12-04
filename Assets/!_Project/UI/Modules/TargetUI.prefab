@@ -62,6 +62,8 @@ MonoBehaviour:
   wrapPadding: 6
   bobPixels: 2
   bobSeconds: 3.6
+  icon: {fileID: 3928945187993874350}
+  foldedY: -47
 --- !u!114 &7896139737579365112
 MonoBehaviour:
   m_ObjectHideFlags: 0

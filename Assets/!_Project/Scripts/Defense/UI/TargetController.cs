@@ -17,6 +17,7 @@ namespace CodingGame.Defense
         [SerializeField] float gap = 8;
 
         readonly Vector3[] barCorners = new Vector3[4], partCorners = new Vector3[4];
+        public TargetView View => view;
 
         void LateUpdate()
         {
