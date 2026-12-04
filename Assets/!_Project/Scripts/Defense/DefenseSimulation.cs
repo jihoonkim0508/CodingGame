@@ -18,9 +18,9 @@ namespace CodingGame.Defense
         public readonly List<EnemyState> Enemies = new List<EnemyState>();
         public readonly List<ProjectileState> Projectiles = new List<ProjectileState>();
         // 근접 베기: 휘두른 검이 정면을 지날 때(공격 간격의 RobotSpec.strikeShare 뒤) 피해를 줍니다(기획: 이펙트·애니메이션과 같은 순간).
-        // inRing: the enemies inside the ring when the swing started; the strike hits only those still inside when it lands.
-        readonly List<(double at, RobotState bot, float damage, List<EnemyState> inRing)> strikes = new List<(double, RobotState, float, List<EnemyState>)>();
-        readonly List<(double at, RobotState bot, float damage, List<EnemyState> inRing)> dueStrikes = new List<(double, RobotState, float, List<EnemyState>)>();
+        // The strike hits every enemy inside the ring when it lands (ResolveStrikes).
+        readonly List<(double at, RobotState bot, float damage)> strikes = new List<(double, RobotState, float)>();
+        readonly List<(double at, RobotState bot, float damage)> dueStrikes = new List<(double, RobotState, float)>();
         public readonly List<CombatEvent> Events = new List<CombatEvent>();
         // The library (the player's 라이브러리; DefenseTeamBoard): the functions every robot calls and the names every robot's code
         // reads and writes (stage 4). Its blocks are held like a robot's (BoardId).
@@ -345,10 +345,11 @@ namespace CodingGame.Defense
         // ponytail: assumes the loop's first swing at the demo's start (the preview calls the function on its first frame).
         public static void TimeMeleeDemo(SpawnGroup demo, float range, float offset, float startX, float interval, float strike, float damage)
         {
-            float mid = strike / 2; // entry, after the air swing started
+            // Entry: after the loop's air swing has landed (it cuts nothing) and before its next swing, midway between them.
+            float wait = (interval - strike) / 2, mid = strike + wait;
             float half = (float)Math.Sqrt(range * range - offset * offset);
-            // Midway between the guarded swing's second strike (strike + interval after entry) and the loop's third swing
-            // landing (2 interval + strike after the air swing started).
+            // Inside the ring for longer than the guarded swing's second strike (strike + interval after entry) and shorter than
+            // the loop's second strike on it (2 interval + strike after the air swing started): midway.
             float crossing = (strike + interval + 2 * interval + strike - mid) / 2;
             demo.Count = 1; demo.Enemy.speed = 2 * half / crossing; demo.Enemy.health = 1.5f * damage;
             float walk = (startX - half) / demo.Enemy.speed, enter = mid;
@@ -582,7 +583,7 @@ namespace CodingGame.Defense
             {
                 case RobotAction.Block: Stun(bot, profile, targets, target); break;
                 case RobotAction.Boom: Launch(bot, profile, target); break;
-                case RobotAction.Slash: Slash(bot, target, targets); break;
+                case RobotAction.Slash: Slash(bot, target); break;
                 default: Shoot(bot, profile, target); break;
             }
             bot.NextAction = Time + bot.Interval;
@@ -626,7 +627,7 @@ namespace CodingGame.Defense
                 Damage = profile.damage * bot.DamageMultiplier, Radius = profile.effectRadius });
             Emit("launch", bot.Id, target.Id, target.Position);
         }
-        void Slash(RobotState bot, EnemyState target, List<EnemyState> inRing)
+        void Slash(RobotState bot, EnemyState target)
         {
             target = target ?? Rules.Nearest(Enemies.Where(e => e.Active), bot.Position);
             var direction = target == null ? Vector2.UnitY : target.Position - bot.Position;
@@ -637,12 +638,12 @@ namespace CodingGame.Defense
                 Origin = bot.Position, Position = bot.Position + direction, Radius = bot.Range, Seconds = (float)strike });
             // A spin all the way round; who it hits is decided when the sword gets there (ResolveStrikes). The event still
             // faces the nearest enemy, where the spin starts.
-            strikes.Add((Time + strike, bot, bot.Damage, inRing));
+            strikes.Add((Time + strike, bot, bot.Damage));
         }
-        // A robot recalled before its sword gets there does not hit. The strike hits the enemies inside the range ring both
-        // when the swing started and when it lands: landing alone let a blind `while True: slash()` at an empty ring cut
-        // enemies that walked in during the .64 s swing, and it cleared 2-3 without the if the stage teaches (the user,
-        // 2026-11-20). Landing is still checked, so one that walked out of the ring is not hit (2-3 measurement, 2026-11-19).
+        // A robot recalled before its sword gets there does not hit. The strike hits every enemy inside the range ring when it
+        // lands, where the swing's effect is fullest: requiring it inside when the swing started too (2026-11-20) left enemies
+        // that walked in during the swing visibly under the sword and unhurt (the user, 2026-12-05: '사거리 안에서 휘두른거같은데
+        // 안맞는것처럼 보이네', '시스템만 맞으면 밸런스는 이후에 조정'). One that walked out of the ring is not hit.
         // A tree's nodes all stand on its root, so a tree in the ring is in it whole: the sword cuts only its open nodes
         // (no living children, full damage), never the inner ones; a node opened by this very swing waits for the next.
         void ResolveStrikes()
@@ -654,7 +655,7 @@ namespace CodingGame.Defense
                 strikes.Remove(strike);
                 if (!Robots.Contains(strike.bot) || strike.bot.Down(Time)) continue; // knocked down mid-swing: it does not land
                 float range = strike.bot.Range;
-                foreach (var enemy in strike.inRing.Where(e => e.Active && (e.Node == null || e.Node.Open) && Vector2.DistanceSquared(e.Position, strike.bot.Position) <= range * range).ToArray())
+                foreach (var enemy in Enemies.Where(e => e.Active && (e.Node == null || e.Node.Open) && Vector2.DistanceSquared(e.Position, strike.bot.Position) <= range * range).ToArray())
                     Hit(enemy, strike.damage, strike.bot.Id, meleeSource: strike.bot);
             }
         }

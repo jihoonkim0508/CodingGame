@@ -72,9 +72,9 @@ static class MeleeCheck
         Assert(sim.Kills == 2 && sim.Leaks == 0 && bot.Executions == 2,
             $"an if-guarded slash() reads the if after its cooldown: no swing at the empty ring, the fast enemy right after falls (kills={sim.Kills} leaks={sim.Leaks} swings={bot.Executions})");
 
-        // The sword hits who is inside the range ring both when the swing starts and when it lands (the user, 2026-11-20: a
-        // blind swing at an empty ring cut enemies that walked in during it). A runs into the ring during the swing, B runs
-        // out of it, C (the other way) is inside at both moments: only C is hit.
+        // The sword hits who is inside the range ring when it lands (the user, 2026-12-05: one that walked in during the
+        // swing stood under the sword unhurt). A runs into the ring during the swing, B runs out of it, C (the other way) is
+        // inside at both moments: A and C are hit.
         sim = Make(new[] { line, back }, new SpawnGroup { Enemy = new EnemySpec { health = 10000, speed = 4 }, Count = 2, Interval = 1.15f },
             new SpawnGroup { Enemy = new EnemySpec { health = 10000, speed = 4 }, Count = 1, Delay = .5f, Interval = 1, RouteIndex = 1 });
         bot = Warrior(sim, 0, 2f);
@@ -90,12 +90,12 @@ static class MeleeCheck
         while (sim.Time + 1e-8 < lands) sim.Advance(1.0 / 60);
         Assert(Dist(leaving) > bot.Range && Dist(staying) <= bot.Range && Dist(coming) <= bot.Range,
             $"setup: B outside, A and C inside when the sword lands {Dist(leaving):0.00} {Dist(staying):0.00} {Dist(coming):0.00}");
-        Assert(staying.Health < 10000 && coming.Health == 10000 && leaving.Health == 10000,
-            $"the strike hits only the enemy inside the ring at both moments: A={coming.Health} B={leaving.Health} C={staying.Health}");
+        Assert(staying.Health < 10000 && coming.Health < 10000 && leaving.Health == 10000,
+            $"the strike hits the enemies inside the ring when it lands: A={coming.Health} B={leaving.Health} C={staying.Health}");
 
-        // 2-3's preview, as DefenseAttackPreview builds it (TimeMeleeDemo): `while True: slash()` swings at air as the enemy
-        // walks in (that strike lands on it and misses) and lets it through with one strike (2-3 B01 '허공을 베고 쉬는 사이
-        // 지나가 버렸어'), the if-guarded slash fells it (D07 '들어오자마자 벴어').
+        // 2-3's preview, as DefenseAttackPreview builds it (TimeMeleeDemo): `while True: slash()` swings at air before the
+        // enemy walks in and lets it through with one strike (2-3 B01 '허공을 베고 쉬는 사이 지나가 버렸어'), the if-guarded
+        // slash fells it (D07 '들어오자마자 벴어'). No strike lands on it without hurting it.
         var demoRobot = new RobotSpec { role = RobotRole.Melee, range = 3.6f, damage = 7, interval = 1 };
         foreach (bool guarded in new[] { false, true })
         foreach (float waveSpeed in new[] { 1.1f, 1.6f, 2.4f }) // the wave's own pace no longer matters
@@ -124,8 +124,8 @@ static class MeleeCheck
                 // A strike that landed this tick on an enemy inside the ring without hurting it: the visible miss.
                 if (landings.RemoveAll(t => t <= sim.Time) > 0 && !hurt && walker != null && walker.Active && Vector2.Distance(walker.Position, bot.Position) <= bot.Range) misses++;
             }
-            Assert(guarded ? sim.Kills == 1 && hits == 1 && misses == 0 : sim.Kills == 0 && hits == 1 && misses >= 1,
-                $"2-3 demo at the wave's speed {waveSpeed}: {(guarded ? "the if fells the enemy with two strikes" : "the loop's air swing lands on the enemy that walked in and misses, it strikes once and the enemy walks through")} (kills={sim.Kills} hits={hits} misses={misses})");
+            Assert(guarded ? sim.Kills == 1 && hits == 1 && misses == 0 : sim.Kills == 0 && hits == 1 && misses == 0,
+                $"2-3 demo at the wave's speed {waveSpeed}: {(guarded ? "the if fells the enemy with two strikes" : "the loop swings at air, strikes once and the enemy walks through")} (kills={sim.Kills} hits={hits} misses={misses})");
         }
 
         Console.WriteLine($"Melee checks passed: {checks}");
