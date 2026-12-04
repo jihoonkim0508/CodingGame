@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 
 namespace CodingGame.Defense.Editor
 {
-    // Stage 4's map, the user's pick (2026-12-03): 서버실, the server room draft (StageFourMapDrafts.ServerRoom) with real models.
+    // Stage 4's map, the user's pick (2026-12-03): 서버실, the server room draft with real models.
     // Its grid built by StageFourMapDrafts.Build (wide road, gate, core) in Defense.unity beside the other maps in the draft's
     // colours, then dressed with Resources/Models/Stage04_Server (made by Art~/ServerRoom/server_room.py) as the draft places
     // them: a seam on each raised-floor tile, two cables along the tray road, a rack-corridor door for the gate, racks at the
