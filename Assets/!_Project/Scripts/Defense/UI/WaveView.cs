@@ -27,6 +27,9 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("Seconds the call shows")] float callSeconds = 1.4f;
 
         public event Action PauseClicked, SpeedClicked, RestartClicked;
+        // Raised when the panel's cards or the pause/speed buttons show or hide: the goal bar keeps to the room between them.
+        public event Action LayoutChanged;
+        int shownCards = -1;
         public int CardCount => cards.Length;
         public RectTransform[] NextWave => nextWave;
         public RectTransform[] Combat => combatParts;
@@ -65,6 +68,7 @@ namespace CodingGame.Defense
             if (label) { label.gameObject.SetActive(shown > 0); label.text = title; }
             if (tab) tab.SetActive(shown > 0);
             for (int i = 0; i < cards.Length; i++) if (cards[i]) cards[i].SetActive(i < shown);
+            if (shown != shownCards) { shownCards = shown; LayoutChanged?.Invoke(); }
         }
         public void ShowEnemy(int card, EnemyDefinition definition, EnemySpec spec, bool boss = false)
         {
@@ -78,7 +82,7 @@ namespace CodingGame.Defense
         public void ShowControls(bool shown, bool pauseOn, bool speedOn, string pauseText)
         {
             Ready();
-            if (combat) combat.gameObject.SetActive(shown);
+            if (combat && combat.gameObject.activeSelf != shown) { combat.gameObject.SetActive(shown); LayoutChanged?.Invoke(); }
             if (pause) pause.interactable = pauseOn;
             if (speed) speed.interactable = speedOn;
             if (pauseLabel) pauseLabel.text = pauseText;
