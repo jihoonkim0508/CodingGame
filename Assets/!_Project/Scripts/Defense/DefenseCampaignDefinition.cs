@@ -8,6 +8,8 @@ namespace CodingGame.Defense
     public sealed class DefenseCampaignStage
     {
         public DefenseBattle.Wave[] waves = Array.Empty<DefenseBattle.Wave>();
+        // Stage 2's boss is the pod that opens into the boss (BossPod.prefab, EnemyArtModels.ApplyPod, 2026-12-05).
+        [Tooltip("이 스테이지 보스의 모델(비우면 적의 bossPrefab)")] public DefenseActorView bossPrefab;
     }
 
     [CreateAssetMenu(menuName = "CodingGame/Defense/Campaign")]

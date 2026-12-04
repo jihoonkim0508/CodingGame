@@ -129,8 +129,21 @@ namespace CodingGame.Defense.Editor
         static void FitBoss()
         {
             string path = Prefabs + "Boss.prefab";
+            var boss = FitBossLook("Boss", "HeavyArmorBoss/Prefabs/EnemyBoss");
+            foreach (var name in Bosses)
+            {
+                var enemy = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/!_Project/Defense/Data/" + name + ".asset");
+                enemy.bossPrefab = boss; EditorUtility.SetDirty(enemy);
+            }
+            Debug.Log($"[EnemyArtModels] Boss.prefab: {Height(path):0.00} world units tall, the look of {string.Join(", ", Bosses)} as bosses");
+            FitPod();
+        }
+        // A boss look: a copy of Enemy.prefab wearing model at the boss's size, its Head at the boss's chest.
+        static DefenseActorView FitBossLook(string name, string model)
+        {
+            string path = Prefabs + name + ".prefab";
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(path)) AssetDatabase.CopyAsset(Prefabs + "Enemy.prefab", path);
-            Fit("Boss", "HeavyArmorBoss/Prefabs/EnemyBoss", Height(Prefabs + "Heavy.prefab") / BossHeight);
+            Fit(name, model, Height(Prefabs + "Heavy.prefab") / BossHeight);
             var root = PrefabUtility.LoadPrefabContents(path);
             try
             {
@@ -139,13 +152,23 @@ namespace CodingGame.Defense.Editor
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
-            var boss = AssetDatabase.LoadAssetAtPath<DefenseActorView>(path);
-            foreach (var name in Bosses)
-            {
-                var enemy = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/!_Project/Defense/Data/" + name + ".asset");
-                enemy.bossPrefab = boss; EditorUtility.SetDirty(enemy);
-            }
-            Debug.Log($"[EnemyArtModels] Boss.prefab: {Height(path):0.00} world units tall, the look of {string.Join(", ", Bosses)} as bosses");
+            return AssetDatabase.LoadAssetAtPath<DefenseActorView>(path);
+        }
+
+        // Stage 2's boss drops in as an armoured pod and opens into the boss (보스 2번 포드 변신형, BossTransformOnly 2026-12-05:
+        // '2스보스 등장애니메이션으로 적용해'): BossPod.prefab wears EnemyBoss_TransformEntrance (the same boss after its SpawnTransform
+        // clip, DefenseBossAura.Pod), the look of that stage's boss only (DefenseCampaignStage.bossPrefab); the boss's card picture
+        // stays Boss.prefab's, the same boss. Without the GPU:
+        //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.EnemyArtModels.ApplyPod -quit
+        const int PodStage = 2;
+        const string Campaign = "Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset";
+        public static void ApplyPod() { FitPod(); AssetDatabase.SaveAssets(); }
+        static void FitPod()
+        {
+            var pod = FitBossLook("BossPod", "HeavyArmorBoss/Prefabs/EnemyBoss_TransformEntrance");
+            var campaign = AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign);
+            campaign.stages[PodStage - 1].bossPrefab = pod; EditorUtility.SetDirty(campaign);
+            Debug.Log($"[EnemyArtModels] BossPod.prefab: the look of stage {PodStage}'s boss");
         }
 
         // The queue: the old head/body/tail models out, the cargo train in, a car (1.10 package units, the follower's spacing)

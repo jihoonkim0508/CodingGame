@@ -106,6 +106,13 @@ namespace CodingGame.Defense
             if (pooled) enemyPrefab[made] = prefab;
             return made;
         }
+        // A boss's look: its stage's own (stage 2's pod, DefenseCampaignStage.bossPrefab) or its enemy's.
+        DefenseActorView BossLook(EnemyDefinition definition)
+        {
+            int at = Simulation.Setup.Stage - 1;
+            var look = at >= 0 && at < campaign.stages.Length ? campaign.stages[at].bossPrefab : null;
+            return look ? look : definition.ViewFor(true);
+        }
         void ReleaseEnemyView(DefenseActorView view)
         {
             if (!view || !enemyPrefab.TryGetValue(view, out var prefab)) { DefenseViews.Discard(view); return; }
@@ -143,7 +150,7 @@ namespace CodingGame.Defense
                 int count = definition.stats.type == EnemyType.Tree ? 0 : Mathf.Clamp(kind.Where(g => !g.Boss).Sum(g => g.Count), 1, WarmCopies);
                 foreach (var prefab in new[] { definition.prefab, definition.nodePrefab })
                     if (prefab) copies[prefab] = Mathf.Max(count, copies.TryGetValue(prefab, out int had) ? had : 0);
-                if (definition.bossPrefab && kind.Any(g => g.Boss)) copies.TryAdd(definition.bossPrefab, 0); // one, drawn, not pooled
+                if (kind.Any(g => g.Boss)) copies.TryAdd(BossLook(definition), 0); // one, drawn, not pooled
             }
             var warmed = new List<DefenseActorView>();
             foreach (var pair in copies)
@@ -913,7 +920,7 @@ namespace CodingGame.Defense
                 if (!enemyViews.TryGetValue(enemy.Id, out var view))
                 {
                     var definition = enemies[enemy.DefinitionIndex];
-                    view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : definition.ViewFor(enemy.Boss), DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
+                    view = TakeEnemyView(DefenseSimulation.Rides(enemy) && definition.nodePrefab ? definition.nodePrefab : enemy.Boss ? BossLook(definition) : definition.prefab, DefenseViews.World(enemy.Position), !enemy.Boss && enemy.Node == null);
                     if (enemy.Boss)
                     {
                         // It stands still through its entrance (the battle waits), so it faces down its road from the start
@@ -937,14 +944,15 @@ namespace CodingGame.Defense
                 view.ShowTaunt(taunter != null ? DefenseViews.World(taunter.Position) : (Vector3?)null, Simulation.Time, battleCamera.transform.rotation, enemy.Chain == null && enemy.Node == null);
                 if (enemy.Boss && BossEntering) view.StandStill(); // it roars standing, not walking on the spot
                 if (view.FollowsRoute) { var road = WorldRoute(enemy.RouteIndex); view.FollowRoute(road.points, road.length - Simulation.RemainingPath(enemy)); }
-                view.TickVisual(elapsed); view.SetPace(pace);
+                // The pod boss's clip waits at its first frame until its drop (DefenseBossAura.Held).
+                view.TickVisual(elapsed); view.SetPace(enemy.Boss && view.TryGetComponent(out DefenseBossAura entering) && entering.Held ? 0 : pace);
                 view.ShowHealth(enemy, battleCamera.transform.rotation);
             }
             bool boss = false; foreach (var e in Simulation.Enemies) boss |= e.Active && e.Boss;
             if (boss != bossMusic) GameFlow.PlayMusic((bossMusic = boss) ? "boss" : "battle");
         }
         // The boss's entrance, standing at feet (2026-12-02; grander and seen from further off, 2026-12-03: '보스 등장 애니메이션인데
-        // 조금 더 웅장하면 좋을 거 같아', '조금 떨어진 상태에서 애니메이션을 적용 시켜'). The battle holds for DefenseBossWarning.Seconds.
+        // 조금 더 웅장하면 좋을 거 같아', '조금 떨어진 상태에서 애니메이션을 적용 시켜'). The battle holds until the aura's EntranceEnd.
         // The camera frames the boss from about the player's own view, the map round it, clear of the props in front of it and
         // of the WARNING band (DefenseSelectionCamera.FocusBoss, ShotParts, ShotFloor) and comes back at CameraBackAt; the effects and a rumble build up at the spawn (DefenseBattleFx.BossBuildUp) until the boss drops
         // in; its landing slams (rings, dust, a thud, the lens kicked) and its roar rolls out (a ring, a red pulse, the layered
@@ -964,8 +972,8 @@ namespace CodingGame.Defense
             aura.Landed = (at, height) => { fx.BossLanded(at, height); selectionCamera.Punch(2.5f); PlaySound("boss-slam"); };
             aura.Roared = (at, height) => { fx.BossRoared(at, height); selectionCamera.Punch(5); PlaySound("boss-roar"); };
             bossEntranceStarted = true; bossCameraRestored = false;
-            bossCameraRestoreAt = GameClock.Now + DefenseBossAura.CameraBackAt;
-            bossEntranceUntil = GameClock.Now + DefenseBossWarning.Seconds;
+            bossCameraRestoreAt = GameClock.Now + aura.CameraBack;
+            bossEntranceUntil = GameClock.Now + aura.EntranceEnd;
             selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map, DefenseBossWarning.LowShot), ShotFloor(routes[0].Map), road, alongRoad);
             fx.BossBuildUp(feet);
             PlaySound("boss-rumble");

@@ -721,6 +721,7 @@ MonoBehaviour:
         speedOverride: 0.72
         leakDamageOverride: 12
         boss: 1
+    bossPrefab: {fileID: 0}
   - waves:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -873,6 +874,7 @@ MonoBehaviour:
         speedOverride: 1.4
         leakDamageOverride: 12
         boss: 1
+    bossPrefab: {fileID: 8292641712839652615, guid: cf653be9dcb859146a4a5b2cccd770c9, type: 3}
   - waves:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -986,6 +988,7 @@ MonoBehaviour:
         speedOverride: 1.22
         leakDamageOverride: 12
         boss: 1
+    bossPrefab: {fileID: 0}
   - waves:
     - groups:
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
@@ -1145,3 +1148,4 @@ MonoBehaviour:
         speedOverride: 0.8
         leakDamageOverride: 12
         boss: 1
+    bossPrefab: {fileID: 0}

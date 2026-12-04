@@ -42,6 +42,21 @@ namespace CodingGame.Defense
         // height the floor round it gets a soft violet pool. Never lower than half its full height, so it does not sink to the
         // floor while the boss is shrunk (before it drops in, growing in).
         const float GlowShare = .5f;
+        // Stage 2's pod (2026-12-05, '2스보스 등장애니메이션으로 적용해': BossTransformOnly, 보스 2번 포드 변신형): a model whose
+        // animator has a SpawnTransform state drops in by its own clip: an armoured pod falls, lands at PodLand, opens into the
+        // boss by PodFormed, its shell sinks into the floor by PodShellGone, and the clip ends at PodClip. The clip starts at
+        // PodStartAt, so the pod lands on LandAt's slam as the drop did; the boss roars once it has its form, the camera comes back
+        // when the shell is gone, and the battle holds until it stands. No lift, stretch, squash or swell here: the clip has the fall.
+        static readonly int SpawnState = Animator.StringToHash("SpawnTransform");
+        const float PodLand = .8f, PodFormed = 2.95f, PodShellGone = 4.85f, PodClip = 5f, PodStartAt = LandAt - PodLand;
+        Animator podAnimator;
+        public bool Pod => podAnimator;
+        // Its clip stands at its first frame (DefenseBattle gives its view pace 0) and it is not there until PodStartAt.
+        public bool Held => Pod && Entrance && GameClock.Now - enteredAt < PodStartAt;
+        float RoarTime => Pod ? PodStartAt + PodFormed : RoarAt;
+        // When the battle's camera comes back and when the battle goes on, from its first frame.
+        public float CameraBack => Pod ? PodStartAt + PodShellGone : CameraBackAt;
+        public float EntranceEnd => Pod ? Mathf.Max(PodStartAt + PodClip, CameraBack + EntranceSeconds - CameraBackAt) : EntranceSeconds;
         float enteredAt; bool landed, roared;
         Quaternion shownTurn, heading;
         Vector3 ground, shownAt;
@@ -53,6 +68,8 @@ namespace CodingGame.Defense
         void Awake()
         {
             Measure();
+            var animator = GetComponentInChildren<Animator>();
+            if (animator && animator.HasState(0, SpawnState)) podAnimator = animator;
             fullScale = transform.localScale * Grow;
             transform.localScale = fullScale * .08f;
             enteredAt = GameClock.Now; shownTurn = heading = transform.rotation; ground = shownAt = transform.position;
@@ -81,7 +98,11 @@ namespace CodingGame.Defense
             Radius = Mathf.Max(.3f, Mathf.Max(Mathf.Max(b.max.x - feet.x, feet.x - b.min.x), Mathf.Max(b.max.z - feet.z, feet.z - b.min.z)) * Grow);
         }
         // The entrance again from its first beat (the editor's replay, DefenseBattle.EditorReplayBossEntrance).
-        public void Replay() { Entrance = true; enteredAt = GameClock.Now; landed = roared = false; }
+        public void Replay()
+        {
+            Entrance = true; enteredAt = GameClock.Now; landed = roared = false;
+            if (Pod) podAnimator.Play(SpawnState, 0, 0);
+        }
         // The visuals under parent (the boss, or the prefab's root when the editor saves them).
         // The motes' ring lies flat round its feet and grows with it (2026-12-04, '보스 보라색 이펙은 버그난 거 같아 확인하고
         // 제대로 수정해줘'): a donut stands upright unless turned (its ring is in its own XY plane), so it was an arch through the
@@ -138,7 +159,7 @@ namespace CodingGame.Defense
             float pace = view ? view.Pace : 1;
             if (pace != shownPace) { shownPace = pace; foreach (var p in motes) { var main = p.main; main.simulationSpeed = pace; } }
             clock += Time.deltaTime * pace;
-            float since = GameClock.Now - enteredAt, roar = Entrance ? Mathf.Clamp01((since - RoarAt) / RoarSeconds) : 0;
+            float since = GameClock.Now - enteredAt, roar = Entrance && !Pod ? Mathf.Clamp01((since - RoarAt) / RoarSeconds) : 0;
             float swell = roar > 0 && roar < 1 ? 1 + RoarSwell * Mathf.Sin(Mathf.PI * roar) : 1;
             transform.localScale = Vector3.Scale(fullScale, Shape(since)) * swell;
             if (Entrance && !landed && since >= LandAt)
@@ -146,7 +167,7 @@ namespace CodingGame.Defense
                 landed = true; Landed?.Invoke(ground, Height);
                 foreach (var p in motes) p.Emit(30); // its motes knocked up off it
             }
-            if (Entrance && !roared && since >= RoarAt)
+            if (Entrance && !roared && since >= RoarTime)
             {
                 roared = true; Roared?.Invoke(ground, Height);
                 foreach (var p in motes) p.Emit(60); // a puff of its motes with the roar
@@ -160,6 +181,7 @@ namespace CodingGame.Defense
         Vector3 Shape(float since)
         {
             if (!Entrance) return Vector3.one * Mathf.SmoothStep(.08f, 1f, Mathf.Clamp01(clock / 1.15f));
+            if (Pod) return Vector3.one * (since < PodStartAt ? .01f : 1);
             if (since < DropAt) return Vector3.one * .01f;
             if (since < LandAt) return new Vector3(.88f, 1.18f, .88f);
             float v = (since - LandAt) / SquashSeconds;
@@ -177,7 +199,7 @@ namespace CodingGame.Defense
         {
             float since = GameClock.Now - enteredAt;
             if (transform.position != shownAt) ground = transform.position;
-            float fall = Entrance && since >= DropAt && since < LandAt ? (since - DropAt) / DropSeconds : 1;
+            float fall = Entrance && !Pod && since >= DropAt && since < LandAt ? (since - DropAt) / DropSeconds : 1;
             transform.position = shownAt = ground + Vector3.up * (DropHeight * (1 - fall * fall));
             if (glow) glow.transform.position = shownAt + Vector3.up * (Height * GlowShare * Mathf.Max(1, transform.localScale.y / fullScale.y));
             if (Quaternion.Angle(transform.rotation, shownTurn) > .01f) heading = transform.rotation;
