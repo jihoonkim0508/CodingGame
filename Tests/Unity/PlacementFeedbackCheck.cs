@@ -77,4 +77,22 @@ public static class PlacementFeedbackCheck
         Require(((RectTransform)toast.transform).anchoredPosition == Vector2.zero, "Shake must restore position");
         return "PASS: fade completed and shake position restored";
     }
+    // 개발 while the toast shows (2026-12-04, '... 뜨는 도중에 개발 누르면 설치 불가능 UI 계속 남아있대'): the code editor hides
+    // the HUD mid-shake; closed again, the toast is gone, not standing at full. After Main, in the same Play session.
+    public static string CodeEditorMidToast()
+    {
+        var battle = UnityEngine.Object.FindFirstObjectByType<DefenseBattle>();
+        var editor = UnityEngine.Object.FindFirstObjectByType<DefenseCodeEditor>();
+        var data = new SerializedObject(UnityEngine.Object.FindFirstObjectByType<FeedbackView>(FindObjectsInactive.Include));
+        var toast = (CanvasGroup)data.FindProperty("toast").objectReferenceValue;
+        UnityEngine.Object.FindFirstObjectByType<DefensePlayerHUD>().ShowPlacementError("적 경로에는 탱커만 설치할 수 있습니다.");
+        Require(toast.alpha == 1, "Toast shown");
+        editor.Open(battle.Simulation.Robots.First().Id);
+        Require(editor.IsOpen && !toast.gameObject.activeInHierarchy, "Code editor open, HUD hidden");
+        editor.Close(false);
+        Require(toast.gameObject.activeInHierarchy, "HUD back");
+        Require(toast.alpha == 0, "Toast gone after the code editor");
+        Require(((RectTransform)toast.transform).anchoredPosition == Vector2.zero, "Shake position restored");
+        return "PASS: toast ended when the code editor hid the HUD";
+    }
 }
