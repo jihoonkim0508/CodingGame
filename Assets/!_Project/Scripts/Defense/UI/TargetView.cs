@@ -13,6 +13,7 @@ namespace CodingGame.Defense
     // Folding (2026-12-04, '목표 접기기능이 안된다 ... 아이콘 가져와서 작업하고 오른쪽에 왼쪽화살표로 둬서 접히도록'): the bar's arrow
     // (foldArrow, at its right end) points left while it is open; a click on the bar folds it to its left end, ⊕ and 목표 with
     // the arrow pointing right, and a click opens it again. The bar has its own canvas, so the prefab gives it a raycaster.
+    // Folded, 목표 and the arrow sit as one group in the middle of the cell right of the ⊕ cell's divider (CentreFolded).
     // Always stretched (2026-12-04, '목표의 크기가 1번째 그림 처럼 바뀔떄가 있는데 2번째로 고정시켜줘'): the prefab's maxWidth is
     // 0, so every goal, a short one too, gets the header bar's width; one that fits on one line keeps the prefab's height.
     public sealed class TargetView : MonoBehaviour
@@ -28,6 +29,11 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("Room added beside the line and its insets")] float padding = 32;
         [SerializeField, Tooltip("Room added above and below the lines of a wrapped goal")] float wrapPadding = 6;
         [SerializeField, Tooltip("Pixels up and down, and seconds per bob")] float bobPixels = 2, bobSeconds = 3.6f;
+        // Folded (2026-12-04, '목표 가운데 정렬해줘', '가운데 정렬 아직 안 됐어'): 목표 and the arrow as one group in the middle of
+        // the bar's cell right of its divider. The cell, from WebtoonGoalPanel at the prefab's 3.4 px a unit: the divider's
+        // right side at sprite px 292 (85.9), the frame's inner right edge 44 px (12.9) in from the bar's right end.
+        [SerializeField, Tooltip("Folded: where the cell right of the bar's divider starts, from the bar's left edge")] float cellLeft = 86;
+        [SerializeField, Tooltip("Folded: where that cell ends, in from the bar's right edge (the frame's inner edge)")] float cellRight = 13;
 
         public RectTransform Bar => bar;
         public TMP_Text Line => line;
@@ -37,7 +43,7 @@ namespace CodingGame.Defense
         // Whether the goal is too long for one line within maxWidth (the bar stretched; always, with maxWidth 0).
         public bool Stretched { get; private set; }
 
-        Image background; Vector2 home, rest, size; Vector3 scale; Color colour;
+        Image background; Vector2 home, rest, size, lineMin, lineMax, arrowAt; Vector3 scale; Color colour;
         float since, openWidth; (float, float) fittedFor = (-1, -1); string shown;
         bool ready;
         // Folded by a click on the bar: only ⊕ 목표 and the arrow are left, a click opens it again. Kept for the battle.
@@ -48,6 +54,8 @@ namespace CodingGame.Defense
             if (ready || !bar) return;
             ready = true;
             home = rest = bar.anchoredPosition; size = bar.sizeDelta; scale = bar.localScale;
+            if (line) { lineMin = line.rectTransform.offsetMin; lineMax = line.rectTransform.offsetMax; } // the prefab's, unmoved by a fold
+            if (foldArrow) arrowAt = foldArrow.anchoredPosition;
             background = bar.GetComponent<Image>();
             if (background) { colour = background.color; background.raycastTarget = true; }
             if (!bar.TryGetComponent(out Button button)) button = bar.gameObject.AddComponent<Button>();
@@ -100,7 +108,9 @@ namespace CodingGame.Defense
             if ((screen, wide) == fittedFor || !line) return false;
             fittedFor = (screen, wide);
             var text = line.rectTransform;
-            float sides = text.offsetMin.x - text.offsetMax.x, ends = text.offsetMin.y - text.offsetMax.y;
+            text.offsetMin = lineMin; text.offsetMax = lineMax; // a fold's shift undone (CentreFolded moves them again)
+            if (foldArrow) foldArrow.anchoredPosition = arrowAt;
+            float sides = lineMin.x - lineMax.x, ends = lineMin.y - lineMax.y;
             // On one line, as wide as the screen allows: the line's own width.
             bar.sizeDelta = new Vector2(screen, size.y);
             var wrapping = line.textWrappingMode; line.textWrappingMode = TextWrappingModes.NoWrap;
@@ -109,8 +119,9 @@ namespace CodingGame.Defense
             line.textWrappingMode = wrapping;
             Stretched = !Folded && width > Mathf.Min(maxWidth, screen);
             float height = size.y;
-            // Folded, room for the arrow left of the line's right inset (32), both sides, as the line is centred.
-            float arrowRoom = foldArrow ? 2 * Mathf.Max(0, -foldArrow.anchoredPosition.x - 32) : 0;
+            // Folded, room for the arrow left of the line's right inset (32), on both sides of 목표 in its rect (then the two are
+            // moved together to the middle of the cell right of the divider: CentreFolded).
+            float arrowRoom = foldArrow ? 2 * Mathf.Max(0, -arrowAt.x - 32) : 0;
             if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width + arrowRoom : Mathf.Max(width, minWidth), size.y);
             else
             {
@@ -127,7 +138,39 @@ namespace CodingGame.Defense
             else if (maxWidth <= 0) openWidth = wide; // ponytail: with maxWidth > 0 a resize while folded keeps the last open width
             rest = home + Vector2.down * ((height - size.y) * (1 - bar.pivot.y)) + Vector2.left * (Folded ? (openWidth - bar.sizeDelta.x) * bar.pivot.x : 0);
             line.ForceMeshUpdate();
+            if (Folded) CentreFolded();
             return true;
+        }
+        // Folded: 목표 and the arrow moved together so the pair's drawn middle is on the middle of the cell right of the
+        // divider, and 목표's letters' middle on the arrow's (the bar's) up and down. Was: 목표 centred in its rect (108 to the
+        // bar's right end less 32) and the arrow at 60 from that end, the pair 13 right of the cell's middle (the user's
+        // screenshot, 2026-12-04). Open, both stay as the prefab has them.
+        void CentreFolded()
+        {
+            var info = line.textInfo;
+            float xMin = float.MaxValue, xMax = float.MinValue, yMin = float.MaxValue, yMax = float.MinValue;
+            for (int i = 0; i < info.characterCount; i++)
+            {
+                var c = info.characterInfo[i];
+                if (!c.isVisible) continue;
+                xMin = Mathf.Min(xMin, c.bottomLeft.x); xMax = Mathf.Max(xMax, c.topRight.x);
+                yMin = Mathf.Min(yMin, c.bottomLeft.y); yMax = Mathf.Max(yMax, c.topRight.y);
+            }
+            if (xMin > xMax) return;
+            var text = line.rectTransform;
+            Vector2 at = text.localPosition; // the letters are in the line's space, from its pivot; this puts them in the bar's
+            xMin += at.x; xMax += at.x; float middle = (yMin + yMax) / 2 + at.y;
+            float arrowX = foldArrow ? foldArrow.localPosition.x : xMax, arrowY = foldArrow ? foldArrow.localPosition.y : bar.rect.center.y, half = 0;
+            if (foldArrow) // its width across the bar, turned a quarter (the sprite points down)
+            {
+                float turn = foldArrow.localEulerAngles.z * Mathf.Deg2Rad;
+                half = (Mathf.Abs(Mathf.Cos(turn)) * foldArrow.rect.width + Mathf.Abs(Mathf.Sin(turn)) * foldArrow.rect.height) / 2;
+            }
+            float left = Mathf.Min(xMin, arrowX - half), right = Mathf.Max(xMax, arrowX + half);
+            var cell = bar.rect;
+            var shift = new Vector2((cell.xMin + cellLeft + cell.xMax - cellRight) / 2 - (left + right) / 2, arrowY - middle);
+            text.offsetMin = lineMin + shift; text.offsetMax = lineMax + shift;
+            if (foldArrow) foldArrow.anchoredPosition = arrowAt + Vector2.right * shift.x;
         }
         // Unscaled time keeps the motion steady while the player pauses or changes the battle speed.
         void Animate()
