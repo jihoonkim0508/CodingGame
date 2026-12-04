@@ -32,6 +32,8 @@ namespace CodingGame.BlockCoding
         {
             base.OnEnable();
             onFocusSelectAll = false; // a click (or the tab opening) leaves the caret where it is, as in an editor
+            // No hover/press/select tint: pressed, the dark page went darker still ('파이썬모드에서 첫클릭에 검게 변하는데 이거 뺴', 2026-12-05).
+            transition = Transition.None;
             onValueChanged.RemoveListener(Edited); onValueChanged.AddListener(Edited); // before the panel's own listener (added later)
             Remember();
         }
