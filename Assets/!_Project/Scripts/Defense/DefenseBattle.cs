@@ -476,8 +476,11 @@ namespace CodingGame.Defense
         // is the checkpoint's (what this wave began with, robots and blocks), and
         // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result
         // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
+        // Only when the core lost health in this wave (2026-12-04, '보상창에서 이 웨이브 다시하기는 코어가 깎였을때만 나오게
+        // 해줘'): the core now below the checkpoint's, what the wave began with; a wave won with the core whole offers none.
         public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
             Simulation.Checkpoint.Stage == Simulation.Setup.Stage && Simulation.Checkpoint.Wave == Simulation.WaveIndex &&
+            Simulation.BaseHealth < Simulation.Checkpoint.BaseHealth &&
             CheckpointRetryable && !(tutorial && tutorial.HasSequence) && TutorialAllows("Battle.ContinueCampaign");
         public void RetryWave()
         {

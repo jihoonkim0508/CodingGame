@@ -169,7 +169,8 @@ namespace CodingGame.Defense
         // 이 웨이브 다시하기: on a won wave's result the battle can play again from the wave's start (the controller asks
         // DefenseBattle.CanReplayWave). It shares the card's bottom bar with the claim button (2026-12-04, '보상창 이렇게 바꿔줘',
         // drawn as two buttons side by side in the bar): the claim on the left, the replay on the right, each half the bar less
-        // half of BarGap. Hidden on every other result (a defeat, a stage clear, a lesson's result, 1-1 and 1-3), where the
+        // half of BarGap. Hidden on every other result (a defeat, a stage clear, a lesson's result, 1-1 and 1-3, and since
+        // 2026-12-04's '보상창에서 이 웨이브 다시하기는 코어가 깎였을때만 나오게 해줘' a wave won with the core untouched), where the
         // claim spans the whole bar as the prefab has it, and where the tutorial points at it (1-2, 1-4, 1-5).
         public void ShowReplay(bool shown)
         {
