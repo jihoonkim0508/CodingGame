@@ -736,29 +736,19 @@ namespace CodingGame.Defense
                 {
                     if (Placing)
                     {
-                        // A robot under the pointer takes the click outside lessons: it selects that robot, as outside placement
-                        // (the one being moved is lifted off and never under it). No hologram there: the ground behind its body
-                        // was often the road, and a click meant to select the robot showed the road's toast (2026-12-04).
-                        var under = tutorialActive ? null : RobotUnder(mouse.position.ReadValue());
-                        if (under != null)
+                        // Over another robot the hologram stays and shows red (PlacementError: 다른 로봇과 겹칩니다); the pointer no
+                        // longer hides it or selects that robot (2026-12-05, '겹치는 조건검사 없애. 빨간색으로 보일테니까').
+                        var spot = new Point(point.x, point.z); var bot = Simulation.FindRobot(moving);
+                        string error = bot != null ? Simulation.MoveError(bot.Id, spot) : Simulation.PlacementError(robots[palette].stats, spot);
+                        bool tutorialAllowed = !tutorial || tutorial.AllowsWorldPoint(point);
+                        rangeRing.Show(point, bot != null ? bot.Range : robots[palette].stats.range, error == null ? RangeColor : new Color(.55f,.55f,.58f));
+                        hologram.Show(robots[bot != null ? bot.DefinitionIndex : palette].prefab, actorsRoot.parent, point, battleCamera.transform.position, error == null);
+                        // The press only arms the click (placePress, placed on its release below); dragged, it pans.
+                        if (mouse.leftButton.wasPressedThisFrame && tutorialAllowed)
                         {
-                            hologram.Hide(); rangeRing.Hide();
-                            if (mouse.leftButton.wasPressedThisFrame) SelectRobot(under.Id);
-                        }
-                        else
-                        {
-                            var spot = new Point(point.x, point.z); var bot = Simulation.FindRobot(moving);
-                            string error = bot != null ? Simulation.MoveError(bot.Id, spot) : Simulation.PlacementError(robots[palette].stats, spot);
-                            bool tutorialAllowed = !tutorial || tutorial.AllowsWorldPoint(point);
-                            rangeRing.Show(point, bot != null ? bot.Range : robots[palette].stats.range, error == null ? RangeColor : new Color(.55f,.55f,.58f));
-                            hologram.Show(robots[bot != null ? bot.DefinitionIndex : palette].prefab, actorsRoot.parent, point, battleCamera.transform.position, error == null);
-                            // The press only arms the click (placePress, placed on its release below); dragged, it pans.
-                            if (mouse.leftButton.wasPressedThisFrame && tutorialAllowed)
-                            {
-                                placePress = true; placePressAt = mouse.position.ReadValue(); placePressMoved = false;
-                                placePressPans = CameraInput().drag;
-                                if (placePressPans) selectionCamera.GrabGround();
-                            }
+                            placePress = true; placePressAt = mouse.position.ReadValue(); placePressMoved = false;
+                            placePressPans = CameraInput().drag;
+                            if (placePressPans) selectionCamera.GrabGround();
                         }
                     }
                     else if (mouse.leftButton.wasPressedThisFrame)
@@ -770,13 +760,12 @@ namespace CodingGame.Defense
                 }
                 else if (Placing) { hologram.Hide(); rangeRing.Hide(); }
                 // The placement press's release, over UI or not: it places where the button comes up if it stayed a click (a
-                // lesson's camera cannot pan, so any press there does), the placement is still on and the spot is off UI and
-                // (outside lessons) off a robot's body, where the hologram hides.
+                // lesson's camera cannot pan, so any press there does), the placement is still on and the spot is off UI.
                 if (placePress && mouse.leftButton.wasReleasedThisFrame)
                 {
                     placePress = false;
                     var up = mouse.position.ReadValue();
-                    if ((!placePressMoved || !placePressPans) && Placing && !eventSystem.IsPointerOverGameObject() && (tutorialActive || RobotUnder(up) == null) &&
+                    if ((!placePressMoved || !placePressPans) && Placing && !eventSystem.IsPointerOverGameObject() &&
                         PointerPosition(up, out var released) && (!tutorial || tutorial.AllowsWorldPoint(released)))
                     { if (moving != 0) MoveRobot(released); else PlaceRobot(palette, released); }
                 }

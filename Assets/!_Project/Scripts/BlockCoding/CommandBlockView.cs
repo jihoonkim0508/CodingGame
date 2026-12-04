@@ -449,6 +449,15 @@ namespace CodingGame.BlockCoding
         bool outOfStock, dragged;
         void LateUpdate()
         {
+            // Past `enemy.` nothing is typed (onValidateInput), but the IME draws the syllable it is putting together (한글 조합 중)
+            // before any check, so Hangul still showed there (2026-12-05, '한글도 안되도록 막아'): no IME while the caret is past the dot.
+            if (kind == BlockKind.Variable && input && input.isFocused && EventSystem.current && EventSystem.current.currentInputModule &&
+                EventSystem.current.currentInputModule.input is BaseInput ime)
+            {
+                int dot = input.text.IndexOf('.'), caret = Mathf.Min(input.selectionStringAnchorPosition, input.selectionStringFocusPosition) - (ime.compositionString ?? "").Length;
+                var mode = dot >= 0 && caret > dot ? IMECompositionMode.Off : IMECompositionMode.On;
+                if (ime.imeCompositionMode != mode) ime.imeCompositionMode = mode;
+            }
             if(body){
                 float target=BodyExpanded?1:0;
                 float reveal=Mathf.MoveTowards(bodyReveal,target,Time.unscaledDeltaTime/ .13f);

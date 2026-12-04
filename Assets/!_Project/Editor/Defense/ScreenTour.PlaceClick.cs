@@ -111,12 +111,14 @@ namespace CodingGame.Defense.Editor
                 $"robots {count} -> {sim.Robots.Count}, at {(placed != null ? $"{placed.Position.X:0.00},{placed.Position.Y:0.00}" : "-")}, placing {Placing()}, {pressed}, {Said()}");
             if (placed == null) { FinishPlaceClick(async, settings, behaviour, false); yield break; }
 
-            // 4. Placing: a click on a robot's body (the ground behind it may be road) selects it, no toast.
+            // 4. Placing: a click on a robot's body places nothing and keeps placing; the hologram under it shows red and the
+            // toast says why (2026-12-05: no robot check while placing). Then the robot is selected for the move below.
             battle.ChooseRobot(melee); Quiet(); count = sim.Robots.Count;
-            yield return Click(At(placed.Position, 1.3f));
+            yield return Click(At(placed.Position));
             yield return Seconds(.3);
-            Check("placing, click on a robot", battle.SelectedId == placed.Id && !Placing() && sim.Robots.Count == count && Rejected() == null,
-                $"selected {battle.SelectedId} (robot {placed.Id}), placing {Placing()}, robots {sim.Robots.Count}, {Said()}");
+            Check("placing, click on a robot", Placing() && sim.Robots.Count == count && Rejected() != null,
+                $"placing {Placing()}, robots {sim.Robots.Count}, {Said()}");
+            battle.SelectRobot(placed.Id);
 
             // 5. Moving: a click on the robot itself leaves it where it stood, no toast.
             battle.MoveSelected(); bool moving = Moving() == placed.Id; Quiet();

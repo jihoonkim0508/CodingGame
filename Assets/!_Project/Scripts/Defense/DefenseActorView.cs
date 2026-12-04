@@ -194,7 +194,8 @@ namespace CodingGame.Defense
         static readonly int IdleState = Animator.StringToHash("Idle"), BlockState = Animator.StringToHash("Block"),
             FallState = Animator.StringToHash("Fall"), RiseState = Animator.StringToHash("Rise");
         const float GaugeLength = 1.6f, GaugeSide = 1.3f, GaugeHeight = 1.1f, TurnSpeed = 540;
-        public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera)
+        // origin: where the simulation's (0, 0) stands (the attack preview's arena; the battle's is the world's).
+        public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera, Vector3 origin = default)
         {
             double time = sim.Time; bool was = knocked; knocked = !bot.Holding(time);
             if (knocked && !was && time - (bot.KnockedUntil - bot.Knockback) < .2)
@@ -202,7 +203,7 @@ namespace CodingGame.Defense
             // The enemies it holds at the front of their lines: it turns to them.
             var aim = Vector3.zero; int held = 0;
             foreach (var e in sim.Enemies)
-                if (e.Active && e.BlockedBy == bot.Id && !e.Queued) { aim += DefenseViews.World(e.Position); held++; }
+                if (e.Active && e.BlockedBy == bot.Id && !e.Queued) { aim += origin + DefenseViews.World(e.Position); held++; }
             if (held > 0 && !knocked)
             {
                 var toward = aim / held - head.position; toward.y = 0;
