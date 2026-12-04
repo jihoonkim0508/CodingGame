@@ -75,20 +75,23 @@ namespace CodingGame.Defense
             public bool Mvp;
         }
         // The headline (rich text) and a line per robot, for the reward panel's cards.
-        public static (string headline, Line[] lines) Summary(DefenseSimulation sim, Func<RobotState, string> name)
+        public static (string headline, Line[] lines) Summary(DefenseSimulation sim, Func<RobotState, string> name, bool tips = true)
         {
             if (sim.Robots.Count == 0) return ("", Array.Empty<Line>());
             var issues = sim.Robots.Select(bot => (bot, issue: Diagnose(sim, bot))).ToList();
             var worst = issues.OrderBy(x => x.issue).First();
             var mvp = sim.Robots.OrderByDescending(bot => bot.DamageThisWave).First();
             int missed = Missed(sim);
-            string tip = sim.Phase == BattlePhase.Defeat ? "다시 도전 팁" : sim.Phase == BattlePhase.Victory ? "다음 스테이지 팁" : "다음 웨이브 팁";
+            // A won wave's tip reads "TIP: …" (2026-12-05, '이름을 TIP: --- 로 바꿔'). tips false: no tip line at all (the result
+            // screen's stage clear), the headline empty unless it praises the wave.
+            string tip = !tips ? null : sim.Phase == BattlePhase.Defeat ? "<color=#FFE066><b>다시 도전 팁</b></color> · "
+                : sim.Phase == BattlePhase.Victory ? "<color=#FFE066><b>다음 스테이지 팁</b></color> · " : "<color=#FFE066><b>TIP:</b></color> ";
             // The headline carries the most serious robot's advice, so that robot's line below shows only its numbers. Only the
             // label is coloured, light enough for the blue result panel: orange and green text there had the panel's lightness
             // (contrast 1.1) and looked broken (play feedback).
-            string headline = worst.issue != Issue.None ? $"<color=#FFE066><b>{tip}</b></color> · {name(worst.bot)}: {Advice(sim, worst.bot, worst.issue)}"
+            string headline = worst.issue != Issue.None ? (tip == null ? "" : $"{tip}{name(worst.bot)}: {Advice(sim, worst.bot, worst.issue)}")
                 : missed == 0 ? $"<color=#8CE99A><b>완벽 방어!</b></color> MVP {name(mvp)} · 피해 {mvp.DamageThisWave:0}"
-                : $"<color=#FFE066><b>{tip}</b></color> · 모든 로봇이 일했지만 {missed}마리를 놓쳤어요. 로봇을 더 놓거나 길이 꺾이는 곳 가까이 옮겨 보세요.";
+                : tip == null ? "" : $"{tip}모든 로봇이 일했지만 {missed}마리를 놓쳤어요. 로봇을 더 놓거나 길이 꺾이는 곳 가까이 옮겨 보세요.";
             var lines = issues.Select(x => new Line
             {
                 Bot = x.bot, Issue = x.issue, Name = name(x.bot), Mvp = x.bot == mvp && mvp.DamageThisWave > 0,

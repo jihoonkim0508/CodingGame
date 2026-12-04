@@ -101,7 +101,10 @@ namespace CodingGame.Defense
             view.ShowTexts(title, text);
             view.ShowBlocks(blocks, robots, kind => sim.Available(kind) > 0); // owned already: no NEW badge (시안4)
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
-            view.ShowTip(OneLine(DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot)).headline));
+            // No tip on a stage clear, its last wave's reward or the stars (2026-12-05, '보상창 다음웨이브팁을 스테이지 클리어할때는
+            // 안뜨도록해', '별보여주는 창에서 다음웨이브팁 삭제'): there is no next wave to try it on.
+            bool cleared = victory || reward && sim.WaveIndex + 1 == sim.Setup.Waves.Length;
+            view.ShowTip(OneLine(DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot), !cleared).headline));
             // Beside the card (2026-12-03, '다른창'): a stage clear's record and kills; a defeat's kills only; a wave's reward none.
             string counts = $"처치 {sim.Kills}   /   돌파 {sim.Leaks}";
             view.ShowStats(reward ? "" : victory ? StarLine(sim) + "\n" + counts : counts);
@@ -119,10 +122,11 @@ namespace CodingGame.Defense
         // The tip on one line: its label (and robot) with only the advice's last sentence, the fix to try.
         internal static string OneLine(string headline)
         {
-            const string label = "</color> · ";
+            const string label = "</color> "; // then "· " after 다시 도전 팁, nothing after TIP:
             int start = headline.IndexOf(label, System.StringComparison.Ordinal);
             if (start < 0) return headline;
             start += label.Length;
+            if (string.CompareOrdinal(headline, start, "· ", 0, 2) == 0) start += 2;
             int name = headline.IndexOf(": ", start, System.StringComparison.Ordinal), body = name > 0 ? name + 2 : start;
             int last = headline.LastIndexOf(". ", System.StringComparison.Ordinal);
             return last >= body ? headline.Substring(0, body) + headline.Substring(last + 2) : headline;
