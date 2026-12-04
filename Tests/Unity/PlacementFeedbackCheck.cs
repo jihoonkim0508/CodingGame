@@ -28,14 +28,14 @@ public static class PlacementFeedbackCheck
         battle.EditorStartSession(2, 1, true, new DefenseTestOptions { tutorial = true });
         SerializedObject data;
         // 2-1 starts with an empty stock (GameData/Award.md): the robots the stage-1 lessons would have given.
-        battle.Simulation.GrantRobot(RobotRole.Ranged, 2); battle.Simulation.GrantRobot(RobotRole.Melee, 1); battle.Simulation.GrantRobot(RobotRole.Tank, 1);
+        battle.Simulation.AddRobots(RobotRole.Ranged, 2); battle.Simulation.AddRobots(RobotRole.Melee, 1); battle.Simulation.AddRobots(RobotRole.Tank, 1);
         Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Melee);
         Place(battle, RobotRole.Tank);
         Require(battle.Simulation.Robots.Count == 4, "Stage 2 wave 1 tank must fit");
-        battle.Simulation.GrantRobot(RobotRole.Ranged, 2);
+        battle.Simulation.AddRobots(RobotRole.Ranged, 2);
         Place(battle, RobotRole.Ranged); Place(battle, RobotRole.Ranged);
         int tank = Enumerable.Range(0, Rules.RoleCount).Single(i => battle.DefinitionRole(i) == RobotRole.Tank);
-        battle.Simulation.GrantRobot(RobotRole.Tank, 1);
+        battle.Simulation.AddRobots(RobotRole.Tank, 1);
         Require(battle.Simulation.DeploymentError(RobotRole.Tank).Contains("설치개수 초과"), "Shared limit reason");
         Require(battle.Simulation.PlacementError(battle.RobotDefinition(tank).stats, new Point(999, 999)).Contains("설치개수 초과"), "Limit takes precedence over geometry");
         battle.ChooseRobot(tank);

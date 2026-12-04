@@ -11,5 +11,6 @@
     <Compile Include="../../Assets/!_Project/Scripts/Defense/DefenseTeamBoard.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/BlockProgram.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/PythonTreeCompiler.cs" />
+    <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/PythonTreeParser.cs" />
   </ItemGroup>
 </Project>

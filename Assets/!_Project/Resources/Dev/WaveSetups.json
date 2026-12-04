@@ -115,7 +115,7 @@
                     "x": 3.1000003814697267,
                     "y": -4.5,
                     "level": 1,
-                    "code": "def loop_practice():\n    while True:\n        slash()\n"
+                    "code": "def loop_practice_2():\n    while True:\n        slash()\n"
                 }
             ]
         },
@@ -366,7 +366,7 @@
         },
         {
             "id": "3-2",
-            "coins": 140,
+            "coins": 148,
             "board": "",
             "robots": [
                 {
@@ -415,7 +415,7 @@
         },
         {
             "id": "3-3",
-            "coins": 192,
+            "coins": 204,
             "board": "",
             "robots": [
                 {
@@ -464,7 +464,7 @@
         },
         {
             "id": "3-4",
-            "coins": 228,
+            "coins": 244,
             "board": "",
             "robots": [
                 {
@@ -513,7 +513,7 @@
         },
         {
             "id": "3-5",
-            "coins": 276,
+            "coins": 300,
             "board": "",
             "robots": [
                 {
@@ -562,7 +562,7 @@
         },
         {
             "id": "3-6",
-            "coins": 324,
+            "coins": 356,
             "board": "",
             "robots": [
                 {
@@ -611,7 +611,7 @@
         },
         {
             "id": "3-7",
-            "coins": 392,
+            "coins": 432,
             "board": "",
             "robots": [
                 {
@@ -807,7 +807,7 @@
         },
         {
             "id": "4-4",
-            "coins": 310,
+            "coins": 265,
             "board": "",
             "robots": [
                 {
@@ -856,7 +856,7 @@
         },
         {
             "id": "4-5",
-            "coins": 427,
+            "coins": 382,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -905,7 +905,7 @@
         },
         {
             "id": "4-6",
-            "coins": 481,
+            "coins": 442,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -954,7 +954,7 @@
         },
         {
             "id": "4-7",
-            "coins": 574,
+            "coins": 538,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -1003,7 +1003,7 @@
         },
         {
             "id": "4-8",
-            "coins": 619,
+            "coins": 592,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -1052,7 +1052,7 @@
         },
         {
             "id": "4-9",
-            "coins": 673,
+            "coins": 649,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -1101,7 +1101,7 @@
         },
         {
             "id": "4-10",
-            "coins": 754,
+            "coins": 730,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {

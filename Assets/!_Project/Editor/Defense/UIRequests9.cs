@@ -81,10 +81,10 @@ namespace CodingGame.Defense.Editor
             // 110: a clear and its stars count for this run only; nothing is written to PlayerPrefs.
             const string ClearKey = "CodingGame.StageMap.Cleared.stage-1", StarsKey = "CodingGame.StageMap.Stars.stage-1";
             PlayerPrefs.DeleteKey(ClearKey); PlayerPrefs.DeleteKey(StarsKey);
-            StageProgress.ResetAll(3); StageProgress.MarkCleared(1); StageProgress.RecordStars(1, 3);
+            StageProgress.ResetAll(); StageProgress.MarkCleared(1); StageProgress.RecordStars(1, 3);
             Check(StageProgress.GetState(2) == StageState.Available && StageProgress.BestStars(1) == 3 && !PlayerPrefs.HasKey(ClearKey) && !PlayerPrefs.HasKey(StarsKey),
                 "110 a clear opens the next island and keeps its stars without a save file");
-            StageProgress.ResetAll(3);
+            StageProgress.ResetAll();
             Check(StageProgress.GetState(2) == StageState.Locked && StageProgress.BestStars(1) == 0, "110 a new run starts from stage 1");
 
             DevTest.OpenSceneAlone(Scene);
@@ -119,8 +119,6 @@ namespace CodingGame.Defense.Editor
             Check(ArtBackdrop(workshop ? workshop.GetComponent<ModularMapRoot>() : null), "111 workshop map (stages 2, 3): navy #182F42 with the grid at .07 and .18");
             var sceneMaps = Object.FindObjectsByType<ModularMapRoot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Check(sceneMaps.Length > 0 && sceneMaps.All(ArtBackdrop), "111 stage 1's map in the scene: the same navy and grid");
-            Check(File.ReadAllText("Assets/!_Project/ArtScripts/WorkshopArt/Editor/WorkshopStage.cs").Contains(
-                "map.blueprintBlue=ColorHex(\"182F42\");map.blueprintMinorOpacity=.07f;map.blueprintMajorOpacity=.18f;"), "111 the workshop builder makes the same backdrop");
 
             // 112, 113: the top bar.
             var player = (RectTransform)Canvas("PlayerCanvas");

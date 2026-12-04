@@ -31,7 +31,7 @@ try
     battle.EditorStartSession(2, 1, false, new CodingGame.Defense.DefenseTestOptions { tutorial = false, tutorialInput = false, inventoryLimit = false, unlockAll = true }); // sandbox: Stage 1 locks robots and placement for teaching
     Check(Place(CodingGame.Defense.RobotRole.Tank),"place tank");
     battle.SelectRobot(battle.SelectedId); battle.DevelopSelected();
-    battle.Simulation.GrantBlock(CodingGame.BlockCoding.BlockKind.Block,1);
+    battle.Simulation.AddBlocks(CodingGame.BlockCoding.BlockKind.Block,1);
     string stock = Stock(); var time = battle.Simulation.Time; var baseHealth = battle.Simulation.BaseHealth;
     Show(); Status();
     Check(label.text.Contains("코드 없음"),"empty tank status");

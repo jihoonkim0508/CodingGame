@@ -82,9 +82,16 @@ namespace CodingGame.Defense
             // A lesson's steps point at blocks: it opens on the 블록 tab (the player may still switch).
             if (battle.InTutorial) panel.UseMode(CodingMode.Block);
             if (drafts.TryGetValue(id, out var history)) panel.LoadHistory(history);
-            else panel.LoadProgram(robot.Program?.Name ?? "robot_" + id, robot.Program?.CopyBlocks() ?? Array.Empty<CodeBlock>());
+            else panel.LoadProgram(robot.Program?.Name ?? DefaultName(sim, id), robot.Program?.CopyBlocks() ?? Array.Empty<CodeBlock>());
             panel.ShowCategory(1); panel.RefreshPalette();
             view.ShowHintPopup(false); ShowHint(); // this robot's own hint, closed until asked for
+        }
+        // A robot's own function's first name, robot_<id>; robot_<id>_2 ... when another robot's function took it (renamed so).
+        public static string DefaultName(DefenseSimulation sim, int id)
+        {
+            var shared = sim.SharedFor(id); string name = "robot_" + id;
+            for (int n = 2; shared.Taken(name); n++) name = "robot_" + id + "_" + n;
+            return name;
         }
         // The team board in the same editor: its def row reads team_board (fixed), and its code compiles as the board's lines.
         public void OpenBoard()
@@ -126,7 +133,7 @@ namespace CodingGame.Defense
             }
             // Emptying the robot does not depend on the name field: under a name Python rejects the last code kept running
             // while the editor said the robot does nothing.
-            if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = "robot_" + editingId; }
+            if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = DefaultName(editingSession, editingId); }
             editingSession.ApplyProgram(editingId, name, blocks);
             // A def renamed: once its new name is applied, the other robots' calls (their code and their drafts) follow it.
             foreach (var (previous, current) in renamed)
@@ -204,7 +211,7 @@ namespace CodingGame.Defense
             drafts.Remove(id);
             if (IsOpen && editingId == id) { panel.ClearProgram(); panel.RefreshPalette(); return; }
             var sim = battle.Simulation; var robot = sim?.FindRobot(id);
-            if (robot != null && sim.CanEdit) sim.ApplyProgram(id, robot.Program?.Name ?? "robot_" + id, Array.Empty<CodeBlock>());
+            if (robot != null && sim.CanEdit) sim.ApplyProgram(id, robot.Program?.Name ?? DefaultName(sim, id), Array.Empty<CodeBlock>());
         }
 
         public void PrepareDistanceExample()
@@ -316,7 +323,7 @@ namespace CodingGame.Defense
                 var first = program.StartChain().FirstOrDefault();
                 if (first) return Corners(first.Rect, null, corners);
                 var slot = program.StartArea;
-                var size = Incoming(key, program.Rect) ?? new Vector2(Mathf.Max(slot.width, 352), 46);
+                var size = Incoming(key) ?? slot.size;
                 return Corners(program.Rect, new Rect(slot.xMin, slot.yMax - size.y, size.x, size.y), corners);
             }
             if (parts[0] == "Loose") { var loose = program.LooseRoots().FirstOrDefault(); return Corners(loose ? loose.Rect : null, null, corners); }
@@ -350,7 +357,7 @@ namespace CodingGame.Defense
                     // An empty body: the place its first line goes, at the size of the block the step's demo drops there (one
                     // line otherwise: the closed body is an 8 px strip, and a box that thin hung under the header like a broken slot).
                     var bodyRect = block.Body.Rect.rect;
-                    var fit = Incoming(key, block.Body.Rect) ?? new Vector2(bodyRect.width - CommandDropZone.Inset.x, 46);
+                    var fit = Incoming(key) ?? new Vector2(bodyRect.width - CommandDropZone.Inset.x, 46);
                     return Corners(block.Body.Rect, new Rect(bodyRect.xMin + CommandDropZone.Inset.x, bodyRect.yMax - CommandDropZone.Inset.y - fit.y, fit.x, fit.y), corners);
                 case "Arg":
                     CommandDropZone slot = null;
@@ -366,10 +373,9 @@ namespace CodingGame.Defense
         }
         // The tutorial step's drag demo ("Editor.Palette.X>destination|…", TutorialStep.dragDemo), set by the director.
         public string TutorialDemo { get; set; }
-        // The size, in target's units, of the palette block the demo drops on destination; null when none does. Kept from when
-        // that block was last on screen: another palette tab hides it (2-1 B02: a click on 제어 shrank the slot's box to a sliver).
+        // Match the size of the placed copy, which resets the palette block's scale. Keep the last measurement when a tab hides it.
         readonly Dictionary<string, Vector2> incomingSeen = new Dictionary<string, Vector2>();
-        Vector2? Incoming(string destination, RectTransform target)
+        Vector2? Incoming(string destination)
         {
             foreach (var pair in (TutorialDemo ?? "").Split('|'))
             {
@@ -379,7 +385,7 @@ namespace CodingGame.Defense
                 if (TutorialPaletteItem(source) is RectTransform item)
                 {
                     var view = item.GetComponent<CommandBlockView>();
-                    return incomingSeen[source] = new Vector2(view.preferredWidth, view.preferredHeight) * (item.lossyScale.x / target.lossyScale.x);
+                    return incomingSeen[source] = new Vector2(view.preferredWidth, view.preferredHeight);
                 }
                 if (incomingSeen.TryGetValue(source, out var seen)) return seen;
             }

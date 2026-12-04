@@ -134,8 +134,10 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block);
             if (def) def.enabled = true;
         }
-        // The booth trailer's pictures: LessonCodes.Code43 built up one statement at a time in the real editor (step_01..11.png, one
-        // crop: the whole program's), the Python tab (python.png) and blocks.json with each new block's and line's pixel rect.
+        // The booth trailer's pictures: LessonCodes.Code43 built up in the real editor, a for or an if first with its slots empty and
+        // then each slot piece (step_01..16.png, one crop: the whole program's; alpha/ the blocks only; solo/new_NN.png the piece
+        // just placed alone, solo/fin_SS.png statement SS alone in the finished program), the Python tab (python.png) and
+        // blocks.json with each placement's statement, piece and pixel rects and each line's.
         //   Unity.exe -batchmode -force-d3d11 -projectPath . -executeMethod CodingGame.Defense.Editor.TutorialHintPictures.MakeBooth -logFile blocks.log
         const string BoothFolder = "C:/Dev/CodingGame/My/부스영상/blocks";
         const int BoothHeight = 1440;
@@ -174,31 +176,43 @@ namespace CodingGame.Defense.Editor
             var view = mask ? (RectTransform)mask.transform : (RectTransform)program.parent;
             for (double end = EditorApplication.timeSinceStartup + 1.5; EditorApplication.timeSinceStartup < end;) yield return null;
             panel.SetMode(CodingMode.Block);
-            Rect crop = default; var json = new System.Text.StringBuilder(); var finals = new List<Rect>();
-            // The first pass (the whole program) fixes the crop and each block's final rect; then steps 1..11 under that crop.
-            for (int n = lines.Length; n <= lines.Length * 2; n++)
+            Rect crop = default; var json = new System.Text.StringBuilder(); var finals = new List<Rect[]>();
+            var flat = Flat(PythonTreeParser.Parse(code)).ToList();
+            // A placement: statement s with its first p slot pieces in (a for's name, then its list; an if's condition), the way
+            // the trailer adds them: the statement first with its slots empty, then each piece.
+            var placements = Enumerable.Range(0, flat.Count).SelectMany(s => Enumerable.Range(0, 1 + Pieces(flat[s].Kind)).Select(p => (s, p))).ToList();
+            // The first pass (the whole program) fixes the crop, each piece's final rect and the fin_SS cutouts; then the placements.
+            for (int n = -1; n < placements.Count; n++)
             {
-                int count = n == lines.Length ? lines.Length : n - lines.Length;
-                panel.LoadProgram(panel.FunctionName, Upto(code, count));
+                var (s, p) = n < 0 ? (flat.Count - 1, Pieces(flat[flat.Count - 1].Kind)) : placements[n];
+                var tree = Upto(code, s + 1); var last = Flat(tree).Last();
+                if (last.Kind == BlockKind.ForEach && p < 1) last.Value = ""; // the name field left empty, as the player can clear it
+                if (p < Pieces(last.Kind)) last.Arguments[0] = null; // an empty slot: the game's own "+ hint" pill
+                panel.LoadProgram(panel.FunctionName, tree);
                 for (double end = EditorApplication.timeSinceStartup + .8; EditorApplication.timeSinceStartup < end;) yield return null;
-                Canvas.ForceUpdateCanvases();
                 var statements = Statements(panel.Program.StartChain()).ToList();
-                if (statements.Count != count) { Debug.LogError($"[Booth] step {count}: {statements.Count} statement blocks"); failed = true; yield break; }
-                foreach (var marked in panel.Program.AllBlocks().Where(b => b.Problem != null)) Debug.LogWarning($"[Booth] step {count}: a block is marked \"{marked.Problem}\"");
-                if (n == lines.Length)
+                if (statements.Count != s + 1) { Debug.LogError($"[Booth] placement {n + 1}: {statements.Count} statement blocks, not {s + 1}"); failed = true; yield break; }
+                // The game marks a slot left empty (and a loop with no body yet): the pictures show the blocks, not the marks.
+                foreach (var marked in panel.Program.AllBlocks()) marked.SetProblem(null, false);
+                Canvas.ForceUpdateCanvases();
+                if (n < 0)
                 {
                     var bounds = Bounds(statements, camera); var area = Bounds(new[] { view }, camera);
                     Debug.Log($"[Booth] program {bounds} in code area {area}");
                     // ponytail: no shrink (the trailer wants 1.0 scale); a program past the code area fails here instead of being cut.
                     if (bounds.yMin < area.yMin || bounds.xMax > area.xMax) { Debug.LogError("[Booth] the program does not fit the code area"); failed = true; yield break; }
                     crop = Rect.MinMaxRect(Mathf.Floor(bounds.xMin) - Margin, Mathf.Floor(bounds.yMin) - Margin, Mathf.Ceil(bounds.xMax) + Margin, Mathf.Ceil(bounds.yMax) + Margin);
-                    finals = statements.Select(s => Picture(Bounds(new[] { s }, camera), crop)).ToList();
+                    finals = statements.Select(st => Enumerable.Range(0, 1 + Pieces(st.Kind)).Select(k => Picture(Bounds(new[] { Part(st, k) }, camera), crop)).ToArray()).ToList();
+                    for (int i = 0; i < statements.Count; i++) { var st = statements[i]; SnapAlpha(camera, target, crop, $"{BoothFolder}/solo/fin_{i + 1:00}.png", program, g => Own(g, st)); }
                     continue;
                 }
-                Snap(camera, target, crop, $"{BoothFolder}/step_{count:00}.png");
-                SnapAlpha(camera, target, crop, $"{BoothFolder}/alpha/step_{count:00}.png", program);
-                var rect = Picture(Bounds(new[] { statements[count - 1] }, camera), crop); var final = finals[count - 1];
-                json.Append(count == 1 ? "" : ",\n  ").Append($"{{\"line\":{Quote(lines[count - 1])}, \"rect\":[{rect.x},{rect.y},{rect.width},{rect.height}], \"final\":[{final.x},{final.y},{final.width},{final.height}]}}");
+                string nn = $"{n + 1:00}";
+                Snap(camera, target, crop, $"{BoothFolder}/step_{nn}.png");
+                SnapAlpha(camera, target, crop, $"{BoothFolder}/alpha/step_{nn}.png", program, g => statements.Any(b => g.transform.IsChildOf(b.transform)));
+                var piece = Part(statements[s], p);
+                SnapAlpha(camera, target, crop, $"{BoothFolder}/solo/new_{nn}.png", program, p == 0 ? g => Own(g, statements[s]) : g => g.transform.IsChildOf(piece));
+                var rect = Picture(Bounds(new[] { piece }, camera), crop); var final = finals[s][p];
+                json.Append(n == 0 ? "" : ",\n  ").Append($"{{\"line\":{Quote(lines[s])}, \"stmt\":{s}, \"piece\":{p}, \"rect\":[{rect.x},{rect.y},{rect.width},{rect.height}], \"final\":[{final.x},{final.y},{final.width},{final.height}]}}");
             }
             // The Python tab: the text field's lines (the def header included), cropped to the text.
             panel.SetMode(CodingMode.Python);
@@ -230,6 +244,15 @@ namespace CodingGame.Defense.Editor
         static List<CodeBlock> Upto(string code, int n) { var tree = PythonTreeParser.Parse(code); Keep(tree, n); return tree; }
         static int Keep(List<CodeBlock> list, int n)
         { int i = 0; for (; i < list.Count && n > 0; i++) n = Keep(list[i].Body, n - 1); list.RemoveRange(i, list.Count - i); return n; }
+        static IEnumerable<CodeBlock> Flat(List<CodeBlock> list) => list.SelectMany(b => new[] { b }.Concat(Flat(b.Body)));
+        // The pieces that go into a statement's slots one by one: a for-each's name and list, an if's condition.
+        static int Pieces(BlockKind kind) => kind == BlockKind.ForEach ? 2 : kind == BlockKind.If ? 1 : 0;
+        // Piece k of a statement: 0 the statement itself, then its slot pieces in reading order.
+        static RectTransform Part(CommandBlockView statement, int k) =>
+            k == 0 ? statement.Rect : statement.Kind == BlockKind.ForEach && k == 1 ? statement.InputRect : statement.Arguments[0].Blocks[0].Rect;
+        // A statement's own graphics: its body and slots with what is in them, not the statements nested in its body.
+        static bool Own(UnityEngine.UI.Graphic g, CommandBlockView statement) => g.transform.IsChildOf(statement.transform) &&
+            !(statement.Body && statement.Body.Blocks.Any(c => g.transform.IsChildOf(c.transform)));
         static IEnumerable<CommandBlockView> Statements(IEnumerable<CommandBlockView> chain) =>
             chain.SelectMany(b => new[] { b }.Concat(b.Body ? Statements(b.Body.Blocks) : Enumerable.Empty<CommandBlockView>()));
         static string Quote(string s) => "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
@@ -249,10 +272,9 @@ namespace CodingGame.Defense.Editor
         // The same crop with only the blocks, cut out by their real alpha: everything else's graphics and the 3D world off. Alpha from
         // shots over black and over white without post-processing (alpha = 1 - (white - black)); colour from the shot over black with
         // the game's post-processing, less what it makes of the bare black (colour = (black - (1 - alpha) bare) / alpha).
-        static void SnapAlpha(Camera camera, RenderTexture target, Rect crop, string path, Transform program)
+        static void SnapAlpha(Camera camera, RenderTexture target, Rect crop, string path, Transform program, System.Func<UnityEngine.UI.Graphic, bool> keep)
         {
-            var blocks = program.GetComponentsInChildren<CommandBlockView>().Select(b => b.transform).ToList();
-            var hidden = Object.FindObjectsByType<UnityEngine.UI.Graphic>(FindObjectsSortMode.None).Where(g => g.enabled && !blocks.Any(b => g.transform.IsChildOf(b))).ToList();
+            var hidden = Object.FindObjectsByType<UnityEngine.UI.Graphic>(FindObjectsSortMode.None).Where(g => g.enabled && !keep(g)).ToList();
             foreach (var g in hidden) g.enabled = false;
             var data = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera);
             bool post = data.renderPostProcessing; var (flags, colour, layers) = (camera.clearFlags, camera.backgroundColor, camera.cullingMask);
@@ -282,6 +304,7 @@ namespace CodingGame.Defense.Editor
             {
                 Color32 b = black[i], w = white[i], g = graded[i], o = bare[i];
                 int a = 255 - Mathf.Clamp(((w.r - b.r) + (w.g - b.g) + (w.b - b.b)) / 3, 0, 255);
+                if (a >= 245) a = 255; // block bodies came out 249-252: opaque
                 byte Un(byte c, byte under) => a == 0 ? (byte)0 : (byte)Mathf.Clamp((c * 255 - (255 - a) * under + a / 2) / a, 0, 255);
                 cut[i] = new Color32(Un(g.r, o.r), Un(g.g, o.g), Un(g.b, o.b), (byte)a);
             }
