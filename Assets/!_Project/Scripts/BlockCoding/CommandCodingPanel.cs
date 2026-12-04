@@ -99,7 +99,7 @@ namespace CodingGame.BlockCoding
         public RectTransform DefBlock => defBlock ? defBlock.rectTransform : null;
         internal sealed class Draft
         {
-            public string name;
+            public string name, retainedName;
             public List<CommandDropZone.DraftGroup> groups;
         }
         public sealed class EditHistory
@@ -111,7 +111,7 @@ namespace CodingGame.BlockCoding
             internal List<CodeBlock> commit = new List<CodeBlock>();
             public int CommitNumber { get; internal set; }
             internal List<CommandDropZone.DraftGroup> blockRecord; internal int blockRecordCommit = -1;
-            internal string pythonRecord; internal int pythonCaret, pythonRecordCommit = -1;
+            internal string pythonRecord, pythonRecordName; internal int pythonCaret, pythonRecordCommit = -1;
             public IReadOnlyList<CodeBlock> Commit => commit;
         }
         public EditHistory History { get; private set; } = new EditHistory();
@@ -173,9 +173,14 @@ namespace CodingGame.BlockCoding
                 throw new InvalidOperationException(name + ": CommandCodingPanel의 Inspector 참조가 누락되었습니다.");
             initialized = true;
             if (string.IsNullOrWhiteSpace(functionName.text)) functionName.SetTextWithoutNotify("f" + nextName++);
+            ownName = functionName.text;
             pythonPreview.richText = false;
             // The def name's box follows what is typed, like the blocks' fields.
-            functionName.onValueChanged.AddListener(_ => { RenameFunction(null, ownName, functionName.text); RefreshFunctionNameSize(); Changed(); });
+            functionName.onValueChanged.AddListener(value =>
+            {
+                if (RenameFunction(null, ownName, value)) ownName = value;
+                Changed();
+            });
             RefreshFunctionNameSize();
             program.Bind(this, null);
             SetUpDef();
@@ -337,14 +342,7 @@ namespace CodingGame.BlockCoding
         public void SetNameEditable(bool editable) { Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable; }
         internal void FillNewLoop(CommandBlockView block)
         {
-            // A new function card takes the first free name: func_1, func_2 ... (free across every robot's functions too)
-            if (block.Kind == BlockKind.Def)
-            {
-                var taken = program.Functions().Select(card => card.VariableName).Append(functionName.text)
-                    .Concat(Shared?.Invoke()?.FunctionNames ?? Enumerable.Empty<string>()).ToList();
-                int number = 1; while (taken.Contains("func_" + number)) number++;
-                block.SetName("func_" + number);
-            }
+            if (block.Kind == BlockKind.Def) block.SetName(NextFunctionName());
             // range(10), or a for-each's get_enemies(): the loop comes with the one value it is made for.
             if (block.Kind != BlockKind.For && block.Kind != BlockKind.ForEach || block.Arguments[0].Blocks.Count != 0) return;
             var fill = block.Kind == BlockKind.For ? BlockKind.Number : BlockKind.GetEnemies;
@@ -370,19 +368,34 @@ namespace CodingGame.BlockCoding
         string ownName;
         internal bool RenameFunction(CommandBlockView def, string previous, string current)
         {
+            try { current = PythonTreeCompiler.NormalizeFunctionName(current); }
+            catch (InvalidFunctionNameError) { return false; }
             var others = program.Functions().Where(card => card != def).Select(card => card.VariableName).ToList();
             if (def) others.Add(functionName.text);
-            if (others.Contains(current) || Taken(current)) return false;
+            if (PythonTreeParser.Known(current) || others.Contains(current) || Taken(current)) return false;
             if (string.IsNullOrEmpty(previous) || string.IsNullOrEmpty(current) || others.Contains(previous)) return true;
             foreach (var block in program.AllBlocks())
                 if (block.BaseKind == BlockKind.Call && block.VariableName == previous) block.SetName(current);
             if (def && previous != current) FunctionRenamed?.Invoke(previous, current);
             return true;
         }
+        string NextFunctionName()
+        {
+            var taken = new HashSet<string>();
+            foreach (string name in program.Functions().Select(card => card.VariableName).Append(functionName.text))
+            {
+                try { taken.Add(PythonTreeCompiler.NormalizeFunctionName(name)); }
+                catch (InvalidFunctionNameError) { }
+            }
+            var shared = BoardMode ? null : Shared?.Invoke();
+            int number = 1;
+            string candidate = "func_1";
+            while (taken.Contains(candidate) || shared?.Taken(candidate) == true) candidate = "func_" + ++number;
+            return candidate;
+        }
         void SyncVariables()
         {
             // The palette's call block calls the newest function, so a copy of it works as it lands.
-            if (functionName.text.Length > 0) ownName = functionName.text;
             var newest = program.Functions().LastOrDefault();
             var call = palette.FirstOrDefault(item => item.view && item.view.BaseKind == BlockKind.Call).view;
             if (call && newest && call.VariableName != newest.VariableName) call.SetName(newest.VariableName);
@@ -417,9 +430,9 @@ namespace CodingGame.BlockCoding
                 var blocks = CompilePreview(out string source);
                 if (!loading) Publish(blocks, source);
             }
-            catch (NameTakenError error)
+            catch (CodeError error) when (error is NameTakenError || error is InvalidFunctionNameError)
             {
-                // A name another function has is not saved: the robot keeps its last code, as with a def without a name.
+                // An invalid or taken name leaves the last working program on the robot.
                 pythonPreview.text = "# 미완성: 블록 연결과 입력을 완성해 주세요.";
                 ShowMessage("코드가 바뀌지 않음 · 로봇은 마지막 정상 코드로 움직여요 · " + Counts(Math.Max(1, ErrorCount), WarningCount) + ProblemText(error));
             }
@@ -440,14 +453,14 @@ namespace CodingGame.BlockCoding
         }
         void RecordHistory()
         {
-            var state = new Draft { name = functionName.text, groups = program.CaptureDraft() };
+            var state = new Draft { name = functionName.text, retainedName = ownName, groups = program.CaptureDraft() };
             if (History.index >= 0 && SameDraft(History.states[History.index], state)) return;
             History.states.RemoveRange(History.index + 1, History.states.Count - History.index - 1);
             History.states.Add(state);
             if (History.states.Count > 100) History.states.RemoveAt(0);
             History.index = History.states.Count - 1;
         }
-        static bool SameDraft(Draft left, Draft right) => left.name == right.name && left.groups.Count == right.groups.Count &&
+        static bool SameDraft(Draft left, Draft right) => left.name == right.name && left.retainedName == right.retainedName && left.groups.Count == right.groups.Count &&
             left.groups.Zip(right.groups, (a, b) => a.position == b.position && SameBlocks(a.blocks, b.blocks)).All(equal => equal);
         static bool SameBlocks(IReadOnlyList<CodeBlock> left, IReadOnlyList<CodeBlock> right) =>
             left.Count == right.Count && left.Zip(right, SameBlock).All(equal => equal);
@@ -471,7 +484,7 @@ namespace CodingGame.BlockCoding
             try
             {
                 var draft = History.states[History.index];
-                functionName.SetTextWithoutNotify(draft.name); RefreshFunctionNameSize();
+                functionName.SetTextWithoutNotify(draft.name); ownName = draft.retainedName; RefreshFunctionNameSize();
                 selected = program;
                 program.RestoreDraft(draft.groups);
                 updating = false;
@@ -523,7 +536,7 @@ namespace CodingGame.BlockCoding
             try
             {
                 Initialize(); EndDrag(); updating = true;
-                functionName.SetTextWithoutNotify(name); RefreshFunctionNameSize(); selected = program; program.Load(blocks);
+                functionName.SetTextWithoutNotify(name); ownName = name; RefreshFunctionNameSize(); selected = program; program.Load(blocks);
             }
             finally { updating = false; loading = false; }
             quietProblems = true; HideTip(); // a message of the code that was there goes with it
@@ -824,18 +837,23 @@ namespace CodingGame.BlockCoding
             foreach (var member in block.Owner.Group(block)) RemoveSingle(member);
             Changed(); Feedback?.Invoke("block-delete");
         }
-        // Right-click menu (play feedback 2026-11-12): on a placed block 복사 (Stage 2 on, CanCopy) and 삭제, each for the block
-        // with what is inside it (an if with its elif/else); on the empty code area 붙여넣기, which sets the copied lines down where
-        // it was clicked if the inventory still holds every block in them, and warns when it does not.
+        // The context menu copies blocks with their children and pastes into the clicked body or onto the free canvas.
         public Func<bool> CanCopy { get; set; }
         List<CodeBlock> clipboard;
         public bool MenuOpen => menu && menu.activeSelf;
-        internal void RightClick(CommandBlockView block, PointerEventData e)
+        internal void RightClick(CommandBlockView block, PointerEventData e, CommandDropZone body = null)
         {
             if (!block || block.IsPalette || block.Owner == null) return;
             EndDrag();
             var items = new List<(string, Action)>();
-            if (CanCopy?.Invoke() == true && block.Owner.Slot == BlockSlotKind.Statement) items.Add(("복사", () => Copy(block)));
+            if (CanCopy?.Invoke() == true && block.Owner.Slot == BlockSlotKind.Statement)
+            {
+                items.Add(("복사", () => Copy(block)));
+                if (body) items.Add(("붙여넣기", PasteInto(body, body.PasteIndex(e))));
+                else if (block.Kind == BlockKind.Def && block.Body) items.Add(("붙여넣기", PasteInto(block.Body, block.Body.Blocks.Count)));
+                else if (!block.Owner.FreePlacement || program.StartChain().Contains(block))
+                    items.Add(("붙여넣기", PasteInto(block.Owner, block.Owner.PasteIndex(e))));
+            }
             items.Add(("삭제", () => DeleteUnit(block)));
             OpenMenu(e.position, e.pressEventCamera, items);
         }
@@ -843,6 +861,11 @@ namespace CodingGame.BlockCoding
         {
             if (CanCopy?.Invoke() != true || !program.FreePlacement) return;
             EndDrag();
+            if (defBlock && RectTransformUtility.RectangleContainsScreenPoint(defBlock.rectTransform, e.position, e.pressEventCamera))
+            {
+                OpenMenu(e.position, e.pressEventCamera, new List<(string, Action)> { ("붙여넣기", PasteInto(program, program.PasteIndex(e))) });
+                return;
+            }
             RectTransformUtility.ScreenPointToLocalPointInRectangle(program.Rect, e.position, e.pressEventCamera, out var point);
             var at = point - new Vector2(program.Rect.rect.xMin, program.Rect.rect.yMax);
             OpenMenu(e.position, e.pressEventCamera, new List<(string, Action)> { ("붙여넣기", () => Paste(at)) });
@@ -860,7 +883,8 @@ namespace CodingGame.BlockCoding
         {
             if (!block || block.IsPalette || block.Owner == null) return;
             clipboard = Unit(block).Select(b => b.Read()).ToList();
-            ShowMessage("복사했어요. 코드 칸의 빈 곳을 우클릭해 붙여넣으세요.");
+            ShowMessage(block.Kind == BlockKind.Def ? "함수와 내부 블록을 복사했어요. 코드 칸의 빈 곳을 우클릭해 붙여넣으세요." :
+                "복사했어요. 함수 안이나 코드 칸의 빈 곳을 우클릭해 붙여넣으세요.");
             Copied?.Invoke();
         }
         public void DeleteUnit(CommandBlockView block)
@@ -871,13 +895,27 @@ namespace CodingGame.BlockCoding
             Changed(); Feedback?.Invoke("block-delete");
         }
         // at: from the code area's top-left, y down negative (as DropPosition).
-        public bool Paste(Vector2 at)
+        public bool Paste(Vector2 at) => Paste(views => program.PlaceNew(views, at));
+
+        Action PasteInto(CommandDropZone body, int index) => () => Paste(views => body && body.InsertNewStatements(views, index), intoBody: true);
+
+        bool Paste(Func<List<CommandBlockView>, bool> place, bool intoBody = false)
         {
             if (clipboard == null) { Warn("먼저 블록을 우클릭해 복사하세요."); return false; }
+            if (intoBody && clipboard[0].Kind == BlockKind.Def) { Warn("함수 카드는 코드 칸의 빈 곳에 붙여넣으세요."); return false; }
             var views = clipboard.Select(data => CreateBlock(data, dragLayer)).ToList();
+            var card = views[0];
+            if (card.Kind == BlockKind.Def)
+            {
+                string previous = card.VariableName;
+                string name = NextFunctionName();
+                card.SetName(name);
+                foreach (var call in card.Descendants().Where(view => view.Kind == BlockKind.Call && view.VariableName == previous))
+                    call.SetName(name);
+            }
             bool enough = views.SelectMany(v => v.Descendants()).GroupBy(b => b.BaseKind)
                 .All(need => (Remaining?.Invoke(need.Key) ?? int.MaxValue) >= need.Count());
-            if (!enough || !program.PlaceNew(views, at))
+            if (!enough || !place(views))
             {
                 foreach (var view in views) { view.gameObject.SetActive(false); Destroy(view.gameObject); }
                 Warn(enough ? "여기에는 붙여넣을 수 없어요." : "블록이 없어서 배치할 수 없어요.");
@@ -1090,7 +1128,13 @@ namespace CodingGame.BlockCoding
                 // The hidden blocks hold the commit, so the robot and the stock follow the code being typed.
                 if (program.LooseRoots().Any()) LoadSilently(History.commit);
                 // A rename in a block tab leaves the commit as it was: the kept text's def line takes the new name.
-                if (kept) ShowPython(System.Text.RegularExpressions.Regex.Replace(History.pythonRecord, @"^def\s+\w+", _ => "def " + functionName.text), History.pythonCaret);
+                if (kept)
+                {
+                    string record = History.pythonRecord;
+                    if (History.pythonRecordName != functionName.text && CodeTyping.Header(record, false, out int start, out int end, out _))
+                        record = record.Remove(start, end - start).Insert(start, functionName.text);
+                    ShowPython(record, History.pythonCaret);
+                }
                 else ShowCommitText();
                 Changed();
                 ReadPython(); // its underline and status line

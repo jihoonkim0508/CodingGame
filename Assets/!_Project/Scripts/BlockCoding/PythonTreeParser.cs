@@ -34,7 +34,7 @@ namespace CodingGame.BlockCoding
             {
                 string line = raw[i];
                 int hash = line.IndexOf('#');
-                if (hash >= 0) line = line.Substring(0, hash);
+                if (hash >= 0 && !Header.IsMatch(line)) line = line.Substring(0, hash);
                 if (line.Trim().Length == 0) continue;
                 int indent = 0, at = 0;
                 for (; at < line.Length && (line[at] == ' ' || line[at] == '\t'); at++) indent += line[at] == '\t' ? 4 : 1;
@@ -46,22 +46,29 @@ namespace CodingGame.BlockCoding
             // Every `def name():` at the margin: the first is the robot's own function, the others the player's (Def blocks after
             // the program's lines). A name with a def is a call wherever it is written, also above its def.
             for (int i = 0; i < parser.rows.Count; i++)
-                if (Def(i) && Header.Match(parser.rows[i].text) is Match named && named.Success) parser.functions.Add(named.Groups[1].Value);
+            {
+                if (!Def(i)) continue;
+                var header = parser.rows[i];
+                var match = Header.Match(header.text);
+                if (!match.Success) throw new PythonSyntaxError(header.number, "def 줄은 def 이름(): 모양으로 써요. 예: def robot_1():");
+                string name = match.Groups[1].Value;
+                try { PythonTreeCompiler.NormalizeFunctionName(name); }
+                catch (InvalidFunctionNameError error) { throw new PythonSyntaxError(header.number, error.Message); }
+                parser.functions.Add(name);
+            }
             var blocks = new List<CodeBlock>();
             while (parser.row < parser.rows.Count)
             {
                 var header = parser.rows[parser.row];
                 if (!Def(parser.row))
                     throw new PythonSyntaxError(header.number, header.indent == 0 ? "def 밖에 쓴 줄이에요. def 안에 쓰려면 들여써 주세요." : "들여쓰기가 맞지 않아요. 위의 어느 줄과도 칸이 맞지 않아요.");
-                var def = Header.Match(header.text);
-                if (!def.Success && Regex.IsMatch(header.text, @"^def\s*\(\s*\)\s*:$")) throw new PythonSyntaxError(header.number, "def 뒤에 함수 이름을 써야 해요.");
-                if (!def.Success) throw new PythonSyntaxError(header.number, "def 줄은 def 이름(): 모양으로 써요. 예: def robot_1():");
+                string name = Header.Match(header.text).Groups[1].Value;
                 parser.row++;
                 var body = new List<CodeBlock>();
                 if (parser.row < parser.rows.Count && parser.rows[parser.row].indent > 0) body = parser.Suite(parser.rows[parser.row].indent);
                 else if (parser.row < parser.rows.Count && !Def(parser.row)) throw new PythonSyntaxError(parser.rows[parser.row].number, "def 아래 줄은 들여써야 해요.");
-                if (function == null) { function = def.Groups[1].Value; blocks.AddRange(body); continue; }
-                var card = new CodeBlock(BlockKind.Def, def.Groups[1].Value) { Body = body };
+                if (function == null) { function = name; blocks.AddRange(body); continue; }
+                var card = new CodeBlock(BlockKind.Def, name) { Body = body };
                 parser.Allow(card);
                 if (lines != null) lines[card] = header.number;
                 blocks.Add(card);
@@ -69,7 +76,7 @@ namespace CodingGame.BlockCoding
             // The robot's own lines first, as the block tabs hold them.
             return blocks.Where(b => b.Kind != BlockKind.Def).Concat(blocks.Where(b => b.Kind == BlockKind.Def)).ToList();
         }
-        static readonly Regex Header = new Regex(@"^def\s+([^\W\d]\w*)\s*\(\s*\)\s*:$");
+        static readonly Regex Header = new Regex(@"^def(?:\s+([^()]*?))?\s*\(\s*\)\s*:\s*(?:#.*)?$");
 
         // Words the player may have meant, for "did you mean" on a typo (whlie).
         static readonly string[] Words = { "if", "elif", "else", "while", "for", "break", "continue", "pass", "True", "False", "range",

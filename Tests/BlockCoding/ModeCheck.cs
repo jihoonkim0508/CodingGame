@@ -55,8 +55,9 @@ static class ModeCheck
         // The def header (2026-12-04): only the name is typed; select all, paste and Backspace leave "def" and "():".
         const string robot = "def robot():\n    slash()\n";
         Assert(CodeTyping.Header(robot, false, out int ns, out int ne, out int bs) && ns == 4 && ne == 9 && bs == 13 && !CodeTyping.Header("slash()\n", false, out _, out _, out _), "the header's name and body");
-        Assert(CodeTyping.HeaderAccepts(robot, false, 9, 'x') && !CodeTyping.HeaderAccepts(robot, false, 9, '(') && !CodeTyping.HeaderAccepts(robot, false, 2, 'x') &&
-            !CodeTyping.HeaderAccepts(robot, false, 11, 'x') && CodeTyping.HeaderAccepts(robot, false, 13, '(') && !CodeTyping.HeaderAccepts(robot, true, 5, 'x'), "keys in the header: letters in the name only");
+        Assert(CodeTyping.HeaderAccepts(robot, false, 9, 'x') && CodeTyping.HeaderAccepts(robot, false, 9, '!') &&
+            !CodeTyping.HeaderAccepts(robot, false, 9, '(') && !CodeTyping.HeaderAccepts(robot, false, 2, 'x') &&
+            !CodeTyping.HeaderAccepts(robot, false, 11, 'x') && CodeTyping.HeaderAccepts(robot, false, 13, '(') && !CodeTyping.HeaderAccepts(robot, true, 5, 'x'), "keys only change the name or the body");
         Assert(CodeTyping.HeaderKept(robot, "def r():\n    slash()\n", false) && CodeTyping.HeaderKept(robot, "def ():\n    slash()\n", false) &&
             CodeTyping.HeaderKept(robot, robot + "    wait(1)\n", false), "the name typed or deleted, the body edited");
         Assert(!CodeTyping.HeaderKept(robot, "defrobot():\n    slash()\n", false) && !CodeTyping.HeaderKept(robot, "def robot()\n    slash()\n", false) &&
@@ -72,6 +73,24 @@ static class ModeCheck
         Assert(a == 5 && f == 9, "in the name: up to its end");
         try { PythonTreeParser.Parse("def ():\n    slash()\n", out _); Assert(false, "an empty name reads"); }
         catch (PythonSyntaxError e) { Assert(e.Message.Contains("이름을 써야"), "an empty name: " + e.Message); }
+        foreach (var (name, detail) in new[] { ("1robot", "'1'로 시작"), ("@robot", "'@'로 시작"), ("ro!bot", "3번째 글자('!')"),
+            ("ro#bot", "3번째 글자('#')"), ("ro bot", "3번째 글자(공백)"), ("for", "예약어") })
+        {
+            try { PythonTreeCompiler.Compile(name, Array.Empty<CodeBlock>()); Assert(false, "invalid name compiled: " + name); }
+            catch (CodeError e)
+            {
+                Assert(e.Message.Contains(detail), "invalid main name: " + e.Message);
+                if (name == "1robot") Assert(e.Message == "함수 이름은 '1'로 시작할 수 없어요.", "first character explanation ends after the reason");
+            }
+            var card = new CodeBlock(BlockKind.Def, name);
+            try { PythonTreeCompiler.Compile("robot", new[] { card }); Assert(false, "invalid card compiled: " + name); }
+            catch (CodeError e) { Assert(e.Statement == card && e.Message.Contains(detail), "invalid card name: " + e.Message); }
+            string source = PythonTreeCompiler.PrintProgram("robot", new[] { card }).Replace($"def {name}():", $"def {name}(): # helper");
+            try { PythonTreeParser.Parse(source); Assert(false, "invalid def parsed: " + name); }
+            catch (PythonSyntaxError e) { Assert(e.Line == 4 && e.Message.Contains(detail), "invalid name on its def line: " + e.Text); }
+        }
+        PythonTreeParser.Parse("def _로봇1(): # a normal comment\n    pass\n", out string valid);
+        Assert(valid == "_로봇1" && PythonTreeCompiler.Compile(valid, Array.Empty<CodeBlock>()).StartsWith("def _로봇1():"), "Korean, underscore and later digit stay valid");
     }
     static bool Same(IReadOnlyList<CodeBlock> a, IReadOnlyList<CodeBlock> b) => a.Count == b.Count && a.Zip(b, Same).All(x => x);
     static bool Same(CodeBlock a, CodeBlock b) => a == null || b == null ? a == b :

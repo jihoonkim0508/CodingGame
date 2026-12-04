@@ -336,8 +336,34 @@ namespace CodingGame.BlockCoding
         internal bool PlaceNew(List<CommandBlockView> views, Vector2 position)
         {
             if (!freePlacement || views.Count == 0) return false;
-            foreach (var view in views) { view.transform.SetParent(rect, false); view.Bind(Panel, this); }
+            BindNew(views);
             return PlaceChain(views, position);
+        }
+        // Paste into the selected body. The robot's own body is the start chain on the free canvas.
+        internal bool InsertNewStatements(List<CommandBlockView> views, int index)
+        {
+            if (slot != BlockSlotKind.Statement || views.Count == 0 || views.Any(view => view.Kind == BlockKind.Def)) return false;
+            var chain = freePlacement ? StartChain() : blocks;
+            if (index < 0 || index > chain.Count || !ValidChain(chain.Take(index).Concat(views).Concat(chain.Skip(index)))) return false;
+            if (views.Any(view => view.Kind is BlockKind.Break or BlockKind.Continue) && !InLoop()) return false;
+
+            BindNew(views);
+            if (freePlacement)
+            {
+                var first = views[0];
+                if (index == 0) CommandBlockView.Place(first.Rect, FirstPosition.x, -FirstPosition.y, first.preferredWidth, first.preferredHeight);
+                else next[chain[index - 1]] = views[0];
+                for (int i = 1; i < views.Count; i++) next[views[i - 1]] = views[i];
+                if (index < chain.Count) next[views[views.Count - 1]] = chain[index];
+                blocks.AddRange(views);
+            }
+            else blocks.InsertRange(index, views);
+            FinishPlacement(views[0]);
+            return true;
+        }
+        void BindNew(List<CommandBlockView> views)
+        {
+            foreach (var view in views) { view.transform.SetParent(rect, false); view.Bind(Panel, this); }
         }
         bool PlaceChain(List<CommandBlockView> placed, Vector2 position)
         {
@@ -362,11 +388,15 @@ namespace CodingGame.BlockCoding
                 if (!start) first.Rect.anchoredPosition = attachBefore.Rect.anchoredPosition;
                 next[last] = attachBefore;
             }
+            FinishPlacement(first);
+            return true;
+        }
+        void FinishPlacement(CommandBlockView first)
+        {
             Refresh();
             SetLayoutHorizontal();
             first.BringToFront();
             Panel.Changed();
-            return true;
         }
         // The start anchor takes a first line while no other chain sits on it. Loose blocks elsewhere do not count: any of
         // them used to switch the snap off, and a line could then not be put on the start at all (AtStart is exact).
@@ -499,14 +529,20 @@ namespace CodingGame.BlockCoding
         int PointerIndex(PointerEventData e)
         {
             Vector2 draggedCenter = Panel.DraggedBlockCenter(e.pressEventCamera, out var center) ? center : e.position;
-            for (int i = 0; i < blocks.Count; i++)
-            {
-                var blockCenter = RectTransformUtility.WorldToScreenPoint(e.pressEventCamera, blocks[i].Rect.TransformPoint(blocks[i].Rect.rect.center));
-                if (draggedCenter.y > blockCenter.y) return i;
-            }
-            return blocks.Count;
+            return IndexAt(blocks, draggedCenter, e.pressEventCamera);
         }
-        static bool ValidChain(List<CommandBlockView> chain)
+        internal int PasteIndex(PointerEventData e) => IndexAt(freePlacement ? StartChain() : blocks, e.position, e.pressEventCamera);
+
+        static int IndexAt(IReadOnlyList<CommandBlockView> chain, Vector2 pointer, Camera camera)
+        {
+            for (int i = 0; i < chain.Count; i++)
+            {
+                var blockCenter = RectTransformUtility.WorldToScreenPoint(camera, chain[i].Rect.TransformPoint(chain[i].Rect.rect.center));
+                if (pointer.y > blockCenter.y) return i;
+            }
+            return chain.Count;
+        }
+        static bool ValidChain(IEnumerable<CommandBlockView> chain)
         {
             var siblings = new List<CodeBlock>();
             foreach (var view in chain)
@@ -579,7 +615,8 @@ namespace CodingGame.BlockCoding
         public void OnPointerDown(PointerEventData e) { if (ParentBlock) ParentBlock.BringToFront(); }
         public void OnPointerClick(PointerEventData e)
         {
-            if (Panel && e.button == PointerEventData.InputButton.Right && ParentBlock && !ParentBlock.IsPalette) Panel.RightClick(ParentBlock, e);
+            if (Panel && e.button == PointerEventData.InputButton.Right && ParentBlock && !ParentBlock.IsPalette)
+                Panel.RightClick(ParentBlock, e, ParentBlock.Body == this ? this : null);
             else if (Panel && e.button == PointerEventData.InputButton.Right && !ParentBlock) Panel.RightClickEmpty(e);
             else if (Panel && !(ParentBlock && ParentBlock.IsPalette)) Panel.Select(this);
             // A slot drawn inside a palette block is part of that block: clicking it adds the block, like clicking its name.

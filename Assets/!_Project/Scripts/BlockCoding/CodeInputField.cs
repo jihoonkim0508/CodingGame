@@ -52,9 +52,9 @@ namespace CodingGame.BlockCoding
         }
         protected override void Append(string input)
         {
-            // A paste in the header takes only a name's letters: whole code pasted there neither renames nor breaks it.
+            // Keep a whole code paste out of the header's single-line name field.
             int at = System.Math.Min(stringPositionInternal, stringSelectPositionInternal) - Composition.Length;
-            if (CodeTyping.Header(text, NameLocked, out _, out _, out int body) && at < body && !System.Linq.Enumerable.All(input, CodeTyping.IsNameChar)) return;
+            if (CodeTyping.Header(text, NameLocked, out _, out _, out int body) && at < body && !System.Linq.Enumerable.All(input, CodeTyping.IsHeaderNameCharacter)) return;
             Pasting = true;
             try { base.Append(input); }
             finally { Pasting = false; }

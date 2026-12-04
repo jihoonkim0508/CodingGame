@@ -93,8 +93,8 @@ namespace CodingGame.BlockCoding
         }
 
         // ---- The robot's def header, the page's first line as the panel prints it ("def name():"): the keys may type the name, never "def" or "():" ----
-        static readonly Regex HeaderLine = new Regex(@"^def ([\p{L}\p{Nd}_]*)\(\):\n");
-        public static bool IsNameChar(char c) => c == '_' || char.IsLetterOrDigit(c);
+        static readonly Regex HeaderLine = new Regex(@"^def ([^()\r\n]*)\(\):\n");
+        public static bool IsHeaderNameCharacter(char c) => c != '(' && c != ')' && !char.IsControl(c);
         // The name's span and where the body starts; false when the text has no header (a lesson's code a check typed in whole).
         // nameLocked (the team board): the name is fixed too, its span the body's start.
         public static bool Header(string text, bool nameLocked, out int nameStart, out int nameEnd, out int bodyStart)
@@ -104,10 +104,10 @@ namespace CodingGame.BlockCoding
             nameStart = nameLocked ? bodyStart : 4; nameEnd = nameLocked ? bodyStart : 4 + match.Groups[1].Length;
             return match.Success;
         }
-        // Typing c at index: in the body anything, in the name its letters only, in "def" and "():" nothing.
+        // Keep the header punctuation intact while the parser checks the name the player types.
         public static bool HeaderAccepts(string text, bool nameLocked, int index, char c) =>
-            !Header(text, nameLocked, out int start, out int end, out int body) || index >= body || index >= start && index <= end && IsNameChar(c);
-        // An edit (before → now) changed only the body, or only the name's letters.
+            !Header(text, nameLocked, out int start, out int end, out int body) || index >= body || index >= start && index <= end && IsHeaderNameCharacter(c);
+        // An edit (before → now) changed only the body or the editable name.
         public static bool HeaderKept(string before, string now, bool nameLocked)
         {
             if (!Header(before, nameLocked, out int start, out int end, out int body)) return true;
@@ -115,7 +115,7 @@ namespace CodingGame.BlockCoding
             while (same < before.Length && same < now.Length && before[same] == now[same]) same++;
             while (tail < before.Length - same && tail < now.Length - same && before[before.Length - 1 - tail] == now[now.Length - 1 - tail]) tail++;
             if (same >= body) return true;
-            for (int i = same; i < now.Length - tail; i++) if (!IsNameChar(now[i])) return false;
+            for (int i = same; i < now.Length - tail; i++) if (!IsHeaderNameCharacter(now[i])) return false;
             return same >= start && before.Length - tail <= end;
         }
         // The selection off the header: an end in "def" or "():" goes to the name, and one spanning name and body keeps the body.

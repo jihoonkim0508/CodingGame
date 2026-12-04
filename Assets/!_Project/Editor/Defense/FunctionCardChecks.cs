@@ -221,6 +221,50 @@ namespace CodingGame.Defense.Editor
             Require(Cards().Length == 0, "another robot has no cards");
             Open(robot); yield return Wait(.4);
             Require(Code() == kept && Places() == keptPlaces, "reopened, the robot's functions are where they were (" + Places() + ")");
+
+            // Use the same context menu actions as a player. Pasting has to rename only the new card.
+            var original = Cards().First(c => c.VariableName == "attack");
+            void Choose(RectTransform targetRect, Vector2 screen, string action)
+            {
+                var click = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Right, position = screen,
+                    pointerPressRaycast = new RaycastResult { module = raycaster } };
+                ExecuteEvents.Execute(targetRect.gameObject, click, ExecuteEvents.pointerClickHandler);
+                var button = panel.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == action);
+                Require(panel.MenuOpen && button, "opened context action " + action);
+                button.onClick.Invoke();
+            }
+            Choose(original.Rect, TopLeft(original.Rect, camera) + new Vector2(8, -8), "복사");
+            Choose(panel.Program.Rect, OnScreen(new Vector2(600, -500), camera), "붙여넣기");
+            Require(Cards().Length == 4 && Cards().Last().VariableName == "func_2" && panel.IsApplied &&
+                Cards().Last().Body.Blocks.Select(b => b.Kind).SequenceEqual(original.Body.Blocks.Select(b => b.Kind)) &&
+                panel.Program.StartChain().Any(b => b.Kind == BlockKind.Call && b.VariableName == "attack"), "pasted card has a free name and a copy of the body; the existing call still uses attack");
+            panel.Undo(); Require(Cards().Length == 3 && Code() == kept, "one undo removes the pasted card");
+            panel.Redo(); Require(Cards().Length == 4 && panel.IsApplied, "redo restores the pasted card");
+
+            string good = panel.AppliedSource;
+            panel.FunctionName = "1robot";
+            Require(!panel.IsApplied && panel.StatusLine.GetComponent<TMP_Text>().text.Contains("'1'로 시작") && sim.FindRobot(robot).Program.Source == good,
+                "an invalid first digit is explained and the robot keeps the working program");
+            panel.FunctionName = "robot_1";
+            var copied = Cards().Last();
+            copied.GetComponentInChildren<TMP_InputField>().text = "func!_2";
+            Require(!panel.IsApplied && copied.ProblemIsError && copied.Problem.Contains("5번째 글자('!')"), "invalid punctuation is marked on its card");
+            copied.GetComponentInChildren<TMP_InputField>().text = "func_2";
+            Require(panel.IsApplied, "a corrected name applies again");
+
+            Require(panel.Program.PlaceFree(def.view, new Vector2(600, -730)), "add an empty function card");
+            var empty = Cards().Last();
+            var source = Cards().First(c => c.VariableName == "attack").Body.Blocks[0];
+            Choose(source.Rect, TopLeft(source.Rect, camera) + new Vector2(8, -8), "복사");
+            Choose(empty.Body.Rect, TopLeft(empty.Body.Rect, camera) + new Vector2(8, -8), "붙여넣기");
+            Require(empty.Body.Blocks.Count == 1 && empty.Body.Blocks[0].Kind == BlockKind.Slash && panel.IsApplied, "paste creates the first line inside a function body");
+            Choose(empty.Rect, TopLeft(empty.Rect, camera) + new Vector2(8, -8), "붙여넣기");
+            Require(empty.Body.Blocks.Count == 2 && panel.IsApplied, "pasting on a function header appends to its body");
+            var main = panel.Program.StartChain();
+            Choose(panel.Program.Rect, TopLeft(panel.DefBlock, camera) + new Vector2(8, -8), "붙여넣기");
+            Require(panel.Program.StartChain().Skip(1).SequenceEqual(main) && panel.Program.StartChain()[0].Kind == BlockKind.Slash &&
+                panel.IsApplied && !panel.Program.LooseRoots().Any(), "pasting onto the robot's def adds a line to its start chain");
+            panel.Undo(); Require(panel.Program.StartChain().Count == main.Count && Cards().Last().Body.Blocks.Count == 2, "undo changes only the last paste target");
             editor.Close(false);
         }
         static IEnumerator Shot(string name)

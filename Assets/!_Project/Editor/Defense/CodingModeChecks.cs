@@ -875,6 +875,11 @@ namespace CodingGame.Defense.Editor
             input.ActivateInputField(); yield return Wait(.2); Caret(4);
             Press('r'); panel.ReadPython();
             Require(panel.SyntaxError == null && panel.FunctionName == "r" && Robot() == "r", "a name typed again is saved: " + panel.FunctionName + " / " + Robot());
+            Caret(4); PasteText("@1"); panel.ReadPython();
+            Require(input.text.StartsWith("def @1r():\n") && panel.SyntaxError?.Line == 1 && panel.SyntaxError.Message.Contains("'@'로 시작") && Robot() == "r",
+                "a pasted invalid name keeps the header and gets a diagnostic: " + panel.SyntaxError?.Text);
+            panel.SetMode(CodingMode.Block); panel.SetMode(CodingMode.Python);
+            Require(input.text.StartsWith("def @1r():\n") && panel.SyntaxError?.Line == 1, "the invalid name draft survives switching tabs");
             panel.TypePython(Def("slash()\n")); panel.ReadPython();
 
             // 2026-12-04: 한글 through the IME, a stand-in for it on the UI module (TMP and the panel read the syllable being put
