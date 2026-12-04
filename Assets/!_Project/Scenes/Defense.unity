@@ -1510,7 +1510,7 @@ MonoBehaviour:
     lifetime: 1.5
     shotPrefab: {fileID: 198447062717955468, guid: b87bd83972764b92abfc95b2a9abf68f, type: 3}
     shotFlarePrefab: {fileID: 198000011976894484, guid: 3bbba14ba2c24a72ad205b1e693434ce, type: 3}
-    shotImpactPrefab: {fileID: 7184210274020904855, guid: 5864aca4690548418a5a3f7c6870c071, type: 3}
+    shotImpactPrefab: {fileID: 198472063183687506, guid: 5864aca4690548418a5a3f7c6870c071, type: 3}
     deathPrefab: {fileID: 198936614657003924, guid: b1450dd752d44525956893a5ea72b640, type: 3}
   developerRoot: {fileID: 1770769377}
   developerHint: {fileID: 1659889846}
@@ -1595,7 +1595,7 @@ MonoBehaviour:
     lifetime: 1.5
     shotPrefab: {fileID: 198447062717955468, guid: b87bd83972764b92abfc95b2a9abf68f, type: 3}
     shotFlarePrefab: {fileID: 198000011976894484, guid: 3bbba14ba2c24a72ad205b1e693434ce, type: 3}
-    shotImpactPrefab: {fileID: 7184210274020904855, guid: 5864aca4690548418a5a3f7c6870c071, type: 3}
+    shotImpactPrefab: {fileID: 198472063183687506, guid: 5864aca4690548418a5a3f7c6870c071, type: 3}
     deathPrefab: {fileID: 0}
   damageFont: {fileID: 11400000, guid: c584473245b076b48ad67c345560e4ec, type: 2}
   baked: 1

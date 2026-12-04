@@ -417,8 +417,9 @@ namespace CodingGame.Defense
             RefreshHUD();
         }
 
-        // The 전투 시작 button and Space (the user, 2026-11-19): robots or blocks left over ask first. A tutorial step that
-        // guides the click starts directly (lessons leave blocks unused on purpose); free play in a lesson asks too.
+        // The 전투 시작 button (the user, 2026-11-19; Space no longer starts it, 2026-12-04): robots or blocks left over ask
+        // first. A tutorial step that guides the click starts directly (lessons leave blocks unused on purpose); free play in
+        // a lesson asks too.
         public void RequestStartBattle()
         {
             var problems = TutorialBlocksInput || Simulation.StartError() != null ? null : LeftoverProblems();
@@ -715,7 +716,10 @@ namespace CodingGame.Defense
             // Tab no longer opens the inventory (the user, 2026-12-04): no key or button opens it now.
             if (!tutorialActive && keyboard != null && !DeveloperMode && !codeEditor.IsOpen && !inventoryUI.IsOpen)
             {
-                if (keyboard.spaceKey.wasPressedThisFrame && !playerHUD.MenuOpen) { if (Simulation.Phase == BattlePhase.Ready) RequestStartBattle(); else TogglePause(); }
+                // Space pauses and resumes a wave only; it no longer starts the battle, and does nothing outside a wave
+                // (the user, 2026-12-04: "스페이스바 누르면 전투 시작되는 거 빼줘"). The 전투 시작 button starts it.
+                if (keyboard.spaceKey.wasPressedThisFrame && !playerHUD.MenuOpen &&
+                    (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused)) TogglePause();
             }
             // Esc first drops a robot being placed (outside the tutorial); otherwise it opens or closes the menu, the tutorial
             // included (play feedback: there was no way out of a lesson). The code editor and inventory use Esc themselves.
@@ -934,7 +938,7 @@ namespace CodingGame.Defense
                         var aura = view.gameObject.AddComponent<DefenseBossAura>();
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
-                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position));
+                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position), ahead);
                             Tell("보스 출현! · 작은 오류 코드를 모두 막아 낸 뒤 강력한 오류 코드가 등장했습니다.");
                             BossWarning.Play();
                         }
@@ -960,8 +964,10 @@ namespace CodingGame.Defense
         // roar, the lens kicked harder), on DefenseBossAura's beats. Where the shot holds the boss (low under the band, or at the
         // middle) and where the title goes are DefenseBossWarning.Look's (2026-12-04); the beats are the same for every look. The
         // default 가운데 띠 lays the band across the screen's middle and shoots the boss big from low down, the band over its legs
-        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야').
-        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
+        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야'). road: which way its road goes on from
+        // its feet; that shot looks from the side the road goes to, as on stage 1 (the same day: '2스테이지 보스도 1스테이지 보스처럼
+        // 카메라 회전 다시 하도록 해줘').
+        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet, Vector3 road)
         {
             aura.Entrance = true; aura.Viewer = battleCamera.transform;
             aura.Landed = (at, height) => { fx.BossLanded(at, height); selectionCamera.Punch(2.5f); PlaySound("boss-slam"); };
@@ -969,7 +975,7 @@ namespace CodingGame.Defense
             bossEntranceStarted = true; bossCameraRestored = false;
             bossCameraRestoreAt = GameClock.Now + DefenseBossAura.CameraBackAt;
             bossEntranceUntil = GameClock.Now + DefenseBossWarning.Seconds;
-            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map), ShotFloor(routes[0].Map));
+            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map, DefenseBossWarning.LowShot), ShotFloor(routes[0].Map), road);
             fx.BossBuildUp(feet);
             PlaySound("boss-rumble");
         }
