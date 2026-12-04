@@ -28554,6 +28554,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.DefensePreviewCameraControl
   previewCamera: {fileID: 0}
   viewport: {fileID: 7099612100549446756}
+  rangeShown: 0.4
+  ringMargin: 1
+  closestSize: 4.8
+  minSize: 2
+  maxSize: 16
 --- !u!1 &5424201178710055163
 GameObject:
   m_ObjectHideFlags: 0
@@ -40604,6 +40609,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.DefensePreviewCameraControl
   previewCamera: {fileID: 0}
   viewport: {fileID: 6266121929046207117}
+  rangeShown: 0.4
+  ringMargin: 1
+  closestSize: 4.8
+  minSize: 2
+  maxSize: 16
 --- !u!1 &7823726668165888349
 GameObject:
   m_ObjectHideFlags: 0
