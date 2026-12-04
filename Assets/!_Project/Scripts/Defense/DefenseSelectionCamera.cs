@@ -220,11 +220,12 @@ namespace CodingGame.Defense
             float pitch = lowShot ? LowPitch : Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
             View best = default; Vector2 bestAt = new Vector2(.5f, middle); float least = float.PositiveInfinity; bool clear = false, free = false;
             float bestTurn = 0, bestRise = 0, bestHidden = 0; bool bestSeen = true, bestBody = false;
+            // The low shot keeps the player's heading (2026-12-05, '보스 등장 후 우측으로 잠깐 도는데 이거 안돌아가도록 만들어': the
+            // -75° turn on 1-5 and 2-7 swung back right as the camera returned): it only rises, as far as it must.
             if (lowShot)
                 foreach (float rise in LowRises)
                 {
-                    foreach (float turn in NearTurns) Try(turn, rise);
-                    if (!clear) foreach (float turn in FarTurns) Try(turn, rise);
+                    Try(0, rise);
                     if (clear || free) break; // free: a way here keeps the body's middle in view (2026-12-04)
                 }
             else
@@ -246,8 +247,6 @@ namespace CodingGame.Defense
             Vector3 Back(float turn) => Quaternion.Euler(0, yaw + turn, 0) * Vector3.back;
             void Try(float turn, float rise)
             {
-                // The low shot never stands behind the boss's road (2026-12-04): its road goes on toward the camera's side.
-                if (front && Vector3.Dot(Back(turn), road) < -.001f) return;
                 var turned = Quaternion.Euler(Mathf.Min(pitch + rise, 82), yaw + turn, 0);
                 float bias = TurnCost * Sq(turn / NearTurn) + RiseCost * Sq(rise / NearRise);
                 // Which way the map's middle lies across the view from the boss: the boss slides the other way.
