@@ -341,7 +341,7 @@ namespace CodingGame.Defense.Editor
             DevTest.PlayDefense(2, 3, true, true);
             yield return Wait(() => Battle.Stage == 2 && Battle.Simulation.WaveIndex == 2 && Director.EditorSynced && StepId == "A01", "2-3 시작", 20);
             yield return .3f;
-            Battle.CodeEditor.Open(Battle.Simulation.Robots.OrderBy(r => r.Id).Last().Id); // A01 stands the lesson warrior by the road
+            Battle.CodeEditor.Open(Battle.Simulation.Robots.OrderBy(r => r.Id).First(r => r.Spec.role == RobotRole.Melee).Id); // 2-1's warrior
             yield return .3f;
             var sequence = Director.Sequences.Single(s => s.sequenceId == "2-3");
             Director.EditorRun(sequence, Array.FindIndex(sequence.steps, s => s.stepId == "B02"));

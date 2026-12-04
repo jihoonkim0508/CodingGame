@@ -265,13 +265,15 @@ namespace CodingGame.Defense.Editor
             L("2-1.E02", Click("Battle.ClaimRewards", s => { s.Pointer = "Battle.ClaimRewards"; s.Top = true; })),
         };
 
-        // 2-3 (게임 논리 검토, 3e52879): the warrior 2-1 stood by the road (the newest robot, Robot.Unit.-1; no warrior is left in
-        // stock since 1-5's clear brings it) first shows slash() on and on, resting after each swing at air; then its loop finds
+        // 2-3 (게임 논리 검토, 3e52879): the warrior 2-1 stood by the road (the first warrior, not the newest robot: 2-2's shooter
+        // stands after it) first shows slash() on and on, resting after each swing at air; then its loop finds
         // the nearest enemy and the player builds the if on its distance round slash().
         static readonly string Newest = TutorialKeys.Unit(-1);
+        static readonly int WarriorIndex = TutorialKeys.FirstOf(RobotRole.Melee);
+        static readonly string Warrior = TutorialKeys.Unit(WarriorIndex);
         static List<S> TwoThree() => new List<S> {
             L("2-3.A01"),
-            L("2-3.A03", Click(Newest, s => s.Pointer = Newest)),
+            L("2-3.A03", Click(Warrior, s => s.Pointer = Warrior)),
             L("2-3.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
             // Held past the first swing until the enemy has walked through while the warrior rests.
             L("2-3.A05", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
@@ -302,7 +304,7 @@ namespace CodingGame.Defense.Editor
             L("2-3.E03", With(s => { s.Trigger = TutorialSignals.FirstAttack; s.TriggerDelay = 1.2f; })),
             L("2-3.E04", s => { s.Trigger = TutorialSignals.WaveCleared; s.HintCode = Code23; }),
             L("2-3.E06", Click("Battle.ClaimRewards", s => { s.Pointer = "Battle.ClaimRewards"; s.Top = true; })),
-        }.Select(s => { s.Robot = -1; return s; }).ToList();
+        }.Select(s => { s.Robot = WarriorIndex; return s; }).ToList();
 
         static Action<S> Claim => Click("Battle.ClaimRewards", s => { s.Pointer = "Battle.ClaimRewards"; s.Top = true; });
         // A variable block put in the slot and named, said in one line: enemy, or `enemy.` up to the dot that opens its member picker.
@@ -396,7 +398,7 @@ namespace CodingGame.Defense.Editor
             // place clear of the row to right-click.
             L("3-1.F02", Signal(TutorialSignals.CodeCopied, new[] { Drop }, With(s => { s.Pointer = "Editor.Code.Head.1"; s.Preview = true; }, Focus("Editor.Code.Head.1")))),
             L("3-1.F02a", CloseClick),
-            // 2-7's clear brought this shooter, so one is in stock however the stage began.
+            // 2-6's clear brought this shooter, and a stage starts with every robot in stock, so one is there however it began.
             L("3-1.F03", Click(TutorialKeys.RobotButton((int)RobotRole.Ranged), s => s.Dim = true)),
             // Beside the road, so no road lit (play test 2026-11-20: the lit road drew the click onto it, where only a tank may
             // stand) and no dim: the whole map shows, and the placement ring greys over the road.
