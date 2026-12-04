@@ -224,11 +224,24 @@ namespace CodingGame.Defense.Editor
                 if (!Inside(c, sheet, .5f)) found.Add("the claim button is not inside the card");
                 if (c.width <= sheet.width * .5f || Mathf.Abs(c.center.x - sheet.center.x) > 1) found.Add("the claim button alone does not span the bar");
             }
+            // The room round the window and the tip, in the card's units (2026-12-04, '보상 창 너무 다닥다닥 붙어있어. 조금 키워서 줄
+            // 간격 조금 더 늘려.'): the window 86 under the card's top (16 under the title band's line), the tip 16 under the
+            // window (with no window, 86 under the card's top) and 15.5 over the claim button (12 over the bar's line).
+            float unit = card && card.rect.height > 0 ? World(card).height / card.rect.height : 1;
+            string room = "";
+            if (window)
+            {
+                room += $", window {(sheet.yMax - frame.yMax) / unit:0.#} under the card's top";
+                if (sheet.yMax - frame.yMax < 80 * unit) found.Add("the window is close under the title band");
+            }
             if (tip && tip.gameObject.activeInHierarchy)
             {
                 var t = World(tip);
+                room += $", tip {((window ? frame.yMin : sheet.yMax) - t.yMax) / unit:0.#}{(window ? " under the window" : " under the card's top")} and {(t.yMin - World(claim).yMax) / unit:0.#} over the claim";
                 if (t.yMin < World(claim).yMax - .5f) found.Add("the tip runs into the claim button");
+                else if (t.yMin - World(claim).yMax < 12 * unit) found.Add("the tip is close over the claim button");
                 if (window && t.yMax > frame.yMin + .5f) found.Add("the tip runs into the reward window");
+                else if (window && frame.yMin - t.yMax < 12 * unit) found.Add("the tip is close under the reward window");
             }
             var area = World(card);
             foreach (var beside in new[] { stats, restart })
@@ -238,7 +251,7 @@ namespace CodingGame.Defense.Editor
                     area = Rect.MinMaxRect(Mathf.Min(area.xMin, b.xMin), Mathf.Min(area.yMin, b.yMin), Mathf.Max(area.xMax, b.xMax), Mathf.Max(area.yMax, b.yMax));
                 }
             string line = $"card {card.rect.width:0}x{card.rect.height:0}" + (window ? $", window {frame.width:0}x{frame.height:0}" : ", no window") +
-                $", {pictures.Count} picture(s) [{string.Join(", ", pictures.Select(p => $"{PictureName(p)} {p.rect.width:0}x{p.rect.height:0}"))}]{pads}, {button}{bright}";
+                $", {pictures.Count} picture(s) [{string.Join(", ", pictures.Select(p => $"{PictureName(p)} {p.rect.width:0}x{p.rect.height:0}"))}]{pads}{room}, {button}{bright}";
             return (line, found, area);
         }
         // On the screen, in pixels (the overlay canvas: world units are pixels); grown about a point.

@@ -88,11 +88,18 @@ namespace CodingGame.Defense
             RewardLook.Tiles => new Style(CommandBlockShape.OutlineLook.None, true, false, false, 1, 14, 14),
             RewardLook.LightWindow => new Style(CommandBlockShape.OutlineLook.None, false, true, false, 1, 24, 16),
             RewardLook.Spotlight => new Style(CommandBlockShape.OutlineLook.Light, false, false, true, 1.25f, 34, 28),
-            _ => new Style(CommandBlockShape.OutlineLook.Light, false, false, false, 1, 24, 16),
+            _ => new Style(CommandBlockShape.OutlineLook.Light, false, false, false, 1, 28, 24), // 시안1: 28 side by side, rows 24 apart (were 24, 16)
         };
+        // Room (2026-12-04, '보상 창 너무 다닥다닥 붙어있어. 조금 키워서 줄 간격 조금 더 늘려.'): the card 824 wide (was 760);
+        // the window 16 under the title band's line (was 4; its top 86 under the card's, was 74), the tip 16 under the window
+        // (was 6) and 12 over the bottom bar's line (was 2; its middle 100.5 over the card's bottom, was 90.5), its lines
+        // 0.2 em further apart (lineSpacing 20, was 0), all the prefab's; in the window Pad 26 round the rewards (was 20;
+        // 시안4's glow and NEW badge keep their own, larger), SectionGap 32 between the robots' row and the blocks' (was 22),
+        // TextGap 16 between the pictures and a reward's line (was 12), and 시안1's rows (StyleOf). The card grows to all that
+        // (Settle), up to the prefab's cardMaxHeight 700 (was 640); 디버's corner (GuideUI) stays 28 left of it.
         // PopOver: how far past its edge a picture reaches at the pop's 1.15x, per unit of its size. StarPad: the stars' 1.4x
         // ((1.4 x 120 - 110) / 2 = 29 over their row).
-        const float Pad = 20, SectionGap = 22, TextGap = 12, PopOver = .075f, StarPad = 30;
+        const float Pad = 26, SectionGap = 32, TextGap = 16, PopOver = .075f, StarPad = 30;
         const float TilePadX = 18, TilePadY = 12, TileMinWidth = 120, TileMinHeight = 64;
         const float HeadHeight = 24, HeadGap = 10, HeadSize = 18, HeadRule = 110, HeadRuleGap = 12;
         const float GlowSpread = 24, BadgeWidth = 52, BadgeHeight = 24, BadgeInset = 22;
@@ -188,7 +195,7 @@ namespace CodingGame.Defense
             left.anchorMin = barAnchorMin; left.anchorMax = barAnchorMax; left.offsetMin = barOffsetMin; left.offsetMax = barOffsetMax;
             if (!split) return;
             // The bar's middle as an anchor and an offset (halfway between its edges' own), so each half follows the card's
-            // width as the bar does: the prefab's bar is 48 in from each side of the 760 card, two buttons 319.25 x 40, 25.5 apart.
+            // width as the bar does: the prefab's bar is 48 in from each side of the 824 card, two buttons 351.25 x 40, 25.5 apart.
             float anchor = (barAnchorMin.x + barAnchorMax.x) * .5f, offset = (barOffsetMin.x + barOffsetMax.x) * .5f;
             left.anchorMax = new Vector2(anchor, barAnchorMax.y); left.offsetMax = new Vector2(offset - BarGap * .5f, barOffsetMax.y);
             var right = (RectTransform)replay.transform;
@@ -621,14 +628,15 @@ namespace CodingGame.Defense
         {
             // The card as tall as its list, shorter or taller (a list cut off under a scroll bar hid the tip; a tip alone sat in
             // a mostly empty window, 2026-12-03), up to cardMaxHeight. Nothing in the list (a defeat, a wave with no reward): no
-            // reward window, the card closes up round the title, the tip and the button.
+            // reward window, the card closes up round the title, the tip and the button (by the room under the window too, so the
+            // tip sits as far under the title band as the window would: TipRoom).
             bool empty = popping.Count == 0 && (!items || items.text == NoText) && !(starRow && starRow.gameObject.activeSelf);
             if (card && scroll)
             {
                 card.sizeDelta = new Vector2(card.sizeDelta.x, cardHeight);
                 scroll.gameObject.SetActive(!empty);
                 Canvas.ForceUpdateCanvases();
-                float over = empty ? -((RectTransform)scroll.transform).rect.height : scroll.content.rect.height - scroll.viewport.rect.height;
+                float over = empty ? -(((RectTransform)scroll.transform).rect.height + TipRoom()) : scroll.content.rect.height - scroll.viewport.rect.height;
                 card.sizeDelta = new Vector2(card.sizeDelta.x, Mathf.Min(cardMaxHeight, cardHeight + over));
             }
             Canvas.ForceUpdateCanvases();
@@ -640,6 +648,15 @@ namespace CodingGame.Defense
             float bottom = area.InverseTransformPoint(textBottom).y - focusMargin;
             focus.anchorMin = Vector2.zero; focus.anchorMax = Vector2.one;
             focus.offsetMax = Vector2.zero; focus.offsetMin = new Vector2(0, Mathf.Max(0, bottom - area.rect.yMin));
+        }
+
+        // From the window's bottom to the tip's top (both from the card's bottom), the prefab's 16 (2026-12-04, '보상 창 너무
+        // 다닥다닥 붙어있어. 조금 키워서 줄 간격 조금 더 늘려.'; was 6); 0 with no tip.
+        float TipRoom()
+        {
+            if (!debriefRoot || !debriefRoot.gameObject.activeSelf || !scroll) return 0;
+            float tipTop = debriefRoot.anchoredPosition.y + debriefRoot.rect.height * (1 - debriefRoot.pivot.y);
+            return Mathf.Max(0, ((RectTransform)scroll.transform).offsetMin.y - tipTop);
         }
 
         // The card moves down under a line at the top (its bottom edge, `line`) by the overlap, and back once it goes.
