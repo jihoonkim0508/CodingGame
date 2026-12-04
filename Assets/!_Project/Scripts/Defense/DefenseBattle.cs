@@ -473,7 +473,7 @@ namespace CodingGame.Defense
         // 바꿔줘'). The same checkpoint: Start() took it as this wave began and nothing replaces it before the next Start(), so
         // on the result it is still this wave's (claiming leaves it too, but moves on to
         // the next wave, so only an unclaimed result offers this). The result's reward is never claimed: the new session's stock
-        // is built from the waves before this one (PreviousStageRewards up to InitialWave), the robots' from the checkpoint, and
+        // is the checkpoint's (what this wave began with, robots and blocks), and
         // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result
         // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
         public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
@@ -485,22 +485,22 @@ namespace CodingGame.Defense
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;
-            ResetSession(setup);
-            try
-            {
-                Simulation.Restore(checkpoint);
-                if (waveEdits.Keys.Any(k => k.stage == stage && k.wave == checkpoint.Wave)) Simulation.SetWaveGroups(stage, checkpoint.Wave, Simulation.Setup.Waves[checkpoint.Wave]);
-            }
+            // Restored before the session is swapped (Restore no longer runs short of stock): a checkpoint that still cannot be
+            // restored leaves the battle as it was, never a half-restored wave or the stage from its start.
+            var restored = new DefenseSimulation(setup);
+            try { restored.Restore(checkpoint); }
             catch (Exception error) when (error is ArgumentException || error is FormatException)
             {
                 Trace("retry-failed " + error.Message);
-                Restart(); Tell("웨이브를 되돌리지 못해 스테이지를 처음부터 시작합니다."); return;
+                Tell("웨이브를 되돌리지 못했습니다."); return;
             }
+            ResetSession(setup, restored);
+            if (waveEdits.Keys.Any(k => k.stage == stage && k.wave == checkpoint.Wave)) Simulation.SetWaveGroups(stage, checkpoint.Wave, Simulation.Setup.Waves[checkpoint.Wave]);
             foreach (var bot in Simulation.Robots) SpawnRobotView(bot);
             Tell($"WAVE {checkpoint.Wave + 1} 다시 도전 · 배치와 코드를 고친 뒤 전투를 시작하세요.");
             SyncViews(0); RefreshHUD();
         }
-        void ResetSession(BattleSetup setup)
+        void ResetSession(BattleSetup setup, DefenseSimulation restored = null)
         {
             setup.Validate();
             inventoryUI.Close();
@@ -513,7 +513,7 @@ namespace CodingGame.Defense
             ClearDrops();
             projectileViews.Clear();
             hitEffects.Clear();
-            Simulation = new DefenseSimulation(setup);
+            Simulation = restored ?? new DefenseSimulation(setup);
             bossEntranceStarted = bossCameraRestored = false;
             bossEntranceUntil = bossCameraRestoreAt = 0;
             selectionCamera.Restore();

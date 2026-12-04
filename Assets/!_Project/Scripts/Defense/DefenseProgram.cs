@@ -103,9 +103,11 @@ namespace CodingGame.Defense
         // the enemies on the road.
         public const int MaxListItems = 100;
 
+        // The names the code last compiled against: a wave retry compiles it again with them when the robots around it changed.
+        internal PythonTreeCompiler.Shared Shared { get; private set; }
         public DefenseProgram(string name, IReadOnlyList<CodeBlock> program, PythonTreeCompiler.Shared shared = null)
         {
-            Source = PythonTreeCompiler.Compile(name, program, shared);
+            Source = PythonTreeCompiler.Compile(name, program, shared); Shared = shared;
             Name = PythonTreeCompiler.NormalizeIdentifier(name);
             blocks = program.Select(Clone).ToList();
             // 적용된 코드는 수정되지 않으므로 아이템 수량도 한 번만 계산합니다.
@@ -178,7 +180,7 @@ namespace CodingGame.Defense
             var calls = Flatten(blocks).Where(b => b.Kind == BlockKind.Call && Identifier(b) == previous).ToList();
             foreach (var call in calls) { call.Value = current; names.Remove(call); }
             if (calls.Count == 0) return false;
-            try { Source = PythonTreeCompiler.Compile(Name, blocks, shared); } catch (FormatException) { }
+            try { Source = PythonTreeCompiler.Compile(Name, blocks, shared); Shared = shared; } catch (FormatException) { }
             return true;
         }
         void Patch(Dictionary<string, int> entries, Dictionary<string, string> errors)

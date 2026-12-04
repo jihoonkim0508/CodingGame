@@ -48,7 +48,80 @@ static class RetryCheck
         Throws(() => twice.Restore(checkpoint), "restore only onto an empty field");
         CheckNoTimeLimit();
         CheckBossEditMidWave();
+        CheckRecalledFunction();
+        CheckRealCampaign();
         Console.WriteLine($"Retry checks passed: {checks}");
+    }
+
+    // A robot whose def another robot's code calls is recalled before the wave: the caller's code no longer compiles against
+    // the robots left, but it ran in the wave (the call faulting), so the retry keeps it instead of failing.
+    static void CheckRecalledFunction()
+    {
+        BattleSetup Free() { var s = Setup(); s.PlayerFlow = false; return s; }
+        var sim = new DefenseSimulation(Free());
+        var helper = sim.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-8, 3), out _);
+        var caller = sim.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-4, 3), out _);
+        sim.ApplyProgram(helper.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    slash()\n\ndef helper():\n    slash()\n", out _));
+        sim.ApplyProgram(caller.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    helper()\n", out _));
+        Assert(sim.RemoveRobot(helper.Id), "the robot with the def recalled");
+        sim.Start();
+        var retry = new DefenseSimulation(Free());
+        retry.Restore(sim.Checkpoint);
+        Assert(retry.Robots.Single().Program?.Source == caller.Program.Source, "the caller keeps its code on retry");
+    }
+
+    // Every stage-wave of the real campaign (GameData), the session built as the game builds it from the stage map, every
+    // robot in stock placed with the code the lessons taught: a fresh session of that wave restores the checkpoint with the
+    // same robot stock, robots and code. Also when the fresh session's stock is short of a robot placed (a developer grant).
+    static void CheckRealCampaign()
+    {
+        string root = System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../../GameData");
+        if (!System.IO.Directory.Exists(root)) return;
+        var data = CodingGame.Defense.Editor.GameDataTables.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Award.md")),
+            System.IO.File.ReadAllText(System.IO.Path.Combine(root, "Balance.md")), 1.2f);
+        RobotStock[] Robots(CodingGame.Defense.Editor.GameDataTables.Award a) => a.Robots.Select(r => new RobotStock { role = r.role, count = r.count }).ToArray();
+        BlockStock[] Blocks(CodingGame.Defense.Editor.GameDataTables.Award a) => a.Blocks.Select(b => new BlockStock { kind = b.kind, count = b.count }).ToArray();
+        var start = data.Awards.Single(a => a.Stage == 0);
+        var lessons = data.Awards.Where(a => a.Stage > 0).Select(a => new WaveLesson { stage = a.Stage, wave = a.Wave, topic = a.Stage + "-" + a.Wave,
+            robots = a.Stage == 1 && a.Wave == 1 ? Robots(start) : Array.Empty<RobotStock>(), blocks = a.Stage == 1 && a.Wave == 1 ? Blocks(start) : Array.Empty<BlockStock>(),
+            rewardRobots = Robots(a), rewards = Blocks(a) }).ToArray();
+        BattleSetup Campaign(int stage, int wave) => new BattleSetup { PlayerFlow = true, Stage = stage, InitialWave = wave, PreviousStageRewards = true,
+            Progression = new DefenseProgression { lessons = lessons }, Min = new Vector2(-20, -10), Max = new Vector2(20, 10),
+            ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
+            Routes = new[] { new Route(new[] { new Vector2(-19, 0), new Vector2(19, 0) }, 1) },
+            Waves = Enumerable.Range(0, CodingGame.Defense.Editor.LessonCodes.Waves(stage)).Select(_ => new[] { new SpawnGroup { Enemy = new EnemySpec(), Count = 1, Interval = 1 } }).ToArray() };
+        // The tank on the road, the others beside it.
+        var spots = Enumerable.Range(-8, 17).Select(i => new Vector2(i * 2, 0)).ToArray();
+        var beside = new[] { 3f, -3f, 6f, -6f }.SelectMany(y => Enumerable.Range(-9, 19).Select(i => new Vector2(i * 2, y))).ToArray();
+        bool PlaceOne(DefenseSimulation sim, RobotRole role) =>
+            (role == RobotRole.Tank ? spots : beside).Any(at => sim.Place(new RobotSpec { role = role }, (int)role, at, out _) != null);
+        void Check(int stage, int wave, bool granted)
+        {
+            var sim = new DefenseSimulation(Campaign(stage, wave));
+            if (granted) { sim.AddRobots(RobotRole.Tank, 1); Assert(PlaceOne(sim, RobotRole.Tank), $"{stage}-{wave + 1}: granted tank placed"); }
+            foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
+                while (sim.RobotAvailable(role) > 0 && PlaceOne(sim, role)) { }
+            var plan = CodingGame.Defense.Editor.LessonCodes.At(stage, wave + 1);
+            if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
+            foreach (var bot in sim.Robots.ToArray())
+                if (plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id)) is string code)
+                    sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code));
+            sim.SetCoins(1000); if (sim.Robots.Count > 0) sim.UpgradeRobot(sim.Robots[0].Id);
+            sim.Start();
+            var checkpoint = sim.Checkpoint;
+            var retry = new DefenseSimulation(Campaign(stage, wave));
+            try { retry.Restore(checkpoint); }
+            catch (ArgumentException error) { throw new Exception($"Retry {stage}-{wave + 1}{(granted ? " (granted)" : "")}: {error.Message}"); }
+            Assert(retry.RobotInventory.Count == checkpoint.RobotStock.Count && checkpoint.RobotStock.All(s => retry.RobotInventory.TryGetValue(s.Key, out int n) && n == s.Value),
+                $"{stage}-{wave + 1}: the robot stock as the wave began");
+            Assert(retry.Robots.Count == sim.Robots.Count && retry.Robots.Zip(sim.Robots, (a, b) => a.Spec.role == b.Spec.role && a.Position == b.Position && a.Level == b.Level &&
+                a.Program?.Source == b.Program?.Source && a.Program?.Name == b.Program?.Name).All(same => same), $"{stage}-{wave + 1}: the same robots and code");
+        }
+        int waves = 0;
+        for (int stage = 1; stage <= DefenseCurriculum.StageCount; stage++)
+            for (int wave = 0; wave < CodingGame.Defense.Editor.LessonCodes.Waves(stage); wave++, waves++) Check(stage, wave, false);
+        Check(2, 0, true);
+        Console.WriteLine($"Retry: {waves} campaign waves restore their robots, stock and code; a granted robot too");
     }
 
     // F2 mid-wave: the boss (not out yet) takes an edit at once, a minion group already spawning keeps its numbers.
