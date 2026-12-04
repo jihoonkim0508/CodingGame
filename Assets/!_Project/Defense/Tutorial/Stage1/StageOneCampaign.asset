@@ -450,23 +450,26 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
         if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
         my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
+        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
+      - "while True:\n    for enemy in get_enemies():\n        target = enemy\n       
+        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break"
+      - "while True:\n    for enemy in get_enemies():\n        target = enemy\n       
+        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break"
+      - "while True:\n    for enemy in get_enemies():\n        target = enemy\n       
+        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break"
     - stage: 4
       wave: 2
       topic: "\uC2A4\uD0DD: top()\uC73C\uB85C \uB9E8 \uC704 \uB9C8\uB514"
@@ -482,26 +485,29 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
         if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
         my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
+        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
+      - "while True:\n    for enemy in get_enemies():\n        target = enemy\n       
+        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
         if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break"
+      - "while True:\n    for enemy in get_enemies():\n        target = enemy\n       
+        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
         if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break"
+      - "while True:\n    for enemy in get_enemies():\n        target = enemy\n       
+        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
         if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break"
     - stage: 4
       wave: 3
       topic: "\uB77C\uC774\uBE0C\uB7EC\uB9AC: \uD568\uAED8 \uC4F0\uB294 \uD568\uC218"
@@ -525,14 +531,16 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
         if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
         my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
+        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
-        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
-        target = enemy.top()\n        if target.reflecting:\n            continue\n       
-        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n       
-        shoot(target)\n        break"
+        target = enemy\n        if enemy.type == Enemy.Queue:\n            target
+        = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target
+        = enemy.top()\n        if target.type == Enemy.Reflector:\n            if
+        target.reflecting:\n                continue\n        if target.distance(get_my_pos())
+        > my_attack_range():\n            continue\n        shoot(target)\n       
+        break"
       hintRanged:
       - "while True:\n    shoot_centipede()"
       - "while True:\n    shoot_centipede()"
@@ -552,17 +560,18 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
         if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
         my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
+        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
-        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
-        target = enemy.top()\n        if target.reflecting:\n            continue\n       
-        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n       
-        shoot(target)\n        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n   
-        while target.left or target.right:\n        if target.left:\n           
-        target = target.left\n        else:\n            target = target.right\n   
-        shoot(target)"
+        target = enemy\n        if enemy.type == Enemy.Queue:\n            target
+        = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target
+        = enemy.top()\n        if target.type == Enemy.Reflector:\n            if
+        target.reflecting:\n                continue\n        if target.distance(get_my_pos())
+        > my_attack_range():\n            continue\n        shoot(target)\n       
+        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left
+        or target.right:\n        if target.left:\n            target = target.left\n       
+        else:\n            target = target.right\n    shoot(target)"
       hintRanged:
       - "while True:\n    shoot_centipede()"
       - "while True:\n    shoot_leaf()"
@@ -581,17 +590,18 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
         if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
         my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block()"
+        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
+        if enemy.distance(get_my_pos()) <= my_attack_range():\n        block()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
-        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
-        target = enemy.top()\n        if target.reflecting:\n            continue\n       
-        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n       
-        shoot(target)\n        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n   
-        while target.left or target.right:\n        if target.left:\n           
-        target = target.left\n        else:\n            target = target.right\n   
-        shoot(target)"
+        target = enemy\n        if enemy.type == Enemy.Queue:\n            target
+        = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target
+        = enemy.top()\n        if target.type == Enemy.Reflector:\n            if
+        target.reflecting:\n                continue\n        if target.distance(get_my_pos())
+        > my_attack_range():\n            continue\n        shoot(target)\n       
+        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left
+        or target.right:\n        if target.left:\n            target = target.left\n       
+        else:\n            target = target.right\n    shoot(target)"
       hintRanged:
       - "while True:\n    shoot_centipede()"
       - "while True:\n    shoot_leaf()"

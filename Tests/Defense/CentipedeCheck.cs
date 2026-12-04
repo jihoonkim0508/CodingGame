@@ -135,6 +135,26 @@ static class CentipedeCheck
         sim.Start(); Seconds(sim, 40);
         Assert(sim.Leaks == 5 && sim.BaseHealth == 12 - 5, $"a pile of five books through, five leaks ({sim.Leaks}, core {sim.BaseHealth})");
 
-        Console.WriteLine($"Centipede checks passed: {checks} (nearest-enemy shooter on both: {nearestLeaks} leaks)");
+        // Melee from 4-1 ('4-1 근접코드 잘못된거같은데', 2026-12-05): a slash hurts a queue only at its front. The hint swings while
+        // the front is in range; the 3-3 hint swung at a segment behind it too, and that swing only bounced off.
+        int Bounces(string code, out int kills)
+        {
+            var queue = Make(C(EnemyType.Queue, 6, health: 60));
+            var bot = Robot(queue, code, new Vector2(0, 2), RobotRole.Melee, damage: 7, range: 3);
+            int bounces = 0; queue.Start();
+            for (int i = 0; i < 60 * 45; i++)
+            {
+                queue.Advance(1.0 / 60);
+                var mine = queue.Events.Where(e => e.Source == bot.Id).ToArray();
+                if (mine.Any(e => e.Kind == "blocked") && !mine.Any(e => e.Kind.EndsWith("hit") && e.Amount > 0)) bounces++;
+                queue.Events.Clear();
+            }
+            kills = queue.Kills; return bounces;
+        }
+        int frontBounces = Bounces(LessonCodes.Melee41, out int frontKills), oldBounces = Bounces(LessonCodes.Melee33, out int oldKills);
+        Assert(frontBounces == 0 && frontKills >= oldKills, $"the 4-1 melee hint never swings at a queue's back alone (bounces {frontBounces}, kills {frontKills} vs {oldKills})");
+        Assert(oldBounces > 0, $"the 3-3 melee hint does ({oldBounces} bounces)");
+
+        Console.WriteLine($"Centipede checks passed: {checks} (nearest-enemy shooter on both: {nearestLeaks} leaks; melee bounces off a queue's back: 3-3 hint {oldBounces}, 4-1 hint {frontBounces})");
     }
 }

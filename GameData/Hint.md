@@ -30,11 +30,11 @@
 | 3-2  | 사거리 안에서 막기   | 단단한 적만 쏘기     | 단단한 적만 쏘기     | 단단한 적만 쏘기     | 계속 막기       | -          |
 | 3-3  | 반사병 빼고 베기    | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 계속 막기       | -          |
 | 3-4  | 반사병 빼고 막기    | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 계속 막기       | -          |
-| 4-1  | 반사병 빼고 베기    | 큐 지네 쏘기       | 큐 지네 쏘기       | 큐 지네 쏘기       | 계속 막기       | -          |
-| 4-2  | 반사병 빼고 베기    | 큐·스택 지네 쏘기    | 큐·스택 지네 쏘기    | 큐·스택 지네 쏘기    | 계속 막기       | -          |
-| 4-3  | 반사병 빼고 베기    | 지네 함수 부르기     | 지네 함수 부르기     | 지네 함수 부르기     | 계속 막기       | 지네 함수      |
-| 4-4  | 반사병 빼고 베기    | 지네 함수 부르기     | 잎 함수 부르기      | 잎 함수 부르기      | 계속 막기       | 지네와 잎 함수   |
-| 4-5  | 반사병 빼고 막기    | 지네 함수 부르기     | 잎 함수 부르기      | 잎 함수 부르기      | 계속 막기       | 지네와 잎 함수   |
+| 4-1  | 지네 앞 마디 베기   | 큐 지네 쏘기       | 큐 지네 쏘기       | 큐 지네 쏘기       | 계속 막기       | -          |
+| 4-2  | 지네 앞 마디 베기   | 큐·스택 지네 쏘기    | 큐·스택 지네 쏘기    | 큐·스택 지네 쏘기    | 계속 막기       | -          |
+| 4-3  | 지네 앞 마디 베기   | 지네 함수 부르기     | 지네 함수 부르기     | 지네 함수 부르기     | 계속 막기       | 지네 함수      |
+| 4-4  | 지네 앞 마디 베기   | 지네 함수 부르기     | 잎 함수 부르기      | 잎 함수 부르기      | 계속 막기       | 지네와 잎 함수   |
+| 4-5  | 지네 앞 마디 막기   | 지네 함수 부르기     | 잎 함수 부르기      | 잎 함수 부르기      | 계속 막기       | 지네와 잎 함수   |
 
 ## 코드
 
@@ -75,6 +75,40 @@ while True:
         continue
     if enemy.distance(get_my_pos()) <= my_attack_range():
         slash()
+```
+
+### 지네 앞 마디 베기
+
+```python
+while True:
+    enemy = get_nearest_enemy()
+    for e in get_enemies():
+        if e.type == Enemy.Reflector:
+            if e.distance(get_my_pos()) <= my_attack_range():
+                enemy = e
+    if enemy.type == Enemy.Reflector:
+        continue
+    if enemy.type == Enemy.Queue:
+        enemy = enemy.front()
+    if enemy.distance(get_my_pos()) <= my_attack_range():
+        slash()
+```
+
+### 지네 앞 마디 막기
+
+```python
+while True:
+    enemy = get_nearest_enemy()
+    for e in get_enemies():
+        if e.type == Enemy.Reflector:
+            if e.distance(get_my_pos()) <= my_attack_range():
+                enemy = e
+    if enemy.type == Enemy.Reflector:
+        continue
+    if enemy.type == Enemy.Queue:
+        enemy = enemy.front()
+    if enemy.distance(get_my_pos()) <= my_attack_range():
+        block()
 ```
 
 ### 사거리 안에서 막기
@@ -156,9 +190,12 @@ while True:
 ```python
 while True:
     for enemy in get_enemies():
-        target = enemy.front()
-        if target.reflecting:
-            continue
+        target = enemy
+        if enemy.type == Enemy.Queue:
+            target = enemy.front()
+        if target.type == Enemy.Reflector:
+            if target.reflecting:
+                continue
         if target.distance(get_my_pos()) > my_attack_range():
             continue
         shoot(target)
@@ -170,11 +207,14 @@ while True:
 ```python
 while True:
     for enemy in get_enemies():
-        target = enemy.front()
+        target = enemy
+        if enemy.type == Enemy.Queue:
+            target = enemy.front()
         if enemy.type == Enemy.Stack:
             target = enemy.top()
-        if target.reflecting:
-            continue
+        if target.type == Enemy.Reflector:
+            if target.reflecting:
+                continue
         if target.distance(get_my_pos()) > my_attack_range():
             continue
         shoot(target)
@@ -207,11 +247,14 @@ while True:
 ```python
 def shoot_centipede():
     for enemy in get_enemies():
-        target = enemy.front()
+        target = enemy
+        if enemy.type == Enemy.Queue:
+            target = enemy.front()
         if enemy.type == Enemy.Stack:
             target = enemy.top()
-        if target.reflecting:
-            continue
+        if target.type == Enemy.Reflector:
+            if target.reflecting:
+                continue
         if target.distance(get_my_pos()) > my_attack_range():
             continue
         shoot(target)
@@ -223,11 +266,14 @@ def shoot_centipede():
 ```python
 def shoot_centipede():
     for enemy in get_enemies():
-        target = enemy.front()
+        target = enemy
+        if enemy.type == Enemy.Queue:
+            target = enemy.front()
         if enemy.type == Enemy.Stack:
             target = enemy.top()
-        if target.reflecting:
-            continue
+        if target.type == Enemy.Reflector:
+            if target.reflecting:
+                continue
         if target.distance(get_my_pos()) > my_attack_range():
             continue
         shoot(target)

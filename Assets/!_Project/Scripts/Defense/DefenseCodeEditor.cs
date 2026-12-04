@@ -278,15 +278,17 @@ namespace CodingGame.Defense
                 default: return null;
             }
         }
-        static string Checks(string name) => $"        if {name}.reflecting:\n            continue\n        if {name}.distance(get_my_pos()) > my_attack_range():\n            continue\n";
+        static string Checks(string name) => $"        if {name}.type == Enemy.Reflector:\n            if {name}.reflecting:\n                continue\n        if {name}.distance(get_my_pos()) > my_attack_range():\n            continue\n";
         const string Nearest = "while True:\n    target = get_nearest_enemy()\n";
         const string Descend = "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)\n";
-        static readonly string Centipede = "    for enemy in get_enemies():\n        target = enemy.front()\n" + Checks("target") + "        shoot(target)\n        break\n";
+        // The kind asked first (2026-12-05): target is the enemy itself, a queue's front only for a queue.
+        const string Front = "    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n";
+        static readonly string Centipede = Front + Checks("target") + "        shoot(target)\n        break\n";
         // 4-2's answer's search: a stack centipede's top instead of its front.
-        static readonly string Stacked = "    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n" + Checks("target") + "        shoot(target)\n        break\n";
-        // The line a lesson's player builds, left out of its prepared code ("1/1/1" is the first line inside the first line
-        // inside line 1): 4-1's target on the first shooter.
-        static string ExampleHole(string id) => id == "4-1" ? "1/1/1" : null;
+        static readonly string Stacked = Front + "        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n" + Checks("target") + "        shoot(target)\n        break\n";
+        // The line a lesson's player builds, left out of its prepared code ("1/1/2/1" is the first line inside the second line
+        // inside the first line inside line 1): 4-1's front() line inside the queue's if, on the first shooter.
+        static string ExampleHole(string id) => id == "4-1" ? "1/1/2/1" : null;
         public static CodeBlock[] ExampleBlocks(string id)
         {
             string code = ExampleCode(id);

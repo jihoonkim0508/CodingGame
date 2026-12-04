@@ -22,6 +22,9 @@ namespace CodingGame.Defense.Editor
         // (2026-12-05, '3-2에서도 break없어도 되는 코드네 이거도 빼').
         public const string Code32 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    shoot(enemy)";
         // 3-3 (the reflector comes): the warrior skips a reflecting enemy.
+        // 4-1 on (the queue centipede comes): a slash hits a queue only at its front, so the warrior swings when the front is in
+        // range, not a segment behind it that would bounce it off ('4-1 근접코드 잘못된거같은데', 2026-12-05).
+        public const string Melee41 = "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
         public const string Melee33 = "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
         // 3-3: every enemy, front first: a reflector that is reflecting is skipped (continue), and every other one in range is shot;
         // no break, the for goes through them all and the outer loop starts again from the front (2026-12-05, the user's code).
@@ -29,12 +32,14 @@ namespace CodingGame.Defense.Editor
         // Stage 4, data structures: 4-1 the search aimed at a queue's front, 4-2 a stack's top (on shooter A, copied to the
         // others). 4-3 the library (2026-12-04): 4-2's search moves into one library function, shoot_centipede(), and every
         // shooter calls it in one line. 4-4 the tree: shooter C goes down to a leaf (Tree44, built in its own code), and that
-        // code moves into the library as shoot_leaf(), which B and C call.
-        public const string Code41 = "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
-        public const string Code42 = "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
+        // code moves into the library as shoot_leaf(), which B and C call. Each kind is asked first (2026-12-05, '전체적으로 enemy type
+        // 체크가 없네. 추가해'): target is the enemy itself, its front only for a queue, its top only for a stack, and reflecting is
+        // looked at only on a reflector.
+        public const string Code41 = "while True:\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
+        public const string Code42 = "while True:\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
         // The library's text (DefenseTeamBoard.Text): its def functions, a blank line between them.
         const string Loop = "while True:\n";
-        public const string Library43 = "def shoot_centipede():\n" + "    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
+        public const string Library43 = "def shoot_centipede():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
         public const string Code43 = Loop + "    shoot_centipede()";
         const string Nearest = Loop + "    target = get_nearest_enemy()\n";
         const string Descend = "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)";
@@ -64,7 +69,7 @@ namespace CodingGame.Defense.Editor
                 // 4-1, 4-2 every shooter on the centipede code (the lessons tell the player to copy it); from 4-3 every shooter
                 // calls the library's shoot_centipede(), from 4-4 B and C its shoot_leaf().
                 Ranged = wave < 3 ? new[] { wave < 2 ? Code41 : Code42 } : wave == 3 ? new[] { Code43 } : new[] { Code43, Code44, Code44 },
-                Melee = Melee33, Tank = CodeBlock, Board = wave < 3 ? null : wave == 3 ? Library43 : Library44 };
+                Melee = Melee41, Tank = CodeBlock, Board = wave < 3 ? null : wave == 3 ? Library43 : Library44 };
         }
         // Stages 3 and 4 have no free waves since 2026-12-04 (six robots, the cap, stand by then): every wave but the boss teaches.
         public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 ? 7 : stage == 3 ? 4 : 5;

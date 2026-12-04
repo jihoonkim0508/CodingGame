@@ -572,13 +572,13 @@ CodingGame 튜토리얼 대사 목록 (수정본)
 [4-1.B01] 디버 : 지금 코드는 묶음에서 쏠 수 있는 적을 찾아 쏘지?\n지네의 <b>마디도 하나하나 적</b>이라, 뒤 마디에 쏜 건 다 튕겨!
 [4-1.B02] {2} 디버 : <b>큐</b>는 먼저 줄 선 것이 먼저 나가는 줄이야.\n큐 지네도 <b>맨 앞 마디</b>부터 하나씩 쓰러져.
 [4-1.B03] 디버 : <b>enemy.front()</b>는 그 마디가 속한 줄의 <b>맨 앞</b>을 알려 줘.\n지네가 아닌 적은 자기 자신이야!
-[4-1.B04] 디버 : 그래서 검사도 쏘기도 <b>target</b>으로 하게 고쳐 놨어.\n이제 target에 <b>맨 앞 마디</b>를 담는 줄만 있으면 돼!
-▶ 준비 코드: 4-1 정답에서 target = enemy.front() 줄만 비운 코드(반사·사거리 검사와 쏘기가 target). target 줄 세 개 강조.
-[4-1.C01] 디버 : <b>‘enemy = value’</b> 블록을 for 안쪽 <b>맨 위</b>에 놓아 줘!
+[4-1.B04] 디버 : <b>target</b>에 적을 담고, <b>큐 지네</b>인지 묻는 if까지 만들어 놨어.\n이제 if 안에 <b>맨 앞 마디</b>를 담는 줄만 있으면 돼!
+▶ 준비 코드: 4-1 정답에서 큐 지네 if 안의 target = enemy.front() 줄만 비운 코드(반사·사거리 검사와 쏘기가 target). target = enemy 줄과 큐 지네 if 강조.
+[4-1.C01] 디버 : <b>‘enemy = value’</b> 블록을 <b>if 안쪽</b>에 놓아 줘!
 [4-1.C01a] 디버 : 상자 이름을 눌러 <b>target</b>으로 바꿔 줘!
 [4-1.C02] 디버 : 오른쪽 빈칸에 <b>‘variable’</b>을 넣고\n이름을 <b>enemy.</b> 로 바꿔 줘. 점(.)까지!
 [4-1.C02a] 디버 : 목록에서 <b>front()</b>를 골라 줘!
-▶ 정답: while True: / for enemy in get_enemies(): / target = enemy.front() / if target.reflecting: / continue / if target.distance(get_my_pos()) > my_attack_range(): / continue / shoot(target) / break (9줄).
+▶ 정답: while True: / for enemy in get_enemies(): / target = enemy / if enemy.type == Enemy.Queue: / target = enemy.front() / if target.type == Enemy.Reflector: / if target.reflecting: / continue / if target.distance(get_my_pos()) > my_attack_range(): / continue / shoot(target) / break (12줄).
 [4-1.D01] 디버 : 완성! 이제 어느 마디를 꺼내든\n<b>맨 앞 마디</b>를 검사하고 쏠 거야.
 [4-1.D02] 디버 : 이 코드를 <b>다른 원거리 로봇</b>에도 복사해 넣어 줘.\n지네는 <b>모두</b>가 맨 앞 마디부터 끊는 거야!
 [4-1.E00] 디버 : <b>X 버튼</b>을 눌러 줘.
@@ -599,11 +599,11 @@ CodingGame 튜토리얼 대사 목록 (수정본)
 [4-2.A02] {!} 디버 : 새 적 <b>스택 지네</b>야! 한자리에 마디를 <b>쌓아 올리고</b>,\n피해는 <b>맨 위 마디</b>만 받아. 늦게 잡을수록 높아져!
 [4-2.A03] 디버 : <b>화살표가 가리키는 원거리 로봇</b>을 눌러 줘!
 [4-2.A04] 디버 : <b>‘개발’</b>을 눌러 줘!
-▶ 첫 번째 원거리 로봇에 준비 코드(4-1 정답). target 줄 강조.
+▶ 첫 번째 원거리 로봇에 준비 코드(4-1 정답). 큐 지네 if 강조.
 [4-2.B01] 디버 : 4-1 코드는 쏠 마디를 먼저 <b>target</b> 상자에 담지?\n큐 지네는 front(), 맨 앞 마디야.
 [4-2.B02] {2} 디버 : 그런데 스택 지네의 front()는 <b>맨 아래</b> 마디야.\n<b>스택</b>은 나중에 쌓은 것이 먼저 나가거든!
 [4-2.B03] 디버 : 그래서 스택 지네일 때만 target을 <b>enemy.top()</b>,\n<b>맨 위</b> 마디로 바꿔 담을 거야.
-[4-2.C01] 디버 : <b>if</b> 블록을 target 줄 바로 아래에 놓아 줘!
+[4-2.C01] 디버 : <b>if</b> 블록을 <b>큐 지네 if</b> 바로 아래에 놓아 줘!
 [4-2.C02] 디버 : 조건 칸에 <b>비교 블록</b>을 넣고\n가운데 기호를 <b>==</b>(같다)로 바꿔 줘.
 [4-2.C03] 디버 : 왼쪽 칸에 <b>‘variable’</b>을 넣고\n이름을 <b>enemy.</b> 로 바꿔 줘. 점(.)까지!
 [4-2.C03a] 디버 : 목록에서 <b>type</b>을 골라 줘!
@@ -612,8 +612,8 @@ CodingGame 튜토리얼 대사 목록 (수정본)
 [4-2.C05a] 디버 : 상자 이름을 눌러 <b>target</b>으로 바꿔 줘!
 [4-2.C06] 디버 : 오른쪽 빈칸에 <b>‘variable’</b>을 넣고\n이름을 <b>enemy.</b> 로 바꿔 줘. 점(.)까지!
 [4-2.C06a] 디버 : 목록에서 <b>top()</b>을 골라 줘!
-▶ 정답: while True: / for enemy in get_enemies(): / target = enemy.front() / if enemy.type == Enemy.Stack: / target = enemy.top() / if target.reflecting: / continue / if target.distance(get_my_pos()) > my_attack_range(): / continue / shoot(target) / break (11줄: 4-1의 9줄에 if 한 개).
-[4-2.D01] 디버 : 완성! 큐 지네와 다른 적은 front(),\n스택 지네는 <b>top()</b>이 target에 담겨.
+▶ 정답: while True: / for enemy in get_enemies(): / target = enemy / if enemy.type == Enemy.Queue: / target = enemy.front() / if enemy.type == Enemy.Stack: / target = enemy.top() / if target.type == Enemy.Reflector: / if target.reflecting: / continue / if target.distance(get_my_pos()) > my_attack_range(): / continue / shoot(target) / break (14줄: 4-1의 12줄에 if 한 개).
+[4-2.D01] 디버 : 완성! 큐 지네는 front(), 스택 지네는 <b>top()</b>,\n다른 적은 <b>자기 자신</b>이 target에 담겨.
 [4-2.D02] 디버 : 이 코드도 <b>다른 원거리 로봇</b>에 복사해 넣어 줘.\n셋 다 <b>두 지네</b>를 맡는 거야!
 [4-2.E00] 디버 : <b>X 버튼</b>을 눌러 줘.
 ▶ 편집기 오른쪽 위 닫기(Editor.Close)를 가리키고, 눌러 닫으면 완료.
@@ -633,7 +633,7 @@ CodingGame 튜토리얼 대사 목록 (수정본)
 [4-3.A02] {!} 디버 : 지네가 <b>떼로</b> 몰려와!\n원거리 로봇 <b>모두</b> 지네 코드가 필요해.
 [4-3.A03] 디버 : 그런데 열한 줄을 <b>로봇마다</b> 넣으면,\n고칠 때도 <b>전부</b> 고쳐야 해. 번거롭지?
 [4-3.B01] 디버 : 그래서 <b>라이브러리</b>가 열렸어! 모든 로봇이 함께 쓰는\n<b>함수</b>를 모아 두는 곳이야. <b>‘편집’</b>을 눌러 줘!
-▶ 라이브러리 편집기에 준비 코드: def shoot_centipede(): / for enemy in get_enemies(): ... (4-2 정답의 찾기 반복, 11줄).
+▶ 라이브러리 편집기에 준비 코드: def shoot_centipede(): / for enemy in get_enemies(): ... (4-2 정답의 찾기 반복, 13줄).
 [4-3.B02] 디버 : 4-2의 지네 코드를 <b>shoot_centipede()</b> 함수로 옮겨 놨어.\n<b>def</b>는 함수를 만드는 말이야.
 [4-3.B03] 디버 : 여기 둔 함수는 <b>어느 로봇이든</b> 부를 수 있어.\n부른 로봇이 그 함수를 <b>직접</b> 실행해!
 [4-3.B04] 디버 : <b>X 버튼</b>을 눌러 라이브러리를 닫아 줘.
