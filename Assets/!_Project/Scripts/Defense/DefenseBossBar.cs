@@ -594,13 +594,17 @@ namespace CodingGame.Defense
             }
             if (!any) flying = 0;
         }
-        // The middle of the health number (the count, not its " / max").
+        // The middle of the health number (the count, not its " / max"), from its laid-out characters: its right edge is the
+        // row's (BarRight). Not GetPreferredValues(string), which leaves that string in the text it measures with.
         Vector2 HealthPoint()
         {
-            float tail = hpText.GetPreferredValues(hpTail).x, digits = hpText.GetPreferredValues(Mathf.Max(0, shownHp).ToString()).x;
-            if (!(tail > 0 && tail < 200)) tail = 48;
-            if (!(digits > 0 && digits < 200)) digits = 30;
-            return new Vector2(BarRight - tail - digits / 2, RowMiddle);
+            hpText.ForceMeshUpdate();
+            var info = hpText.textInfo;
+            int digits = Mathf.Max(0, shownHp).ToString().Length;
+            float x = -64;
+            if (info != null && info.characterCount >= digits)
+                x = (info.characterInfo[0].bottomLeft.x + info.characterInfo[digits - 1].topRight.x) / 2 * hpRect.localScale.x;
+            return new Vector2(BarRight + x, RowMiddle);
         }
 
         void Animate(float dt)
