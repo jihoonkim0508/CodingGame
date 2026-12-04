@@ -460,6 +460,11 @@ namespace CodingGame.Defense.Editor
             var x = popup.Find("Window/TitleBar/Close").GetComponent<Button>();
             Require(editor.HintOpen && x.gameObject.activeInHierarchy, "the hint opens again, with its ✕");
             Require(Mathf.Abs(view.HintWindowScale - CodeEditorView.HintScaleMin) < .001f, $"it opens again at the scale it was left at: {view.HintWindowScale:0.###}");
+            // It opens snug in the code area's top-right corner, under the editor's top bar and 파이썬 tab, at its scale (2026-12-04,
+            // '힌트 키면 저 사진 처럼 끝 부분 맞춰서 나타나게 해줘'): its top-right corner on the code area's.
+            var areaCorners = new Vector3[4]; panel.CodeArea.GetWorldCorners(areaCorners);
+            Vector2 areaCorner = popup.parent.InverseTransformPoint(areaCorners[2]), hintCorner = popup.parent.InverseTransformPoint(WindowCorner(2));
+            Require((areaCorner - hintCorner).magnitude < .5f, $"the hint opens with its top-right corner on the code area's: {hintCorner} for {areaCorner}");
             x.onClick.Invoke();
             Require(!editor.HintOpen, "its ✕ closes the hint");
             CodeEditorView.KeptHintScale = keptScale;
