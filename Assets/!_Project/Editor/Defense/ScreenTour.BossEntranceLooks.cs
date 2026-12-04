@@ -15,12 +15,18 @@ namespace CodingGame.Defense.Editor
     // until every minion is out and at most one is left, then at 1x from there: the last minion falls (finished off after
     // Lead seconds if it is still up) and the boss comes; the frames run on until Tail after the battle lets go, the camera
     // back by then. Capture~/boss_gifs.py makes the GIFs. Needs the Game view (the windowed Editor), which the tour sets to
-    // 1920x1080 as the other tours do; it leaves Play by itself and puts the look back. About three minutes.
+    // 1920x1080 as the other tours do; it leaves Play by itself and puts the look back. About three and a half minutes (six
+    // looks since 시안5 가운데 띠, the default, came: 2026-12-04, '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무
+    // 하이앵글이야'). RunDefault films only the default (RecommendedLook) on 1-5 and stage 2, about a minute; the other looks'
+    // folders are left as they were.
     //   unity command eval_file: CodingGame.Defense.Editor.BossEntranceLooks.Run();
+    //   unity command eval_file: CodingGame.Defense.Editor.BossEntranceLooks.RunDefault();
     public static class BossEntranceLooks
     {
         [MenuItem("Tools/Develop/보스 출현 시안 촬영")]
         public static void Run() => ScreenTour.RunBossEntranceLooks();
+        [MenuItem("Tools/Develop/보스 출현 기본 촬영")]
+        public static void RunDefault() => ScreenTour.RunBossEntranceLooks(true);
     }
 
     public static partial class ScreenTour
@@ -28,7 +34,7 @@ namespace CodingGame.Defense.Editor
         const string BossLooksFolder = "시안/2026-12-04/보스 출현/frames";
         const double BossLead = 2.5, BossTail = .8;
 
-        public static void RunBossEntranceLooks()
+        public static void RunBossEntranceLooks(bool onlyDefault = false)
         {
             var was = DefenseBossWarning.Look;
             // The look is a static: put back once Play is over, however the tour ended.
@@ -39,15 +45,16 @@ namespace CodingGame.Defense.Editor
             }
             EditorApplication.playModeStateChanged += PutBack;
             DefenseSelectionCamera.InputLocked = true; // the tour's end lets go of it
-            Start(BossLooksFolder, BossLooks());
+            Start(BossLooksFolder, BossLooks(onlyDefault));
         }
 
         static string LookFolder(BossEntranceLook look) => $"시안{(int)look}_{DefenseBossWarning.LookNames[(int)look]}";
 
-        static IEnumerator BossLooks()
+        static IEnumerator BossLooks(bool onlyDefault)
         {
             foreach (BossEntranceLook look in System.Enum.GetValues(typeof(BossEntranceLook)))
-                yield return FilmBossLook(look, 1, 5, Path.Combine(BossLooksFolder, LookFolder(look)));
+                if (!onlyDefault || look == DefenseBossWarning.RecommendedLook)
+                    yield return FilmBossLook(look, 1, 5, Path.Combine(BossLooksFolder, LookFolder(look)));
             var best = DefenseBossWarning.RecommendedLook;
             yield return FilmBossLook(best, 2, 0, Path.Combine(BossLooksFolder, "2스테이지_" + LookFolder(best)));
         }
