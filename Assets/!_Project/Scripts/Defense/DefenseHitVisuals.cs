@@ -14,8 +14,8 @@ namespace CodingGame.Defense
         // Ranged attack (2026-12-04, Defense/Effects copies): Laser_Blue_Medium's flare at the muzzle and shot flying to the target,
         // the same pack's Laser_Blue_Big_Impact where it lands, its burst turned towards the camera (ShotImpact; 2026-12-04,
         // '원거리 타격 이펙트 적용이 아직 안 됐어 확인하고 적용해', in place of Super Anime FX's Hit_Pierce that hardly showed).
-        // DefenseShotLooks.Look picks it (Current) or one of the drafted looks built in code (원거리 발사 시안, 2026-12-04;
-        // DefenseHitVisuals.Looks.cs).
+        // DefenseShotLooks.Look picks it (Current) or one of the looks built in code (원거리 발사 시안, 2026-12-04;
+        // DefenseHitVisuals.Looks.cs); the game draws the railgun since 2026-12-05 ('4번 이펙트로 진행해줘'), these only for Current.
         [SerializeField] ParticleSystem shotPrefab, shotFlarePrefab, shotImpactPrefab;
         // An enemy's fall (Defense/Effects/EnemyDeath, Stylized Projectile Pack's Bullet_BlazingRed_Big_Impact); none: only DefenseBattleFx's burst.
         [SerializeField] ParticleSystem deathPrefab;
@@ -63,8 +63,11 @@ namespace CodingGame.Defense
         readonly List<ParticleSystem> warm = new List<ParticleSystem>();
         public IEnumerable<ParticleSystem> Warm(Transform parent, Vector3 at, int copies, bool monsters)
         {
-            var kinds = new List<ParticleSystem> { prefab, slashPrefab, shotPrefab, shotFlarePrefab, shotImpactPrefab, deathPrefab };
-            DefenseShotLooks.AddTemplates(DefenseShotLooks.Look, kinds); // the drafted shot look in play, if any (2026-12-04)
+            var kinds = new List<ParticleSystem> { prefab, slashPrefab, deathPrefab };
+            // The shot look in play (the railgun's since 2026-12-05); the laser's prefabs only when it draws them (Current, or a
+            // look that could not be built).
+            if (DefenseShotLooks.Ready(DefenseShotLooks.Look)) DefenseShotLooks.AddTemplates(DefenseShotLooks.Look, kinds);
+            else kinds.AddRange(new[] { shotPrefab, shotFlarePrefab, shotImpactPrefab });
             if (monsters) foreach (var named in new[] { "HealPulse", "ShieldCast", "BlockedSpark" })
                 { var cast = DefenseActorView.Effect(named); if (cast) kinds.Add(cast.GetComponent<ParticleSystem>()); }
             foreach (var kind in kinds)

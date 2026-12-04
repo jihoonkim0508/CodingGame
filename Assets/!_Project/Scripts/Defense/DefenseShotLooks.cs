@@ -6,11 +6,12 @@ namespace CodingGame.Defense
     // The ranged robot's shot drawn five ways (원거리 발사 시안, 2026-12-04, the user on a screenshot of the shooter's thin blue laser
     // at a tank: '여기서 총 나가는 효과 조금 더 넣어줘. 근접이 이펙트가 크다보니까 원거리가 잘 안 보이는 거 같아서 더 화려하게 해줘. 여러 개
     // 영상으로 찍어서 시안 보내줘', then '현재 효과가 별로라서 수정하라는 거니까 비슷하게하지 말고 완전 다른 시안이면 더 좋을 거 같아').
-    //   Current: the Stylized Projectile Pack's blue laser (DefenseHitVisuals' shot, flare and impact prefabs), as it was.
+    //   Current: the Stylized Projectile Pack's blue laser (DefenseHitVisuals' shot, flare and impact prefabs), the game's until 2026-12-05.
     //   Plasma: a magenta orb swells at the muzzle, flies with a fat trail and bursts in rings, droplets and violet smoke.
     //   Volley: three amber tracer rounds, a white-gold star flash and a kick of the robot for each, sparks and dust where they land.
     //   Lightning: an aqua bolt crawls zigzagging to the enemy, then the whole bolt strikes with branches and crackles at both ends.
-    //   Railgun: lime rings draw into the muzzle, then a thick straight beam with shockwave rings along it, a hard kick and a burst.
+    //   Railgun (the game's since 2026-12-05, RecommendedLook): lime rings draw into the muzzle, then a thick straight beam with
+    //   shockwave rings along it, a hard kick and a burst.
     // Each new look is built in code from the monster effects' materials (DefenseBattleFx.Find: Kenney's ring, crackle, star and
     // smoke) and textures drawn here; its colours are over 1 so the battle's bloom (threshold 1.2) lights them, alpha-blended so
     // they read on the cream road where added light washes out. The hit still lands with the simulation's own "projectile-hit".
@@ -19,8 +20,10 @@ namespace CodingGame.Defense
     public static class DefenseShotLooks
     {
         public static readonly string[] LookNames = { "현재", "플라즈마 포", "탄환 연사", "번개", "레일건" };
-        // Until the user picks one (ScreenTour.ShotLooks films them all).
-        public const ShotLook RecommendedLook = ShotLook.Current;
+        // The game's shot: the railgun (2026-12-05, the user on the looks' GIFs: '4번 이펙트로 진행해줘 반동 애니메이션까지 다
+        // 적용시켜줘'; was Current, the blue laser). The others stay to pick from (Tools/Develop/원거리 발사 시안 고르기) and
+        // ScreenTour.ShotLooks films them all.
+        public const ShotLook RecommendedLook = ShotLook.Railgun;
         public static ShotLook Look = RecommendedLook;
 
         // The pieces of a look, each a template ParticleSystem that DefenseHitVisuals pools as it pools a prefab:
