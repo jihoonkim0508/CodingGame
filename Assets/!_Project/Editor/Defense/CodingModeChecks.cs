@@ -85,11 +85,20 @@ namespace CodingGame.Defense.Editor
             battle = DevTest.Battle; sim = battle.Simulation; editor = battle.CodeEditor; panel = editor.Panel;
             battle.EditorGrantAll();
             int shooter = Place(RobotRole.Ranged); Place(RobotRole.Melee);
+            yield return PlacementToast(shooter);
             Open(shooter);
             yield return Wait(.5);
             Require(panel.Mode == CodingMode.Block, "the editor opens on the 블록 tab");
             var tabs = panel.transform.GetComponentsInChildren<Button>(true).Where(b => b.name.StartsWith("Tab")).ToList();
             Require(tabs.Count == 3 && tabs.All(t => t.gameObject.activeInHierarchy), "three tabs in the 코딩 작업 공간 header");
+            // 2026-12-04: the def row's name selected reads in a darker blue on the pale header.
+            var nameField = Field<TMP_InputField>(panel, "functionName");
+            nameField.ActivateInputField(); yield return Wait(.2);
+            nameField.selectionAnchorPosition = 0; nameField.selectionFocusPosition = nameField.text.Length; nameField.caretBlinkRate = 0; nameField.ForceLabelUpdate();
+            yield return Wait(.3);
+            Directory.CreateDirectory("Report/2026-12-04");
+            yield return Shot("2026-12-04/파이썬 편집기 - 이름 선택 색");
+            nameField.DeactivateInputField(); UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null); yield return Wait(.2);
 
             // Example table 1-6.
             string start = "enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n";
@@ -496,7 +505,7 @@ namespace CodingGame.Defense.Editor
             {
                 Late();
                 input.textComponent.ForceMeshUpdate(); // the arrow keys read the letters' places
-                input.ProcessEvent(new Event { type = EventType.KeyDown, character = c, keyCode = code });
+                ((CodeInputField)input).Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, character = c, keyCode = code }));
                 // As the field's own key loop goes on (OnUpdateSelected): the label drawn again with the new text.
                 typeof(TMP_InputField).GetField("m_IsTextComponentUpdateRequired", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(input, true);
                 input.ForceLabelUpdate();
@@ -695,7 +704,125 @@ namespace CodingGame.Defense.Editor
             Put(0); Click(shoot); Deselect(); Click(shoot + 1); Click(shoot + 1);
             Require(Chosen() == "shoot", "after a click elsewhere, two clicks on the code still select the word: " + Where());
 
+            // 2026-12-04: a paste goes in as it is even when the keyboard no longer shows Ctrl+V (a ) went missing pasting a
+            // line again and again), and the def header keeps "def" and "():": only its name is typed, select all takes the body.
+            var keyed = (CodeInputField)input;
+            // Ctrl+V as the field gets it, while the keyboard state shows no Ctrl (let go within the frame).
+            void Paste(string text) { Late(); GUIUtility.systemCopyBuffer = text; keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = EventModifiers.Control })); input.ForceLabelUpdate(); Late(); frame.Invoke(panel, null); }
+            void Caret(int at) { input.caretPosition = at; input.textComponent.ForceMeshUpdate(); Late(); }
+            string Robot() => sim.FindRobot(editor.EditingId).Program?.Name;
+            // The tester's case: 32 lines of slash() pasted again and again, at the end and then with the caret inside the lines.
+            string block = string.Concat(Enumerable.Repeat("slash()\n", 32));
+            int Closers() => input.text.Count(c => c == ')');
+            panel.TypePython(head); frame.Invoke(panel, null); Hold();
+            for (int n = 1; n <= 4; n++)
+            {
+                Paste(block);
+                Require(input.text == head + string.Concat(Enumerable.Repeat(block, n)), $"the 32 lines pasted {n} times at the end, every ) kept ({Closers()} of {32 * n})");
+            }
+            string pastedBefore = input.text; int middle = head.Length + block.Length * 2 + "slash()\n".Length * 5;
+            Caret(middle);
+            for (int n = 1; n <= 3; n++)
+            {
+                Paste(block);
+                Require(input.text == pastedBefore.Insert(middle, string.Concat(Enumerable.Repeat(block, n))) && input.caretPosition == middle + block.Length * n,
+                    $"the 32 lines pasted {n} times inside the lines, every ) kept ({Closers()} of {32 * (4 + n)}), caret {input.caretPosition}");
+            }
+            pastedBefore = input.text; int pastedAt = input.caretPosition;
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Paste(block); Hold();
+            Require(input.text == pastedBefore.Insert(pastedAt, block), "and with Ctrl still down as it is pasted: " + Closers() + " of " + 32 * 8);
+            input.caretPosition = input.text.Length; input.textComponent.ForceMeshUpdate(); yield return Wait(.3);
+            yield return Shot("2026-12-04/파이썬 편집기 - slash 반복 붙여넣기");
+            panel.TypePython(head + "slash()\n    slash()\n    wait(1)"); frame.Invoke(panel, null);
+            string body = input.text.Substring(input.text.IndexOf('\n'));
+            Caret(0); Require(input.caretPosition == 4, "the caret cannot go into def: " + Where());
+            Press('\0', KeyCode.Backspace); Press('x'); Press('(');
+            Require(input.text == "def xrobot_1():" + body, "Backspace and ( do nothing in the header, a letter goes into the name: " + Where());
+            Caret(9); keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.A, modifiers = EventModifiers.Control })); Late();
+            Require(Chosen() == body.Substring(1), "Ctrl+A selects the code under the def line: " + Where());
+            Paste("def robot_2():\n    shoot(get_nearest_enemy())\n");
+            Require(input.text.StartsWith("def xrobot_1():\ndef robot_2():\n    shoot("), "a whole robot's code pasted over it leaves the def line as it was: " + Typed());
+            panel.TypePython("def xrobot_1():" + body); Caret(6); Paste("def robot_2():\n    slash()\n");
+            Require(input.text == "def xrobot_1():" + body, "pasted into the name, code does nothing: " + input.text);
+            Caret(4); Click(1); Click(1);
+            Require(!Selected() && input.caretPosition == 4, "a double click on def selects nothing: " + Where());
+            yield return Wait(.6); // not a third click of the double one
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, Mouse(Point(0)), UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler); Late();
+            var over = Mouse(Point(input.text.Length - 2));
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, over, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, over, UnityEngine.EventSystems.ExecuteEvents.dragHandler); Late();
+            UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, over, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+            Require(Selected() && Mathf.Min(input.selectionAnchorPosition, input.selectionFocusPosition) == input.text.IndexOf('\n') + 1, "a drag from def into the code selects the code only: " + Where());
+            Directory.CreateDirectory("Report/2026-12-04");
+            yield return Wait(.3);
+            yield return Shot("2026-12-04/파이썬 편집기 - def 줄은 선택 안 됨");
+            // The name typed away: the error, nothing saved; a name typed again is saved and renames.
+            panel.ReadPython(); string named = panel.FunctionName;
+            Require(named == "xrobot_1" && Robot() == "xrobot_1", "the name typed in the header is saved: " + named + " / " + Robot());
+            panel.TypePython("def ():" + body, 4); panel.ReadPython();
+            Require(panel.SyntaxError != null && panel.SyntaxError.Text.Contains("이름을 써야") && panel.FunctionName == named && Robot() == named,
+                "the name deleted: " + panel.SyntaxError?.Text + ", the robot keeps " + Robot());
+            Press('\0', KeyCode.Backspace); Require(input.text.StartsWith("def ():\n"), "Backspace with no name left keeps def: " + input.text);
+            frame.Invoke(panel, null); input.DeactivateInputField(); // the caret's line band off for the picture
+            yield return Wait(.3);
+            yield return Shot("2026-12-04/파이썬 편집기 - 이름 지우면 오류");
+            input.ActivateInputField(); yield return Wait(.2); Caret(4);
+            Press('r'); panel.ReadPython();
+            Require(panel.SyntaxError == null && panel.FunctionName == "r" && Robot() == "r", "a name typed again is saved: " + panel.FunctionName + " / " + Robot());
+            panel.TypePython(Def("slash()\n")); panel.ReadPython();
+
+            // 2026-12-04: 한글 through the IME, a stand-in for it on the UI module (TMP and the panel read the syllable being put
+            // together from there): it shows where it goes, the quote's closer goes in after it, and each syllable goes in once,
+            // as the next one starts, as the IME ends it, or on a click (which drops the IME's own copy).
+            var module = UnityEngine.EventSystems.EventSystem.current.currentInputModule;
+            var ime = module.gameObject.AddComponent<Ime>(); module.inputOverride = ime;
+            try
+            {
+                string Shown() => System.Text.RegularExpressions.Regex.Replace(coloured.text, "<[^>]*>", "");
+                void Compose(string syllable) { ime.composition = syllable; input.ForceLabelUpdate(); Late(); frame.Invoke(panel, null); }
+                panel.TypePython(head + "print()", head.Length + 6); frame.Invoke(panel, null); Late();
+                keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, character = '"' })); Compose("ㅇ");
+                Require(input.text == head + "print(\"\")" && Shown().Contains("print(\"ㅇ\")"), "the quote's closer after it, ㅇ shown between them: " + Typed() + " / " + Shown());
+                string word = "안녕하세요", jamo = "ㅇㄴㅎㅅㅇ";
+                for (int i = 0; i < word.Length; i++)
+                {
+                    if (i > 0) { ime.composition = jamo[i].ToString(); Press(word[i - 1]); } // the IME ends the last syllable as this one starts
+                    Compose(word[i].ToString());
+                    Require(input.text == head + "print(\"" + word.Substring(0, i) + "\")" && Shown().Contains("(\"" + word.Substring(0, i + 1) + "\")"),
+                        $"{word.Substring(0, i)} in once, {word[i]} shown being put together: " + Typed() + " / " + Shown());
+                }
+                Click(head.Length + 2);
+                Require(input.text == head + "print(\"안녕하세요\")" && ime.composition == "" && Shown().Contains("print(\"안녕하세요\")"), "a click puts 요 in once: " + Typed());
+                input.caretPosition = input.text.Length; input.ForceLabelUpdate(); Late(); frame.Invoke(panel, null); yield return Wait(.3);
+                yield return Shot("2026-12-04/파이썬 편집기 - 한글 입력");
+                // In the def name too: the syllable the IME ends there goes in, though the next one already counts in TMP's place.
+                panel.TypePython(head + "slash()", 11); frame.Invoke(panel, null); Late();
+                Compose("가"); ime.composition = "ㄴ"; Press('가'); Compose("나"); ime.composition = ""; Press('나');
+                Require(input.text == "def robot_1가나():\n    slash()", "한글 in the def name, each once: " + input.text);
+            }
+            finally { module.inputOverride = null; UnityEngine.Object.Destroy(ime); }
+            panel.TypePython(Def("slash()\n")); panel.ReadPython();
+
             input.caretBlinkRate = blink; input.DeactivateInputField(); yield return Wait(.2);
+        }
+        // 2026-12-04: the 설치 불가능 note up when 개발 opens the editor (the HUD hidden under it) is gone when it closes; it stayed lit.
+        static IEnumerator PlacementToast(int robot)
+        {
+            int definition = Enumerable.Range(0, battle.RobotDefinitions.Count).First(i => battle.DefinitionRole(i) == RobotRole.Ranged);
+            var spec = battle.RobotDefinition(definition).stats;
+            const string road = "적 경로에는 탱커만 설치할 수 있습니다.";
+            var spot = Enumerable.Range(0, 4000).Select(i => new Point(sim.Setup.Min.X + 1 + i % 60 * .5f, sim.Setup.Min.Y + 1 + i / 60 * .5f)).First(p => sim.PlacementError(spec, p) == road);
+            var feedback = UnityEngine.Object.FindAnyObjectByType<FeedbackView>(FindObjectsInactive.Include);
+            var toast = Field<CanvasGroup>(feedback, "toast");
+            Require(!battle.PlaceRobot(definition, new Vector3(spot.X, 0, spot.Y)) && toast.alpha > .5f && Field<TMP_Text>(feedback, "toastText").text.Contains(road), "a shooter on the road: the note shows");
+            yield return Wait(.3);
+            editor.Open(robot); // what 개발 does (DefenseBattle.DevelopSelected)
+            yield return Wait(.3);
+            editor.Close();
+            yield return Wait(.3);
+            Require(toast.alpha == 0, "after 개발 and closing the editor the note is gone (alpha " + toast.alpha + ")");
+            Directory.CreateDirectory("Report/2026-12-04");
+            yield return Shot("2026-12-04/설치 안내 - 개발 누른 뒤 사라짐");
         }
         // The pointer at a screen point over the Python tab, as the panel's frame reads the mouse.
         static void HoverAt(Vector2 screen)
@@ -751,6 +878,15 @@ namespace CodingGame.Defense.Editor
                 left >= 10 && right >= 10 && top >= 4 && bottom >= 4 && Mathf.Abs(left - right) <= 4 && Mathf.Abs(top - bottom) <= 3 &&
                 (lines == 0 || (lines == 1 ? count == 1 : count >= lines)) && corners[2].x <= area[2].x + .5f,
                 $"{what}: {r.width:0}x{r.height:0}, {count} line(s), margins L{left:0} R{right:0} T{top:0} B{bottom:0}, inside the workspace ({label.text})");
+        }
+
+        // The IME's syllable being put together, as a check sets it; a mode reset drops it, as TMP counts on the OS's IME doing.
+        sealed class Ime : UnityEngine.EventSystems.BaseInput
+        {
+            public string composition = ""; IMECompositionMode mode;
+            public override string compositionString => composition;
+            public override IMECompositionMode imeCompositionMode { get => mode; set { mode = value; if (value != IMECompositionMode.On) composition = ""; } }
+            public override Vector2 compositionCursorPos { get => default; set { } }
         }
 
         // The Game view's own frame at 1920x1080 (ScreenCapture, as ScreenTour takes its shots), so the robot preview keeps the

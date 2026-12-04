@@ -54,6 +54,7 @@ namespace CodingGame.BlockCoding
                 if (!Def(parser.row))
                     throw new PythonSyntaxError(header.number, header.indent == 0 ? "def 밖에 쓴 줄이에요. def 안에 쓰려면 들여써 주세요." : "들여쓰기가 맞지 않아요. 위의 어느 줄과도 칸이 맞지 않아요.");
                 var def = Header.Match(header.text);
+                if (!def.Success && Regex.IsMatch(header.text, @"^def\s*\(\s*\)\s*:$")) throw new PythonSyntaxError(header.number, "def 뒤에 함수 이름을 써야 해요.");
                 if (!def.Success) throw new PythonSyntaxError(header.number, "def 줄은 def 이름(): 모양으로 써요. 예: def robot_1():");
                 parser.row++;
                 var body = new List<CodeBlock>();

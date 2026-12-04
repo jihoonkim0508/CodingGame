@@ -310,7 +310,7 @@ namespace CodingGame.BlockCoding
         }
         public void ShowMessage(string text) => status.text = text;
         // The team board's def row reads team_board and cannot be renamed.
-        public void SetNameEditable(bool editable) { Initialize(); functionName.interactable = editable; }
+        public void SetNameEditable(bool editable) { Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable; }
         internal void FillNewLoop(CommandBlockView block)
         {
             // A new function card takes the first free name: func_1, func_2 ...
@@ -1104,13 +1104,16 @@ namespace CodingGame.BlockCoding
         {
             if (!pythonInput) return;
             string text = pythonInput.text;
-            coloured.text = PythonTreeParser.Colorize(text);
+            // The IME's syllable being put together (한글 조합 중) is outside text, drawn only on the field's own clear letters: the
+            // copy shows it where the field does, or it stayed unseen until committed.
+            paintedComposition = pythonInput is CodeInputField code ? code.Composition : "";
+            coloured.text = PythonTreeParser.Colorize(paintedComposition.Length > 0 ? text.Insert(Mathf.Clamp(((CodeInputField)pythonInput).CompositionStart, 0, text.Length), paintedComposition) : text);
             int count = text.Count(c => c == '\n') + 1;
             lineNumbers.text = string.Join("\n", Enumerable.Range(1, count));
             PlaceCurrentLine();
             PlaceGutterMarks();
         }
-        int paintedCaret = -1;
+        int paintedCaret = -1; string paintedComposition = "";
         void PlaceCurrentLine()
         {
             var field = pythonInput.textComponent;
@@ -1298,8 +1301,15 @@ namespace CodingGame.BlockCoding
         // still down), so a command is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
         char ValidatePython(string text, int index, char c)
         {
+            // The def header's "def" and "():" take no key, its name only a name's letters (CodeInputField keeps the rest).
+            var code = pythonInput as CodeInputField;
+            // TMP counts a syllable already being put together (the next one, as the IME commits this one) in the index: off it.
+            if (code) index = Math.Max(0, index - code.Composition.Length);
+            if (code && !CodeTyping.HeaderAccepts(text, code.NameLocked, index, c)) return '\0';
             var keys = UnityEngine.InputSystem.Keyboard.current;
-            if (keys == null) return c;
+            // A paste goes in as it is, whatever the keyboard says by then (Ctrl let go in the frame of the V, a slow frame:
+            // the typing rules took its brackets, and a ) went missing).
+            if (keys == null || code && code.Pasting) return c;
             bool tab = c == '\t' && Down(keys.tabKey), enter = c == '\n' && (Down(keys.enterKey) || Down(keys.numpadEnterKey));
             if (c == '\t' && Down(keys.tabKey) && keys.shiftKey.isPressed) { outdentAsked |= Time.frameCount - outdentFrame > 1; return '\0'; } // Shift+Tab (done in Update)
             if (c == ' ' && keys.ctrlKey.isPressed && Down(keys.spaceKey)) { RefreshCompletion(true); return '\0'; }
@@ -1362,7 +1372,9 @@ namespace CodingGame.BlockCoding
             var items = CodeCompletion.Candidates(text, caret, IsAvailable, out completionStart);
             bool member = completionStart > 0 && text[completionStart - 1] == '.';
             // From the first letter typed, as VS Code lists them (it was two: "s" alone showed nothing, 2026-12-02).
-            completion = forced || member || caret > completionStart ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
+            // None in the def header: a name taken from the list would bring its brackets into it.
+            bool header = pythonInput is CodeInputField code && CodeTyping.Header(text, code.NameLocked, out _, out _, out int body) && caret < body;
+            completion = !header && (forced || member || caret > completionStart) ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
             completionIndex = 0;
             HintText = CodeCompletion.Hint(text, caret);
             DrawCompletion();
@@ -1618,10 +1630,11 @@ namespace CodingGame.BlockCoding
             if (Mode != CodingMode.Python || !pythonInput || !pythonInput.gameObject.activeInHierarchy) return;
             // TMP makes its caret (selection too) the text area's first child, under the text's opaque current-line band: last, it shows.
             if (!pythonCaret && (pythonCaret = pythonInput.textViewport.GetComponentInChildren<TMP_SelectionCaret>(true))) pythonCaret.transform.SetAsLastSibling();
+            if (pythonInput is CodeInputField ime && ime.Composition != paintedComposition) PaintPython();
             if (pending is (int delete, string insert, int advance))
             {
                 pending = null;
-                int caret = pythonInput.caretPosition;
+                int caret = pythonInput.caretPosition - (pythonInput is CodeInputField composing ? composing.Composition.Length : 0); // the caret before a syllable being put together
                 pythonInput.text = pythonInput.text.Remove(caret, Mathf.Min(delete, pythonInput.text.Length - caret)).Insert(caret, insert);
                 pythonInput.caretPosition = pythonInput.selectionAnchorPosition = caret + advance;
                 if (insert.Length == 1 && advance == 0) autoClosed.Add(caret); // a closer put in after the caret
