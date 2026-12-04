@@ -40,7 +40,7 @@ namespace CodingGame.Defense
     // 준 UI 배치 확인해서 수정해줘').
     //   Current: all of the above, as 12-03.
     //   Navy (남색 HUD): the HUD's own navy panel, rounded, a thin pale-blue rim, no glow; a round portrait in a coral ring
-    //     inside it; a small coral BOSS chip; a rounded bar with three quarter marks. 640x76, its top 168 as Current's.
+    //     inside it; a small coral BOSS chip; a rounded bar with three quarter marks. 640x76, its top where Current's is.
     //   Paper (종이 카드): the cream sticker card of the game's windows; the portrait a tilted sticker hanging off its left;
     //     BOSS a coral tape on its top edge; the name and the count in ink; an ink bar split in ten by cream lines.
     //   Editor (코드 창): a dark code editor window: a title bar with three dots, boss.py and a BOSS chip; the name as a line
@@ -75,7 +75,10 @@ namespace CodingGame.Defense
         static DefenseBossBar current;
 
         // Layout in the canvas's units (1920x1080): the portrait's frame is the full height, the plate behind it shorter.
-        const float Width = 680, Height = 80, Top = 168; // Top: down from the screen's top, 8 (its gap) under the goal bar (64 at -128)
+        // Top: its home, down from the screen's top: the row of pause, speed and 웨이브 재시작's (WaveUI's CombatControls, under the
+        // header; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'; was 168, 8 under the open goal bar).
+        // The open goal bar pushes it down 8 under itself as it does the row (KeepBelowGoal: to 168 under a one-line goal).
+        const float Width = 680, Height = 80, Top = 106;
         const float PlateHeight = 60, PlateLeft = 44, Inside = 48, Right = 16, RowTop = 6, Row = 24, BarBottom = 7, BarHeight = 20;
         const float TagWidth = 58, NameMax = 300;
         const float Cut = 12, Corner = 14, GlowSpread = 16, BracketPad = 8; // Cut: off each corner, as the goal panel's
@@ -1082,11 +1085,15 @@ namespace CodingGame.Defense
             dropRect.localScale = Vector3.one * (1 + .5f * (1 - Mathf.Clamp01(rest / .14f)));
         }
 
-        // Under the goal bar, which grows down when a long goal wraps (TargetController.Drop, as the next-wave panel keeps below it).
+        // Under the goal bar where it reaches over the plate, as the row of pause, speed and 웨이브 재시작 keeps (TargetController.Drop
+        // with onlyUnder, as WaveController asks for the row; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'):
+        // the open bar (as wide as the header) pushes it down, more when a long goal wraps; folded to its left end, or hidden,
+        // it lets the plate up to its home, at once as the row. Kept while the plate waits too (was: only while it showed), so
+        // WaveController.BelowBoss lays the row beside where the plate will drop in.
         void KeepBelowGoal()
         {
-            if (!goal || !root.gameObject.activeSelf) return;
-            float drop = Mathf.Round(goal.Drop(keptBelow, lowered)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
+            if (!goal) return;
+            float drop = Mathf.Round(goal.Drop(keptBelow, lowered, true)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
             if (drop == lowered) return;
             lowered = drop; holder.anchoredPosition = home + Vector2.down * drop;
         }
