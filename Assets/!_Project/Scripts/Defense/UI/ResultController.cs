@@ -94,7 +94,7 @@ namespace CodingGame.Defense
                     else text = battle.RoleName(group.Key) + "   x" + group.Count() + "\n" + text;
                 }
             view.ShowTexts(title, text);
-            view.ShowBlocks(blocks, robots);
+            view.ShowBlocks(blocks, robots, kind => sim.Available(kind) > 0); // owned already: no NEW badge (시안4)
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
             view.ShowTip(OneLine(DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot)).headline));
             // Beside the card (2026-12-03, '다른창'): a stage clear's record and kills; a defeat's kills only; a wave's reward none.

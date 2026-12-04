@@ -81,7 +81,7 @@ namespace CodingGame.Defense.Editor
                 Canvas.ForceUpdateCanvases();
                 var found = new List<string>();
                 var list = Named("Reward blocks");
-                var copies = list ? list.Cast<Transform>().Select(t => (RectTransform)t).Where(t => t.gameObject.activeSelf && t.name != "Count").ToList() : new List<RectTransform>();
+                var copies = RewardPictures(list);
                 for (int i = 0; i < copies.Count; i++)
                 {
                     var copy = copies[i];
@@ -89,8 +89,9 @@ namespace CodingGame.Defense.Editor
                     var block = copy.GetComponentInChildren<CommandBlockView>();
                     if (block)
                     {
-                        if (Mathf.Abs(copy.rect.width - block.preferredWidth) > 1 || Mathf.Abs(copy.rect.height - block.preferredHeight) > 1)
-                            found.Add($"{copy.name} drawn {copy.rect.size}, its block is {block.preferredWidth:0}x{block.preferredHeight:0}");
+                        var picture = (RectTransform)block.transform.parent; // the copy itself in 시안0, the picture in its slot in the other looks
+                        if (Mathf.Abs(picture.rect.width - block.preferredWidth) > 1 || Mathf.Abs(picture.rect.height - block.preferredHeight) > 1)
+                            found.Add($"{copy.name} drawn {picture.rect.size}, its block is {block.preferredWidth:0}x{block.preferredHeight:0}");
                         var outer = World(block.Rect); var header = block.Rect.Find("Header");
                         if (header) foreach (RectTransform part in header)
                             if (part.gameObject.activeInHierarchy && !Inside(World(part), outer)) found.Add($"{copy.name}: {part.name} out of its block");
@@ -106,13 +107,23 @@ namespace CodingGame.Defense.Editor
                 }
                 if (!hidden) found.Add("the empty result before it did not hide the list (the case this checks)");
                 problems += found.Count;
-                Debug.Log($"[RewardBlocks] {lesson.stage}-{lesson.wave} {string.Join(", ", copies.Select(c => $"{c.name.Replace(" (preview)", "").Replace(" (copy)", "")} {c.rect.width:0}x{c.rect.height:0}"))}: " +
+                Debug.Log($"[RewardBlocks] {lesson.stage}-{lesson.wave} {string.Join(", ", copies.Select(c => $"{PictureName(c)} {c.rect.width:0}x{c.rect.height:0}"))}: " +
                     (found.Count == 0 ? "ok" : string.Join("; ", found)));
                 yield return Shot($"{lesson.stage}-{lesson.wave}");
             }
             Debug.Log($"[RewardBlocks] {(problems == 0 ? "all waves ok" : problems + " problems")}");
             if (problems > 0) failed = true;
             ShaderUtil.allowAsyncCompilation = async;
+        }
+        // The reward window's pictures as laid out: 시안0's block and card copies (not their counts), the other looks' slots (not
+        // 시안2's headings), shown ones only.
+        static List<RectTransform> RewardPictures(RectTransform list) => list ? list.Cast<Transform>().Select(t => (RectTransform)t)
+            .Where(t => t.gameObject.activeSelf && t.name != "Count" && t.name != "Heading").ToList() : new List<RectTransform>();
+        // A picture's name: the copy's (in a slot, the copy inside it), without "(preview)" or "(copy)".
+        static string PictureName(RectTransform picture)
+        {
+            var copy = picture.name == "Reward slot" ? picture.Cast<Transform>().FirstOrDefault(t => t.name.EndsWith(" (preview)") || t.name.EndsWith(" (copy)")) ?? picture : picture;
+            return copy.name.Replace(" (preview)", "").Replace(" (copy)", "");
         }
         static readonly Vector3[] worldCorners = new Vector3[4];
         static Rect World(RectTransform r) { r.GetWorldCorners(worldCorners); return Rect.MinMaxRect(worldCorners[0].x, worldCorners[0].y, worldCorners[2].x, worldCorners[2].y); }
