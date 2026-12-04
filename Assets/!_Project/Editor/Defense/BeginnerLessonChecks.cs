@@ -697,6 +697,7 @@ namespace CodingGame.Defense.Editor
             if (!naive && !Expert && wave == "4-5")
                 Require(sim.Board.Source.Trim() == plan.Board && TutorialWatcher.Matches(TutorialWatcher.Robot(sim, TutorialKeys.FirstOf(RobotRole.Tank))?.Program, plan.Tank),
                     "4-5's lesson did not leave the team board or the tank as taught: " + sim.Board.Source);
+            if (battle.Stage == 2) { StandAt(battle, RobotRole.Melee, StageTwoMelee); StandAt(battle, RobotRole.Ranged, StageTwoRanged); }
             if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
             // Each robot's function is robot_<its place on the map> (by Id, from 1), as the wave table shows it; renamed in that
             // order, a name is only ever held before by a robot later in the order, which is renamed after it.
@@ -726,6 +727,22 @@ namespace CodingGame.Defense.Editor
             Require(sim.Phase == BattlePhase.Running, wave + " did not start: " + sim.StartError());
             Log((naive ? "NAIVE " : "START ") + wave + " core=" + sim.BaseHealth + " kills=" + sim.Kills + " leaks=" + sim.Leaks + " coins=" + sim.Coins + " robots=" +
                 string.Join(",", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + (r.Program == null || r.Program.IsEmpty ? ":-" : ""))));
+        }
+
+        // Stage 2's first warrior and shooter stand inside the road's U-bend by the keyboard, the warrior above the shooter
+        // (the user's spots, 2026-12-04); 2-1's lesson stands them by the road, the runner moves them before the battle.
+        static readonly System.Numerics.Vector2 StageTwoMelee = new System.Numerics.Vector2(-4.84f, 2.89f), StageTwoRanged = new System.Numerics.Vector2(-3.56f, -.29f);
+        static void StandAt(DefenseBattle battle, RobotRole role, System.Numerics.Vector2 spot)
+        {
+            var sim = battle.Simulation; var bot = sim.Robots.Where(r => r.Spec.role == role).OrderBy(r => r.Id).FirstOrDefault();
+            if (bot == null || System.Numerics.Vector2.Distance(bot.Position, spot) < .01f) return;
+            // The spot itself, else the nearest point it may stand on (rings .05 apart).
+            var at = Enumerable.Range(0, 60).SelectMany(ring => Enumerable.Range(0, Math.Max(1, ring * 8)).Select(k =>
+                    spot + ring * .05f * new System.Numerics.Vector2(Mathf.Cos(k * Mathf.PI * 2 / Math.Max(1, ring * 8)), Mathf.Sin(k * Mathf.PI * 2 / Math.Max(1, ring * 8)))))
+                .Cast<System.Numerics.Vector2?>().FirstOrDefault(p => sim.MoveError(bot.Id, p.Value) == null);
+            Require(at != null, "Stage 2's " + role + " robot has no spot near " + spot);
+            if (System.Numerics.Vector2.Distance(at.Value, spot) > .001f) Log("MOVE " + role + " " + spot + " refused, nearest " + at.Value);
+            Require(sim.MoveRobot(bot.Id, at.Value, out string error), "Stage 2's " + role + " robot did not move: " + error);
         }
 
         static void FreePlayFour(DefenseBattle battle)

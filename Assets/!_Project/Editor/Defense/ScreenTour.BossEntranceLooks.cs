@@ -15,12 +15,19 @@ namespace CodingGame.Defense.Editor
     // until every minion is out and at most one is left, then at 1x from there: the last minion falls (finished off after
     // Lead seconds if it is still up) and the boss comes; the frames run on until Tail after the battle lets go, the camera
     // back by then. Capture~/boss_gifs.py makes the GIFs. Needs the Game view (the windowed Editor), which the tour sets to
-    // 1920x1080 as the other tours do; it leaves Play by itself and puts the look back. About three minutes.
+    // 1920x1080 as the other tours do; it leaves Play by itself and puts the look back. About three and a half minutes (six
+    // looks since 시안5 가운데 띠, the default, came: 2026-12-04, '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무
+    // 하이앵글이야'). RunDefault films only the default (RecommendedLook) on 1-5 and stage 2, about a minute; the other looks'
+    // folders are left as they were. Since stage 2's shot turns as 1-5's (2026-12-04, '2스테이지 보스도 1스테이지 보스처럼 카메라
+    // 회전 다시 하도록 해줘') both log the same turn, pitch and side of the road (-75°, 28°, 15°); 2-7 its hidden share.
     //   unity command eval_file: CodingGame.Defense.Editor.BossEntranceLooks.Run();
+    //   unity command eval_file: CodingGame.Defense.Editor.BossEntranceLooks.RunDefault();
     public static class BossEntranceLooks
     {
         [MenuItem("Tools/Develop/보스 출현 시안 촬영")]
         public static void Run() => ScreenTour.RunBossEntranceLooks();
+        [MenuItem("Tools/Develop/보스 출현 기본 촬영")]
+        public static void RunDefault() => ScreenTour.RunBossEntranceLooks(true);
     }
 
     public static partial class ScreenTour
@@ -28,7 +35,7 @@ namespace CodingGame.Defense.Editor
         const string BossLooksFolder = "시안/2026-12-04/보스 출현/frames";
         const double BossLead = 2.5, BossTail = .8;
 
-        public static void RunBossEntranceLooks()
+        public static void RunBossEntranceLooks(bool onlyDefault = false)
         {
             var was = DefenseBossWarning.Look;
             // The look is a static: put back once Play is over, however the tour ended.
@@ -39,15 +46,16 @@ namespace CodingGame.Defense.Editor
             }
             EditorApplication.playModeStateChanged += PutBack;
             DefenseSelectionCamera.InputLocked = true; // the tour's end lets go of it
-            Start(BossLooksFolder, BossLooks());
+            Start(BossLooksFolder, BossLooks(onlyDefault));
         }
 
         static string LookFolder(BossEntranceLook look) => $"시안{(int)look}_{DefenseBossWarning.LookNames[(int)look]}";
 
-        static IEnumerator BossLooks()
+        static IEnumerator BossLooks(bool onlyDefault)
         {
             foreach (BossEntranceLook look in System.Enum.GetValues(typeof(BossEntranceLook)))
-                yield return FilmBossLook(look, 1, 5, Path.Combine(BossLooksFolder, LookFolder(look)));
+                if (!onlyDefault || look == DefenseBossWarning.RecommendedLook)
+                    yield return FilmBossLook(look, 1, 5, Path.Combine(BossLooksFolder, LookFolder(look)));
             var best = DefenseBossWarning.RecommendedLook;
             yield return FilmBossLook(best, 2, 0, Path.Combine(BossLooksFolder, "2스테이지_" + LookFolder(best)));
         }
@@ -110,7 +118,19 @@ namespace CodingGame.Defense.Editor
             yield return Until(() => GameClock.Now >= began + DefenseBossWarning.Seconds + BossTail, 15);
             var saved = PlayRecorder.Stop();
             File.WriteAllText(Path.Combine(into, "entrance.txt"), began.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture) + "\n");
-            Debug.Log($"[BossEntranceLooks] {name}{(replay ? " (replayed)" : "")}: the entrance from frame {before}, camera {DefenseSelectionCamera.FramedBoss} — {saved}");
+            // How the shot looked at the boss too (2026-12-04, after 2-7's capture, '보스 등장 애니메이션 너무 하이앵글이야 4번째
+            // 사진처럼 각도를 바꿔줘'): the turn from the player's heading, the rise and the pitch, the share of the boss props hide.
+            // And (the same day, '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘') where the camera stands from the
+            // boss's road, so 1-5 and stage 2 compare from their own gates (both 15° expected), and whether the props over it
+            // leave the body's middle in view (none clear on 2-7: the coral pillar over the south arm, a mug before a foot).
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            float road = DefenseSelectionCamera.FramedRoad;
+            string way = string.Format(c, "turn {0:0}°, rise {1:0}° (pitch {2:0}°), {3}hidden {4:0.000}{5}", DefenseSelectionCamera.FramedTurn,
+                DefenseSelectionCamera.FramedRise, DefenseSelectionCamera.FramedPitch, float.IsNaN(road) ? "" : string.Format(c, "{0:0}° round from its road, ", road),
+                DefenseSelectionCamera.FramedHidden,
+                DefenseSelectionCamera.FramedClear ? "" : DefenseSelectionCamera.FramedBody ? " (no clear way; the least blocked, some of the body's middle hidden)" :
+                " (not clear; the body's middle in view, props over its sides or feet)");
+            Debug.Log($"[BossEntranceLooks] {name}{(replay ? " (replayed)" : "")}: the entrance from frame {before}, camera {DefenseSelectionCamera.FramedBoss}, {way} — {saved}");
         }
     }
 }

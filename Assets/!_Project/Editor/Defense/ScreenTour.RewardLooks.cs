@@ -73,10 +73,17 @@ namespace CodingGame.Defense.Editor
                     if (DevTest.Sim.Phase == BattlePhase.Reward) DevTest.Battle.ClaimRewards();
                 }
                 else yield return WonWave(stage, wave);
+                // 이 웨이브 다시하기 only after a wave that cost the core health (2026-12-04, '보상창에서 이 웨이브 다시하기는 코어가
+                // 깎였을때만 나오게 해줘'), and WonWave's core takes none: (d)'s core one lower than it began, put back after its
+                // pictures so (e)'s stars are a whole core's. Every other case shows the claim alone.
+                int core = DevTest.Sim.BaseHealth;
+                bool hurt = id.StartsWith("d");
+                if (hurt) SetCore(core - 1);
                 yield return Seconds(3.5); // the banner, the fade, the pops and the stars' spin all done
                 var sim = DevTest.Sim;
                 Debug.Log($"[RewardLooks] {label}: {sim.Phase}, rewards {sim.PendingDrops.Count} blocks + {sim.PendingRobots.Count} robots, " +
-                    $"stars {sim.StageStars}, can replay {DevTest.Battle.CanReplayWave}");
+                    $"stars {sim.StageStars}, core {sim.BaseHealth}, can replay {DevTest.Battle.CanReplayWave}");
+                if (DevTest.Battle.CanReplayWave != hurt) { problems++; Debug.LogWarning($"[RewardLooks] {label}: can replay {DevTest.Battle.CanReplayWave}, expected {hurt}"); }
                 for (int l = 0; l < LookNames.Length; l++)
                 {
                     var (look, name) = LookNames[l];
@@ -115,6 +122,7 @@ namespace CodingGame.Defense.Editor
                         (found.Count == 0 ? "ok" : "PROBLEMS " + string.Join("; ", found)));
                     if (!crop) problems++;
                 }
+                if (hurt) SetCore(core);
             }
             yield return Overview(crops, Path.Combine(RewardLooksFolder, "한눈에.png"));
             foreach (var crop in crops) if (crop) Object.DestroyImmediate(crop);
@@ -144,6 +152,8 @@ namespace CodingGame.Defense.Editor
                 Debug.LogWarning($"[RewardLooks] {stage}-{wave} ended {DevTest.Sim.Phase} (try {attempt + 1}); again with every robot");
             }
         }
+        // The core's health set by hand (its setter is private, as ScreenTour's stage-clear clip mends it).
+        static void SetCore(int health) => typeof(DefenseSimulation).GetProperty(nameof(DefenseSimulation.BaseHealth)).SetValue(DevTest.Sim, health);
 
         // The result as drawn: the card's and window's sizes, the paddings round the rewards (from the window's frame), the
         // bottom bar's buttons, where the tutorial focus ends under the rewards, and the blocks' brightness; and what is wrong:

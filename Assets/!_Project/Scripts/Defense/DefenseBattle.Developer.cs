@@ -223,7 +223,7 @@ namespace CodingGame.Defense
                 selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n사거리 {bot.Range:0.00}    피해 {bot.Damage:0.##}\n공격 간격 {bot.Interval:0.00}s\n\n{ActionName(bot.Action)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
             }
             else if (palette >= 0) selectionText.text = robots[palette].displayName + "\n\n자유 배치 중\n초록: 설치 가능\n빨강: 설치 불가\n\n로봇: 경로 밖\n\n클릭 설치 / 우클릭 취소";
-            else selectionText.text = "로봇 클릭: 코드 편집\nSPACE 시작 / 정지";
+            else selectionText.text = "로봇 클릭: 코드 편집\nSPACE 일시정지 / 재개"; // Space no longer starts the battle (2026-12-04)
             resultPanel.SetActive(ended);
             if (ended)
             {

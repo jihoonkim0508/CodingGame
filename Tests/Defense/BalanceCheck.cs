@@ -19,7 +19,7 @@ using CodingGame.Defense.Editor;
 //           taught (what ignoring the lesson costs)
 // A boss wave's cell adds b: how far along the road the boss got (its margin; the boss at the core is a loss).
 // Checks: every 학습 wave clears on its taught code without a level-up (at most 1 through) and is clearly worse on the code
-// before it (3 more through, or lost; 2-5 and 4-7 open), every wave clears with level-ups (+level), and the taught code clears
+// before it (3 more through, or lost; 2-5, 3-1, 3-3, 4-5 and 4-7 open), every wave clears with level-ups (+level), and the taught code clears
 // every stage without a level-up (the lesson runner never levels up: the bosses are its tight end, b near 80%).
 // Tuning: BALANCE_REPORT (the table, no checks), BALANCE_STAGE=n, BALANCE_DETAIL (damage by role), BALANCE_TRACE=S-W (falls and
 // leaks; BALANCE_SHOTS adds shots and holds).
@@ -84,7 +84,12 @@ static class BalanceCheck
             healerHealth = 1, healerSpeed = 1, queueHealth = 1, stackHealth = 1, queueSpeed = 1, stackSpeed = 1, waveMultipliers = new[] { 1f } };
 
         var lessonWaves = new HashSet<(int, int)> { (2, 1), (2, 3), (2, 5), (3, 1), (3, 3), (3, 5), (4, 1), (4, 3), (4, 5), (4, 7) };
-        var Unfelt = new HashSet<(int, int)> { (2, 5), (4, 7) };
+        // (4, 5): the team board's jobs lesson, replaced by the library lessons being built (2026-12-04): kept clearing, not tuned.
+        // (3, 1) and (3, 3) since the anti-tank shooter (16 dmg / 2.4 s, 2026-12-04): at most 2 more through on the code before,
+        // whatever the wave numbers (random searches over count, interval, health and speed found no 3). 3-1's break only
+        // frees a shooter whose enemy walked out of range, and on this field every such enemy walks back into another
+        // shooter's range by the tank; 3-3's shooters on tanks only lose to the melee robots' share of the normal enemies.
+        var Unfelt = new HashSet<(int, int)> { (2, 5), (3, 1), (3, 3), (4, 5), (4, 7) };
 
         // One stage played through; a line per wave: leaks/enemies, the core, seconds. Stops at a defeat.
         // beforeAt: the wave fought on the code before it (the run ends after it); 0 for none. hints: every robot on its

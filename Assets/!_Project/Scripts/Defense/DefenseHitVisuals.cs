@@ -12,7 +12,8 @@ namespace CodingGame.Defense
         [SerializeField] DefenseRangeRing hitRangePrefab;
         [SerializeField, Min(.01f)] float lifetime = 1.5f;
         // Ranged attack (2026-12-04, Defense/Effects copies): Laser_Blue_Medium's flare at the muzzle and shot flying to the target,
-        // Super Anime FX's Hit_Pierce where it lands.
+        // the same pack's Laser_Blue_Big_Impact where it lands, its burst turned towards the camera (ShotImpact; 2026-12-04,
+        // '원거리 타격 이펙트 적용이 아직 안 됐어 확인하고 적용해', in place of Super Anime FX's Hit_Pierce that hardly showed).
         [SerializeField] ParticleSystem shotPrefab, shotFlarePrefab, shotImpactPrefab;
         // An enemy's fall (Defense/Effects/EnemyDeath, Stylized Projectile Pack's Bullet_BlazingRed_Big_Impact); none: only DefenseBattleFx's burst.
         [SerializeField] ParticleSystem deathPrefab;

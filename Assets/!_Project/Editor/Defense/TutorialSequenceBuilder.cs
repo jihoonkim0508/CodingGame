@@ -330,7 +330,7 @@ namespace CodingGame.Defense.Editor
             steps.Add(L(wave + ".B0" + (2 + after), Claim));
             return steps;
         }
-        // 2-2, 2-4 (a second shooter to code alone), 2-6 (the tank, given: it holds the road without code), 2-7 the boss.
+        // 2-2 (a second shooter, given by 2-1, to code alone with 2-1's code), 2-4 (2-3's condition), 2-6 (the tank, given: it holds the road without code), 2-7 the boss.
         static List<S> TwoTwo() => Free("2-2", Code21, 4);
         static List<S> TwoFour() => Free("2-4", Code23, 4);
         static List<S> TwoSix() => Free("2-6", Code25, 4, 1);
@@ -679,9 +679,9 @@ namespace CodingGame.Defense.Editor
             Topic(1, 4, "반복 자유 플레이", "새 근접 로봇과 반복문으로 몰려오는 적 막기");
             Topic(1, 5, "반복 보스 실습", "반복문으로 작은 적을 모두 막고 보스 쓰러뜨리기");
             Topic(2, 1, "변수: 찾은 적을 상자에 담기(원거리)", "찾은 적을 변수에 담아 원거리 로봇으로 공격하기");
-            Topic(2, 2, "변수 자유 플레이", "2-1에서 만든 코드로 원거리 로봇과 근접 로봇이 함께 막기 · 빠른 적 첫 등장");
+            Topic(2, 2, "자유: 두 번째 원거리 로봇", "새 원거리 로봇을 배치하고 2-1에서 만든 코드를 혼자 넣어 막기 · 빠른 적 첫 등장");
             Topic(2, 3, "조건문: 벨 때 고르기(근접 로봇)", "적이 공격 범위에 들어왔을 때만 베는 조건문으로 막기");
-            Topic(2, 4, "자유: 두 번째 원거리 로봇", "새 원거리 로봇에 혼자 코드를 짜 넣고, 빠른 적까지 모두 막기");
+            Topic(2, 4, "조건 자유 플레이", "2-3에서 배운 조건문으로 빠른 적까지 모두 막기");
             Topic(2, 5, "is_dead(): 한 적을 끝까지", "while not enemy.is_dead():로 고른 적을 쓰러질 때까지 쏘기");
             Topic(2, 6, "자유: 탱커 로봇 길막기", "탱커 로봇을 길 위에 세워 적을 몸으로 막고, 다른 로봇으로 처치하기");
             Topic(2, 7, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");

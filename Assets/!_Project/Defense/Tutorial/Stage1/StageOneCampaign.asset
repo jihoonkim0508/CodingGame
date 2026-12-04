@@ -167,7 +167,9 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards: []
-      rewardRobots: []
+      rewardRobots:
+      - role: 1
+        count: 1
       startCoins: 100
       coinsPerKill: 5
       hintMelee: "while True:\n    slash()"
@@ -177,10 +179,10 @@ MonoBehaviour:
       - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
     - stage: 2
       wave: 2
-      topic: "\uBCC0\uC218 \uC790\uC720 \uD50C\uB808\uC774"
-      goal: "2-1\uC5D0\uC11C \uB9CC\uB4E0 \uCF54\uB4DC\uB85C \uC6D0\uAC70\uB9AC \uB85C\uBD07\uACFC
-        \uADFC\uC811 \uB85C\uBD07\uC774 \uD568\uAED8 \uB9C9\uAE30 \xB7 \uBE60\uB978
-        \uC801 \uCCAB \uB4F1\uC7A5"
+      topic: "\uC790\uC720: \uB450 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC \uB85C\uBD07"
+      goal: "\uC0C8 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC744 \uBC30\uCE58\uD558\uACE0
+        2-1\uC5D0\uC11C \uB9CC\uB4E0 \uCF54\uB4DC\uB97C \uD63C\uC790 \uB123\uC5B4
+        \uB9C9\uAE30 \xB7 \uBE60\uB978 \uC801 \uCCAB \uB4F1\uC7A5"
       robots: []
       blocks: []
       rewards:
@@ -200,6 +202,7 @@ MonoBehaviour:
       hintBoard: 
       hintRanged:
       - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
     - stage: 2
       wave: 3
       topic: "\uC870\uAC74\uBB38: \uBCA8 \uB54C \uACE0\uB974\uAE30(\uADFC\uC811 \uB85C\uBD07)"
@@ -208,9 +211,7 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards: []
-      rewardRobots:
-      - role: 1
-        count: 1
+      rewardRobots: []
       startCoins: -1
       coinsPerKill: 5
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
@@ -219,11 +220,12 @@ MonoBehaviour:
       hintBoard: 
       hintRanged:
       - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
     - stage: 2
       wave: 4
-      topic: "\uC790\uC720: \uB450 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC \uB85C\uBD07"
-      goal: "\uC0C8 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC5D0 \uD63C\uC790 \uCF54\uB4DC\uB97C
-        \uC9DC \uB123\uACE0, \uBE60\uB978 \uC801\uAE4C\uC9C0 \uBAA8\uB450 \uB9C9\uAE30"
+      topic: "\uC870\uAC74 \uC790\uC720 \uD50C\uB808\uC774"
+      goal: "2-3\uC5D0\uC11C \uBC30\uC6B4 \uC870\uAC74\uBB38\uC73C\uB85C \uBE60\uB978
+        \uC801\uAE4C\uC9C0 \uBAA8\uB450 \uB9C9\uAE30"
       robots: []
       blocks: []
       rewards:
@@ -919,20 +921,20 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 6
+        count: 8
         delay: 0
-        interval: 2
-        healthOverride: 18
-        speedOverride: 2
+        interval: 1.5
+        healthOverride: 25
+        speedOverride: 2.2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
         route: 0
-        count: 2
+        count: 3
         delay: 4
         interval: 3
-        healthOverride: 27
-        speedOverride: 1.8
+        healthOverride: 50
+        speedOverride: 1.5
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -969,7 +971,7 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 3.5
-        healthOverride: 18.59
+        healthOverride: 60
         speedOverride: 6.22
         leakDamageOverride: 0
         boss: 0
@@ -1081,10 +1083,10 @@ MonoBehaviour:
       - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
         route: 0
         count: 2
-        delay: 6
+        delay: 4
         interval: 3
         healthOverride: 200
-        speedOverride: 4
+        speedOverride: 3
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1130,7 +1132,7 @@ MonoBehaviour:
         count: 6
         delay: 8
         interval: 2
-        healthOverride: 150
+        healthOverride: 170
         speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
@@ -1139,7 +1141,7 @@ MonoBehaviour:
         count: 3
         delay: 10
         interval: 1.5
-        healthOverride: 100
+        healthOverride: 60
         speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
@@ -1165,20 +1167,20 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: 2a361fd7eee298e40970fabcc826582e, type: 2}
         route: 0
-        count: 2
+        count: 3
         delay: 0
-        interval: 1
-        healthOverride: 120
-        speedOverride: 1.2
+        interval: 0.46
+        healthOverride: 141
+        speedOverride: 1.51
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 10
+        count: 9
         delay: 24
-        interval: 1.6
-        healthOverride: 80
-        speedOverride: 1.9
+        interval: 0.89
+        healthOverride: 61
+        speedOverride: 2.15
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1259,29 +1261,29 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 6
+        count: 10
         delay: 0
-        interval: 0.6
-        healthOverride: 50
-        speedOverride: 1.5
+        interval: 0.73
+        healthOverride: 30
+        speedOverride: 2.28
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 10
+        count: 8
         delay: 10
-        interval: 0.6
-        healthOverride: 50
-        speedOverride: 1.8
+        interval: 0.62
+        healthOverride: 35
+        speedOverride: 1.63
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 4
+        count: 5
         delay: 6
-        interval: 1.2
-        healthOverride: 140
-        speedOverride: 1.6
+        interval: 1.7
+        healthOverride: 209
+        speedOverride: 1.74
         leakDamageOverride: 0
         boss: 0
     - groups:
