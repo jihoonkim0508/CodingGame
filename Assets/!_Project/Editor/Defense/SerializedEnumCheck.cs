@@ -30,7 +30,7 @@ namespace CodingGame.Defense.Editor
             [BlockKind.For] = "for", [BlockKind.Break] = "break", [BlockKind.Continue] = "continue", [BlockKind.Slash] = "slash()",
             [BlockKind.Block] = "block(", [BlockKind.Boom] = "boom(", [BlockKind.Buff] = "buff(",
             [BlockKind.MyAttackRange] = "my_attack_range()", [BlockKind.MyPos] = "get_my_pos()", [BlockKind.EnemyTypeName] = "Enemy.",
-            [BlockKind.ForEach] = "in", [BlockKind.GetEnemies] = "get_enemies()", [BlockKind.BreakShield] = "break_shield(",
+            [BlockKind.ForEach] = "in", [BlockKind.GetEnemies] = "get_enemies()",
             [BlockKind.And] = "and", [BlockKind.WhileCondition] = "while", [BlockKind.Or] = "or",
             [BlockKind.EmptyList] = "[]", [BlockKind.DictLiteral] = "{", [BlockKind.Append] = ".append(", [BlockKind.Len] = "len(",
             [BlockKind.Not] = "not", [BlockKind.Index] = "[", [BlockKind.GetRobots] = "get_robots()", [BlockKind.RobotRoleName] = "Robot.",
@@ -38,7 +38,7 @@ namespace CodingGame.Defense.Editor
         static readonly BlockKind[] Pickers = { BlockKind.Comparison, BlockKind.Arithmetic, BlockKind.EnemyTypeName, BlockKind.In, BlockKind.RobotRoleName };
         // A 도감 title holds this (its kind's Python as the guide writes it).
         static readonly Dictionary<BlockKind, string> Titled = new Dictionary<BlockKind, string> {
-            [BlockKind.ForEach] = "for e in", [BlockKind.GetEnemies] = "get_enemies()", [BlockKind.Shield] = "shield", [BlockKind.BreakShield] = "break_shield",
+            [BlockKind.ForEach] = "for e in", [BlockKind.GetEnemies] = "get_enemies()",
             [BlockKind.Front] = "front()", [BlockKind.Top] = "top()", [BlockKind.Reflecting] = "reflecting", [BlockKind.And] = "and",
             [BlockKind.Left] = "left", [BlockKind.Right] = "right", [BlockKind.Or] = "or", [BlockKind.WhileCondition] = "while",
             [BlockKind.EmptyList] = "[]", [BlockKind.DictLiteral] = "{", [BlockKind.Append] = "append", [BlockKind.Pop] = "pop(0)", [BlockKind.Len] = "len(",
@@ -48,7 +48,7 @@ namespace CodingGame.Defense.Editor
             [BlockKind.Boom] = "boom", [BlockKind.While] = "while", [BlockKind.If] = "if", [BlockKind.IsDead] = "is_dead" };
         // EnemyDefinition file name → its kind.
         static readonly Dictionary<string, EnemyType> Enemies = new Dictionary<string, EnemyType> {
-            ["Enemy"] = EnemyType.Normal, ["Runner"] = EnemyType.Fast, ["Heavy"] = EnemyType.Tank, ["Healer"] = EnemyType.Healer, ["Shielder"] = EnemyType.Shielder,
+            ["Enemy"] = EnemyType.Normal, ["Runner"] = EnemyType.Fast, ["Heavy"] = EnemyType.Tank, ["Healer"] = EnemyType.Healer,
             ["QueueCentipede"] = EnemyType.Queue, ["StackCentipede"] = EnemyType.Stack, ["Reflector"] = EnemyType.Reflector, ["TreeLegion"] = EnemyType.Tree };
 
         public static void Run()
@@ -91,7 +91,7 @@ namespace CodingGame.Defense.Editor
             var helped = new List<BlockKind>();
             // Each 도감 example must read in the Python tab and compile: as a robot's code beside a team board with jobs and
             // priority, or as the board itself when it starts `# 팀 보드`.
-            PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}"), out var board);
+            PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Normal: 1}"), out var board);
             for (int i = 0; i < entries.arraySize; i++)
             {
                 var entry = entries.GetArrayElementAtIndex(i);

@@ -164,7 +164,7 @@ public static class BattleAuditCheck
             for (int i = 0; i < 60 * 600 && sim.Phase == BattlePhase.Running; i++)
             {
                 foreach (var e in sim.Enemies.ToArray())
-                    if (e.Active) hit.Invoke(sim, new object[] { e, e.Health + e.Shield + 1, robot.Id, false, null, false });
+                    if (e.Active) hit.Invoke(sim, new object[] { e, e.Health + 1, robot.Id, false, null, false });
                 sim.Advance(1.0 / 60);
             }
             Require(sim.Phase == BattlePhase.Reward, "setup: the last wave did not end in its reward (" + sim.Phase + ")");

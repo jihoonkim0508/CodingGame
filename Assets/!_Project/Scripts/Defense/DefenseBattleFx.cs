@@ -59,7 +59,7 @@ namespace CodingGame.Defense
             if (found.Count == 0 || found.ContainsValue(null))
             {
                 found.Clear();
-                foreach (var effect in new[] { "HealPulse", "SegmentDeath", "ShieldShatter", "StackPush", "BlockedSpark", "ShieldBubble", "OpenEndMarker", "ShieldCast" })
+                foreach (var effect in new[] { "HealPulse", "SegmentDeath", "ShieldShatter", "StackPush", "BlockedSpark", "OpenEndMarker" })
                 {
                     var prefab = DefenseActorView.Effect(effect); if (!prefab) continue;
                     foreach (var r in prefab.GetComponentsInChildren<Renderer>(true))
@@ -239,8 +239,8 @@ namespace CodingGame.Defense
             Emit(sparks, chest, Violet, .2f, 30);
             Kick(.95f); roarPulse = 1; bloomKick = Mathf.Max(bloomKick, 1.2f);
         }
-        static readonly Color Taunt = new Color(1, .22f, .15f), Error = new Color(1, .3f, .45f), Cyan = new Color(.35f, .9f, 1), Gold = new Color(1, .82f, .3f), Mint = new Color(.3f, 1, .7f), Ember = new Color(1, .55f, .2f);
-        static Color Accent(EnemyType type) => type == EnemyType.Healer ? Mint : type == EnemyType.Shielder ? Cyan : type == EnemyType.Tank ? Ember :
+        static readonly Color Taunt = new Color(1, .22f, .15f), Error = new Color(1, .3f, .45f), Gold = new Color(1, .82f, .3f), Mint = new Color(.3f, 1, .7f), Ember = new Color(1, .55f, .2f);
+        static Color Accent(EnemyType type) => type == EnemyType.Healer ? Mint : type == EnemyType.Tank ? Ember :
             type == EnemyType.Fast ? new Color(.6f, .95f, 1) : type == EnemyType.Stack ? new Color(.8f, .6f, 1) : type == EnemyType.Queue ? Ember : Error;
 
         // ---- Enemies as last seen (the battle drops a killed one before its events are shown).
@@ -290,9 +290,6 @@ namespace CodingGame.Defense
                     break;
                 case "stun": // the tank's block(): a red shout rolling out over the floor to its range (the taunt)
                     Emit(ring, DefenseViews.World(evt.Position, .06f), Taunt, evt.Radius * 2);
-                    break;
-                case "shield-break":
-                    Emit(sparks, at + Vector3.up * .3f, Cyan, .22f, 16); Emit(ring, DefenseViews.World(evt.Position, .1f), Cyan, 2.6f); Kick(.1f);
                     break;
                 case "guard-break": // a tank knocked back (its guard gone)
                     Emit(flash, at, Ember, 3); Emit(sparks, at, Ember, .26f, 22); Emit(smoke, at, new Color(.4f, .4f, .4f, .7f), 1.2f, 8); Kick(.35f);

@@ -81,7 +81,7 @@ static class GameDataCheck
         var lines = File.ReadAllLines(asset).SkipWhile(l => l != "  rules:").Skip(1).TakeWhile(l => l.StartsWith("    ")).Select(l => l.Trim()).ToArray();
         float Value(string name) => float.Parse(lines.Single(l => l.StartsWith(name + ": ")).Substring(name.Length + 2), System.Globalization.CultureInfo.InvariantCulture);
         Require(new[] { "healthLinear", "healthQuadratic", "speedLinear", "speedQuadratic" }.All(n => Value(n) == 0) &&
-            new[] { "fastHealth", "tankHealth", "fastSpeed", "tankSpeed", "healerHealth", "shielderHealth", "healerSpeed", "shielderSpeed", "queueHealth", "stackHealth", "queueSpeed", "stackSpeed" }.All(n => Value(n) == 1) &&
+            new[] { "fastHealth", "tankHealth", "fastSpeed", "tankSpeed", "healerHealth", "healerSpeed", "queueHealth", "stackHealth", "queueSpeed", "stackSpeed" }.All(n => Value(n) == 1) &&
             lines.SkipWhile(l => l != "waveMultipliers:").Skip(1).TakeWhile(l => l.StartsWith("- ")).All(l => l == "- 1"),
             "the campaign's rules scale enemies: Balance.md's numbers would not be the game's");
         Console.WriteLine("GameData: the campaign scales no enemy (Balance.md's health and speed are the game's)");

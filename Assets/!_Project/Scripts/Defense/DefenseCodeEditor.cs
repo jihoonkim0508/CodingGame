@@ -245,19 +245,17 @@ namespace CodingGame.Defense
                 // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).
                 // 4-1: the first shooter's answer with its target line left out (ExampleHole); 4-3: 4-1's answer; 4-5t, 4-5r:
                 // the tank's and the second shooter's code with the line the player builds left out; 4-7: the third shooter's
-                // start (the nearest enemy shot); 4-9: 4-7's answer; 4-9b: the whole answer, put in once the player has built
-                // the loop's line.
+                // start (the nearest enemy shot); 4-7b: the whole tree answer, put in once the player has built the loop's line.
                 case "4-1": case "4-3": return "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n" + Checks("target") + "        shoot(target)\n        break\n";
                 case "4-5t": return "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Healer:\n            continue\n        if enemy not in seen:\n            seen.append(enemy)\n            jobs.append(enemy)\n";
                 case "4-5r": return "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n";
                 case "4-7": return Nearest + "    shoot(target)\n";
-                case "4-9": return Nearest + Shield;
-                case "4-9b": return Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n" + Shield;
+                case "4-7b": return Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)\n";
                 default: return null;
             }
         }
         static string Checks(string name) => $"        if {name}.reflecting:\n            continue\n        if {name}.distance(get_my_pos()) > my_attack_range():\n            continue\n";
-        const string Nearest = "while True:\n    target = get_nearest_enemy()\n", Shield = "    if target.shield > 0:\n        break_shield(target)\n    shoot(target)\n";
+        const string Nearest = "while True:\n    target = get_nearest_enemy()\n";
         // The line a lesson's player builds, left out of its prepared code ("1/1/1" is the first line inside the first line
         // inside line 1): 4-1's target on the first shooter, 4-5's append on the tank and pop(0) on the second shooter.
         static string ExampleHole(string id) => id == "4-5t" ? "1/1/2/2" : id == "4-5r" || id == "4-1" ? "1/1/1" : null;

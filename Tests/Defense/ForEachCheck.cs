@@ -5,8 +5,8 @@ using CodingGame.BlockCoding;
 using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
-// for e in get_enemies() (front of the road first) with break, the Healer's heal, the Shielder's shield and the shooter's
-// break_shield(). Code is read from Python text the way a tutorial answer is.
+// for e in get_enemies() (front of the road first) with break and the Healer's heal (the shielder and break_shield() left
+// the game 2026-12-04). Code is read from Python text the way a tutorial answer is.
 static class ForEachCheck
 {
     static int checks;
@@ -21,14 +21,6 @@ static class ForEachCheck
         "            target = e\n" +
         "            break\n" +
         "    shoot(target)\n";
-    const string BreakThenShoot =
-        "while True:\n" +
-        "    e = get_nearest_enemy()\n" +
-        "    if e.shield > 0:\n" +
-        "        break_shield(e)\n" +
-        "    else:\n" +
-        "        shoot(e)\n";
-
     static SpawnGroup G(EnemyType type, float delay, float health = 100000) =>
         new SpawnGroup { Enemy = new EnemySpec { type = type, health = health, speed = 1, abilityInterval = 2, abilityRadius = 3, abilityAmount = 12 }, Count = 1, Interval = 1, Delay = delay };
     static DefenseSimulation Make(params SpawnGroup[] wave) => new DefenseSimulation(new BattleSetup {
@@ -51,8 +43,8 @@ static class ForEachCheck
         var parsed = PythonTreeParser.Parse(PickHealer);
         Assert(PythonTreeCompiler.Compile("robot", parsed) == "def robot():\n" + string.Concat(PickHealer.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),
             "the pasted loop compiles back to the same Python");
-        Assert(PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse(BreakThenShoot)).Contains("break_shield(e)") &&
-            PythonTreeCompiler.Compile("robot", PythonTreeParser.Parse("for e in get_enemies():\n    x = e.shield")).Contains("x = e.shield"), "shield and break_shield() compile");
+        bool Refused(string code) { try { PythonTreeCompiler.Compile("r", PythonTreeParser.Parse(code)); return false; } catch (Exception) { return true; } }
+        Assert(Refused("e = get_nearest_enemy()\nbreak_shield(e)") && Refused("e = get_nearest_enemy()\nx = e.shield"), "shield and break_shield() left with the shielder");
         Assert(!PythonTreeCompiler.HasStaleEnemyLoop(parsed), "a for-each's variable is a new enemy every turn: not a stale aim");
         bool Rejects(string code) { try { PythonTreeCompiler.Compile("r", PythonTreeParser.Parse(code)); return false; } catch (FormatException) { return true; } }
         Assert(Rejects("for e in get_enemies():\n    x = 1\nshoot(e)"), "the loop variable is not definite after the loop");
@@ -81,32 +73,6 @@ static class ForEachCheck
         normal.Health = 95; Seconds(sim, 2);
         Assert(normal.Health == 100, "a heal stops at full health");
 
-        // Shielder: the shield takes damage first; break_shield() removes it and the shot follows on its own cooldown.
-        sim = Make(G(EnemyType.Normal, 0), G(EnemyType.Shielder, 1));
-        sim.Start(); Seconds(sim, 2.1);
-        normal = sim.Enemies[0];
-        Assert(normal.Shield == 12 && sim.Enemies[1].Shield == 0, "shielder shields the others, not itself");
-        bot = Shooter(sim, "while True:\n    e = get_nearest_enemy()\n    shoot(e)");
-        float before = normal.Health;
-        sim.Events.Clear(); Seconds(sim, .1);
-        Assert(normal.Shield == 0 && before - normal.Health == 8, $"a 20 shot on a 12 shield takes 8 health ({before - normal.Health})");
-
-        sim = Make(G(EnemyType.Normal, 0), G(EnemyType.Shielder, 1));
-        sim.Start(); Seconds(sim, 2.1);
-        normal = sim.Enemies[0]; before = normal.Health;
-        bot = Shooter(sim, BreakThenShoot);
-        sim.Events.Clear(); Seconds(sim, .2);
-        var broke = sim.Events.FirstOrDefault(e => e.Kind == "shield-break");
-        Assert(broke != null && broke.Target == normal.Id, "break_shield() hits the shielded enemy");
-        Assert(sim.Events.Any(e => e.Kind == "shot" && e.Target == normal.Id), "the shot follows right away (its own cooldown)");
-        Assert(normal.Shield == 0 && before - normal.Health == 2 + 20, $"shield gone, 2 from break_shield and the full 20 from the shot ({before - normal.Health})");
-        // The shielder shields again at 4 s; the next break_shield() waits for its own 3 s cooldown, not the shot's 1 s.
-        double firstBreak = sim.Time - .2, secondBreak = -1; sim.Events.Clear();
-        for (int i = 0; i < 60 * 4 && secondBreak < 0; i++) { sim.Advance(1.0 / 60); if (sim.Events.Any(e => e.Kind == "shield-break")) secondBreak = sim.Time; }
-        Assert(bot.Program.Fault == null && secondBreak - firstBreak >= 2.9, $"break_shield cools down on its own 3 s ({secondBreak - firstBreak:0.00} s)");
-        var stranger = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 30 }, (int)RobotRole.Melee, new Vector2(-5, 2), out _);
-        Assert(sim.RequestAction(stranger.Id, RobotAction.BreakShield, normal.Id) == ActionResult.Executed, "melee robots break shields too");
-
-        Console.WriteLine("ForEach/healer/shield checks passed: " + checks);
+        Console.WriteLine("ForEach/healer checks passed: " + checks);
     }
 }

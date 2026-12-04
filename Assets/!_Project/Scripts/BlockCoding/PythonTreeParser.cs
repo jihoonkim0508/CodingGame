@@ -74,7 +74,7 @@ namespace CodingGame.BlockCoding
         // Words the player may have meant, for "did you mean" on a typo (whlie).
         static readonly string[] Words = { "if", "elif", "else", "while", "for", "break", "continue", "pass", "True", "False", "range",
             "shoot", "wait", "slash", "block", "boom", "get_nearest_enemy", "get_pos_x", "get_pos_y", "get_my_pos",
-            "my_attack_range", "Enemy", "get_enemies", "get_robots", "break_shield", "len", "Robot", "and", "or", "not", "in" };
+            "my_attack_range", "Enemy", "get_enemies", "get_robots", "len", "Robot", "and", "or", "not", "in" };
         // A name the game already knows (a command, len, range, Enemy): no function may take it (PythonTreeCompiler.Compile).
         public static bool Known(string name) => Calls.ContainsKey(name) || Words.Contains(name);
         internal static readonly Dictionary<string, BlockKind> Calls = new Dictionary<string, BlockKind>
@@ -84,12 +84,12 @@ namespace CodingGame.BlockCoding
             ["shoot"] = BlockKind.Shot, ["wait"] = BlockKind.Wait, ["slash"] = BlockKind.Slash,
             ["block"] = BlockKind.Block, ["boom"] = BlockKind.Boom,
             ["get_enemies"] = BlockKind.GetEnemies, ["get_robots"] = BlockKind.GetRobots,
-            ["break_shield"] = BlockKind.BreakShield, ["len"] = BlockKind.Len,
+            ["len"] = BlockKind.Len,
         };
         // After `name.`: the member's block and its brackets (null: none, "": empty, "0": pop's 0, "x": one value).
         static readonly Dictionary<string, (BlockKind kind, string brackets)> Members = new Dictionary<string, (BlockKind, string)>
         {
-            ["hp"] = (BlockKind.Hp, null), ["type"] = (BlockKind.EnemyTypeOf, null), ["shield"] = (BlockKind.Shield, null),
+            ["hp"] = (BlockKind.Hp, null), ["type"] = (BlockKind.EnemyTypeOf, null),
             ["size"] = (BlockKind.Size, null), ["reflecting"] = (BlockKind.Reflecting, null), ["left"] = (BlockKind.Left, null),
             ["right"] = (BlockKind.Right, null), ["role"] = (BlockKind.Role, null),
             ["is_dead"] = (BlockKind.IsDead, ""), ["front"] = (BlockKind.Front, ""), ["top"] = (BlockKind.Top, ""), ["weak_point"] = (BlockKind.WeakPoint, ""),

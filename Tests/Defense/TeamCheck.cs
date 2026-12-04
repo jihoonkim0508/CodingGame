@@ -30,7 +30,7 @@ static class TeamCheck
         "        e = get_nearest_enemy()\n" +
         "        shoot(e.weak_point())\n";
     public const string Priority =
-        "priority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n" +
+        "priority = {Enemy.Healer: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n" +
         "best = get_nearest_enemy()\n" +
         "for e in get_enemies():\n" +
         "    if priority[e.type] < priority[best.type]:\n" +
@@ -82,7 +82,7 @@ static class TeamCheck
         var sim = Make(Group(EnemyType.Normal, 3, interval: .001f));
         var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3),
             "q = []\nfor e in get_enemies():\n    q.append(e)\nn = len(q)\nfirst = q.pop(0)\nm = len(q)\nfor e in q:\n    shoot(e)\nwhile True:\n    x = q.pop(0)\n");
-        sim.Start(); Seconds(sim, 2);
+        sim.Start(); Seconds(sim, 4); // two shots, each returning after its 1.6 s cooldown
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("IndexError"), "pop(0) on an empty list faults (IndexError): " + bot.Program.Fault);
         var front = sim.Enemies.OrderBy(e => sim.RemainingPath(e)).ThenBy(e => e.Id).ToList();
         Assert(bot.Job == front[2].Id, "the last pop(0) took the third enemy (FIFO), the robot's job is it");
@@ -97,7 +97,7 @@ static class TeamCheck
         var sim = Make(Group(EnemyType.Healer, 1), Group(EnemyType.Normal, 1, delay: .2f));
         var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3),
             "p = {Enemy.Healer: 0, Enemy.Normal: 2}\nfor e in get_enemies():\n    if p[e.type] == 0:\n        shoot(e)\nx = p[Enemy.Tank]\n");
-        sim.Start(); Seconds(sim, 1);
+        sim.Start(); Seconds(sim, 2); // the shot returns after its 1.6 s cooldown
         var healer = sim.Enemies.Single(e => e.Spec.type == EnemyType.Healer);
         Assert(healer.Health < 1000, "d[k] reads the value for the key");
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("KeyError"), "a key the dict lacks faults (KeyError): " + bot.Program.Fault);
@@ -157,7 +157,7 @@ static class TeamCheck
     static void WeakPoints()
     {
         const string Code = "e = get_nearest_enemy()\nw = e.weak_point()\nshoot(w)\n";
-        foreach (var type in new[] { EnemyType.Normal, EnemyType.Healer, EnemyType.Reflector, EnemyType.Shielder, EnemyType.Fast, EnemyType.Tank })
+        foreach (var type in new[] { EnemyType.Normal, EnemyType.Healer, EnemyType.Reflector, EnemyType.Fast, EnemyType.Tank })
         {
             var sim = Make(Group(type, 1)); var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3), Code); sim.Start(); Seconds(sim, .6);
             var e = sim.Enemies.Single();
@@ -206,15 +206,15 @@ static class TeamCheck
     {
         var sim = Make(Group(EnemyType.Healer, 1), Group(EnemyType.Normal, 1, delay: 0));
         var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3), Priority);
-        sim.Start(); Seconds(sim, .3);
+        sim.Start(); Seconds(sim, 1.8); // the run ends as the shot's 1.6 s cooldown does
         var healer = sim.Enemies.Single(e => e.Spec.type == EnemyType.Healer); var normal = sim.Enemies.Single(e => e.Spec.type == EnemyType.Normal);
         Assert(bot.Program.Fault == null && healer.Health < 1000 && normal.Health == 1000 && bot.Program.CompletedRuns == 1, "priority[e.type] min-search shoots the healer once");
         // With the dict on the team board and the search in while True, it keeps to the rule.
-        var team = Make(Group(EnemyType.Normal, 2, interval: .001f), Group(EnemyType.Shielder, 1));
-        team.ApplyBoard(PythonTreeParser.Parse("priority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
+        var team = Make(Group(EnemyType.Normal, 2, interval: .001f), Group(EnemyType.Fast, 1));
+        team.ApplyBoard(PythonTreeParser.Parse("priority = {Enemy.Healer: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n"));
         Robot(team, RobotRole.Ranged, new Vector2(0, 3), "while True:\n" + Python(Priority.Substring(Priority.IndexOf('\n') + 1)));
         team.Start(); Seconds(team, 1);
-        Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Shielder).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
+        Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Fast).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
     }
 
     // 4-5's codes on the team board: the tank (looking out) writes each healer into jobs once (seen), the second shooter (B)

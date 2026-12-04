@@ -19,7 +19,7 @@ using CodingGame.Defense.Editor;
 //           taught (what ignoring the lesson costs)
 // A boss wave's cell adds b: how far along the road the boss got (its margin; the boss at the core is a loss).
 // Checks: every 학습 wave clears on its taught code without a level-up (at most 1 through) and is clearly worse on the code
-// before it (3 more through, or lost; 2-5 and 4-9 open), every wave clears with level-ups (+level), and the taught code clears
+// before it (3 more through, or lost; 2-5 and 4-7 open), every wave clears with level-ups (+level), and the taught code clears
 // every stage without a level-up (the lesson runner never levels up: the bosses are its tight end, b near 80%).
 // Tuning: BALANCE_REPORT (the table, no checks), BALANCE_STAGE=n, BALANCE_DETAIL (damage by role), BALANCE_TRACE=S-W (falls and
 // leaks; BALANCE_SHOTS adds shots and holds).
@@ -81,10 +81,10 @@ static class BalanceCheck
         }).ToArray()).ToArray();
         // The campaign's rules: no scaling (the asset's, GameDataCheck.Unscaled), three levels.
         DefenseBalanceRules Rule() => new DefenseBalanceRules { maxLevel = 3, healthLinear = 0, healthQuadratic = 0, speedLinear = 0, speedQuadratic = 0, fastHealth = 1, tankHealth = 1, fastSpeed = 1, tankSpeed = 1,
-            healerHealth = 1, shielderHealth = 1, healerSpeed = 1, shielderSpeed = 1, queueHealth = 1, stackHealth = 1, queueSpeed = 1, stackSpeed = 1, waveMultipliers = new[] { 1f } };
+            healerHealth = 1, healerSpeed = 1, queueHealth = 1, stackHealth = 1, queueSpeed = 1, stackSpeed = 1, waveMultipliers = new[] { 1f } };
 
-        var lessonWaves = new HashSet<(int, int)> { (2, 1), (2, 3), (2, 5), (3, 1), (3, 3), (3, 5), (4, 1), (4, 3), (4, 5), (4, 7), (4, 9) };
-        var Unfelt = new HashSet<(int, int)> { (2, 5), (4, 9) };
+        var lessonWaves = new HashSet<(int, int)> { (2, 1), (2, 3), (2, 5), (3, 1), (3, 3), (3, 5), (4, 1), (4, 3), (4, 5), (4, 7) };
+        var Unfelt = new HashSet<(int, int)> { (2, 5), (4, 7) };
 
         // One stage played through; a line per wave: leaks/enemies, the core, seconds. Stops at a defeat.
         // beforeAt: the wave fought on the code before it (the run ends after it); 0 for none. hints: every robot on its
@@ -181,7 +181,7 @@ static class BalanceCheck
                 throw new Exception($"Balance: stage {stage} is not cleared with level-ups (stopped at {stage}-{levelled.Last().wave})");
             // Felt: a lesson wave on the code before it lets 3 more through or is lost. Open: 2-5 (2 more at best: 2-1's code
             // picks the nearest again each shot, which mostly is the one it shot already, and 2-5's loop stalls on an enemy that
-            // left its range alive) and 4-9 (the melee robots' swings cut every open leaf and the tank holds trees in their ring
+            // left its range alive) and 4-7 (the melee robots' swings cut every open leaf and the tank holds trees in their ring
             // whatever the shooter runs; see the balance report).
             foreach (var (t, b) in taught.Where(t => lessonWaves.Contains((stage, t.wave)) && !Unfelt.Contains((stage, t.wave))).Select(t => (t, beforeRun.First(r => r.wave == t.wave))))
                 if (b.phase != BattlePhase.Defeat && b.leaks < t.leaks + 3)

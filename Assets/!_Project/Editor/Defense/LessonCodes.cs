@@ -30,15 +30,14 @@ namespace CodingGame.Defense.Editor
         // Stage 4, data structures: one robot, one job. Shooter A (the first placed) the centipedes: 4-1 the search aimed at
         // a queue's front, 4-3 a stack's top (copied to B and C until their own jobs come). Shooter B the team board's queue (4-5: the tank scouts each healer into jobs
         // once, seen remembering who was reported; B takes the first job and shoots it until it falls). Shooter C the
-        // nearest enemy opened up: 4-7 its shield broken, 4-9 down a tree to a leaf first.
+        // nearest enemy, 4-7 down a tree to a leaf first (the shield lesson left with the shielder, 2026-12-04).
         public const string Code41 = "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
         public const string Code43 = "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
         public const string Board45 = "jobs = []\nseen = []";
         public const string Tank45 = "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Healer:\n            continue\n        if enemy not in seen:\n            seen.append(enemy)\n            jobs.append(enemy)";
         public const string Code45 = "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)";
-        const string Nearest = "while True:\n    target = get_nearest_enemy()\n", Shield = "    if target.shield > 0:\n        break_shield(target)\n    shoot(target)";
-        public const string Code47 = Nearest + Shield;
-        public const string Code49 = Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n" + Shield;
+        const string Nearest = "while True:\n    target = get_nearest_enemy()\n";
+        public const string Code47 = Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)";
         // Given without a lesson: block() to the melee robot and the tank (3-2).
         public const string CodeBlock = "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)";
 
@@ -59,10 +58,10 @@ namespace CodingGame.Defense.Editor
                 Ranged = new[] { wave < 3 ? Code31 : wave == 3 ? Code33 : wave == 4 ? Code34 : Code35 },
                 Melee = wave < 4 ? Code23 : Melee34, Tank = wave < 2 ? null : CodeBlock };
             return new Plan {
-                // 4-1..4-4 every shooter on the centipede code (the lessons tell the player to copy it), B leaves at 4-5, C at 4-7.
-                Ranged = new[] { wave < 3 ? Code41 : Code43, wave < 3 ? Code41 : wave < 5 ? Code43 : Code45, wave < 3 ? Code41 : wave < 7 ? Code43 : wave < 9 ? Code47 : Code49 },
+                // 4-1..4-4 every shooter on the centipede code (the lessons tell the player to copy it), B leaves at 4-5, C at 4-7 (the tree).
+                Ranged = new[] { wave < 3 ? Code41 : Code43, wave < 3 ? Code41 : wave < 5 ? Code43 : Code45, wave < 3 ? Code41 : wave < 7 ? Code43 : Code47 },
                 Melee = Melee34, Tank = wave < 5 ? CodeBlock : Tank45, Board = wave < 5 ? null : Board45 };
         }
-        public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 || stage == 3 ? 7 : 10;
+        public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 || stage == 3 ? 7 : 8;
     }
 }

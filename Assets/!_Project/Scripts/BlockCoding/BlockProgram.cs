@@ -13,8 +13,8 @@ namespace CodingGame.BlockCoding
         EnemyTypeName, // Enemy.Normal / Enemy.Fast / Enemy.Tank: Value is the name
         ForEach, // for e in get_enemies(): Value is the loop variable's name, Arguments[0] the list
         GetEnemies, // get_enemies(): the active enemies, front of the road first (only as a for-each's list)
-        Shield, // enemy.shield: a member like hp
-        BreakShield, // break_shield(enemy): the shooter's second action
+        Shield, // retired with the shielder (2026-12-04): kept for its int
+        BreakShield, // retired with the shielder (2026-12-04): kept for its int
         Front, Top, // enemy.front() / enemy.top(): a centipede's hittable end as an Enemy (queue: first in, stack: last in)
         Size, // enemy.size: how many segments its centipede has (1 for any other enemy)
         // Scenes and assets store these as ints: append only. 39..41 came with the reflector, 42..45 with the tree legion
@@ -48,7 +48,7 @@ namespace CodingGame.BlockCoding
     public static class BlockKinds
     {
         // The buff (2026-11-26) and slow() (2026-12-01) left the game; their ints stay, nothing grants, lists, compiles or runs them.
-        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow || kind == BlockKind.MyHp;
+        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow || kind == BlockKind.Shield || kind == BlockKind.BreakShield || kind == BlockKind.MyHp;
     }
 
     [Serializable]

@@ -118,7 +118,7 @@ namespace CodingGame.Defense.Editor
         const string Naive = "CodingGame.BeginnerLessons.Naive";
         public static void RunStageTwoNaive() { RunStage(2); SessionState.SetBool(Naive, true); }
         public static void RunStageThreeNaive() { RunStage(3); SessionState.SetBool(Naive, true); }
-        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-10")]
+        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-8")]
         public static void RunStageFour() => RunStage(4);
         public static void RunStageFourNaive() { RunStage(4); SessionState.SetBool(Naive, true); }
         // One wave on the code before it, the waves before it as taught (NAIVE_AT=S-W, e.g. 3-5): a later lesson's cost
@@ -610,7 +610,7 @@ namespace CodingGame.Defense.Editor
             [nameof(BlockKind.IsDead)] = "is_dead()", [nameof(BlockKind.Distance)] = "distance(", [nameof(BlockKind.EnemyTypeOf)] = "type",
             [nameof(BlockKind.Reflecting)] = "reflecting", [nameof(BlockKind.Front)] = "front()", [nameof(BlockKind.Top)] = "top()",
             [nameof(BlockKind.Left)] = "left", [nameof(BlockKind.Right)] = "right", [nameof(BlockKind.WeakPoint)] = "weak_point()",
-            [nameof(BlockKind.Pop)] = "pop(0)", [nameof(BlockKind.Shield)] = "shield" };
+            [nameof(BlockKind.Pop)] = "pop(0)" };
         // The name a member step's variable takes: the dotted one the step before named (EnemyIn's DraftValueMatches), else enemy.
         static string Dotted(TutorialDirector director, TutorialStep step)
         {
@@ -637,17 +637,17 @@ namespace CodingGame.Defense.Editor
             Require(sim.StartError() == null, "1-2 free play must start with an uncoded new robot: " + sim.StartError());
             battle.SelectRobot(second.Id); battle.DevelopSelected();
             var panel = battle.CodeEditor.Panel;
-            panel.LoadProgram("practice", PythonTreeParser.Parse("slash()"));
+            panel.LoadProgram("robot_2", PythonTreeParser.Parse("slash()"));
             Require(panel.IsApplied, "The new warrior's slash() did not compile");
             var hint = Field<Button>(Field<CodeEditorView>(battle.CodeEditor, "view"), "hint");
             Require(hint.gameObject.activeSelf, "Optional hint unavailable"); hint.onClick.Invoke();
             Require(battle.CodeEditor.HintOpen, "Hint did not open"); hint.onClick.Invoke();
-            panel.LoadProgram("practice", new[] { new CodeBlock(BlockKind.Shot) }); // no target
+            panel.LoadProgram("robot_2", new[] { new CodeBlock(BlockKind.Shot) }); // no target
             Require(!panel.IsApplied, "Incomplete draft unexpectedly applied");
             battle.CodeEditor.Close(); Require(!battle.CodeEditor.IsOpen, "Incomplete draft cannot close in free play");
             battle.DevelopSelected();
             Require(!panel.IsApplied, "Incomplete draft not preserved on reopen");
-            panel.LoadProgram("practice", PythonTreeParser.Parse("slash()"));
+            panel.LoadProgram("robot_2", PythonTreeParser.Parse("slash()"));
             Require(panel.IsApplied && first.Program.Source == preserved, "Free practice changed the original robot");
             battle.CodeEditor.Close(); battle.StartBattle();
             Require(sim.Phase == BattlePhase.Running, "Free play cannot start battle");
@@ -671,9 +671,9 @@ namespace CodingGame.Defense.Editor
 
         // The battle with the code the lessons taught so far on every robot (LessonCodes.At, a shooter's by its place among
         // the shooters). A lesson that guided a shooter's code must have left its answer on that robot by itself: Unit 0 in
-        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 and 4-3, B 4-5, C 4-7 and 4-9).
+        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 and 4-3, B 4-5, C 4-7).
         static readonly System.Collections.Generic.Dictionary<string, int> ShooterLessons = new System.Collections.Generic.Dictionary<string, int> {
-            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-3"] = 0, ["3-5"] = 0, ["4-1"] = 0, ["4-3"] = 0, ["4-5"] = 1, ["4-7"] = 2, ["4-9"] = 2 };
+            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-3"] = 0, ["3-5"] = 0, ["4-1"] = 0, ["4-3"] = 0, ["4-5"] = 1, ["4-7"] = 2 };
         static void StartWave(DefenseBattle battle)
         {
             var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);
@@ -698,12 +698,22 @@ namespace CodingGame.Defense.Editor
                 Require(sim.Board.Source.Trim() == plan.Board && TutorialWatcher.Matches(TutorialWatcher.Robot(sim, TutorialKeys.FirstOf(RobotRole.Tank))?.Program, plan.Tank),
                     "4-5's lesson did not leave the team board or the tank as taught: " + sim.Board.Source);
             if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
-            foreach (var bot in sim.Robots.ToArray())
+            // Each robot's function is robot_<its place on the map> (by Id, from 1), as the wave table shows it; renamed in that
+            // order, a name is only ever held before by a robot later in the order, which is renamed after it.
+            var robots = sim.Robots.OrderBy(r => r.Id).ToArray();
+            for (int place = 1; place <= robots.Length; place++)
             {
+                var bot = robots[place - 1]; string name = "robot_" + place;
                 string code = plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id));
                 // Within the stock, as a player: code with a block still locked is refused (the unlock table is wrong then).
-                if (code == null) { if (naive) sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse("")); continue; }
-                try { sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code)); }
+                if (code == null)
+                {
+                    if (naive) sim.ApplyProgram(bot.Id, name, PythonTreeParser.Parse(""));
+                    // Code the plan leaves on a robot keeps its blocks under this wave's name, so no two names collide.
+                    else if (bot.Program != null && bot.Program.Name != name) sim.ApplyProgram(bot.Id, name, bot.Program.CopyBlocks());
+                    continue;
+                }
+                try { sim.ApplyProgram(bot.Id, name, PythonTreeParser.Parse(code)); }
                 catch (FormatException error) { throw new InvalidOperationException(wave + ": the taught code does not apply to the " + bot.Spec.role + " robot: " + error.Message); }
             }
             // The field as it is fought on, for Tests/Defense/BalanceCheck (BalanceField.txt holds these lines): the road and
@@ -724,18 +734,24 @@ namespace CodingGame.Defense.Editor
             // 1-4 brings a third warrior (the shooter waits for 2-1 since 13차 179).
             Require(sim.RobotAvailable(RobotRole.Melee) >= 1 && sim.RobotAvailable(RobotRole.Ranged) == 0, "1-4 must bring a new warrior and no shooter");
             Require(sim.StartError() == null, "1-4 free play must start without new code: " + sim.StartError());
+            // The 1-2 warrior (second on the map) loops too: three looping warriors, as 1-3 taught the first.
+            var middle = sim.Robots.OrderBy(r => r.Id).ElementAt(1);
+            battle.SelectRobot(middle.Id); battle.DevelopSelected();
+            battle.CodeEditor.Panel.LoadProgram("robot_2", PythonTreeParser.Parse("while True:\n    slash()"));
+            Require(battle.CodeEditor.Panel.IsApplied, "1-4 middle warrior's loop was not applied: " + Field<TMP_Text>(battle.CodeEditor.Panel, "status").text);
+            battle.CodeEditor.Close();
             int warrior = Enumerable.Range(0, sim.Setup.ActionProfiles.Length).First(i => battle.DefinitionRole(i) == RobotRole.Melee);
             battle.ChooseRobot(warrior); PlaceBest(battle, warrior);
             var learner = sim.Robots.OrderBy(r => r.Id).Last();
             Require(learner.Spec.role == RobotRole.Melee, "1-4's new robot is not a warrior");
             battle.SelectRobot(learner.Id); battle.DevelopSelected();
-            battle.CodeEditor.Panel.LoadProgram("loop_practice", PythonTreeParser.Parse("while True:\n    slash()"));
+            battle.CodeEditor.Panel.LoadProgram("robot_3", PythonTreeParser.Parse("while True:\n    slash()"));
             Require(battle.CodeEditor.Panel.IsApplied, "1-4 warrior code was not applied: " +
                 Field<TMP_Text>(battle.CodeEditor.Panel, "status").text);
             battle.CodeEditor.Close();
             battle.StartBattle();
             Require(sim.Phase == BattlePhase.Running, "1-4 battle did not start");
-            Log("PASS 1-4: free play starts without new code, the new warrior loops slash()");
+            Log("PASS 1-4: free play starts without new code, the middle and the new warrior loop slash()");
         }
 
         // Every robot without code gets its own action in a loop, on a found enemy where the action needs one (block, attack,
@@ -779,7 +795,7 @@ namespace CodingGame.Defense.Editor
             battle.ChooseRobot(warrior); PlaceBest(battle, warrior);
             var fourth = sim.Robots.OrderBy(r => r.Id).Last();
             battle.SelectRobot(fourth.Id); battle.DevelopSelected();
-            battle.CodeEditor.Panel.LoadProgram("loop_practice_2", PythonTreeParser.Parse("while True:\n    slash()"));
+            battle.CodeEditor.Panel.LoadProgram("robot_4", PythonTreeParser.Parse("while True:\n    slash()"));
             Require(battle.CodeEditor.Panel.IsApplied, "1-5 fourth warrior code was not applied: " + Field<TMP_Text>(battle.CodeEditor.Panel, "status").text);
             battle.CodeEditor.Close();
             Require(sim.Robots.Count(r => r.Spec.role == RobotRole.Melee && r.Program != null && !r.Program.IsEmpty) == 4, "1-5 starts with four coded warriors");

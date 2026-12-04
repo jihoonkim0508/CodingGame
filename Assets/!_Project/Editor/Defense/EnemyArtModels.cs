@@ -120,7 +120,7 @@ namespace CodingGame.Defense.Editor
 
         // The boss (HeavyArmorBoss 2026-12-03, Resources/Models/HeavyArmorBoss): Boss.prefab, a copy of Enemy.prefab wearing
         // EnemyBoss as tall as the 탱커병 (the tallest old boss look, 2-7 and 3-7; DefenseBossAura grows it 1.65x in battle), its
-        // walk at the enemy's speed. The look of every campaign boss (1-5 일반병, 2-7/3-7 탱커병, 4-10 반사형): the enemy's
+        // walk at the enemy's speed. The look of every campaign boss (1-5 일반병, 2-7/3-7 탱커병, 4-8 반사형): the enemy's
         // bossPrefab, so a boss goes back to its own model by emptying it. Then its next-wave card and boss bar picture (GPU):
         //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.EnemyArtModels.ApplyBoss -quit
         const float BossHeight = 2.44f; // the package's boss (README)

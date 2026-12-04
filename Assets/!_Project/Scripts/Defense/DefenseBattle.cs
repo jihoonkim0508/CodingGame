@@ -61,7 +61,7 @@ namespace CodingGame.Defense
         [SerializeField] DefenseAttackPreview attackPreview;
         [SerializeField, Min(1)] int stage = 1;
         public int Stage => stage;
-        // The prototype is built up to Stage 4 (4-10, 자료구조): winning it ends the play-through with a notice.
+        // The prototype is built up to Stage 4 (4-8, 자료구조): winning it ends the play-through with a notice.
         public const int PrototypeLastStage = 4;
         public bool PrototypeEnded => Simulation != null && Simulation.Phase == BattlePhase.Victory && stage >= PrototypeLastStage;
         public bool FromStageMap => StageMap.StageProgress.SelectedStage > 0;

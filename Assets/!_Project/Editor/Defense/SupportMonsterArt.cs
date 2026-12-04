@@ -9,7 +9,7 @@ namespace CodingGame.Defense.Editor
 {
     // The 2-4 / 3-4 monsters' own models and effects in place of the tinted placeholders (SupportEnemies). Art~/monsters/
     // build_new_monsters.py (Blender, headless) writes the models into Models/Monsters/Support: one skinned mesh per model,
-    // palette coloured, a looping "Walk" take. Apply() imports them, makes Healer/Shielder/QueueCentipede/StackCentipede prefabs
+    // palette coloured, a looping "Walk" take. Apply() imports them, makes Healer/QueueCentipede/StackCentipede prefabs
     // from Enemy.prefab (the Reflector's model: ReflectorTurtleModel), builds the effect prefabs (Resources/Effects/Monsters, loaded by
     // DefenseActorView and DefenseHitVisuals), points the enemy definitions at the prefabs and photographs their icons.
     // Needs a GPU for the icons: Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.SupportMonsterArt.Apply -quit
@@ -31,11 +31,10 @@ namespace CodingGame.Defense.Editor
             AssetDatabase.Refresh();
             Effects();
             Single("Healer", "MonsterHealer", "Cross");
-            Single("Shielder", "MonsterShielder", "Dome");
             Parts("QueueCentipede", QueueScale, new[] { "MonsterQueueHead", "MonsterQueueBody", "MonsterQueueTail" }, 0, 0);
             Parts("StackCentipede", StackScale, new[] { "MonsterStackBase", "MonsterStackLayer0", "MonsterStackLayer1", "MonsterStackLayer2", "MonsterStackLayer3" },
                 BaseTop * StackScale, LayerStep * StackScale);
-            foreach (var name in new[] { "Healer", "Shielder", "Reflector", "QueueCentipede", "StackCentipede" })
+            foreach (var name in new[] { "Healer", "Reflector", "QueueCentipede", "StackCentipede" })
             {
                 var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(Data + name + ".asset");
                 definition.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + name + ".prefab").GetComponent<DefenseActorView>();
@@ -303,13 +302,6 @@ namespace CodingGame.Defense.Editor
             System("Glow", heal.transform, glow, 1, new Vector2(.35f, .35f), Vector2.zero, new Vector2(2f, 2f), Fade(green, green, .2f), radius: 0);
             Save(heal, "HealPulse");
 
-            // Shield cast: a blue ring out to its radius (2.5) and blue sparks rising.
-            var cast = System("ShieldCast", null, ring, 1, new Vector2(.6f, .6f), Vector2.zero, new Vector2(5.5f, 5.5f), Fade(blue, blue, .3f),
-                ParticleSystemRenderMode.HorizontalBillboard, grow: Out(.1f), radius: 0);
-            System("Sparks", cast.transform, star, 12, new Vector2(.5f, .8f), new Vector2(1f, 2f), new Vector2(.15f, .3f), Fade(white, blue, .3f),
-                shape: ParticleSystemShapeType.Hemisphere, radius: .4f);
-            Save(cast, "ShieldCast");
-
             // 막힘: grey-white sparks glancing off and a quick dull flash (a hit on a protected segment or pile layer).
             var blocked = System("BlockedSpark", null, spark, 10, new Vector2(.18f, .3f), new Vector2(3f, 5f), new Vector2(.12f, .2f), Fade(white, new Color(.6f, .65f, .7f), .3f),
                 ParticleSystemRenderMode.Stretch, gravity: 1.5f, shape: ParticleSystemShapeType.Hemisphere, radius: .05f);
@@ -347,15 +339,7 @@ namespace CodingGame.Defense.Editor
             System("Ring", shatter.transform, ring, 1, new Vector2(.3f, .3f), Vector2.zero, new Vector2(2.6f, 2.6f), Fade(blue, white, .2f), grow: Out(.4f), radius: 0);
             Save(shatter, "ShieldShatter");
 
-            // The shield bubble (DefenseActorView scales it round the model): a rim-lit sphere with sparkles drifting on it.
             var sphere = Resources.GetBuiltinResource<Mesh>("New-Sphere.fbx");
-            var bubble = new GameObject("ShieldBubble", typeof(MeshFilter), typeof(MeshRenderer));
-            bubble.GetComponent<MeshFilter>().sharedMesh = sphere;
-            var br = bubble.GetComponent<MeshRenderer>(); br.sharedMaterial = Rim("FxShieldBubble", new Color(.45f, .8f, 1, .1f), new Color(.65f, .95f, 1, .95f), 10, 1.5f, .18f);
-            br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; br.receiveShadows = false;
-            System("Sparkles", bubble.transform, star, 0, new Vector2(.6f, .9f), new Vector2(0, .1f), new Vector2(.05f, .1f), Fade(white, blue, .5f),
-                radius: .5f, loop: true, rate: 10).GetComponent<ParticleSystem>();
-            Save(bubble, "ShieldBubble");
 
             // The hittable segment's marker: a fat yellow arrow (bobbing over it, DefenseActorView) and a glowing ring at its feet.
             var marker = new GameObject("OpenEndMarker");

@@ -76,6 +76,9 @@ namespace CodingGame.Defense
         readonly Dictionary<CodeBlock, string> names = new Dictionary<CodeBlock, string>();
         int pc, nextLoop, waitingAt = -1; // waitingAt: the attack statement cooling down, waitedReflecting: its target was reflecting then
         bool waitedReflecting;
+        // An executed action holds the code on its line until the robot can act again, then goes on (synchronous: slash()
+        // returns after its cooldown, so a condition after it is read fresh, not while the robot cannot swing).
+        bool resting;
         double wakeTime;
         public string Name { get; }
         public string Source { get; private set; }
@@ -90,7 +93,7 @@ namespace CodingGame.Defense
         // run before it, for the code hologram.
         public CodeBlock CurrentBlock => Running && pc < code.Count ? code[pc].Block ?? (pc > 0 ? code[pc - 1].Block : null) : null;
         public IReadOnlyList<CodeBlock> CopyBlocks() => blocks.Select(Clone).ToList();
-        void EndInvocation() { pc = 0; depth = 0; waitingAt = -1; Running = false; variables.Clear(); loops.Clear(); }
+        void EndInvocation() { pc = 0; depth = 0; waitingAt = -1; resting = false; Running = false; variables.Clear(); loops.Clear(); }
         // A call while the function runs (or after it faulted) is refused: Play stays locked until it ends.
         public bool Invoke()
         {
@@ -171,7 +174,7 @@ namespace CodingGame.Defense
             Patch(entries, errors);
             linked = wanted;
             // ponytail: only dev mode edits mid-battle; a robot inside a function that moved starts its own function again.
-            if (inside && Running) { pc = 0; depth = 0; waitingAt = -1; variables.Clear(); loops.Clear(); }
+            if (inside && Running) { pc = 0; depth = 0; waitingAt = -1; resting = false; variables.Clear(); loops.Clear(); }
         }
         // Another robot's def renamed (DefenseSimulation.RenameCalls): this code's calls follow it, in place, so a running robot
         // keeps going; Link then points them at the renamed def. False when no call here had the old name.
@@ -252,6 +255,8 @@ namespace CodingGame.Defense
         {
             StepsLastTick = 0;
             if (!Running || Fault != null || sim.Phase != BattlePhase.Running || sim.Time + 1e-9 < wakeTime) return;
+            // pc stays on the action while resting, so the code hologram (CurrentBlock) keeps it lit through the cooldown.
+            if (resting) { if (sim.Time + .000001 < robot.NextAction) return; resting = false; pc++; } // RequestAction's own margin
             try
             {
                 // 무한 반복문도 한 틱을 독점하지 못하도록 실행 예산을 나눕니다.
@@ -332,13 +337,15 @@ namespace CodingGame.Defense
                                 if (target == 0 || Active(sim, target) == null)
                                 { robot.LastResult = ActionResult.NoTarget; pc++; return; }
                             }
-                            // 재사용 대기 중에는 같은 명령에서 기다리고, 실행 결과가 나오면 다음으로 이동합니다. A target out of
-                            // range is a miss (NoTarget): the next statement runs, nothing waits for it to come closer.
-                            // A target that starts reflecting while the robot waits here is given up like a miss, so code that
-                            // checked e.reflecting before the attack is not caught by the cooldown (a shot at it would come back).
+                            // 동기 실행: 실행된 명령은 공격 간격(재사용 대기)이 끝날 때까지 그 줄에서 기다린 뒤 다음으로 넘어갑니다
+                            // (slash() 호출 → 공속만큼 기다림 → 반환). An executed action rests on its line until the robot can act
+                            // again (resting). A target out of range is a miss (NoTarget): the next statement runs at once. Still
+                            // cooling down (knocked down): the robot waits at the line and acts when it can; a target that starts reflecting meanwhile is given up like a miss, so code
+                            // that checked e.reflecting before the attack is not caught by the wait (a shot at it would come back).
                             bool reflecting = target != 0 && Active(sim, target).Reflecting;
-                            if (sim.RequestAction(robot.Id, action, target) != ActionResult.CoolingDown || waitingAt == pc && reflecting && !waitedReflecting)
-                            { pc++; waitingAt = -1; }
+                            var result = sim.RequestAction(robot.Id, action, target);
+                            if (result == ActionResult.Executed) { waitingAt = -1; resting = true; }
+                            else if (result != ActionResult.CoolingDown || waitingAt == pc && reflecting && !waitedReflecting) { pc++; waitingAt = -1; }
                             else { waitingAt = pc; waitedReflecting = reflecting; }
                             return;
                     }
@@ -355,7 +362,6 @@ namespace CodingGame.Defense
                 case BlockKind.Block: return RobotAction.Block;
                 case BlockKind.Boom: return RobotAction.Boom;
                 case BlockKind.Attack: case BlockKind.Shot: return RobotAction.Attack;
-                case BlockKind.BreakShield: return RobotAction.BreakShield;
                 default: throw new FormatException("지원하지 않는 전투 명령입니다: " + kind);
             }
         }
@@ -387,7 +393,7 @@ namespace CodingGame.Defense
             foreach (var (_, id) in order) into.Add(Val.EnemyOf(id));
         }
         static int EnemyId(Val value) => value.Kind == ValueKind.Enemy ? value.Enemy : throw new FormatException("Enemy 객체가 필요합니다.");
-        static string Shown(Val v) => v.Kind == ValueKind.Kind ? "Enemy." + (v.Number >= 0 && v.Number < PythonTreeCompiler.EnemyTypes.Length ? PythonTreeCompiler.EnemyTypes[(int)v.Number] : "?") :
+        static string Shown(Val v) => v.Kind == ValueKind.Kind ? "Enemy." + (Enum.IsDefined(typeof(EnemyType), (int)v.Number) ? ((EnemyType)(int)v.Number).ToString() : "?") :
             v.Kind == ValueKind.Role ? "Robot." + RoleShown(v.Number) :
             v.Kind == ValueKind.Number ? v.Number.ToString(CultureInfo.InvariantCulture) : v.Kind.ToString();
         // A Role value holds the RobotRole's own int (1..3), not an index into PythonTreeCompiler.RobotRoles: the names map by name.
@@ -515,8 +521,6 @@ namespace CodingGame.Defense
                     break;
                 case BlockKind.Hp:
                     return Val.Of(Active(sim, EnemyId(Arg(0)))?.Health ?? 0); // a defeated enemy reads as 0 hp
-                case BlockKind.Shield:
-                    return Val.Of(Active(sim, EnemyId(Arg(0)))?.Shield ?? 0);
                 // A centipede's ends and length; any other enemy is a centipede of one (itself). A defeated one is no enemy.
                 case BlockKind.Front: case BlockKind.Top:
                     var segment = Active(sim, EnemyId(Arg(0)));
@@ -533,7 +537,8 @@ namespace CodingGame.Defense
                 case BlockKind.EnemyTypeOf:
                     return Val.KindOf((int?)Active(sim, EnemyId(Arg(0)))?.Spec.type ?? -1);
                 case BlockKind.EnemyTypeName:
-                    int named = Array.IndexOf(PythonTreeCompiler.EnemyTypes, block.Value);
+                    // By name, not by place in EnemyTypes: that list leaves out the retired Shielder (4).
+                    int named = PythonTreeCompiler.EnemyTypes.Contains(block.Value) ? (int)Enum.Parse(typeof(EnemyType), block.Value) : -1;
                     if (named < 0) throw new FormatException("알 수 없는 적 종류입니다: Enemy." + block.Value);
                     return Val.KindOf(named);
                 case BlockKind.Comparison:

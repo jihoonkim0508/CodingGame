@@ -18,7 +18,7 @@ static class FixtureCurriculum
         new WaveLesson { stage=2, wave=1, topic="반복 해금: while True", robots=new[]{R(RobotRole.Melee)}, blocks=new[]{B(BlockKind.While,2),B(BlockKind.If,2),B(BlockKind.Comparison,2),B(BlockKind.DeclareVariable),B(BlockKind.Variable,3),B(BlockKind.NearestEnemy,3),B(BlockKind.PositionX),B(BlockKind.PositionY),B(BlockKind.Number,4),B(BlockKind.Boom)}, rewards=new[]{B(BlockKind.While)} },
         new WaveLesson { stage=2, wave=2, topic="거리 기준값 조정", rewards=new[]{B(BlockKind.Comparison)} },
         new WaveLesson { stage=2, wave=3, topic="거리 조건과 폭탄", rewards=new[]{B(BlockKind.Boom)} },
-        new WaveLesson { stage=2, wave=4, topic="탱커 로봇: 길막기", robots=new[]{R(RobotRole.Tank)}, blocks=new[]{B(BlockKind.Block),B(BlockKind.Elif),B(BlockKind.Else),B(BlockKind.True),B(BlockKind.False),B(BlockKind.BreakShield),B(BlockKind.Shield,2)}, rewards=new[]{B(BlockKind.Comparison)} },
+        new WaveLesson { stage=2, wave=4, topic="탱커 로봇: 길막기", robots=new[]{R(RobotRole.Tank)}, blocks=new[]{B(BlockKind.Block),B(BlockKind.Elif),B(BlockKind.Else),B(BlockKind.True),B(BlockKind.False)}, rewards=new[]{B(BlockKind.Comparison)} },
         new WaveLesson { stage=2, wave=5, topic="거리 조건과 분기 종합", rewards=new[]{B(BlockKind.If)} },
         new WaveLesson { stage=3, wave=1, topic="while True로 계속 반복", robots=new[]{R(RobotRole.Melee)}, blocks=new[]{B(BlockKind.While,2),B(BlockKind.Number,3),B(BlockKind.Boom),B(BlockKind.Block),B(BlockKind.NearestEnemy,2),B(BlockKind.Variable,2)}, rewards=new[]{B(BlockKind.While)} },
         new WaveLesson { stage=3, wave=2, topic="반복 안 명령 바꾸기", rewards=new[]{B(BlockKind.Number),B(BlockKind.WhileCondition),B(BlockKind.Or),B(BlockKind.Left,2),B(BlockKind.Right,2),B(BlockKind.Else)} },

@@ -20,7 +20,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
   - {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
   - {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
-  - {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
   - {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
   - {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
   - {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
@@ -42,9 +41,7 @@ MonoBehaviour:
     fastSpeed: 1
     tankSpeed: 1
     healerHealth: 1
-    shielderHealth: 1
     healerSpeed: 1
-    shielderSpeed: 1
     queueHealth: 1
     stackHealth: 1
     queueSpeed: 1
@@ -704,9 +701,13 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards:
-      - kind: 34
+      - kind: 42
         count: 1
-      - kind: 35
+      - kind: 43
+        count: 1
+      - kind: 44
+        count: 1
+      - kind: 5
         count: 1
       rewardRobots: []
       startCoins: -1
@@ -735,75 +736,6 @@ MonoBehaviour:
         break"
     - stage: 4
       wave: 7
-      topic: "\uBCF4\uD638\uB9C9: shield\uC640 break_shield()"
-      goal: "\uBCF4\uD638\uB9C9\uBCD1 \uB4F1\uC7A5 \xB7 \uC138 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC
-        \uB85C\uBD07\uC774 \uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801\uC758 target.shield
-        > 0\uC774\uBA74 break_shield(target)"
-      robots: []
-      blocks: []
-      rewards: []
-      rewardRobots: []
-      startCoins: -1
-      coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block(enemy)"
-      hintTank: "while True:\n    for enemy in get_enemies():\n        if enemy.type
-        != Enemy.Healer:\n            continue\n        if enemy not in seen:\n           
-        seen.append(enemy)\n            jobs.append(enemy)"
-      hintBoard: 'jobs = []
-
-        seen = []'
-      hintRanged:
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
-        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
-      - "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n       
-        while not target.is_dead():\n            shoot(target)"
-      - "while True:\n    target = get_nearest_enemy()\n    if target.shield > 0:\n       
-        break_shield(target)\n    shoot(target)"
-    - stage: 4
-      wave: 8
-      topic: "\uC790\uC720: \uBCF4\uD638\uB9C9\uBCD1\uACFC \uD790\uB7EC"
-      goal: "\uC6D0\uAC70\uB9AC \uB85C\uBD07\uB9C8\uB2E4 \uD55C \uAC00\uC9C0 \uC77C
-        \xB7 \uD790\uB7EC\uB294 jobs\uB85C, \uBCF4\uD638\uB9C9\uC740 break_shield\uB85C"
-      robots: []
-      blocks: []
-      rewards:
-      - kind: 42
-        count: 1
-      - kind: 43
-        count: 1
-      - kind: 44
-        count: 1
-      - kind: 5
-        count: 1
-      rewardRobots: []
-      startCoins: -1
-      coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block(enemy)"
-      hintTank: "while True:\n    for enemy in get_enemies():\n        if enemy.type
-        != Enemy.Healer:\n            continue\n        if enemy not in seen:\n           
-        seen.append(enemy)\n            jobs.append(enemy)"
-      hintBoard: 'jobs = []
-
-        seen = []'
-      hintRanged:
-      - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
-        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
-        if target.reflecting:\n            continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
-      - "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n       
-        while not target.is_dead():\n            shoot(target)"
-      - "while True:\n    target = get_nearest_enemy()\n    if target.shield > 0:\n       
-        break_shield(target)\n    shoot(target)"
-    - stage: 4
-      wave: 9
       topic: "\uD2B8\uB9AC: left\xB7right\uB85C \uC78E\uAE4C\uC9C0"
       goal: "\uAD70\uB2E8 \uD2B8\uB9AC \uB4F1\uC7A5 \xB7 \uC138 \uBC88\uC9F8 \uC6D0\uAC70\uB9AC
         \uB85C\uBD07\uC774 while target.left or target.right:\uB85C \uC78E\uAE4C\uC9C0
@@ -833,10 +765,9 @@ MonoBehaviour:
         while not target.is_dead():\n            shoot(target)"
       - "while True:\n    target = get_nearest_enemy()\n    while target.left or
         target.right:\n        if target.left:\n            target = target.left\n       
-        else:\n            target = target.right\n    if target.shield > 0:\n       
-        break_shield(target)\n    shoot(target)"
+        else:\n            target = target.right\n    shoot(target)"
     - stage: 4
-      wave: 10
+      wave: 8
       topic: "\uBCF4\uC2A4"
       goal: "\uBCF4\uC2A4 \uB4F1\uC7A5 \xB7 \uC791\uC740 \uC801\uC744 \uBAA8\uB450
         \uB9C9\uACE0 \uAC70\uB300\uD55C \uBC18\uC0AC\uBCD1 \uBCF4\uC2A4\uB97C \uC4F0\uB7EC\uB728\uB9AC\uAE30"
@@ -865,8 +796,7 @@ MonoBehaviour:
         while not target.is_dead():\n            shoot(target)"
       - "while True:\n    target = get_nearest_enemy()\n    while target.left or
         target.right:\n        if target.left:\n            target = target.left\n       
-        else:\n            target = target.right\n    if target.shield > 0:\n       
-        break_shield(target)\n    shoot(target)"
+        else:\n            target = target.right\n    shoot(target)"
     robots: []
     initial: []
     drops:
@@ -1549,89 +1479,6 @@ MonoBehaviour:
         leakDamageOverride: 0
         boss: 0
     - groups:
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 4
-        delay: 0
-        interval: 0.6
-        healthOverride: 70
-        speedOverride: 1.6
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
-        route: 0
-        count: 4
-        delay: 0.5
-        interval: 1
-        healthOverride: 50
-        speedOverride: 1.4
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 6
-        delay: 20
-        interval: 0.6
-        healthOverride: 40
-        speedOverride: 1.9
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
-        route: 0
-        count: 4
-        delay: 22
-        interval: 2.5
-        healthOverride: 70
-        speedOverride: 1.4
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
-        count: 6
-        delay: 0
-        interval: 0.9
-        healthOverride: 26
-        speedOverride: 1.9
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
-        route: 0
-        count: 3
-        delay: 0.5
-        interval: 2.5
-        healthOverride: 50
-        speedOverride: 1.9
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
-        route: 0
-        count: 2
-        delay: 4
-        interval: 5
-        healthOverride: 45
-        speedOverride: 1.4
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
-        route: 0
-        count: 6
-        delay: 12
-        interval: 0.6
-        healthOverride: 20
-        speedOverride: 1.2
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
-        route: 0
-        count: 2
-        delay: 13
-        interval: 2.5
-        healthOverride: 50
-        speedOverride: 1.6
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
       - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
         route: 0
         count: 4
@@ -1673,15 +1520,6 @@ MonoBehaviour:
         route: 0
         count: 1
         delay: 6
-        interval: 4
-        healthOverride: 24
-        speedOverride: 1.6
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
-        route: 0
-        count: 1
-        delay: 9
         interval: 4
         healthOverride: 24
         speedOverride: 1.6
