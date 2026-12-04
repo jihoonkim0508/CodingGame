@@ -31,10 +31,11 @@ namespace CodingGame.Defense.Editor
             made.Clear(); run.Clear(); failed = false; booth = false; run.Push(Shoot(codes));
             EditorApplication.update += Tick;
         }
-        // Every hint code of the campaign (GameData/Hint.md, applied: each wave's code per robot and the team board's).
+        // Every robot's hint code of the campaign (GameData/Hint.md, applied: each wave's code per robot). The library's stays text:
+        // a robot's editor takes its first def line for the robot's own header.
         const string Campaign = "Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset";
         public static string[] Codes() => AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
-            .SelectMany(l => new[] { l.hintMelee, l.hintTank, l.hintBoard }.Concat(l.hintRanged)).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct()
+            .SelectMany(l => new[] { l.hintMelee, l.hintTank }.Concat(l.hintRanged)).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct()
             .Where(c => PythonTreeParser.Parse(c).Count > 0).ToArray(); // a comments-only hint (no code is best) has no blocks: it shows as text
         static void Tick()
         {
@@ -53,7 +54,8 @@ namespace CodingGame.Defense.Editor
         {
             if (state != PlayModeStateChange.EnteredEditMode) return;
             EditorApplication.playModeStateChanged -= Finish;
-            if (!booth) foreach (var old in Directory.GetFiles(Folder, "*.png").Select(p => p.Replace('\\', '/')).Where(p => !made.Contains(p))) AssetDatabase.DeleteAsset(old);
+            // A failed run keeps the pictures it did not get to (it deleted them all, 2026-12-05).
+            if (!booth && !failed) foreach (var old in Directory.GetFiles(Folder, "*.png").Select(p => p.Replace('\\', '/')).Where(p => !made.Contains(p))) AssetDatabase.DeleteAsset(old);
             AssetDatabase.Refresh();
             foreach (var path in made)
             {
@@ -72,10 +74,16 @@ namespace CodingGame.Defense.Editor
             for (double end = EditorApplication.timeSinceStartup + 60; !DevTest.Ready && EditorApplication.timeSinceStartup < end;) yield return null;
             var battle = DevTest.Battle;
             try { DevTest.AutoDeploy(); } catch (System.FormatException) { } // runs out of blocks part-way; one robot is enough
-            // The team board's names (jobs, seen) exist, as in the waves whose hints use them: no unknown-name mark on them.
-            battle.Simulation.ApplyBoard(PythonTreeParser.Parse(string.Join("\n", AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
-                .Select(l => l.hintBoard).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct())));
-            battle.CodeEditor.Open(battle.Simulation.Robots[0].Id);
+            // The library's functions exist, as in the waves whose hints call them: no unknown-name mark on them. The last board has
+            // them all (4-4 on), read as the library: a robot's code takes its first def line for its own header and the board failed.
+            battle.Simulation.ApplyBoard(DefenseTeamBoard.Parse(AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>(Campaign).progression.lessons
+                .Select(l => l.hintBoard).LastOrDefault(c => !string.IsNullOrWhiteSpace(c)) ?? ""));
+            // Each hint on a robot whose own attack it uses: on another robot shoot() and slash() are marked 에러 (another robot's
+            // attack at 1/10, 2026-12-05). A code with neither (block(), a library call) on the tank.
+            int Owner(string code) => (battle.Simulation.Robots.FirstOrDefault(r => r.Spec.role ==
+                (code.Contains("shoot(") ? RobotRole.Ranged : code.Contains("slash(") ? RobotRole.Melee : RobotRole.Tank)) ?? battle.Simulation.Robots[0]).Id;
+            int opened = Owner(codes[0]);
+            battle.CodeEditor.Open(opened);
             var panel = battle.CodeEditor.Panel;
             var target = new RenderTexture(Width, Height, 24);
             var camera = Camera.main;
@@ -94,6 +102,11 @@ namespace CodingGame.Defense.Editor
             foreach (var mode in new[] { CodingMode.Block, CodingMode.Natural })
             foreach (var code in codes)
             {
+                if (Owner(code) != opened)
+                {
+                    battle.CodeEditor.Close(false); battle.CodeEditor.Open(opened = Owner(code));
+                    for (double end = EditorApplication.timeSinceStartup + .5; EditorApplication.timeSinceStartup < end;) yield return null;
+                }
                 program.localScale = Vector3.one; program.localPosition = home;
                 string wanted;
                 try { panel.SetMode(mode); var parsed = PythonTreeParser.Parse(code); wanted = PythonTreeCompiler.Print(parsed); panel.LoadProgram(panel.FunctionName, parsed); }
