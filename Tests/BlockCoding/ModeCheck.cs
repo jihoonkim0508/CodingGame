@@ -44,6 +44,12 @@ static class ModeCheck
         Assert(Del("|        x", false, out after, out to) && after == "    x" && to == 0, "Delete at 0: the 4 after");
         Assert(Del("    |  x", false, out after, out to) && after == "    x" && to == 4, "Delete at 4 with 2 blanks left: those 2");
         Assert(!Del("a|  ", true, out after, out to) && !Del("    |x", false, out after, out to) && !Del("|    x", true, out after, out to) && !Del("a   |  b", false, out after, out to), "Backspace and Delete elsewhere are single characters");
+        // Ctrl+Backspace / Ctrl+Delete (2026-12-05): blanks and then a word, or a run of signs; a line break alone.
+        string Word(string at, bool back) => CodeTyping.WordDelete(at.Replace("|", ""), at.IndexOf('|'), back, out var t, out var c) ? t.Insert(c, "|") : "none";
+        Assert(Word("    shoot(enemy|)", true) == "    shoot(|)" && Word("    shoot(|enemy)", true) == "    shoot|enemy)" && Word("x = 1  |", true) == "x = |" &&
+            Word("    |slash()", true) == "|slash()" && Word("a\n|b", true) == "a|b" && Word("a\n    |", true) == "a\n|", "Ctrl+Backspace: a word, the signs, the blanks before it");
+        Assert(Word("|shoot(enemy)", false) == "|(enemy)" && Word("shoot|(enemy)", false) == "shoot|enemy)" && Word("x|  = 1", false) == "x| 1" &&
+            Word("a|\nb", false) == "a|b" && Word("|    \nb", false) == "|\nb", "Ctrl+Delete: the next word, the signs, the blanks after it");
         int a, f;
         a = f = 14; var outdented = CodeTyping.Outdent("def f():\n        x\n", ref a, ref f);
         Assert(outdented == "def f():\n    x\n" && a == 10 && f == 10, "Shift+Tab: one indent off the caret's line, the caret with its letters");
@@ -56,12 +62,12 @@ static class ModeCheck
         const string robot = "def robot():\n    slash()\n";
         Assert(CodeTyping.Header(robot, false, out int ns, out int ne, out int bs) && ns == 4 && ne == 9 && bs == 13 && !CodeTyping.Header("slash()\n", false, out _, out _, out _), "the header's name and body");
         Assert(CodeTyping.HeaderAccepts(robot, false, 9, 'x') && !CodeTyping.HeaderAccepts(robot, false, 9, '(') && !CodeTyping.HeaderAccepts(robot, false, 2, 'x') &&
-            !CodeTyping.HeaderAccepts(robot, false, 11, 'x') && CodeTyping.HeaderAccepts(robot, false, 13, '(') && !CodeTyping.HeaderAccepts(robot, true, 5, 'x'), "keys in the header: letters in the name only");
+            !CodeTyping.HeaderAccepts(robot, false, 11, 'x') && CodeTyping.HeaderAccepts(robot, false, 13, '(') && CodeTyping.HeaderAccepts(robot, true, 5, 'x'), "keys in the header: letters in the name only; the library (nameLocked) has no header");
         Assert(CodeTyping.HeaderKept(robot, "def r():\n    slash()\n", false) && CodeTyping.HeaderKept(robot, "def ():\n    slash()\n", false) &&
             CodeTyping.HeaderKept(robot, robot + "    wait(1)\n", false), "the name typed or deleted, the body edited");
         Assert(!CodeTyping.HeaderKept(robot, "defrobot():\n    slash()\n", false) && !CodeTyping.HeaderKept(robot, "def robot()\n    slash()\n", false) &&
             !CodeTyping.HeaderKept(robot, "def robot():    slash()\n", false) && !CodeTyping.HeaderKept(robot, "def other():\n    shoot()\n", false) &&
-            !CodeTyping.HeaderKept(robot, "def robot2():\n    slash()\n", true), "def, (): and the line break stay; a whole code pasted over does not replace them");
+            CodeTyping.HeaderKept(robot, "def robot2():\n    slash()\n", true), "def, (): and the line break stay; a whole code pasted over does not replace them (the library has no header)");
         a = robot.Length; f = 0; CodeTyping.KeepOffHeader(robot, false, ref a, ref f);
         Assert(a == robot.Length && f == 13, "select all: the body");
         a = 0; f = 3; CodeTyping.KeepOffHeader(robot, false, ref a, ref f);
@@ -83,7 +89,6 @@ static class ModeCheck
     static List<CodeBlock> Minimal(BlockKind kind)
     {
         var e = Set("e", B(BlockKind.NearestEnemy));
-        var jobs = Set("jobs", B(BlockKind.EmptyList));
         var priority = Set("d", new CodeBlock(BlockKind.DictLiteral, "0", new CodeBlock(BlockKind.EnemyTypeName, "Healer"), N("0"), null, null, null, null));
         List<CodeBlock> L(params CodeBlock[] blocks) => blocks.ToList();
         CodeBlock If(CodeBlock condition) => Body(B(BlockKind.If, condition), B(BlockKind.Slash));
@@ -104,7 +109,7 @@ static class ModeCheck
             case BlockKind.Variable: return L(e, Set("f", V("e")));
             case BlockKind.Number: return L(Set("n", N("-2.5")));
             case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.MyAttackRange: case BlockKind.MyPos:
-            case BlockKind.GetEnemies: case BlockKind.GetRobots: case BlockKind.EmptyList:
+            case BlockKind.GetEnemies: case BlockKind.GetRobots:
                 return L(Set("x", B(kind)));
             case BlockKind.Distance: return L(e, Set("x", B(BlockKind.Distance, V("e"), B(BlockKind.MyPos))));
             case BlockKind.Hp: case BlockKind.Size: case BlockKind.EnemyTypeOf: case BlockKind.Left: case BlockKind.Right:
@@ -118,10 +123,7 @@ static class ModeCheck
             case BlockKind.Not: return L(If(B(BlockKind.Not, B(BlockKind.False))));
             case BlockKind.ForEach: return L(Body(new CodeBlock(BlockKind.ForEach, "e", B(BlockKind.GetEnemies)), B(BlockKind.Shot, V("e"))));
             case BlockKind.DictLiteral: return L(priority);
-            case BlockKind.Append: return L(jobs, e, B(BlockKind.Append, V("jobs"), V("e")));
-            case BlockKind.Pop: return L(jobs, Set("x", B(BlockKind.Pop, V("jobs"))));
-            case BlockKind.Len: return L(jobs, Set("n", B(BlockKind.Len, V("jobs"))));
-            case BlockKind.In: return L(jobs, e, If(new CodeBlock(BlockKind.In, "not in", V("e"), V("jobs"))));
+            case BlockKind.In: return L(e, If(new CodeBlock(BlockKind.In, "not in", V("e"), B(BlockKind.GetEnemies))));
             case BlockKind.Index: return L(priority, e, Set("p", B(BlockKind.Index, V("d"), B(BlockKind.EnemyTypeOf, V("e")))));
             case BlockKind.Role: case BlockKind.RobotRoleName:
                 return L(Body(new CodeBlock(BlockKind.ForEach, "r", B(BlockKind.GetRobots)),
@@ -239,8 +241,15 @@ static class ModeCheck
             Why(PythonTreeParser.Parse("while enemy:\n    slash()")) != null, "while <condition> reads; its meaning is the compiler's");
         Assert(SyntaxLine("for x in range(3):\n    slash()") == 1, "range counts with i");
         Assert(SyntaxLine("e = get_nearest_enemy().hp") == 1, "a member only after a name");
-        Assert(SyntaxLine("jobs = [1]") == 1, "a list starts empty");
-        Assert(SyntaxLine("jobs = []\nx = jobs.pop()") == 2, "pop takes 0");
+        // The list blocks left the game (2026-12-05): typed, each is a Korean "not available" on its line, no crash; `in` stays.
+        foreach (var (code, line) in new[] { ("jobs = []", 1), ("jobs = [1]", 1), ("for e in get_enemies():\n    n = len(get_enemies())", 2),
+            ("for e in get_enemies():\n    e.append(1)", 2), ("x = get_enemies()\ny = x.pop(0)", 2) })
+            try { PythonTreeParser.Parse(code); Assert(false, "a list block typed: " + code); }
+            catch (PythonSyntaxError error) { Assert(error.Line == line && error.Message == PythonTreeCompiler.Unavailable(BlockKind.Len), "a list block typed: " + error.Text); }
+        Assert(Why(PythonTreeParser.Parse("for e in get_enemies():\n    if e in get_enemies():\n        shoot(e)")) == null, "e in get_enemies() still reads and compiles");
+        foreach (var kind in new[] { BlockKind.EmptyList, BlockKind.Append, BlockKind.Pop, BlockKind.Len })
+            Assert(BlockKinds.Retired(kind) && Why(new List<CodeBlock> { Set("x", B(BlockKind.NearestEnemy)) }.Concat(kind == BlockKind.Append ? new[] { B(kind, V("x"), N("1")) } :
+                new[] { Set("y", kind == BlockKind.EmptyList ? B(kind) : B(kind, V("x"))) }).ToList()) == PythonTreeCompiler.Unavailable(kind), kind + " is retired and does not compile");
         Assert(SyntaxLine("d = {Enemy.Tank: 1, Enemy.Fast: 2, Enemy.Normal: 3, Enemy.Healer: 4}") == 1, "three pairs at most");
         Assert(SyntaxLine("if 1 < 2 < 3:\n    slash()") == 1, "one comparison at a time");
         Assert(SyntaxLine("get_nearest_enemy()") == 1, "a value alone is no line");

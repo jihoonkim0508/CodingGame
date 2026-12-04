@@ -153,7 +153,7 @@ namespace CodingGame.Defense.Editor
             // 142: one inventory slot per block kind, every slot wired (DefenseInventoryUI.Start's check).
             var inventory = new SerializedObject(Object.FindFirstObjectByType<InventoryView>(FindObjectsInactive.Include)).FindProperty("blockSlots");
             var slotKinds = Enumerable.Range(0, inventory.arraySize).Select(i => inventory.GetArrayElementAtIndex(i)).ToArray();
-            Check(slotKinds.Length == DefenseProgression.ItemKinds.Length && DefenseProgression.ItemKinds.All(k => slotKinds.Any(e => e.FindPropertyRelative("kind").intValue == (int)k)) &&
+            Check(slotKinds.Count(e => !DefenseProgression.Retired((BlockKind)e.FindPropertyRelative("kind").intValue)) == DefenseProgression.ItemKinds.Length &&DefenseProgression.ItemKinds.All(k => slotKinds.Any(e => e.FindPropertyRelative("kind").intValue == (int)k)) &&
                 slotKinds.All(e => e.FindPropertyRelative("label").objectReferenceValue),
                 $"142 an inventory slot for every block kind ({slotKinds.Length} of {DefenseProgression.ItemKinds.Length})");
 

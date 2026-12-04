@@ -85,7 +85,7 @@ namespace CodingGame.BlockCoding
         // Words the player may have meant, for "did you mean" on a typo (whlie).
         static readonly string[] Words = { "if", "elif", "else", "while", "for", "break", "continue", "pass", "True", "False", "range",
             "shoot", "wait", "slash", "block", "boom", "get_nearest_enemy", "get_pos_x", "get_pos_y", "get_my_pos",
-            "my_attack_range", "Enemy", "get_enemies", "get_robots", "len", "Robot", "and", "or", "not", "in" };
+            "my_attack_range", "Enemy", "get_enemies", "get_robots", "Robot", "and", "or", "not", "in" };
         // A name the game already knows (a command, len, range, Enemy): no function may take it (PythonTreeCompiler.Compile).
         public static bool Known(string name) => Calls.ContainsKey(name) || Words.Contains(name);
         internal static readonly Dictionary<string, BlockKind> Calls = new Dictionary<string, BlockKind>
@@ -268,7 +268,7 @@ namespace CodingGame.BlockCoding
                 }
                 else if ((token == "-" || token == "+") && IsNumber(Peek(1))) { Take(); value = Allow(new CodeBlock(BlockKind.Number, (token == "-" ? "-" : "") + Take())); }
                 else if (IsNumber(token)) value = Allow(new CodeBlock(BlockKind.Number, Take()));
-                else if (token == "[") { Take(); Expect("]", "리스트는 빈 리스트 [] 로만 만들어요. 채울 때는 append()를 써요."); value = Allow(new CodeBlock(BlockKind.EmptyList)); }
+                else if (token == "[") throw Error(PythonTreeCompiler.Unavailable(BlockKind.EmptyList));
                 else if (token == "{") value = Dict();
                 else if (!IsName(token)) throw Error($"'{token}' 자리에 값이 와야 해요.");
                 else value = Named();
@@ -324,6 +324,7 @@ namespace CodingGame.BlockCoding
                         Take();
                         return Allow(new CodeBlock(BlockKind.Call, token));
                     }
+                    if (BlockKinds.Retired(kind)) throw Error(PythonTreeCompiler.Unavailable(kind)); // len()
                     Take();
                     var arguments = new List<CodeBlock>();
                     if (Peek() != ")")
@@ -342,7 +343,8 @@ namespace CodingGame.BlockCoding
                 Take();
                 string member = Take();
                 if (!Members.TryGetValue(member, out var shape))
-                    throw Error($"'.{member}'는 쓸 수 없어요. 점 다음에는 {string.Join(", ", Members.Keys)} 중 하나가 와요.");
+                    throw Error($"'.{member}'는 쓸 수 없어요. 점 다음에는 {string.Join(", ", Members.Keys.Where(m => !BlockKinds.Retired(Members[m].kind)))} 중 하나가 와요.");
+                if (BlockKinds.Retired(shape.kind)) throw Error(PythonTreeCompiler.Unavailable(shape.kind)); // .append( .pop(
                 var made = new CodeBlock(shape.kind, "0", variable);
                 if (shape.brackets == null)
                 {

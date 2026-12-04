@@ -125,6 +125,35 @@ namespace CodingGame.UI
         }
         static void ShowPercent(TMP_Text label, float value) { if (label) label.text = Mathf.RoundToInt(value * 100) + "%"; }
 
+        // A volume slider clicked or dragged stays selected (the EventSystem's selection, its Selected tint) until a click
+        // elsewhere clears it; meanwhile Left/Right move it 1% a press, held keys repeating (2026-12-05: '방향키로 1%씩 이동').
+        // The UI's own navigation is off while one is selected, so the arrows neither step it 20% (Slider.OnMove) nor move
+        // the selection; the battle camera reads no keys while the menu is open (DefenseBattle.CameraInput).
+        public const float KeyStep = .01f, RepeatDelay = .4f, RepeatEvery = .04f;
+        public Slider SelectedSlider => IsOpen && EventSystem.current && EventSystem.current.currentSelectedGameObject is GameObject picked && picked
+            ? sound && picked == sound.gameObject ? sound : voice && picked == voice.gameObject ? voice : null : null;
+        bool navigationHeld, navigationWas; int heldDir; float nextRepeat;
+        void Update()
+        {
+            var slider = SelectedSlider; var events = EventSystem.current;
+            if (slider != null != navigationHeld && events)
+            {
+                if (slider != null) { navigationWas = events.sendNavigationEvents; events.sendNavigationEvents = false; }
+                else events.sendNavigationEvents = navigationWas;
+                navigationHeld = slider != null;
+            }
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            int dir = slider == null || keys == null ? 0 : (keys.rightArrowKey.isPressed ? 1 : 0) - (keys.leftArrowKey.isPressed ? 1 : 0);
+            if (dir == 0) { heldDir = 0; return; }
+            if (dir == heldDir && Time.unscaledTime < nextRepeat) return;
+            nextRepeat = Time.unscaledTime + (dir == heldDir ? RepeatEvery : RepeatDelay); heldDir = dir;
+            Step(slider, dir);
+        }
+        // One key step: the value to the next whole percent that way (a dragged 37.4% goes to 38% or 37%).
+        public static void Step(Slider slider, int dir) =>
+            slider.value = Mathf.Clamp((dir > 0 ? Mathf.Floor(slider.value * 100 + .001f) + 1 : Mathf.Ceil(slider.value * 100 - .001f) - 1) / 100, slider.minValue, slider.maxValue);
+        void OnDisable() { if (navigationHeld && EventSystem.current) EventSystem.current.sendNavigationEvents = navigationWas; navigationHeld = false; }
+
         // Top to bottom by where the prefab puts them; each row's slot is the distance from the row above it.
         void CloseUp()
         {

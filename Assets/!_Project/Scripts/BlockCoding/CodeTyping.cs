@@ -72,6 +72,24 @@ namespace CodingGame.BlockCoding
             result = text.Remove(caret, n); newCaret = caret;
             return true;
         }
+        // Ctrl+Backspace (or Ctrl+Delete) from caret: the blanks next to it and then one word, or one run of signs (VS Code's
+        // deleteWordLeft / deleteWordRight); a line break alone, and blanks alone before one. False when nothing goes.
+        public static bool WordDelete(string text, int caret, bool backspace, out string result, out int newCaret)
+        {
+            int dir = backspace ? -1 : 1, i = caret;
+            bool End(int k) => backspace ? k <= 0 : k >= text.Length;
+            char At(int k) => backspace ? text[k - 1] : text[k];
+            if (!End(i) && At(i) == '\n') i += dir;
+            else
+            {
+                while (!End(i) && (At(i) == ' ' || At(i) == '\t')) i += dir;
+                if (!End(i) && At(i) != '\n')
+                    for (bool name = IsNameChar(At(i)); !End(i) && !char.IsWhiteSpace(At(i)) && IsNameChar(At(i)) == name;) i += dir;
+            }
+            int from = Math.Min(i, caret), n = Math.Abs(i - caret);
+            result = text.Remove(from, n); newCaret = from;
+            return n > 0;
+        }
         // Shift+Tab: every line the selection touches (the caret's line without one) loses one indent. The selection's ends follow their characters.
         public static string Outdent(string text, ref int anchor, ref int focus)
         {

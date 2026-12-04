@@ -466,6 +466,36 @@ namespace CodingGame.Defense.Editor
             StageMap.StageProgress.HintGatePassed = gatePassed;
             yield return Blocks1202();
             yield return MainDef1203();
+            yield return EscSlider1205();
+        }
+        // 2026-12-05: a volume slider picked in the ESC menu stays selected; Left/Right move it 1% (held: repeating) and the
+        // UI's own arrow navigation is off meanwhile; a click elsewhere (selection cleared) gives the arrows back.
+        static IEnumerator EscSlider1205()
+        {
+            editor.Close(false); yield return Wait(.3);
+            var menu = UnityEngine.Object.FindAnyObjectByType<CodingGame.UI.EscMenuController>();
+            Require(menu != null, "the battle has the ESC menu");
+            menu.Show(true); yield return Wait(.5);
+            var view = UnityEngine.Object.FindAnyObjectByType<CodingGame.UI.EscMenuView>();
+            var sound = Field<Slider>(view, "sound"); var events = UnityEngine.EventSystems.EventSystem.current;
+            bool navigation = events.sendNavigationEvents;
+            var keyboard = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            void Hold(params UnityEngine.InputSystem.Key[] keys) { UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, new UnityEngine.InputSystem.LowLevel.KeyboardState(keys)); UnityEngine.InputSystem.InputSystem.Update(); }
+            float kept = sound.value;
+            sound.value = .5f; events.SetSelectedGameObject(sound.gameObject); yield return Wait(.2);
+            Require(view.SelectedSlider == sound && !events.sendNavigationEvents, "the picked slider stays selected; the UI's arrow navigation is off");
+            Hold(UnityEngine.InputSystem.Key.RightArrow); yield return null; yield return null; Hold();
+            Require(Mathf.Abs(sound.value - .51f) < .001f, $"Right once: 50% → 51% ({sound.value:0.###})");
+            Hold(UnityEngine.InputSystem.Key.LeftArrow); yield return null; yield return null; Hold(); yield return null;
+            Hold(UnityEngine.InputSystem.Key.LeftArrow); yield return null; yield return null; Hold();
+            Require(Mathf.Abs(sound.value - .49f) < .001f, $"Left twice: 49% ({sound.value:0.###})");
+            Hold(UnityEngine.InputSystem.Key.RightArrow); yield return Wait(.8); Hold();
+            Require(sound.value > .55f && events.currentSelectedGameObject == sound.gameObject, $"Right held: repeats past 55% ({sound.value:0.###}), the slider still selected");
+            sound.value = .73f; yield return Wait(.3);
+            yield return Shot("2026-12-05/2026-12-05_ESC 음량 슬라이더 선택");
+            events.SetSelectedGameObject(null); yield return Wait(.2);
+            Require(view.SelectedSlider == null && events.sendNavigationEvents == navigation, "a click elsewhere clears it: the arrows are the UI's again");
+            sound.value = kept; menu.Show(false); yield return Wait(.3);
         }
         // 2026-12-03: the robot's own def card (the one the game calls) is pastel blue; a def card placed from the list (func_1) stays green.
         static IEnumerator MainDef1203()
@@ -636,6 +666,29 @@ namespace CodingGame.Defense.Editor
             Press(')'); Require(At("wait(1)"), "typing ) steps over the closer: " + Typed() + " caret " + input.caretPosition);
             Press(')'); Require(At("wait(1))"), "a ) the editor did not put there is typed: " + Typed());
             Press('\0', KeyCode.Backspace); Require(At("wait(1)"), "Backspace: " + Typed());
+
+            // 2026-12-05: Backspace on the indent before slash() left the caret at the word's start and opened the list there
+            // ('들여쓰기 지웠는데 자동완성이 뜸'); a deletion opens nothing, mid-word or at a word's start.
+            panel.TypePython(head + "wait(1)\n    slash()"); panel.CloseCompletion(); frame.Invoke(panel, null);
+            Caret(input.text.LastIndexOf("slash"));
+            Press('\0', KeyCode.Backspace);
+            Require(At("wait(1)\nslash()", "slash()".Length) && !panel.CompletionOpen, "Backspace on the indent before slash(): the indent goes, no list at the word's start: " + Typed());
+            yield return Wait(.3);
+            Directory.CreateDirectory("Report/2026-12-05");
+            yield return Shot("2026-12-05/2026-12-05_파이썬 단어 앞 자동완성 없음");
+            Caret(input.text.LastIndexOf("slash") + 3);
+            Press('\0', KeyCode.Backspace); Require(At("wait(1)\nslsh()", "sh()".Length) && !panel.CompletionOpen, "Backspace mid-word opens no list: " + Typed());
+            Press('\0', KeyCode.Delete); Require(At("wait(1)\nslh()", "h()".Length) && !panel.CompletionOpen, "Delete mid-word opens no list: " + Typed());
+            // Ctrl+Backspace / Ctrl+Delete: a word at a time (the field itself takes one letter).
+            panel.TypePython(head + "shoot(enemy)"); panel.CloseCompletion(); frame.Invoke(panel, null);
+            Caret(input.text.Length - 1);
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl); Press('\0', KeyCode.Backspace); Hold();
+            Require(At("shoot()", 1) && !panel.CompletionOpen, "Ctrl+Backspace takes the word before the caret: " + Typed());
+            Caret(head.Length);
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl); Press('\0', KeyCode.Delete); Hold();
+            Require(At("()", 2) && !panel.CompletionOpen, "Ctrl+Delete takes the word after the caret: " + Typed());
+            Require(!UnityEngine.Rendering.DebugManager.instance.enableRuntimeUI, "the Rendering Debugger's Ctrl+Backspace (Display Stats) is off");
+            panel.TypePython(head + "wait(1)"); panel.CloseCompletion(); frame.Invoke(panel, null); Caret(input.text.Length);
 
             // Enter: the UI's Submit action (the same key) leaves the page focused; the key's own character is the new line.
             UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, new UnityEngine.EventSystems.BaseEventData(UnityEngine.EventSystems.EventSystem.current), UnityEngine.EventSystems.ExecuteEvents.submitHandler);

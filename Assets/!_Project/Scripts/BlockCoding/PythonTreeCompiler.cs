@@ -36,33 +36,37 @@ namespace CodingGame.BlockCoding
         // The function names around a code (CompileBoard gives the library's; DefenseSimulation.SharedFor adds the robots').
         public sealed class Shared
         {
-            // Functions: the library's (2026-12-04). Private: the other robots' def cards, which only their own robot calls (two
-            // robots may each have one of a name). Mains: the other robots' own functions (robot_1 ...), one name each.
-            internal readonly HashSet<string> Functions = new HashSet<string>(), Private = new HashSet<string>(), Mains = new HashSet<string>();
+            // Functions: every function a robot's code may call: the library's and the other robots' def cards (global again
+            // 2026-12-05, as before the library: the body runs as the caller). Library: the library's of those. Mains: the other
+            // robots' own functions (robot_1 ...), which stay their robot's. Every function name is one only.
+            internal readonly HashSet<string> Functions = new HashSet<string>(), Library = new HashSet<string>(), Mains = new HashSet<string>();
             public IReadOnlyCollection<string> FunctionNames => Functions;
-            public IReadOnlyCollection<string> PrivateNames => Private;
+            public IReadOnlyCollection<string> LibraryNames => Library;
             public IReadOnlyCollection<string> MainNames => Mains;
-            // A name a robot's function may not take: the library's and the other robots' own functions.
+            // A name a robot's function may not take: any function's but its own robot's.
             public bool Taken(string name) => Functions.Contains(name) || Mains.Contains(name);
+            // A robot's function (a def card or own function), which no library function may take.
+            public bool Robots(string name) => !Library.Contains(name) && Taken(name);
             public static Shared With(Shared board, IEnumerable<string> others, IEnumerable<string> mains)
             {
                 var shared = new Shared();
-                if (board != null) shared.Functions.UnionWith(board.Functions);
-                shared.Private.UnionWith(others); shared.Mains.UnionWith(mains);
+                if (board != null) { shared.Functions.UnionWith(board.Library); shared.Library.UnionWith(board.Library); }
+                shared.Functions.UnionWith(others); shared.Mains.UnionWith(mains);
                 return shared;
             }
         }
         public static string MissingFunction(string name) => $"'{name}' 함수가 없어요. def 블록으로 먼저 만들거나 이름을 확인하세요.";
         public static string TakenName(string name) => $"'{name}' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.";
         public static string CommandName(string name) => $"'{name}'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요.";
-        public static string OtherMain(string name) => $"'{name}'은 다른 로봇의 함수라 부를 수 없어요. 함께 쓰려면 라이브러리에 만드세요.";
+        // A robot's own function (robot_1 ...) is its robot's; the def cards are everyone's.
+        public static string OtherMain(string name) => $"'{name}'은 로봇의 기본 함수라 부를 수 없어요. def로 만든 함수를 불러 주세요.";
         public static string LibraryName(string name) => $"'{name}'은 라이브러리에 있는 함수 이름이에요. 다른 이름을 써 주세요.";
         public static string RobotName(string name) => $"'{name}'은 로봇 코드에 있는 함수 이름이에요. 라이브러리 함수는 다른 이름을 써 주세요.";
         // Why a function may not take the name: a command's, the library's (in a robot's code), a robot's (in the library), or
-        // another function's of the same code.
+        // another function's (this code's or another robot's).
         public static string TakenBy(string name, Shared shared, bool library = false) => PythonTreeParser.Known(name) ? CommandName(name) :
-            library && shared != null && (shared.Private.Contains(name) || shared.Mains.Contains(name)) ? RobotName(name) :
-            !library && shared != null && shared.Functions.Contains(name) ? LibraryName(name) : TakenName(name);
+            library && shared != null && shared.Robots(name) ? RobotName(name) :
+            !library && shared != null && shared.Library.Contains(name) ? LibraryName(name) : TakenName(name);
         internal static readonly HashSet<string> Keywords = new HashSet<string>(
             ("False None True and as assert async await break class continue def del elif else except finally for from " +
              "global if import in is lambda nonlocal not or pass raise return try while with yield").Split(' '));
@@ -90,9 +94,13 @@ namespace CodingGame.BlockCoding
                 case BlockKind.ForEach: case BlockKind.WhileCondition:
                 case BlockKind.Append: case BlockKind.Def: case BlockKind.Call:
                     return BlockSlotKind.Statement;
-                default: throw new FormatException(BlockKinds.Retired(kind) ? "더 이상 쓰지 않는 블록입니다. 빼고 다시 짜 주세요." : "지원하지 않는 블록입니다.");
+                default: throw new FormatException(BlockKinds.Retired(kind) ? Unavailable(kind) : "지원하지 않는 블록입니다.");
             }
         }
+        // A retired block (BlockKinds.Retired), typed or left in old code: the lists ([], append, pop, len, 2026-12-05) by name.
+        public static string Unavailable(BlockKind kind) => BlockKinds.List(kind)
+            ? "리스트 기능([], append, pop, len)은 이 게임에서 쓸 수 없어요. 적 목록은 for e in get_enemies():로 하나씩 꺼내 쓰세요."
+            : "더 이상 쓰지 않는 블록입니다. 빼고 다시 짜 주세요.";
 
         public static bool IsLoop(BlockKind kind) => kind == BlockKind.For || kind == BlockKind.While || kind == BlockKind.ForEach || kind == BlockKind.WhileCondition;
         public static bool HasBody(BlockKind kind) => IsLoop(kind) ||
@@ -188,8 +196,8 @@ namespace CodingGame.BlockCoding
             string own = NormalizeIdentifier(functionName);
             // The player's functions: the top-level def blocks, written after the robot's own function. Each has its own names
             // (Python's locals), so a call neither gives nor takes a variable.
-            // No function takes a command's name (shoot, len, range), the library's or another robot's own function's; a def card
-            // may share a name with another robot's def card (each is private to its robot).
+            // No function takes a command's name (shoot, len, range) or any other function's: the library's, another robot's own
+            // function's or def card's.
             if (PythonTreeParser.Known(own) || shared != null && shared.Taken(own)) throw new NameTakenError(own, null, shared);
             var mine = new HashSet<string> { own };
             var defs = blocks.Where(b => b.Kind == BlockKind.Def).ToList();
@@ -200,13 +208,13 @@ namespace CodingGame.BlockCoding
                     if (PythonTreeParser.Known(name) || !mine.Add(name) || shared != null && shared.Taken(name)) throw new NameTakenError(name, def, shared);
                 }
                 catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, def); }
-            // The robot's own function and def cards, and the library's (the other robots' functions are theirs only).
+            // The robot's own function and def cards, the library's and the other robots' def cards (not their own functions).
             var functions = new HashSet<string>(mine);
             if (shared != null)
             {
                 functions.UnionWith(shared.Functions);
                 foreach (var call in All(blocks).Where(b => b.Kind == BlockKind.Call && !string.IsNullOrEmpty(b.Value)))
-                    if (!functions.Contains(call.Value) && (shared.Mains.Contains(call.Value) || shared.Private.Contains(call.Value))) throw new CodeError(OtherMain(call.Value), call);
+                    if (!functions.Contains(call.Value) && shared.Mains.Contains(call.Value)) throw new CodeError(OtherMain(call.Value), call);
             }
             var source = new StringBuilder();
             void Function(string name, IReadOnlyList<CodeBlock> body)
@@ -219,8 +227,9 @@ namespace CodingGame.BlockCoding
             foreach (var def in defs) Function(def.Value, def.Body);
             return source.ToString();
         }
-        // The library (DefenseTeamBoard): def cards every robot's code calls (2026-12-04), nothing else. robots: the robots'
-        // function names (SharedFor(BoardId): Private and Mains), which no library function may take; null skips that check.
+        // The library (DefenseTeamBoard): def cards every robot's code calls (2026-12-04), nothing else; a place to collect
+        // functions, as a robot's def cards are every robot's too. robots: the robots' function names (SharedFor(BoardId)), which
+        // no library function may take; null skips that check.
         public static string CompileBoard(IReadOnlyList<CodeBlock> blocks, out Shared shared, Shared robots = null)
         {
             if (blocks == null) throw new ArgumentNullException(nameof(blocks));
@@ -234,8 +243,8 @@ namespace CodingGame.BlockCoding
                 try
                 {
                     string name = NormalizeIdentifier(def.Value);
-                    if (PythonTreeParser.Known(name) || !shared.Functions.Add(name) ||
-                        robots != null && (robots.Private.Contains(name) || robots.Mains.Contains(name))) throw new NameTakenError(name, def, robots, true);
+                    if (PythonTreeParser.Known(name) || !shared.Library.Add(name) || robots != null && robots.Robots(name)) throw new NameTakenError(name, def, robots, true);
+                    shared.Functions.Add(name);
                 }
                 catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, def); }
             // Library functions call each other, no robot's.
@@ -299,6 +308,7 @@ namespace CodingGame.BlockCoding
             {
                 if (block == null) throw new FormatException("비어 있는 블록 슬롯이 있습니다.");
                 if (!path.Add(block)) throw new FormatException("블록을 자기 자신의 내부에 연결할 수 없습니다.");
+                if (BlockKinds.Retired(block.Kind)) throw new FormatException(Unavailable(block.Kind));
                 OutputSlot(block.Kind);
                 if (block.Kind == BlockKind.Def) { ValidateTree(block.Body, path); path.Remove(block); return; } // its Arguments are its card's place
                 if (HasEnemyArgument(block.Kind) && (block.Arguments == null || block.Arguments.Count == 0 || block.Arguments[0] == null))
@@ -440,13 +450,11 @@ namespace CodingGame.BlockCoding
                     return NormalizeNumber(block.Value).Contains(".") ? ValueType.Float : ValueType.Integer;
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.Distance: case BlockKind.Hp:
                 case BlockKind.MyAttackRange: return ValueType.Float;
-                case BlockKind.Size: case BlockKind.Len: return ValueType.Integer;
+                case BlockKind.Size: return ValueType.Integer;
                 case BlockKind.Front: case BlockKind.Top: case BlockKind.Left: case BlockKind.Right: case BlockKind.WeakPoint: return ValueType.Enemy;
                 case BlockKind.GetEnemies: return ValueType.EnemyList;
                 case BlockKind.GetRobots: return ValueType.RobotList;
-                case BlockKind.EmptyList: return ValueType.List;
                 case BlockKind.DictLiteral: return ValueType.Dict;
-                case BlockKind.Pop: return ItemOf(TypeOf(block.Arguments[0], variables));
                 case BlockKind.Index: return (TypeOf(block.Arguments[0], variables) & ValueType.Dict) != 0 ? Numeric : ItemOf(TypeOf(block.Arguments[0], variables));
                 case BlockKind.Role: case BlockKind.RobotRoleName: return ValueType.RobotRole;
                 case BlockKind.In: case BlockKind.Not: return ValueType.Boolean;
@@ -523,7 +531,7 @@ namespace CodingGame.BlockCoding
                     return NormalizeIdentifier(block.Value);
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.MyAttackRange: case BlockKind.MyPos: case BlockKind.NearestEnemy:
                 case BlockKind.GetEnemies: case BlockKind.True: case BlockKind.False: case BlockKind.Slash:
-                case BlockKind.GetRobots: case BlockKind.EmptyList:
+                case BlockKind.GetRobots:
                     break;
                 case BlockKind.DictLiteral:
                     for (int i = 0; i + 1 < block.Arguments.Count; i += 2)
@@ -534,20 +542,9 @@ namespace CodingGame.BlockCoding
                         Require(block.Arguments[i + 1], variables, Numeric, "{ } 사전의 값은 숫자예요. 예: {Enemy.Healer: 0}");
                     }
                     break;
-                case BlockKind.Append:
-                    Require(block.Arguments[0], variables, Lists, "append()는 리스트에 씁니다. 예: targets.append(e)");
-                    Require(block.Arguments[1], variables, ValueType.Enemy | ValueType.Robot | Numeric | ValueType.EnemyType | ValueType.RobotRole | ValueType.Boolean,
-                        "리스트에는 적, 로봇, 숫자를 넣을 수 있어요 (리스트 안에 리스트는 안 돼요).");
-                    break;
-                case BlockKind.Pop:
-                    Require(block.Arguments[0], variables, Lists, "pop(0)은 리스트에서만 쓸 수 있어요. 예: target = targets.pop(0)");
-                    break;
-                case BlockKind.Len:
-                    Require(block.Arguments[0], variables, Lists | ValueType.Dict, "len()에는 리스트나 사전을 넣어 주세요. 예: len(targets)");
-                    break;
                 case BlockKind.In:
                     if (block.Value != "in" && block.Value != "not in") throw new FormatException("in 블록은 in 또는 not in이에요.");
-                    Require(block.Arguments[1], variables, Lists | ValueType.Dict, block.Value + "의 오른쪽에는 리스트나 사전을 넣어 주세요. 예: e not in targets");
+                    Require(block.Arguments[1], variables, Lists | ValueType.Dict, block.Value + "의 오른쪽에는 get_enemies() 같은 리스트나 사전을 넣어 주세요. 예: e in get_enemies()");
                     break;
                 case BlockKind.Not: case BlockKind.And: case BlockKind.Or: // their slots take only logic blocks (ValidateTree)
                     break;

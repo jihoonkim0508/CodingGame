@@ -158,22 +158,13 @@ namespace CodingGame.Defense.Editor
                     var fields = new SerializedObject(view); fields.FindProperty("dropdown").objectReferenceValue = null; fields.ApplyModifiedPropertiesWithoutUndo();
                 }
                 void Hint(Transform hole, string text) { if (hole && hole.Find("Hint")?.GetComponent<TMP_Text>() is TMP_Text t) t.text = text; }
-                int values = Category(BlockKind.NearestEnemy), commands = Category(BlockKind.Shot), logic = Category(BlockKind.Comparison);
-                Append(BlockKind.EmptyList, BlockKind.NearestEnemy, values, view => Relabel(view, "get_nearest_enemy()", "[]"));
+                int values = Category(BlockKind.NearestEnemy), logic = Category(BlockKind.Comparison);
+                // [], len([ ]) and [ ].append([ ]) left with the list blocks (2026-12-05): the scene's copies stay, hidden (retired).
                 Append(BlockKind.GetRobots, BlockKind.GetEnemies, values, view => Relabel(view, "get_enemies()", "get_robots()"));
                 Append(BlockKind.RobotRoleName, BlockKind.EnemyTypeName, values, view =>
                 {
                     Relabel(view, "Enemy.", "Robot.");
                     if (view.transform.Find("Header/Kind/Caption")?.GetComponent<TMP_Text>() is TMP_Text caption) caption.text = "Melee";
-                });
-                // len([ ]): the comparison without its picker and second hole.
-                Append(BlockKind.Len, BlockKind.Comparison, values, view =>
-                {
-                    var header = view.transform.Find("Header"); var picker = header.Find("Operator");
-                    Object.DestroyImmediate(header.Find("Slot1").gameObject);
-                    Label(header, ")", picker.GetSiblingIndex()); NoPicker(view, picker);
-                    Label(header, "len(", 0);
-                    Holes(view, header.Find("Slot0")); Hint(header.Find("Slot0"), "리스트");
                 });
                 // [ ][ [ ] ]: a dict (or list) and its key.
                 Append(BlockKind.Index, BlockKind.Comparison, values, view =>
@@ -216,15 +207,6 @@ namespace CodingGame.Defense.Editor
                     Label(header, "{", 0); Label(header, "}", header.childCount);
                     for (int i = 0; i < holes.Count; i++) Hint(holes[i], i % 2 == 0 ? "키" : "값");
                     Holes(view, holes.ToArray());
-                });
-                // [ ].append([ ]): shoot( )'s line with a hole for the list in front.
-                Append(BlockKind.Append, BlockKind.Shot, commands, view =>
-                {
-                    var header = view.transform.Find("Header"); var item = view.Arguments[0].transform;
-                    var list = Object.Instantiate(item.gameObject, header).transform; list.name = "Receiver"; list.SetSiblingIndex(0);
-                    Relabel(view, "shoot(", ".append(");
-                    Hint(list, "리스트"); Hint(item, "값");
-                    Holes(view, list, item);
                 });
             }
             // Block help (도감) entries for the new blocks, as copies of an existing entry's button.
@@ -290,7 +272,7 @@ namespace CodingGame.Defense.Editor
                 "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    shoot(enemy)");
             // (The 도감's live text is BlockHelpUI.prefab, edited with Tools > Develop > blockDict; Help keeps an entry it finds,
             // so these texts only seed a missing one.)
-            // The lists ([], append, pop(0), len, in) and the number have no entry: no wave hands them out since the list lesson
+            // The lists ([], append, pop(0), len: retired 2026-12-05; in) and the number have no entry: no wave hands them out since the list lesson
             // left with the team board (2026-12-04). The dict, robots as objects, weak_point(), and and elif have none either (2026-12-01).
             Help(BlockKind.Not, BlockKind.Or, "not 조건 · 반대로", "조건의 참과 거짓을 뒤집습니다. not target.is_dead()는 '아직 살아 있으면'이에요.",
                 "target = get_nearest_enemy()\nwhile not target.is_dead():\n    shoot(target)");

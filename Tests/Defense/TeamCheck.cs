@@ -9,8 +9,8 @@ using CodingGame.BlockCoding;
 using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
-// The team (stage 4): lists and dicts in the interpreter (each robot's own), get_robots()/r.role, e.weak_point() per enemy
-// kind, and the priority snippet, as blocks.
+// The team (stage 4): lists as values (get_enemies(), [k], in; the list blocks left 2026-12-05) and dicts in the interpreter,
+// get_robots()/r.role, e.weak_point() per enemy kind, and the priority snippet, as blocks.
 static class TeamCheck
 {
     static int checks;
@@ -46,30 +46,25 @@ static class TeamCheck
     {
         // As blocks: the snippet reads into blocks and compiles back to the same Python.
         Assert(PythonTreeCompiler.Compile("ranged", PythonTreeParser.Parse(Priority)) == "def ranged():\n" + Python(Priority), "the priority snippet compiles back");
-        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("x = jobs.pop(0)"))) is string missing && missing.Contains("jobs"), "a list not made first is not declared");
-        Assert(Fault(() => PythonTreeCompiler.CompileBoard(PythonTreeParser.ParseLibrary("jobs = []"), out _)) != null, "the library takes def functions only");
-        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("x = 3\nx.append(1)"))) != null, "append() needs a list");
+        Assert(Fault(() => PythonTreeCompiler.CompileBoard(PythonTreeParser.ParseLibrary("jobs = 3"), out _)) != null, "the library takes def functions only");
         Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    shoot(r)"))) != null, "shoot() takes no robot");
         Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.role == Robot.Tank:\n        break")).Contains("if r.role == Robot.Tank:"), "r.role and Robot.Tank");
         Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
 
-        Lists(); Dicts(); Apart(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet();
+        Lists(); Dicts(); WeakPoints(); Robots(); PrioritySnippet();
         Console.WriteLine($"Team checks passed: {checks}");
     }
 
-    // A list: append keeps order, pop(0) takes the first (FIFO), len counts, in/not in look, for walks a copy, an empty pop faults.
+    // The list blocks left the game (2026-12-05): [], append, pop and len are a Korean "not available" when typed. Lists stay
+    // as values: get_enemies() in a for, its items by [k], and in / not in.
     static void Lists()
     {
-        var sim = Make(Group(EnemyType.Normal, 3, interval: .001f));
-        var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3),
-            "q = []\nfor e in get_enemies():\n    q.append(e)\nn = len(q)\nfirst = q.pop(0)\nm = len(q)\nfor e in q:\n    shoot(e)\nwhile True:\n    x = q.pop(0)\n");
-        sim.Start(); Seconds(sim, 4); // two shots, each returning after its 1.6 s cooldown
-        Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("IndexError"), "pop(0) on an empty list faults (IndexError): " + bot.Program.Fault);
-        // The same, read step by step through a second robot that only reads.
+        foreach (var code in new[] { "q = []", "x = get_enemies()\nn = len(x)", "x = get_enemies()\nx.append(1)", "x = get_enemies()\ny = x.pop(0)" })
+            Assert(Fault(() => PythonTreeParser.Parse(code)) == PythonTreeCompiler.Unavailable(BlockKind.Len), "a list block is not available: " + code);
         var check = Make(Group(EnemyType.Normal, 3, interval: .001f)); var reader = Robot(check, RobotRole.Ranged, new Vector2(0, 3),
-            "q = []\nfor e in get_enemies():\n    q.append(e)\nfirst = q.pop(0)\nif len(q) == 2 and first not in q:\n    if q.pop(0) in get_enemies():\n        shoot(first)\n");
+            "x = get_enemies()\nfirst = x[0]\nif first in x:\n    shoot(first)\nfor e in x:\n    if e not in get_enemies():\n        wait(100)\n");
         check.Start(); Seconds(check, 1.5);
-        Assert(reader.Program.Fault == null && reader.Executions == 1, "len after pop is 2, the popped one is not in the list any more, an item is in get_enemies()");
+        Assert(reader.Program.Fault == null && reader.Executions == 1, "x[0] is in get_enemies(), every e of it too: " + reader.Program.Fault);
     }
     static void Dicts()
     {
@@ -80,24 +75,6 @@ static class TeamCheck
         var healer = sim.Enemies.Single(e => e.Spec.type == EnemyType.Healer);
         Assert(healer.Health < 1000, "d[k] reads the value for the key");
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("KeyError"), "a key the dict lacks faults (KeyError): " + bot.Program.Fault);
-    }
-    // A robot's own list is its own: two robots with `mine = []` do not share.
-    static void Apart()
-    {
-        var apart = Make(Group(EnemyType.Normal, 1));
-        var a = Robot(apart, RobotRole.Ranged, new Vector2(-3, 3), "mine = []\nmine.append(1)\nmine.append(2)\nwait(5)\n");
-        var b = Robot(apart, RobotRole.Ranged, new Vector2(3, 3), "mine = []\nmine.append(1)\nwait(1)\nif len(mine) == 1:\n    shoot(get_nearest_enemy())\n");
-        apart.Start(); Seconds(apart, 2);
-        Assert(b.Executions == 1, "a robot's names stay its own");
-    }
-    // A loop that appends without `if e not in seen:` and never waits: the append faults at the list's limit with a lesson,
-    // so the list stops growing instead of ~20 a tick for ever.
-    static void Unguarded()
-    {
-        var sim = Make(Group(EnemyType.Normal, 1));
-        var bot = Robot(sim, RobotRole.Melee, new Vector2(0, 3), "seen = []\nwhile True:\n    e = get_nearest_enemy()\n    seen.append(e)\n");
-        sim.Start(); Seconds(sim, 1);
-        Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("if e not in seen:"), "an unguarded append loop faults within 1 s, pointing to the guard: " + bot.Program.Fault);
     }
     // e.weak_point(): queue front, stack top, a tree's leftmost living leaf, any other enemy itself.
     static void WeakPoints()

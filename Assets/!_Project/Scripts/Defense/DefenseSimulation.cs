@@ -124,7 +124,8 @@ namespace CodingGame.Defense
         public bool CanAdvanceStage => Phase == BattlePhase.Victory && Setup.Stage > 0 && Setup.Stage < (Setup.CampaignWaves?.Length ?? Setup.Progression.lessons.Select(l => l.stage).DefaultIfEmpty(0).Max());
         public bool CanEdit => !Setup.PlayerFlow ? Phase != BattlePhase.Victory && Phase != BattlePhase.Defeat : CanPrepare;
         // A block, once unlocked (granted at least once), is unlimited: placing it never uses up a count.
-        public int Available(BlockKind kind) =>
+        // A retired block (the lists 2026-12-05, the buff ...) is never available, unlockAll too: the palette hides its copy.
+        public int Available(BlockKind kind) => DefenseProgression.Retired(kind) ? 0 :
             Setup.PlayerFlow && DefenseProgression.Consumes(kind) && !Options.unlockAll && !Inventory.ContainsKey(DefenseProgression.Canonical(kind)) ? 0 : int.MaxValue;
         int nextId = 1;
         int[] groupCounts;
@@ -247,8 +248,9 @@ namespace CodingGame.Defense
         {
             try { return new DefenseProgram(name, blocks, SharedFor(id)); } catch (FormatException) { return null; }
         }
-        // The library's def cards (Board) are every robot's, like a module's functions: the body runs as the caller. A robot's
-        // own function and def cards are its own (2026-12-04): another robot's code cannot call them (PythonTreeCompiler.Compile).
+        // Def cards are global, like a module's functions: a robot's code calls the library's (Board) and any other robot's, and
+        // the body runs as the caller (private 2026-12-04, global again 2026-12-05). The robots' own functions stay private.
+        // Every function name is one only (PythonTreeCompiler.Compile).
         // Live: the attack preview's battle, whose other robots' names (Live Robot, the robot it copies, left out) the preview's
         // robot is checked against as in the battle.
         public DefenseSimulation Live; public int LiveRobot;
@@ -257,14 +259,14 @@ namespace CodingGame.Defense
         // The library's names and the other robots' function names, for compiling (and the editor checking) robot id's code;
         // for BoardId, every robot's (the library's functions may take none of them).
         public PythonTreeCompiler.Shared SharedFor(int id) => PythonTreeCompiler.Shared.With(Board.Shared, Others(id).SelectMany(p => p.Functions.Keys), Others(id).Select(p => p.Name));
-        // A library def renamed (the library already applied under the new name): every robot's calls follow it.
+        // owner's def renamed (its code, or the library for BoardId, already applied under the new name): the other robots' calls follow it.
         public void RenameCalls(int owner, string previous, string current)
         {
             foreach (var bot in Robots) if (bot.Id != owner) bot.Program?.RenameCalls(previous, current, SharedFor(bot.Id));
             Link();
         }
-        // Every robot's calls to the library's functions, after code or the library is applied, a robot leaves or a wave is
-        // restored. A call to another robot's def (code that compiled before it became private) faults with the reason.
+        // Every robot's calls to the library's and the other robots' functions, after code or the library is applied, a robot
+        // leaves or a wave is restored.
         void Link()
         {
             foreach (var bot in Robots)
@@ -273,8 +275,9 @@ namespace CodingGame.Defense
                 var others = Others(bot.Id).ToList();
                 bot.Program.Link(name =>
                 {
-                    if (Board.Functions.TryGetValue(name, out var def)) return (def, null);
-                    return (null, others.Any(p => p.Name == name || p.Functions.ContainsKey(name)) ? PythonTreeCompiler.OtherMain(name) : PythonTreeCompiler.MissingFunction(name));
+                    var def = Board.Functions.TryGetValue(name, out var card) ? card : others.FirstOrDefault(p => p.Functions.ContainsKey(name))?.Functions[name];
+                    if (def != null) return (def, null);
+                    return (null, others.Any(p => p.Name == name) ? PythonTreeCompiler.OtherMain(name) : PythonTreeCompiler.MissingFunction(name));
                 });
             }
         }

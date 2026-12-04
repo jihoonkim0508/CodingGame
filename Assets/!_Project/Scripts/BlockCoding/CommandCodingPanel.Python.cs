@@ -100,12 +100,16 @@ namespace CodingGame.BlockCoding
             if (!pythonInput) return;
             History.pythonRecord = pythonInput.text; History.pythonCaret = pythonInput.caretPosition; History.pythonRecordCommit = History.CommitNumber;
         }
-        void PythonEdited()
+        void PythonEdited() => PythonEdited(null);
+        void PythonEdited(bool? asTyped)
         {
+            // Typed (the text grew): the list may open. A deletion only narrows a list already open (2026-12-05: Backspace on an
+            // indent opened it at the start of slash(), the field's caret not yet moved back over the indent it took).
+            bool typed = asTyped ?? pythonInput.text.Length > (History.pythonRecord ?? "").Length;
             TrackClosers(History.pythonRecord ?? "", pythonInput.text); RecordUndo();
             pythonDirty = true; pythonEdited = Time.unscaledTime;
             RecordPython();
-            RefreshCompletion(false); PaintPython();
+            RefreshCompletion(false, typed); PaintPython();
         }
         // ---- The Python page's own undo: its text after each run of typing ----
         readonly List<(string text, int caret)> pythonUndo = new List<(string text, int caret)>();
@@ -151,7 +155,7 @@ namespace CodingGame.BlockCoding
             autoClosed.RemoveAll(i => i < 0 || i >= now.Length || !CodeTyping.IsCloser(now[i]));
         }
         // Reads the text into blocks: committed when it parses (and differs), else the red underline on the bad line.
-        // Function names in the text: none the library or another robot's own function has (a taken one is not saved, as a def without a
+        // Function names in the text: none the library or another robot's function has (a taken one is not saved, as a def without a
         // name); a def renamed here (the same card, by order) takes its calls along, in this text and in the other robots' code.
         void FollowNames(List<CodeBlock> parsed, string function, Dictionary<CodeBlock, int> lines)
         {
@@ -251,7 +255,7 @@ namespace CodingGame.BlockCoding
         {
             pythonInput.text = text;
             pythonInput.caretPosition = pythonInput.selectionAnchorPosition = caret < 0 ? text.Length : caret;
-            PythonEdited();
+            PythonEdited(true); // as typed: the list may open where the caret ends
         }
 
         // Enter keeps the line's indent (one more after a colon), Tab puts four spaces (or steps over the closer after the caret),
@@ -320,7 +324,7 @@ namespace CodingGame.BlockCoding
         // True on the frame Esc closed the list (the host's Esc then does not close the editor).
         public bool CompletionWasOpen { get; private set; }
         public string HintText { get; private set; }
-        void RefreshCompletion(bool forced)
+        void RefreshCompletion(bool forced, bool typed = true)
         {
             if (!pythonInput) return;
             string text = pythonInput.text; int caret = pythonInput.caretPosition;
@@ -329,7 +333,9 @@ namespace CodingGame.BlockCoding
             // From the first letter typed, as VS Code lists them (it was two: "s" alone showed nothing, 2026-12-02).
             // None in the def header: a name taken from the list would bring its brackets into it.
             bool header = pythonInput is CodeInputField code && CodeTyping.Header(text, code.NameLocked, out _, out _, out int body) && caret < body;
-            completion = !header && (forced || member || caret > completionStart) ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
+            // Only with the caret right after a name being typed (or a member's dot): never at a word's start or inside one.
+            bool afterName = caret > completionStart && (caret >= text.Length || !CodeTyping.IsNameChar(text[caret])); // >=: text set shorter, caret not yet moved
+            completion = !header && (forced || (typed || completion.Count > 0) && (member || afterName)) ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
             completionIndex = 0;
             HintText = CodeCompletion.Hint(text, caret);
             DrawCompletion();

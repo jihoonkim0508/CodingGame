@@ -27,12 +27,12 @@ namespace CodingGame.BlockCoding
         WhileCondition, // while <condition>: a loop that tests its condition before every turn
         // The team (stage 4): lists, dicts and robots as objects. A list or dict made on the team board is one object every
         // robot's code shares (DefenseTeamBoard).
-        EmptyList, // []: a new empty list
+        EmptyList, // []: a new empty list. Retired 2026-12-05 with Append, Pop and Len (BlockKinds.List): kept for the ints after them
         DictLiteral, // {k: v, k: v, k: v}: three key/value holes; a pair left empty is left out
-        Append, // x.append(v): statement, receiver in Arguments[0]
-        Pop, // x.pop(0): a list's member, takes its first item out
-        Len, // len(x)
-        In, // v in x / v not in x: Value is "in" or "not in"
+        Append, // x.append(v): statement, receiver in Arguments[0]. Retired 2026-12-05
+        Pop, // x.pop(0): a list's member, takes its first item out. Retired 2026-12-05
+        Len, // len(x). Retired 2026-12-05
+        In, // v in x / v not in x: Value is "in" or "not in" (kept: e in get_enemies())
         Not, // not c
         Index, // d[k]: a dict's value (or a list's item)
         GetRobots, // get_robots(): the placed robots
@@ -48,7 +48,9 @@ namespace CodingGame.BlockCoding
     public static class BlockKinds
     {
         // The buff (2026-11-26) and slow() (2026-12-01) left the game; their ints stay, nothing grants, lists, compiles or runs them.
-        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow || kind == BlockKind.Shield || kind == BlockKind.BreakShield || kind == BlockKind.MyHp;
+        // So did the list blocks (2026-12-05): lists stay as values (get_enemies(), for e in, in), but [], append, pop and len are gone.
+        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow || kind == BlockKind.Shield || kind == BlockKind.BreakShield || kind == BlockKind.MyHp || List(kind);
+        public static bool List(BlockKind kind) => kind == BlockKind.EmptyList || kind == BlockKind.Append || kind == BlockKind.Pop || kind == BlockKind.Len;
     }
 
     [Serializable]
