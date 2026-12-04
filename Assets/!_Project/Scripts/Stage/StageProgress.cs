@@ -18,7 +18,7 @@ namespace CodingGame.StageMap
         static readonly string[] Titles = { "개발자의 작업실", "데이터 분기 구역", "자동화 생산 공장", "서버실" };
         public static string Title(int number) => number >= 1 && number <= Titles.Length ? Titles[number - 1] : "";
         // The player's coding experience, asked after the title (TitleExperienceUI) and kept with the progress: -1 not asked yet
-        // (a new launch or a reset asks again), 0 코딩은 처음, 1 변수·조건문·반복문, 2 자료구조, 3 객체지향설계;
+        // (a new launch or a reset asks again), 0 코딩은 처음, 1 변수·조건문·반복문, 2 자료구조, 3 튜토리얼 필요 없어요 (the lessons off, DefenseBattle.MakeSetup);
         // BlockCoding: 블록코딩 해봤어요. The tutorial leaves out what they know (TutorialSequence.ForExperience).
         public static int Experience = -1;
         public static bool BlockCoding;

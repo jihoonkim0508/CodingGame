@@ -25,6 +25,24 @@ namespace CodingGame.Defense.Editor
             }
         }
 
+        // The coding-experience question after 게임 시작, 튜토리얼 필요 없어요 picked (2026-12-05: the fourth card turns the lessons off).
+        public static void RunTitleExperience()
+        {
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "ScreenTour"); // batchmode too, as GlobalDefChecks
+            Start("TestResults/Editor/title-experience", TitleExperience());
+        }
+        static IEnumerator TitleExperience()
+        {
+            DevTest.PlayTitle();
+            yield return Until(() => UnityEditor.EditorApplication.isPlaying && !GameFlow.Loading, 120);
+            var title = Object.FindFirstObjectByType<TitleScreen.TitlePresentation>();
+            yield return Until(() => title && title.IsReady, 60);
+            var view = Object.FindFirstObjectByType<TitleScreen.TitleExperienceView>(FindObjectsInactive.Include);
+            view.Show(true); view.Level(3).onClick.Invoke();
+            yield return Seconds(1);
+            yield return Shot("title_experience");
+        }
+
         static IEnumerator Screens()
         {
             DevTest.PlayTitle();

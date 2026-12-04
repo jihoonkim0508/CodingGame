@@ -555,7 +555,7 @@ MonoBehaviour:
       coinsPerKill: 3
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block(enemy)"
+        slash()"
       hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
@@ -690,9 +690,9 @@ MonoBehaviour:
         route: 0
         count: 8
         delay: 0
-        interval: 0.72
-        healthOverride: 35
-        speedOverride: 2.4
+        interval: 1.5
+        healthOverride: 76
+        speedOverride: 2.1
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -700,9 +700,9 @@ MonoBehaviour:
         route: 1
         count: 6
         delay: 0
-        interval: 2
-        healthOverride: 25.28
-        speedOverride: 2.2
+        interval: 2.5
+        healthOverride: 80
+        speedOverride: 2.4
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -710,7 +710,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 183.68
+        healthOverride: 250
         speedOverride: 0.72
         leakDamageOverride: 12
         boss: 1
@@ -737,10 +737,10 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 5
+        count: 12
         delay: 0
-        interval: 2.5
-        healthOverride: 15.23
+        interval: 0.7
+        healthOverride: 40
         speedOverride: 2.2
         leakDamageOverride: 0
         boss: 0
@@ -1085,29 +1085,20 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
         route: 0
+        count: 6
+        delay: 4.5
+        interval: 4.8
+        healthOverride: 100
+        speedOverride: 1.35
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
+        route: 0
         count: 4
         delay: 0
         interval: 7.9
         healthOverride: 44
         speedOverride: 2.96
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: ee5d8bdab10627f4a8c60a45c76e081f, type: 2}
-        route: 0
-        count: 6
-        delay: 4.5
-        interval: 4.8
-        healthOverride: 76
-        speedOverride: 1.17
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
-        route: 0
-        count: 2
-        delay: 2.2
-        interval: 2.9
-        healthOverride: 329
-        speedOverride: 1.57
         leakDamageOverride: 0
         boss: 0
     - groups:

@@ -311,6 +311,8 @@ namespace CodingGame.Defense
             // for it (a restart and a wave retry alike; a retry with the lesson on would relaunch it and its steps could wipe code).
             if (FromStageMap && StageMap.StageProgress.GetState(selectedStage) == StageMap.StageState.Cleared)
             { options = options.Copy(); options.tutorial = false; }
+            // 튜토리얼 필요 없어요 (the title's level 3): every battle without the lessons, as a cleared stage replayed.
+            if (StageMap.StageProgress.Experience >= 3) { options = options.Copy(); options.tutorial = false; }
             // The props' footprints where they stand: the map's build animation, begun when the map was switched on, holds them
             // sunk and shrunk until its turn comes.
             var build = map ? map.GetComponent<CodingGame.Art.MapPainter.MapBuildSequence>() : null;
