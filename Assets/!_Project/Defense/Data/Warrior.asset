@@ -13,9 +13,7 @@ MonoBehaviour:
   m_Name: Warrior
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.RobotDefinition
   displayName: "\uADFC\uC811 \uB85C\uBD07"
-  description: "\uAC00\uAE4C\uC6B4 \uC801\uC744 \uBCA0\uACE0 \uB9C9\uC2B5\uB2C8\uB2E4.
-    \uC6D0\uAC70\uB9AC \uB85C\uBD07\uACFC \uAC19\uC740 \uD798, \uC0AC\uAC70\uB9AC\uB9CC
-    \uC9E7\uC2B5\uB2C8\uB2E4."
+  description: "\uAC00\uAE4C\uC6B4 \uC801\uC744 \uBCA0\uACE0 \uB9C9\uC2B5\uB2C8\uB2E4. \uD55C \uBC88\uC740 \uC57D\uD558\uC9C0\uB9CC \uC790\uC8FC \uBCB1\uB2C8\uB2E4."
   color: {r: 0.95, g: 0.73, b: 0.41, a: 1}
   stats:
     role: 0
