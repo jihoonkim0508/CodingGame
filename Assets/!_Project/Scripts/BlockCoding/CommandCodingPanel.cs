@@ -1046,7 +1046,6 @@ namespace CodingGame.BlockCoding
             foreach (var (statement, message) in CodeLint.Check(History.commit)) problems.Add((statement, message, false));
             foreach (var block in program.AllBlocks()) block.SetProblem(null, false);
             MarkBlocks(History.commit, program.ProgramViews());
-            MarkName(!BoardMode && problems.Any(p => p.statement == null && p.error));
             ShowSquiggles();
             PopNewProblem();
         }
