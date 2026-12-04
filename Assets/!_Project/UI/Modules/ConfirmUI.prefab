@@ -100,7 +100,7 @@ MonoBehaviour:
   m_fontSizeMax: 20
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -623,7 +623,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -794,6 +794,10 @@ MonoBehaviour:
   body: {fileID: 5162465722817834568}
   yes: {fileID: 8863164759131712937}
   no: {fileID: 9112135268035724013}
+  title: {fileID: 4024426309292822112}
+  question: {fileID: 7931147796656503324}
+  yesLabel: {fileID: 5820614219467851907}
+  noLabel: {fileID: 2754357628579405681}
 --- !u!114 &7775858632407681064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1045,7 +1049,7 @@ MonoBehaviour:
   m_fontSizeMax: 20
   m_fontStyle: 1
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 4096
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -1182,7 +1186,7 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 8192
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1

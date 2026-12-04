@@ -111,12 +111,11 @@ public static class HudAuditCheck
             string all = string.Join(" | ", parent.GetComponentsInChildren<TMP_Text>(false).Select(t => t.text));
             int count = Regex.Matches(all, "목표").Count;
             if (count != 1) return $"\"목표\" appears {count} times in the banner: {all}";
-            // The row of pause and speed drops below the bar while it shows, 웨이브 재시작 with it on its line under the row
-            // (2026-12-04, '이거 아래로 내려줘').
+            // The row of pause, speed and 웨이브 재시작 drops below the bar while it shows (one row again since 2026-12-05,
+            // '웨이브 재시작 그냥 1줄로 쭉 해줘 예전처럼': 웨이브 재시작 is the row's child, inside its box).
             Rect Box(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
             var canvas = Get<GameObject>(hud, "canvasRoot").transform;
-            var restart = Get<UnityEngine.UI.Button>(Wave, "restart");
-            var controls = new Transform[] { Get<RectTransform>(Wave, "combat"), restart ? restart.transform : null };
+            var controls = new[] { Get<RectTransform>(Wave, "combat") };
             var under = controls.Where(t => t && Box(t).Overlaps(Box(parent))).Select(t => t.name).ToList();
             if (under.Count > 0) return "under the goal bar: " + string.Join(", ", under);
             // The core health bar is a world object since 2026-11-28 (it was PlayerCanvas/CoreHealth, kept 8 px under the buttons

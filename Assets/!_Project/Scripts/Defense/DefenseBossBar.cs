@@ -52,7 +52,7 @@ namespace CodingGame.Defense
 
         // Layout in the canvas's units (1920x1080), from the plate's top left (x right, y down): the plate, the portrait in
         // it, BOSS and the name, the count, the bar under them.
-        // Top: its home, down from the screen's top: the row of pause and speed's (WaveUI's CombatControls, under the
+        // Top: its home, down from the screen's top: the row of pause, speed and 웨이브 재시작's (WaveUI's CombatControls, under the
         // header; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'; was 168, 8 under the open goal bar).
         // The open goal bar pushes it down 8 under itself as it does the row (KeepBelowGoal: to 168 under a one-line goal).
         // EditorBuild puts the holder there (BossBarUI.prefab's holder at -106, top-anchored, its top edge the pivot); Awake
@@ -761,7 +761,7 @@ namespace CodingGame.Defense
             dropRect.localScale = Vector3.one * (1 + .5f * (1 - Mathf.Clamp01(rest / .14f)));
         }
 
-        // Under the goal bar where it reaches over the plate, as the row of pause and speed keeps (TargetController.Drop
+        // Under the goal bar where it reaches over the plate, as the row of pause, speed and 웨이브 재시작 keeps (TargetController.Drop
         // with onlyUnder, as WaveController asks for the row; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'):
         // the open bar (as wide as the header) pushes it down, more when a long goal wraps; folded to its left end, or hidden,
         // it lets the plate up to its home, at once as the row. Kept while the plate waits too (was: only while it showed), so
