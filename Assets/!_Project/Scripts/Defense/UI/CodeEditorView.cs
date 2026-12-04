@@ -56,9 +56,9 @@ namespace CodingGame.Defense
         {
             Ready();
             if (!shown) EndHintResize();
-            // Where the player dragged the hint lasts while the editor stays open (2026-12-03); closed, it goes back to its place.
-            // Its size, the player's scale, stays (KeptHintScale).
-            if (!shown && popupRect) popupRect.anchoredPosition = hintHome;
+            // Where the player dragged the hint lasts while the editor stays open (2026-12-03); closed, it goes back to its place
+            // (the code area's corner as it next opens: DockHint). Its size, the player's scale, stays (KeptHintScale).
+            if (!shown && popupRect) { popupRect.anchoredPosition = hintHome; hintMoved = false; }
             if (window) window.SetActive(shown);
         }
         public void SetTitle(string text) { if (title) title.text = text; }
@@ -71,10 +71,29 @@ namespace CodingGame.Defense
             Ready();
             if (!hintPopup) return;
             // Opened, at the player's scale (the last one kept, whichever hint it was set on).
-            if (shown && !hintPopup.activeSelf) { revealed = !hintGate || !withGate; hintScale = KeptHintScale; }
+            bool opening = shown && !hintPopup.activeSelf;
+            if (opening) { revealed = !hintGate || !withGate; hintScale = KeptHintScale; }
             if (!shown) EndHintResize();
             hintPopup.SetActive(shown);
             if (shown) Layout();
+            if (opening && !hintMoved) DockHint();
+        }
+        // Opened snug in the code area's top-right corner (2026-12-04, '힌트 키면 저 사진 처럼 끝 부분 맞춰서 나타나게 해줘'): the
+        // window's top-right corner on the code area's (the blocks' or the Python text's, CommandCodingPanel.CodeArea), under the
+        // editor's top bar and its 파이썬 tab, at any canvas size and window scale (the corner found in the popup's parent's
+        // space, the window's corner as scaled). It opened at a fixed place off the canvas's corner (hintHome), 10 units past the
+        // editor's right edge. Dragged by its title bar, it stays where the player left it while the editor is open (hintMoved).
+        bool hintMoved;
+        readonly Vector3[] areaCorners = new Vector3[4];
+        void DockHint()
+        {
+            var area = panel ? panel.CodeArea : null;
+            if (!popupRect || !area || !(popupRect.parent is RectTransform parent)) return;
+            area.GetWorldCorners(areaCorners);
+            Vector2 corner = parent.InverseTransformPoint(areaCorners[2]);
+            var r = popupRect.rect;
+            popupRect.anchoredPosition += corner - ((Vector2)popupRect.localPosition + new Vector2(r.xMax, r.yMax) * popupRect.localScale.x);
+            KeepOnScreen(true);
         }
         public bool HintRevealed => HintOpen && revealed;
         public void RevealHint() { revealed = true; Layout(); RevealClicked?.Invoke(); }
@@ -236,7 +255,7 @@ namespace CodingGame.Defense
         internal void DragHint(PointerEventData data)
         {
             if (!dragging || !InWindowSpace(data.position, data.pressEventCamera, out var at)) return;
-            popupRect.anchoredPosition = at + grab;
+            popupRect.anchoredPosition = at + grab; hintMoved = true;
             KeepOnScreen();
         }
         bool InWindowSpace(Vector2 screen, Camera camera, out Vector2 local)

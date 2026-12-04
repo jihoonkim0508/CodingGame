@@ -382,8 +382,11 @@ namespace CodingGame.BlockCoding
             var slot=PythonTreeCompiler.OutputSlot(Kind);
             // A def keeps the prefab's colour (the robot's own card's green) and its card look.
             if (kind == BlockKind.Def) { shape.Card = true; return; }
-            shape.color=UITheme.BlockCategories[body?0:slot==BlockSlotKind.Condition?3:slot==BlockSlotKind.Value?2:1];
+            shape.color=FaceColor(body,slot);
         }
+        // A block's face by its shape: 제어 blue with a body, else by what it gives, 논리 purple (a condition), 값 yellow (a value)
+        // or 명령 red (a command). The block guide's list buttons take it too (DefenseBlockHelp, 2026-12-04).
+        public static Color FaceColor(bool body, BlockSlotKind slot) => UITheme.BlockCategories[body ? 0 : slot == BlockSlotKind.Condition ? 3 : slot == BlockSlotKind.Value ? 2 : 1];
         public void SetText(string value) { input.text = value; }
 
         bool HeaderAtLeft => kind is BlockKind.For or BlockKind.ForEach or BlockKind.While or BlockKind.WhileCondition or BlockKind.If or BlockKind.Elif or BlockKind.Else or BlockKind.Def;

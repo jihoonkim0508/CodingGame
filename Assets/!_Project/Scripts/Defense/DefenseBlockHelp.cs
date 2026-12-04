@@ -61,13 +61,10 @@ namespace CodingGame.Defense
         {
             selected = entry;
             view.Describe(entry?.title ?? "블록 도감", entry?.description ?? "보유한 블록이 없습니다. 웨이브 보상을 수령하면 사용법을 확인할 수 있습니다.", entry?.example ?? "");
+            // Each in its block's face colour as on the code editor's blocks (2026-12-04, '코드 색 코드 창 참고해서 다 적용시켜': break
+            // and continue, red there, were blue here).
             foreach (var item in entries)
-            {
-                var slot = PythonTreeCompiler.OutputSlot(item.kind);
-                Color category = PythonTreeCompiler.HasBody(item.kind) || item.kind == BlockKind.Break || item.kind == BlockKind.Continue ? UITheme.BlockCategories[0] :
-                    UITheme.BlockCategories[slot == BlockSlotKind.Condition ? 3 : slot == BlockSlotKind.Value ? 2 : 1];
-                view.Mark(item.button, category, item == entry);
-            }
+                view.Mark(item.button, CommandBlockView.FaceColor(PythonTreeCompiler.HasBody(item.kind), PythonTreeCompiler.OutputSlot(item.kind)), item == entry);
         }
         public void Close() { if (view) view.Show(false); if (battle) battle.HelpOpen = false; }
         void Update() { if (IsOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close(); }

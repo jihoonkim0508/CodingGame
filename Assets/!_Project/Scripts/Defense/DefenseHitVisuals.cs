@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CodingGame.Defense
 {
     [Serializable]
-    sealed class DefenseHitVisuals
+    sealed partial class DefenseHitVisuals
     {
         [SerializeField] ParticleSystem prefab;
         [SerializeField] ParticleSystem slashPrefab; // Super Anime FX DefaultSlash_Rotation, one turn (Resources/Effects/SlashRotationOnce, planner)
@@ -14,6 +14,8 @@ namespace CodingGame.Defense
         // Ranged attack (2026-12-04, Defense/Effects copies): Laser_Blue_Medium's flare at the muzzle and shot flying to the target,
         // the same pack's Laser_Blue_Big_Impact where it lands, its burst turned towards the camera (ShotImpact; 2026-12-04,
         // '원거리 타격 이펙트 적용이 아직 안 됐어 확인하고 적용해', in place of Super Anime FX's Hit_Pierce that hardly showed).
+        // DefenseShotLooks.Look picks it (Current) or one of the looks built in code (원거리 발사 시안, 2026-12-04;
+        // DefenseHitVisuals.Looks.cs); the game draws the railgun since 2026-12-05 ('4번 이펙트로 진행해줘'), these only for Current.
         [SerializeField] ParticleSystem shotPrefab, shotFlarePrefab, shotImpactPrefab;
         // An enemy's fall (Defense/Effects/EnemyDeath, Stylized Projectile Pack's Bullet_BlazingRed_Big_Impact); none: only DefenseBattleFx's burst.
         [SerializeField] ParticleSystem deathPrefab;
@@ -61,7 +63,11 @@ namespace CodingGame.Defense
         readonly List<ParticleSystem> warm = new List<ParticleSystem>();
         public IEnumerable<ParticleSystem> Warm(Transform parent, Vector3 at, int copies, bool monsters)
         {
-            var kinds = new List<ParticleSystem> { prefab, slashPrefab, shotPrefab, shotFlarePrefab, shotImpactPrefab, deathPrefab };
+            var kinds = new List<ParticleSystem> { prefab, slashPrefab, deathPrefab };
+            // The shot look in play (the railgun's since 2026-12-05); the laser's prefabs only when it draws them (Current, or a
+            // look that could not be built).
+            if (DefenseShotLooks.Ready(DefenseShotLooks.Look)) DefenseShotLooks.AddTemplates(DefenseShotLooks.Look, kinds);
+            else kinds.AddRange(new[] { shotPrefab, shotFlarePrefab, shotImpactPrefab });
             if (monsters) foreach (var named in new[] { "HealPulse", "BlockedSpark" })
                 { var cast = DefenseActorView.Effect(named); if (cast) kinds.Add(cast.GetComponent<ParticleSystem>()); }
             foreach (var kind in kinds)
@@ -98,7 +104,7 @@ namespace CodingGame.Defense
             {
                 if (evt.Kind == "launch") source.AimAt(position);
                 else if (evt.Kind == "slash") source.Spin(position, evt.Seconds);
-                else if (evt.Kind == "shot") Fire(source, position + Vector3.up * .45f, evt.Seconds, rotation, parent);
+                else if (evt.Kind == "shot") Fire(source, position + Vector3.up * .45f, evt.Seconds, rotation, parent, evt.Source, evt.Target);
                 else if (evt.Kind == "stun") source.AimAt(position); // block(): the shield raise (its hit is close, no beam)
                 else if (!evt.Melee && evt.Kind == "hit" && !laser) source.FireAt(position); // a shooter's shot already flew there
             }
@@ -111,6 +117,8 @@ namespace CodingGame.Defense
                 areaSeconds = evt.Kind == "guard-break" ? .6f : .25f;
                 if (evt.Kind == "guard-break" && source) source.Flash();
             }
+            // A drafted look's shot lands (DefenseShotLooks, 2026-12-04): its beam or bolt and its own impact.
+            if (laser && (evt.Kind == "hit" || evt.Kind == "projectile-hit") && LandLook(evt, offset, rotation, parent)) return;
             // Started so it is fullest as the strike lands.
             if (evt.Kind == "slash") { Later(evt.Seconds - SlashLead, () => Slash(evt, parent, offset)); return; }
             if (!Options.hitEffects) return;
@@ -158,10 +166,11 @@ namespace CodingGame.Defense
             }
         }
 
-        // Flies for the simulation's flight time, so it lands with the damage.
-        void Fire(DefenseActorView source, Vector3 target, float seconds, Quaternion rotation, Transform parent)
+        // Flies for the simulation's flight time, so it lands with the damage. shooter, aimed: the shot's ids (its hit's).
+        void Fire(DefenseActorView source, Vector3 target, float seconds, Quaternion rotation, Transform parent, int shooter, int aimed)
         {
             source.AimAt(target);
+            if (FireLook(source, target, seconds, parent, shooter, aimed)) return;
             var from = source.Muzzle;
             var facing = Quaternion.LookRotation(target - from);
             Play(active, shotFlarePrefab, from, facing, parent);
@@ -193,6 +202,7 @@ namespace CodingGame.Defense
                 Return(flying);
                 shots.RemoveAt(i);
             }
+            TickLooks(elapsed);
             areaSeconds -= elapsed;
             if (areaRing && areaSeconds <= 0) areaRing.Hide();
             // Simulate leaves systems paused, so IsAlive remains true after their last particle; expire by time instead.
@@ -221,6 +231,7 @@ namespace CodingGame.Defense
             active.Clear();
             foreach (var (flying, _, _, _) in shots) Return(flying);
             shots.Clear();
+            ClearLooks();
             ClearRanges();
         }
     }

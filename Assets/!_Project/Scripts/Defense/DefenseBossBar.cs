@@ -198,7 +198,9 @@ namespace CodingGame.Defense
             // BOSS in a small coral chip, the name after it (as the entrance's warning calls it, DefenseBossWarning), the count
             // on the right.
             var chip = Piece("BOSS", root, ChipSprite, UITheme.Coral, 82, 11, 50, 20);
-            var chipText = Words("Text", chip.transform, bakeBold, null, 13, Color.white, TextAlignmentOptions.Center);
+            // BOSS by its drawn letters' middle (Midline; 2026-12-04, 'UI 에서 글자나 여백이 안 맞는 경우가 종종 있어 중앙 정렬시켜';
+            // was Center, the font's line box).
+            var chipText = Words("Text", chip.transform, bakeBold, null, 13, Color.white, TextAlignmentOptions.Midline);
             Stretch(chipText.rectTransform, 0); chipText.characterSpacing = 3; chipText.text = "BOSS";
             Line("Name", root, bakeFont, null, 22, Color.white, TextAlignmentOptions.MidlineLeft, "거대한 오류 코드", 140, 7, 320, 28, 0);
             hpText = Line("Health", root, bakeFont, null, 22, Color.white, TextAlignmentOptions.MidlineRight, "", Width - 14 - 200, 7, 200, 28, 1);

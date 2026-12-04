@@ -146,6 +146,10 @@ namespace CodingGame.BlockCoding
         bool dropAccepted;
         static int nextName;
         public CommandDropZone Program => program;
+        // The code area shown: the blocks' (Editor/Workspace) or, in the Python tab, the text's (Editor/PythonInput); the hint
+        // window opens in its top-right corner (CodeEditorView.DockHint).
+        public RectTransform CodeArea => Mode == CodingMode.Python && pythonInput ? (RectTransform)pythonInput.transform :
+            program && program.GetComponentInParent<ScrollRect>(true) is ScrollRect scroll ? (RectTransform)scroll.transform : null;
         // The line under the code that reports what is wrong with it (the tutorial calls it the debugging line).
         public RectTransform StatusLine => status.rectTransform;
         public RectTransform ModeTabs => modeTabs.Length > 0 ? (RectTransform)modeTabs[0].transform.parent : null;
