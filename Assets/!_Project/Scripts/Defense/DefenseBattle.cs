@@ -958,7 +958,8 @@ namespace CodingGame.Defense
         {
             // Stage 2 (2026-12-05, '2스 보스등장에서 길기준 정면보고 등장하게 만들어. 카메라가 보스에게 맞춰야해'): the boss faces down its
             // road the whole time (no turn to the camera and back), and the camera comes to it: it frames the boss from in front.
-            bool alongRoad = stage == 2;
+            // Stage 3 the same (2026-12-05, '3스 보스도 2스랑 똑같이 길기준 정면 보는거랑 카메라구도도 따라해').
+            bool alongRoad = stage == 2 || stage == 3;
             aura.Entrance = true; aura.Viewer = alongRoad ? null : battleCamera.transform;
             aura.Landed = (at, height) => { fx.BossLanded(at, height); selectionCamera.Punch(2.5f); PlaySound("boss-slam"); };
             aura.Roared = (at, height) => { fx.BossRoared(at, height); selectionCamera.Punch(5); PlaySound("boss-roar"); };
