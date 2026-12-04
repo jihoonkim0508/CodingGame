@@ -435,7 +435,10 @@ namespace CodingGame.Defense
         }
         // The same props' renderers one by one, for the boss's shot to keep clear of (DefenseSelectionCamera.FocusBoss): the
         // gate a boss comes out of is pillars, a panel and a screen round it, where one box round them all would hold the boss.
-        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map)
+        // pieces (the low shot, 2026-12-04: '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘'): each renderer's
+        // mesh in its separate pieces (DefenseSelectionCamera.AddPieces): the gate's cream panels and red strips are one mesh
+        // each over both pillars, and the box round either filled the doorway stage 2's boss stands in.
+        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map, bool pieces = false)
         {
             var parts = new List<Bounds>();
             if (!map) return parts;
@@ -443,7 +446,8 @@ namespace CodingGame.Defense
             {
                 if (group == map.floorGroup || group == map.roadGroup || group.GetComponent<CodingGame.Art.MapPainter.BlueprintBackdrop>()) continue;
                 foreach (var part in group.GetComponentsInChildren<Renderer>())
-                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled) parts.Add(part.bounds);
+                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled)
+                    { if (pieces) DefenseSelectionCamera.AddPieces(part, parts); else parts.Add(part.bounds); }
             }
             return parts;
         }
@@ -686,8 +690,9 @@ namespace CodingGame.Defense
             SyncViews(0); RefreshHUD();
             return problems.Count == 0 ? null : string.Join(" · ", problems);
         }
-        // The 전투 시작 button and Space (the user, 2026-11-19): robots or blocks left over ask first. A tutorial step that
-        // guides the click starts directly (lessons leave blocks unused on purpose); free play in a lesson asks too.
+        // The 전투 시작 button (the user, 2026-11-19; Space no longer starts it, 2026-12-04): robots or blocks left over ask
+        // first. A tutorial step that guides the click starts directly (lessons leave blocks unused on purpose); free play in
+        // a lesson asks too.
         public void RequestStartBattle()
         {
             var problems = TutorialBlocksInput || Simulation.StartError() != null ? null : LeftoverProblems();
@@ -1101,7 +1106,10 @@ namespace CodingGame.Defense
             // Tab no longer opens the inventory (the user, 2026-12-04): no key or button opens it now.
             if (!tutorialActive && keyboard != null && !DeveloperMode && !codeEditor.IsOpen && !inventoryUI.IsOpen)
             {
-                if (keyboard.spaceKey.wasPressedThisFrame && !playerHUD.MenuOpen) { if (Simulation.Phase == BattlePhase.Ready) RequestStartBattle(); else TogglePause(); }
+                // Space pauses and resumes a wave only; it no longer starts the battle, and does nothing outside a wave
+                // (the user, 2026-12-04: "스페이스바 누르면 전투 시작되는 거 빼줘"). The 전투 시작 button starts it.
+                if (keyboard.spaceKey.wasPressedThisFrame && !playerHUD.MenuOpen &&
+                    (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused)) TogglePause();
             }
             // Esc first drops a robot being placed (outside the tutorial); otherwise it opens or closes the menu, the tutorial
             // included (play feedback: there was no way out of a lesson). The code editor and inventory use Esc themselves.
@@ -1404,7 +1412,7 @@ namespace CodingGame.Defense
                         var aura = view.gameObject.AddComponent<DefenseBossAura>();
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
-                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position));
+                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position), ahead);
                             Tell("보스 출현! · 작은 오류 코드를 모두 막아 낸 뒤 강력한 오류 코드가 등장했습니다.");
                             BossWarning.Play(DefenseBossWarning.Style);
                         }
@@ -1430,8 +1438,10 @@ namespace CodingGame.Defense
         // roar, the lens kicked harder), on DefenseBossAura's beats. Where the shot holds the boss (low under the band, or at the
         // middle) and where the title goes are DefenseBossWarning.Look's (2026-12-04); the beats are the same for every look. The
         // default 가운데 띠 lays the band across the screen's middle and shoots the boss big from low down, the band over its legs
-        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야').
-        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
+        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야'). road: which way its road goes on from
+        // its feet; that shot looks from the side the road goes to, as on stage 1 (the same day: '2스테이지 보스도 1스테이지 보스처럼
+        // 카메라 회전 다시 하도록 해줘').
+        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet, Vector3 road)
         {
             aura.Entrance = true; aura.Viewer = battleCamera.transform;
             aura.Landed = (at, height) => { fx.BossLanded(at, height); selectionCamera.Punch(2.5f); PlaySound("boss-slam"); };
@@ -1439,7 +1449,7 @@ namespace CodingGame.Defense
             bossEntranceStarted = true; bossCameraRestored = false;
             bossCameraRestoreAt = GameClock.Now + DefenseBossAura.CameraBackAt;
             bossEntranceUntil = GameClock.Now + DefenseBossWarning.Seconds;
-            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map), ShotFloor(routes[0].Map));
+            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map, DefenseBossWarning.LowShot), ShotFloor(routes[0].Map), road);
             fx.BossBuildUp(feet);
             PlaySound("boss-rumble");
         }
@@ -1473,7 +1483,7 @@ namespace CodingGame.Defense
                 selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n사거리 {bot.Range:0.00}    피해 {bot.Damage:0.##}\n공격 간격 {bot.Interval:0.00}s\n\n{ActionName(bot.Action)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
             }
             else if (palette >= 0) selectionText.text = robots[palette].displayName + "\n\n자유 배치 중\n초록: 설치 가능\n빨강: 설치 불가\n\n로봇: 경로 밖\n\n클릭 설치 / 우클릭 취소";
-            else selectionText.text = "로봇 클릭: 코드 편집\nSPACE 시작 / 정지";
+            else selectionText.text = "로봇 클릭: 코드 편집\nSPACE 일시정지 / 재개"; // Space no longer starts the battle (2026-12-04)
             resultPanel.SetActive(ended);
             if (ended)
             {
