@@ -645,6 +645,7 @@ namespace CodingGame.BlockCoding
         {
             var arguments = block.Arguments ?? new List<CodeBlock>();
             string Side(int i, int binds) => i < arguments.Count && arguments[i] is CodeBlock inner && Binding(inner) < binds ? "(" + text(i) + ")" : text(i);
+            if (block.Kind == BlockKind.Block && arguments.Count == 1 && arguments[0]?.Kind == BlockKind.NearestEnemy) return "block()";
             if (HasEnemyArgument(block.Kind)) return Method(block.Kind) + "(" + text(0) + ")";
             switch (block.Kind)
             {

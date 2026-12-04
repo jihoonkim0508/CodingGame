@@ -197,7 +197,7 @@ namespace CodingGame.Defense
         // origin: where the simulation's (0, 0) stands (the attack preview's arena; the battle's is the world's).
         public void ShowTank(DefenseSimulation sim, RobotState bot, Camera camera, Vector3 origin = default)
         {
-            double time = sim.Time; bool was = knocked; knocked = !bot.Holding(time);
+            double time = sim.Time; bool was = knocked; knocked = bot.Knocked(time);
             if (knocked && !was && time - (bot.KnockedUntil - bot.Knockback) < .2)
                 Burst("ShieldShatter", lens && lens.enabled ? lens.bounds.center : body.bounds.center);
             // The enemies it holds at the front of their lines: it turns to them.

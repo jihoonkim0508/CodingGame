@@ -238,7 +238,7 @@ namespace CodingGame.Defense
             foreach (var bot in Robots)
             {
                 // Ready from battle start, so a slow shooter can fire as soon as an enemy comes in range.
-                bot.Guard = bot.MaxGuard; bot.KnockedUntil = 0; bot.DownUntil = 0; bot.NextAction = Time;
+                bot.Guard = bot.MaxGuard; bot.KnockedUntil = 0; bot.DownUntil = 0; bot.HoldUntil = 0; bot.NextAction = Time;
                 if (bot.Program != null) bot.Program = Compiled(bot.Id, bot.Program.Name, bot.Program.CopyBlocks()) ?? bot.Program;
             }
             Link();
@@ -581,10 +581,11 @@ namespace CodingGame.Defense
             var profile = bot.Spec;
             var targets = Enemies.Where(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range).ToList();
             var target = targetId == 0 ? Rules.Nearest(targets, bot.Position) : targets.FirstOrDefault(e => e.Id == targetId);
-            if (target == null && action != RobotAction.Slash) return bot.LastResult = ActionResult.NoTarget;
+            if (target == null && action != RobotAction.Slash && !(action == RobotAction.Block && bot.Spec.role == RobotRole.Tank)) return bot.LastResult = ActionResult.NoTarget;
             switch (action)
             {
-                case RobotAction.Block: Stun(bot, profile, targets, target); break;
+                case RobotAction.Block: // the tank's block() is the hold itself, no stun
+                    if (bot.Spec.role == RobotRole.Tank) bot.HoldUntil = Time + bot.Interval + TickDuration; else Stun(bot, profile, targets, target); break;
                 case RobotAction.Boom: Launch(bot, profile, target); break;
                 case RobotAction.Slash: Slash(bot, target); break;
                 default: Shoot(bot, profile, target); break;
@@ -962,7 +963,8 @@ namespace CodingGame.Defense
         {
             const float dt = (float)TickDuration;
             if (tank.Down(Time)) return; // knocked down: it holds nothing, its guard waits
-            if (!tank.Holding(Time)) { tank.Guard = tank.MaxGuard * (float)Math.Max(0, 1 - (tank.KnockedUntil - Time) / tank.Knockback); return; }
+            if (tank.Knocked(Time)) { tank.Guard = tank.MaxGuard * (float)Math.Max(0, 1 - (tank.KnockedUntil - Time) / tank.Knockback); return; }
+            if (!tank.Holding(Time)) { tank.Guard = Math.Min(tank.MaxGuard, tank.Guard + GuardRecover * dt); return; } // no block(): nothing held, nothing worn
             float wear = 0, reach = tank.Spec.blockRadius * tank.Spec.blockRadius; bool pressed = false;
             foreach (var e in Enemies)
             {

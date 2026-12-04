@@ -290,10 +290,7 @@ MonoBehaviour:
       coinsPerKill: 4
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
         <= my_attack_range():\n        slash()"
-      hintTank: "# \uD0F1\uCEE4 \uB85C\uBD07\uC740 \uC544\uC9C1 \uCF54\uB4DC \uC5C6\uC774
-        \uB450\uB294 \uAC83\uC774 \uAC00\uC7A5 \uC88B\uC544\uC694.\n# \uC801\uC774
-        \uC624\uB294 \uAE38\uBAA9\uC5D0 \uC138\uC6CC \uB450\uBA74 \uBAB8\uC73C\uB85C
-        \uB9C9\uC544\uC694. (block()\uC740 3-2\uC5D0\uC11C \uBC1B\uC544\uC694)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
@@ -326,7 +323,7 @@ MonoBehaviour:
       coinsPerKill: 4
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
         <= my_attack_range():\n        block(enemy)"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n       
@@ -353,7 +350,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
         slash()"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n           
@@ -381,7 +378,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
         block(enemy)"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n           
@@ -406,10 +403,7 @@ MonoBehaviour:
       coinsPerKill: 5
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
         <= my_attack_range():\n        slash()"
-      hintTank: "# \uD0F1\uCEE4 \uB85C\uBD07\uC740 \uC544\uC9C1 \uCF54\uB4DC \uC5C6\uC774
-        \uB450\uB294 \uAC83\uC774 \uAC00\uC7A5 \uC88B\uC544\uC694.\n# \uC801\uC774
-        \uC624\uB294 \uAE38\uBAA9\uC5D0 \uC138\uC6CC \uB450\uBA74 \uBAB8\uC73C\uB85C
-        \uB9C9\uC544\uC694. (block()\uC740 3-2\uC5D0\uC11C \uBC1B\uC544\uC694)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
@@ -433,10 +427,7 @@ MonoBehaviour:
       coinsPerKill: 5
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
         <= my_attack_range():\n        slash()"
-      hintTank: "# \uD0F1\uCEE4 \uB85C\uBD07\uC740 \uC544\uC9C1 \uCF54\uB4DC \uC5C6\uC774
-        \uB450\uB294 \uAC83\uC774 \uAC00\uC7A5 \uC88B\uC544\uC694.\n# \uC801\uC774
-        \uC624\uB294 \uAE38\uBAA9\uC5D0 \uC138\uC6CC \uB450\uBA74 \uBAB8\uC73C\uB85C
-        \uB9C9\uC544\uC694. (block()\uC740 3-2\uC5D0\uC11C \uBC1B\uC544\uC694)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
@@ -460,7 +451,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
         slash()"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
@@ -490,7 +481,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
         slash()"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
       - "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n       
@@ -531,7 +522,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
         slash()"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
         target = enemy.top()\n        if target.reflecting:\n            continue\n       
@@ -556,7 +547,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
         block(enemy)"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
         target = enemy.top()\n        if target.reflecting:\n            continue\n       
@@ -583,7 +574,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
         block(enemy)"
-      hintTank: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+      hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
         target = enemy.top()\n        if target.reflecting:\n            continue\n       

@@ -299,7 +299,7 @@ namespace CodingGame.Defense
                             }
                             var action = Action(block.Kind); robot.Action = action;
                             int target = 0;
-                            if (PythonTreeCompiler.HasEnemyArgument(block.Kind))
+                            if (PythonTreeCompiler.HasEnemyArgument(block.Kind) && !(block.Kind == BlockKind.Block && robot.Spec.role == RobotRole.Tank)) // a tank's block() holds, whatever is in range
                             {
                                 var enemy = Value(block.Arguments[0], sim, robot);
                                 if (enemy.Kind != ValueKind.Enemy) throw new FormatException("공격 대상에는 Enemy 객체가 필요합니다.");

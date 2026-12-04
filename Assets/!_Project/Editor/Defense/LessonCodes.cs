@@ -40,12 +40,12 @@ namespace CodingGame.Defense.Editor
         public const string Tree44 = Nearest + Descend;
         public const string Library44 = Library43 + "\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n" + Descend;
         public const string Code44 = Loop + "    shoot_leaf()";
-        // Given without a lesson: block() to the melee robot and the tank (3-1's reward, told at 3-2).
-        public const string CodeBlock = "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)";
+        // Given without a lesson with the tank (2-5's reward): block() is the hold, the tank holds only while it runs.
+        public const string CodeBlock = "while True:\n    block()";
 
         // What the robots of a player who followed the lessons run at a wave: the last taught code on each robot. Ranged: per
         // shooter by placement order (A, B, C; one entry for every shooter before Stage 4, a shooter past the list runs the
-        // last). Null: that kind of robot has no code yet (the tank before block(), 3-2). Board: the library's text, if any.
+        // last). Null: that kind of robot has no code yet (the tank before 2-6). Board: the library's text, if any.
         public sealed class Plan
         {
             public string[] Ranged; public string Melee, Tank, Board;
@@ -55,10 +55,10 @@ namespace CodingGame.Defense.Editor
         public static Plan At(int stage, int wave)
         {
             if (stage == 1) return new Plan { Melee = wave < 3 ? Code11 : Code13 };
-            if (stage == 2) return new Plan { Ranged = new[] { wave < 5 ? Code21 : Code25 }, Melee = wave < 3 ? Code13 : Code23 };
+            if (stage == 2) return new Plan { Ranged = new[] { wave < 5 ? Code21 : Code25 }, Melee = wave < 3 ? Code13 : Code23, Tank = wave < 6 ? null : CodeBlock };
             if (stage == 3) return new Plan {
                 Ranged = new[] { wave < 2 ? Code31 : wave == 2 ? Code32 : Code33 },
-                Melee = wave < 3 ? Code23 : Melee33, Tank = wave < 2 ? null : CodeBlock };
+                Melee = wave < 3 ? Code23 : Melee33, Tank = CodeBlock };
             return new Plan {
                 // 4-1, 4-2 every shooter on the centipede code (the lessons tell the player to copy it); from 4-3 every shooter
                 // calls the library's shoot_centipede(), from 4-4 B and C its shoot_leaf().

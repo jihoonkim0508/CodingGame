@@ -108,6 +108,7 @@ static class ReflectorCheck
         var road = Make(new SpawnGroup { Enemy = new EnemySpec { type = EnemyType.Normal, health = 1000, speed = 1 }, Count = 1, Interval = 1 });
         var tank = road.Place(new RobotSpec { role = RobotRole.Tank, range = 2, damage = 1, interval = 2 }, (int)RobotRole.Tank, new Vector2(0, 0), out var placeError);
         Assert(tank != null, "tank placed: " + placeError);
+        road.ApplyProgram(tank.Id, "tank", CodingGame.BlockCoding.PythonTreeParser.Parse("while True:\n    block()")); // it holds only while its block() runs
         road.Start();
         for (int i = 0; i < 60 * 30 && !road.Enemies.Any(e => e.BlockedBy == tank.Id); i++) road.Advance(1.0 / 60);
         var walker = road.Enemies.Single(); Assert(walker.BlockedBy == tank.Id, "setup: the tank holds the walker");
