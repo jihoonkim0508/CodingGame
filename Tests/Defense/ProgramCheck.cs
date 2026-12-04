@@ -35,6 +35,9 @@ static class ProgramCheck
         Assert(sample.Select(g => g.Delay).SequenceEqual(new[] { 0f, 1.4f, 2.8f }), "preview: 1.4 s apart");
         Assert(DefenseSimulation.PreviewWave(new[] { G(EnemyType.Fast, 1, 5, 0), G(EnemyType.Normal, 0, 4, 5) }, 1).Single().DefinitionIndex == 1, "preview: a one-enemy lesson takes the first");
         Assert(DefenseSimulation.PreviewWave(new[] { G(EnemyType.Normal, 0, 8, 0) }, 3).Length == 3, "preview: one group fills the sample");
+        var train = DefenseSimulation.PreviewWave(new[] { G(EnemyType.Queue, 3, 10, 0), G(EnemyType.Normal, 0, 2, 1) }, 3);
+        Assert(train.Select(g => g.Count).SequenceEqual(new[] { 4, 1, 4 }) && train[0].Interval == .5f &&
+            train.Zip(new[] { 0f, 2.9f, 4.3f }, (g, d) => Math.Abs(g.Delay - d) < .001f).All(x => x), "preview: a centipede comes whole (4 segments), the next after it");
     }
     public static void Run()
     {

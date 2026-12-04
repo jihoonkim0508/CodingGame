@@ -331,7 +331,10 @@ namespace CodingGame.Defense
             Count = g.Count, Delay = g.Delay, Interval = g.Interval, Boss = g.Boss };
         // The attack preview's enemies: the wave's own (type, this wave's scaled and overridden numbers, damage), one from each
         // group in turn up to `count` (each group at least once when count > 1), 1.4 s apart on the preview's one road. No boss
-        // wait: a boss behind enemies that walk past would never come and the demo would never end.
+        // wait: a boss behind enemies that walk past would never come and the demo would never end. A centipede comes whole, up to
+        // PreviewTrain segments at its own spacing (2026-12-05, '큐 모델링이 다 안나오네. 머리빼고 다 짤려서': one segment was a head
+        // alone), and the next one waits until it is all in.
+        const int PreviewTrain = 4; // head, two bodies, tail
         public static SpawnGroup[] PreviewWave(IReadOnlyList<SpawnGroup> wave, int count)
         {
             var groups = wave.OrderBy(g => g.Boss).ThenBy(g => g.Delay).ToArray();
@@ -339,7 +342,13 @@ namespace CodingGame.Defense
             var picks = new List<SpawnGroup>();
             for (int round = 0; picks.Count < count && groups.Any(g => g.Count > round); round++)
                 foreach (var g in groups) if (g.Count > round && picks.Count < count) picks.Add(g);
-            return picks.Select((g, i) => { var one = CopyGroup(g); one.Count = 1; one.Delay = i * 1.4f; one.Interval = 1.4f; one.RouteIndex = 0; one.Boss = false; return one; }).ToArray();
+            float at = 0;
+            return picks.Select(g =>
+            {
+                var one = CopyGroup(g); bool train = IsCentipede(g.Enemy.type);
+                one.Count = train ? Math.Min(g.Count, PreviewTrain) : 1; one.Interval = train ? g.Interval : 1.4f;
+                one.Delay = at; at += (one.Count - 1) * one.Interval + 1.4f; one.RouteIndex = 0; one.Boss = false; return one;
+            }).ToArray();
         }
         // 2-3's warrior demo (the if lesson). A strike hits the enemies inside the ring both when the swing starts and when it
         // lands (ResolveStrikes). The demo's one enemy (the robot `offset` off the road, the road from x = startX) walks in
