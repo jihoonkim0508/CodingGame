@@ -1,0 +1,221 @@
+// Check of the UI modules' labels in their boxes (2026-12-04, 'UI 에서 글자나 여백이 안 맞는 경우가 종종 있어 중앙 정렬시켜'). Run in
+// Edit Mode (not in Play) through the Unity MCP run_script tool:
+//   entry UiCenterCheck.Main -> one "OFF <prefab>: <path> dx=.. dy=.. '<text>'" line per label whose drawn letters sit more than
+//   Tolerance canvas units off the middle of their box, then "AUDIT ui-center: <centred>/<checked> centred (<skipped> skipped)".
+// Each prefab under UI/Modules is copied (Object.Instantiate, not linked) into a preview scene under a 1920x1080 world-space
+// canvas, every object switched on, its layout groups rebuilt and its texts made (ForceMeshUpdate); the preview scene is closed
+// after each one. Nothing is saved. Making the texts can add glyphs to a dynamic font atlas as opening the prefab in the editor
+// does; the last line counts the font assets that became dirty (the SDF assets are never committed).
+// A label: a single-line TMP text, centred both ways by its alignment (left, right, top and bottom ones are left out), in a box:
+// the tightest of its parent (a Graphic or a Selectable) and its siblings with a Graphic whose rect holds the text's middle
+// (UpcomingTab for 다음 웨이브), at least half as tall as the box (a window's title in a 480-tall card is not its label). Of
+// the texts in one box only the largest is its label; a box with lines stacked over each other (a stage card) is left out.
+// Its middle: the box's, less an icon's room (the rule since 2026-12-04): an icon at one end takes the space from its far edge to
+// the other end of the box less the icon's own inset ([p][icon][g][text][g][p]); a key hint at the other end (Speed's F) bounds
+// it instead; an icon over or under the text does the same up and down (DeckUI's 개발, 회수, 이동). The letters' middle is their
+// drawn shape's (the characters' glyph boxes), not the line's.
+// Texts made at run time (the boss plate's, the result's NEW, the alarm bar's) are not here: they exist only in Play.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public static class UiCenterCheck
+{
+    const string Folder = "Assets/!_Project/UI/Modules";
+    const float Tolerance = 2; // canvas units
+    static readonly List<string> lines = new List<string>();
+    static int checkedCount, centred, skipped;
+
+    public static string Main()
+    {
+        if (Application.isPlaying) throw new Exception("Leave Play Mode first: the check copies the prefabs into a preview scene");
+        lines.Clear(); checkedCount = centred = skipped = 0;
+        var fonts = AssetDatabase.FindAssets("t:TMP_FontAsset").Select(g => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(g))).Where(f => f).ToList();
+        var dirtyBefore = new HashSet<TMP_FontAsset>(fonts.Where(EditorUtility.IsDirty));
+        foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { Folder }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            try { Prefab(path); }
+            catch (Exception e) { lines.Add("ERROR " + path + ": " + e.Message); }
+        }
+        int dirtied = fonts.Count(f => EditorUtility.IsDirty(f) && !dirtyBefore.Contains(f));
+        lines.Add($"AUDIT ui-center: {centred}/{checkedCount} centred ({skipped} texts skipped: empty, multi-line, not centred by alignment or not a box's label)");
+        lines.Add($"font assets newly dirty: {dirtied}");
+        return string.Join("\n", lines);
+    }
+
+    static void Prefab(string path)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (!asset || !asset.GetComponent<RectTransform>()) return;
+        var scene = EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var holder = new GameObject("UiCenterCheck canvas", typeof(RectTransform), typeof(Canvas));
+            SceneManager.MoveGameObjectToScene(holder, scene);
+            var canvas = holder.GetComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace;
+            var canvasRect = (RectTransform)holder.transform; canvasRect.sizeDelta = new Vector2(1920, 1080); canvasRect.localScale = Vector3.one;
+            var copy = UnityEngine.Object.Instantiate(asset, holder.transform, false);
+            foreach (var t in copy.GetComponentsInChildren<Transform>(true)) t.gameObject.SetActive(true);
+            // Deepest first, so a fitted button is sized before the row that holds it.
+            foreach (var r in copy.GetComponentsInChildren<RectTransform>(true).OrderByDescending(Depth))
+                if (r.GetComponent<LayoutGroup>() || r.GetComponent<ContentSizeFitter>()) LayoutRebuilder.ForceRebuildLayoutImmediate(r);
+            var texts = copy.GetComponentsInChildren<TextMeshProUGUI>(true);
+            foreach (var text in texts) text.ForceMeshUpdate(true, true);
+
+            var labels = new Dictionary<RectTransform, List<TextMeshProUGUI>>();
+            foreach (var text in texts)
+            {
+                var box = Label(text);
+                if (!box) { skipped++; continue; }
+                if (!labels.TryGetValue(box, out var list)) labels[box] = list = new List<TextMeshProUGUI>();
+                list.Add(text);
+            }
+            string prefab = System.IO.Path.GetFileNameWithoutExtension(path);
+            foreach (var pair in labels)
+            {
+                var box = pair.Key; var list = pair.Value;
+                if (Stacked(box, list)) { skipped += list.Count; continue; }
+                var label = list.OrderByDescending(t => t.rectTransform.rect.width * t.rectTransform.rect.height).First();
+                skipped += list.Count - 1;
+                Measure(prefab, box, label);
+            }
+        }
+        finally { EditorSceneManager.ClosePreviewScene(scene); }
+    }
+    static int Depth(Transform t) { int d = 0; for (; t; t = t.parent) d++; return d; }
+
+    // The box the text is the label of, or null when it is not one.
+    static RectTransform Label(TextMeshProUGUI text)
+    {
+        if (string.IsNullOrWhiteSpace(text.text) || text.textInfo == null || text.textInfo.characterCount == 0) return null;
+        if (text.textInfo.lineCount != 1) return null;
+        var h = text.horizontalAlignment; var v = text.verticalAlignment;
+        bool across = h == HorizontalAlignmentOptions.Center || h == HorizontalAlignmentOptions.Geometry;
+        bool upDown = v == VerticalAlignmentOptions.Middle || v == VerticalAlignmentOptions.Geometry;
+        if (!across || !upDown) return null;
+        var rect = text.rectTransform;
+        var middle = rect.TransformPoint(rect.rect.center);
+        RectTransform best = null; float bestArea = float.MaxValue;
+        void Consider(RectTransform r)
+        {
+            if (!r || r == rect) return;
+            if (!r.GetComponent<Graphic>() || r.GetComponent<TMP_Text>()) { if (!r.GetComponent<Selectable>()) return; }
+            var local = r.InverseTransformPoint(middle);
+            if (!r.rect.Contains(local)) return;
+            float area = Area(r);
+            if (area < bestArea) { best = r; bestArea = area; }
+        }
+        var parent = rect.parent as RectTransform;
+        if (parent)
+        {
+            Consider(parent);
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                var sibling = parent.GetChild(i) as RectTransform;
+                if (sibling && Area(sibling) < Area(parent) - .5f) Consider(sibling);
+            }
+        }
+        if (!best) return null;
+        float textHeight = rect.rect.height * rect.lossyScale.y, boxHeight = best.rect.height * best.lossyScale.y;
+        return textHeight >= boxHeight * .5f ? best : null;
+    }
+    static float Area(RectTransform r) => Mathf.Abs(r.rect.width * r.lossyScale.x * r.rect.height * r.lossyScale.y);
+
+    // Two of the box's texts one over the other (not side by side, as a label and its key hint).
+    static bool Stacked(RectTransform box, List<TextMeshProUGUI> list)
+    {
+        for (int i = 0; i < list.Count; i++)
+            for (int j = i + 1; j < list.Count; j++)
+            {
+                var a = Within(box, list[i].rectTransform); var b = Within(box, list[j].rectTransform);
+                if (a.yMin >= b.yMax || b.yMin >= a.yMax) return true;
+            }
+        return false;
+    }
+    // A rect's corners in the box's own space.
+    static readonly Vector3[] corners = new Vector3[4];
+    static Rect Within(RectTransform box, RectTransform r)
+    {
+        r.GetWorldCorners(corners);
+        Vector2 min = box.InverseTransformPoint(corners[0]), max = box.InverseTransformPoint(corners[2]);
+        return Rect.MinMaxRect(Mathf.Min(min.x, max.x), Mathf.Min(min.y, max.y), Mathf.Max(min.x, max.x), Mathf.Max(min.y, max.y));
+    }
+    // The drawn letters' box (their glyphs' boxes, as Geometry alignment centres them) in the box's space.
+    static Rect Ink(RectTransform box, TextMeshProUGUI text)
+    {
+        var info = text.textInfo; var rect = text.rectTransform;
+        float xMin = float.MaxValue, yMin = float.MaxValue, xMax = float.MinValue, yMax = float.MinValue;
+        for (int i = 0; i < info.characterCount; i++)
+        {
+            var c = info.characterInfo[i];
+            if (!c.isVisible) continue;
+            foreach (var p in new[] { c.bottomLeft, c.topRight, new Vector3(c.bottomLeft.x, c.topRight.y), new Vector3(c.topRight.x, c.bottomLeft.y) })
+            {
+                Vector2 q = box.InverseTransformPoint(rect.TransformPoint(p));
+                xMin = Mathf.Min(xMin, q.x); yMin = Mathf.Min(yMin, q.y); xMax = Mathf.Max(xMax, q.x); yMax = Mathf.Max(yMax, q.y);
+            }
+        }
+        return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
+    }
+
+    static void Measure(string prefab, RectTransform box, TextMeshProUGUI label)
+    {
+        checkedCount++;
+        var room = box.rect; var ink = Ink(box, label);
+        if (ink.width <= 0) { checkedCount--; skipped++; return; }
+        // Icons and hints in the box: graphics in it (the box's children and the label's siblings) smaller than it.
+        Rect? left = null, right = null, top = null, bottom = null;
+        var parts = new List<RectTransform>();
+        foreach (Transform t in box) parts.Add(t as RectTransform);
+        if (label.rectTransform.parent != box) foreach (Transform t in label.rectTransform.parent) parts.Add(t as RectTransform);
+        foreach (var part in parts.Distinct())
+        {
+            if (!part || part == label.rectTransform || part == box || !part.GetComponent<Graphic>()) continue;
+            if (label.rectTransform.IsChildOf(part)) continue;
+            var r = Within(box, part);
+            if (!room.Contains(r.center)) continue;
+            if (r.width >= room.width * .6f && r.height >= room.height * .6f) continue; // a frame or a highlight over the whole box
+            if (part.GetComponent<TextMeshProUGUI>() is TextMeshProUGUI hint) // a text beside the label (F): its letters, not its rect
+            {
+                if (hint.textInfo == null || hint.textInfo.characterCount == 0) continue;
+                var letters = Ink(box, hint);
+                if (letters.width <= 0) continue;
+                r = letters;
+            }
+            if (r.yMin < ink.yMax && r.yMax > ink.yMin)
+            {
+                if (r.center.x < ink.center.x) { if (left == null || r.xMax > left.Value.xMax) left = r; }
+                else if (right == null || r.xMin < right.Value.xMin) right = r;
+            }
+            else if (r.xMin < ink.xMax && r.xMax > ink.xMin)
+            {
+                if (r.center.y > ink.center.y) { if (top == null || r.yMin < top.Value.yMin) top = r; }
+                else if (bottom == null || r.yMax > bottom.Value.yMax) bottom = r;
+            }
+        }
+        float l = left?.xMax ?? room.xMin, rr = right?.xMin ?? room.xMax;
+        if (left != null && right == null) rr = room.xMax - (left.Value.xMin - room.xMin);
+        if (right != null && left == null) l = room.xMin + (room.xMax - right.Value.xMax);
+        float b = bottom?.yMax ?? room.yMin, tp = top?.yMin ?? room.yMax;
+        if (top != null && bottom == null) b = room.yMin + (room.yMax - top.Value.yMax);
+        if (bottom != null && top == null) tp = room.yMax - (bottom.Value.yMin - room.yMin);
+        var scale = box.lossyScale;
+        float dx = (ink.center.x - (l + rr) / 2) * scale.x, dy = (ink.center.y - (b + tp) / 2) * scale.y;
+        if (Mathf.Abs(dx) <= Tolerance && Mathf.Abs(dy) <= Tolerance) { centred++; return; }
+        lines.Add($"OFF {prefab}: {PathOf(label.transform)} dx={dx:0.0} dy={dy:0.0} '{label.text.Replace("\n", " ")}' in {box.name}");
+    }
+    static string PathOf(Transform t)
+    {
+        var names = new List<string>();
+        for (; t && !t.GetComponent<Canvas>(); t = t.parent) names.Add(t.name);
+        names.Reverse();
+        return string.Join("/", names);
+    }
+}

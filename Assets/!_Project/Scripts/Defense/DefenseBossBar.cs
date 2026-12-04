@@ -43,7 +43,7 @@ namespace CodingGame.Defense
     // 준 UI 배치 확인해서 수정해줘').
     //   Current: all of the above, as 12-03; the one BossBarUI.prefab holds.
     //   Navy (남색 HUD): the HUD's own navy panel, rounded, a thin pale-blue rim, no glow; a round portrait in a coral ring
-    //     inside it; a small coral BOSS chip; a rounded bar with three quarter marks. 640x76, its top 168 as Current's.
+    //     inside it; a small coral BOSS chip; a rounded bar with three quarter marks. 640x76, its top where Current's is.
     //   Paper (종이 카드): the cream sticker card of the game's windows; the portrait a tilted sticker hanging off its left;
     //     BOSS a coral tape on its top edge; the name and the count in ink; an ink bar split in ten by cream lines.
     //   Editor (코드 창): a dark code editor window: a title bar with three dots, boss.py and a BOSS chip; the name as a line
@@ -78,7 +78,12 @@ namespace CodingGame.Defense
         static DefenseBossBar current;
 
         // Layout in the canvas's units (1920x1080): the portrait's frame is the full height, the plate behind it shorter.
-        const float Width = 680, Height = 80, Top = 168; // Top: down from the screen's top, 8 (its gap) under the goal bar (64 at -128)
+        // Top: its home, down from the screen's top: the row of pause, speed and 웨이브 재시작's (WaveUI's CombatControls, under the
+        // header; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'; was 168, 8 under the open goal bar).
+        // The open goal bar pushes it down 8 under itself as it does the row (KeepBelowGoal: to 168 under a one-line goal).
+        // Set on the holder in Awake: BossBarUI.prefab's holder (top-anchored, its top edge the pivot) keeps its -168, where
+        // the editor shows the plate.
+        const float Width = 680, Height = 80, Top = 106;
         const float PlateHeight = 60, PlateLeft = 44, Inside = 48, Right = 16, RowTop = 6, Row = 24, BarBottom = 7, BarHeight = 20;
         const float TagWidth = 58, NameMax = 300;
         const float Cut = 12, Corner = 14, GlowSpread = 16, BracketPad = 8; // Cut: off each corner, as the goal panel's
@@ -198,7 +203,7 @@ namespace CodingGame.Defense
 
         void Awake()
         {
-            home = holder.anchoredPosition; keptBelow = new[] { holder };
+            home = new Vector2(holder.anchoredPosition.x, -Top); holder.anchoredPosition = home; keptBelow = new[] { holder }; // Top over the prefab's 168
             baked = new Parts
             {
                 Root = root, Track = track, Shine = shine, Portrait = portrait, Group = group, Flash = flash, Fill = fillImage, Chip = chipImage,
@@ -353,7 +358,7 @@ namespace CodingGame.Defense
             // The tape, a little turned, half over the card's top edge.
             var tape = Box("BOSS", root, 98, 7, 72, 30); tape.localRotation = Quaternion.Euler(0, 0, 5);
             Picture("Tape", tape, UITheme.Tab ? UITheme.Tab : Round(8), UITheme.Coral, 0);
-            var tapeText = Words("Text", tape, UITheme.Display, UITheme.Label, 16, Color.white, TextAlignmentOptions.Center);
+            var tapeText = Words("Text", tape, UITheme.Display, UITheme.Label, 16, Color.white, TextAlignmentOptions.Midline);
             Stretch(tapeText.rectTransform, 0); tapeText.rectTransform.anchoredPosition = new Vector2(0, 1.5f); tapeText.characterSpacing = 3; tapeText.text = "BOSS";
             flash = Piece("Flash", root, cardSprite, Color.clear, CardX, CardY, W - CardX, H - CardY);
             Stamp(CardX + (W - CardX) / 2, CardY + (H - CardY) / 2);
@@ -387,7 +392,7 @@ namespace CodingGame.Defense
             for (int i = 0; i < dots.Length; i++) Piece("Dot", window, Disc, dots[i], 12 + i * 16, 9.5f, 11, 11);
             Piece("Tab", window, Round(6), EditorBody, 62, 5, 92, 24);
             Piece("Tab foot", window, null, EditorBody, 62, 18, 92, 12);
-            Line("boss.py", window, code, null, 14, UITheme.Hex(0xDDE3F0), TextAlignmentOptions.Center, "boss.py", 62, 5, 92, 23);
+            Line("boss.py", window, code, null, 14, UITheme.Hex(0xDDE3F0), TextAlignmentOptions.Midline, "boss.py", 62, 5, 92, 23);
             Chip("BOSS", UITheme.Coral, code, 13, Color.white, W - 12 - 56, 6, 56, 18);
             // The two lines, numbered: the name as an assignment, then hp: the bar and the count.
             Line("Line 1", root, code, null, 13, EditorGutter, TextAlignmentOptions.MidlineRight, "1", 70, 36, 16, 24, 0);
@@ -456,7 +461,7 @@ namespace CodingGame.Defense
             MakeBar(RingX + 3, RingY + 3, RingW - 6, RingH - 6, Round(13.5f), FloatTrack);
             var stripes = Picture("Stripes", fillBar, StripeSprite, new Color(1, 1, 1, .13f), 0);
             stripes.type = Image.Type.Tiled; stripes.transform.SetSiblingIndex(0); // under the fill's shine
-            hpText = Line("Health", root, UITheme.Display, UITheme.Label, 20, Color.white, TextAlignmentOptions.Center, "", 96, RingY + 3, W - 96 - 8, RingH - 6);
+            hpText = Line("Health", root, UITheme.Display, UITheme.Label, 20, Color.white, TextAlignmentOptions.Midline, "", 96, RingY + 3, W - 96 - 8, RingH - 6);
             hpRect = hpText.rectTransform;
             flash = Piece("Flash", root, Round(16.5f), Color.clear, RingX, RingY, RingW, RingH);
             Stamp(W / 2 + 30, H / 2);
@@ -469,7 +474,7 @@ namespace CodingGame.Defense
             MakeIcon(back.transform); iconBox = 80;
             var badge = Piece("Badge", portrait, Round(9), UITheme.Ink, 16, 70, 56, 22);
             Picture("Face", badge.transform, Round(7.5f), UITheme.Sunny, 2);
-            var badgeText = Words("Text", badge.transform, UITheme.Display, null, 14, UITheme.Ink, TextAlignmentOptions.Center);
+            var badgeText = Words("Text", badge.transform, UITheme.Display, null, 14, UITheme.Ink, TextAlignmentOptions.Midline);
             Stretch(badgeText.rectTransform, 0); badgeText.characterSpacing = 2; badgeText.text = "BOSS";
         }
 
@@ -524,11 +529,13 @@ namespace CodingGame.Defense
                 var r = cellFlashes[i].rectTransform; r.anchorMin = new Vector2(i / 10f, 0); r.anchorMax = new Vector2((i + 1) / 10f, 1);
             }
         }
-        // A small rounded chip with a word in it, at (x, y, w, h) of the holder.
+        // A small rounded chip with a word in it, at (x, y, w, h) of the holder. The words in the plate's boxes (this chip, BOSS's
+        // tag, tape and badge, boss.py, the count inside 떠 있는 바's bar) sit by their drawn shape's middle (Midline;
+        // 2026-12-04, 'UI 에서 글자나 여백이 안 맞는 경우가 종종 있어 중앙 정렬시켜'; was Center, the font's line box).
         void Chip(string word, Color color, TMP_FontAsset font, float size, Color ink, float x, float y, float w, float h)
         {
             var chip = Piece(word, root, Round(Mathf.Min(6, h / 2 - 1.5f)), color, x, y, w, h);
-            var text = Words("Text", chip.transform, font, null, size, ink, TextAlignmentOptions.Center);
+            var text = Words("Text", chip.transform, font, null, size, ink, TextAlignmentOptions.Midline);
             Stretch(text.rectTransform, 0); text.characterSpacing = 3; text.text = word;
         }
         // 격파! over the plate, its middle at (x, y) of the holder.
@@ -1160,11 +1167,15 @@ namespace CodingGame.Defense
             dropRect.localScale = Vector3.one * (1 + .5f * (1 - Mathf.Clamp01(rest / .14f)));
         }
 
-        // Under the goal bar, which grows down when a long goal wraps (TargetController.Drop, as the next-wave panel keeps below it).
+        // Under the goal bar where it reaches over the plate, as the row of pause, speed and 웨이브 재시작 keeps (TargetController.Drop
+        // with onlyUnder, as WaveController asks for the row; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'):
+        // the open bar (as wide as the header) pushes it down, more when a long goal wraps; folded to its left end, or hidden,
+        // it lets the plate up to its home, at once as the row. Kept while the plate waits too (was: only while it showed), so
+        // WaveController.BelowBoss lays the row beside where the plate will drop in.
         void KeepBelowGoal()
         {
-            if (!goal || !root.gameObject.activeSelf) return;
-            float drop = Mathf.Round(goal.Drop(keptBelow, lowered)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
+            if (!goal) return;
+            float drop = Mathf.Round(goal.Drop(keptBelow, lowered, true)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
             if (drop == lowered) return;
             lowered = drop; holder.anchoredPosition = home + Vector2.down * drop;
         }

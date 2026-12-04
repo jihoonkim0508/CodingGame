@@ -9,8 +9,8 @@ namespace CodingGame.Defense
     // The row of pause, speed and 웨이브 재시작 (top right) shows while a wave is fought (speed once the battle allows it,
     // 웨이브 재시작 while the wave can be started over). The wave's start (Ready to Running, not a resume) is called over the map
     // with a horn. While the goal bar shows, the panel and the row keep below it where it reaches over them
-    // (TargetController.Drop); while the boss's plate is up under the goal bar mid-screen, the row sits level with it, or below
-    // it in a window too narrow for both side by side (BelowBoss).
+    // (TargetController.Drop); while the boss's plate is up mid-screen (kept below the goal bar as the row is), the row sits
+    // level with it, or below it in a window too narrow for both side by side (BelowBoss).
     [DefaultExecutionOrder(1)] // after the goal bar's controller, so the panel keeps below the bar in the same frame
     public sealed class WaveController : MonoBehaviour
     {
@@ -55,14 +55,15 @@ namespace CodingGame.Defense
             view.Lower(clear ? goal.Drop(view.NextWave, view.NextWaveDrop, true) : 0, BelowBoss(view.Combat, view.CombatDrop, combatDrop));
         }
 
-        // The boss's plate (DefenseBossBar, the BossBarUI module: mid-screen, 8 under the goal bar, while a boss is on the road;
-        // its holder 640x76 in 남색 HUD, the game's design since 2026-12-04). Once the goal bar has pushed the row down to the
-        // plate's height (top 168 at 1920x1080, the plate's top too) the row sits beside it with its middle on the plate's
-        // middle (2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘': at 1920x1080 15 lower, top 183 instead of 168;
-        // never up into the goal bar). In a window narrower than about 1660 canvas units (5:4 and narrower; 1352 without
-        // 웨이브 재시작, 1700 and 1392 with 현재's 680-wide plate) the row, 24 in from the right edge, reaches over the plate's right
-        // end, so then it keeps below the plate instead. drop: how far down the goal bar already puts the parts; lowered: how far
-        // down they are now.
+        // The boss's plate (DefenseBossBar, the BossBarUI module: mid-screen while a boss is on the road; its holder 640x76 in
+        // 남색 HUD, the game's design since 2026-12-04). It rests where the row does, under the header (top 106 at 1920x1080),
+        // and the open goal bar pushes both 8 under itself (top 168 with a one-line goal); folded, the bar lets both up
+        // (2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'). Level with the plate the row sits beside it with
+        // its middle on the plate's middle (2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘': 15 lower, top 183 under
+        // the open bar, 121 with it folded or hidden; never up into the goal bar). In a window narrower than about 1660 canvas
+        // units (5:4 and narrower; 1352 without 웨이브 재시작, 1700 and 1392 with 현재's 680-wide plate) the row, 24 in from the
+        // right edge, reaches over the plate's right end, so then it keeps below the plate instead. drop: how far down the goal
+        // bar already puts the parts; lowered: how far down they are now.
         readonly Vector3[] plateCorners = new Vector3[4], partCorners = new Vector3[4];
         const float BossGap = 8; // as the goal bar's gap
         float BelowBoss(RectTransform[] parts, float lowered, float drop)

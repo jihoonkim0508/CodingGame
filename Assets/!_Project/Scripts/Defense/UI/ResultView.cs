@@ -188,15 +188,18 @@ namespace CodingGame.Defense
             left.anchorMin = barAnchorMin; left.anchorMax = barAnchorMax; left.offsetMin = barOffsetMin; left.offsetMax = barOffsetMax;
             if (!split) return;
             // The bar's middle as an anchor and an offset (halfway between its edges' own), so each half follows the card's
-            // width as the bar does: the prefab's bar is 48 in from each side of the 760 card, two buttons 326 x 40, 12 apart.
+            // width as the bar does: the prefab's bar is 48 in from each side of the 760 card, two buttons 319.25 x 40, 25.5 apart.
             float anchor = (barAnchorMin.x + barAnchorMax.x) * .5f, offset = (barOffsetMin.x + barOffsetMax.x) * .5f;
             left.anchorMax = new Vector2(anchor, barAnchorMax.y); left.offsetMax = new Vector2(offset - BarGap * .5f, barOffsetMax.y);
             var right = (RectTransform)replay.transform;
             right.anchorMin = new Vector2(anchor, barAnchorMin.y); right.anchorMax = barAnchorMax;
             right.offsetMin = new Vector2(offset + BarGap * .5f, barOffsetMin.y); right.offsetMax = barOffsetMax;
         }
-        // The gap between the claim and the replay in the bar (each swells 1.05x under the mouse, ~8 into it).
-        const float BarGap = 12;
+        // The gap between the claim and the replay in the bar (each swells 1.05x under the mouse, ~8 into it): as wide as the
+        // room between a button and the bar's side, by what is drawn (2026-12-04, '이 부분 버튼부분이 조금 안 맞아. 정렬 맞춰'):
+        // the bar's inner side is 20.9 in from the card's edge (SkyResultPanel, sprite px 46 at 2.2), the button's 48, its
+        // drawn edge 1.6 further in (SkyClaimButton's 13 clear px at 8), so 28.7 at each side, and 25.5 + 2 x 1.6 between them.
+        const float BarGap = 25.5f;
         // The button made from the claim button (its sprite, fill, colours, font, size and press), so the two in the bar look
         // alike; right after it among the card's children. It moves and fades with the card.
         Button MakeReplay()
@@ -499,7 +502,8 @@ namespace CodingGame.Defense
             text.rectTransform.SetParent(rect, false);
             text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one; text.rectTransform.offsetMin = new Vector2(0, 2); text.rectTransform.offsetMax = Vector2.zero;
             text.font = UITheme.Display ? UITheme.Display : items.font; text.fontSize = 14; text.color = UITheme.Ink; text.text = "NEW";
-            text.alignment = TextAlignmentOptions.Center; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
+            // Midline: NEW by its drawn shape, 1 over the pill's middle as its face is over its shadow (2026-12-04, '중앙 정렬시켜').
+            text.alignment = TextAlignmentOptions.Midline; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
             return rect;
         }
         // 시안2's section heading at `top` across `room`, two thin rules either side of its name; returns where its pictures start.
