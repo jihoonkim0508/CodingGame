@@ -66,7 +66,8 @@ namespace CodingGame.Defense
         // each; Look is the one the game plays.
         public static readonly string[] LookNames = { "현재", "위 띠", "아래 띠", "먼저 크게 후 위로", "옆 태그" };
         public const BossEntranceLook RecommendedLook = BossEntranceLook.BigThenTop;
-        public static BossEntranceLook Look = RecommendedLook;
+        // Current until the user picks one of the filmed looks (2026-12-04, '그 중에서 선택할게'); RecommendedLook is the tour's pick.
+        public static BossEntranceLook Look = BossEntranceLook.Current;
         public static bool Centred => Look != BossEntranceLook.Current;
         public const float CentreHeight = .53f, CentredSlide = .125f;
         const float Gap = 10, ThinBand = 124, BigBand = 250, TagBand = 92, TagWidth = 520;
