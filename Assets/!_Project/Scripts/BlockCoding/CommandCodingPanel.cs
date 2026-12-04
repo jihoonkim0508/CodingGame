@@ -1294,10 +1294,13 @@ namespace CodingGame.BlockCoding
 
         // Enter keeps the line's indent (one more after a colon), Tab puts four spaces (or steps over the closer after the caret),
         // both take the completion when it is up; Ctrl+Space opens it. A typed bracket or quote brings its closer, and typing that
-        // closer steps over it (CodeTyping). The field hands every character here, a paste's too (Ctrl+V, one by one with Ctrl
-        // still down), so a command is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
+        // closer steps over it (CodeTyping). The field hands every character here, a paste's too (Ctrl+V, one by one), so a command
+        // is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
         char ValidatePython(string text, int index, char c)
         {
+            // A paste's characters go in as they are, brackets too. The field says it is pasting (CodeInputField.Pasting), not the
+            // keyboard: a repeat of Ctrl+V held, taken after the keys went up, was typed ("ctrl V 꾹 눌렀다가 땐 순간 ... 줄이 이상하게 바뀌어", 2026-12-04).
+            if (pythonInput is CodeInputField { Pasting: true }) return c;
             var keys = UnityEngine.InputSystem.Keyboard.current;
             if (keys == null) return c;
             bool tab = c == '\t' && Down(keys.tabKey), enter = c == '\n' && (Down(keys.enterKey) || Down(keys.numpadEnterKey));
@@ -1315,11 +1318,7 @@ namespace CodingGame.BlockCoding
                 pending = (0, indent, indent.Length);
                 return c;
             }
-            if (keys.ctrlKey.isPressed && !keys.altKey.isPressed)
-            {
-                if (Down(keys.zKey) || Down(keys.yKey)) return '\0'; // undo and redo are the host's keys, never a character
-                if (Down(keys.vKey)) return c;
-            }
+            if (keys.ctrlKey.isPressed && !keys.altKey.isPressed && (Down(keys.zKey) || Down(keys.yKey))) return '\0'; // undo and redo are the host's keys, never a character
             if (pythonInput.selectionAnchorPosition != pythonInput.selectionFocusPosition) return c;
             // The closer typed in the frame its opener was: it is the one still waiting to go in.
             if (pending is (0, string waiting, 0) && waiting == c.ToString()) { pending = (0, waiting, 1); return '\0'; }

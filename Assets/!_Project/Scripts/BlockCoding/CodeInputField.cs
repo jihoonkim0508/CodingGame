@@ -85,5 +85,16 @@ namespace CodingGame.BlockCoding
         bool editing;
 
         void Remember() { known = text; knownAnchor = selectionAnchorPosition; knownFocus = selectionFocusPosition; settle = false; }
+
+        // A paste going in: TMP hands the clipboard to the panel's check one character at a time, and the panel puts those in as
+        // they are. The field's own Ctrl+V event says it is a paste, not the keyboard now: a repeat of Ctrl+V held that the field
+        // takes once the keys are up is still a paste ("ctrl V 꾹 눌렀다가 땐 순간 ... 줄이 이상하게 바뀌어", 2026-12-04).
+        public bool Pasting { get; private set; }
+        protected override void Append(string input)
+        {
+            Pasting = true;
+            try { base.Append(input); }
+            finally { Pasting = false; }
+        }
     }
 }
