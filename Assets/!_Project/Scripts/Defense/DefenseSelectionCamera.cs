@@ -31,14 +31,15 @@ namespace CodingGame.Defense
         // The battle's own view changes with the map (Stage 1's short map is framed closer): the camera goes there at once,
         // and the player's pan and zoom start over from it, StartDistance out from the authored view (2026-12-02: '처음 시작할 때
         // 맵이 너무 가깝다'; the map with room round it, the authored view a wheel or two in).
+        // wheelsIn: that many wheel notches closer (Stage 1: 2, 2026-12-04, '1스 카메라구도 이정도로 만들어', '2번확대한거야').
         public const float StartDistance = 1.3f;
-        public void SetHome(Vector3 position, Quaternion orientation)
+        public void SetHome(Vector3 position, Quaternion orientation, int wheelsIn = 0)
         {
             Initialize();
             homePosition = destination = position; homeRotation = rotation = orientation; elapsed = activeSeconds; focused = false;
             pushSeconds = 0; punchTime = -1;
             pan = panTarget = panVelocity = Vector3.zero; dollyVelocity = 0; held = null;
-            dolly = dollyTarget = HomeDistance * (1 - StartDistance);
+            dolly = dollyTarget = HomeDistance * (1 - StartDistance * Mathf.Pow(WheelStep, wheelsIn));
             battleCamera.transform.SetPositionAndRotation(UserPosition, orientation);
         }
         // Back to the player's view (the home view moved by their pan and zoom), in seconds (the boss's shot: ShotBackSeconds).
@@ -383,7 +384,8 @@ namespace CodingGame.Defense
         const bool InputLocked = false;
 #endif
         public const float MinDistance = .42f, MaxDistance = 1.8f; // of the home view's distance to the ground (the start is StartDistance)
-        const float SmoothSeconds = .1f, ZoomSeconds = .11f, WheelStep = .88f, PanSpeed = .85f;
+        const float SmoothSeconds = .1f, ZoomSeconds = .11f, PanSpeed = .85f;
+        public const float WheelStep = .88f;
         public const float DragPixels = 7;
         Vector3 pan, panTarget, panVelocity;
         float dolly, dollyTarget, dollyVelocity;

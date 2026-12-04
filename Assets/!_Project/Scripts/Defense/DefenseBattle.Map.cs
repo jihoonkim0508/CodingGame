@@ -38,7 +38,7 @@ namespace CodingGame.Defense
             foreach (var each in new[] { stageOneMap, workshopMap, stageFourMap }) if (each) each.gameObject.SetActive(each == map);
             var spot = map == stageOneMap ? stageOneView : map == stageFourMap ? stageFourView : null;
             var view = spot ? new Pose(spot.position, spot.rotation) : workshopView;
-            selectionCamera.SetHome(view.position, view.rotation);
+            selectionCamera.SetHome(view.position, view.rotation, map == stageOneMap ? 2 : 0);
             floorParts = null;
             CoreModel = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CodeBase");
             var gate = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "ErrorGate");
