@@ -52,6 +52,11 @@ namespace CodingGame.BlockCoding
         Dictionary<string, PythonTreeCompiler.Sort> sorts = new Dictionary<string, PythonTreeCompiler.Sort>();
         // The team board's names, so a robot's code may use them (DefenseCodeEditor gives the battle's); null outside a battle.
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
+        // A def card renamed (old, new), its calls here already following: the battle's editor takes the other robots' along.
+        public Action<string, string> FunctionRenamed { get; set; }
+        // Another robot's function has the name (every function name is one robot's only).
+        bool Taken(string name) => !BoardMode && Shared?.Invoke()?.Taken(name) == true;
+        string savedName; // the robot's function name as loaded or last applied: only a new name is checked against the others'
         // The team board's own lines are edited here too: then the code compiles as the board (`name = value` only).
         public bool BoardMode { get; set; }
         List<CommandBlockView> dragging = new List<CommandBlockView>();
@@ -313,10 +318,11 @@ namespace CodingGame.BlockCoding
         public void SetNameEditable(bool editable) { Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable; }
         internal void FillNewLoop(CommandBlockView block)
         {
-            // A new function card takes the first free name: func_1, func_2 ...
+            // A new function card takes the first free name: func_1, func_2 ... (free across every robot's functions too)
             if (block.Kind == BlockKind.Def)
             {
-                var taken = program.Functions().Select(card => card.VariableName).Append(functionName.text).ToList();
+                var taken = program.Functions().Select(card => card.VariableName).Append(functionName.text)
+                    .Concat(Shared?.Invoke()?.FunctionNames ?? Enumerable.Empty<string>()).ToList();
                 int number = 1; while (taken.Contains("func_" + number)) number++;
                 block.SetName("func_" + number);
             }
@@ -347,10 +353,11 @@ namespace CodingGame.BlockCoding
         {
             var others = program.Functions().Where(card => card != def).Select(card => card.VariableName).ToList();
             if (def) others.Add(functionName.text);
-            if (others.Contains(current)) return false;
+            if (others.Contains(current) || Taken(current)) return false;
             if (string.IsNullOrEmpty(previous) || string.IsNullOrEmpty(current) || others.Contains(previous)) return true;
             foreach (var block in program.AllBlocks())
                 if (block.BaseKind == BlockKind.Call && block.VariableName == previous) block.SetName(current);
+            if (def && previous != current) FunctionRenamed?.Invoke(previous, current);
             return true;
         }
         void SyncVariables()
@@ -388,8 +395,15 @@ namespace CodingGame.BlockCoding
                 SyncVariables();
                 UpdateCommit();
                 Diagnose();
+                if (functionName.text != savedName && Taken(functionName.text)) throw new NameTakenError(functionName.text, null);
                 var blocks = CompilePreview(out string source);
                 if (!loading) Publish(blocks, source);
+            }
+            catch (NameTakenError error)
+            {
+                // A name another function has is not saved: the robot keeps its last code, as with a def without a name.
+                pythonPreview.text = "# 미완성: 블록 연결과 입력을 완성해 주세요.";
+                ShowMessage("코드가 바뀌지 않음 · 로봇은 마지막 정상 코드로 움직여요 · " + Counts(Math.Max(1, ErrorCount), WarningCount) + ProblemText(error));
             }
             catch (FormatException error)
             {
@@ -427,7 +441,7 @@ namespace CodingGame.BlockCoding
         public void LoadHistory(EditHistory history)
         {
             if (history == null || history.index < 0) throw new ArgumentException("편집 기록이 비어 있습니다.");
-            Initialize(); History = history; quietProblems = true; HideTip();
+            Initialize(); History = history; quietProblems = true; HideTip(); savedName = history.states[history.index].name;
             try { RestoreHistory(false); if (tabsOn) Enter(false); }
             finally { quietProblems = false; }
             ShowDefAtTopLeft();
@@ -477,7 +491,7 @@ namespace CodingGame.BlockCoding
         void Publish(IReadOnlyList<CodeBlock> blocks, string source)
         {
             string appliedMessage = ApplyToTarget?.Invoke(functionName.text, blocks);
-            AppliedSource = source; IsApplied = true;
+            AppliedSource = source; IsApplied = true; savedName = functionName.text;
             // 에러 (CodeLint, the stale enemy loop among them) runs the robot all the same; the line says so.
             var warning = problems.FirstOrDefault(p => !p.error);
             // No "자동 적용됨" line (2026-12-03): the line shows only what the target says (an empty robot) and warnings.
@@ -491,7 +505,7 @@ namespace CodingGame.BlockCoding
             try
             {
                 Initialize(); EndDrag(); updating = true;
-                functionName.SetTextWithoutNotify(name); RefreshFunctionNameSize(); selected = program; program.Load(blocks);
+                functionName.SetTextWithoutNotify(name); RefreshFunctionNameSize(); selected = program; program.Load(blocks); savedName = name;
             }
             finally { updating = false; loading = false; }
             quietProblems = true; HideTip(); // a message of the code that was there goes with it
@@ -1233,6 +1247,44 @@ namespace CodingGame.BlockCoding
             autoClosed.RemoveAll(i => i < 0 || i >= now.Length || !CodeTyping.IsCloser(now[i]));
         }
         // Reads the text into blocks: committed when it parses (and differs), else the red underline on the bad line.
+        // Function names in the text: one function per name across every robot (a taken one is not saved, as a def without a
+        // name); a def renamed here (the same card, by order) takes its calls along, in this text and in the other robots' code.
+        void FollowNames(List<CodeBlock> parsed, string function, Dictionary<CodeBlock, int> lines)
+        {
+            var defs = parsed.Where(b => b.Kind == BlockKind.Def).ToList();
+            if (function != null && function != functionName.text && Taken(function)) throw new PythonSyntaxError(1, PythonTreeCompiler.TakenName(function));
+            var seen = new HashSet<string> { function ?? functionName.text };
+            foreach (var def in defs)
+                if (!seen.Add(def.Value) || Taken(def.Value)) throw new PythonSyntaxError(lines.TryGetValue(def, out int line) ? line : 1, PythonTreeCompiler.TakenName(def.Value));
+            var before = History.commit.Where(b => b.Kind == BlockKind.Def).ToList();
+            var renames = new List<(string previous, string current, bool def)>();
+            if (function != null && function != functionName.text && functionName.text.Length > 0) renames.Add((functionName.text, function, false));
+            if (before.Count == defs.Count)
+                for (int i = 0; i < defs.Count; i++)
+                    if (before[i].Value != defs[i].Value && !seen.Contains(before[i].Value) && !before.Any(b => b.Value == defs[i].Value))
+                    {
+                        renames.Add((before[i].Value, defs[i].Value, true));
+                        if (defs[i].Arguments.Count == 0) defs[i].Arguments.AddRange(before[i].Arguments.Select(a => new CodeBlock(a.Kind, a.Value)));
+                    }
+            if (renames.Count == 0) return;
+            void Follow(IEnumerable<CodeBlock> blocks, string previous, string current)
+            {
+                foreach (var b in blocks.Where(b => b != null))
+                { if (b.Kind == BlockKind.Call && b.Value == previous) b.Value = current; Follow(b.Arguments, previous, current); Follow(b.Body, previous, current); }
+            }
+            string text = pythonInput.text; int caret = pythonInput.caretPosition;
+            foreach (var (previous, current, def) in renames)
+            {
+                Follow(parsed, previous, current);
+                text = System.Text.RegularExpressions.Regex.Replace(text, @"(?<![\w.])" + System.Text.RegularExpressions.Regex.Escape(previous) + @"(?=\(\))",
+                    m => { if (m.Index < caret) caret += current.Length - previous.Length; return current; });
+                if (def) FunctionRenamed?.Invoke(previous, current);
+            }
+            if (text == pythonInput.text) return;
+            pythonInput.SetTextWithoutNotify(text);
+            pythonInput.caretPosition = pythonInput.selectionAnchorPosition = savedCaret = Mathf.Clamp(caret, 0, text.Length);
+            PaintPython();
+        }
         public void ReadPython()
         {
             if (!pythonInput) return;
@@ -1241,6 +1293,7 @@ namespace CodingGame.BlockCoding
             try
             {
                 var parsed = PythonTreeParser.Parse(pythonInput.text, out string function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
+                if (!BoardMode) FollowNames(parsed, function, lines);
                 SyntaxError = null; pythonLines = lines;
                 // The def line renames the def block (not the team board's fixed team_board); a text without it keeps the name.
                 if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); RefreshFunctionNameSize(); }

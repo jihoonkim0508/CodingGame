@@ -10,10 +10,16 @@ namespace CodingGame.BlockCoding
     public enum BlockSlotKind { Statement, Value, Condition }
 
     /// <summary>A compile error and the line (statement block) it belongs to, for the red border and the Python tab's underline.</summary>
-    public sealed class CodeError : FormatException
+    public class CodeError : FormatException
     {
         public readonly CodeBlock Statement;
         public CodeError(string message, CodeBlock statement) : base(message) { Statement = statement; }
+    }
+    /// <summary>A function name another function (this robot's or another robot's) already has: the editor keeps the last
+    /// code instead of applying it, as with a def without a name.</summary>
+    public sealed class NameTakenError : CodeError
+    {
+        public NameTakenError(string name, CodeBlock statement) : base(PythonTreeCompiler.TakenName(name), statement) { }
     }
 
     /// <summary>Entry-style nested blocks. This does not execute Python or modify Unity objects.</summary>
@@ -31,7 +37,23 @@ namespace CodingGame.BlockCoding
         {
             internal readonly Dictionary<string, ValueType> Types = new Dictionary<string, ValueType>();
             public IReadOnlyCollection<string> Names => Types.Keys;
+            // The other robots' def cards, global like a module's functions, and their own functions (robot_1 ...), which stay
+            // private: no robot calls another's. Every function name is one robot's only (2026-12-04).
+            internal readonly HashSet<string> Functions = new HashSet<string>(), Mains = new HashSet<string>();
+            public IReadOnlyCollection<string> FunctionNames => Functions;
+            public IReadOnlyCollection<string> MainNames => Mains;
+            public bool Taken(string name) => Functions.Contains(name) || Mains.Contains(name);
+            public static Shared With(Shared board, IEnumerable<string> functions, IEnumerable<string> mains)
+            {
+                var shared = new Shared();
+                if (board != null) foreach (var type in board.Types) shared.Types[type.Key] = type.Value;
+                shared.Functions.UnionWith(functions); shared.Mains.UnionWith(mains);
+                return shared;
+            }
         }
+        public static string MissingFunction(string name) => $"'{name}' 함수가 없어요. def 블록으로 먼저 만들거나 이름을 확인하세요.";
+        public static string TakenName(string name) => $"'{name}' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.";
+        public static string OtherMain(string name) => $"'{name}'은 다른 로봇의 함수라 부를 수 없어요.";
         static readonly HashSet<string> Keywords = new HashSet<string>(
             ("False None True and as assert async await break class continue def del elif else except finally for from " +
              "global if import in is lambda nonlocal not or pass raise return try while with yield").Split(' '));
@@ -160,16 +182,25 @@ namespace CodingGame.BlockCoding
             string own = NormalizeIdentifier(functionName);
             // The player's functions: the top-level def blocks, written after the robot's own function. Each has its own names
             // (Python's locals; the team board's are everyone's), so a call neither gives nor takes a variable.
-            var functions = new HashSet<string> { own };
+            var mine = new HashSet<string> { own };
             var defs = blocks.Where(b => b.Kind == BlockKind.Def).ToList();
             foreach (var def in defs)
                 try
                 {
                     string name = NormalizeIdentifier(def.Value);
                     if (PythonTreeParser.Calls.ContainsKey(name)) throw new FormatException($"'{name}'는 이미 있는 명령 이름이에요. 함수 이름을 바꿔 주세요.");
-                    if (!functions.Add(name)) throw new FormatException($"'{name}' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.");
+                    if (!mine.Add(name) || shared != null && shared.Taken(name)) throw new NameTakenError(name, def);
                 }
                 catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, def); }
+            // The robot's own function and def cards, and the other robots' def cards (not their own functions).
+            if (shared != null && shared.Functions.Contains(own)) throw new NameTakenError(own, null);
+            var functions = new HashSet<string>(mine);
+            if (shared != null)
+            {
+                functions.UnionWith(shared.Functions);
+                foreach (var call in All(blocks).Where(b => b.Kind == BlockKind.Call && !string.IsNullOrEmpty(b.Value)))
+                    if (!functions.Contains(call.Value) && shared.Mains.Contains(call.Value)) throw new CodeError(OtherMain(call.Value), call);
+            }
             var source = new StringBuilder();
             void Function(string name, IReadOnlyList<CodeBlock> body)
             {
@@ -364,7 +395,7 @@ namespace CodingGame.BlockCoding
                     case BlockKind.Call:
                         if (string.IsNullOrEmpty(block.Value)) throw new FormatException("부를 함수의 이름을 써 주세요.");
                         string called = NormalizeIdentifier(block.Value);
-                        if (!functions.Contains(called)) throw new FormatException($"'{called}' 함수가 없어요. def 블록으로 먼저 만들거나 이름을 확인하세요.");
+                        if (!functions.Contains(called)) throw new FormatException(MissingFunction(called));
                         Append(source, depth, called + "()");
                         break;
                     default:

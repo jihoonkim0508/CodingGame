@@ -36,7 +36,8 @@ namespace CodingGame.Defense
             if (!battle) return; // UI.unity's copy, for editing
             if (!view || !panel) throw new InvalidOperationException("DefenseCodeEditor Inspector 참조를 연결하세요.");
             panel.ApplyToTarget = Apply;
-            panel.Shared = () => battle.Simulation?.Board.Shared;
+            panel.Shared = () => battle.Simulation?.SharedFor(editingId); // the board's names and the other robots' functions
+            panel.FunctionRenamed = (previous, current) => renamed.Add((previous, current));
             panel.BlockDropped += OnBlockDropped;
             panel.BlockDropped += (kind, source, destination) => UISound.Play("block-drop");
             panel.Feedback += kind => UISound.Play(kind);
@@ -68,7 +69,7 @@ namespace CodingGame.Defense
             var robot = sim?.FindRobot(id);
             if (!isActiveAndEnabled || !view || robot == null || !sim.CanEdit) return;
             if (IsOpen && editingId == id && editingSession == sim) return;
-            Close(false); editingSession = sim; editingId = id; panel.BoardMode = false; panel.SetNameEditable(true);
+            Close(false); editingSession = sim; editingId = id; panel.BoardMode = false; panel.SetNameEditable(true); renamed.Clear();
             if (draftSession != sim) { drafts.Clear(); draftSession = sim; }
             foreach (int removed in drafts.Keys.Where(key => key != DefenseSimulation.BoardId && !sim.Robots.Exists(r => r.Id == key)).ToArray()) drafts.Remove(removed);
             view.SetTitle("미리보기 · " + battle.RobotName(id));
@@ -98,6 +99,18 @@ namespace CodingGame.Defense
             view.ShowHintPopup(false); ShowHint(); // the board's own hint
             panel.ShowMessage("팀 보드 · 웨이브가 시작할 때 한 번 실행 · 여기 만든 변수(jobs = [])는 모든 로봇의 코드에서 같은 것이에요");
         }
+        readonly List<(string previous, string current)> renamed = new List<(string, string)>();
+        static void Rename(CommandCodingPanel.EditHistory history, string previous, string current)
+        {
+            void Follow(IEnumerable<CodeBlock> blocks)
+            {
+                foreach (var b in blocks.Where(b => b != null)) { if (b.Kind == BlockKind.Call && b.Value == previous) b.Value = current; Follow(b.Arguments); Follow(b.Body); }
+            }
+            Follow(history.commit);
+            foreach (var group in history.states.SelectMany(state => state.groups).Concat(history.blockRecord ?? Enumerable.Empty<CommandDropZone.DraftGroup>())) Follow(group.blocks);
+            if (history.pythonRecord != null)
+                history.pythonRecord = System.Text.RegularExpressions.Regex.Replace(history.pythonRecord, @"(?<![\w.])" + System.Text.RegularExpressions.Regex.Escape(previous) + @"(?=\(\))", current);
+        }
         string Apply(string name, IReadOnlyList<CodeBlock> blocks)
         {
             if (!IsOpen || !HasCurrentSession) throw new FormatException("로봇을 다시 선택하세요.");
@@ -111,6 +124,13 @@ namespace CodingGame.Defense
             // while the editor said the robot does nothing.
             if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = "robot_" + editingId; }
             editingSession.ApplyProgram(editingId, name, blocks);
+            // A def renamed: once its new name is applied, the other robots' calls (their code and their drafts) follow it.
+            foreach (var (previous, current) in renamed)
+            {
+                editingSession.RenameCalls(editingId, previous, current);
+                foreach (var draft in drafts.Where(d => d.Key != editingId)) Rename(draft.Value, previous, current);
+            }
+            renamed.Clear();
             panel.RefreshPalette();
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
             return ""; // no "코드 없음 · 행동하지 않음" line under an empty robot (2026-12-03)
