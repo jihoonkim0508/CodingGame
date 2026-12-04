@@ -847,7 +847,7 @@ namespace CodingGame.Defense
             if (index < 0 || index >= robots.Length || !TutorialAllows(RobotKey(index)) || !Simulation.CanPrepare) return;
             string error = Simulation.DeploymentError(robots[index].stats.role);
             if (error != null) { palette = -1; RejectPlacement(index, error); return; }
-            palette = index; selected = 0; moving = 0;
+            ShowMoved(true); palette = index; selected = 0; moving = 0;
             Tell(robots[index].displayName + " 배치 · 허용 위치 클릭 / 우클릭 또는 ESC 취소");
             RefreshHUD();
             ReportTutorialAction(RobotKey(index), "TargetClicked");
@@ -1042,9 +1042,9 @@ namespace CodingGame.Defense
             Tell("로봇과 사용 블록을 인벤토리로 회수했습니다."); SyncViews(0); RefreshHUD();
             ReportTutorialAction("Battle.Recall", "TargetClicked", "RobotRecalled");
         }
-        // 이동: the robot is picked up into placement mode (its body marker and range ring follow the cursor); a click on a
-        // spot that fits moves it there as it is, right-click, Esc or (outside lessons) a click on the robot itself leaves it
-        // where it stood. Gated like recall.
+        // 이동: the robot is lifted off the map into placement mode, only its hologram and range ring following the cursor
+        // (2026-12-04, '이동 누르면 이전로봇 사라지고 홀로그램을 변하게. 취소되면 원래위치로'); a click on a spot that fits moves it
+        // there as it is, its old spot included, and right-click or Esc puts it back where it stood. Gated like recall.
         public void MoveSelected()
         {
             if (!TutorialAllows("Battle.Move")) return;
@@ -1052,7 +1052,7 @@ namespace CodingGame.Defense
             if (!Simulation.RecallUnlocked) { Tell(DefenseSimulation.MoveLocked); return; }
             var bot = Simulation.FindRobot(selected);
             if (bot == null) return;
-            codeEditor.Close(); palette = -1; moving = bot.Id;
+            codeEditor.Close(); palette = -1; moving = bot.Id; ShowMoved(false);
             Tell(robots[bot.DefinitionIndex].displayName + " 이동 · 허용 위치 클릭 / 우클릭 또는 ESC 취소");
             RefreshHUD();
             ReportTutorialAction("Battle.Move", "TargetClicked");
@@ -1113,14 +1113,14 @@ namespace CodingGame.Defense
                 {
                     if (Placing)
                     {
-                        // A robot under the pointer takes the click outside lessons: it selects that robot, as outside placement,
-                        // or leaves the robot being moved where it stood. No hologram there: the ground behind its body was often
-                        // the road, and a click meant to select the robot showed the road's toast (2026-12-04).
+                        // A robot under the pointer takes the click outside lessons: it selects that robot, as outside placement
+                        // (the one being moved is lifted off and never under it). No hologram there: the ground behind its body
+                        // was often the road, and a click meant to select the robot showed the road's toast (2026-12-04).
                         var under = tutorialActive ? null : RobotUnder(mouse.position.ReadValue());
                         if (under != null)
                         {
                             hologram.Hide(); rangeRing.Hide();
-                            if (mouse.leftButton.wasPressedThisFrame) { if (under.Id == moving) CancelPlacement(); else SelectRobot(under.Id); }
+                            if (mouse.leftButton.wasPressedThisFrame) SelectRobot(under.Id);
                         }
                         else
                         {
@@ -1218,9 +1218,11 @@ namespace CodingGame.Defense
         {
             bool move = moving != 0;
             draggingRobot = false; HidePlacement(); rangeRing.Hide();
-            Tell(move ? "이동 취소 · 로봇은 제자리에 있습니다." : "배치 취소 · 설치한 로봇을 클릭하면 상세 정보를 볼 수 있습니다.");
+            Tell(move ? "이동 취소 · 로봇이 원래 자리로 돌아갔습니다." : "배치 취소 · 설치한 로봇을 클릭하면 상세 정보를 볼 수 있습니다.");
         }
-        void HidePlacement() { palette = -1; moving = 0; placePress = false; hologram.Hide(); }
+        void HidePlacement() { ShowMoved(true); palette = -1; moving = 0; placePress = false; hologram.Hide(); }
+        // The robot being moved, off the map while it is (only the hologram shows) and back once moving ends.
+        void ShowMoved(bool shown) { if (moving != 0 && robotViews.TryGetValue(moving, out var view) && view) view.gameObject.SetActive(shown); }
         void ClearCombatVisuals()
         {
             effectRing.Hide();
@@ -1242,6 +1244,7 @@ namespace CodingGame.Defense
             RobotState best = null; float bestDistance = float.MaxValue;
             foreach (var bot in Simulation.Robots)
             {
+                if (bot.Id == moving) continue; // lifted off the map: its old spot is free to put it back on
                 Vector2 foot = battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position));
                 Vector2 head = battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position, RobotClickHeight));
                 float radius = Vector2.Distance(foot, (Vector2)battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position + new Point(bot.Spec.radius + .5f, 0))));
