@@ -19,19 +19,19 @@ namespace CodingGame.Defense.Editor
     // Optimization check (2026-12-04): what a frame allocates on the screens a player sits on, and the fixes that keep it down.
     // 4-3 with every block (robots AutoDeploy places, the team board on): a robot selected in the Ready phase, the code editor
     // open, a wave running; then 1-1's lesson at B01 (dimmed, a target); then the stage map. 240 frames each after 30.
-    // Also: completion rows reused while typing, no mesh left behind by a robot placed and recalled ten times, the opaque copy
-    // only on the stage map's camera. TestResults/Editor/optimize-check.txt, with graphics (exits 0 or 1):
+    // Also: completion rows reused while typing, no mesh left behind by a robot placed and recalled ten times, the stage map's
+    // camera given the opaque copy its text glitch reads. TestResults/Editor/optimize-check.txt, with graphics (exits 0 or 1):
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.OptimizeCheck.Run -logFile optimize.log
     [InitializeOnLoad]
     public static class OptimizeCheck
     {
         const string Key = "OptimizeCheck.On", LogPath = "TestResults/Editor/optimize-check.txt";
         const int Warmup = 30, Measured = 240;
-        // Median GC bytes a frame may allocate, by screen. Before the 2026-12-04 work: 12207, 15525, 13707, 18711, 20757.
-        // The battle keeps the simulation's own ticks (AllocCheck: up to 4 KB each).
+        // Median GC bytes the game's PlayerLoop may allocate a frame, by screen. Before the 2026-12-04 work: 3164, 6538, 4724,
+        // 9668, 11600; after: 528, 2260, 1472, 840, 656. The battle keeps the simulation's own ticks (AllocCheck).
         static readonly Dictionary<string, long> Budget = new Dictionary<string, long>
         {
-            ["준비·로봇 선택·팀보드"] = 4096, ["코드 편집기 열림"] = 4096, ["전투 중"] = 8192, ["튜토리얼 1-1 B01"] = 6144, ["스테이지 맵"] = 4096,
+            ["준비·로봇 선택·팀보드"] = 1024, ["코드 편집기 열림"] = 3072, ["전투 중"] = 2048, ["튜토리얼 1-1 B01"] = 1536, ["스테이지 맵"] = 1536,
         };
         static OptimizeCheck() { EditorApplication.update += Tick; }
 
@@ -70,7 +70,7 @@ namespace CodingGame.Defense.Editor
             bool pass = true;
             IEnumerator<object> steps;
             // The screen being measured: its frames' GC bytes and marker ms.
-            string measuring; int frame; readonly List<long> bytes = new List<long>(); readonly List<float[]> ms = new List<float[]>();
+            string measuring; int frame; readonly List<long> bytes = new List<long>(), all = new List<long>(); readonly List<float[]> ms = new List<float[]>();
 
             void Start()
             {
@@ -86,7 +86,7 @@ namespace CodingGame.Defense.Editor
                 }
                 ProfilerDriver.profileEditor = false; ProfilerDriver.enabled = true;
                 report.AppendLine($"OptimizeCheck · {SystemInfo.graphicsDeviceType} · 화면 {Screen.width}x{Screen.height} · 배치모드 {Application.isBatchMode}");
-                report.AppendLine("화면별 프레임당 값: 중앙값 / p95 (GC 바이트, 마커 ms)");
+                report.AppendLine("화면별 프레임당 값: 중앙값 / p95 (게임 GC: PlayerLoop의 할당, 이 검사기 제외 · 마커 ms)");
                 steps = Steps();
             }
             void Update()
@@ -100,18 +100,19 @@ namespace CodingGame.Defense.Editor
             }
             void Fail(string line) { pass = false; report.AppendLine("FAIL " + line); }
             void Note(string line) => report.AppendLine(line);
-            object Measure(string name) { measuring = name; frame = 0; bytes.Clear(); ms.Clear(); return null; }
+            object Measure(string name) { measuring = name; frame = 0; bytes.Clear(); all.Clear(); ms.Clear(); return null; }
 
             void Sample()
             {
                 if (++frame <= Warmup) return;
-                bytes.Add(gc.LastValue);
+                bytes.Add(ProfileTree.PlayerLoopAlloc(ProfilerDriver.lastFrameIndex, "Recorder.Update")); all.Add(gc.LastValue);
                 ms.Add(marks.Select(m => m.LastValue / 1e6f).ToArray());
                 if (frame < Warmup + Measured) return;
                 long median = Pick(bytes, .5f), p95 = Pick(bytes, .95f);
-                var line = $"{measuring}: GC {median} / {p95} B";
+                var line = $"{measuring}: 게임 GC {median} / {p95} B (에디터 포함 {Pick(all, .5f)} / {Pick(all, .95f)})";
                 for (int i = 0; i < Markers.Length; i++) line += $" · {Markers[i].Split('.').Last()} {Pick(ms.Select(m => m[i]).ToList(), .5f):0.00} / {Pick(ms.Select(m => m[i]).ToList(), .95f):0.00}";
                 Note(line);
+                if (ProfilerDriver.lastFrameIndex > 0) ProfileTree.AppendAllocs(report, ProfilerDriver.lastFrameIndex - 1, "Recorder.Update");
                 if (Budget.TryGetValue(measuring, out long budget) && median > budget) Fail($"{measuring}: 프레임당 GC 중앙값 {median}B > 예산 {budget}B");
                 measuring = null;
             }
@@ -183,13 +184,12 @@ namespace CodingGame.Defense.Editor
                 GameFlow.LoadScene(GameFlow.StageScene);
                 StageMap.StageMapController Map() => StageMap.StageMapController.Current;
                 while (!(Map() && Map().Nodes != null && !Map().Quiet && !GameFlow.Loading)) yield return null;
-                // The opaque copy costs a full-screen blit a frame: only the stage map's text glitch reads it.
+                // The stage map's text glitch reads the scene colour (the battle's distortion hits do too: the asset keeps it on).
                 var asset = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-                if (asset && asset.supportsCameraOpaqueTexture) Fail($"{asset.name}: Opaque Texture가 모든 카메라에 켜져 있음 (스테이지 맵 카메라만 필요)");
                 var camera = Camera.main;
                 if (!camera || !camera.GetUniversalAdditionalCameraData().requiresColorTexture && !(asset && asset.supportsCameraOpaqueTexture))
                     Fail("스테이지 맵 카메라에 Opaque Texture가 없음 (글리치가 화면을 못 읽음)");
-                EditorCapture.SaveScreen("TestResults/Editor/optimize-stagemap.png");
+                Directory.CreateDirectory(Path.GetDirectoryName(LogPath)); EditorCapture.SaveScreen("TestResults/Editor/optimize-stagemap.png");
                 yield return Measure("스테이지 맵");
             }
 
