@@ -330,6 +330,7 @@ namespace CodingGame.Defense
         public SpawnGroup[] Groups; // the wave as fought, with enemies carried over from the wave before
         public RobotSnapshot[] Robots;
         public Dictionary<RobotRole, int> RobotStock; // stock at wave start, so a robot lost in an earlier wave is not handed back on retry (null: recompute)
+        public Dictionary<CodingGame.BlockCoding.BlockKind, int> BlockStock; // block stock at wave start (drops, developer grants), so the code is unlocked again (null: recompute)
         public IReadOnlyList<CodingGame.BlockCoding.CodeBlock> Board; // the team board's lines then
     }
     public sealed class RobotSnapshot
@@ -339,6 +340,7 @@ namespace CodingGame.Defense
         public Vector2 Position;
         public string Name;
         public IReadOnlyList<CodingGame.BlockCoding.CodeBlock> Code; // null: no code
+        public CodingGame.BlockCoding.PythonTreeCompiler.Shared Shared; // the names the code last compiled against
     }
     public sealed class ProjectileState
     {

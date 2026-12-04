@@ -131,13 +131,13 @@ public static class BattleAuditCheck
         public BorrowedProgress()
         {
             wasCleared = cleared.ToArray(); wasPreviews = previews.ToArray(); wasStars = stars.ToArray();
-            StageProgress.ResetAll(0);
+            StageProgress.ResetAll();
         }
         // A real clear, not only one shown by a preview clear.
         public bool Cleared(int stage) => cleared.Contains(stage);
         public void Dispose()
         {
-            StageProgress.ResetAll(0);
+            StageProgress.ResetAll();
             cleared.UnionWith(wasCleared); previews.UnionWith(wasPreviews);
             foreach (var pair in wasStars) stars[pair.Key] = pair.Value;
             StageProgress.SelectedStage = selected;
@@ -179,7 +179,7 @@ public static class BattleAuditCheck
             Require(StageProgress.GetState(stage) == StageState.Cleared && StageProgress.BestStars(stage) == 3,
                 $"stage {stage} is won with 3 stars, but StageProgress holds {StageProgress.GetState(stage)} and {StageProgress.BestStars(stage)} stars until the result button is pressed again");
             // Won again over an earlier one-star clear: the result screen still calls it a new record.
-            StageProgress.ResetAll(0); StageProgress.RecordStars(stage, 1); StageProgress.MarkCleared(stage);
+            StageProgress.ResetAll(); StageProgress.RecordStars(stage, 1); StageProgress.MarkCleared(stage);
             await Win();
             string card = Field<TMPro.TMP_Text>(Object.FindFirstObjectByType<ResultView>(FindObjectsInactive.Include), "items").text;
             Require(StageProgress.BestStars(stage) == 3 && card.Contains("새 기록"), $"three stars over an earlier one-star clear: {StageProgress.BestStars(stage)} stars kept, result card says '{card.Split('\n')[0]}'");

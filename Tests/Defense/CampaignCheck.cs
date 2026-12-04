@@ -201,7 +201,7 @@ static class CampaignCheck
         var saved=bot.Program;
         var many=Enumerable.Range(0,10).Select(i=>new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy))).ToArray();
         sim.ApplyProgram(bot.Id,"many",many);
-        var second=Place(sim,RobotRole.Melee,-5);sim.ApplyProgram(second.Id,"many",many);
+        var second=Place(sim,RobotRole.Melee,-5);sim.ApplyProgram(second.Id,"many_2",many);
         Assert(bot.Program.BlockCount(BlockKind.Shot)==10&&second.Program.BlockCount(BlockKind.Shot)==10&&sim.Available(BlockKind.Shot)==int.MaxValue,"placing blocks never uses them up");
         sim.RemoveRobot(second.Id);var applied=bot.Program;
         Reject(()=>sim.ApplyProgram(bot.Id,"locked",new[]{new CodeBlock(BlockKind.While)}),"a locked block is rejected");
@@ -237,14 +237,14 @@ static class CampaignCheck
         Assert(items.Place(Spec(RobotRole.Melee),2,itemTank.Position,out _)==null&&items.RobotAvailable(RobotRole.Melee)==stock-1,"failed placement preserves stock");
         items.RemoveRobot(itemTank.Id);Assert(items.RobotAvailable(RobotRole.Melee)==stock,"recall returns robot item");
         items.RobotInventory[RobotRole.Ranged]=0;Assert(Place(items,RobotRole.Ranged)==null,"empty inventory prevents placement");
-        items.GrantRobot(RobotRole.Ranged,2);var armed=Place(items,RobotRole.Ranged);
+        items.AddRobots(RobotRole.Ranged,2);var armed=Place(items,RobotRole.Ranged);
         Assert(armed!=null&&items.RobotAvailable(RobotRole.Ranged)==1,"granted robot deploys");
-        items.ApplyProgram(armed.Id,"wait",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"1"))});
+        items.ApplyProgram(armed.Id,"waiter",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"1"))});
         items.Inventory.Remove(BlockKind.Number);var previous=armed.Program;
-        Reject(()=>items.ApplyProgram(armed.Id,"wait",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"2"))}),"a locked parameter block blocks apply");
+        Reject(()=>items.ApplyProgram(armed.Id,"waiter",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"2"))}),"a locked parameter block blocks apply");
         Assert(armed.Program==previous,"a locked parameter preserves old code");
         items.Inventory[BlockKind.Number]=12;
-        items.GrantBlock(BlockKind.Attack,2);Assert(items.Inventory[BlockKind.Shot]==5,"legacy grant canonicalizes attack");
+        items.AddBlocks(BlockKind.Attack,2);Assert(items.Inventory[BlockKind.Shot]==5,"legacy grant canonicalizes attack");
         var method=new CodeBlock(BlockKind.Distance,"0",new CodeBlock(BlockKind.Variable,"enemy"),new CodeBlock(BlockKind.MyPos));
         Assert(DefenseProgression.Used(new[]{method}).SequenceEqual(new[]{BlockKind.Variable,BlockKind.MyPos}),"method receiver not charged twice");
         Assert(DefenseProgression.Used(new[]{new CodeBlock(BlockKind.IsDead,"0",new CodeBlock(BlockKind.Variable,"enemy"))}).SequenceEqual(new[]{BlockKind.IsDead}),"is_dead() receiver not charged as a variable (the editor's one block)");
@@ -252,7 +252,7 @@ static class CampaignCheck
         stock=items.RobotAvailable(RobotRole.Melee);
         Assert(items.RobotAvailable(RobotRole.Melee)==stock&&items.Available(BlockKind.Block)==int.MaxValue,"a robot in battle keeps its stock and blocks");
         Assert(DefenseProgression.ItemKinds.All(DefenseProgression.Consumes),"all block types are inventory items");
-        items.GrantBlock(BlockKind.Shot,10000); Assert(items.Inventory[BlockKind.Shot]==10005,"block grants have no gameplay cap");
+        items.AddBlocks(BlockKind.Shot,10000); Assert(items.Inventory[BlockKind.Shot]==10005,"block grants have no gameplay cap");
         // No wave time limit: a wave with enemies alive (or still to come) runs until each one is killed or reaches the core.
         var untimedSetup=Setup();
         untimedSetup.Waves[0][0].Count=3;untimedSetup.Waves[0][0].Interval=30;

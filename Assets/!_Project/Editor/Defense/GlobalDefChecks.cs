@@ -109,6 +109,21 @@ namespace CodingGame.Defense.Editor
             yield return Type(calls);
             Require(panel.SyntaxError == null && panel.IsApplied, "B back to its call");
 
+            // A's own function's name put into B (not typed as a rename): refused all the same, B keeps its code.
+            panel.LoadProgram(A, PythonTreeParser.Parse("while True:\n    helper()\n"));
+            yield return Wait(.4);
+            Require(!panel.IsApplied && Status.Contains("이미 있어요") && sim.FindRobot(b).Program.Name == B && Code(b) == calls, "A's own name loaded into B is refused: " + Status);
+            yield return Shot("파이썬 이름 겹침 - 다른 로봇 본함수 이름");
+            panel.LoadProgram(B, sim.FindRobot(b).Program.CopyBlocks()); panel.SetMode(CodingMode.Python);
+            yield return Wait(.4);
+            Require(panel.IsApplied && Code(b) == calls, "B back on its own code: " + Status);
+            // A def named like a command: refused, B keeps its code.
+            yield return Type(calls + "\ndef shoot():\n    wait(1)\n");
+            Require(!panel.IsApplied && Status.Contains("'shoot'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요") && Code(b) == calls, "a def named shoot is refused: " + Status);
+            yield return Shot("파이썬 이름 겹침 - 명령 이름");
+            yield return Type(calls);
+            Require(panel.SyntaxError == null && panel.IsApplied, "B back to its call");
+
             // Renaming A's helper in its header: B's call follows, in B's code and in B's editor.
             yield return Open(a);
             yield return Type("def " + A + "():\n    wait(1)\n\ndef fire():\n    e = get_nearest_enemy()\n    shoot(e)\n");

@@ -72,6 +72,12 @@ static class ProgramCheck
         var previous=robot.Program; bool rejected=false;
         try{sim.ApplyProgram(robot.Id,"bad",new[]{new CodeBlock(BlockKind.Break)});}catch(FormatException){rejected=true;}
         Assert(rejected&&robot.Program==previous,"invalid replacement keeps previous applied code");
+        foreach(var deep in new[]{"x = "+new string('(',5000)+"1"+new string(')',5000),"x = "+string.Concat(Enumerable.Repeat("not ",5000))+"1"})
+        {
+            string message=null;
+            try{PythonTreeParser.Parse(deep);}catch(FormatException e){message=e.Message;}
+            Assert(message=="괄호가 너무 깊어요.","deep nesting is a syntax error, not a stack overflow");
+        }
 
         sim=Make();robot=Bot(sim);
         sim.ApplyProgram(robot.Id,"wait_then_fire",new[]{new CodeBlock(BlockKind.Wait,"0",N("0.5")),new CodeBlock(BlockKind.Slash)});
@@ -124,7 +130,7 @@ static class ProgramCheck
         // Equal to the robot's own range: true, so the attack runs. One above: false.
         CodeBlock InRange(string op)=>new CodeBlock(BlockKind.If,"0",new CodeBlock(BlockKind.Comparison,op,new CodeBlock(BlockKind.MyAttackRange),N(rangeBot.Range.ToString(System.Globalization.CultureInfo.InvariantCulture))));
         var inRange=InRange("==");inRange.Body.Add(new CodeBlock(BlockKind.Slash));
-        rangeSim.ApplyProgram(rangeBot.Id,"range",new[]{inRange,new CodeBlock(BlockKind.Wait,"0",N("100"))});rangeSim.Start();Tick(rangeSim,10);
+        rangeSim.ApplyProgram(rangeBot.Id,"in_range",new[]{inRange,new CodeBlock(BlockKind.Wait,"0",N("100"))});rangeSim.Start();Tick(rangeSim,10);
         Assert(rangeBot.Executions==1&&rangeBot.Program.Fault==null&&rangeBot.Program.Source.Contains("my_attack_range() == ")&&rangeSim.Enemies.Single().Health<10000,"my_attack_range() reads the robot's range");
         // != is the opposite: equal to its range, so the attack is skipped.
         var notSim=Make();var notBot=Bot(notSim);var notInRange=InRange("!=");notInRange.Body.Add(new CodeBlock(BlockKind.Slash));

@@ -115,7 +115,7 @@
                     "x": 3.1000003814697267,
                     "y": -4.5,
                     "level": 1,
-                    "code": "def loop_practice():\n    while True:\n        slash()\n"
+                    "code": "def loop_practice_2():\n    while True:\n        slash()\n"
                 }
             ]
         },
@@ -206,13 +206,13 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_74():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
+                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 }
             ]
         },
         {
             "id": "2-5",
-            "coins": 300,
+            "coins": 295,
             "board": "",
             "robots": [
                 {
@@ -234,13 +234,13 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_74():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 }
             ]
         },
         {
             "id": "2-6",
-            "coins": 350,
+            "coins": 340,
             "board": "",
             "robots": [
                 {
@@ -262,7 +262,7 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_74():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Tank",
@@ -275,7 +275,7 @@
         },
         {
             "id": "2-7",
-            "coins": 405,
+            "coins": 390,
             "board": "",
             "robots": [
                 {
@@ -297,7 +297,7 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_74():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Tank",
@@ -311,7 +311,7 @@
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_189():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 }
             ]
         },

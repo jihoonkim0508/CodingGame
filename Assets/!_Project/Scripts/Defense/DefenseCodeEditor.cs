@@ -82,9 +82,16 @@ namespace CodingGame.Defense
             // A lesson's steps point at blocks: it opens on the 블록 tab (the player may still switch).
             if (battle.InTutorial) panel.UseMode(CodingMode.Block);
             if (drafts.TryGetValue(id, out var history)) panel.LoadHistory(history);
-            else panel.LoadProgram(robot.Program?.Name ?? "robot_" + id, robot.Program?.CopyBlocks() ?? Array.Empty<CodeBlock>());
+            else panel.LoadProgram(robot.Program?.Name ?? DefaultName(sim, id), robot.Program?.CopyBlocks() ?? Array.Empty<CodeBlock>());
             panel.ShowCategory(1); panel.RefreshPalette();
             view.ShowHintPopup(false); ShowHint(); // this robot's own hint, closed until asked for
+        }
+        // A robot's own function's first name, robot_<id>; robot_<id>_2 ... when another robot's function took it (renamed so).
+        public static string DefaultName(DefenseSimulation sim, int id)
+        {
+            var shared = sim.SharedFor(id); string name = "robot_" + id;
+            for (int n = 2; shared.Taken(name); n++) name = "robot_" + id + "_" + n;
+            return name;
         }
         // The team board in the same editor: its def row reads team_board (fixed), and its code compiles as the board's lines.
         public void OpenBoard()
@@ -126,7 +133,7 @@ namespace CodingGame.Defense
             }
             // Emptying the robot does not depend on the name field: under a name Python rejects the last code kept running
             // while the editor said the robot does nothing.
-            if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = "robot_" + editingId; }
+            if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = DefaultName(editingSession, editingId); }
             editingSession.ApplyProgram(editingId, name, blocks);
             // A def renamed: once its new name is applied, the other robots' calls (their code and their drafts) follow it.
             foreach (var (previous, current) in renamed)
@@ -204,7 +211,7 @@ namespace CodingGame.Defense
             drafts.Remove(id);
             if (IsOpen && editingId == id) { panel.ClearProgram(); panel.RefreshPalette(); return; }
             var sim = battle.Simulation; var robot = sim?.FindRobot(id);
-            if (robot != null && sim.CanEdit) sim.ApplyProgram(id, robot.Program?.Name ?? "robot_" + id, Array.Empty<CodeBlock>());
+            if (robot != null && sim.CanEdit) sim.ApplyProgram(id, robot.Program?.Name ?? DefaultName(sim, id), Array.Empty<CodeBlock>());
         }
 
         public void PrepareDistanceExample()

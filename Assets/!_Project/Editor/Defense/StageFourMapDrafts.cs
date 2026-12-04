@@ -8,129 +8,13 @@ using UnityEngine;
 
 namespace CodingGame.Defense.Editor
 {
-    // Four 시안 for a Stage 4 map (자료구조: queue, stack, team board, legion tree), built like StageOneMap beside the workshop
-    // map in the Maps edit scene (the battle look), photographed from the battle camera's angle into 시안/2026-12-02/4스테이지 맵/ and thrown away (the scene is not
-    // saved, nothing is wired). Each layout is a grid drawn row by row from the top (far) row: '#' floor, '=' road, 'S' a gate's
-    // road cell, 'B' the core's, '.' nothing; a letter on floor is a prop there (q crate, s block stack, T team board,
-    // Y tree sculpture, t round tree, p/b/n/m/l/v the workshop's plant, books, notes, mug, lamp, speaker). The chosen one can be built from its grid.
+    // A Stage 4 map built like StageOneMap beside the workshop map, from a grid drawn row by row from the top (far) row: '#' floor,
+    // '=' road, 'S' a gate's road cell, 'B' the core's, '.' nothing; a letter on floor is a prop there (q crate, s block stack,
+    // T team board, Y tree sculpture, t round tree, p/b/n/m/l/v the workshop's plant, books, notes, mug, lamp, speaker).
+    // StageFourMap builds the shipped map with it (the 2026-12-02 draft round's server room pick).
     public static partial class StageFourMapDrafts
     {
-        const string Scene = WorldModules.MapsScene, Folder = "시안/2026-12-02/4스테이지 맵";
         const int Left = -1; // the x of each row's first character
-
-        internal static readonly (string name, Color upper, Color lower, string[] rows)[] Drafts =
-        {
-            ("큐 대기열 컨베이어", new Color(.70f, .84f, .88f), new Color(.33f, .46f, .55f), new[]
-            {
-                "..###......###..",
-                "################",
-                "#S============##",
-                "#qqqq####qq##=##",
-                "###########p#=##",
-                "##============##",
-                "##=##qqqq####b##",
-                "##=#########q###",
-                "##============B#",
-                "#qqq###########.",
-                ".####......####.",
-            }),
-            ("스택 블록 나선", new Color(.93f, .85f, .74f), new Color(.55f, .40f, .31f), new[]
-            {
-                ".####......####.",
-                "#S=============#",
-                "#ss###########=#",
-                "#s############=#",
-                "####========##=#",
-                "####=#ssss#=#b=#",
-                "#p##=#ssss#B##=#",
-                "####=######s##=#",
-                "#ss#=#########=#",
-                "####===========#",
-                ".#ss#########ss.",
-            }),
-            ("팀 보드 작전실", new Color(.84f, .88f, .80f), new Color(.38f, .47f, .40f), new[]
-            {
-                "..############..",
-                "################",
-                "#S===##T###====#",
-                "#n##=######=##=#",
-                "####=#qqq##=#m=#",
-                "#b##=######=##=#",
-                "####=######=##=#",
-                "#p##=######=##B#",
-                "####========####",
-                "#pp###########p#",
-                ".####......####.",
-            }),
-            ("군단 트리 숲", new Color(.82f, .90f, .78f), new Color(.33f, .45f, .33f), new[]
-            {
-                "...##########...",
-                "..##t##B##t###..",
-                ".######=#######.",
-                "#Y#####=######Y#",
-                "##===========###",
-                "##=#########=###",
-                "#t=##t###t##=#t#",
-                "##=#########=###",
-                "##S####Y####S###",
-                ".##############.",
-                "..####....####..",
-            }),
-        };
-
-        [MenuItem("Tools/Develop/Stage 4 Map Drafts (시안)")]
-        public static void RenderAll()
-        {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Play 종료 후 실행하세요.");
-            if (Enumerable.Range(0, EditorSceneManager.sceneCount).Any(i => EditorSceneManager.GetSceneAt(i).isDirty))
-                throw new System.InvalidOperationException("저장하지 않은 씬이 있습니다. 저장 후 실행하세요.");
-            var setup = EditorSceneManager.GetSceneManagerSetup();
-            var scene = EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
-            var workshop = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ModularMapRoot>(true)).First(m => PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(m) == WorldModules.WorkshopPrefab);
-            foreach (var other in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ModularMapRoot>(true))) other.gameObject.SetActive(false);
-            System.IO.Directory.CreateDirectory(Folder);
-            for (int i = 0; i < Drafts.Length; i++)
-            {
-                var map = Build(scene, workshop, Drafts[i].rows, Drafts[i].upper, Drafts[i].lower);
-                string path = $"{Folder}/시안 {i + 1} {Drafts[i].name}.png";
-                var camera = Camera.main; var view = new GameObject("Stage4View").transform;
-                view.SetPositionAndRotation(StageOneMap.Fit(camera, StageOneMap.Visible(map)), camera.transform.rotation);
-                StageOneMap.Photo(camera, view, path);
-                Debug.Log($"[StageFourMapDrafts] {path}: floor {map.floorCells.Count}, road {map.roadCells.Count}, routes {string.Join("/", map.routes.Select(r => r.path.Count))}");
-                Object.DestroyImmediate(view.gameObject); Object.DestroyImmediate(map.gameObject);
-            }
-            // The scene was only borrowed: reopen it unchanged.
-            EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
-            if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
-        }
-
-        // Stage 1's map build animation (MapBuildSequence, played on battle start) as numbered 960x540 frames from Stage1View
-        // into TestResults/Editor/map-build-frames, `fps` frames a second, for ffmpeg to turn into a GIF.
-        public static void CaptureStageOneBuild() => CaptureStageOneBuild(18);
-        static void CaptureStageOneBuild(int fps)
-        {
-            var defense = EditorSceneManager.OpenScene("Assets/!_Project/Scenes/Defense.unity", OpenSceneMode.Single);
-            var battle = new SerializedObject(defense.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<DefenseBattle>(true)).First());
-            var spot = (Transform)battle.FindProperty("stageOneView").objectReferenceValue;
-            var pose = (spot.position, spot.rotation);
-            var scene = EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
-            foreach (var box in scene.GetRootGameObjects()) if (box.name == "Stage1Map") box.SetActive(true);
-            var build = scene.GetRootGameObjects().First(g => g.name == "Stage1Map").GetComponentInChildren<MapBuildSequence>(true);
-            foreach (var other in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ModularMapRoot>(true))) other.gameObject.SetActive(other.gameObject == build.gameObject);
-            var camera = Camera.main; camera.transform.SetPositionAndRotation(pose.Item1, pose.Item2); camera.rect = new Rect(0, 0, 1, 1);
-            const string into = "TestResults/Editor/map-build-frames";
-            if (System.IO.Directory.Exists(into)) System.IO.Directory.Delete(into, true);
-            System.IO.Directory.CreateDirectory(into);
-            build.BeginPreview();
-            int frames = Mathf.CeilToInt(build.duration * fps);
-            for (int i = 0; i <= frames; i++)
-            {
-                build.SamplePreview(i / (float)frames);
-                System.IO.File.WriteAllBytes($"{into}/{i:000}.png", EditorCapture.Render(camera, 960, 540, false, 4));
-            }
-            build.Finish(false);
-            Debug.Log($"[StageFourMapDrafts] {frames + 1} frames of {build.duration}s in {into}");
-        }
 
         // StageOneMap.Make's map (the workshop's look, wide road, gate and core) from a grid, plus the grid's props.
         internal static ModularMapRoot Build(UnityEngine.SceneManagement.Scene scene, ModularMapRoot workshop, string[] rows, Color upper, Color lower, Color? roadInner = null, Color? roadBorder = null)
@@ -264,7 +148,7 @@ namespace CodingGame.Defense.Editor
             part.transform.SetParent(art, true);
             part.transform.SetPositionAndRotation(at, rotation ?? Quaternion.identity);
             part.transform.localScale = size / art.lossyScale.x;
-            part.GetComponent<MeshRenderer>().sharedMaterial = DraftMaterial(material) ?? AssetDatabase.LoadAssetAtPath<Material>($"Assets/!_Project/Resources/Models/Stage01_Prop/Materials/{material}.mat");
+            part.GetComponent<MeshRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"Assets/!_Project/Resources/Models/Stage01_Prop/Materials/{material}.mat");
         }
     }
 }
