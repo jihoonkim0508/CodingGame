@@ -96,6 +96,9 @@ namespace CodingGame.Defense
         }
 
         public void SetEditorAreas(Func<string, Vector3[], bool> resolver) => editorArea = resolver;
+        // Presses over these screen points go through the spotlight in every step (the director: the code editor's open hint
+        // window, so its ✕, title bar and 보기 work in a lesson too).
+        public void SetPassThrough(Func<Vector2, bool> over) { if (spotlight) spotlight.PassThrough = over; }
         // Outlined, not clickable: the dialogue's focus targets. Clicks still pass the game's TutorialAllows checks.
         public void SetFocus(string[] keys)
         {

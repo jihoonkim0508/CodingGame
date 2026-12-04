@@ -383,10 +383,27 @@ namespace CodingGame.Defense.Editor
             Require(!editor.HintOpen, "the hint button closes the hint");
             Field<Button>(view, "hint").onClick.Invoke();
             Require(editor.HintOpen && view.HintRevealed && !gate.activeSelf, "once 보기 was pressed, 힌트 opens the hint itself, no gate");
+            // 2026-12-04 ('힌트가 뜨면 뒤에 어두워지는데 그것도 없애줘'): nothing dims the editor behind the open hint.
+            var popup = (RectTransform)Field<GameObject>(view, "hintPopup").transform;
+            Require(popup.parent.Cast<Transform>().All(t => t.name != "HintDim") && popup.Find("Window/Shadow"),
+                "no dim behind the hint (the window keeps its own drop shadow)");
             yield return Wait(.3);
             yield return Shot("2026-12-03_힌트 창");
+            // A lesson's spotlight lets presses over the open window through (TutorialDirector.OverHintWindow), so its ✕ works there,
+            // and a press on it is not a click for 디버's next line (InHintWindow).
+            var root = popup.GetComponentInParent<Canvas>().rootCanvas;
+            var corners = new Vector3[4]; popup.GetWorldCorners(corners);
+            var middle = RectTransformUtility.WorldToScreenPoint(root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera, (corners[0] + corners[2]) / 2);
+            Require(editor.HintWindowContains(middle) && !editor.HintWindowContains(Vector2.zero) && editor.InHintWindow(popup.Find("Window/Frame").gameObject) &&
+                !editor.InHintWindow(Field<Button>(view, "hint").gameObject), "the open hint window is found under the pointer, and only there");
             Field<Button>(view, "hint").onClick.Invoke();
-            Require(!editor.HintOpen, "the hint button closes the hint again");
+            Require(!editor.HintOpen && !editor.HintWindowContains(middle), "the hint button closes the hint again");
+            // Only its ✕ (and 힌트, and the editor closing) closes it (2026-12-04, '엑스를 눌러야만 없어지게 바꿔줘').
+            Field<Button>(view, "hint").onClick.Invoke();
+            var x = popup.Find("Window/TitleBar/Close").GetComponent<Button>();
+            Require(editor.HintOpen && x.gameObject.activeInHierarchy, "the hint opens again, with its ✕");
+            x.onClick.Invoke();
+            Require(!editor.HintOpen, "its ✕ closes the hint");
             StageMap.StageProgress.HintGatePassed = gatePassed;
             yield return Blocks1202();
             yield return MainDef1203();
