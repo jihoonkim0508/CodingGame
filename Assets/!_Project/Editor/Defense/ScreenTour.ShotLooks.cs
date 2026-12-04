@@ -122,20 +122,20 @@ namespace CodingGame.Defense.Editor
             foreach (var other in sim.Enemies.Where(e => e.Active && e != target).ToArray()) fall.Invoke(sim, new object[] { other, 0 });
 
             // The shooter ShotApart to the screen's right or left of it (whichever side has room in range), the melee robot as
-            // close on the other side, so the shot crosses the screen.
+            // close on the other side, so the shot crosses the screen (ShotPlace: the battle is running).
             var right = View.transform.right; var across = Point.Normalize(new Point(right.x, right.z));
             int side = 0;
             foreach (int sign in new[] { 1, -1 })
             {
-                MoveNear(sim, shooter, target.Position + across * (ShotApart * sign));
+                if (!ShotPlace(sim, shooter, target.Position + across * (ShotApart * sign))) continue;
                 float d = Point.Distance(shooter.Position, target.Position);
                 if (d >= 3 && d <= shooter.Range - .6f) { side = sign; break; }
             }
             if (side == 0) { Debug.LogWarning($"[ShotLooks] {name}: no spot for the shooter in range of the enemy"); failed = true; yield break; }
             if (melee != null)
             {
-                MoveNear(sim, melee, target.Position - across * (MeleeApart * side));
-                if (Point.Distance(melee.Position, target.Position) > melee.Range - .3f) Debug.LogWarning($"[ShotLooks] {name}: the melee robot stands out of reach");
+                if (!ShotPlace(sim, melee, target.Position - across * (MeleeApart * side))) Debug.LogWarning($"[ShotLooks] {name}: no spot for the melee robot");
+                else if (Point.Distance(melee.Position, target.Position) > melee.Range - .3f) Debug.LogWarning($"[ShotLooks] {name}: the melee robot stands out of reach");
                 melee.NextAction = sim.Time;
             }
             shooter.NextAction = sim.Time;
@@ -196,6 +196,32 @@ namespace CodingGame.Defense.Editor
             yield return Until(() => saved, 10);
             if (!saved) { Debug.LogWarning("[ShotLooks] no frame captured for " + path); failed = true; }
             if (host) Object.DestroyImmediate(host);
+        }
+
+        // A placed robot set straight on the free spot nearest to `want` (a quarter-unit search, as MoveNear's), the battle
+        // running: MoveRobot refuses every move then (2026-12-05, the tour's first run: 'no spot for the shooter' on every look).
+        // The spot passes DefenseSimulation.PlacementError's rules but the phase's: inside the map and on its floor, clear of
+        // the other robots and the props, off the road. The view follows the next frame (DefenseActorView.SyncRobot).
+        static bool ShotPlace(DefenseSimulation sim, RobotState bot, Point want)
+        {
+            for (float r = 0; r < 4; r += .25f)
+                for (int k = 0; k < 16; k++)
+                {
+                    var at = want + r * new Point(Mathf.Cos(k * Mathf.PI / 8), Mathf.Sin(k * Mathf.PI / 8));
+                    if (ShotSpotFree(sim, bot, at)) { bot.Position = at; bot.DownUntil = 0; return true; }
+                    if (r == 0) break;
+                }
+            return false;
+        }
+        static bool ShotSpotFree(DefenseSimulation sim, RobotState bot, Point at)
+        {
+            var setup = sim.Setup; float r = bot.Spec.radius;
+            if (at.X - r < setup.Min.X || at.X + r > setup.Max.X || at.Y - r < setup.Min.Y || at.Y + r > setup.Max.Y) return false;
+            if (setup.Floor.Length > 0 && !new[] { Point.Zero, new Point(r, 0), new Point(-r, 0), new Point(0, r), new Point(0, -r) }
+                .All(offset => setup.Floor.Any(tile => tile.Contains(at + offset)))) return false;
+            if (sim.Robots.Any(other => other != bot && Point.Distance(other.Position, at) < other.Spec.radius + r)) return false;
+            if (setup.Obstacles.Any(area => area.Overlaps(at, r))) return false;
+            return !setup.Routes.Any(route => route.Distance(at) < route.HalfWidth + r);
         }
 
         // ---- Every editor update while a look is filmed: the enemies' health kept full, the shooter's shots noted ----
