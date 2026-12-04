@@ -39,7 +39,7 @@ try
     // The three enemies come 1.4 s apart; the tank holds the road by its role (the first at its shield, the others queued
     // behind), and three held wear its guard of 20 for less than 10 s in all by 3.5 s (DefenseSimulation.Guard).
     preview.PreviewSimulation.Advance(3.5); Status();
-    Check(label.text.Contains("함수 끝"),"ended function named apart from the tank's hold");
+    Check(label.text.Length==0,"an ended function leaves the status line empty (2026-12-05)");
     Check(preview.PreviewSimulation.Enemies.Count==3&&preview.PreviewSimulation.Enemies.All(e=>e.BlockedBy!=0&&e.Position.X>0),"preview enemies held in front of the tank");
     UnityEngine.Canvas.ForceUpdateCanvases(); label.ForceMeshUpdate();
     // preferred size ignores auto sizing; the rendered bounds are what must fit.

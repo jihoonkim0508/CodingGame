@@ -106,7 +106,7 @@ namespace CodingGame.Defense
         LayoutElement listHeight;
         Image frame; Sprite frameSprite; Color frameColor, itemsColor; Image.Type frameType; float framePixels; HorizontalAlignmentOptions itemsAlignment;
 
-        const float TipFitSize = 24;
+        const float TipFitSize = 24, NoTipGap = 16;
         float shownAt = -100, cardShift, cardHeight, scrollBottom, tipY, tipSize; int starsEarned, starsRung, starsChimed;
         Vector2 cardRest; Vector4 margin;
         // The claim button's place in the prefab: the card's bottom bar. barSplit: how it was last laid (-1 not yet, 0 the
@@ -230,6 +230,7 @@ namespace CodingGame.Defense
             if (rewardBlocks) foreach (Transform child in rewardBlocks) child.gameObject.SetActive(false);
             popping.Clear();
             blocks ??= Array.Empty<(BlockKind, RectTransform, int)>(); robots ??= Array.Empty<(RobotRole, RectTransform, TMP_Text, Vector2, int)>();
+            ShowUnlocked(blocks.Count > 0);
             if (blocks.Count == 0 && robots.Count == 0) return;
             // The list shown while its pictures are measured. Settle hides it after a result with nothing in it (a wave with no
             // reward, a defeat), and under a hidden list no layout runs: every block measured as its minimum (a value 36 px, a
@@ -353,6 +354,10 @@ namespace CodingGame.Defense
                     var copy = DefenseViews.GraphicCopy(card, rewardBlocks);
                     robotSlots[role] = slot = NewSlot(copy, style);
                     slot.count = copy.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => label && t.name == label.name);
+                    // A light edge as the blocks' (2026-12-05, '보상창에서 로봇얻을때도 외곽선 넣어'): the card's own selection ring, pale.
+                    if (style.outline == CommandBlockShape.OutlineLook.Light)
+                        foreach (var edge in copy.GetComponentsInChildren<LearningCardShape>(true))
+                            if (edge.name == "SelectionOutline") { edge.gameObject.SetActive(true); edge.Configure(10, 2, RobotEdge, false, false); }
                 }
                 slot.root.gameObject.SetActive(true);
                 if (slot.count) slot.count.text = n.ToString();
@@ -502,6 +507,28 @@ namespace CodingGame.Defense
             text.alignment = TextAlignmentOptions.Center; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
             return rect;
         }
+        // 해금! over the reward window's top right corner while blocks are handed out (2026-12-05, '우측상단에 기울인채로 잘난체로
+        // 해금! 띄워. 해금!은 확대축소 애니메이션 반복되도록'): Jalnan, tilted UnlockTilt, pulsing in Animate. On the window, not
+        // its masked viewport, so the corner does not cut it. Made the first time.
+        const float UnlockTilt = 14, UnlockSize = 30, UnlockPulse = .1f, UnlockSeconds = .9f;
+        static readonly Vector2 UnlockAt = new Vector2(-44, -2);
+        static readonly Color RobotEdge = new Color(.86f, .94f, 1f);
+        RectTransform unlocked;
+        void ShowUnlocked(bool shown)
+        {
+            if (shown && !unlocked && scroll)
+            {
+                var text = new GameObject("Unlocked", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+                unlocked = text.rectTransform; unlocked.SetParent(scroll.transform, false);
+                unlocked.anchorMin = unlocked.anchorMax = Vector2.one; unlocked.pivot = new Vector2(.5f, .5f);
+                unlocked.anchoredPosition = UnlockAt; unlocked.sizeDelta = new Vector2(120, 48); unlocked.localEulerAngles = new Vector3(0, 0, UnlockTilt);
+                text.font = UITheme.Display ? UITheme.Display : items.font;
+                if (UITheme.Display) text.fontSharedMaterial = UITheme.Label; // the game's Jalnan labels' dark edge, readable on any window
+                text.fontSize = UnlockSize; text.color = UITheme.Sunny; text.text = "해금!";
+                text.alignment = TextAlignmentOptions.Center; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
+            }
+            if (unlocked) unlocked.gameObject.SetActive(shown);
+        }
         // 시안2's section heading at `top` across `room`, two thin rules either side of its name; returns where its pictures start.
         float PlaceHeading(int index, string name, float centre, float room, float top)
         {
@@ -595,7 +622,9 @@ namespace CodingGame.Defense
                 extra = Mathf.Max(0, Mathf.Ceil(debriefHeadline.GetPreferredValues(tip, width, 0).y - debriefHeadline.GetPreferredValues("가", width, 0).y));
             }
             debriefRoot.anchoredPosition = new Vector2(debriefRoot.anchoredPosition.x, tipY + extra * .5f); // centred: grown by extra, its bottom stays
-            if (scroll) { var area = (RectTransform)scroll.transform; area.offsetMin = new Vector2(area.offsetMin.x, scrollBottom + extra); }
+            // No tip (a stage clear, 2026-12-05): the window comes down to NoTipGap over the button, so no empty band is left.
+            float bottom = debriefRoot.gameObject.activeSelf || !claim ? scrollBottom + extra : barOffsetMax.y + NoTipGap;
+            if (scroll) { var area = (RectTransform)scroll.transform; area.offsetMin = new Vector2(area.offsetMin.x, bottom); }
         }
         // The window beside the card, as tall as its text; empty: hidden.
         public void ShowStats(string text)
@@ -665,6 +694,9 @@ namespace CodingGame.Defense
         bool posed;
         public void Animate()
         {
+            // 해금! pulses for as long as it shows, on unscaled time (the reward may show while the battle is paused).
+            if (unlocked && unlocked.gameObject.activeInHierarchy)
+                unlocked.localScale = Vector3.one * (1 + UnlockPulse * Mathf.Sin(Time.unscaledTime * (2 * Mathf.PI / UnlockSeconds)));
             float t = GameClock.Now - shownAt;
             float over = Mathf.Max(Mathf.Max(BannerSeconds, StarsFrom + (stars.Count + 1) * StarStagger + StarPop), BlocksFrom + (popping.Count / 2 + 1) * BlockStagger + BlockPop); // the fade ends before the stars begin
             if (posed && t >= over) return;

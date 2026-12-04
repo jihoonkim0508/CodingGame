@@ -397,7 +397,7 @@ namespace CodingGame.Defense
             else if (program.Fault != null) { kind = 3; fault = program.Fault; }
             // Explain a wasted command before "completed", or a one-run function hides why nothing happened.
             else if (program.WaitRemaining(simulation.Time) > 0) { kind = 4; n = Tenths(program.WaitRemaining(simulation.Time)); }
-            // The function has ended and, as in a wave, is not called again: say so, or the robot just seems to stop.
+            // The function has ended and, as in a wave, is not called again (the line stays empty then, below).
             else if (!program.Running) { kind = bot.LastResult == ActionResult.NoTarget ? 5 : 6; n = bot.Executions; }
             else if (bot.LastResult == ActionResult.CoolingDown) { kind = 7; n = Tenths(bot.NextAction - simulation.Time); }
             else if (bot.LastResult == ActionResult.NoTarget) kind = 8;
@@ -411,8 +411,8 @@ namespace CodingGame.Defense
                 case 2: status.text = "코드 없음 · 대기"; break;
                 case 3: status.text = fault; break;
                 case 4: status.text = $"wait() · {program.WaitRemaining(simulation.Time):0.0}초 기다리는 중"; break;
-                case 5: status.text = "함수 끝 · 대상이 사거리 밖 · 빗나감"; break;
-                case 6: status.text = $"함수 끝 · 명령 {n}회 실행"; break;
+                // An ended function says nothing (2026-12-05, '함수끝 문구안떠도돼'): the line is empty, no card is left.
+                case 5: case 6: status.text = ""; break;
                 case 7: status.text = $"재사용 대기 · {Math.Max(0, bot.NextAction - simulation.Time):0.0}초"; break;
                 case 8: status.text = "대상이 사거리 밖 · 빗나감"; break;
                 default: status.text = $"코드 시연 · {n}회"; break;

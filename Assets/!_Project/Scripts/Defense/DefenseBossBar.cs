@@ -16,8 +16,9 @@ namespace CodingGame.Defense
     // 더 증가 시키는 게 좋을 거 같아'), in 남색 HUD (시안1, the user's pick of six designs, 2026-12-04, '시안 1이랑 사진으로 준 UI
     // 배치 확인해서 수정해줘'): the HUD's own navy panel, rounded, a thin pale-blue rim, no glow until low; a round portrait in a
     // coral ring inside it; a small coral BOSS chip, the name after it, its health in numbers on the right; a rounded bar
-    // with depth (a shaded fill with a shine, an inner shadow) and three quarter marks. 640x76, its top 168. It drops in once
-    // the fight is moving and its fill sweeps up. A hit, by its size: the plate recoils (and shakes on a big one), the fill's
+    // with depth (a shaded fill with a shine, an inner shadow) and three quarter marks. 640x76, its top 168 (96 under a
+    // folded goal). It drops in once the fight is moving and its fill sweeps up. A hit, by its size: the plate recoils (and
+    // shakes on a big one), the fill's
     // end flashes white, the chunk it took stays yellow a moment and drains, the portrait punches, the numbers pop and the
     // damage drops off the bar's end. Under 30% it pulses red (the rims red, a red glow round it). Its fall stamps 격파! and the
     // plate folds away. Its shapes are white, coloured by Image.color. On GameClock: still behind the Esc menu, and 2x-5x
@@ -159,8 +160,13 @@ namespace CodingGame.Defense
             for (int i = 0; i < flyers.Length; i++) flyers[i] = new Flyer { Text = flyerTexts[i], Rect = flyerTexts[i].rectTransform };
             root.gameObject.SetActive(false); // until a boss comes
             current = this;
+            if (goal && goal.View) { goal.View.LayoutChanged += KeepBelowGoal; KeepBelowGoal(); }
         }
-        void OnDestroy() { if (current == this) current = null; }
+        void OnDestroy()
+        {
+            if (current == this) current = null;
+            if (goal && goal.View) goal.View.LayoutChanged -= KeepBelowGoal;
+        }
 
 #if UNITY_EDITOR
         // The plate's parts made under this component's object (the module's root, stretched over the canvas) and wired: for
@@ -315,7 +321,6 @@ namespace CodingGame.Defense
                 else Follow();
             }
             if (phase != Phase.Hidden && phase != Phase.Waiting) Animate(dt);
-            KeepBelowGoal();
         }
         bool Covers() => phase == Phase.Falling || phase == Phase.Leaving || BossOnRoad(battle ? battle.Simulation : null) != null;
         static EnemyState BossOnRoad(DefenseSimulation sim)
@@ -755,10 +760,14 @@ namespace CodingGame.Defense
         }
 
         // Under the goal bar, which grows down when a long goal wraps (TargetController.Drop, as the next-wave panel keeps below it).
+        // Folded, the goal is a tab up in the header's row and the plate takes the open bar's place, FoldLift up (2026-12-05,
+        // '목표 접었을 때 체력바가 위쪽으로 이동하도록 ... UI에서 event사용해서'), and back down as it opens: on the bar's
+        // LayoutChanged, not every frame.
+        const float FoldLift = 72; // the open bar's 64 and its gap of 8: the plate's top at the bar's, 96
         void KeepBelowGoal()
         {
-            if (!goal || !root.gameObject.activeSelf) return;
-            float drop = Mathf.Round(goal.Drop(keptBelow, lowered)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
+            var view = goal.View;
+            float drop = view.Shown && view.Folded ? -FoldLift : Mathf.Round(goal.Drop(keptBelow, lowered)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
             if (drop == lowered) return;
             lowered = drop; holder.anchoredPosition = home + Vector2.down * drop;
         }
