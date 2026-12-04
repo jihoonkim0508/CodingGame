@@ -28,6 +28,7 @@ namespace CodingGame.Defense
         readonly List<(ParticleSystem effect, float remaining)> active = new List<(ParticleSystem, float)>();
         readonly List<(DefenseRangeRing ring, float remaining)> hitRanges = new List<(DefenseRangeRing, float)>();
         public DefenseTestOptions Options { get; set; } = new DefenseTestOptions();
+        Action<ParticleSystem> giveBack; // made once: a method group converts to a new delegate on every call
         // Effects are made per hit, slash and shot; a finished one waits switched off for the next of its kind (13차 133).
         readonly Dictionary<ParticleSystem, Stack<ParticleSystem>> pools = new Dictionary<ParticleSystem, Stack<ParticleSystem>>();
         readonly Dictionary<ParticleSystem, ParticleSystem> made = new Dictionary<ParticleSystem, ParticleSystem>();
@@ -196,7 +197,7 @@ namespace CodingGame.Defense
             if (areaRing && areaSeconds <= 0) areaRing.Hide();
             // Simulate leaves systems paused, so IsAlive remains true after their last particle; expire by time instead.
             foreach (var (effect, _) in active) effect.Simulate(elapsed, true, false, false);
-            Expire(active, elapsed, Return);
+            Expire(active, elapsed, giveBack ??= Return);
             Expire(hitRanges, elapsed, ring => UnityEngine.Object.Destroy(ring.gameObject)); // debug rings only
         }
         static void Expire<T>(List<(T, float)> items, float elapsed, Action<T> done) where T : Component

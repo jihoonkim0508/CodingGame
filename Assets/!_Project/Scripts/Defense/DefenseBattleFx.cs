@@ -121,11 +121,17 @@ namespace CodingGame.Defense
             bloomKick = Mathf.MoveTowards(bloomKick, 0, dt * 1.2f);
             roarPulse = Mathf.MoveTowards(roarPulse, 0, dt * 1.6f); // the boss's roar: red at the edges for a moment (BossRoared)
             float k = 1 - Mathf.Exp(-dt * 6);
-            bloom.intensity.value = Mathf.Lerp(bloom.intensity.value, .45f + bloomKick * .7f + (boss ? .1f : 0), k);
-            vignette.intensity.value = Mathf.Lerp(vignette.intensity.value, defeat ? .42f : .2f + danger * (.12f + .08f * pulse) + (boss ? .05f : 0) + .22f * roarPulse, k);
-            vignette.color.value = Color.Lerp(vignette.color.value, defeat ? new Color(.25f, 0, .05f) : Color.Lerp(Color.black, new Color(.55f, 0, .05f), Mathf.Max(danger, roarPulse)), k);
-            grade.saturation.value = Mathf.Lerp(grade.saturation.value, defeat ? -55 : 8, k * .6f);
-            aberration.intensity.value = Mathf.Lerp(aberration.intensity.value, defeat ? .55f + .3f * pulse : (boss ? .12f : 0) + .35f * roarPulse, k);
+            // Each value is written only when it moves: at rest they have converged.
+            float next = Mathf.Lerp(bloom.intensity.value, .45f + bloomKick * .7f + (boss ? .1f : 0), k);
+            if (next != bloom.intensity.value) bloom.intensity.value = next;
+            next = Mathf.Lerp(vignette.intensity.value, defeat ? .42f : .2f + danger * (.12f + .08f * pulse) + (boss ? .05f : 0) + .22f * roarPulse, k);
+            if (next != vignette.intensity.value) vignette.intensity.value = next;
+            var edge = Color.Lerp(vignette.color.value, defeat ? new Color(.25f, 0, .05f) : Color.Lerp(Color.black, new Color(.55f, 0, .05f), Mathf.Max(danger, roarPulse)), k);
+            if (!edge.Equals(vignette.color.value)) vignette.color.value = edge;
+            next = Mathf.Lerp(grade.saturation.value, defeat ? -55 : 8, k * .6f);
+            if (next != grade.saturation.value) grade.saturation.value = next;
+            next = Mathf.Lerp(aberration.intensity.value, defeat ? .55f + .3f * pulse : (boss ? .12f : 0) + .35f * roarPulse, k);
+            if (next != aberration.intensity.value) aberration.intensity.value = next;
         }
 
         // ---- Bursts: a few long-lived world-space particle systems that emit where something happens (no object per hit).
@@ -376,13 +382,15 @@ namespace CodingGame.Defense
         }
         // ---- Per frame.
         BattlePhase shownPhase = BattlePhase.Ready;
+        Transform builtFor; CodingGame.Art.MapPainter.MapBuildSequence build; // the core model's map build, looked up when the model changes
         void LateUpdate()
         {
             var sim = battle ? battle.Simulation : null;
             if (sim == null) return;
             // Built once the map stands (its build animation raises and scales the tiles and props first).
-            var build = battle.CoreModel ? battle.CoreModel.GetComponentInParent<CodingGame.Art.MapPainter.MapBuildSequence>() : null;
-            if ((sim != mapFor || (battle.CoreModel ? battle.CoreModel.root : null) != mapRoot) && !(build && build.IsAnimating)) BuildMap(sim);
+            var core = battle.CoreModel;
+            if (core != builtFor) { builtFor = core; build = core ? core.GetComponentInParent<CodingGame.Art.MapPainter.MapBuildSequence>() : null; }
+            if ((sim != mapFor || (core ? core.root : null) != mapRoot) && !(build && build.IsAnimating)) BuildMap(sim);
             bool menu = GameClock.Paused;
             float real = menu ? 0 : Time.unscaledDeltaTime;
             // Hit-stop and slow motion on the real clock.

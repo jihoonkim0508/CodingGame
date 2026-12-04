@@ -55,7 +55,10 @@ namespace CodingGame.TitleScreen
         // Scaled to cover a screen of this size (in canvas units) with a hair to spare.
         public void Fit(Vector2 size)
         {
-            if (area) area.localScale = Vector3.one * (Mathf.Max(size.x / 1920f, size.y / 1080f) * 1.012f);
+            if (!area || size == fitted) return;
+            fitted = size;
+            area.localScale = Vector3.one * (Mathf.Max(size.x / 1920f, size.y / 1080f) * 1.012f);
         }
+        Vector2 fitted;
     }
 }
