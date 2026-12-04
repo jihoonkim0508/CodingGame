@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace CodingGame.Defense.Editor
 {
     // 2026-12-03 Stage 4's server room map (StageFourMap): 4-1's home view with the goal bar up (the spot that fits the map
-    // between the goal bar and the robot dock logged, as RunBattle1202), its first wave running, and a closer look at the monitoring screen and the disk stack.
+    // between the goal bar and the robot dock logged), its first wave running, and a closer look at the monitoring screen and the disk stack.
     // TestResults/Editor/stage4map/NN_*.png, 1920x1080. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunStage4Map -logFile stage4.log
     public static partial class ScreenTour
@@ -55,6 +55,31 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(1);
             yield return Shot("4-1_closeup");
             ShaderUtil.allowAsyncCompilation = async;
+        }
+
+        // The camera position, at its own angle and lens, that puts every point inside the free pixel rect (StageOneMap.Fit's way).
+        static Vector3 Fit(Camera camera, Vector3[] corners, Rect free)
+        {
+            var rotation = camera.transform.rotation;
+            Vector3 forward = rotation * Vector3.forward, right = rotation * Vector3.right, up = rotation * Vector3.up;
+            var center = corners.Aggregate(Vector3.zero, (sum, p) => sum + p) / corners.Length;
+            var pixels = camera.pixelRect;
+            var want = Rect.MinMaxRect((free.xMin - pixels.x) / pixels.width, (free.yMin - pixels.y) / pixels.height, (free.xMax - pixels.x) / pixels.width, (free.yMax - pixels.y) / pixels.height);
+            var saved = camera.transform.position;
+            float tanY = Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f), tanX = tanY * camera.aspect, distance = 30;
+            Vector2 shift = Vector2.zero;
+            for (int pass = 0; pass < 40; pass++)
+            {
+                camera.transform.position = center - forward * distance + right * shift.x + up * shift.y;
+                Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+                foreach (var corner in corners) { Vector2 v = camera.WorldToViewportPoint(corner); min = Vector2.Min(min, v); max = Vector2.Max(max, v); }
+                var offset = (min + max) * .5f - want.center;
+                shift += new Vector2(offset.x * 2 * distance * tanX, offset.y * 2 * distance * tanY);
+                distance *= Mathf.Max((max.x - min.x) / want.width, (max.y - min.y) / want.height);
+            }
+            var fitted = camera.transform.position;
+            camera.transform.position = saved;
+            return fitted;
         }
     }
 }

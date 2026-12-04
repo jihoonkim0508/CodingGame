@@ -155,5 +155,26 @@ namespace CodingGame.Defense.Editor
             settings.editorInputBehaviorInPlayMode = behaviour;
             DefenseSelectionCamera.InputLocked = false;
         }
+
+        // A button pressed at `from` (Alt held throughout if alt), moved by `by` over `seconds`, released.
+        static IEnumerator Drag(MouseButton button, bool alt, Vector2 from, Vector2 by, double seconds)
+        {
+            MouseState State(Vector2 at, bool down) => new MouseState { position = at }.WithButton(button, down);
+            InputSystem.QueueStateEvent(tourKeyboard, alt ? new KeyboardState(Key.LeftAlt) : new KeyboardState());
+            InputSystem.QueueStateEvent(FakeMouse, State(from, false));
+            yield return Seconds(.05);
+            InputSystem.QueueStateEvent(FakeMouse, State(from, true));
+            yield return Seconds(.05);
+            for (double t0 = EditorApplication.timeSinceStartup, t = 0; t < 1; t = (EditorApplication.timeSinceStartup - t0) / seconds)
+            {
+                InputSystem.QueueStateEvent(FakeMouse, State(from + by * (float)t, true));
+                yield return null;
+            }
+            InputSystem.QueueStateEvent(FakeMouse, State(from + by, true));
+            yield return Seconds(.05);
+            InputSystem.QueueStateEvent(FakeMouse, State(from + by, false));
+            InputSystem.QueueStateEvent(tourKeyboard, new KeyboardState());
+            yield return Seconds(.1);
+        }
     }
 }
