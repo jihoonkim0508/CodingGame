@@ -438,26 +438,28 @@ namespace CodingGame.Defense
             if (toward.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toward), TauntTurn * Time.deltaTime * pace);
         }
         // A killed enemy's fall (DefenseBattle keeps its view this long after its enemy is gone, apart from the enemy views):
-        // it hops back, tips over backwards and sinks away. Visual only. True while it is still falling.
+        // knocked back towards the camera with a hop, out of the crowd at a tank, it tips over sideways across the picture (a
+        // fall away from the camera hides behind the enemy in front) and sinks away. Visual only. True while it is still falling.
         public const float FallSeconds = .5f;
-        float fallen = -1; Quaternion fallFrom; Vector3 fallAt, fallScale;
+        float fallen = -1; Quaternion fallFrom; Vector3 fallAt, fallScale, fallAxis;
         public bool Falls => parts.Length < 2 && !train; // not a centipede's or a pile's segment (their own pop, SegmentDeath)
-        public bool Falling(float delta)
+        public bool Falling(float delta, Quaternion viewRotation)
         {
             if (fallen < 0)
             {
                 fallen = 0; fallFrom = transform.rotation; fallAt = transform.position; fallScale = transform.localScale;
+                fallAxis = Vector3.ProjectOnPlane(viewRotation * Vector3.forward, Vector3.up).normalized;
                 healthBar?.Hide(); if (tauntMark) tauntMark.gameObject.SetActive(false); if (animator) animator.speed = 0;
                 if (bubble) bubble.SetActive(false); if (marker) marker.SetActive(false); if (mirror) mirror.SetActive(false);
             }
             fallen += delta;
             float k = Mathf.Clamp01(fallen / FallSeconds), tip = 1 - (1 - k) * (1 - k) * (1 - k);
-            transform.rotation = Quaternion.AngleAxis(-85 * tip, fallFrom * Vector3.right) * fallFrom;
-            transform.position = fallAt + Vector3.up * (.35f * Mathf.Sin(Mathf.PI * Mathf.Min(1, k * 1.7f))) - (fallFrom * Vector3.forward) * (.4f * tip);
+            transform.rotation = Quaternion.AngleAxis(90 * tip, fallAxis) * fallFrom;
+            transform.position = fallAt + Vector3.up * (.45f * Mathf.Sin(Mathf.PI * Mathf.Min(1, k * 1.7f))) - fallAxis * (.8f * tip);
             transform.localScale = fallScale * (k < .6f ? 1 : 1 - (k - .6f) / .4f * .9f);
             return k < 1;
         }
-        void EndFall() { if (fallen < 0) return; transform.localScale = fallScale; fallen = -1; }
+        void EndFall() { if (fallen < 0) return; transform.localScale = fallScale; transform.rotation = fallFrom; fallen = -1; }
         // The segment's end: a pop where it was (its view goes with it).
         public void Die() { if (!string.IsNullOrEmpty(deathEffect)) Burst(deathEffect, body.bounds.center); }
         GameObject bubble, marker;

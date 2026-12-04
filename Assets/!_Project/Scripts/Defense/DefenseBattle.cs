@@ -1324,7 +1324,7 @@ namespace CodingGame.Defense
             }
             float step = EffectStep(elapsed);
             for (int i = falling.Count - 1; i >= 0; i--)
-                if (!falling[i] || !falling[i].Falling(step)) { if (falling[i]) ReleaseEnemyView(falling[i]); falling.RemoveAt(i); }
+                if (!falling[i] || !falling[i].Falling(step, battleCamera.transform.rotation)) { if (falling[i]) ReleaseEnemyView(falling[i]); falling.RemoveAt(i); }
             foreach (var bot in Simulation.Robots)
             {
                 // A robot placed straight into the simulation (dev tools, tests) has no view; skip it instead of throwing every frame.

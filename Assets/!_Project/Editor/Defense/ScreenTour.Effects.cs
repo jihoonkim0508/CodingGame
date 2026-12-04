@@ -102,9 +102,17 @@ namespace CodingGame.Defense.Editor
             int kills = Kills();
             yield return Until(() => Kills() > kills, 30);
             var fell = seen.Where(p => before.Contains(p.Key) && !sim.Enemies.Any(e => e.Active && e.Id == p.Key)).Select(p => (Vector3?)p.Value).FirstOrDefault();
-            yield return Still("death_1", fell);
-            yield return Seconds(.2); yield return Still("death_2");
-            yield return Seconds(.2); yield return Still("death_3");
+            var falling = Private<List<DefenseActorView>>(battle, "falling");
+            Debug.Log($"[Effects] fell at {fell}, falling views {falling.Count}");
+            // About 0.1, 0.25 and 0.45 s into the fall, the camera centred on it from the first.
+            if (falling.Count > 0) { var p = falling[0].transform.position; fell = new Vector3(p.x, 0, p.z); }
+            var dying = falling.FirstOrDefault();
+            void Where(string when) { if (dying) Debug.Log($"[Effects] {when}: falling {falling.Contains(dying)}, on screen {View.WorldToScreenPoint(dying.transform.position)}, tilt {Vector3.Angle(dying.transform.up, Vector3.up):0}, scale {dying.transform.localScale.x:0.00}, active {dying.gameObject.activeInHierarchy}"); }
+            // Timed by the fall's own clock (battle time; the tour's clock runs on frames).
+            float Fallen() => dying && falling.Contains(dying) ? Private<float>(dying, "fallen") : 9;
+            yield return Until(() => Fallen() >= .1f, 2); Where("death_1"); yield return Still("death_1", fell);
+            yield return Until(() => Fallen() >= .25f, 2); Where("death_2"); yield return Still("death_2");
+            yield return Until(() => Fallen() >= .35f, 2); Where("death_3"); yield return Still("death_3");
             Debug.Log($"[Effects] done at {sim.Time:0.0}s, phase {sim.Phase}");
             ShaderUtil.allowAsyncCompilation = async;
             DefenseSelectionCamera.InputLocked = false;
