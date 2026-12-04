@@ -81,7 +81,7 @@ namespace CodingGame.BlockCoding
         void ShowCommitText()
         {
             var lines = new Dictionary<CodeBlock, int>();
-            string text = PythonTreeCompiler.PrintProgram(functionName.text, History.commit, lines);
+            string text = BoardMode ? PythonTreeCompiler.PrintLibrary(History.commit, lines) : PythonTreeCompiler.PrintProgram(functionName.text, History.commit, lines);
             pythonLines = lines;
             ShowPython(text, 0);
             SyntaxError = null;
@@ -196,7 +196,9 @@ namespace CodingGame.BlockCoding
             var lines = new Dictionary<CodeBlock, int>();
             try
             {
-                var parsed = PythonTreeParser.Parse(pythonInput.text, out string function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
+                string function = null;
+                var parsed = BoardMode ? PythonTreeParser.ParseLibrary(pythonInput.text, kind => IsAvailable?.Invoke(kind) ?? true, lines)
+                    : PythonTreeParser.Parse(pythonInput.text, out function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
                 FollowNames(parsed, function, lines); // the library's too: a def renamed there takes every robot's calls along
                 SyntaxError = null; pythonLines = lines;
                 // The def line renames the def block (not the library's fixed library); a text without it keeps the name.

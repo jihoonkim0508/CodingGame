@@ -133,8 +133,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\uADFC\uC811 \uB85C\uBD07</b>\uB3C4 \uD55C \uB300 \uB354 \uBC1B\uC558\uC5B4.
-        \uAE38 \uC606\uC5D0 \uC138\uC6B0\uACE0\n\uCF54\uB4DC\uB97C \uB123\uC740 \uB4A4
+      text: "\uBCF4\uC2A4\uAC00 \uB098\uC624\uBA74 \uB2E4 \uD568\uAED8 \uB05D\uAE4C\uC9C0!\n\uC900\uBE44\uB418\uBA74
         <b>\u2018\uC804\uD22C \uC2DC\uC791\u2019</b>!"
       focusKeys: []
       highlightKeys: []

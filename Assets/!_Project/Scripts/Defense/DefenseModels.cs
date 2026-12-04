@@ -239,7 +239,6 @@ namespace CodingGame.Defense
         public int HoldLimit => Spec.holds + Level - 1; // 3, 4, 5
         public bool Holding(double time) => Spec.role == RobotRole.Tank && time >= KnockedUntil;
         public double LastReflected = double.NegativeInfinity; // when a reflector last sent a hit back (the view flashes)
-        public int Job; // the enemy this robot last took out of a list with pop(0) (the team board's line to it), 0 for none
         public ActionResult LastResult;
         public int Executions;
         // This wave's record for the result debrief (reset when a wave is prepared).

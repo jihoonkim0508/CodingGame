@@ -306,9 +306,9 @@ namespace CodingGame.Defense.Editor
             yield return Engage(2);
             yield return Battle("c11_battle", 10);
 
-            // 3-5 with no robot and a denser wave: the column of enemies coming down the road's longest straight (the last one,
+            // 3-3 with no robot and a denser wave: the column of enemies coming down the road's longest straight (the last one,
             // into the core, left out) toward a low camera past its end, which closes in slowly. The HUD is hidden for the shot.
-            DevTest.PlayDefense(3, 5, true, Sandbox);
+            DevTest.PlayDefense(3, 3, true, Sandbox);
             yield return Until(() => DevTest.Ready);
             yield return Seconds(.5);
             var horde = DevTest.Sim;
@@ -334,8 +334,8 @@ namespace CodingGame.Defense.Editor
             End();
             foreach (var canvas in hud) canvas.enabled = true;
 
-            // 3-5 with every robot out: six roles, spiders, flying runners and tanks.
-            DevTest.PlayDefense(3, 5, true, Sandbox);
+            // 3-3 with every robot out: six roles, spiders, flying runners and tanks.
+            DevTest.PlayDefense(3, 3, true, Sandbox);
             yield return Until(() => DevTest.Ready);
             yield return Seconds(.5);
             Deploy(); DevTest.Battle.StartBattle();
@@ -350,8 +350,8 @@ namespace CodingGame.Defense.Editor
             yield return Engage(3);
             yield return Battle("c12b_stage3", 10);
 
-            // 3-5 with one robot: enemies reach the core, then the defeat panel.
-            DevTest.PlayDefense(3, 5, true, Sandbox);
+            // 3-3 with one robot: enemies reach the core, then the defeat panel.
+            DevTest.PlayDefense(3, 3, true, Sandbox);
             yield return Until(() => DevTest.Ready);
             yield return Seconds(.5);
             Deploy();
@@ -637,8 +637,8 @@ namespace CodingGame.Defense.Editor
             var scroll = GameObject.Find("Debrief") ? GameObject.Find("Debrief").GetComponentInParent<UnityEngine.UI.ScrollRect>() : null;
             if (scroll) { scroll.verticalNormalizedPosition = 0; yield return Seconds(.3); yield return Shot("2-1_result_cards"); }
 
-            // 3-5 with one robot, sped up: the moment an enemy reaches the core.
-            DevTest.PlayDefense(3, 5, true, Sandbox);
+            // 3-3 with one robot, sped up: the moment an enemy reaches the core.
+            DevTest.PlayDefense(3, 3, true, Sandbox);
             yield return Until(() => DevTest.Ready);
             yield return Seconds(.5);
             Deploy();
@@ -647,10 +647,10 @@ namespace CodingGame.Defense.Editor
             DevTest.Battle.StartBattle(); DevTest.Speed(4);
             int full = sim.BaseHealth;
             yield return Until(() => sim.BaseHealth < full, 60);
-            yield return Seconds(.12); yield return Shot("3-5_leak");
+            yield return Seconds(.12); yield return Shot("3-3_leak");
             DevTest.Speed(1);
             DevTest.RunWave();
-            yield return Seconds(4); yield return Shot("3-5_defeat");
+            yield return Seconds(4); yield return Shot("3-3_defeat");
 
             // 2-5 won: the last wave's reward, then the stage clear.
             DevTest.PlayDefense(2, 5, true, Sandbox);

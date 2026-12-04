@@ -111,14 +111,14 @@ namespace CodingGame.Defense.Editor
         // wave with the code the lessons taught so far (LessonCodes) on every robot in stock; ends with the stage won.
         [MenuItem("Tools/Develop/Verify Stage 2 Lessons 2-1 to 2-7")]
         public static void RunStageTwo() => RunStage(2);
-        [MenuItem("Tools/Develop/Verify Stage 3 Lessons 3-1 to 3-7")]
+        [MenuItem("Tools/Develop/Verify Stage 3 Lessons 3-1 to 3-4")]
         public static void RunStageThree() => RunStage(3);
         // The same stage with every wave fought on the code of the wave before it (the lesson's steps are still taken, then
         // its answer is put aside): what ignoring a lesson costs, to hold against the taught run's CLEAR lines (balance).
         const string Naive = "CodingGame.BeginnerLessons.Naive";
         public static void RunStageTwoNaive() { RunStage(2); SessionState.SetBool(Naive, true); }
         public static void RunStageThreeNaive() { RunStage(3); SessionState.SetBool(Naive, true); }
-        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-8")]
+        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-5")]
         public static void RunStageFour() => RunStage(4);
         public static void RunStageFourNaive() { RunStage(4); SessionState.SetBool(Naive, true); }
         // One wave on the code before it, the waves before it as taught (NAIVE_AT=S-W, e.g. 3-5): a later lesson's cost
@@ -481,12 +481,12 @@ namespace CodingGame.Defense.Editor
                 Require(!editor.IsOpen, "닫기 did not close the editor at " + key);
                 return;
             }
-            // The team board's 편집 (4-5): the button itself, as the player presses it.
+            // The library's 편집 (4-3, 4-4): the button itself, as the player presses it.
             if (step.targetKeys.Contains(TutorialKeys.TeamBoard))
             {
-                Require(director.EditorBridge.TryGetArea(TutorialKeys.TeamBoard, out _), "The team board's 편집 is not offered at " + key);
+                Require(director.EditorBridge.TryGetArea(TutorialKeys.TeamBoard, out _), "The library's 편집 is not offered at " + key);
                 Field<Button>(UnityEngine.Object.FindFirstObjectByType<DefenseTeamBoardView>(), "edit").onClick.Invoke();
-                Require(editor.EditingBoard, "편집 did not open the team board at " + key);
+                Require(editor.EditingBoard, "편집 did not open the library at " + key);
                 return;
             }
             var robotButton = step.targetKeys.FirstOrDefault(k => k.StartsWith(TutorialKeys.RobotButtonPrefix, StringComparison.Ordinal));
@@ -671,9 +671,9 @@ namespace CodingGame.Defense.Editor
 
         // The battle with the code the lessons taught so far on every robot (LessonCodes.At, a shooter's by its place among
         // the shooters). A lesson that guided a shooter's code must have left its answer on that robot by itself: Unit 0 in
-        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 and 4-3, B 4-5, C 4-7).
+        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 to 4-3, C 4-4).
         static readonly System.Collections.Generic.Dictionary<string, int> ShooterLessons = new System.Collections.Generic.Dictionary<string, int> {
-            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-3"] = 0, ["3-5"] = 0, ["4-1"] = 0, ["4-3"] = 0, ["4-5"] = 1, ["4-7"] = 2 };
+            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-2"] = 0, ["3-3"] = 0, ["4-1"] = 0, ["4-2"] = 0, ["4-3"] = 0, ["4-4"] = 2 };
         static void StartWave(DefenseBattle battle)
         {
             var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);
@@ -693,12 +693,12 @@ namespace CodingGame.Defense.Editor
                 var taught = TutorialWatcher.Robot(sim, battle.Stage >= 3 ? TutorialKeys.NthOf(RobotRole.Ranged, nth) : 0);
                 Require(TutorialWatcher.Matches(taught?.Program, plan.For(RobotRole.Ranged, nth)), wave + "'s lesson did not leave its answer on the taught robot: " + taught?.Program?.Source);
             }
-            // 4-5 leaves the board and the tank's code as its lesson built them.
-            if (!naive && !Expert && wave == "4-5")
-                Require(sim.Board.Source.Trim() == plan.Board && TutorialWatcher.Matches(TutorialWatcher.Robot(sim, TutorialKeys.FirstOf(RobotRole.Tank))?.Program, plan.Tank),
-                    "4-5's lesson did not leave the team board or the tank as taught: " + sim.Board.Source);
+            // 4-3 and 4-4 leave the library as their lessons put it in.
+            if (!naive && !Expert && (wave == "4-3" || wave == "4-4"))
+                Require(DefenseTeamBoard.Text(sim.Board.Blocks).Trim() == plan.Board, wave + "'s lesson did not leave the library as taught: " + DefenseTeamBoard.Text(sim.Board.Blocks));
             if (battle.Stage == 2) { StandAt(battle, RobotRole.Melee, StageTwoMelee); StandAt(battle, RobotRole.Ranged, StageTwoRanged); }
-            if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
+            if (battle.Stage == 3) foreach (var (role, n, spot) in StageThree) StandAt(battle, role, spot, n);
+            if (plan.Board != null) sim.ApplyBoard(DefenseTeamBoard.Parse(plan.Board));
             // Each robot's function is robot_<its place on the map> (by Id, from 1), as the wave table shows it; renamed in that
             // order, a name is only ever held before by a robot later in the order, which is renamed after it.
             var robots = sim.Robots.OrderBy(r => r.Id).ToArray();
@@ -731,18 +731,22 @@ namespace CodingGame.Defense.Editor
 
         // Stage 2's first warrior and shooter stand inside the road's U-bend by the keyboard, the warrior above the shooter
         // (the user's spots, 2026-12-04); 2-1's lesson stands them by the road, the runner moves them before the battle.
+        // Stage 3's six robots (2026-12-04, BalanceCheck's placement search): where 3-1's break and 3-2's continue are felt.
+        static readonly (RobotRole, int, System.Numerics.Vector2)[] StageThree = {
+            (RobotRole.Ranged, 0, new System.Numerics.Vector2(-5.966f, -2.223f)), (RobotRole.Ranged, 1, new System.Numerics.Vector2(1.3f, 1.2f)), (RobotRole.Ranged, 2, new System.Numerics.Vector2(-4.3f, -2.5f)),
+            (RobotRole.Melee, 0, new System.Numerics.Vector2(5.9f, -1f)), (RobotRole.Melee, 1, new System.Numerics.Vector2(0.6f, -1.6f)), (RobotRole.Tank, 0, new System.Numerics.Vector2(-1.7f, -2.1f)) };
         static readonly System.Numerics.Vector2 StageTwoMelee = new System.Numerics.Vector2(-4.84f, 2.89f), StageTwoRanged = new System.Numerics.Vector2(-3.56f, -.29f);
-        static void StandAt(DefenseBattle battle, RobotRole role, System.Numerics.Vector2 spot)
+        static void StandAt(DefenseBattle battle, RobotRole role, System.Numerics.Vector2 spot, int nth = 0)
         {
-            var sim = battle.Simulation; var bot = sim.Robots.Where(r => r.Spec.role == role).OrderBy(r => r.Id).FirstOrDefault();
+            var sim = battle.Simulation; var bot = sim.Robots.Where(r => r.Spec.role == role).OrderBy(r => r.Id).Skip(nth).FirstOrDefault();
             if (bot == null || System.Numerics.Vector2.Distance(bot.Position, spot) < .01f) return;
             // The spot itself, else the nearest point it may stand on (rings .05 apart).
             var at = Enumerable.Range(0, 60).SelectMany(ring => Enumerable.Range(0, Math.Max(1, ring * 8)).Select(k =>
                     spot + ring * .05f * new System.Numerics.Vector2(Mathf.Cos(k * Mathf.PI * 2 / Math.Max(1, ring * 8)), Mathf.Sin(k * Mathf.PI * 2 / Math.Max(1, ring * 8)))))
                 .Cast<System.Numerics.Vector2?>().FirstOrDefault(p => sim.MoveError(bot.Id, p.Value) == null);
-            Require(at != null, "Stage 2's " + role + " robot has no spot near " + spot);
+            Require(at != null, "Stage " + battle.Stage + "'s " + role + " robot has no spot near " + spot);
             if (System.Numerics.Vector2.Distance(at.Value, spot) > .001f) Log("MOVE " + role + " " + spot + " refused, nearest " + at.Value);
-            Require(sim.MoveRobot(bot.Id, at.Value, out string error), "Stage 2's " + role + " robot did not move: " + error);
+            Require(sim.MoveRobot(bot.Id, at.Value, out string error), "Stage " + battle.Stage + "'s " + role + " robot did not move: " + error);
         }
 
         static void FreePlayFour(DefenseBattle battle)

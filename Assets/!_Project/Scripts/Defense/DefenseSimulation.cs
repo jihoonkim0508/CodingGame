@@ -313,8 +313,7 @@ namespace CodingGame.Defense
         {
             if (StartError() != null) return;
             Checkpoint = Capture(); accumulated = 0; Phase = BattlePhase.Running;
-            Board.Run(this); // the board's lines first: the robots' code finds jobs = [] already there
-            foreach (var bot in Robots) { bot.Job = 0; bot.Program?.Invoke(); }
+            foreach (var bot in Robots) bot.Program?.Invoke();
         }
         // The last wave start; a defeat can go back to it with Restore on a fresh simulation of the same stage and wave.
         public WaveCheckpoint Checkpoint { get; private set; }
@@ -477,6 +476,8 @@ namespace CodingGame.Defense
         // Recall opens with 1-2, whose start tells about it (1-1's warrior keeps its code through the first lesson).
         // Keep 1-1 locked, move too (2026-12-04, the user, after c50887e4 opened it: '스테 1에서 로봇 한마리 설치했는데 이동, 회수이 안 되는 게 맞대').
         public bool RecallUnlocked => !Setup.PlayerFlow || Setup.Stage != 1 || WaveIndex >= 1;
+        // The library opens with 4-2's clear (its reward), for 4-3's lesson; a library with functions on it stays open.
+        public bool LibraryUnlocked => !Setup.PlayerFlow || Options.unlockAll || !Board.IsEmpty || Setup.Stage > 4 || Setup.Stage == 4 && WaveIndex >= 2;
         public bool RemoveRobot(int id)
         {
             if (Setup.PlayerFlow && !CanPrepare || !RecallUnlocked) return false;

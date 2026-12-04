@@ -134,7 +134,7 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block);
             if (def) def.enabled = true;
         }
-        // The booth trailer's pictures: LessonCodes.Code43 built up in the real editor, a for or an if first with its slots empty and
+        // The booth trailer's pictures: LessonCodes.Code42 built up in the real editor, a for or an if first with its slots empty and
         // then each slot piece (step_01..16.png, one crop: the whole program's; alpha/ the blocks only; solo/new_NN.png the piece
         // just placed alone, solo/fin_SS.png statement SS alone in the finished program), the Python tab (python.png) and
         // blocks.json with each placement's statement, piece and pixel rects and each line's.
@@ -149,7 +149,7 @@ namespace CodingGame.Defense.Editor
         }
         static IEnumerator Booth()
         {
-            string code = LessonCodes.Code43; var lines = code.Split('\n');
+            string code = LessonCodes.Code42; var lines = code.Split('\n');
             DevTest.PlayDefense(2, 1, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, unlockAll = true, inventoryLimit = false });
             for (double end = EditorApplication.timeSinceStartup + 60; !DevTest.Ready && EditorApplication.timeSinceStartup < end;) yield return null;
             var battle = DevTest.Battle;

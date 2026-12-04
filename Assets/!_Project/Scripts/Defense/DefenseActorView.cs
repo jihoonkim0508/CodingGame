@@ -420,7 +420,7 @@ namespace CodingGame.Defense
         TMPro.TextMeshPro segmentCount; Transform openArrow, openRing; int shownCount = -1;
         // The Reflector (3-3): while reflecting, the 육각 거북봇 (ReflectorTurtleModel) curls up under its spiked shield (its
         // controller's Reflecting: Curl, Curled, then Uncurl back to the walk; the Shield bone grows the shield with the curl);
-        // a look without that shield (the 4-8 boss) shows the mirror shimmer round its model (SupportMonsterArt's ReflectShimmer).
+        // a look without that shield (the 4-5 boss) shows the mirror shimmer round its model (SupportMonsterArt's ReflectShimmer).
         // The seconds to its next flip over its bar.
         GameObject mirror; TMPro.TextMeshPro phaseTimer; int phaseKey = -1, reflectShown = -1; float timerUnit;
         SkinnedMeshRenderer shield; // off in the prefab, so the next-wave card's photo leaves it out

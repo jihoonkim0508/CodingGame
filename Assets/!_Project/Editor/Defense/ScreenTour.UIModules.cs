@@ -212,8 +212,8 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(4);
             yield return Pair("result_victory_1-5");
 
-            // 3-7 (stage 3's last) lost with one robot: the leak's red edges, then the defeat with its debrief and the retry buttons.
-            DevTest.PlayDefense(3, 7, true, Sandbox);
+            // 3-4 (stage 3's last) lost with one robot: the leak's red edges, then the defeat with its debrief and the retry buttons.
+            DevTest.PlayDefense(3, 4, true, Sandbox);
             yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
             yield return Seconds(.5);
             Deploy();
@@ -222,11 +222,11 @@ namespace CodingGame.Defense.Editor
             DevTest.Battle.StartBattle(); DevTest.Speed(4);
             int full = sim.BaseHealth;
             yield return Until(() => sim.BaseHealth < full, 60);
-            yield return Seconds(.12); yield return Shot("leak_3-7");
+            yield return Seconds(.12); yield return Shot("leak_3-4");
             DevTest.Speed(1);
             DevTest.RunWave();
             yield return Seconds(4);
-            yield return Pair("result_defeat_3-7");
+            yield return Pair("result_defeat_3-4");
 
             // The prototype's last stage won (4-3): the black cover over the result.
             DevTest.PlayDefense(DefenseBattle.PrototypeLastStage, 3, true, new DefenseTestOptions { tutorial = false, tutorialInput = false, baseDamage = false });

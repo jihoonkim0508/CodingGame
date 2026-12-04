@@ -42,7 +42,7 @@ static class GameDataCheck
                     Require(sim.RobotAvailable(RobotRole.Ranged) == (hint.Ranged?.Length ?? 0), $"Hint.md {stage}-{wave}: {sim.RobotAvailable(RobotRole.Ranged)} shooters in stock, {hint.Ranged?.Length ?? 0} with a hint");
                     // A robot whose taught code changes at this wave (its lesson; a free wave's given code) gets that code.
                     var last = wave > 1 ? LessonCodes.At(stage, wave - 1) : stage > 1 ? LessonCodes.At(stage - 1, LessonCodes.Waves(stage - 1)) : new LessonCodes.Plan();
-                    if (wave % 2 == 1 && wave < LessonCodes.Waves(stage))
+                    if (LessonCodes.Lesson(stage, wave))
                         Require((plan.Melee == last.Melee || hint.Melee == plan.Melee) && (plan.Tank == last.Tank || hint.Tank == plan.Tank) && (plan.Board == last.Board || hint.Board == plan.Board) &&
                             (hint.Ranged ?? new string[0]).Select((c, n) => plan.For(RobotRole.Ranged, n) == last.For(RobotRole.Ranged, n) || c == plan.For(RobotRole.Ranged, n)).All(same => same),
                             $"Hint.md {stage}-{wave}: the robot this lesson teaches is hinted the code the lesson teaches (LessonCodes)");
@@ -51,7 +51,7 @@ static class GameDataCheck
                 var used = new System.Collections.Generic.HashSet<BlockKind>();
                 // The team board's names, shared by every robot's code; each code reads back as the Python it was written as.
                 PythonTreeCompiler.Shared shared = null;
-                if (plan.Board != null) Require(PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(plan.Board), out shared) == plan.Board + "\n", $"{stage}-{wave}: the board's code does not read back");
+                if (plan.Board != null) Require(PythonTreeCompiler.CompileBoard(DefenseTeamBoard.Parse(plan.Board), out shared) != null && DefenseTeamBoard.Text(DefenseTeamBoard.Parse(plan.Board)).Trim() == plan.Board.Trim(), $"{stage}-{wave}: the board's code does not read back");
                 foreach (var (role, code) in (plan.Ranged ?? new string[0]).Distinct().Select(c => ((RobotRole?)RobotRole.Ranged, c))
                     .Concat(new (RobotRole?, string)[] { (RobotRole.Melee, plan.Melee), (RobotRole.Tank, plan.Tank), (null, plan.Board) }))
                 {
@@ -119,7 +119,7 @@ static class GameDataCheck
         string fixedAward = GameDataTables.FixTimes(award);
         Require(fixedAward == award.Replace("근접 로봇 x 2", "근접 로봇 × 2").Replace("값 X1", "값 ×1"), "x → × touches the count signs only: " + fixedAward);
         // Hint.md: a row's cells name the codes under `### name`; an unknown name and a code that does not parse are errors.
-        var hinted = GameDataTables.Parse(award, balance, 1.2f, "| S-W | 근접 로봇 | 원거리 로봇 A | 원거리 로봇 B | 탱커 로봇 | 팀 보드 |\n|:-:|:-:|:-:|:-:|:-:|:-:|\n| 1-1 | 베기 | 쏘기 | - | 없는 코드 | - |\n\n" +
+        var hinted = GameDataTables.Parse(award, balance, 1.2f, "| S-W | 근접 로봇 | 원거리 로봇 A | 원거리 로봇 B | 탱커 로봇 | 라이브러리 |\n|:-:|:-:|:-:|:-:|:-:|:-:|\n| 1-1 | 베기 | 쏘기 | - | 없는 코드 | - |\n\n" +
             "### 베기\n\n```python\nwhile True:\n    slash()\n```\n\n### 쏘기\n```python\nshoot(\n```\n");
         Require(hinted.Hints[(1, 1)].Melee == "while True:\n    slash()" && hinted.Hints[(1, 1)].Ranged.Length == 1 && hinted.Hints[(1, 1)].Tank == null && hinted.Hints[(1, 1)].Board == null &&
             hinted.Errors.Count(e => e.StartsWith("Hint.md")) == 2 && hinted.Errors.Any(e => e.Contains("없는 코드")) && hinted.Errors.Any(e => e.Contains("'쏘기'")), "hint rows and their errors: " + string.Join(" / ", hinted.Errors));

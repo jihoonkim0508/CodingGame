@@ -9,26 +9,12 @@ using CodingGame.BlockCoding;
 using CodingGame.Defense;
 using CodingGame.Defense.Editor;
 
-// The team (stage 4): lists and dicts in the interpreter, the team board's names shared by reference across robots,
-// get_robots()/r.role, e.weak_point() per enemy kind, and the two snippets the stage is built on, as blocks.
+// The team (stage 4): lists and dicts in the interpreter (each robot's own), get_robots()/r.role, e.weak_point() per enemy
+// kind, and the priority snippet, as blocks.
 static class TeamCheck
 {
     static int checks;
     static void Assert(bool ok, string name) { if (!ok) throw new Exception("TeamCheck: " + name); checks++; }
-    public const string Board = "jobs = []\n";
-    // 4-5's tank, looking out for healers on the road.
-    public const string Support = LessonCodes.Tank45 + "\n";
-    // As asked but for `shoot(get_nearest_enemy().weak_point())`: a member goes after a variable in the block editor
-    // (`name.` then the member), so the nearest enemy is named first.
-    public const string Ranged =
-        "while True:\n" +
-        "    if len(jobs) > 0:\n" +
-        "        target = jobs.pop(0)\n" +
-        "        while not target.is_dead():\n" +
-        "            shoot(target.weak_point())\n" +
-        "    else:\n" +
-        "        e = get_nearest_enemy()\n" +
-        "        shoot(e.weak_point())\n";
     public const string Priority =
         "priority = {Enemy.Healer: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n" +
         "best = get_nearest_enemy()\n" +
@@ -58,23 +44,18 @@ static class TeamCheck
 
     public static void Run()
     {
-        // As blocks: each snippet reads into blocks and compiles back to the same Python (robots against the board's names).
-        var shared = Shared(LessonCodes.Board45 + "\n"); // jobs and 4-5's seen
-        Assert(PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(Board), out _) == Board, "the board compiles to module-level Python");
-        Assert(PythonTreeCompiler.Compile("support", PythonTreeParser.Parse(Support), shared) == "def support():\n" + Python(Support), "the support snippet compiles back");
-        Assert(PythonTreeCompiler.Compile("ranged", PythonTreeParser.Parse(Ranged), shared) == "def ranged():\n" + Python(Ranged), "the ranged snippet compiles back");
+        // As blocks: the snippet reads into blocks and compiles back to the same Python.
         Assert(PythonTreeCompiler.Compile("ranged", PythonTreeParser.Parse(Priority)) == "def ranged():\n" + Python(Priority), "the priority snippet compiles back");
-        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse(Ranged))) is string missing && missing.Contains("jobs"), "without the board, jobs is not declared");
-        Assert(Fault(() => PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse("e = get_nearest_enemy()"), out _)) != null, "the board takes no robot values");
+        Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("x = jobs.pop(0)"))) is string missing && missing.Contains("jobs"), "a list not made first is not declared");
+        Assert(Fault(() => PythonTreeCompiler.CompileBoard(PythonTreeParser.ParseLibrary("jobs = []"), out _)) != null, "the library takes def functions only");
         Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("x = 3\nx.append(1)"))) != null, "append() needs a list");
         Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    shoot(r)"))) != null, "shoot() takes no robot");
         Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.role == Robot.Tank:\n        break")).Contains("if r.role == Robot.Tank:"), "r.role and Robot.Tank");
         Assert(PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("d = {Enemy.Tank: 1}")) .Contains("d = {Enemy.Tank: 1}"), "a dict with one pair: the empty pairs are left out");
 
-        Lists(); Dicts(); SharedBoard(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet(); Wave45();
-        Console.WriteLine($"Team checks passed: {checks} ({wave45})");
+        Lists(); Dicts(); Apart(); Unguarded(); WeakPoints(); Robots(); PrioritySnippet();
+        Console.WriteLine($"Team checks passed: {checks}");
     }
-    static PythonTreeCompiler.Shared Shared(string board) { PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse(board), out var shared); return shared; }
 
     // A list: append keeps order, pop(0) takes the first (FIFO), len counts, in/not in look, for walks a copy, an empty pop faults.
     static void Lists()
@@ -84,8 +65,6 @@ static class TeamCheck
             "q = []\nfor e in get_enemies():\n    q.append(e)\nn = len(q)\nfirst = q.pop(0)\nm = len(q)\nfor e in q:\n    shoot(e)\nwhile True:\n    x = q.pop(0)\n");
         sim.Start(); Seconds(sim, 4); // two shots, each returning after its 1.6 s cooldown
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("IndexError"), "pop(0) on an empty list faults (IndexError): " + bot.Program.Fault);
-        var front = sim.Enemies.OrderBy(e => sim.RemainingPath(e)).ThenBy(e => e.Id).ToList();
-        Assert(bot.Job == front[2].Id, "the last pop(0) took the third enemy (FIFO), the robot's job is it");
         // The same, read step by step through a second robot that only reads.
         var check = Make(Group(EnemyType.Normal, 3, interval: .001f)); var reader = Robot(check, RobotRole.Ranged, new Vector2(0, 3),
             "q = []\nfor e in get_enemies():\n    q.append(e)\nfirst = q.pop(0)\nif len(q) == 2 and first not in q:\n    if q.pop(0) in get_enemies():\n        shoot(first)\n");
@@ -102,56 +81,23 @@ static class TeamCheck
         Assert(healer.Health < 1000, "d[k] reads the value for the key");
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("KeyError"), "a key the dict lacks faults (KeyError): " + bot.Program.Fault);
     }
-    // One object: the board's jobs is the same list in every robot (reference semantics), and it is new every wave.
-    static void SharedBoard()
+    // A robot's own list is its own: two robots with `mine = []` do not share.
+    static void Apart()
     {
-        var sim = Make(Group(EnemyType.Healer, 2, interval: .001f), Group(EnemyType.Normal, 2, delay: .1f));
-        sim.ApplyBoard(PythonTreeParser.Parse(Board));
-        var scout = Robot(sim, RobotRole.Melee, new Vector2(-3, 3), "for e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\nfor e in get_enemies():\n    if e.type == Enemy.Healer and e not in jobs:\n        jobs.append(e)\n");
-        var taker = Robot(sim, RobotRole.Ranged, new Vector2(3, 3), "wait(1)\nif len(jobs) == 2:\n    target = jobs.pop(0)\n    shoot(target)\n");
-        sim.Start(); Seconds(sim, .5);
-        var jobs = sim.Board.Variables["jobs"].Items;
-        Assert(jobs.Count == 2 && jobs.All(v => sim.Enemies.Single(e => e.Id == v.Enemy).Spec.type == EnemyType.Healer), "the scout's appends are in the board's list, no healer twice (not in)");
-        Seconds(sim, 1);
-        Assert(jobs.Count == 1 && taker.Executions == 1 && taker.Job != 0 && sim.Board.Notes.Count(n => n.Kind == "pop" && n.Robot == taker.Id) == 1,
-            "the other robot saw 2, popped one: the scout's list lost it too (one object)");
-        Assert(sim.Board.Notes.Count(n => n.Kind == "append" && n.Robot == scout.Id) == 2 && sim.Board.NameOf(sim.Board.Notes[0].List) == "jobs" &&
-            sim.Board.NoteCount == 3 && sim.Board.Notes.Count == 3, "notes name the board's list, all three of the wave kept");
-        Assert(sim.Board.IndexOf(jobs[0].Enemy, out var list) == 0 && list == "jobs", "the reticle's number: place in the list");
-        // A robot's own name is its own: two robots with `mine = []` do not share.
         var apart = Make(Group(EnemyType.Normal, 1));
         var a = Robot(apart, RobotRole.Ranged, new Vector2(-3, 3), "mine = []\nmine.append(1)\nmine.append(2)\nwait(5)\n");
         var b = Robot(apart, RobotRole.Ranged, new Vector2(3, 3), "mine = []\nmine.append(1)\nwait(1)\nif len(mine) == 1:\n    shoot(get_nearest_enemy())\n");
         apart.Start(); Seconds(apart, 2);
-        Assert(b.Executions == 1, "names not on the board stay each robot's own");
-        // A board name the robot assigns is the board's: one robot's `jobs = [...]` is what the other reads.
-        var swap = Make(Group(EnemyType.Normal, 1)); swap.ApplyBoard(PythonTreeParser.Parse("jobs = []\nlimit = 3\n"));
-        Robot(swap, RobotRole.Ranged, new Vector2(-3, 3), "limit = 1\n");
-        var r2 = Robot(swap, RobotRole.Ranged, new Vector2(3, 3), "wait(.5)\nif limit == 1:\n    shoot(get_nearest_enemy())\n");
-        swap.Start(); Seconds(swap, 1);
-        Assert(r2.Executions == 1, "assigning a board name writes the board's");
+        Assert(b.Executions == 1, "a robot's names stay its own");
     }
-    // 4-1 without `if e not in jobs:` in a loop that never waits: the append faults at the list's limit with a lesson, so the
-    // list stops growing instead of ~20 a tick for ever. The board's notes keep only the newest NoteLimit, also when a loop
-    // appends and pops for ever (the list stays short, the operations do not stop).
+    // A loop that appends without `if e not in seen:` and never waits: the append faults at the list's limit with a lesson,
+    // so the list stops growing instead of ~20 a tick for ever.
     static void Unguarded()
     {
         var sim = Make(Group(EnemyType.Normal, 1));
-        sim.ApplyBoard(PythonTreeParser.Parse(Board));
-        var bot = Robot(sim, RobotRole.Melee, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n");
+        var bot = Robot(sim, RobotRole.Melee, new Vector2(0, 3), "seen = []\nwhile True:\n    e = get_nearest_enemy()\n    seen.append(e)\n");
         sim.Start(); Seconds(sim, 1);
-        Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("if e not in jobs:"), "an unguarded append loop faults within 1 s, pointing to the guard: " + bot.Program.Fault);
-        Assert(sim.Board.Variables["jobs"].Items.Count == DefenseProgram.MaxListItems && sim.Board.NoteCount == DefenseProgram.MaxListItems && sim.Board.Notes.Count == DefenseTeamBoard.NoteLimit,
-            $"the board stays bounded: jobs {sim.Board.Variables["jobs"].Items.Count}, notes {sim.Board.Notes.Count} of {sim.Board.NoteCount}");
-
-        var spin = Make(Group(EnemyType.Normal, 1));
-        spin.ApplyBoard(PythonTreeParser.Parse(Board));
-        var spinner = Robot(spin, RobotRole.Melee, new Vector2(0, 3), "while True:\n    e = get_nearest_enemy()\n    jobs.append(e)\n    x = jobs.pop(0)\n");
-        spin.Start(); Seconds(spin, 3);
-        var last = spin.Board.Notes[spin.Board.Notes.Count - 1];
-        Assert(spinner.Program.Fault == null && spin.Board.NoteCount > 1000 && spin.Board.Notes.Count == DefenseTeamBoard.NoteLimit &&
-            spin.Time - last.Time <= DefenseSimulation.TickDuration + 1e-9 && spin.Board.Variables["jobs"].Items.Count <= 1,
-            $"an append-pop loop for 3 s: notes {spin.Board.Notes.Count} kept of {spin.Board.NoteCount}, the newest at {last.Time:0.00} s of {spin.Time:0.00}");
+        Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("if e not in seen:"), "an unguarded append loop faults within 1 s, pointing to the guard: " + bot.Program.Fault);
     }
     // e.weak_point(): queue front, stack top, a tree's leftmost living leaf, any other enemy itself.
     static void WeakPoints()
@@ -209,40 +155,8 @@ static class TeamCheck
         sim.Start(); Seconds(sim, 1.8); // the run ends as the shot's 1.6 s cooldown does
         var healer = sim.Enemies.Single(e => e.Spec.type == EnemyType.Healer); var normal = sim.Enemies.Single(e => e.Spec.type == EnemyType.Normal);
         Assert(bot.Program.Fault == null && healer.Health < 1000 && normal.Health == 1000 && bot.Program.CompletedRuns == 1, "priority[e.type] min-search shoots the healer once");
-        // With the dict on the team board and the search in while True, it keeps to the rule.
-        var team = Make(Group(EnemyType.Normal, 2, interval: .001f), Group(EnemyType.Fast, 1));
-        team.ApplyBoard(PythonTreeParser.Parse("priority = {Enemy.Healer: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n"));
-        Robot(team, RobotRole.Ranged, new Vector2(0, 3), "while True:\n" + Python(Priority.Substring(Priority.IndexOf('\n') + 1)));
-        team.Start(); Seconds(team, 1);
-        Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Fast).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
     }
 
-    // 4-5's codes on the team board: the tank (looking out) writes each healer into jobs once (seen), the second shooter (B)
-    // pops each once and shoots it until it falls, A and C (4-3's code and 3-5's search) take the rest (the outcome on the
-    // real field is BalanceCheck's). jobs' appends are the tank's, its pops B's, and both count the healers, one each.
-    static string wave45;
-    static void Wave45()
-    {
-        const int healers = 2;
-        var sim = Make(Group(EnemyType.Healer, healers, health: 30, speed: .3f, interval: 2), Group(EnemyType.Normal, 3, health: 30, speed: .3f, delay: .5f));
-        sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
-        var spec = new RobotSpec { role = RobotRole.Ranged, range = 7, damage = 7, interval = 1.6f, projectileSpeed = 1000 };
-        // The shooters A, B, C on 4-5's plan (4-3's code, the jobs, 3-5's search), along the road.
-        // The tank stands on the road (its whole body inside it), as the placement rule wants.
-        var plan = LessonCodes.At(4, 5);
-        var b = new[] { -6f, 2f, 10f }.Select((x, n) => Robot(sim, RobotRole.Ranged, new Vector2(x, 3), plan.For(RobotRole.Ranged, n), spec)).ToArray()[1];
-        Assert(b.Program.Source.Contains("jobs.pop(0)"), "B runs the jobs code");
-        var tank = Robot(sim, RobotRole.Tank, new Vector2(-12, 0), LessonCodes.Tank45, new RobotSpec { role = RobotRole.Tank, range = 2.6f, damage = 2, interval = 2.5f, blockRadius = .5f });
-        sim.Start();
-        for (int i = 0; i < 60 * 120 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
-        Assert(sim.Robots.All(r => r.Program.Fault == null), "the codes run: " + string.Join(" ", sim.Robots.Select(r => r.Program.Fault)));
-        var jobs = sim.Board.Notes.Where(n => sim.Board.NameOf(n.List) == "jobs").ToList();
-        int appends = jobs.Count(n => n.Kind == "append"), pops = jobs.Count(n => n.Kind == "pop");
-        Assert(jobs.Where(n => n.Kind == "append").All(n => n.Robot == tank.Id) && jobs.Where(n => n.Kind == "pop").All(n => n.Robot == b.Id), "the tank appends to jobs, B pops");
-        Assert(appends == healers && pops == healers, $"each healer queued once and popped once: {appends} appends, {pops} pops, {healers} healers");
-        Assert(sim.Phase == BattlePhase.Victory && sim.Leaks == 0, "the three shooters and the tank hold this small wave: " + sim.Phase + " leaks " + sim.Leaks);
-        wave45 = $"4-5 codes: {appends} appends to jobs by the tank, {pops} pops by B, {healers} healers";
-    }
     // An asset's `stats:` block (Assets/!_Project/Defense/Data/<name>.asset) into the spec's fields of the same names.
     static T Stats<T>(string root, string asset) where T : new()
     {

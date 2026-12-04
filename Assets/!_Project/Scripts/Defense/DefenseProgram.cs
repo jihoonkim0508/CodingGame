@@ -102,7 +102,7 @@ namespace CodingGame.Defense
         }
         public const int InstructionBudget = 64;
         // How long a list may get: an append does not end the tick, so a loop that appends without `if e not in jobs:` would
-        // grow it (and the team board's notes and cards) by ~20 items a tick until memory ran out. No lesson needs more than
+        // grow it by ~20 items a tick until memory ran out. No lesson needs more than
         // the enemies on the road.
         public const int MaxListItems = 100;
 
@@ -196,12 +196,6 @@ namespace CodingGame.Defense
             }
         }
         static IEnumerable<CodeBlock> Flatten(IEnumerable<CodeBlock> list) => list.Where(b => b != null).SelectMany(b => new[] { b }.Concat(Flatten(b.Arguments)).Concat(Flatten(b.Body)));
-        // The team board's lines, once at a wave's start, into its variables (DefenseTeamBoard.Run): values that need no robot.
-        internal static void RunBoard(IReadOnlyList<CodeBlock> lines, DefenseSimulation sim, Dictionary<string, Val> into)
-        {
-            var board = new DefenseProgram("team_board", lines);
-            foreach (var line in board.blocks) into[board.Identifier(line)] = board.Value(line.Arguments[0], sim, null);
-        }
         internal static CodeBlock Clone(CodeBlock b) => b == null ? null : new CodeBlock(b.Kind, b.Value, b.Arguments.Select(Clone).ToArray()) { Body = b.Body.Select(Clone).ToList() };
         int Emit(Op op, CodeBlock block = null, int jump = 0, int loop = 0)
         { code.Add(new Instruction { Op = op, Block = block, Jump = jump, Loop = loop }); return code.Count - 1; }
@@ -316,7 +310,7 @@ namespace CodingGame.Defense
                                 var item = Value(block.Arguments[1], sim, robot);
                                 if (item.Kind == ValueKind.List || item.Kind == ValueKind.Dict) throw new FormatException("리스트 안에 리스트나 사전은 넣을 수 없어요.");
                                 if (items.Count >= MaxListItems) throw new FormatException(Receiver(block) + "에는 " + MaxListItems + "개까지만 넣을 수 있어요. 같은 적을 계속 다시 넣고 있지 않나요? 넣기 전에 if e not in " + Receiver(block) + ":으로 확인하세요.");
-                                items.Add(item); sim.Board.Record("append", items, item, robot.Id, sim.Time);
+                                items.Add(item);
                                 pc++; break;
                             }
                             if (block.Kind == BlockKind.Wait)
@@ -365,13 +359,10 @@ namespace CodingGame.Defense
                 default: throw new FormatException("지원하지 않는 전투 명령입니다: " + kind);
             }
         }
-        // A name the team board declares is the board's, for every robot (read and written there); any other is this call's own.
-        void Assign(DefenseSimulation sim, string name, Val value)
-        {
-            if (sim.Board.Variables.ContainsKey(name)) sim.Board.Variables[name] = value; else variables[name] = value;
-        }
-        bool Declared(DefenseSimulation sim, string name) => sim.Board.Variables.ContainsKey(name) || variables.ContainsKey(name);
-        static List<Val> ItemsOf(Val value) => value.Items ?? throw new FormatException("리스트가 필요해요. 예: jobs = [] 다음에 jobs.append(e)");
+        // Every name is this call's own (Python's locals).
+        void Assign(DefenseSimulation sim, string name, Val value) => variables[name] = value;
+        bool Declared(DefenseSimulation sim, string name) => variables.ContainsKey(name);
+        static List<Val> ItemsOf(Val value) => value.Items ?? throw new FormatException("리스트가 필요해요. 예: targets = [] 다음에 targets.append(e)");
         string Identifier(CodeBlock block)
         {
             if (!names.TryGetValue(block, out var name)) names[block] = name = PythonTreeCompiler.NormalizeIdentifier(block.Value);
@@ -420,7 +411,7 @@ namespace CodingGame.Defense
                 case BlockKind.Reflecting: return Val.Of(Active(sim, EnemyId(Arg(0)))?.Reflecting ?? false);
                 case BlockKind.MyPos: return Val.Of(robot.Position);
                 case BlockKind.Variable:
-                    if (!sim.Board.Variables.TryGetValue(Identifier(block), out var variable) && !variables.TryGetValue(Identifier(block), out variable))
+                    if (!variables.TryGetValue(Identifier(block), out var variable))
                         throw new FormatException("선언되지 않은 변수입니다: " + Identifier(block));
                     return variable;
                 case BlockKind.EmptyList: return Val.ListOf(new List<Val>());
@@ -442,8 +433,6 @@ namespace CodingGame.Defense
                     var source = Arg(0); var items = ItemsOf(source);
                     if (items.Count == 0) throw new FormatException("빈 리스트에서는 pop(0)을 할 수 없어요 (IndexError). 먼저 if len(" + Receiver(block) + ") > 0:으로 확인하세요.");
                     var item = items[0]; items.RemoveAt(0);
-                    sim.Board.Record("pop", items, item, robot?.Id ?? 0, sim.Time);
-                    if (robot != null && item.Kind == ValueKind.Enemy) robot.Job = item.Enemy; // the board draws its line to it
                     return item;
                 }
                 case BlockKind.Len:

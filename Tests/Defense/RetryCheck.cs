@@ -61,7 +61,7 @@ static class RetryCheck
         BattleSetup Free() { var s = Setup(); s.PlayerFlow = false; return s; }
         var sim = new DefenseSimulation(Free());
         var caller = sim.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-4, 3), out _);
-        sim.ApplyBoard(PythonTreeParser.Parse("def library():\n\ndef helper():\n    slash()\n"));
+        sim.ApplyBoard(DefenseTeamBoard.Parse("def helper():\n    slash()\n"));
         sim.ApplyProgram(caller.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    helper()\n", out _));
         sim.Start();
         var kept = new DefenseSimulation(Free());
@@ -69,7 +69,7 @@ static class RetryCheck
         Assert(kept.Board.Functions.ContainsKey("helper") && kept.Robots.Single().Program?.Source == caller.Program.Source, "the library and its caller come back on retry");
         sim = new DefenseSimulation(Free());
         caller = sim.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-4, 3), out _);
-        sim.ApplyBoard(PythonTreeParser.Parse("def library():\n\ndef helper():\n    slash()\n"));
+        sim.ApplyBoard(DefenseTeamBoard.Parse("def helper():\n    slash()\n"));
         sim.ApplyProgram(caller.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    helper()\n", out _));
         sim.ApplyBoard(Array.Empty<CodeBlock>());
         sim.Start();
@@ -110,7 +110,7 @@ static class RetryCheck
             foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
                 while (sim.RobotAvailable(role) > 0 && PlaceOne(sim, role)) { }
             var plan = CodingGame.Defense.Editor.LessonCodes.At(stage, wave + 1);
-            if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
+            if (plan.Board != null) sim.ApplyBoard(DefenseTeamBoard.Parse(plan.Board));
             foreach (var bot in sim.Robots.ToArray())
                 if (plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id)) is string code)
                     sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code));

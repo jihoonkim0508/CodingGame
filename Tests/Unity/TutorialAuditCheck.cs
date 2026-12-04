@@ -216,7 +216,7 @@ public static class TutorialAuditCheck
             battle.SelectRobot(teacher.Id); battle.DevelopSelected();
             yield return null;
             int owned = sim.Owned(BlockKind.Break), spare = sim.Available(BlockKind.Break);
-            editor.PrepareExample("3-3");
+            editor.PrepareExample("3-2");
             runs.Add($"owned +{sim.Owned(BlockKind.Break) - owned} free {sim.Available(BlockKind.Break) - spare:+0;-0;0}");
         }
         Check(Prep, runs[0] == runs[1], "3-3's preparation with the second shooter on 3-2's code: " + runs[0] + "; with it emptied: " + runs[1]);

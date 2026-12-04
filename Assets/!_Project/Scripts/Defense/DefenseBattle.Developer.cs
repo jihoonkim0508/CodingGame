@@ -148,7 +148,7 @@ namespace CodingGame.Defense
             if (row == null) return $"캐시 표에 {s}-{(ready ? w : w - 1)} 없음";
             var sim = Simulation; var problems = new List<string>();
             if (!string.IsNullOrWhiteSpace(row.board))
-                try { sim.ApplyBoard(CodingGame.BlockCoding.PythonTreeParser.Parse(row.board)); }
+                try { sim.ApplyBoard(DefenseTeamBoard.Parse(row.board)); }
                 catch (FormatException error) { problems.Add("라이브러리: " + error.Message); }
             foreach (var r in row.robots ?? Array.Empty<WaveRobot>())
             {

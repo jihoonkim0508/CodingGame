@@ -162,7 +162,7 @@ namespace CodingGame.Defense.Editor
             foreach (Match m in Regex.Matches(text.Replace("\r\n", "\n"), @"^###[ \t]+(.+?)[ \t]*\n+```[^\n]*\n(.*?)\n```", RegexOptions.Multiline | RegexOptions.Singleline))
             {
                 string name = m.Groups[1].Value, code = m.Groups[2].Value.TrimEnd();
-                try { PythonTreeParser.Parse(code); } catch (Exception error) { Errors.Add($"Hint.md 코드 '{name}': {error.Message}"); }
+                try { if (code.StartsWith("def ")) DefenseTeamBoard.Parse(code); else PythonTreeParser.Parse(code); } catch (Exception error) { Errors.Add($"Hint.md 코드 '{name}': {error.Message}"); }
                 if (!codes.TryAdd(name, code)) Errors.Add($"Hint.md 코드 '{name}'이 두 번");
             }
             foreach (var t in Tables(text))
@@ -181,7 +181,7 @@ namespace CodingGame.Defense.Editor
                     }
                     var ranged = new[] { "원거리 로봇 A", "원거리 로봇 B", "원거리 로봇 C" }.Select(Code).TakeWhile(c => c != null).ToArray();
                     if (Hints.ContainsKey((stage, wave))) Errors.Add($"Hint.md {line}줄: {stage}-{wave} 줄이 두 번");
-                    Hints[(stage, wave)] = new LessonCodes.Plan { Melee = Code("근접 로봇"), Tank = Code("탱커 로봇"), Board = Code("팀 보드"), Ranged = ranged.Length > 0 ? ranged : null };
+                    Hints[(stage, wave)] = new LessonCodes.Plan { Melee = Code("근접 로봇"), Tank = Code("탱커 로봇"), Board = Code("라이브러리"), Ranged = ranged.Length > 0 ? ranged : null };
                 }
             }
         }

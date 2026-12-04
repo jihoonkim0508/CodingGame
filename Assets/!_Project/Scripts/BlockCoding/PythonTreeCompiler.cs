@@ -33,12 +33,9 @@ namespace CodingGame.BlockCoding
             List = 128, Dict = 256, Robot = 512, RobotList = 1024, RobotRole = 2048, Any = 4096 }
         const ValueType Numeric = ValueType.Integer | ValueType.Float;
         const ValueType Lists = ValueType.List | ValueType.EnemyList | ValueType.RobotList;
-        // The library's names (CompileBoard; the team board, which the player sees as 라이브러리): its variables and their types,
-        // which a robot's code reads and writes, and its functions, which any robot's code calls (the body runs as the caller).
+        // The function names around a code (CompileBoard gives the library's; DefenseSimulation.SharedFor adds the robots').
         public sealed class Shared
         {
-            internal readonly Dictionary<string, ValueType> Types = new Dictionary<string, ValueType>();
-            public IReadOnlyCollection<string> Names => Types.Keys;
             // Functions: the library's (2026-12-04). Private: the other robots' def cards, which only their own robot calls (two
             // robots may each have one of a name). Mains: the other robots' own functions (robot_1 ...), one name each.
             internal readonly HashSet<string> Functions = new HashSet<string>(), Private = new HashSet<string>(), Mains = new HashSet<string>();
@@ -50,7 +47,7 @@ namespace CodingGame.BlockCoding
             public static Shared With(Shared board, IEnumerable<string> others, IEnumerable<string> mains)
             {
                 var shared = new Shared();
-                if (board != null) { foreach (var type in board.Types) shared.Types[type.Key] = type.Value; shared.Functions.UnionWith(board.Functions); }
+                if (board != null) shared.Functions.UnionWith(board.Functions);
                 shared.Private.UnionWith(others); shared.Mains.UnionWith(mains);
                 return shared;
             }
@@ -140,10 +137,10 @@ namespace CodingGame.BlockCoding
             slot == BlockSlotKind.Condition && (kind == BlockKind.Left || kind == BlockKind.Right);
         // What the editor offers after `name.`: an enemy's members, a robot's (hp, role), a list's (pop(0)); a list's item any.
         public enum Sort { None, Enemy, Robot, List, Any }
-        // Each name's sort as the code assigns it, in order (a name given two sorts keeps the last); the board's names first.
+        // Each name's sort as the code assigns it, in order (a name given two sorts keeps the last).
         public static Dictionary<string, Sort> Sorts(IEnumerable<CodeBlock> blocks, Shared shared = null)
         {
-            var types = shared == null ? new Dictionary<string, ValueType>() : new Dictionary<string, ValueType>(shared.Types);
+            var types = new Dictionary<string, ValueType>();
             foreach (var b in All(blocks))
             {
                 string name; ValueType type;
@@ -190,7 +187,7 @@ namespace CodingGame.BlockCoding
             ValidateTree(blocks, new HashSet<CodeBlock>());
             string own = NormalizeIdentifier(functionName);
             // The player's functions: the top-level def blocks, written after the robot's own function. Each has its own names
-            // (Python's locals; the team board's are everyone's), so a call neither gives nor takes a variable.
+            // (Python's locals), so a call neither gives nor takes a variable.
             // No function takes a command's name (shoot, len, range), the library's or another robot's own function's; a def card
             // may share a name with another robot's def card (each is private to its robot).
             if (PythonTreeParser.Known(own) || shared != null && shared.Taken(own)) throw new NameTakenError(own, null, shared);
@@ -215,20 +212,15 @@ namespace CodingGame.BlockCoding
             void Function(string name, IReadOnlyList<CodeBlock> body)
             {
                 source.Append(source.Length > 0 ? "\n" : "").Append("def ").Append(name).Append("():\n");
-                // No implicit names: every variable, including the enemy target, has to be declared first (here or on the team board).
-                EmitSuite(body, source, 1, 0, shared == null ? new Dictionary<string, ValueType>() : new Dictionary<string, ValueType>(shared.Types), functions);
+                // No implicit names: every variable, including the enemy target, has to be declared first.
+                EmitSuite(body, source, 1, 0, new Dictionary<string, ValueType>(), functions);
             }
             Function(own, blocks.Where(b => b.Kind != BlockKind.Def).ToList());
             foreach (var def in defs) Function(def.Value, def.Body);
             return source.ToString();
         }
-        // The library (DefenseTeamBoard): def cards every robot's code calls, and `name = value` lines whose values need no robot
-        // ([], a dict, numbers, kinds), run once at each wave's start. Its Python is module level, so every robot's function reads
-        // and writes the same objects. robots: the robots' function names (SharedFor(BoardId): Private and Mains), which no
-        // library function may take; null skips that check.
-        public const string LibraryFunction = "library"; // the editor's fixed def row over the library's lines
-        static readonly HashSet<BlockKind> BoardValues = new HashSet<BlockKind> { BlockKind.EmptyList, BlockKind.DictLiteral, BlockKind.Number,
-            BlockKind.EnemyTypeName, BlockKind.RobotRoleName, BlockKind.True, BlockKind.False, BlockKind.Arithmetic, BlockKind.Variable };
+        // The library (DefenseTeamBoard): def cards every robot's code calls (2026-12-04), nothing else. robots: the robots'
+        // function names (SharedFor(BoardId): Private and Mains), which no library function may take; null skips that check.
         public static string CompileBoard(IReadOnlyList<CodeBlock> blocks, out Shared shared, Shared robots = null)
         {
             if (blocks == null) throw new ArgumentNullException(nameof(blocks));
@@ -236,28 +228,21 @@ namespace CodingGame.BlockCoding
             shared = new Shared();
             var source = new StringBuilder();
             var defs = blocks.Where(b => b.Kind == BlockKind.Def).ToList();
+            foreach (var block in blocks.Where(b => b.Kind != BlockKind.Def))
+                throw new CodeError("라이브러리에는 def 함수만 만들 수 있어요. 이 줄을 함수 안에 넣어 주세요.", block);
             foreach (var def in defs)
                 try
                 {
                     string name = NormalizeIdentifier(def.Value);
-                    if (PythonTreeParser.Known(name) || name == LibraryFunction || !shared.Functions.Add(name) ||
+                    if (PythonTreeParser.Known(name) || !shared.Functions.Add(name) ||
                         robots != null && (robots.Private.Contains(name) || robots.Mains.Contains(name))) throw new NameTakenError(name, def, robots, true);
                 }
                 catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, def); }
-            foreach (var block in blocks.Where(b => b.Kind != BlockKind.Def))
-            {
-                if (block.Kind != BlockKind.DeclareVariable || All(block.Arguments).Any(b => !BoardValues.Contains(b.Kind)))
-                    throw new CodeError("라이브러리에는 def 함수와 `이름 = 값` 줄만 놓을 수 있어요. 값은 [], {Enemy.종류: 숫자}, 숫자처럼 로봇 없이 정해지는 것이에요.", block);
-                string name = NormalizeIdentifier(block.Value);
-                string value = Expression(block.Arguments[0], shared.Types);
-                shared.Types[name] = TypeOf(block.Arguments[0], shared.Types);
-                Append(source, 0, name + " = " + value);
-            }
-            // The functions after the lines, so a body reads every library name; they call each other, no robot's.
+            // Library functions call each other, no robot's.
             foreach (var def in defs)
             {
                 source.Append(source.Length > 0 ? "\n" : "").Append("def ").Append(NormalizeIdentifier(def.Value)).Append("():\n");
-                EmitSuite(def.Body, source, 1, 0, new Dictionary<string, ValueType>(shared.Types), shared.Functions);
+                EmitSuite(def.Body, source, 1, 0, new Dictionary<string, ValueType>(), shared.Functions);
             }
             return source.ToString();
         }
@@ -550,27 +535,27 @@ namespace CodingGame.BlockCoding
                     }
                     break;
                 case BlockKind.Append:
-                    Require(block.Arguments[0], variables, Lists, "append()는 리스트에 씁니다. 예: jobs.append(e)");
+                    Require(block.Arguments[0], variables, Lists, "append()는 리스트에 씁니다. 예: targets.append(e)");
                     Require(block.Arguments[1], variables, ValueType.Enemy | ValueType.Robot | Numeric | ValueType.EnemyType | ValueType.RobotRole | ValueType.Boolean,
                         "리스트에는 적, 로봇, 숫자를 넣을 수 있어요 (리스트 안에 리스트는 안 돼요).");
                     break;
                 case BlockKind.Pop:
-                    Require(block.Arguments[0], variables, Lists, "pop(0)은 리스트에서만 쓸 수 있어요. 예: target = jobs.pop(0)");
+                    Require(block.Arguments[0], variables, Lists, "pop(0)은 리스트에서만 쓸 수 있어요. 예: target = targets.pop(0)");
                     break;
                 case BlockKind.Len:
-                    Require(block.Arguments[0], variables, Lists | ValueType.Dict, "len()에는 리스트나 사전을 넣어 주세요. 예: len(jobs)");
+                    Require(block.Arguments[0], variables, Lists | ValueType.Dict, "len()에는 리스트나 사전을 넣어 주세요. 예: len(targets)");
                     break;
                 case BlockKind.In:
                     if (block.Value != "in" && block.Value != "not in") throw new FormatException("in 블록은 in 또는 not in이에요.");
-                    Require(block.Arguments[1], variables, Lists | ValueType.Dict, block.Value + "의 오른쪽에는 리스트나 사전을 넣어 주세요. 예: e not in jobs");
+                    Require(block.Arguments[1], variables, Lists | ValueType.Dict, block.Value + "의 오른쪽에는 리스트나 사전을 넣어 주세요. 예: e not in targets");
                     break;
                 case BlockKind.Not: case BlockKind.And: case BlockKind.Or: // their slots take only logic blocks (ValidateTree)
                     break;
                 case BlockKind.Index:
-                    Require(block.Arguments[0], variables, ValueType.Dict | Lists, "[ ]로는 사전의 값(priority[e.type])이나 리스트의 칸(jobs[0])을 꺼내요.");
+                    Require(block.Arguments[0], variables, ValueType.Dict | Lists, "[ ]로는 사전의 값(priority[e.type])이나 리스트의 칸(targets[0])을 꺼내요.");
                     if ((TypeOf(block.Arguments[0], variables) & ValueType.Dict) != 0)
                         Require(block.Arguments[1], variables, ValueType.EnemyType | ValueType.RobotRole | ValueType.Integer, "사전의 키는 Enemy.Healer 같은 종류나 정수예요. 예: priority[e.type]");
-                    else Require(block.Arguments[1], variables, ValueType.Integer, "리스트의 칸 번호는 정수예요. 예: jobs[0]");
+                    else Require(block.Arguments[1], variables, ValueType.Integer, "리스트의 칸 번호는 정수예요. 예: targets[0]");
                     break;
                 case BlockKind.Role:
                     Require(block.Arguments[0], variables, ValueType.Robot, "role은 로봇에서만 읽을 수 있어요. 예: for r in get_robots(): r.role");
@@ -717,6 +702,18 @@ namespace CodingGame.BlockCoding
             {
                 source.Append(source[source.Length - 1] == '\n' ? "\n" : "\n\n");
                 PrintSuite(new[] { def }, source, 0, lines);
+            }
+            return source.ToString();
+        }
+        // The library's Python tab (and the wave table's cell): its def cards one under another, no header of its own
+        // (PythonTreeParser.ParseLibrary reads it back).
+        public static string PrintLibrary(IReadOnlyList<CodeBlock> blocks, IDictionary<CodeBlock, int> lines = null)
+        {
+            var source = new StringBuilder();
+            foreach (var block in (blocks ?? Array.Empty<CodeBlock>()).Where(b => b != null))
+            {
+                if (source.Length > 0) source.Append(source[source.Length - 1] == '\n' ? "\n" : "\n\n");
+                PrintSuite(new[] { block }, source, 0, lines);
             }
             return source.ToString();
         }

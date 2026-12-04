@@ -16,11 +16,10 @@ static class FunctionCheck
         ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r, damage = 20, interval = .1f, range = 6 }).ToArray(),
         Routes = new[] { new Route(new[] { new Vector2(-10, 0), new Vector2(15, 0) }, 1) },
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = 10000, speed = .01f }, Count = 1, Interval = 1 } } } });
-    static RobotState Play(string code, int frames, string board = null)
+    static RobotState Play(string code, int frames)
     {
         var sim = Make();
         var robot = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 6, damage = 20, interval = .1f }, (int)RobotRole.Melee, new Vector2(-9, 2), out _);
-        if (board != null) sim.ApplyBoard(PythonTreeParser.Parse(board));
         sim.ApplyProgram(robot.Id, "robot_1", PythonTreeParser.Parse(code, out _));
         sim.Start();
         for (int i = 0; i < frames; i++) sim.Advance(1.0 / 60);
@@ -152,8 +151,7 @@ static class FunctionCheck
         Assert((robot.Program.Fault ?? "").Contains("RecursionError"), "indirect recursion stops too");
         robot = Play("def robot_1():\n    slash()\n    helper()\n" + Helper + "    robot_1()\n", 400);
         Assert((robot.Program.Fault ?? "").Contains("RecursionError") && robot.Executions > 1, "through the robot's own function too: " + robot.Executions + " " + robot.Program.Fault);
-        robot = Play("def robot_1():\n    helper()\n    wait(100)\n" + Helper + "    if n > 0:\n        n = n - 1\n        slash()\n        helper()\n", 120, "n = 3\n");
-        Assert(robot.Executions == 3 && robot.Program.Fault == null, "recursion that ends runs: " + robot.Executions + " " + robot.Program.Fault);
+        // (A recursion that ends by a counter needed the team board's shared variables, removed 2026-12-04: variables are local, defs take no arguments.)
         robot = Play("def robot_1():\n    helper()\n" + Helper + "    while True:\n        x = 1\n", 3);
         Assert(robot.Program.StepsLastTick == DefenseProgram.InstructionBudget && robot.Program.Fault == null && robot.Program.Running, "a callee's endless loop is bounded per tick");
 

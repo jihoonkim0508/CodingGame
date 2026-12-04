@@ -31,7 +31,7 @@ namespace CodingGame.Defense.Editor
         // 9668, 11600; after: 528, 2260, 1472, 840, 656. The battle keeps the simulation's own ticks (AllocCheck).
         static readonly Dictionary<string, long> Budget = new Dictionary<string, long>
         {
-            ["준비·로봇 선택·팀보드"] = 1024, ["코드 편집기 열림"] = 3072, ["전투 중"] = 2048, ["튜토리얼 1-1 B01"] = 1536, ["스테이지 맵"] = 1536,
+            ["준비·로봇 선택·라이브러리"] = 1024, ["코드 편집기 열림"] = 3072, ["전투 중"] = 2048, ["튜토리얼 1-1 B01"] = 1536, ["스테이지 맵"] = 1536,
         };
         static OptimizeCheck() { EditorApplication.update += Tick; }
 
@@ -123,10 +123,10 @@ namespace CodingGame.Defense.Editor
                 var battle = DevTest.Battle; var sim = battle.Simulation;
                 battle.EditorGrantAll();
                 DevTest.AutoDeploy();
-                sim.ApplyBoard(PythonTreeParser.Parse("jobs = []\ncount = 0\n").ToArray());
+                sim.ApplyBoard(DefenseTeamBoard.Parse("def helper():\n    shoot(get_nearest_enemy())\n"));
                 battle.SelectRobot(sim.Robots[0].Id);
                 Note($"4-3 준비 단계 · 로봇 {sim.Robots.Count}");
-                yield return Measure("준비·로봇 선택·팀보드");
+                yield return Measure("준비·로봇 선택·라이브러리");
 
                 // Robots placed and recalled leave no meshes behind (their health bars made one each). The first round makes what is shared.
                 int meshes = 0;

@@ -96,12 +96,12 @@ namespace CodingGame.BlockCoding
         static readonly Regex HeaderLine = new Regex(@"^def ([\p{L}\p{Nd}_]*)\(\):\n");
         public static bool IsNameChar(char c) => c == '_' || char.IsLetterOrDigit(c);
         // The name's span and where the body starts; false when the text has no header (a lesson's code a check typed in whole).
-        // nameLocked (the team board): the name is fixed too, its span the body's start.
+        // nameLocked (the library): its text has no header at all, only its def functions (PythonTreeCompiler.PrintLibrary).
         public static bool Header(string text, bool nameLocked, out int nameStart, out int nameEnd, out int bodyStart)
         {
-            var match = HeaderLine.Match(text ?? "");
+            var match = nameLocked ? Match.Empty : HeaderLine.Match(text ?? "");
             bodyStart = match.Length;
-            nameStart = nameLocked ? bodyStart : 4; nameEnd = nameLocked ? bodyStart : 4 + match.Groups[1].Length;
+            nameStart = 4; nameEnd = 4 + match.Groups[1].Length;
             return match.Success;
         }
         // Typing c at index: in the body anything, in the name its letters only, in "def" and "():" nothing.

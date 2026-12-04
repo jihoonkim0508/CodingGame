@@ -22,8 +22,8 @@ static class LibraryCheck
         if (code != null) sim.ApplyProgram(bot.Id, name, PythonTreeParser.Parse(code, out _));
         return bot;
     }
-    // The library's text as the editor's Python tab and the wave table hold it: its fixed def row, then the def cards.
-    static System.Collections.Generic.List<CodeBlock> Library(string text) => PythonTreeParser.Parse("def library():\n" + text);
+    // The library's text as the editor's Python tab and the wave table hold it: its def cards, no header.
+    static System.Collections.Generic.List<CodeBlock> Library(string text) => DefenseTeamBoard.Parse(text);
     static void Run(DefenseSimulation sim, int frames) { for (int i = 0; i < frames; i++) sim.Advance(1.0 / 60); }
     static string Error(Action action) { try { action(); return null; } catch (FormatException error) { return error.Message; } }
 
@@ -103,24 +103,20 @@ static class LibraryCheck
             ("\ndef mine():\n    slash()\n", "'mine'은 로봇 코드에 있는 함수 이름이에요. 라이브러리 함수는 다른 이름을 써 주세요."),
             ("\ndef robot_1():\n    slash()\n", "'robot_1'은 로봇 코드에 있는 함수 이름이에요. 라이브러리 함수는 다른 이름을 써 주세요."),
             ("\ndef shoot():\n    slash()\n", "'shoot'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요."),
-            ("\ndef cut():\n    slash()\n\ndef cut():\n    wait(1)\n", "'cut' 함수가 이미 있어요. 함수 이름을 바꿔 주세요."),
-            ("\ndef library():\n    slash()\n", "'library' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.") })
-        {
-            // A def card named library (the fixed row's name) cannot be typed; as a block card it can.
-            var blocks = text.StartsWith("\ndef library") ? new System.Collections.Generic.List<CodeBlock> { new CodeBlock(BlockKind.Def, "library") { Body = PythonTreeParser.Parse("slash()\n") } } : Library(text);
-            Assert(Clash(() => sim.ApplyBoard(blocks)) == message && sim.Board.Source == board, "a library clash: " + message);
-        }
+            ("\ndef cut():\n    slash()\n\ndef cut():\n    wait(1)\n", "'cut' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.") })
+            Assert(Clash(() => sim.ApplyBoard(Library(text))) == message && sim.Board.Source == board, "a library clash: " + message);
+        // Only def functions: a line outside one is refused.
+        string loose = Error(() => sim.ApplyBoard(Library("x = 3\n")));
+        Assert(loose != null && loose.Contains("def") && sim.Board.Source == board, "a library line outside a def is refused: " + loose + " | " + sim.Board.Source);
         Assert(PythonTreeCompiler.TakenBy("cut", sim.SharedFor(a.Id)) == PythonTreeCompiler.LibraryName("cut"), "the editor's Python tab says the library has it");
 
-        // The wave table's cell: lines alone as before, def cards under the fixed def row; both read back to the same library.
+        // The wave table's cell: the def cards alone, no header; it reads back to the same library.
         sim = Make();
-        sim.ApplyBoard(PythonTreeParser.Parse("jobs = []\n"));
-        Assert(DefenseTeamBoard.Text(sim.Board.Blocks) == "jobs = []\n", "a library of lines prints as before");
-        sim.ApplyBoard(Library("    jobs = []\n" + Cut));
+        sim.ApplyBoard(Library(Cut + "\ndef hit():\n    slash()\n"));
         string cell = DefenseTeamBoard.Text(sim.Board.Blocks);
-        var again = Make(); again.ApplyBoard(PythonTreeParser.Parse(cell));
-        Assert(cell.StartsWith("def library():\n    jobs = []\n") && again.Board.Source == sim.Board.Source && again.Board.Names.SequenceEqual(new[] { "jobs" }) &&
-            again.Board.Functions.ContainsKey("cut"), "the library's cell reads back:\n" + cell);
+        var again = Make(); again.ApplyBoard(DefenseTeamBoard.Parse(cell));
+        Assert(cell.StartsWith("def cut():\n") && cell.Contains("\n\ndef hit():\n") && again.Board.Source == sim.Board.Source &&
+            again.Board.Functions.Keys.SequenceEqual(new[] { "cut", "hit" }), "the library's cell reads back:\n" + cell);
         a = Bot(sim, -9, "robot_1", "def robot_1():\n    while True:\n        cut()\n");
         sim.Start();
         Assert(WaveSetup.From(sim.Checkpoint).board == cell, "the wave table row carries the library's functions");

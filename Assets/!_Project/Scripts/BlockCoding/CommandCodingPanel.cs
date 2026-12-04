@@ -336,8 +336,13 @@ namespace CodingGame.BlockCoding
             return chains;
         }
         public void ShowMessage(string text) => status.text = text;
-        // The library's def row reads library and cannot be renamed.
-        public void SetNameEditable(bool editable) { Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable; }
+        // The library's row is its title alone (라이브러리, fixed): no "def" or "():" around it, and its text has no header.
+        public void SetNameEditable(bool editable)
+        {
+            Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable;
+            if (titleBar) foreach (var word in titleBar.GetComponentsInChildren<TMP_Text>(true)) if (!word.transform.IsChildOf(functionName.transform)) word.gameObject.SetActive(editable);
+            RefreshFunctionNameSize();
+        }
         internal void FillNewLoop(CommandBlockView block)
         {
             // A new function card takes the first free name: func_1, func_2 ... (free of the names it may not take, Taken)
@@ -1092,7 +1097,8 @@ namespace CodingGame.BlockCoding
                 // The hidden blocks hold the commit, so the robot and the stock follow the code being typed.
                 if (program.LooseRoots().Any()) LoadSilently(History.commit);
                 // A rename in a block tab leaves the commit as it was: the kept text's def line takes the new name.
-                if (kept) ShowPython(System.Text.RegularExpressions.Regex.Replace(History.pythonRecord, @"^def\s+\w+", _ => "def " + functionName.text), History.pythonCaret);
+                if (kept && BoardMode) ShowPython(History.pythonRecord, History.pythonCaret);
+                else if (kept) ShowPython(System.Text.RegularExpressions.Regex.Replace(History.pythonRecord, @"^def\s+\w+", _ => "def " + functionName.text), History.pythonCaret);
                 else ShowCommitText();
                 Changed();
                 ReadPython(); // its underline and status line

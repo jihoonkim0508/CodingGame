@@ -85,11 +85,10 @@ namespace CodingGame.Defense.Editor
             int a = Place(RobotRole.Ranged, 0), b = Place(RobotRole.Ranged, 8);
             string A = "robot_" + a, B = "robot_" + b;
             string Calls(string own, string function = "helper") => "def " + own + "():\n    while True:\n        " + function + "()\n";
-            const string Helper = "def library():\n    \n\ndef helper():\n    e = get_nearest_enemy()\n    shoot(e)\n";
-
-            // The library: helper written once, under its fixed def row.
+            const string Helper = "def helper():\n    e = get_nearest_enemy()\n    shoot(e)\n";
+            // The library: helper written once (headless: the defs only).
             yield return OpenLibrary();
-            Require(panel.PythonText.StartsWith("def library():"), "the library opens under def library(): " + panel.PythonText);
+            Require(!panel.PythonText.Contains("def library"), "the library opens headless: " + panel.PythonText);
             yield return Type(Helper);
             Require(panel.IsApplied && sim.Board.Functions.ContainsKey("helper"), "the library has helper: " + Status + " | " + panel.PythonText);
             yield return Shot("2026-12-04_라이브러리 편집 - helper 함수");

@@ -18,32 +18,34 @@ namespace CodingGame.Defense.Editor
         public const string Code25 = "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n        shoot(enemy)";
         // 3-1: the way out of that loop for an enemy that left the range alive (the exit the loop's condition does not give).
         public const string Code31 = "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
-        // 3-3: a turn whose nearest enemy is no tank is skipped.
-        public const string Code33 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
-        // 3-4 (free): 3-3's kind check becomes a reflecting check inside the shooting loop, a break (a reflector can start
-        // shining mid-burst); the warrior skips a reflecting enemy.
-        public const string Code34 = "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n        if enemy.reflecting:\n            break\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
-        public const string Melee34 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
-        // 3-5: the same two checks over every enemy, front first: a search loop (continue skips one, break ends the search
+        // 3-2: a turn whose nearest enemy is no tank is skipped.
+        public const string Code32 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
+        // 3-3 (the reflector comes): the warrior skips a reflecting enemy.
+        public const string Melee33 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
+        // 3-3: the two checks (reflecting, out of range) over every enemy, front first: a search loop (continue skips one, break ends the search
         // once one is shot, and it starts again from the front).
-        public const string Code35 = "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(enemy)\n        break";
-        // Stage 4, data structures: one robot, one job. Shooter A (the first placed) the centipedes: 4-1 the search aimed at
-        // a queue's front, 4-3 a stack's top (copied to B and C until their own jobs come). Shooter B the team board's queue (4-5: the tank scouts each healer into jobs
-        // once, seen remembering who was reported; B takes the first job and shoots it until it falls). Shooter C the
-        // nearest enemy, 4-7 down a tree to a leaf first (the shield lesson left with the shielder, 2026-12-04).
+        public const string Code33 = "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(enemy)\n        break";
+        // Stage 4, data structures: 4-1 the search aimed at a queue's front, 4-2 a stack's top (on shooter A, copied to the
+        // others). 4-3 the library (2026-12-04): 4-2's search moves into one library function, shoot_centipede(), and every
+        // shooter calls it in one line. 4-4 the tree: shooter C goes down to a leaf (Tree44, built in its own code), and that
+        // code moves into the library as shoot_leaf(), which B and C call.
         public const string Code41 = "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
-        public const string Code43 = "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
-        public const string Board45 = "jobs = []\nseen = []";
-        public const string Tank45 = "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Healer:\n            continue\n        if enemy not in seen:\n            seen.append(enemy)\n            jobs.append(enemy)";
-        public const string Code45 = "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)";
-        const string Nearest = "while True:\n    target = get_nearest_enemy()\n";
-        public const string Code47 = Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)";
-        // Given without a lesson: block() to the melee robot and the tank (3-2).
+        public const string Code42 = "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
+        // The library's text (DefenseTeamBoard.Text): its def functions, a blank line between them.
+        const string Loop = "while True:\n";
+        public const string Library43 = "def shoot_centipede():\n" + "    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
+        public const string Code43 = Loop + "    shoot_centipede()";
+        const string Nearest = Loop + "    target = get_nearest_enemy()\n";
+        const string Descend = "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)";
+        public const string Tree44 = Nearest + Descend;
+        public const string Library44 = Library43 + "\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n" + Descend;
+        public const string Code44 = Loop + "    shoot_leaf()";
+        // Given without a lesson: block() to the melee robot and the tank (3-1's reward, told at 3-2).
         public const string CodeBlock = "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)";
 
         // What the robots of a player who followed the lessons run at a wave: the last taught code on each robot. Ranged: per
         // shooter by placement order (A, B, C; one entry for every shooter before Stage 4, a shooter past the list runs the
-        // last). Null: that kind of robot has no code yet (the tank before block(), 3-2).
+        // last). Null: that kind of robot has no code yet (the tank before block(), 3-2). Board: the library's text, if any.
         public sealed class Plan
         {
             public string[] Ranged; public string Melee, Tank, Board;
@@ -55,13 +57,16 @@ namespace CodingGame.Defense.Editor
             if (stage == 1) return new Plan { Melee = wave < 3 ? Code11 : Code13 };
             if (stage == 2) return new Plan { Ranged = new[] { wave < 5 ? Code21 : Code25 }, Melee = wave < 3 ? Code13 : Code23 };
             if (stage == 3) return new Plan {
-                Ranged = new[] { wave < 3 ? Code31 : wave == 3 ? Code33 : wave == 4 ? Code34 : Code35 },
-                Melee = wave < 4 ? Code23 : Melee34, Tank = wave < 2 ? null : CodeBlock };
+                Ranged = new[] { wave < 2 ? Code31 : wave == 2 ? Code32 : Code33 },
+                Melee = wave < 3 ? Code23 : Melee33, Tank = wave < 2 ? null : CodeBlock };
             return new Plan {
-                // 4-1..4-4 every shooter on the centipede code (the lessons tell the player to copy it), B leaves at 4-5, C at 4-7 (the tree).
-                Ranged = new[] { wave < 3 ? Code41 : Code43, wave < 3 ? Code41 : wave < 5 ? Code43 : Code45, wave < 3 ? Code41 : wave < 7 ? Code43 : Code47 },
-                Melee = Melee34, Tank = wave < 5 ? CodeBlock : Tank45, Board = wave < 5 ? null : Board45 };
+                // 4-1, 4-2 every shooter on the centipede code (the lessons tell the player to copy it); from 4-3 every shooter
+                // calls the library's shoot_centipede(), from 4-4 B and C its shoot_leaf().
+                Ranged = wave < 3 ? new[] { wave < 2 ? Code41 : Code42 } : wave == 3 ? new[] { Code43 } : new[] { Code43, Code44, Code44 },
+                Melee = Melee33, Tank = CodeBlock, Board = wave < 3 ? null : wave == 3 ? Library43 : Library44 };
         }
-        public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 || stage == 3 ? 7 : 8;
+        // Stages 3 and 4 have no free waves since 2026-12-04 (six robots, the cap, stand by then): every wave but the boss teaches.
+        public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 ? 7 : stage == 3 ? 4 : 5;
+        public static bool Lesson(int stage, int wave) => wave < Waves(stage) && (stage > 2 || wave % 2 == 1);
     }
 }
