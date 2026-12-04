@@ -730,13 +730,6 @@ namespace CodingGame.Defense
             if (!TutorialAllows("Battle.ClaimRewards") && !(Simulation.Phase == BattlePhase.Reward && TutorialAllows("Battle.ContinueCampaign"))) return;
             if (Simulation.Phase == BattlePhase.Reward) Trace($"wave-end kills={Simulation.Kills} leaks={Simulation.Leaks} rewards={Simulation.PendingDrops.Count}");
             if (!Simulation.ClaimRewards()) return;
-            // The stage is won here, so it counts here: the Esc menu's buttons leave the result screen without ContinueCampaign.
-            if (Simulation.Phase == BattlePhase.Victory && FromStageMap)
-            {
-                BestStarsBefore = StageMap.StageProgress.BestStars(stage);
-                StageMap.StageProgress.RecordStars(stage, Simulation.StageStars);
-                StageMap.StageProgress.MarkCleared(stage);
-            }
             UISound.Play("reward"); UISound.Play("coin", .7f);
             selected = 0; rangeRing.Hide(); ClearCombatVisuals();
             ClearDrops(); Tell(Simulation.Phase == BattlePhase.Victory ? Simulation.CanAdvanceStage ?
@@ -745,6 +738,15 @@ namespace CodingGame.Defense
             Trace(InventoryLine());
             ReportTutorialAction("Battle.ClaimRewards", "TargetClicked", "RewardsClaimed");
             ReportTutorialAction("Battle.ContinueCampaign", "TargetClicked", "RewardsClaimed");
+        }
+        // The stage counts as won once its last wave ends (the reward card): the Esc menu can leave before the claim.
+        // The stars are StageStars' (the claim leaves the core as it is).
+        void RecordStageClear()
+        {
+            if (!FromStageMap || Simulation.Phase != BattlePhase.Reward || Simulation.WaveIndex + 1 != Simulation.Setup.Waves.Length) return;
+            BestStarsBefore = StageMap.StageProgress.BestStars(stage);
+            StageMap.StageProgress.RecordStars(stage, DefenseSimulation.Stars(Simulation.BaseHealth, Simulation.Setup.BaseHealth, Simulation.Setup.RulesConfig));
+            StageMap.StageProgress.MarkCleared(stage);
         }
         // The stage's best stars before this clear: the result screen's "새 기록!" compares with it (the new record is written by then).
         public int BestStarsBefore { get; private set; }
@@ -1186,6 +1188,7 @@ namespace CodingGame.Defense
                 if (evt.Kind == "reflect" && robotViews.TryGetValue(evt.Target, out var hitBack))
                 { hitBack.Flash(); if (enemyViews.TryGetValue(evt.Source, out var mirror)) mirror.HitBack(hitBack.transform.position); }
                 if (evt.Kind == "drop") dropViews.Add(TakeDrop(DefenseViews.World(evt.Position, .35f)));
+                if (evt.Kind == "wave-completed") RecordStageClear();
             }
             Simulation.Events.Clear();
             sounds.Follow(Simulation);
