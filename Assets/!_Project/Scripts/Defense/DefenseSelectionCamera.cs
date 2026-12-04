@@ -108,21 +108,27 @@ namespace CodingGame.Defense
         // 애니메이션 너무 하이앵글이야 4번째 사진처럼 각도를 바꿔줘'): degrees turned from the player's heading, degrees risen
         // over the starting pitch and the pitch it came to, the share of the boss props hide (Hidden), and whether it saw the
         // boss clear (false: no way round did, and this was the least blocked).
+        // FramedBody: whether any of the body's middle was hidden (the low shot's strict Hidden); FramedRoad: degrees round from
+        // the boss's road (the way it walks out) to where the camera stands from it, flat (NaN without a road; 2026-12-04:
+        // '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘', to compare the stages' shots from their own gates).
         public static float FramedTurn { get; private set; }
         public static float FramedRise { get; private set; }
         public static float FramedPitch { get; private set; }
         public static float FramedHidden { get; private set; }
         public static bool FramedClear { get; private set; } = true;
+        public static bool FramedBody { get; private set; }
+        public static float FramedRoad { get; private set; } = float.NaN;
         public const float ShotMoveSeconds = .8f, ShotBackSeconds = .55f;
         const float WideShare = .21f, PushIn = .94f, PunchSeconds = .8f;
         const float LowPitch = 28, LowShare = .4f, FeetUnderBand = .08f;
         Vector3 shotWide, shotClose;
         float pushSeconds, pushTime, punch, punchTime = -1;
-        public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts, IReadOnlyList<Rect> floor)
+        // road: which way the boss's road goes on from its feet (the low shot looks from that side; zero: any side).
+        public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts, IReadOnlyList<Rect> floor, Vector3 road = default)
         {
             Initialize();
             SetFloor(floor, feet.y);
-            var shot = FrameBoss(new Body(feet, height, radius), parts, out var framed);
+            var shot = FrameBoss(new Body(feet, height, radius), parts, road, out var framed);
             FramedBoss = framed;
             var middle = feet + Vector3.up * (height * .5f);
             Begin(ShotMoveSeconds); focused = true;
@@ -169,20 +175,37 @@ namespace CodingGame.Defense
         // its lowest points sat a hair under the pillars (they stand .08 off the ground) and counted hidden; so the cheapest
         // blocked way won (10° turned, 20° up, hidden .17, HideCost too little against the empty grid and the turn). Now a
         // point a hair under a part is in it, and the least blocked way wins if none is clear, up to 40° (68°) up.
+        // Stage 2 turns as stage 1 does (2026-12-04: '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘'). On 1-5
+        // the view turns 75° left of the player's heading (-75°) and stays at 28°: the camera stands on the map 15° round from
+        // the boss's road toward the player's side, the gate behind the boss and the robots in front. On 2-7 the view had
+        // turned 75° right (+75°) instead, the camera across the map beyond the gate, looking along the road from off the map's
+        // edge with the grid round the boss, because from the map's side no way came out clear: the gate's cream face panels
+        // and red edge strips are one mesh each over both pillars, and the box round either filled the doorway the boss
+        // stands in on stage 2 (hidden .56 from the map's side; the panels leave the doorway open). Now:
+        // - the low shot never looks from behind the boss's road (road, FocusBoss): turns that put the camera on the side the
+        //   road comes from are not tried;
+        // - it looks at the props piece by piece (DefenseBattle.ShotParts, AddPieces), and leaves out a piece its upright
+        //   centre line runs through (Pieces: the gate's top bar runs through its chest on stage 2);
+        // - it rises only while every way at that pitch hides some of the body's middle: a way that keeps the middle in view
+        //   ends the rise (was: only a clear one), so the arms a pillar stands over do not lift it off 28°.
+        // 1-5 comes out as before (-75°, 28°, slid .125, clear). 2-7: -75°, 28°, slid .125, 15° round from its road, as 1-5;
+        // hidden .125, none of the body's middle: the boss's south arm, which reaches into the coral pillar, behind the
+        // pillar's cream panel, and a mug before its front foot (was +75°, hidden 0).
         static readonly float[] NearTurns = { 0, 10, -10, 20, -20, 30, -30 }, NearRises = { 0, 5, 10, 15 },
             FarTurns = { 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120 }, FarRises = { 25, 30 }, Slides = { 0, .0625f, .125f, .1875f, .25f },
             LowRises = { 0, 4, 8, 12, 16, 20, 30, 40 };
         static readonly Vector2 ShotPitches = new Vector2(35, 70);
         const float NearTurn = 35, NearRise = 15, MaxSlide = .25f, Clear = .02f;
         const float Blocked = 5, HideCost = 3, LowHideCost = 40, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
-        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts, out Vector2 framed)
+        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts, Vector3 road, out Vector2 framed)
         {
             var lens = new Lens(homeFov, battleCamera.aspect, battleCamera.TryGetComponent(out DefenseCameraLensOffset offset) ? offset.Offset : Vector2.zero);
             var zone = DefenseBossWarning.BossZone(Screen.width, Screen.height);
             var open = DefenseBossWarning.Open(Screen.width, Screen.height);
-            var pieces = Pieces(parts, boss);
             // Its box at the end of the push-in, swollen by the roar, stands in the zone: its middle half way up the room left.
             bool lowShot = DefenseBossWarning.LowShot;
+            var pieces = Pieces(parts, boss, lowShot);
+            road.y = 0; bool front = lowShot && road.sqrMagnitude > 1e-6f; road = front ? road.normalized : Vector3.zero;
             float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(lowShot ? LowShare : WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
             float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f, maxSlide = MaxSlide;
             if (DefenseBossWarning.Centred)
@@ -195,14 +218,14 @@ namespace CodingGame.Defense
             var forward = homeRotation * Vector3.forward;
             float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             float pitch = lowShot ? LowPitch : Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
-            View best = default; Vector2 bestAt = new Vector2(.5f, middle); float least = float.PositiveInfinity; bool clear = false;
-            float bestTurn = 0, bestRise = 0, bestHidden = 0; bool bestSeen = true;
+            View best = default; Vector2 bestAt = new Vector2(.5f, middle); float least = float.PositiveInfinity; bool clear = false, free = false;
+            float bestTurn = 0, bestRise = 0, bestHidden = 0; bool bestSeen = true, bestBody = false;
             if (lowShot)
                 foreach (float rise in LowRises)
                 {
                     foreach (float turn in NearTurns) Try(turn, rise);
                     if (!clear) foreach (float turn in FarTurns) Try(turn, rise);
-                    if (clear) break;
+                    if (clear || free) break; // free: a way here keeps the body's middle in view (2026-12-04)
                 }
             else
             {
@@ -216,10 +239,15 @@ namespace CodingGame.Defense
             }
             framed = bestAt;
             FramedTurn = bestTurn; FramedRise = bestRise; FramedPitch = Mathf.Min(pitch + bestRise, 82); FramedHidden = bestHidden; FramedClear = bestSeen;
+            FramedBody = bestBody; FramedRoad = front ? Vector3.SignedAngle(road, Back(bestTurn), Vector3.up) : float.NaN;
             return best;
 
+            // Where the camera stands from the boss, flat, turned that much from the player's heading.
+            Vector3 Back(float turn) => Quaternion.Euler(0, yaw + turn, 0) * Vector3.back;
             void Try(float turn, float rise)
             {
+                // The low shot never stands behind the boss's road (2026-12-04): its road goes on toward the camera's side.
+                if (front && Vector3.Dot(Back(turn), road) < -.001f) return;
                 var turned = Quaternion.Euler(Mathf.Min(pitch + rise, 82), yaw + turn, 0);
                 float bias = TurnCost * Sq(turn / NearTurn) + RiseCost * Sq(rise / NearRise);
                 // Which way the map's middle lies across the view from the boss: the boss slides the other way.
@@ -235,8 +263,8 @@ namespace CodingGame.Defense
                     bool seen = hidden <= Clear && !body;
                     float hide = seen ? HideCost * hidden : Blocked + (lowShot ? LowHideCost : HideCost) * hidden + (body ? Blocked : 0);
                     float cost = hide + VoidCost * (1 - Filled(view, lens, open)) + bias + SlideCost * slide / MaxSlide;
-                    clear |= seen;
-                    if (cost < least) { least = cost; best = view; bestAt = at; bestTurn = turn; bestRise = rise; bestHidden = hidden; bestSeen = seen; }
+                    clear |= seen; free |= !body;
+                    if (cost < least) { least = cost; best = view; bestAt = at; bestTurn = turn; bestRise = rise; bestHidden = hidden; bestSeen = seen; bestBody = body; }
                 }
             }
         }
@@ -370,10 +398,65 @@ namespace CodingGame.Defense
         }
         // The parts that may stand in the way, each as its renderer's box: what lies flat on the floor is left out, and so is
         // any part the boss stands inside (an outline drawn round a whole prop, as the gate's: the prop's own parts count).
-        static List<Bounds> Pieces(IReadOnlyList<Bounds> parts, Body boss)
+        // The low shot's parts are pieces of meshes (AddPieces, 2026-12-04): it leaves out a piece the boss's upright centre
+        // line, feet to head, runs through (the gate's black top bar through its chest on stage 2, inside its body).
+        static List<Bounds> Pieces(IReadOnlyList<Bounds> parts, Body boss, bool low)
         {
             var pieces = new List<Bounds>();
-            foreach (var b in parts) if (b.max.y >= boss.feet.y + .15f && !b.Contains(boss.middle)) pieces.Add(b);
+            foreach (var b in parts) if (b.max.y >= boss.feet.y + .15f && !(low ? Through(b, boss) : b.Contains(boss.middle))) pieces.Add(b);
+            return pieces;
+        }
+        static bool Through(Bounds b, Body boss) => boss.feet.x >= b.min.x && boss.feet.x <= b.max.x && boss.feet.z >= b.min.z &&
+            boss.feet.z <= b.max.z && b.max.y >= boss.feet.y && b.min.y <= boss.feet.y + boss.height;
+        // A renderer's mesh in its separate pieces (triangles joined through shared corners, corners at one place taken as one),
+        // each piece's box made as the renderer's own bounds are (its local box's corners through the renderer's matrix): the
+        // gate's cream panels and red strips, one mesh each over both pillars, are a box on each pillar, not one across the
+        // doorway. The renderer's bounds when its mesh cannot be read (not readable, statically batched, skinned, not
+        // triangles). Each mesh is split once (2026-12-04: '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘').
+        static readonly Dictionary<Mesh, Bounds[]> meshPieces = new Dictionary<Mesh, Bounds[]>();
+        public static void AddPieces(Renderer renderer, List<Bounds> into)
+        {
+            var mesh = renderer is MeshRenderer && !renderer.isPartOfStaticBatch && renderer.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
+            if (!mesh || !mesh.isReadable) { into.Add(renderer.bounds); return; }
+            if (!meshPieces.TryGetValue(mesh, out var local)) meshPieces[mesh] = local = LocalPieces(mesh);
+            if (local.Length == 0) { into.Add(renderer.bounds); return; }
+            var matrix = renderer.localToWorldMatrix;
+            foreach (var box in local)
+            {
+                var world = new Bounds(matrix.MultiplyPoint3x4(box.center), Vector3.zero);
+                for (int c = 0; c < 8; c++)
+                    world.Encapsulate(matrix.MultiplyPoint3x4(box.center + Vector3.Scale(box.extents,
+                        new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1))));
+                into.Add(world);
+            }
+        }
+        static Bounds[] LocalPieces(Mesh mesh)
+        {
+            for (int s = 0; s < mesh.subMeshCount; s++) if (mesh.GetTopology(s) != MeshTopology.Triangles) return Array.Empty<Bounds>();
+            var vertices = mesh.vertices; var triangles = mesh.triangles;
+            // One corner a place, to a tenth of a millimetre: a mesh split at its hard edges is still one piece.
+            var places = new Dictionary<Vector3Int, int>(); var corner = new int[vertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var key = Vector3Int.RoundToInt(vertices[i] * 10000);
+                if (!places.TryGetValue(key, out corner[i])) places[key] = corner[i] = places.Count;
+            }
+            var parent = new int[places.Count];
+            for (int i = 0; i < parent.Length; i++) parent[i] = i;
+            int Root(int a) { while (parent[a] != a) a = parent[a] = parent[parent[a]]; return a; }
+            for (int t = 0; t + 2 < triangles.Length; t += 3)
+            {
+                int a = Root(corner[triangles[t]]);
+                parent[Root(corner[triangles[t + 1]])] = a; parent[Root(corner[triangles[t + 2]])] = a;
+            }
+            var boxes = new Dictionary<int, Bounds>();
+            foreach (int v in triangles)
+            {
+                int root = Root(corner[v]);
+                if (boxes.TryGetValue(root, out var box)) { box.Encapsulate(vertices[v]); boxes[root] = box; }
+                else boxes[root] = new Bounds(vertices[v], Vector3.zero);
+            }
+            var pieces = new Bounds[boxes.Count]; boxes.Values.CopyTo(pieces, 0);
             return pieces;
         }
         // The battle camera's lens: the tangent of half its height's angle, its width over height, and the shift
@@ -437,8 +520,12 @@ namespace CodingGame.Defense
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
         // text fields, menus, the lesson's locks and the pointer over UI); drag: nothing blocks a held drag.
         public Func<(bool keys, bool wheel, bool drag)> Gate;
-        // Recordings (ScreenTour) lock out the real mouse and keyboard.
+        // Recordings (ScreenTour) lock out the real mouse and keyboard; a build has no screen tour.
+#if UNITY_EDITOR
         public static bool InputLocked;
+#else
+        const bool InputLocked = false;
+#endif
         public const float MinDistance = .42f, MaxDistance = 1.8f; // of the home view's distance to the ground (the start is StartDistance)
         const float SmoothSeconds = .1f, ZoomSeconds = .11f, PanSpeed = .85f;
         public const float WheelStep = .88f;
@@ -457,7 +544,6 @@ namespace CodingGame.Defense
         float HomeDistance => Mathf.Max(1, homePosition.y / Mathf.Max(.05f, -(homeRotation * Vector3.forward).y));
         Vector3 UserPosition => homePosition + pan + homeRotation * Vector3.forward * dolly;
         public float Zoom => (HomeDistance - dolly) / HomeDistance; // 1 = home, MinDistance = closest, MaxDistance = furthest
-        public bool Panned => pan.sqrMagnitude > .01f || Mathf.Abs(dolly) > .05f;
         void Steer()
         {
             var (keys, wheelOn, drag) = Gate != null && !InputLocked ? Gate() : (!InputLocked, !InputLocked, !InputLocked);

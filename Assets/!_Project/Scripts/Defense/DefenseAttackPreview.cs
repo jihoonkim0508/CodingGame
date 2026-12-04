@@ -51,7 +51,7 @@ namespace CodingGame.Defense
             if (simulation != null) simulation.Setup.TestOptions=options;
         }
         // The live battle has the new numbers by now (robot specs, the wave's enemies): start the demo again from them.
-        public void EditorApplyBalance() { if (simulation != null) ResetPreview(); }
+        public void EditorApplyBalance() { statsKey = default; if (simulation != null) ResetPreview(); }
 #endif
         // The preview runs the live battle's balance so the demo matches what the robot will do.
         void CopyRules(BattleSetup setup)
@@ -102,7 +102,7 @@ namespace CodingGame.Defense
         public void Open(RobotState robot)
         {
             HidePreview();
-            selected = robot;
+            selected = robot; statsKey = default; statusKind = -1;
             RefreshStats();
             cameraControl.ResetView();
             if (!previewTexture)
@@ -187,6 +187,7 @@ namespace CodingGame.Defense
         readonly Dictionary<DefenseActorView, DefenseActorView> viewPrefab = new Dictionary<DefenseActorView, DefenseActorView>();
         readonly HashSet<int> liveIds = new HashSet<int>();
         readonly List<int> goneIds = new List<int>();
+        readonly HashSet<int> hitTargets = new HashSet<int>();
         void AddView(int id, DefenseActorView prefab)
         {
             DefenseActorView view;
@@ -246,7 +247,7 @@ namespace CodingGame.Defense
             // A new level or new code starts the demo over with a clean robot. The function is called again whenever it ends (the
             // user's choice, 2026-11-19), so the preview keeps showing what the code does instead of standing still.
             if (sourceLevel != selected.Level || source != selected.Program) ResetPreview();
-            if (simulation.Robots.FirstOrDefault() is RobotState demo) simulation.Invoke(demo.Id);
+            if (simulation.Robots.Count > 0) simulation.Invoke(simulation.Robots[0].Id);
             bool wasOver = DemoOver;
             simulation.Advance(dt);
             if (!DemoOver) { emptyElapsed = 0; return; }
@@ -260,11 +261,14 @@ namespace CodingGame.Defense
         {
             get
             {
-                var bot = simulation.Robots.FirstOrDefault();
-                if (bot == null || simulation.RemainingEnemies == 0) return true;
-                if (simulation.RemainingEnemies > simulation.Enemies.Count(e => e.Active)) return false;
-                return !simulation.Enemies.Any(e => e.Active &&
-                    (e.Position.X >= bot.Position.X || Point.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range));
+                if (simulation.Robots.Count == 0 || simulation.RemainingEnemies == 0) return true;
+                var bot = simulation.Robots[0]; var enemies = simulation.Enemies;
+                int active = 0;
+                for (int i = 0; i < enemies.Count; i++) if (enemies[i].Active) active++;
+                if (simulation.RemainingEnemies > active) return false;
+                for (int i = 0; i < enemies.Count; i++)
+                    if (enemies[i].Active && (enemies[i].Position.X >= bot.Position.X || Point.DistanceSquared(enemies[i].Position, bot.Position) <= bot.Range * bot.Range)) return false;
+                return true;
             }
         }
         void Update()
@@ -310,7 +314,9 @@ namespace CodingGame.Defense
             }
             if (!firstHitReported)
             {
-                var firstHits = simulation.Events.Where(e => e.Kind == "hit" && e.Amount > 0).Select(e => e.Target).Distinct().Count();
+                hitTargets.Clear();
+                foreach (var e in simulation.Events) if (e.Kind == "hit" && e.Amount > 0) hitTargets.Add(e.Target);
+                int firstHits = hitTargets.Count;
                 if (firstHits > 0)
                 {
                     firstHitReported = true;
@@ -376,30 +382,49 @@ namespace CodingGame.Defense
             float across = Mathf.Max(Mathf.Abs(ax - .6f) - .2f, ay - .045f), down = Mathf.Max(Mathf.Abs(ay - .6f) - .2f, ax - .045f);
             return Mathf.Min(Mathf.Min(ring, dot), Mathf.Min(across, down));
         }
+        // What the status line last said: its state and the number in it (tenths of a second, a count), so the text is built only when they change.
+        int statusKind = -1, statusN;
+        string statusFault;
+        static int Tenths(double seconds) => Mathf.RoundToInt((float)Math.Max(0, seconds) * 10);
         void RefreshStatus()
         {
-            if (DemoOver) { status.text = $"시연 완료 · {Math.Max(0,1-emptyElapsed):0.0}초 뒤 다시 시작"; return; }
-            var bot = simulation.Robots.FirstOrDefault();
-            if (bot == null) { status.text = "시연 종료"; return; }
-            var program = bot.Program;
-            string state;
-            if (program == null || program.IsEmpty) state = "코드 없음 · 대기";
-            else if (program.Fault != null) state = program.Fault;
+            int kind, n = 0; string fault = null;
+            var bot = simulation.Robots.Count > 0 ? simulation.Robots[0] : null;
+            var program = bot?.Program;
+            if (DemoOver) { kind = 0; n = Tenths(1 - emptyElapsed); }
+            else if (bot == null) kind = 1;
+            else if (program == null || program.IsEmpty) kind = 2;
+            else if (program.Fault != null) { kind = 3; fault = program.Fault; }
             // Explain a wasted command before "completed", or a one-run function hides why nothing happened.
-            else if (program.WaitRemaining(simulation.Time) is double wait && wait > 0) state = $"wait() · {wait:0.0}초 기다리는 중";
+            else if (program.WaitRemaining(simulation.Time) > 0) { kind = 4; n = Tenths(program.WaitRemaining(simulation.Time)); }
             // The function has ended and, as in a wave, is not called again: say so, or the robot just seems to stop.
-            else if (!program.Running) state = "함수 끝 · " + (bot.LastResult == ActionResult.NoTarget ? "대상이 사거리 밖 · 빗나감" : $"명령 {bot.Executions}회 실행");
-            else switch (bot.LastResult)
+            else if (!program.Running) { kind = bot.LastResult == ActionResult.NoTarget ? 5 : 6; n = bot.Executions; }
+            else if (bot.LastResult == ActionResult.CoolingDown) { kind = 7; n = Tenths(bot.NextAction - simulation.Time); }
+            else if (bot.LastResult == ActionResult.NoTarget) kind = 8;
+            else { kind = 9; n = bot.Executions; }
+            if (kind == statusKind && n == statusN && fault == statusFault) return;
+            statusKind = kind; statusN = n; statusFault = fault;
+            switch (kind)
             {
-                case ActionResult.CoolingDown:
-                    state = $"재사용 대기 · {Math.Max(0, bot.NextAction - simulation.Time):0.0}초"; break;
-                case ActionResult.NoTarget: state = "대상이 사거리 밖 · 빗나감"; break;
-                default: state = $"코드 시연 · {bot.Executions}회"; break;
+                case 0: status.text = $"시연 완료 · {Math.Max(0,1-emptyElapsed):0.0}초 뒤 다시 시작"; break;
+                case 1: status.text = "시연 종료"; break;
+                case 2: status.text = "코드 없음 · 대기"; break;
+                case 3: status.text = fault; break;
+                case 4: status.text = $"wait() · {program.WaitRemaining(simulation.Time):0.0}초 기다리는 중"; break;
+                case 5: status.text = "함수 끝 · 대상이 사거리 밖 · 빗나감"; break;
+                case 6: status.text = $"함수 끝 · 명령 {n}회 실행"; break;
+                case 7: status.text = $"재사용 대기 · {Math.Max(0, bot.NextAction - simulation.Time):0.0}초"; break;
+                case 8: status.text = "대상이 사거리 밖 · 빗나감"; break;
+                default: status.text = $"코드 시연 · {n}회"; break;
             }
-            status.text = state;
         }
+        // What the stats last showed, so the strings are built only when one changes.
+        (RobotState, int, int, float, int, float, float, float) statsKey;
         void RefreshStats()
         {
+            var key = (selected, selected.Level, selected.LevelCap, selected.UpgradeFactor, battle.Simulation.Coins, selected.Damage, selected.Range, selected.Interval);
+            if (key.Equals(statsKey)) return;
+            statsKey = key;
             if(statsCard){statsCard.Show(battle,selected);return;}
             var s = selected.Spec;
             float nextMultiplier = (float)Math.Pow(selected.UpgradeFactor, selected.Level);

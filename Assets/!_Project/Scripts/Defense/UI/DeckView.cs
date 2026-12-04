@@ -59,7 +59,6 @@ namespace CodingGame.Defense
         public void ShowPlaced(string text, bool full) { if (!placed) return; placed.text = text; placed.color = full ? fullColor : placedColor; }
         public void ShowStart(bool interactable) { if (start) start.interactable = interactable; }
 
-        public bool ActionsShown => actions && actions.gameObject.activeSelf;
         public void ShowActions(bool shown) { if (actions) actions.gameObject.SetActive(shown); }
         // The menu's middle between the robot's foot and head (screen points), its upper row above the head and lower row
         // below the feet, kept on screen.
@@ -72,12 +71,14 @@ namespace CodingGame.Defense
             float above = head.y - point.y + actionGap, below = point.y - foot.y + actionGap;
             point.x = Mathf.Clamp(point.x, area.rect.xMin + actionMargin.x, area.rect.xMax - actionMargin.x);
             point.y = Mathf.Clamp(point.y, area.rect.yMin + below + actionMargin.y, area.rect.yMax - above - actionMargin.y);
-            actions.anchoredPosition = point;
-            foreach (var button in new[] { upgrade, develop })
-            { var r = (RectTransform)button.transform; r.anchoredPosition = new Vector2(r.anchoredPosition.x, above + r.rect.height / 2); }
-            var low = (RectTransform)move.transform; low.anchoredPosition = new Vector2(((RectTransform)upgrade.transform).anchoredPosition.x, -below - low.rect.height / 2);
-            low = (RectTransform)recall.transform; low.anchoredPosition = new Vector2(((RectTransform)develop.transform).anchoredPosition.x, -below - low.rect.height / 2);
+            Put(actions, point);
+            var high = (RectTransform)upgrade.transform; Put(high, new Vector2(high.anchoredPosition.x, above + high.rect.height / 2));
+            high = (RectTransform)develop.transform; Put(high, new Vector2(high.anchoredPosition.x, above + high.rect.height / 2));
+            var low = (RectTransform)move.transform; Put(low, new Vector2(((RectTransform)upgrade.transform).anchoredPosition.x, -below - low.rect.height / 2));
+            low = (RectTransform)recall.transform; Put(low, new Vector2(((RectTransform)develop.transform).anchoredPosition.x, -below - low.rect.height / 2));
         }
+        // The menu follows the robot every frame; a robot that stands still costs no transform write.
+        static void Put(RectTransform rect, Vector2 at) { if (rect.anchoredPosition != at) rect.anchoredPosition = at; }
         public void ShowActionState(bool upgradeOn, bool recallOn, string upgradeText)
         {
             if (upgrade) upgrade.interactable = upgradeOn;
@@ -112,8 +113,8 @@ namespace CodingGame.Defense
                 if (running) ((RectTransform)button.transform).sizeDelta = runningSize;
             }
             var rect = (RectTransform)button.transform;
-            rect.anchoredPosition = Local((RectTransform)rect.parent, footScreen) + playOffset;
-            rect.gameObject.SetActive(true);
+            Put(rect, Local((RectTransform)rect.parent, footScreen) + playOffset);
+            if (!rect.gameObject.activeSelf) rect.gameObject.SetActive(true);
             return rect;
         }
         public void HidePlays(int from) { for (int i = from; i < plays.Count; i++) plays[i].gameObject.SetActive(false); }

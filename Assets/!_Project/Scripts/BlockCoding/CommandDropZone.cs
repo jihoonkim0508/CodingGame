@@ -147,12 +147,25 @@ namespace CodingGame.BlockCoding
         bool AtStart(CommandBlockView root) => root.Kind != BlockKind.Def && Stored(root) == FirstPosition;
         // Where a line lies, the room opened above the start chain (gapBefore) taken out: snaps read the same while it is open.
         Vector2 Stored(CommandBlockView block) =>
-            shiftedRoot && Group(shiftedRoot).Contains(block) ? block.Rect.anchoredPosition + new Vector2(0, shiftedBy) : block.Rect.anchoredPosition;
+            shiftedRoot && InChain(shiftedRoot, block) ? block.Rect.anchoredPosition + new Vector2(0, shiftedBy) : block.Rect.anchoredPosition;
         CommandBlockView shiftedRoot; float shiftedBy;
+        // Group(root).Contains(block) on the free canvas, without the list (read every frame).
+        bool InChain(CommandBlockView root, CommandBlockView block)
+        {
+            for (var b = root; b; next.TryGetValue(b, out b)) if (b == block) return true;
+            return false;
+        }
+        // The first root on the start anchor (Roots().FirstOrDefault(AtStart) without the allocations; read every frame).
+        CommandBlockView StartRoot()
+        {
+            if (!freePlacement) return null;
+            foreach (var b in blocks) if (AtStart(b) && !next.ContainsValue(b)) return b;
+            return null;
+        }
         // The chain that runs: the one snapped to the top-left start anchor (empty when none is there).
         public List<CommandBlockView> StartChain()
         {
-            var root = freePlacement ? Roots().FirstOrDefault(AtStart) : null;
+            var root = StartRoot();
             return root ? Group(root) : new List<CommandBlockView>();
         }
         // The player's function cards, in the order they were set down (a card moved is the last).
@@ -164,10 +177,15 @@ namespace CodingGame.BlockCoding
         // Width and height of the chain that runs, from the start anchor, with any room opened under its last line (zero when empty).
         internal Vector2 StartChainSize()
         {
-            var chain = StartChain();
-            if (chain.Count == 0) return Vector2.zero;
-            float bottom = chain.Min(b => b.Rect.anchoredPosition.y - b.Rect.rect.height - (b == gapAfter ? gapHeight : 0));
-            return new Vector2(chain.Max(b => b.Rect.anchoredPosition.x + b.Rect.rect.width) - FirstPosition.x, FirstPosition.y - bottom);
+            var root = StartRoot();
+            if (!root) return Vector2.zero;
+            float bottom = float.MaxValue, right = float.MinValue;
+            for (var b = root; b; next.TryGetValue(b, out b))
+            {
+                bottom = Mathf.Min(bottom, b.Rect.anchoredPosition.y - b.Rect.rect.height - (b == gapAfter ? gapHeight : 0));
+                right = Mathf.Max(right, b.Rect.anchoredPosition.x + b.Rect.rect.width);
+            }
+            return new Vector2(right - FirstPosition.x, FirstPosition.y - bottom);
         }
         // Local rect where the first block snaps, sized to the empty body of the function card.
         public Rect StartArea => new Rect(rect.rect.xMin + FirstPosition.x, rect.rect.yMax + FirstPosition.y - CommandCodingPanel.DefEmptyMouth,
@@ -499,8 +517,11 @@ namespace CodingGame.BlockCoding
             }
             return true;
         }
+        // Bumped on every change of the lines or their links (each ends in Refresh): the panel's Chains() follows it.
+        internal int Version { get; private set; }
         public void Refresh()
         {
+            Version++;
             if (hint) hint.gameObject.SetActive(blocks.Count == 0);
             // A filled hole is the block in it: the hole's own outline round it read as a double border.
             if (slot != BlockSlotKind.Statement && background) background.enabled = blocks.Count == 0;

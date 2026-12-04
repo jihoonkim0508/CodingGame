@@ -18,7 +18,8 @@ namespace CodingGame.Defense.Editor
     // 1920x1080 as the other tours do; it leaves Play by itself and puts the look back. About three and a half minutes (six
     // looks since 시안5 가운데 띠, the default, came: 2026-12-04, '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무
     // 하이앵글이야'). RunDefault films only the default (RecommendedLook) on 1-5 and stage 2, about a minute; the other looks'
-    // folders are left as they were.
+    // folders are left as they were. Since stage 2's shot turns as 1-5's (2026-12-04, '2스테이지 보스도 1스테이지 보스처럼 카메라
+    // 회전 다시 하도록 해줘') both log the same turn, pitch and side of the road (-75°, 28°, 15°); 2-7 its hidden share.
     //   unity command eval_file: CodingGame.Defense.Editor.BossEntranceLooks.Run();
     //   unity command eval_file: CodingGame.Defense.Editor.BossEntranceLooks.RunDefault();
     public static class BossEntranceLooks
@@ -97,7 +98,7 @@ namespace CodingGame.Defense.Editor
             if (replay)
             {
                 yield return Seconds(1.5);
-                battle.EditorReplayBossEntrance(DefenseBossWarning.Style);
+                battle.EditorReplayBossEntrance();
             }
             else
             {
@@ -119,9 +120,16 @@ namespace CodingGame.Defense.Editor
             File.WriteAllText(Path.Combine(into, "entrance.txt"), began.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture) + "\n");
             // How the shot looked at the boss too (2026-12-04, after 2-7's capture, '보스 등장 애니메이션 너무 하이앵글이야 4번째
             // 사진처럼 각도를 바꿔줘'): the turn from the player's heading, the rise and the pitch, the share of the boss props hide.
+            // And (the same day, '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘') where the camera stands from the
+            // boss's road, so 1-5 and stage 2 compare from their own gates (both 15° expected), and whether the props over it
+            // leave the body's middle in view (none clear on 2-7: the coral pillar over the south arm, a mug before a foot).
             var c = System.Globalization.CultureInfo.InvariantCulture;
-            string way = string.Format(c, "turn {0:0}°, rise {1:0}° (pitch {2:0}°), hidden {3:0.000}{4}", DefenseSelectionCamera.FramedTurn,
-                DefenseSelectionCamera.FramedRise, DefenseSelectionCamera.FramedPitch, DefenseSelectionCamera.FramedHidden, DefenseSelectionCamera.FramedClear ? "" : " (no clear way; the least blocked)");
+            float road = DefenseSelectionCamera.FramedRoad;
+            string way = string.Format(c, "turn {0:0}°, rise {1:0}° (pitch {2:0}°), {3}hidden {4:0.000}{5}", DefenseSelectionCamera.FramedTurn,
+                DefenseSelectionCamera.FramedRise, DefenseSelectionCamera.FramedPitch, float.IsNaN(road) ? "" : string.Format(c, "{0:0}° round from its road, ", road),
+                DefenseSelectionCamera.FramedHidden,
+                DefenseSelectionCamera.FramedClear ? "" : DefenseSelectionCamera.FramedBody ? " (no clear way; the least blocked, some of the body's middle hidden)" :
+                " (not clear; the body's middle in view, props over its sides or feet)");
             Debug.Log($"[BossEntranceLooks] {name}{(replay ? " (replayed)" : "")}: the entrance from frame {before}, camera {DefenseSelectionCamera.FramedBoss}, {way} — {saved}");
         }
     }

@@ -22,7 +22,8 @@ namespace CodingGame.Defense
         readonly DefenseHealthTrail trail = new DefenseHealthTrail();
         int maxHealth = -1, health = -1;
         float trailHealth = -1, shake, entered;
-        Transform placedModel, body;
+        Transform placedModel, body, builtFor;
+        CodingGame.Art.MapPainter.MapBuildSequence build;
         Vector3 coreTop;
         Mesh mesh;
         MeshRenderer shown;
@@ -48,7 +49,7 @@ namespace CodingGame.Defense
             var model = battle ? battle.CoreModel : null; var camera = battle ? battle.BattleCamera : null;
             // Not before the core stands (2026-12-02: it hung over an empty map while the build animation brought the core in
             // last); then it grows in over the core.
-            var build = model ? model.GetComponentInParent<CodingGame.Art.MapPainter.MapBuildSequence>() : null;
+            if (model != builtFor) { builtFor = model; build = model ? model.GetComponentInParent<CodingGame.Art.MapPainter.MapBuildSequence>() : null; }
             shown.enabled = model && camera && battle.Simulation != null && !(build && build.IsAnimating);
             if (!shown.enabled) { entered = 0; return; }
             entered = Mathf.MoveTowards(entered, 1, Time.unscaledDeltaTime / EnterSeconds);

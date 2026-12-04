@@ -33,7 +33,6 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("Stage 4 전용 서버실 맵과 그 카메라 자리(Tools/Develop/4스테이지 서버실 맵 만들기). 비우면 Stage 4도 작업실 맵")]
         CodingGame.Art.MapPainter.ModularMapRoot stageFourMap;
         [SerializeField] Transform stageFourView;
-        Pose workshopView; bool workshopViewKnown;
         [SerializeField] EventSystem eventSystem;
         [SerializeField] DefenseCodeEditor codeEditor;
         [SerializeField] Collider[] blockedAreas = Array.Empty<Collider>();
@@ -44,7 +43,6 @@ namespace CodingGame.Defense
         DefenseCoreGlitch coreGlitch;
         float particlePace = 1;
         static readonly Color RangeColor = new Color(.35f, .9f, 1); // attack ranges: a MOBA-like cyan rim; the tutorial highlight pulses blue and fills (DefenseRangeRing)
-        Bounds[] floorParts, firstSpotPart;
         [SerializeField] RobotDefinition[] robots = Array.Empty<RobotDefinition>();
         [SerializeField] EnemyDefinition[] enemies = Array.Empty<EnemyDefinition>();
         [SerializeField] DefenseRangeRing rangeRing;
@@ -195,12 +193,6 @@ namespace CodingGame.Defense
         [SerializeField, HideInInspector] DefenseBossWarning bossWarning; // baked in the scene (Tools/Optimize/128 Bake Battle UI)
         DefenseBossWarning BossWarning => bossWarning ? bossWarning : bossWarning = new GameObject("BossWarning").AddComponent<DefenseBossWarning>();
         float bossEntranceUntil, bossCameraRestoreAt;
-        public bool DeveloperMode { get; private set; }
-        // The developer panel (F1) and the balance window (F2) are for the team only: developer rights (GameFlow.Developer).
-        public static bool DeveloperTools => GameFlow.Developer;
-        // The guided lessons: on in normal play, off with developer rights; the F1 panel's 튜토리얼 button picks for the game's run.
-        public static bool? TutorialChoice;
-        public static bool TutorialDefault => TutorialChoice ?? !GameFlow.Developer;
         public bool HelpOpen { get; internal set; }
         // Windows that take a click anywhere, so it does not move 디버's line on. Not the code editor's hint (2026-12-04): it stays
         // open until its ✕, beside the lesson, so a click off it goes on to 디버 again; one on it is its own (TutorialDirector.InHintWindow).
@@ -222,7 +214,6 @@ namespace CodingGame.Defense
         public string StatusMessage { get; private set; }
         public TutorialDirector Tutorial => tutorial;
         public DefenseCodeEditor CodeEditor => codeEditor;
-        int tutorialUnits;
         public bool TutorialBlocksInput => tutorial && tutorial.BlocksGameplayInput;
         public bool TutorialBlocksPreview => tutorial && tutorial.BlocksPreview;
         public bool CanShowRobotActions => Simulation != null && Simulation.CanPrepare && !DeveloperMode && !HelpOpen && !codeEditor.IsOpen && !inventoryUI.IsOpen && moving == 0 &&
@@ -242,7 +233,11 @@ namespace CodingGame.Defense
         // A robot button's tutorial key names its role's int (Battle.Robot.1 is the melee robot's), not its place in robots: the
         // lessons name robots by role, and the places moved when the utility robot (role 0) left.
         string RobotKey(int index) => TutorialKeys.RobotButton((int)DefinitionRole(index));
-        public string RoleName(RobotRole role) => robots.FirstOrDefault(r => r.stats.role == role)?.displayName ?? role.ToString();
+        public string RoleName(RobotRole role)
+        {
+            foreach (var r in robots) if (r.stats.role == role) return r.displayName ?? role.ToString();
+            return role.ToString();
+        }
         public EnemyDefinition EnemyAt(int index) => enemies[index];
         public void BeginCodeView(RobotState robot)
         {
@@ -335,122 +330,7 @@ namespace CodingGame.Defense
                 CampaignWaves=Enumerable.Range(1,content.stages.Length).Select(s=>ReadWaves(content,s)).ToArray()
             };
         }
-        // Stage 1 plays on a short road, Stage 4 on its server room map and Stages 2·3 on the workshop (play feedback: the workshop was too big for the
-        // first lessons). Only one map is active, so routes, tiles and props (DefenseRoute.Map) come from it; the camera and the
-        // core's glitch follow.
-        // The core model of the map in use (the core bar stands over it) and the camera that shows it.
-        public Transform CoreModel { get; private set; }
-        // The spawn gate's and the core's renderers: the road focus stops at their edge instead of lighting them.
-        Renderer[][] routeEnds = System.Array.Empty<Renderer[]>();
-        Renderer[] coreRenderers;
-        // How far the lit road runs on into the core's model, to its entrance (the user: '코어는 입구 정도까지').
-        const float CoreReach = 1.2f;
-        // A road part cut back along its length to the model's edge where they overlap on the ground, less reach (world units).
-        static Bounds OffModel(Bounds part, Renderer[] model, float reach = 0)
-        {
-            Bounds? hull = null;
-            foreach (var r in model) if (r && r.enabled && r.gameObject.activeInHierarchy) { if (hull is Bounds h) { h.Encapsulate(r.bounds); hull = h; } else hull = r.bounds; }
-            if (!(hull is Bounds m) || m.max.x <= part.min.x || m.min.x >= part.max.x || m.max.z <= part.min.z || m.min.z >= part.max.z) return part;
-            Vector3 min = part.min, max = part.max;
-            if (part.size.x >= part.size.z) { if (m.center.x < part.center.x) min.x = Mathf.Min(max.x, m.max.x - reach); else max.x = Mathf.Max(min.x, m.min.x + reach); }
-            else { if (m.center.z < part.center.z) min.z = Mathf.Min(max.z, m.max.z - reach); else max.z = Mathf.Max(min.z, m.min.z + reach); }
-            part.SetMinMax(min, max);
-            return part;
-        }
         public Camera BattleCamera => battleCamera;
-        void UseStageMap(int selectedStage)
-        {
-            if (!stageOneMap || !workshopMap || !stageOneView) return;
-            if (!workshopViewKnown) { workshopView = new Pose(battleCamera.transform.position, battleCamera.transform.rotation); workshopViewKnown = true; }
-            var map = MapFor(selectedStage);
-            foreach (var each in new[] { stageOneMap, workshopMap, stageFourMap }) if (each) each.gameObject.SetActive(each == map);
-            var spot = map == stageOneMap ? stageOneView : map == stageFourMap ? stageFourView : null;
-            var view = spot ? new Pose(spot.position, spot.rotation) : workshopView;
-            selectionCamera.SetHome(view.position, view.rotation, map == stageOneMap ? 2 : 0);
-            floorParts = null;
-            CoreModel = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CodeBase");
-            var gate = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "ErrorGate");
-            routeEnds = new[] { gate, CoreModel }.Where(t => t).Select(t => t.GetComponentsInChildren<Renderer>(true)).ToArray();
-            coreRenderers = CoreModel ? routeEnds[routeEnds.Length - 1] : null;
-            if (coreGlitch) coreGlitch.SetModel(CoreModel);
-            StartCoroutine(CombineTiles(map));
-        }
-        // The map's own DeploymentArea, a trigger box placed over its floor and road tiles as the model is (the user: 'collider랑
-        // 맵모델링을 똑같이 배치'; Tools/Develop/Fit Map Deployment Areas places it); without a map, 30 x 30 round the origin.
-        static Bounds MapArea(CodingGame.Art.MapPainter.ModularMapRoot map)
-        {
-            var box = map ? map.GetComponentsInChildren<BoxCollider>(true).FirstOrDefault(c => c.name == "DeploymentArea") : null;
-            if (!box) return new Bounds(Vector3.zero, new Vector3(30, .1f, 30));
-            var t = box.transform; // off the transform: a box just switched on with its map may not have its physics bounds yet
-            return new Bounds(t.TransformPoint(box.center), Vector3.Scale(box.size, t.lossyScale));
-        }
-        // Stage 1 on its ㄷ road, Stage 4 on the server room map (when built), the rest on the workshop.
-        CodingGame.Art.MapPainter.ModularMapRoot MapFor(int selectedStage) =>
-            selectedStage == 1 ? stageOneMap : selectedStage == 4 && stageFourMap && stageFourView ? stageFourMap : workshopMap;
-        // 163: the floor and road tiles (about 250 renderers) drawn as a few combined meshes once they stop moving. Not marked
-        // static in the scene, since the map's build animation raises and scales each tile when the map first shows.
-        System.Collections.IEnumerator CombineTiles(CodingGame.Art.MapPainter.ModularMapRoot map)
-        {
-            yield return null; // the build animation starts in the map's Start
-            var build = map.GetComponent<CodingGame.Art.MapPainter.MapBuildSequence>();
-            while (build && build.IsAnimating) yield return null;
-            foreach (var group in new[] { map.floorGroup, map.roadGroup })
-                if (group && !group.GetComponentsInChildren<MeshRenderer>(true).Any(r => r.isPartOfStaticBatch)) StaticBatchingUtility.Combine(group.gameObject);
-            // Stage 4's server props (racks, queue, firewall, screen, disks, switches) likewise; the gate and the core keep moving.
-            if (map == stageFourMap)
-            {
-                var parts = map.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.isPartOfStaticBatch && r.transform.parent.name.StartsWith("Server_"))
-                    .Select(r => r.gameObject).ToArray();
-                if (parts.Length > 0) StaticBatchingUtility.Combine(parts, map.gameObject);
-            }
-        }
-        // The ground of the map, one square per floor or road cell (cells are centred on CellPosition).
-        static IEnumerable<PlacementObstacle> MapTiles(CodingGame.Art.MapPainter.ModularMapRoot map)
-        {
-            if (!map) yield break;
-            foreach (var cell in map.floorCells.Concat(map.roadCells))
-            {
-                Vector3 a = map.transform.TransformPoint(new Vector3((cell.x - .5f) * map.cellSize, 0, (cell.z - .5f) * map.cellSize));
-                Vector3 b = map.transform.TransformPoint(new Vector3((cell.x + .5f) * map.cellSize, 0, (cell.z + .5f) * map.cellSize));
-                yield return new PlacementObstacle { Min = new Point(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z)), Max = new Point(Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)) };
-            }
-        }
-        // Props the map carries besides its floor, road and backdrop (Stage01 Workshop's pots, books, base…): no robot on them
-        // (planner). One footprint per prop, the box around its renderers.
-        static IEnumerable<Bounds> MapProps(CodingGame.Art.MapPainter.ModularMapRoot map)
-        {
-            if (!map) yield break;
-            foreach (Transform group in map.transform)
-            {
-                if (group == map.floorGroup || group == map.roadGroup || group.GetComponent<CodingGame.Art.MapPainter.BlueprintBackdrop>()) continue;
-                foreach (Transform prop in group)
-                {
-                    var parts = prop.GetComponentsInChildren<Renderer>();
-                    if (parts.Length == 0) continue;
-                    var box = parts[0].bounds;
-                    foreach (var part in parts) box.Encapsulate(part.bounds);
-                    yield return box;
-                }
-            }
-        }
-        // The same props' renderers one by one, for the boss's shot to keep clear of (DefenseSelectionCamera.FocusBoss): the
-        // gate a boss comes out of is pillars, a panel and a screen round it, where one box round them all would hold the boss.
-        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map)
-        {
-            var parts = new List<Bounds>();
-            if (!map) return parts;
-            foreach (Transform group in map.transform)
-            {
-                if (group == map.floorGroup || group == map.roadGroup || group.GetComponent<CodingGame.Art.MapPainter.BlueprintBackdrop>()) continue;
-                foreach (var part in group.GetComponentsInChildren<Renderer>())
-                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled) parts.Add(part.bounds);
-            }
-            return parts;
-        }
-        // The map's floor and road cells as squares on the ground (x-z, as MapTiles), for the boss's shot to fill the screen
-        // with the map rather than the grid round it (2026-12-03).
-        static List<UnityEngine.Rect> ShotFloor(CodingGame.Art.MapPainter.ModularMapRoot map) =>
-            MapTiles(map).Select(t => UnityEngine.Rect.MinMaxRect(t.Min.X, t.Min.Y, t.Max.X, t.Max.Y)).ToList();
         public void Restart()
         {
             if (!TutorialAllows("Battle.Restart") && !(Simulation != null && Simulation.Phase == BattlePhase.Defeat && TutorialAllows("Battle.ContinueCampaign"))) return;
@@ -462,7 +342,13 @@ namespace CodingGame.Defense
         // stage. The new session replays the wave's tutorial sequence, so only one that just talks before the battle allows
         // it (1-2, 1-4, 1-5); 1-1 and 1-3 would ask for placing and coding again.
         bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
-        bool LessonRedoes(int wave) => tutorial && Simulation.Options.tutorial && tutorial.Sequences.Any(s => s && s.enabled && s.stage == stage && s.wave == wave + 1 && !s.OnlyTalksBeforeBattle);
+        bool LessonRedoes(int wave)
+        {
+            if (!tutorial || !Simulation.Options.tutorial) return false;
+            var all = tutorial.Sequences; // asked every frame by the HUD's retry button
+            for (int i = 0; i < all.Count; i++) { var s = all[i]; if (s && s.enabled && s.stage == stage && s.wave == wave + 1 && !s.OnlyTalksBeforeBattle) return true; }
+            return false;
+        }
         public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && CheckpointRetryable;
         // The same retry taken while the wave runs or is paused (2026-12-02): the HUD's 웨이브 재시작 (WaveController; the pause
         // menu's 이 웨이브 다시하기 went on 2026-12-04, leaving this the one). It starts the wave over from where it began, the same
@@ -476,8 +362,13 @@ namespace CodingGame.Defense
         // is the checkpoint's (what this wave began with, robots and blocks), and
         // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result
         // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
+        // Only when the core lost health in this wave (2026-12-04, '보상창에서 이 웨이브 다시하기는 코어가 깎였을때만 나오게
+        // 해줘'): the core now below the checkpoint's, what the wave began with; a wave won with the core whole offers none.
+        // Never on 1-1 (2026-12-04, '1-1에도 보상창 이 웨이브 다시하기 없애줘'), lessons on or off: with them off (a cleared
+        // stage 1 from the map, developer rights, F1's 튜토리얼 꺼짐) LessonRedoes and HasSequence no longer keep it away.
         public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
             Simulation.Checkpoint.Stage == Simulation.Setup.Stage && Simulation.Checkpoint.Wave == Simulation.WaveIndex &&
+            Simulation.BaseHealth < Simulation.Checkpoint.BaseHealth && !(Simulation.Setup.Stage == 1 && Simulation.WaveIndex == 0) &&
             CheckpointRetryable && !(tutorial && tutorial.HasSequence) && TutorialAllows("Battle.ContinueCampaign");
         public void RetryWave()
         {
@@ -526,163 +417,9 @@ namespace CodingGame.Defense
             RefreshHUD();
         }
 
-        // F2 balance window (developer rights): a stage-wave's enemy groups (count, delay, interval, health, speed, core damage,
-        // as the campaign asset has them before the stage's scaling) changed by hand, for the battle under way and every battle
-        // until the game quits; null gives the authored ones back.
-        public sealed class GroupEdit { public int count, leak; public float delay, interval, health, speed; }
-        static readonly Dictionary<(int stage, int wave, int group), GroupEdit> waveEdits = new Dictionary<(int, int, int), GroupEdit>();
-        DefenseDevWindow devWindow;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetBalance() { waveEdits.Clear(); TutorialChoice = null; }
-        public IReadOnlyList<EnemyDefinition> EnemyDefinitions => enemies;
-        public static bool WaveGroupEdited(int stage, int wave, int group) => waveEdits.ContainsKey((stage, wave, group));
-        // A stage's waves as authored, with the edits made in F2.
-        internal static SpawnGroup[][] ReadWaves(DefenseCampaignDefinition content, int stage) => content.ReadWaves(stage).Select((groups, wave) =>
-        {
-            for (int i = 0; i < groups.Length; i++)
-                if (waveEdits.TryGetValue((stage, wave, i), out var e))
-                {
-                    var g = groups[i]; g.Count = e.count; g.Delay = e.delay; g.Interval = e.interval;
-                    g.Enemy.health = e.health; g.Enemy.speed = e.speed; g.Enemy.leakDamage = e.leak;
-                }
-            return groups;
-        }).ToArray();
-        // Kept for every later battle of that stage-wave; outside a battle (the F2 window on the stage map) this is all of it.
-        public static void StoreWaveGroup(int stage, int wave, int group, GroupEdit edit)
-        {
-            if (edit != null && (edit.count < 1 || !(edit.delay >= 0) || !(edit.interval > 0) || !(edit.health > 0) || !(edit.speed > 0) || edit.leak < 1))
-                throw new ArgumentException("수 1 이상, 출현 0 이상, 간격·체력·속도 0보다 크게, 코어 피해 1 이상");
-            if (edit == null) waveEdits.Remove((stage, wave, group)); else waveEdits[(stage, wave, group)] = edit;
-        }
-        // True when the battle takes it now (DefenseSimulation.SetWaveGroups).
-        public bool SetWaveGroup(int stage, int wave, int group, GroupEdit edit)
-        {
-            StoreWaveGroup(stage, wave, group, edit);
-            bool now = Simulation.SetWaveGroups(stage, wave, ReadWaves(campaign, stage)[wave]);
-            SyncViews(0); RefreshHUD();
-            Trace(edit == null ? $"balance {stage}-{wave + 1} group {group + 1} authored" :
-                $"balance {stage}-{wave + 1} group {group + 1}: x{edit.count} at {edit.delay}s every {edit.interval}s hp {edit.health} speed {edit.speed} leak {edit.leak}" + (now ? "" : " (from the wave's next start)"));
-            return now;
-        }
-
-        // F1 panel (developer rights): "1-3.C05" opens that lesson line ("1-3" at its first) on a wave built from the wave
-        // table (WaveSetupTable, SetUpWave), nothing replayed. A line of the preparation opens on the wave's start, the robots
-        // the table has for the wave before it (what the player brings in), the lesson at the line (an action whose target is
-        // not up yet steps back, TutorialDirector.JumpWhenBegun). A line once the battle is under way opens on the wave as
-        // the table has it at 전투 시작, the battle run headless until the line comes (TutorialDirector.JumpFromTable),
-        // enemies in mid-battle too. The lessons are on for it, on a cleared stage too. Returns a notice, or null; the notice
-        // shows on the HUD too.
-        public string DeveloperJump(string id)
-        {
-            if (!DeveloperTools || !tutorial) return "개발자 권한이 없습니다.";
-            var parts = (id ?? "").Trim().Split('.');
-            var sequence = tutorial.Sequences.FirstOrDefault(s => s && s.sequenceId == parts[0]);
-            if (!sequence) return "없는 시퀀스: " + parts[0];
-            int step = parts.Length > 1 ? Array.FindIndex(sequence.steps, s => s.stepId == parts[1]) : 0;
-            if (step < 0) return "없는 대사 ID: " + id;
-            SetDeveloperMode(false);
-            bool inBattle = InBattle(sequence, step);
-            string missing = SetUpWave(sequence.stage, sequence.wave, inBattle, null, true);
-            if (!inBattle) { tutorial.JumpWhenBegun(sequence.sequenceId, step); return Notice(missing); }
-            HidePlacement();
-            Simulation.Start();
-            tutorial.JumpFromTable(sequence, step);
-            Simulation.Events.RemoveAll(e => e.Kind != "drop"); // only this wave's block drops are still on the ground
-            SyncViews(0); RefreshHUD();
-            Trace($"jump {id} at tick {Simulation.Ticks}, {Simulation.Phase}");
-            return Notice(missing);
-        }
-        // A line the lesson reaches once the battle is under way: it or a line before it waits on a battle's signal (a
-        // trigger), or a line before it starts the battle.
-        static bool InBattle(TutorialSequence sequence, int step) =>
-            sequence.steps.Take(step + 1).Any(s => !string.IsNullOrWhiteSpace(s.trigger)) ||
-            sequence.steps.Take(step).Any(s => s.completionSignal == TutorialSignals.BattleStarted || (s.targetKeys ?? Array.Empty<string>()).Contains("Battle.Start"));
-        // F1 panel's S-W Go ("2-4"): that stage-wave's preparation from scratch, nothing placed (the user: '캐싱불러오기 기능도
-        // 안쓰고 그냥 맨땅으로 이동', '해당 s-w의 대기로'): the stock the waves before it give (BattleSetup.PreviousStageRewards),
-        // no robot placed, the battle not started, the lessons left on or off as they are ('onoff를 이 기능이 건드리면 안돼').
-        public string DeveloperGoToWave(string id)
-        {
-            if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
-            if (!WaveId(id, out int s, out int w)) return "없는 스테이지-웨이브: " + id;
-            var options = (Simulation.Options ?? new DefenseTestOptions()).Copy();
-            SetDeveloperMode(false);
-            stage = s;
-            var setup = MakeSetup(campaign, s); setup.InitialWave = w - 1; setup.PreviousStageRewards = true; setup.TestOptions = options;
-            ResetSession(setup);
-            return Notice(s + "-" + w + " 대기로 이동");
-        }
-        bool WaveId(string id, out int s, out int w)
-        {
-            var parts = (id ?? "").Trim().Split('-'); s = w = 0;
-            return parts.Length == 2 && int.TryParse(parts[0], out s) && int.TryParse(parts[1], out w) &&
-                s >= 1 && s <= Math.Min(campaign.stages.Length, PrototypeLastStage) && w >= 1 && w <= campaign.stages[s - 1].waves.Length;
-        }
-        // DevTest's stage-wave jump ("2-4"): the wave's preparation with what the table has the player bring in, its lesson
-        // from its first line. Returns a notice, or null.
-        public string DeveloperJumpWave(string id)
-        {
-            if (!DeveloperTools || !tutorial) return "개발자 권한이 없습니다.";
-            if (!WaveId(id, out int s, out int w)) return "없는 스테이지-웨이브: " + id;
-            var lesson = tutorial.Sequences.FirstOrDefault(q => q && q.enabled && q.stage == s && q.wave == w && q.entryPhase == TutorialEntryPhase.Preparation && q.steps.Length > 0);
-            if (lesson) return DeveloperJump(lesson.sequenceId);
-            SetDeveloperMode(false);
-            return Notice(SetUpWave(s, w, false, null));
-        }
-        // F1 panel's 캐싱 불러오기: this stage-wave as the table has it at 전투 시작, robots placed and their code in (the user:
-        // '로봇 배치랑 코드입력까지 되어있는 상태'), the lessons kept on or off as they are; the wave's own lessons count as done,
-        // so they do not start over the robots placed.
-        public string DeveloperLoadCache()
-        {
-            if (!DeveloperTools || Simulation == null || !tutorial) return "개발자 권한이 없습니다.";
-            int s = Simulation.Setup.Stage, w = Simulation.WaveIndex + 1;
-            var options = Simulation.Options.Copy();
-            SetDeveloperMode(false);
-            string missing = SetUpWave(s, w, true, options);
-            tutorial.JumpFromTable(null, 0);
-            return Notice(s + "-" + w + " 캐시 불러옴" + (missing == null ? "" : " · " + missing));
-        }
-        // The F1 panel closes with the jump (SetDeveloperMode(false)), its notice line with it: the HUD's status line keeps it.
-        string Notice(string text) { if (text != null) Tell(text); return text; }
-        public static WaveSetupTable LoadWaveTable() => Resources.Load<TextAsset>(WaveSetupTable.Resource) is TextAsset text ? JsonUtility.FromJson<WaveSetupTable>(text.text) : new WaveSetupTable();
-        // The stage-wave set up afresh with the stock the waves before it give (BattleSetup.PreviousStageRewards), then the
-        // table's row placed: ready, the wave's own (at 전투 시작, coins too); else the wave before it's (what stands at its
-        // preparation; the first wave's has nothing). Placed in the simulation, not by PlaceRobot, so the lessons' placement
-        // rules (1-1's lit cell) never refuse it. options: null for the setup's own; lesson: those with the lessons on. Returns what
-        // could not be set up, or null.
-        string SetUpWave(int s, int w, bool ready, DefenseTestOptions options, bool lesson = false)
-        {
-            stage = s;
-            var setup = MakeSetup(campaign, s); setup.InitialWave = w - 1; setup.PreviousStageRewards = true;
-            if (options != null) setup.TestOptions = options;
-            if (lesson) { setup.TestOptions = setup.TestOptions.Copy(); setup.TestOptions.tutorial = true; }
-            ResetSession(setup);
-            if (!ready && w == 1) return null;
-            var row = LoadWaveTable().Find(s, ready ? w : w - 1);
-            if (row == null) return $"캐시 표에 {s}-{(ready ? w : w - 1)} 없음";
-            var sim = Simulation; var problems = new List<string>();
-            if (!string.IsNullOrWhiteSpace(row.board))
-                try { sim.ApplyBoard(CodingGame.BlockCoding.PythonTreeParser.Parse(row.board)); }
-                catch (FormatException error) { problems.Add("팀 보드: " + error.Message); }
-            foreach (var r in row.robots ?? Array.Empty<WaveRobot>())
-            {
-                int index = Enum.TryParse(r.role, out RobotRole role) ? Array.FindIndex(robots, d => d.stats.role == role) : -1;
-                if (index < 0) { problems.Add("없는 로봇 " + r.role); continue; }
-                if (sim.RobotAvailable(role) < 1) sim.AddRobots(role, 1);
-                var bot = sim.Place(robots[index].stats, index, new Point(r.x, r.y), out var error);
-                if (bot == null) { problems.Add($"{r.role} ({r.x}, {r.y}): {error}"); continue; }
-                // ponytail: the level is set, not bought, so recalling it refunds nothing (UpgradeCostPaid 0); fine for a dev jump.
-                bot.Level = Math.Max(1, Math.Min(r.level, bot.LevelCap)); bot.Guard = bot.MaxGuard;
-                if (!string.IsNullOrWhiteSpace(r.code))
-                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? DefenseCodeEditor.DefaultName(sim, bot.Id), blocks); }
-                    catch (FormatException error2) { problems.Add($"{r.role} 코드: {error2.Message}"); }
-                SpawnRobotView(bot);
-            }
-            if (ready) sim.SetCoins(row.coins);
-            SyncViews(0); RefreshHUD();
-            return problems.Count == 0 ? null : string.Join(" · ", problems);
-        }
-        // The 전투 시작 button and Space (the user, 2026-11-19): robots or blocks left over ask first. A tutorial step that
-        // guides the click starts directly (lessons leave blocks unused on purpose); free play in a lesson asks too.
+        // The 전투 시작 button (the user, 2026-11-19; Space no longer starts it, 2026-12-04): robots or blocks left over ask
+        // first. A tutorial step that guides the click starts directly (lessons leave blocks unused on purpose); free play in
+        // a lesson asks too.
         public void RequestStartBattle()
         {
             var problems = TutorialBlocksInput || Simulation.StartError() != null ? null : LeftoverProblems();
@@ -774,7 +511,6 @@ namespace CodingGame.Defense
             Tell(RobotName(id) + (empty ? " · 코드 없음" : " · 적용 완료"));
             ReportTutorialAction("Editor.ApplyProgram", "TargetClicked", "ProgramApplied");
         }
-        public bool TutorialAllows(string key) => !tutorial || tutorial.CanPerformAction(key);
         // The robot's Play button (play feedback 4): calls its function again once it has ended; a press while it runs does
         // nothing. The tutorial knows the button by the robot's place in id order, like Robot.Unit.
         public void PlayRobot(int id)
@@ -784,24 +520,9 @@ namespace CodingGame.Defense
             if (!Simulation.Invoke(id)) return;
             UISound.Play("click"); ReportTutorialAction(key, TutorialSignals.TargetClicked);
         }
-        public void ReportTutorialAction(string key, params string[] signals) { if (tutorial) foreach (var signal in signals) tutorial.ReportSuccess(key, signal); }
-        public void ReportTutorialDrop(RectTransform source, RectTransform destination, string signal) => tutorial?.ReportDrop(source, destination, signal);
-        public void ToggleDeveloper()
-        {
-            if (!TutorialAllows("Battle.ToggleDeveloper")) return;
-            SetDeveloperMode(!DeveloperMode);
-            ReportTutorialAction("Battle.ToggleDeveloper", "TargetClicked");
-        }
-        void SetDeveloperMode(bool on)
-        {
-            inventoryUI.Close(); codeEditor.Close(); CancelPlacement(); DeveloperMode = on;
-            developerRoot.SetActive(on); playerHUD.SetVisible(!on);
-        }
         // The Esc menu: it opens at any time, the tutorial included. Its pause is not the player's pause button, so the tutorial
         // neither gates nor counts it; the tutorial and the battle's sounds wait while it is open.
         public void ToggleMenu() => playerHUD.ToggleMenu();
-        public bool InTutorial => tutorial && tutorial.IsActive;
-        public bool CanRestart => TutorialAllows("Battle.Restart");
         // pausedWave: the menu paused a running wave (opening) / resumes it (closing); a wave the player paused stays paused.
         public void MenuOpened(bool open, bool pausedWave)
         {
@@ -813,26 +534,6 @@ namespace CodingGame.Defense
         {
             if (!TutorialAllows(TutorialKeys.Pause)) return;
             Simulation.TogglePause(); RefreshHUD(); ReportTutorialAction(TutorialKeys.Pause, TutorialSignals.TargetClicked);
-        }
-        // F1 panel: granted the way a wave's supply grants blocks, so a recorded play replays it; a restart locks them again.
-        public string DeveloperUnlockBlocks()
-        {
-            if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
-            int count = 0;
-            foreach (var kind in DefenseProgression.ItemKinds) if (Simulation.Available(kind) == 0) { Simulation.AddBlocks(kind, 1); count++; }
-            RefreshHUD();
-            return Notice(count == 0 ? "블록이 모두 해금되어 있습니다." : $"블록 {count}종 해금");
-        }
-        // F1 panel: a press grants one robot of that kind, up to 50 in stock (as a reward grants it, so a recorded play replays it).
-        public const int DeveloperRobotMax = 50;
-        public string DeveloperGrantRobot(int index)
-        {
-            if (!DeveloperTools || Simulation == null || index < 0 || index >= robots.Length) return "개발자 권한이 없습니다.";
-            var role = robots[index].stats.role;
-            Simulation.RobotInventory.TryGetValue(role, out int have);
-            if (have >= DeveloperRobotMax) return Notice($"{robots[index].displayName}: 최대 {DeveloperRobotMax}대");
-            Simulation.AddRobots(role, 1); RefreshHUD();
-            return Notice($"{robots[index].displayName} 지급 · 보유 {have + 1}대");
         }
         public void ToggleSpeed()
         {
@@ -876,76 +577,6 @@ namespace CodingGame.Defense
             robotViews.Add(bot.Id, view);
             return view;
         }
-        // 2-1 and 2-3: the tutorial stands the lesson's robot by the road, far enough past the entrance (8) that the enemies walk
-        // into its range and close enough to the road (2 to 2.8) that a warrior's range reaches them.
-        public void PlaceLessonShooter() => PlaceLessonRobot(RobotRole.Ranged);
-        // Robots of the role by the road until count of them stand (another: one more, for a lesson that teaches the newest,
-        // 2-3; count 3 for a lesson on Stage 4's third shooter); a warrior comes with while True: slash() (2-3's code to
-        // compare, 2-8's for the small ones). Stops when the stock or the field's limit runs out.
-        public void PlaceLessonRobot(RobotRole role, bool another = false, int count = 1)
-        {
-            int index = Array.FindIndex(robots, r => r.stats.role == role);
-            var sim = Simulation;
-            if (index < 0 || sim == null || !sim.CanEdit || !another && sim.Robots.Count(r => r.Spec.role == role) >= count || sim.DeploymentError(role) != null) return;
-            var groups = sim.Setup.Waves[sim.WaveIndex];
-            var road = sim.Setup.Routes[groups.Length > 0 ? groups[0].RouteIndex : 0].Points;
-            float near = role == RobotRole.Tank ? 0 : 2, far = role == RobotRole.Tank ? 0 : 2.81f; // the tank on the road's middle
-            for (float along = 8; along < 20; along += .5f)
-                for (float off = near; off <= far + .001f; off += .2f)
-                    foreach (float side in new[] { 1f, -1f })
-                    {
-                        var (point, normal) = Along(road, along);
-                        var spot = point + normal * off * side;
-                        if (sim.PlacementError(robots[index].stats, spot) != null) continue;
-                        var bot = sim.Place(robots[index].stats, index, spot, out _);
-                        SpawnRobotView(bot);
-                        if (role == RobotRole.Melee)
-                        {
-                            var loop = new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.While); loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Slash));
-                            // Without the blocks in stock (GameData/Award.md gives none) the warrior stands without code.
-                            try { sim.ApplyProgram(bot.Id, "warrior_" + bot.Id, new[] { loop }); }
-                            catch (FormatException error) { Debug.LogWarning("수업 근접 로봇 코드를 넣지 못함: " + error.Message); }
-                        }
-                        sounds.Play("place"); SyncViews(0); RefreshHUD();
-                        if (!another) PlaceLessonRobot(role, false, count);
-                        return;
-                    }
-            throw new InvalidOperationException("수업 로봇을 세울 자리가 없습니다.");
-        }
-        // The point at distance s along a polyline and the unit normal to its left there.
-        static (Point point, Point normal) Along(Point[] points, float s)
-        {
-            for (int i = 1; i < points.Length; i++)
-            {
-                var segment = points[i] - points[i - 1]; float length = segment.Length();
-                if (s <= length || i == points.Length - 1)
-                {
-                    var dir = length > 0 ? segment / length : new Point(1, 0);
-                    return (points[i - 1] + dir * Math.Min(s, length), new Point(-dir.Y, dir.X));
-                }
-                s -= length;
-            }
-            return (points[0], new Point(0, 1));
-        }
-        // 1-1's first warrior stands at one spot by the road: the lesson lights a square round it, only a click inside it
-        // places the robot, and the robot stands exactly on the spot, the square's centre. The square (1.4 map cells, 2.24)
-        // sits in the road's inner corner with its sides on the painted road's edges (x 3.3, z -.9: the walkable half-width
-        // 1.2 × 1.25), so it lights none of the road. The spot is 2.62 from the road's middle, in the warrior's reach of 3.6;
-        // .36 further off (2.98) the third enemy of 1-1 got through the Play lesson.
-        static readonly Point FirstWarriorSpot = new Point(2.18f, .22f);
-        public static Vector3 FirstWarriorPosition => DefenseViews.World(FirstWarriorSpot);
-        // Lit on the ground in line with the map (a square in perspective, not a screen rect), as the round focus (1-1 B02).
-        public Bounds FirstSpotCell
-        {
-            get
-            {
-                var map = routes[0].Map; float size = 1.4f * (map ? map.cellSize * map.transform.lossyScale.x : 1.6f);
-                return new Bounds(FirstWarriorPosition, new Vector3(size, .1f, size));
-            }
-        }
-        // Only with the lessons' input limits on: developer placings lift them (DevTest.PlaceTeachingRobot), so they never fail here.
-        bool FirstLessonPlacement => stage == 1 && Simulation != null && Simulation.WaveIndex == 0 && Simulation.Robots.Count == 0 &&
-            tutorial && tutorial.IsActive && Simulation.Options.tutorialInput;
         public bool PlaceRobot(int index, Vector3 position)
         {
             if (index < 0 || index >= robots.Length ||
@@ -987,17 +618,6 @@ namespace CodingGame.Defense
             RegisterSelectedRobot(robot, view);
             RefreshHUD();
             tutorial?.ReportSuccess(key, TutorialSignals.TargetClicked, key == "Battle.SelectRobot" ? null : view.gameObject);
-        }
-        void RegisterSelectedRobot(RobotState robot, DefenseActorView view)
-        {
-            if (tutorial) tutorial.RegisterWorldTarget(TutorialKeys.SelectedRobot, view.gameObject, RobotBounds(robot, view));
-        }
-        // A robot's clickable body as a tutorial target, tall enough to take the status tag over its head too (play
-        // feedback 3: the focus box ran along the '코드 없음' tag's top edge).
-        static Bounds RobotBounds(RobotState robot, DefenseActorView view)
-        {
-            float width = Mathf.Max(robot.Spec.radius * 2.5f, RobotWidth), height = Mathf.Max(RobotHeight, view.TagTop);
-            return new Bounds(DefenseViews.World(robot.Position, height / 2), new Vector3(width, height, width));
         }
         public DefenseActorView RobotView(int id) => robotViews.TryGetValue(id, out var view) ? view : null;
         // A road in the world and its length (the queue train's cars follow it round corners), made once per simulation setup.
@@ -1096,7 +716,10 @@ namespace CodingGame.Defense
             // Tab no longer opens the inventory (the user, 2026-12-04): no key or button opens it now.
             if (!tutorialActive && keyboard != null && !DeveloperMode && !codeEditor.IsOpen && !inventoryUI.IsOpen)
             {
-                if (keyboard.spaceKey.wasPressedThisFrame && !playerHUD.MenuOpen) { if (Simulation.Phase == BattlePhase.Ready) RequestStartBattle(); else TogglePause(); }
+                // Space pauses and resumes a wave only; it no longer starts the battle, and does nothing outside a wave
+                // (the user, 2026-12-04: "스페이스바 누르면 전투 시작되는 거 빼줘"). The 전투 시작 button starts it.
+                if (keyboard.spaceKey.wasPressedThisFrame && !playerHUD.MenuOpen &&
+                    (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused)) TogglePause();
             }
             // Esc first drops a robot being placed (outside the tutorial); otherwise it opens or closes the menu, the tutorial
             // included (play feedback: there was no way out of a lesson). The code editor and inventory use Esc themselves.
@@ -1188,7 +811,12 @@ namespace CodingGame.Defense
             if (Simulation.Phase != BattlePhase.Running && Simulation.Phase != BattlePhase.Paused) ClearCombatVisuals();
             var current = Simulation.FindRobot(selected);
             // A tutorial highlight (Robot.Range.N) shows that robot's range glowing, selected or not.
-            var lit = tutorial ? TutorialWatcher.OrderedRobots(Simulation).Where((r, i) => tutorial.Highlighted(TutorialKeys.Range(i))).FirstOrDefault() : null;
+            RobotState lit = null;
+            if (tutorial && tutorial.IsActive)
+            {
+                var bots = TutorialWatcher.OrderedRobots(Simulation);
+                for (int i = 0; i < bots.Count && lit == null; i++) if (tutorial.Highlighted(TutorialKeys.Range(i))) lit = bots[i];
+            }
             if (lit != null && !Placing && !codeEditor.IsOpen)
                 rangeRing.Show(DefenseViews.World(lit.Position), lit.Range, RangeColor, .65f + .35f * Mathf.Sin(Time.unscaledTime * 5));
             else if (Simulation.Options.ranges && current != null && !Placing && !codeEditor.IsOpen && !inventoryUI.IsOpen && !DeveloperMode)
@@ -1237,7 +865,6 @@ namespace CodingGame.Defense
             if (plane.Raycast(ray, out float distance)) { point = ray.GetPoint(distance); return true; }
             point = default; return false;
         }
-        // Tutorial world targets: Robot.Unit.N / Robot.Range.N for each robot in id order, Battle.Route for the routes in use.
         // The robot whose body (a capsule from the ground to its head, seen on screen) is under the pointer, nearest first.
         RobotState RobotUnder(Vector2 screen)
         {
@@ -1257,94 +884,6 @@ namespace CodingGame.Defense
         // The robot models at scale 1.15 (CharacterAnimation): about 2.5-2.6 tall and 1.9 wide, standing on a .24 plate.
         public const float RobotHeight = 2.7f;
         const float RobotWidth = 2f, RobotClickHeight = RobotHeight;
-        // The route's points with the last one pulled back one cell: the walk ends on the core, the painted road a cell before.
-        internal static Point[] RoadPoints(Route path)
-        {
-            var points = path.Points.ToArray();
-            if (points.Length < 2) return points;
-            Point last = points[points.Length - 1], before = points[points.Length - 2];
-            float cell = path.HalfWidth * 2, length = Point.Distance(before, last);
-            if (length > cell) points[points.Length - 1] = last + (before - last) / length * cell;
-            return points;
-        }
-        // The first route in use, entrance to the road's end, in world space (tutorial path arrows).
-        public IEnumerable<Vector3> TutorialRoutePath()
-        {
-            if (Simulation == null) yield break;
-            for (int i = 0; i < Simulation.Setup.Routes.Length; i++)
-            {
-                if (!Simulation.RouteInUse(i)) continue;
-                foreach (var point in RoadPoints(Simulation.Setup.Routes[i])) yield return DefenseViews.World(point, .1f);
-                yield break;
-            }
-        }
-        void SyncTutorialTargets()
-        {
-            // Nothing points at robots, ranges, the road or the floor without a lesson (13차 135): this sorted the robots, built
-            // road bounds and key strings every frame in every stage. A lesson that starts registers them on its first frame.
-            if (!tutorial || !tutorial.HasSequence) return;
-            var bots = TutorialWatcher.OrderedRobots(Simulation);
-            for (int i = 0; i < bots.Count; i++)
-            {
-                if (!robotViews.TryGetValue(bots[i].Id, out var view) || !view) continue;
-                float range = bots[i].Range;
-                tutorial.RegisterWorldTarget(TutorialKeys.Unit(i), view.gameObject, RobotBounds(bots[i], view));
-                tutorial.RegisterWorldTarget(TutorialKeys.Range(i), view.gameObject,
-                    new Bounds(DefenseViews.World(bots[i].Position), new Vector3(range * 2, .1f, range * 2)), true);
-            }
-            for (int i = bots.Count; i < tutorialUnits; i++)
-            { tutorial.UnregisterRuntimeTarget(TutorialKeys.Unit(i), null); tutorial.UnregisterRuntimeTarget(TutorialKeys.Range(i), null); }
-            tutorialUnits = bots.Count;
-            // The newest robot as Robot.Unit.-1 too (2-3's warrior, see TutorialWatcher.Robot).
-            if (bots.Count > 0 && robotViews.TryGetValue(bots[bots.Count - 1].Id, out var newest) && newest)
-                tutorial.RegisterWorldTarget(TutorialKeys.Unit(-1), newest.gameObject, RobotBounds(bots[bots.Count - 1], newest));
-            // The n-th robot of each kind as Robot.Unit.(NthOf role, n) (Stage 3 on: "the shooter", whatever stands first;
-            // Stage 4's shooters A, B, C). n stays below 10, the key's encoding.
-            foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
-            {
-                var ofRole = bots.Where(b => b.Spec.role == role).ToList();
-                for (int n = 0; n < 10; n++)
-                {
-                    string key = TutorialKeys.Unit(TutorialKeys.NthOf(role, n));
-                    var bot = n < ofRole.Count ? ofRole[n] : null;
-                    if (bot != null && robotViews.TryGetValue(bot.Id, out var botView) && botView) tutorial.RegisterWorldTarget(key, botView.gameObject, RobotBounds(bot, botView));
-                    else tutorial.UnregisterRuntimeTarget(key, null);
-                }
-            }
-            var route = new List<Bounds>();
-            // Clipped to the map, in case a route starts off it.
-            var min = DefenseViews.World(Simulation.Setup.Min); var max = DefenseViews.World(Simulation.Setup.Max);
-            for (int i = 0; i < Simulation.Setup.Routes.Length; i++)
-            {
-                if (!Simulation.RouteInUse(i)) continue;
-                // The painted road is narrower than the walkable width; 1.25× the walkable width leaves a margin around it.
-                var path = Simulation.Setup.Routes[i]; var width = Vector3.one * (path.HalfWidth * 2.5f);
-                var points = RoadPoints(path);
-                for (int p = 1; p < points.Length; p++)
-                {
-                    // One ground rect per straight segment; the spotlight shapes the road on the ground (TutorialInputBridge.AddRoad).
-                    var b = new Bounds(DefenseViews.World(points[p - 1]), width);
-                    b.Encapsulate(new Bounds(DefenseViews.World(points[p]), width));
-                    b.SetMinMax(new Vector3(Mathf.Max(b.min.x, min.x), 0, Mathf.Max(b.min.z, min.z)), new Vector3(Mathf.Min(b.max.x, max.x), .1f, Mathf.Min(b.max.z, max.z)));
-                    for (int e = 0; e < routeEnds.Length; e++) b = OffModel(b, routeEnds[e], routeEnds[e] == coreRenderers ? CoreReach : 0);
-                    if (b.size.x > 0 && b.size.z > 0) route.Add(b);
-                }
-            }
-            if (route.Count > 0) tutorial.RegisterWorldTarget(TutorialKeys.Route, gameObject, route.ToArray());
-            else tutorial.UnregisterRuntimeTarget(TutorialKeys.Route, null);
-            // Battle.Floor: the painted floor cells, boxed as one (tighter on screen than the placement area's rect in perspective).
-            if (floorParts == null)
-            {
-                var map = routes[0].Map;
-                float size = map ? map.cellSize * map.transform.lossyScale.x : 0;
-                floorParts = map ? map.floorCells.Select(c => new Bounds(map.CellPosition(c), new Vector3(size, .1f, size))).ToArray() : new[] { MapArea(null) };
-            }
-            // 1-1's cell: one ground part, which the round focus shapes on the ground in perspective.
-            if (FirstLessonPlacement && firstSpotPart == null) firstSpotPart = new[] { FirstSpotCell };
-            tutorial.RegisterWorldTarget(TutorialKeys.Floor, gameObject, FirstLessonPlacement ? firstSpotPart : floorParts, box: !FirstLessonPlacement);
-            var placing = new Bounds(); placing.SetMinMax(new Vector3(min.x, 0, min.z), new Vector3(max.x, .1f, max.z));
-            tutorial.RegisterWorldTarget(TutorialKeys.Deployment, gameObject, new[] { placing }); // the active map's DeploymentArea (Setup.Min/Max)
-        }
         void SyncViews(float elapsed)
         {
             // Animations follow the battle: still while paused (or held by the tutorial), faster at 2x/3x, normal outside a wave.
@@ -1399,9 +938,9 @@ namespace CodingGame.Defense
                         var aura = view.gameObject.AddComponent<DefenseBossAura>();
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
-                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position));
+                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position), ahead);
                             Tell("보스 출현! · 작은 오류 코드를 모두 막아 낸 뒤 강력한 오류 코드가 등장했습니다.");
-                            BossWarning.Play(DefenseBossWarning.Style);
+                            BossWarning.Play();
                         }
                     }
                     enemyViews.Add(enemy.Id, view);
@@ -1425,8 +964,10 @@ namespace CodingGame.Defense
         // roar, the lens kicked harder), on DefenseBossAura's beats. Where the shot holds the boss (low under the band, or at the
         // middle) and where the title goes are DefenseBossWarning.Look's (2026-12-04); the beats are the same for every look. The
         // default 가운데 띠 lays the band across the screen's middle and shoots the boss big from low down, the band over its legs
-        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야').
-        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
+        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야'). road: which way its road goes on from
+        // its feet; that shot looks from the side the road goes to, as on stage 1 (the same day: '2스테이지 보스도 1스테이지 보스처럼
+        // 카메라 회전 다시 하도록 해줘').
+        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet, Vector3 road)
         {
             aura.Entrance = true; aura.Viewer = battleCamera.transform;
             aura.Landed = (at, height) => { fx.BossLanded(at, height); selectionCamera.Punch(2.5f); PlaySound("boss-slam"); };
@@ -1434,7 +975,7 @@ namespace CodingGame.Defense
             bossEntranceStarted = true; bossCameraRestored = false;
             bossCameraRestoreAt = GameClock.Now + DefenseBossAura.CameraBackAt;
             bossEntranceUntil = GameClock.Now + DefenseBossWarning.Seconds;
-            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map), ShotFloor(routes[0].Map));
+            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map, DefenseBossWarning.LowShot), ShotFloor(routes[0].Map), road);
             fx.BossBuildUp(feet);
             PlaySound("boss-rumble");
         }
@@ -1446,37 +987,7 @@ namespace CodingGame.Defense
             for (int i = 0; i < routes.Length; i++) routes[i].ShowVisual(Simulation.RouteInUse(i));
             // The developer panel (F1) is hidden in play; its dozen formatted texts were built every frame anyway (13차 136).
             if (!DeveloperMode) { resultPanel.SetActive(ended); if (ended) HidePlacement(); return; }
-            string phase = Simulation.Phase == BattlePhase.Ready ? "준비" : Simulation.Phase == BattlePhase.Running ? "전투 중" :
-                Simulation.Phase == BattlePhase.Paused ? "일시정지" : Simulation.Phase == BattlePhase.Reward ? "보상 수령 대기 · F1 사용자 화면" : Simulation.Phase == BattlePhase.Victory ? "방어 성공" : "방어 실패";
-            header.text = $"WAVE {Simulation.WaveIndex + 1:00} / {Simulation.Setup.Waves.Length:00}    |    CORE {Simulation.BaseHealth:00}    |    KILL {Simulation.Kills:00}  LEAK {Simulation.Leaks:00}";
-            stateText.text = $"{phase}   ·   {Simulation.Time:0.0}s   ·   적 {Simulation.Enemies.Count}   ·   로봇 {Simulation.Robots.Count}/{Simulation.Setup.RobotLimit}";
-            pauseLabel.text = Simulation.Phase == BattlePhase.Paused ? "재개" : "일시정지";
-            speedLabel.text = BattleSpeed + "x";
-            startButton.interactable = Simulation.Phase == BattlePhase.Ready;
-            pauseButton.interactable = Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused;
-            speedButton.interactable = SpeedUnlocked &&
-                (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused);
-            for (int i = 0; i < robotButtons.Length; i++)
-                developerRobotLabels[i].text = robots[i].displayName + " 지급";
-            var bot = Simulation.FindRobot(selected);
-            removeButton.interactable = bot != null && Simulation.CanPrepare;
-            if (bot != null)
-            {
-                string control = bot.Program == null || bot.Program.IsEmpty ? "빈 로봇 · 코드 필요" : bot.Program.Fault == null ? "코드: " + bot.Program.Name : "코드 중지: " + bot.Program.Fault;
-                if (bot.Program != null && !bot.Program.IsEmpty) control += bot.Program.Running ? " · 실행 중" : $" · 실행 {bot.Program.CompletedRuns}번 끝";
-                string attacks = $"공격 {bot.ActionsThisWave}회";
-                selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n사거리 {bot.Range:0.00}    피해 {bot.Damage:0.##}\n공격 간격 {bot.Interval:0.00}s\n\n{ActionName(bot.Action)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
-            }
-            else if (palette >= 0) selectionText.text = robots[palette].displayName + "\n\n자유 배치 중\n초록: 설치 가능\n빨강: 설치 불가\n\n로봇: 경로 밖\n\n클릭 설치 / 우클릭 취소";
-            else selectionText.text = "로봇 클릭: 코드 편집\nSPACE 시작 / 정지";
-            resultPanel.SetActive(ended);
-            if (ended)
-            {
-                HidePlacement();
-                resultText.text = (Simulation.Phase == BattlePhase.Victory ? "DEFENSE COMPLETE\n방어 성공" :
-                    Simulation.ObjectiveFailed ? "MINIONS ESCAPED\n보스 등장 전 작은 오류 코드 방어 실패" : "CORE LOST\n방어 실패") +
-                    $"\n\n처치 {Simulation.Kills} · 돌파 {Simulation.Leaks}\n상단 초기화로 다시 시작";
-            }
+            RefreshDeveloperPanel(ended);
         }
         void RejectPlacement(int index, string error)
         {

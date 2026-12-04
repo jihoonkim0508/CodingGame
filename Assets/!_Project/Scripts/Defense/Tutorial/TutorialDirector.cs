@@ -84,12 +84,18 @@ namespace CodingGame.Defense
         // 5x over 2.5 s and stays there until it is off the road (the leak), then 1x at once.
         void UpdateRush(TutorialStep step)
         {
-            var road = session.Enemies.Where(e => e.Active).ToArray();
-            bool tankInReach = road.Any(e => e.Spec.type == EnemyType.Tank && session.Robots.Any(r =>
-                System.Numerics.Vector2.DistanceSquared(e.Position, r.Position) <= r.Range * r.Range));
+            bool tankInReach = false, onlyTanks = true; int onRoad = 0;
+            foreach (var e in session.Enemies)
+            {
+                if (!e.Active) continue;
+                onRoad++;
+                if (e.Spec.type != EnemyType.Tank) { onlyTanks = false; continue; }
+                if (!tankInReach) foreach (var r in session.Robots)
+                    if (System.Numerics.Vector2.DistanceSquared(e.Position, r.Position) <= r.Range * r.Range) { tankInReach = true; break; }
+            }
             rushReached |= tankInReach;
             bool on = (rushWithoutGuide || step?.rushTank == true) && !IsActive && session.Phase == BattlePhase.Running && rushReached && !tankInReach &&
-                road.Length > 0 && road.All(e => e.Spec.type == EnemyType.Tank);
+                onRoad > 0 && onlyTanks;
             if (!on) { StopRush(); return; }
             if (rushOut < 0) rushOut = session.Time;
             if (session.Time - rushOut < 2) return;
@@ -158,22 +164,24 @@ namespace CodingGame.Defense
                 StopRush();
             }
             var step = Current;
-            foreach (var signal in watcher.Poll(session, step != null && step.completionSignal == TutorialSignals.ProgramMatches ? step.expectedCode : null, step?.robotIndex ?? 0))
-                Signal(signal);
+            var polled = watcher.Poll(session, step != null && step.completionSignal == TutorialSignals.ProgramMatches ? step.expectedCode : null, step?.robotIndex ?? 0);
+            for (int i = 0; i < polled.Count; i++) Signal(polled[i]);
             UpdateRush(active ? Current : null);
             if (active) { Tick(); return; }
             var phase = EntryPhase(session.Phase);
             if (phase == null) return;
-            var matches = sequences.Where(s => s && s.enabled && s.stage == battle.Stage && s.wave == session.WaveIndex + 1 && s.entryPhase == phase).ToArray();
-            if (matches.Length > 1)
+            TutorialSequence match = null; int matches = 0;
+            foreach (var s in sequences)
+                if (s && s.enabled && s.stage == battle.Stage && s.wave == session.WaveIndex + 1 && s.entryPhase == phase) { match ??= s; matches++; }
+            if (matches > 1)
             {
                 string key = battle.Stage + "-" + (session.WaveIndex + 1) + "-" + phase;
                 if (duplicateEntries.Add(key)) Debug.LogError("튜토리얼 시퀀스 중복: " + key, this);
                 return;
             }
-            if (matches.Length == 0 || rejected.Contains(matches[0]) || launched.Contains(matches[0].sequenceId)) return;
-            if (!Validate(matches[0])) { rejected.Add(matches[0]); return; }
-            Begin(matches[0]);
+            if (matches == 0 || rejected.Contains(match) || launched.Contains(match.sequenceId)) return;
+            if (!Validate(match)) { rejected.Add(match); return; }
+            Begin(match);
         }
 
         void Tick()
@@ -317,8 +325,9 @@ namespace CodingGame.Defense
             var panel = bridge.ToLocal(view.Panel);
             float pad = step.highlightPadding, most = 0;
             void Add(Rect r) { if (r.Overlaps(panel)) most = Mathf.Max(most, Mathf.Min(r.yMax, panel.yMax) - Mathf.Max(r.yMin, panel.yMin)); }
-            foreach (var key in string.IsNullOrWhiteSpace(step.pointerKey) ? step.targetKeys ?? Array.Empty<string>() : new[] { step.pointerKey })
-                if (bridge.TryGetArea(key, out var area)) Add(Rect.MinMaxRect(area.xMin - pad, area.yMin - pad, area.xMax + pad, area.yMax + pad));
+            void AddKey(string key) { if (bridge.TryGetArea(key, out var area)) Add(Rect.MinMaxRect(area.xMin - pad, area.yMin - pad, area.xMax + pad, area.yMax + pad)); }
+            if (!string.IsNullOrWhiteSpace(step.pointerKey)) AddKey(step.pointerKey);
+            else if (step.targetKeys != null) foreach (var key in step.targetKeys) AddKey(key);
             if (pointer && pointer.IsVisible) Add(pointer.ArrowArea);
             return most;
         }
@@ -337,21 +346,44 @@ namespace CodingGame.Defense
         // pointer "a|b" the options still to drag are left, so the arrow moves on to the next block (null: none left).
         string LivePointer(TutorialStep step)
         {
-            var demos = (step.dragDemo ?? "").Split('|').Select(pair => pair.Split('>')).Where(ends => ends.Length == 2).ToArray();
-            var live = step.pointerKey.Split('|').Select(k => k.Trim()).Where(key => !(Editor && demos.Any(ends => ends[0].Trim() == key) &&
-                demos.Where(ends => ends[0].Trim() == key).All(ends => Editor.DemoDone(ends[1].Trim())))).ToArray();
-            return live.Length > 0 ? string.Join("|", live) : null;
+            var keys = TutorialInputBridge.Options(step.pointerKey);
+            var demos = TutorialInputBridge.Options(step.dragDemo ?? "");
+            int live = 0, count = 0;
+            for (int k = 0; k < keys.Length; k++)
+            {
+                bool demoed = false, done = true;
+                if (Editor)
+                    foreach (var pair in demos)
+                    {
+                        var ends = TutorialInputBridge.Options(pair, '>');
+                        if (ends.Length != 2 || ends[0] != keys[k]) continue;
+                        demoed = true; if (done) done = Editor.DemoDone(ends[1]);
+                    }
+                if (demoed && done) continue;
+                count++; live |= 1 << k; // ponytail: a pointer of more than 32 options would need a wider mask
+            }
+            if (count == 0) return null;
+            if (count == keys.Length) return step.pointerKey; // the same options, as TryGetArea reads them
+            var at = (step.pointerKey, live);
+            if (!livePointers.TryGetValue(at, out var joined))
+            {
+                var kept = new List<string>();
+                for (int k = 0; k < keys.Length; k++) if ((live & 1 << k) != 0) kept.Add(keys[k]);
+                livePointers[at] = joined = string.Join("|", kept);
+            }
+            return joined;
         }
+        readonly Dictionary<(string, int), string> livePointers = new Dictionary<(string, int), string>();
         // The first "palette>slot" pair with both ends on screen and its slot still empty plays as a drag demo until the step is done;
         // with block coding known none plays, but the slot is still boxed at the block's size (2-1 B01's box ran past def's body).
         void UpdateDragDemo(TutorialStep step)
         {
             if (viewedStep == progressStep && !completedStep.Contains(step.stepId) && !string.IsNullOrWhiteSpace(step.dragDemo) && Editor && !StageMap.StageProgress.BlockCoding)
-                foreach (var pair in step.dragDemo.Split('|'))
+                foreach (var pair in TutorialInputBridge.Options(step.dragDemo))
                 {
-                    var ends = pair.Split('>');
-                    if (ends.Length == 2 && !Editor.DemoDone(ends[1].Trim()) && Editor.TutorialPaletteItem(ends[0].Trim()) is RectTransform item &&
-                        bridge.TryGetArea(ends[0].Trim(), out var from) && bridge.TryGetArea(ends[1].Trim(), out var to))
+                    var ends = TutorialInputBridge.Options(pair, '>');
+                    if (ends.Length == 2 && !Editor.DemoDone(ends[1]) && Editor.TutorialPaletteItem(ends[0]) is RectTransform item &&
+                        bridge.TryGetArea(ends[0], out var from) && bridge.TryGetArea(ends[1], out var to))
                     { pointer.ShowDrag(item, from, to); return; }
                 }
             pointer.HideDrag();
@@ -621,8 +653,12 @@ namespace CodingGame.Defense
         // or E03c called the function again, and the step's hold then froze that call, so its own press did nothing).
         public bool CanPerformAction(string key) => !initialized || !InputLimited ||
             (IsActive ? bridge.CanPerformAction(key, null) : !active || !Untaught(key));
-        bool Untaught(string key) => Array.FindLastIndex(active.steps,
-            s => s.kind == TutorialStepKind.ActionGuide && Array.IndexOf(s.targetKeys, key) >= 0) >= progressStep;
+        bool Untaught(string key)
+        {
+            for (int i = active.steps.Length - 1; i >= progressStep; i--)
+                if (active.steps[i].kind == TutorialStepKind.ActionGuide && Array.IndexOf(active.steps[i].targetKeys, key) >= 0) return true;
+            return false;
+        }
         // The player pressed something this step does not take yet (play test: 전투 시작 'did nothing' while a line waited).
         public void NudgeBlocked()
         {
@@ -641,8 +677,10 @@ namespace CodingGame.Defense
         }
         public void ReportWorldSuccess(Vector3 point,string signal) { if (initialized) bridge.ReportWorldSuccess(point,signal); }
         public void ReportDrop(RectTransform source, RectTransform destination, string signal) { if (initialized) bridge.ReportDrop(source,destination,signal); }
-        public void RegisterWorldTarget(string key, GameObject owner, Bounds bounds, bool round = false) => RegisterWorldTarget(key, owner, new[] { bounds }, round);
-        public void RegisterWorldTarget(string key, GameObject owner, Bounds[] parts, bool round = false, bool box = false)
+        // The bridge keeps its own copy, and only when it changed: callers pass the same buffers every frame.
+        public void RegisterWorldTarget(string key, GameObject owner, Bounds bounds, bool round = false) { one[0] = bounds; RegisterWorldTarget(key, owner, one, round); }
+        readonly Bounds[] one = new Bounds[1];
+        public void RegisterWorldTarget(string key, GameObject owner, IReadOnlyList<Bounds> parts, bool round = false, bool box = false)
         { if (initialized && bridge.HasRuntimeTarget(key)) bridge.RegisterWorldTarget(key,owner,parts,round,box); }
         public void UnregisterRuntimeTarget(string key, GameObject owner) { if (initialized) bridge.UnregisterRuntimeTarget(key,owner); }
         public void RegisterUITarget(string key, RectTransform target) { if (initialized && bridge.HasRuntimeTarget(key)) bridge.RegisterUITarget(key, target); }

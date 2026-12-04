@@ -573,7 +573,7 @@ namespace CodingGame.Defense
             if (!battle || battle.HelpOpen || !IsOpen) return;
             var sim = battle.Simulation;
             // 재시작이나 도메인 리로드로 세션이 사라지면 이전 로봇 편집을 즉시 종료합니다.
-            if (!HasCurrentSession || !sim.CanEdit || editingId != DefenseSimulation.BoardId && !sim.Robots.Exists(r => r.Id == editingId)) { Close(false); return; }
+            if (!HasCurrentSession || !sim.CanEdit || editingId != DefenseSimulation.BoardId && sim.FindRobot(editingId) == null) { Close(false); return; }
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             // In a lesson Esc opens the menu over the editor; closing the editor there would leave the step behind.

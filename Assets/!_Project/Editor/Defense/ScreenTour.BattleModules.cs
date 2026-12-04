@@ -62,7 +62,7 @@ namespace CodingGame.Defense.Editor
                 yield return Pair("editor_board_4-1");
                 DevTest.Battle.CodeEditor.Close(false);
                 yield return Seconds(.5);
-                Object.FindFirstObjectByType<DefenseBossWarning>(FindObjectsInactive.Include).Play(0);
+                Object.FindFirstObjectByType<DefenseBossWarning>(FindObjectsInactive.Include).Play();
                 yield return Seconds(1);
                 yield return Pair("boss_warning_4-1");
                 yield return Seconds(DefenseBossWarning.Seconds);

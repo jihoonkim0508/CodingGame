@@ -1,62 +1,9 @@
 using System;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
-using Point = System.Numerics.Vector2;
 
 namespace CodingGame.Defense
 {
-    // Shared conversions for views that mirror the simulation's XZ plane.
-    static class DefenseViews
-    {
-        public static Vector3 World(Point p, float y = 0) => new Vector3(p.X, y, p.Y);
-        // Deactivate first so the object stops rendering and raycasting this frame, before Destroy runs.
-        public static void Discard(Component view)
-        {
-            if (!view) return;
-            view.gameObject.SetActive(false);
-            UnityEngine.Object.Destroy(view.gameObject);
-        }
-        // A look-alike of a UI element (e.g. a palette block) under parent: copied while inactive so none of its scripts run,
-        // then stripped to graphics and layout; the palette's stock count ("x1") is dropped. Returned inactive.
-        public static RectTransform GraphicCopy(RectTransform source, Transform parent)
-        {
-            if(source.GetComponent<CodingGame.BlockCoding.CommandBlockView>())return BlockCopy(source,parent);
-            var holder = new GameObject(source.name + " (copy)", typeof(RectTransform));
-            holder.SetActive(false);
-            holder.transform.SetParent(parent, false);
-            var copy = (RectTransform)UnityEngine.Object.Instantiate(source.gameObject, holder.transform, false).transform;
-            copy.gameObject.SetActive(true);
-            // Reversed: a component that requires another goes first.
-            foreach (var behaviour in copy.GetComponentsInChildren<MonoBehaviour>(true).Reverse())
-                if (!(behaviour is Graphic || behaviour is BaseMeshEffect || behaviour is LayoutGroup || behaviour is ContentSizeFitter || behaviour is LayoutElement || behaviour is RectMask2D || behaviour is Mask))
-                {
-                    // A slot's size comes from its script; keep that size once the script is gone.
-                    var size = behaviour is ILayoutElement e ? new Vector2(e.preferredWidth, e.preferredHeight) : Vector2.zero;
-                    var target = behaviour.gameObject;
-                    UnityEngine.Object.DestroyImmediate(behaviour);
-                    if (size != Vector2.zero && !target.GetComponent<LayoutElement>()) { var keep = target.AddComponent<LayoutElement>(); keep.preferredWidth = size.x; keep.preferredHeight = size.y; }
-                }
-            foreach (var label in copy.GetComponentsInChildren<Transform>(true)) if (label && label.name == "Stock") UnityEngine.Object.DestroyImmediate(label.gameObject);
-            // An item out of stock is faded in the palette; the copy shows the block itself.
-            foreach (var faded in copy.GetComponentsInChildren<CanvasGroup>(true)) faded.alpha = 1;
-            copy.anchorMin = Vector2.zero; copy.anchorMax = Vector2.one; copy.pivot = new Vector2(.5f, .5f);
-            copy.offsetMin = copy.offsetMax = Vector2.zero; copy.localScale = Vector3.one;
-            var group = holder.AddComponent<CanvasGroup>(); group.blocksRaycasts = false; group.interactable = false;
-            return (RectTransform)holder.transform;
-        }
-        static RectTransform BlockCopy(RectTransform source,Transform parent)
-        {
-            var holder=new GameObject(source.name+" (preview)",typeof(RectTransform),typeof(CanvasGroup));holder.SetActive(false);holder.transform.SetParent(parent,false);
-            var rect=(RectTransform)holder.transform;rect.sizeDelta=new Vector2(Mathf.Max(100,source.rect.width),Mathf.Max(38,source.rect.height));
-            var copy=(RectTransform)UnityEngine.Object.Instantiate(source.gameObject,rect,false).transform;copy.gameObject.SetActive(true);
-            copy.anchorMin=Vector2.zero;copy.anchorMax=Vector2.one;copy.offsetMin=copy.offsetMax=Vector2.zero;
-            foreach(var block in copy.GetComponentsInChildren<CodingGame.BlockCoding.CommandBlockView>(true))block.PreparePreview();
-            var group=holder.GetComponent<CanvasGroup>();group.interactable=false;group.blocksRaycasts=false;
-            return rect;
-        }
-    }
-
     public sealed class DefenseActorView : MonoBehaviour
     {
         [SerializeField] Transform head;
@@ -161,7 +108,7 @@ namespace CodingGame.Defense
         // While down, where the health bar stood: three stars going round a faint ring over its head (dazed; 시안1 of
         // 시안/2026-12-04/다운 수리 아이콘, the user 2026-12-04) and the seconds left beside them, drawn over everything as the
         // status tag is. Hidden while up.
-        Transform repair; Transform[] stars; TMPro.TextMeshPro repairTimer;
+        Transform repair; Transform[] stars; TMPro.TextMeshPro repairTimer; int repairTenth = -1;
         // RepairTop: how far the stars reach over the ring's middle (the tag stands on it).
         const float OrbitWidth = .9f, OrbitHeight = .33f, StarSize = .38f, RepairLift = .5f, RepairTop = OrbitHeight / 2 + StarSize / 2, OrbitSeconds = 1.2f;
         static Material starMaterial, orbitMaterial, timerMaterial;
@@ -182,7 +129,8 @@ namespace CodingGame.Defense
                 stars[i].localScale = Vector3.one * StarSize * (1 - .2f * far);
                 stars[i].localRotation = Quaternion.Euler(0, 0, -turn * .5f);
             }
-            repairTimer.text = left.ToString("0.0") + "s";
+            int tenth = Mathf.RoundToInt(left * 10); // the text changes once a tenth
+            if (tenth != repairTenth) { repairTenth = tenth; repairTimer.text = left.ToString("0.0") + "s"; }
             repairTimer.transform.SetPositionAndRotation(at + viewRotation * Vector3.right * (OrbitWidth / 2 + StarSize * .4f + repairTimer.rectTransform.sizeDelta.x * .5f), viewRotation);
         }
         void BuildRepair()
@@ -198,7 +146,7 @@ namespace CodingGame.Defense
             stars = new Transform[3];
             for (int i = 0; i < stars.Length; i++) stars[i] = IconQuad(repair, "Dizzy star", starMaterial, StarSize, Vector3.zero);
             repairTimer = OverheadLabel("Repair timer"); repairTimer.alignment = TMPro.TextAlignmentOptions.Left;
-            repairTimer.color = UITheme.Sunny;
+            repairTimer.color = UITheme.Sunny; repairTenth = -1;
             if (!timerMaterial) { timerMaterial = new Material(repairTimer.fontSharedMaterial) { name = "Repair timer (on top)" }; timerMaterial.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always); }
             repairTimer.fontSharedMaterial = timerMaterial;
         }
@@ -243,7 +191,7 @@ namespace CodingGame.Defense
         // the guard gone the lens shatters (ShieldShatter) and it plays Fall (slumped forward, held while down), then Rise when
         // the guard is full again; greyed, the guard bar red as it fills, a countdown over it.
         [SerializeField, Tooltip("탱커의 앞 보호막(렌즈, TankShieldA의 FX_Glass). 막는 동안만 보임")] Renderer lens;
-        TMPro.TextMeshPro knockLabel; bool knocked; int tankState;
+        TMPro.TextMeshPro knockLabel; bool knocked; int tankState, knockTenth = -1;
         static readonly int IdleState = Animator.StringToHash("Idle"), BlockState = Animator.StringToHash("Block"),
             FallState = Animator.StringToHash("Fall"), RiseState = Animator.StringToHash("Rise");
         const float GaugeLength = 1.6f, GaugeSide = 1.3f, GaugeHeight = 1.1f, TurnSpeed = 540;
@@ -275,11 +223,13 @@ namespace CodingGame.Defense
             guardBar ??= new DefenseWorldBar(transform, "Guard bar");
             guardBar.Show(gauge + right * (GaugeLength * DefenseWorldBar.Aspect * .5f), camera.transform.rotation * Quaternion.Euler(0, 0, 90),
                 GaugeLength, bot.Guard, bot.MaxGuard, knocked ? DefenseHealthBars.KnockedColor : DefenseHealthBars.GuardColor);
-            if (!knockLabel) { knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; knockLabel.alignment = TMPro.TextAlignmentOptions.Left; }
+            if (!knockLabel) { knockLabel = OverheadLabel("Knock timer"); knockLabel.fontSize = 6; knockLabel.alignment = TMPro.TextAlignmentOptions.Left; knockTenth = -1; }
             knockLabel.enabled = knocked;
             if (knocked)
             {
-                knockLabel.text = "쓰러짐 " + ((float)(bot.KnockedUntil - time)).ToString("0.0") + "s"; knockLabel.color = DefenseHealthBars.KnockedColor;
+                float left = (float)(bot.KnockedUntil - time); int tenth = Mathf.RoundToInt(left * 10);
+                if (tenth != knockTenth) { knockTenth = tenth; knockLabel.text = "쓰러짐 " + left.ToString("0.0") + "s"; }
+                knockLabel.color = DefenseHealthBars.KnockedColor;
                 // left-aligned in its 4-unit box, starting just right of the bar
                 knockLabel.transform.SetPositionAndRotation(gauge + right * (.3f + knockLabel.rectTransform.sizeDelta.x * .5f), camera.transform.rotation);
             }
@@ -339,11 +289,12 @@ namespace CodingGame.Defense
         public bool ShowsHealth { get; private set; } = true;
         double bornAt = -1; bool landed; float popScale = 1, sinceCast = float.PositiveInfinity;
         Vector3 shape = Vector3.one; // a pile layer's squash on landing and its taper
-        int part = -1;
+        int part = -1, segment = -1;
         // Which model a segment shows: a queue's head (front), tail (last) or body; a pile's walking base or a layer colour. Each starts its walk at its own phase, so a centipede ripples and a pile sways.
         int ShowPart(EnemyState enemy)
         {
-            int at = enemy.Chain.Segments.IndexOf(enemy);
+            var segments = enemy.Chain.Segments;
+            int at = segment >= 0 && segment < segments.Count && segments[segment] == enemy ? segment : segment = segments.IndexOf(enemy); // its place moves only when one ahead of it dies
             if (parts.Length < 2 || at < 0) return Math.Max(0, at);
             int want = enemy.Chain.Stack ? (at == 0 ? 0 : 1 + (at - 1) % (parts.Length - 1)) // the colours alternate up the pile
                 : at == 0 ? 0 : at == enemy.Chain.Segments.Count - 1 ? 2 : 1;
@@ -468,19 +419,19 @@ namespace CodingGame.Defense
         // The segment's end: a pop where it was (its view goes with it).
         public void Die() { if (!string.IsNullOrEmpty(deathEffect)) Burst(deathEffect, body.bounds.center); }
         GameObject bubble, marker;
-        TMPro.TextMeshPro segmentCount;
+        TMPro.TextMeshPro segmentCount; Transform openArrow, openRing; int shownCount = -1;
         // The Reflector (3-3): while reflecting, the 육각 거북봇 (ReflectorTurtleModel) curls up under its spiked shield (its
         // controller's Reflecting: Curl, Curled, then Uncurl back to the walk; the Shield bone grows the shield with the curl);
         // a look without that shield (the 4-10 boss) shows the mirror shimmer round its model (SupportMonsterArt's ReflectShimmer).
         // The seconds to its next flip over its bar.
-        GameObject mirror; TMPro.TextMeshPro phaseTimer;
+        GameObject mirror; TMPro.TextMeshPro phaseTimer; int phaseKey = -1, reflectShown = -1; float timerUnit;
         SkinnedMeshRenderer shield; // off in the prefab, so the next-wave card's photo leaves it out
         static readonly int ReflectingId = Animator.StringToHash("Reflecting");
         void ShowMirror(bool reflector, bool reflecting, double left, Quaternion viewRotation)
         {
             if (!reflector) return;
-            if (!phaseTimer) phaseTimer = OverheadLabel("Reflect timer");
-            if (shield) { shield.enabled = true; animator.SetBool(ReflectingId, reflecting); }
+            if (!phaseTimer) { phaseTimer = OverheadLabel("Reflect timer"); phaseKey = -1; timerUnit = 0; }
+            if (shield) { if (reflectShown != (reflecting ? 1 : 0)) { reflectShown = reflecting ? 1 : 0; shield.enabled = true; animator.SetBool(ReflectingId, reflecting); } }
             else if (reflecting && !mirror && Effect("ReflectShimmer"))
             {
                 mirror = Instantiate(Effect("ReflectShimmer"), transform);
@@ -489,11 +440,17 @@ namespace CodingGame.Defense
                 mirror.transform.localScale = Vector3.one * (2.3f * Mathf.Max(bounds.extents.x, bounds.extents.y, bounds.extents.z) / Mathf.Max(.01f, transform.lossyScale.x));
             }
             if (mirror) mirror.SetActive(reflecting);
-            phaseTimer.text = (reflecting ? "반사 " : "") + left.ToString("0.0") + "s";
-            phaseTimer.color = reflecting ? new Color(.8f, .97f, 1) : new Color(.7f, .75f, .85f);
+            int key = Mathf.RoundToInt((float)left * 10) * 2 + (reflecting ? 1 : 0); // text and colour change once a tenth or a flip
+            if (key != phaseKey)
+            {
+                phaseKey = key;
+                phaseTimer.text = (reflecting ? "반사 " : "") + left.ToString("0.0") + "s";
+                phaseTimer.color = reflecting ? new Color(.8f, .97f, 1) : new Color(.7f, .75f, .85f);
+            }
             phaseTimer.transform.SetPositionAndRotation(healthRoot.position + Vector3.up * .45f, viewRotation);
             // Kept at one world size: a boss is made shrunk and grows in (DefenseBossAura), which blew the label up to fill the screen.
-            phaseTimer.transform.localScale = Vector3.one / Mathf.Max(.01f, transform.lossyScale.x);
+            float unit = 1 / Mathf.Max(.01f, transform.lossyScale.x);
+            if (unit != timerUnit) { timerUnit = unit; phaseTimer.transform.localScale = Vector3.one * unit; }
         }
         TMPro.TextMeshPro OverheadLabel(string name)
         {
@@ -531,17 +488,18 @@ namespace CodingGame.Defense
             if (!marker)
             {
                 marker = Instantiate(Effect("OpenEndMarker"), transform);
-                marker.transform.Find("Arrow").localScale = Vector3.one * 1.5f;
-                RestyleArrow(marker.transform.Find("Arrow"));
+                openArrow = marker.transform.Find("Arrow"); openRing = marker.transform.Find("Ring");
+                openArrow.localScale = Vector3.one * 1.5f;
+                RestyleArrow(openArrow);
                 marker.transform.localScale = Vector3.one / Mathf.Max(.01f, transform.lossyScale.x);
-                segmentCount = OverheadLabel("Segment count");
+                segmentCount = OverheadLabel("Segment count"); shownCount = -1;
             }
             marker.SetActive(true); segmentCount.enabled = true;
-            var arrow = marker.transform.Find("Arrow");
+            var arrow = openArrow;
             arrow.position = healthRoot.position + Vector3.up * (.35f + .12f * Mathf.Abs(Mathf.Sin(time * 4)));
             arrow.rotation = viewRotation * Quaternion.Euler(0, 22 * Mathf.Sin(time * 2.4f), 0); // faces the camera, swinging
-            marker.transform.Find("Ring").localScale = Vector3.one * (2.2f + .25f * Mathf.Sin(time * 8));
-            segmentCount.text = count.ToString();
+            openRing.localScale = Vector3.one * (2.2f + .25f * Mathf.Sin(time * 8));
+            if (count != shownCount) { shownCount = count; segmentCount.text = count.ToString(); }
             segmentCount.transform.SetPositionAndRotation(arrow.position + Vector3.up * .85f, viewRotation);
         }
         // The healer stands out among the grey spider-bots (2026-11-25): it is a little bigger, a mint plus with an ink rim
@@ -788,14 +746,8 @@ namespace CodingGame.Defense
             if (bubble) bubble.SetActive(false);
             if (marker) { marker.SetActive(false); segmentCount.enabled = false; }
             if (mirror) mirror.SetActive(false);
+            reflectShown = -1; // Rebind put the animator's flag back
         }
-    }
-    // On a burst effect (DefenseActorView.Burst): 2 s after it is switched on it switches off and waits in its prefab's stack.
-    sealed class DefenseBurst : MonoBehaviour
-    {
-        internal System.Collections.Generic.Stack<DefenseBurst> Home;
-        void OnEnable() => Invoke(nameof(Park), 2);
-        void OnDisable() => CancelInvoke();
-        internal void Park() { if (!gameObject.activeSelf) return; gameObject.SetActive(false); Home.Push(this); }
+        void OnDestroy() { healthBar?.Dispose(); guardBar?.Dispose(); statusTag?.Dispose(); }
     }
 }

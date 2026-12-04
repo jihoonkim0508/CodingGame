@@ -13,6 +13,7 @@ namespace CodingGame.Defense
     {
         [SerializeField] DefenseBattle battle;
         [SerializeField] InventoryView view;
+        int[] shownCounts, shownBlocks; // what the cards and block labels last said
         public bool IsOpen => isActiveAndEnabled && view && view.IsOpen;
         void Start()
         {
@@ -31,11 +32,15 @@ namespace CodingGame.Defense
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !IsOpen) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { Close(); return; }
-            DeckController.RefreshRobotButtons(battle, view.RobotButtons, view.RobotLabels, "   x");
+            DeckController.RefreshRobotButtons(battle, view.RobotButtons, view.RobotLabels, "   x", ref shownCounts);
+            if (shownBlocks == null) shownBlocks = new int[view.BlockSlots.Length];
             for (int i = 0; i < view.BlockSlots.Length; i++)
             {
                 var kind = DefenseProgression.Canonical(view.BlockSlots[i].kind);
-                view.SetBlock(i, DefenseProgression.Label(kind), sim.Available(kind) > 0);
+                int has = sim.Available(kind) > 0 ? 1 : 2; // 0: not drawn yet
+                if (shownBlocks[i] == has) continue;
+                shownBlocks[i] = has;
+                view.SetBlock(i, DefenseProgression.Label(kind), has == 1);
             }
         }
     }

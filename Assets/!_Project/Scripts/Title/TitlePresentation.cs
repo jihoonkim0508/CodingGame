@@ -49,7 +49,6 @@ namespace CodingGame.TitleScreen
         UI.EscMenuController escMenu; // the scene's EscMenuUI module: Esc opens it once the intro is over
         TitleExperienceView experience; // the scene's TitleExperienceUI: the coding-experience question after 게임 시작
         int readyFrame = -1;
-        bool preview;
         public bool IsReady { get; private set; }
         // The Esc menu or the coding-experience question is up over the title (the turret takes no clicks then).
         public bool OverlayOpen => (escMenu && escMenu.IsOpen) || (experience && experience.IsShowing);
@@ -60,13 +59,11 @@ namespace CodingGame.TitleScreen
         public float FactionsStart => TeamEnd + battlefieldFadeIn * .65f;
         public float EntranceDuration => battlefield ? battlefield.EntranceEnd(factionEntrance) : factionEntrance;
         public float LogoStart => FactionsStart + EntranceDuration;
-        public float FactionElapsed => elapsed - FactionsStart;
         public float MenuStart => LogoStart + titleFadeIn;
         public float Duration => MenuStart + menuFadeIn;
 
         void Awake()
         {
-            preview = false;
             elapsed = 0;
             idleTime = 0;
             readyFrame = -1;
@@ -82,7 +79,6 @@ namespace CodingGame.TitleScreen
 
         void Update()
         {
-            if (preview) return;
             if (GameFlow.Loading) return; // the intro starts when the scene shows
             // Esc opens and closes the menu in every phase, the intro included (it no longer skips the team logo).
             if (escMenu && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) escMenu.Toggle();
@@ -173,15 +169,5 @@ namespace CodingGame.TitleScreen
         {
             if (canvasRect && battlefield) battlefield.Fit(canvasRect.rect.size);
         }
-
-#if UNITY_EDITOR
-        // Deterministic authoring previews; runtime always begins with DF on black.
-        public void PreviewAt(float seconds)
-        {
-            preview = true;
-            Apply(seconds);
-            SetInteraction(false);
-        }
-#endif
     }
 }

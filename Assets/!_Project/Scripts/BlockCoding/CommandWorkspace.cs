@@ -22,6 +22,7 @@ namespace CodingGame.BlockCoding
         IReadOnlyList<RectTransform> target;
         Rect targetBounds;
         readonly Vector3[] corners = new Vector3[4];
+        readonly List<RectTransform> rects = new List<RectTransform>();
         public float Zoom => content.localScale.x;
         // The out-of-view block the note points to (null while every block is in view).
         public RectTransform OffscreenTarget => note && note.gameObject.activeSelf ? target[0] : null;
@@ -74,12 +75,24 @@ namespace CodingGame.BlockCoding
             scroll.StopMovement();
             content.anchoredPosition += new Vector2(0, below);
         }
-        // A chain's blocks together, in the view's units.
+        // A chain's blocks together, in the view's units: RectTransformUtility.CalculateRelativeRectTransformBounds over each
+        // block, without its array (read every frame); a block with nothing active counts as the view's origin, as there.
         Rect Bounds(IReadOnlyList<RectTransform> chain)
         {
-            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(view, chain[0]);
-            for (int i = 1; i < chain.Count; i++) bounds.Encapsulate(RectTransformUtility.CalculateRelativeRectTransformBounds(view, chain[i]));
-            return Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y);
+            var toView = view.worldToLocalMatrix;
+            Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
+            for (int i = 0; i < chain.Count; i++)
+            {
+                chain[i].GetComponentsInChildren(false, rects);
+                if (rects.Count == 0) { min = Vector2.Min(min, Vector2.zero); max = Vector2.Max(max, Vector2.zero); }
+                foreach (var rect in rects)
+                {
+                    rect.GetWorldCorners(corners);
+                    foreach (var corner in corners) { Vector2 point = toView.MultiplyPoint3x4(corner); min = Vector2.Min(min, point); max = Vector2.Max(max, point); }
+                }
+            }
+            rects.Clear();
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         void BuildNote()
@@ -115,8 +128,10 @@ namespace CodingGame.BlockCoding
             if (!note) return;
             var area = view.rect;
             target = null; float nearest = float.MaxValue;
-            foreach (var chain in panel.Chains())
+            var chains = panel.Chains();
+            for (int i = 0; i < chains.Count; i++)
             {
+                var chain = chains[i];
                 var bounds = Bounds(chain);
                 if (bounds.Overlaps(area)) continue;
                 float distance = (bounds.center - area.center).sqrMagnitude;

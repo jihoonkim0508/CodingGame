@@ -129,15 +129,6 @@ namespace CodingGame.Defense
         const float Beat = .5f;
         static float Land(int panel) => .1f + panel * Beat;
 
-#if UNITY_EDITOR
-        public void Bake(Sprite circle, Sprite triangle, Sprite vignetteGlow, Material glowMaterial)
-        {
-            if (baked) return;
-            circleSprite = circle; triangleSprite = triangle; vignetteSprite = vignetteGlow; glow = glowMaterial;
-            Build();
-            baked = true;
-        }
-#endif
         // ---- the visuals ----
         void Build()
         {
@@ -280,8 +271,5 @@ namespace CodingGame.Defense
         static Sprite Circle() => Draw(128, CircleAlpha);
         static Sprite Triangle() => Draw(128, TriangleAlpha);
         static Sprite Vignette() => Draw(128, VignetteAlpha);
-        public static Texture2D CircleTexture() => DrawTexture(128, CircleAlpha);
-        public static Texture2D TriangleTexture() => DrawTexture(128, TriangleAlpha);
-        public static Texture2D VignetteTexture() => DrawTexture(128, VignetteAlpha);
     }
 }

@@ -85,7 +85,7 @@ namespace CodingGame.Defense
                     placed.Add((h, view.Above(battleCamera.WorldToScreenPoint(DefenseViews.World(bot.Position, height)), now * 2.4f + bot.Id)));
                 }
             // Robots side by side: a chip that would cover one up before it stays down until its next wake.
-            placed.Sort((a, b) => a.h.since.CompareTo(b.h.since));
+            if (placed.Count > 1) placed.Sort((a, b) => a.h.since.CompareTo(b.h.since));
             int up = 0;
             for (int i = 0; i < placed.Count; i++)
             {

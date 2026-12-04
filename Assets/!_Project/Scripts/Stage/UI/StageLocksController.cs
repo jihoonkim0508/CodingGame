@@ -21,10 +21,14 @@ namespace CodingGame.StageMap
                 var lockVisual = node.LockVisual;
                 bool shown = !map.Entering && (node.State == StageState.Locked || lockVisual.IsLocked || lockVisual.IsReleasing)
                     && (!map.IsUnlocking || node == map.Spotlight);
-                var bounds = node.VisualBounds;
-                var at = map.OnCanvas(area, bounds.center + Vector3.up * bounds.extents.y * height);
-                // In perspective the barrier shows more on the side away from the camera: across, the middle of both as drawn.
-                if (lockVisual.WallBounds is Bounds wall) { var both = bounds; both.Encapsulate(wall); at.x = MiddleX(map, area, both); }
+                Vector2 at = default; // a hidden badge is not placed
+                if (shown)
+                {
+                    var bounds = node.VisualBounds;
+                    at = map.OnCanvas(area, bounds.center + Vector3.up * bounds.extents.y * height);
+                    // In perspective the barrier shows more on the side away from the camera: across, the middle of both as drawn.
+                    if (lockVisual.WallBounds is Bounds wall) { var both = bounds; both.Encapsulate(wall); at.x = MiddleX(map, area, both); }
+                }
                 view.Show(node.Number, shown, at, lockVisual.ReleaseProgress, lockVisual.Rejection, lockVisual.IsReleasing, map.IsUnlocking && node == map.Spotlight);
             }
         }

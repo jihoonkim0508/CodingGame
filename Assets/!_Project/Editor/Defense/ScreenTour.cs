@@ -465,7 +465,7 @@ namespace CodingGame.Defense.Editor
             DevTest.Speed(1);
             yield return Seconds(DefenseBossWarning.Seconds + .5);
             Begin("c16_boss");
-            DevTest.Battle.EditorReplayBossEntrance(DefenseBossWarning.Style);
+            DevTest.Battle.EditorReplayBossEntrance();
             yield return Seconds(DefenseBossWarning.Seconds + 2.5);
             End();
             yield return Battle("c17_boss_fight", 12);
