@@ -126,6 +126,7 @@ namespace CodingGame
         const int DeveloperClicks = 10;
         const float DeveloperCorner = 120, DeveloperClickGap = 1; // 1080p pixels from the corner; seconds between clicks
         int cornerClicks; float lastCornerClick;
+        int fpsFrames; float fpsSeconds; // the mark's frame rate, counted over half a second
         TMPro.TextMeshProUGUI toast; float toastUntil;
         void Update()
         {
@@ -134,11 +135,16 @@ namespace CodingGame
             {
                 devMark = new GameObject("Dev", typeof(RectTransform), typeof(TMPro.TextMeshProUGUI)).GetComponent<TMPro.TextMeshProUGUI>();
                 var rect = devMark.rectTransform; rect.SetParent(transform, false);
-                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero; rect.anchoredPosition = new Vector2(16, 10); rect.sizeDelta = new Vector2(120, 40);
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero; rect.anchoredPosition = new Vector2(16, 10); rect.sizeDelta = new Vector2(320, 40);
                 devMark.font = UITheme.Display; devMark.fontSize = 28; devMark.color = UITheme.Primary; devMark.text = "Dev"; devMark.raycastTarget = false;
                 devMark.outlineWidth = .25f; devMark.outlineColor = UITheme.Ink;
             }
             if (devMark) devMark.gameObject.SetActive(Developer);
+            if (Developer && devMark)
+            {
+                fpsFrames++; fpsSeconds += Time.unscaledDeltaTime;
+                if (fpsSeconds >= .5f) { devMark.text = $"Dev : {Mathf.RoundToInt(fpsFrames / fpsSeconds)}fps"; fpsFrames = 0; fpsSeconds = 0; }
+            }
             var mouse = UnityEngine.InputSystem.Mouse.current;
             if (mouse != null && mouse.leftButton.wasPressedThisFrame) CornerClick(mouse.position.ReadValue());
         }

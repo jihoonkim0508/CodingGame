@@ -34,6 +34,8 @@ namespace CodingGame.Defense
         Image background; Vector2 home, rest, size; Vector3 scale; Color colour;
         float since; (float, float) fittedFor = (-1, -1); string shown;
         bool ready;
+        // Folded by a click on the bar: only "목표 ▼" is left, a click opens it again ("목표 · goal ▲"). Kept for the battle.
+        public bool Folded { get; private set; }
         void Awake() => Ready();
         void Ready()
         {
@@ -41,7 +43,19 @@ namespace CodingGame.Defense
             ready = true;
             home = rest = bar.anchoredPosition; size = bar.sizeDelta; scale = bar.localScale;
             background = bar.GetComponent<Image>();
-            if (background) colour = background.color;
+            if (background) { colour = background.color; background.raycastTarget = true; }
+            if (!bar.TryGetComponent(out Button button)) button = bar.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None; button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(Fold);
+        }
+        void Fold()
+        {
+            Folded = !Folded;
+            Compose(); fittedFor = (-1, -1);
+        }
+        void Compose()
+        {
+            if (line) line.text = Folded ? prefix.TrimEnd(' ', '·') + " <size=70%>▼</size>" : prefix + shown + " <size=70%>▲</size>";
         }
 
         // stretchTo: the width a long goal stretches to, in the bar's parent's units (0: the screen less sideMargin a side).
@@ -50,7 +64,7 @@ namespace CodingGame.Defense
             Ready();
             if (!bar) return;
             if (!bar.gameObject.activeSelf) { since = Time.unscaledTime; bar.gameObject.SetActive(true); }
-            if (!ReferenceEquals(goal, shown)) { shown = goal; if (line) line.text = prefix + goal; fittedFor = (-1, -1); }
+            if (!ReferenceEquals(goal, shown)) { shown = goal; Compose(); fittedFor = (-1, -1); }
             Refitted = Fit(stretchTo);
             Animate();
         }
@@ -86,9 +100,9 @@ namespace CodingGame.Defense
             line.ForceMeshUpdate();
             float width = line.renderedWidth + sides + padding;
             line.textWrappingMode = wrapping;
-            Stretched = width > Mathf.Min(maxWidth, screen);
+            Stretched = !Folded && width > Mathf.Min(maxWidth, screen);
             float height = size.y;
-            if (!Stretched) bar.sizeDelta = new Vector2(Mathf.Max(width, minWidth), size.y);
+            if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width : Mathf.Max(width, minWidth), size.y);
             else
             {
                 // At the stretched width with room for every line, then as tall as its lines (one line keeps the prefab's height).
