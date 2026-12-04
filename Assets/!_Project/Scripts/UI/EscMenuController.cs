@@ -33,7 +33,7 @@ namespace CodingGame.UI
             if (!view) return;
             view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, true);
             view.Show(false, Battle); // the prefab keeps it open for editing; the game starts with it closed
-            view.Resumed += () => Show(false);
+            view.Resumed += () => Show(false); // the card's ✕ (계속하기 until 2026-12-04): as Esc, closed and going on
             view.StageSelectChosen += () => GameFlow.LoadScene(GameFlow.StageScene);
             view.TitleChosen += () => GameFlow.LoadScene(GameFlow.TitleScene);
             view.QuitChosen += GameFlow.QuitGame;
