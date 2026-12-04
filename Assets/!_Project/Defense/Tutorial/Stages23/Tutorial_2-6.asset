@@ -212,8 +212,7 @@ MonoBehaviour:
     expectedCode: 
     pointerKey: 
     autoSelectSlot: 
-    hintCode: "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-      shoot(enemy)"
+    hintCode: "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0

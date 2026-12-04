@@ -55,7 +55,7 @@ namespace CodingGame.Defense.Editor
         public static Plan At(int stage, int wave)
         {
             if (stage == 1) return new Plan { Melee = wave < 3 ? Code11 : Code13 };
-            if (stage == 2) return new Plan { Ranged = new[] { wave < 5 ? Code21 : Code25 }, Melee = wave < 3 ? Code13 : Code23, Tank = wave < 6 ? null : CodeBlock };
+            if (stage == 2) return new Plan { Ranged = new[] { wave == 5 ? Code25 : Code21 }, Melee = wave < 3 ? Code13 : Code23, Tank = wave < 6 ? null : CodeBlock };
             if (stage == 3) return new Plan {
                 Ranged = new[] { wave < 2 ? Code31 : wave == 2 ? Code32 : Code33 },
                 Melee = wave < 3 ? Code23 : Melee33, Tank = CodeBlock };

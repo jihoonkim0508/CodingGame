@@ -276,7 +276,7 @@
                     "x": -3.559999942779541,
                     "y": -0.28999999165534975,
                     "level": 3,
-                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
@@ -290,7 +290,7 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 2,
-                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
@@ -318,7 +318,7 @@
                     "x": -3.559999942779541,
                     "y": -0.28999999165534975,
                     "level": 3,
-                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
@@ -332,7 +332,7 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 2,
-                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
@@ -353,7 +353,7 @@
                     "x": -5.3,
                     "y": -0.1,
                     "level": 2,
-                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 }
             ]
         },

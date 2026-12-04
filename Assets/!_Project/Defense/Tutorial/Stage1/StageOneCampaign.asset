@@ -408,10 +408,8 @@ MonoBehaviour:
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        shoot(enemy)"
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
     - stage: 2
       wave: 7
       topic: "\uBCF4\uC2A4"
@@ -430,12 +428,9 @@ MonoBehaviour:
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        shoot(enemy)"
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        shoot(enemy)"
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
     - stage: 4
       wave: 1
       topic: "\uD050: front()\uB85C \uB9E8 \uC55E \uB9C8\uB514"

@@ -335,7 +335,7 @@ namespace CodingGame.Defense.Editor
         // 2-2 (a second shooter, given by 2-1, to code alone with 2-1's code), 2-4 (2-3's condition), 2-6 (the tank, given: it holds the road without code), 2-7 the boss.
         static List<S> TwoTwo() => Free("2-2", Code21, 4);
         static List<S> TwoFour() => Free("2-4", Code23, 4);
-        static List<S> TwoSix() => Free("2-6", Code25, 4, 1);
+        static List<S> TwoSix() => Free("2-6", Code21, 4, 1);
         static List<S> TwoSeven() => Free("2-7", null, 4, 1);
         // Stages 3 and 4 have no free waves but the boss (2026-12-04: six robots, the cap, stand by then): 3-4 and 4-5.
         static List<S> ThreeFour() => Free("3-4", null, 4, 1);
