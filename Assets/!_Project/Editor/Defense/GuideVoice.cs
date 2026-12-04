@@ -15,6 +15,9 @@ namespace CodingGame.Defense.Editor
     // The Typecast menu reads 디버's lines with Typecast's 시우 instead (make_voice.ps1 -Engine typecast; the alert banner keeps
     // Heami). It needs the TYPECAST_API_KEY environment variable (setx works without restarting Unity: the user's variables are
     // read again on each run); a free key may not be used commercially and must credit Typecast.
+    // The ElevenLabs menu reads them with the account's Mina (make_voice.ps1 -Engine elevenlabs, key ELEVEN_LABS_API_KEY in .env;
+    // 2026-12-05, the user picked 'Mina - Clear, Calm & Warm'). It replaces clips in place and skips those already made, so a
+    // rerun after editing the script records only the new lines.
     public static class GuideVoice
     {
         const string Folder = "Assets/!_Project/Resources/Voice";
@@ -23,6 +26,7 @@ namespace CodingGame.Defense.Editor
         // Siwoo (시우). Windows PowerShell 5.1 does not read Typecast's voice list (its ConvertFrom-Json leaves the entries
         // empty), so the voice goes by id; the name stays for the script's own lookup when no id is given.
         const string TypecastVoice = "Siwoo", TypecastVoiceId = "tc_6699eb3849dfac016c29444c";
+        const string ElevenLabsVoiceId = "aiUUgjHa4mpHf6UenZuf"; // Mina - Clear, calm & Warm Female Voice (Korean)
 
         public static void Build() => Build("windows");
 
@@ -61,6 +65,16 @@ namespace CodingGame.Defense.Editor
             Build("typecast", lines);
             SessionState.SetBool("GuideVoice.TypecastStageOne", false);
         }
+
+        // 디버's lines in ElevenLabs' Mina; the alert banner keeps its clip. Lines a run did not reach keep their old clip.
+        [MenuItem("Tools/Develop/디버 음성 만들기 (일레븐랩스 Mina)")]
+        public static void BuildElevenLabs()
+        {
+            if (string.IsNullOrEmpty(ElevenLabsKey))
+                throw new System.InvalidOperationException("[GuideVoice] ELEVEN_LABS_API_KEY가 없습니다. 프로젝트 폴더의 .env에 ELEVEN_LABS_API_KEY=키 를 적어 주세요.");
+            Build("elevenlabs");
+        }
+        static string ElevenLabsKey => DotEnv("ELEVEN_LABS_API_KEY");
 
         // Unity's own environment is fixed when it starts; a key set later with setx is in the user's variables.
         // The project's .env (git-ignored) comes first, then the environment.
@@ -111,6 +125,7 @@ namespace CodingGame.Defense.Editor
             var start = new ProcessStartInfo("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{Path.GetFullPath(Script)}\" -Jobs \"{jobs}\" -Out \"{Path.GetFullPath(Folder)}\" -Engine {engine} -VoiceName {TypecastVoice}")
                 { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
             if (engine == "typecast") { start.EnvironmentVariables["TYPECAST_API_KEY"] = TypecastKey; start.EnvironmentVariables["TYPECAST_VOICE_ID"] = TypecastVoiceId; }
+            if (engine == "elevenlabs") { start.EnvironmentVariables["ELEVENLABS_API_KEY"] = ElevenLabsKey; start.EnvironmentVariables["ELEVENLABS_VOICE_ID"] = ElevenLabsVoiceId; }
             var run = Process.Start(start);
             string output = run.StandardOutput.ReadToEnd(), errors = run.StandardError.ReadToEnd();
             run.WaitForExit();
