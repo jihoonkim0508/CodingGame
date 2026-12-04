@@ -350,8 +350,8 @@ namespace CodingGame.Defense
             return false;
         }
         public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && CheckpointRetryable;
-        // The same retry taken while the wave runs or is paused (2026-12-02): the HUD's 웨이브 재시작 (WaveController; the pause
-        // menu's 이 웨이브 다시하기 went on 2026-12-04, leaving this the one). It starts the wave over from where it began, the same
+        // The same retry taken while the wave runs or is paused (2026-12-02): the HUD's 웨이브 재시작 (WaveController, after
+        // AskRestartWave's check since 2026-12-05; the pause menu's 이 웨이브 다시하기 went on 2026-12-04, leaving this the one). It starts the wave over from where it began, the same
         // lessons only, and only while the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
         public bool CanRestartWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) && CheckpointRetryable && TutorialAllows("Battle.ContinueCampaign");
         // A won wave played again from its start, from its result (2026-12-04, '보상창 옆에 이 웨이브 다시하기 버튼도 있으면 좋을 거
@@ -393,6 +393,22 @@ namespace CodingGame.Defense
             foreach (var bot in Simulation.Robots) SpawnRobotView(bot);
             Tell($"WAVE {checkpoint.Wave + 1} 다시 도전 · 배치와 코드를 고친 뒤 전투를 시작하세요.");
             SyncViews(0); RefreshHUD();
+        }
+        // The HUD's 웨이브 재시작 asks first (2026-12-05, '웨이브 재시작 누르면 팝업으로 공격 준비 상태부터 다시 됩니다는 느낌으로
+        // 작성해줘'), in the start check's card (ConfirmUI) with its own words. The words say what RetryWave does: back to the
+        // preparation before 전투 시작, the robots where they stood, their levels and code, and the core's health as the wave
+        // began (the checkpoint), the coins as they are now. While it is open the wave stands still as under the Esc menu
+        // (MenuOpened: the wave paused, the lesson and the world's clock waiting), and 취소 or Esc lets it go on as it was.
+        public void AskRestartWave()
+        {
+            if (!CanRestartWave) return;
+            bool pausedWave = Simulation.Phase == BattlePhase.Running;
+            MenuOpened(true, pausedWave);
+            playerHUD.Confirm("웨이브 재시작",
+                new[] { "공격 준비 상태부터 다시 시작해요.", "로봇 배치와 코드는 웨이브 시작 때로 돌아가요.", "코어 체력도 돌아오고, 모은 코인은 그대로예요." },
+                "이번 웨이브를 처음부터 다시 시작할까요?", "다시 시작", "취소",
+                () => { MenuOpened(false, pausedWave); RetryWave(); }, // as it was, then over (a failed retry leaves the wave running on)
+                () => { if (this && isActiveAndEnabled) MenuOpened(false, pausedWave); }); // not as the scene goes (GameClock resumes on the next)
         }
         void ResetSession(BattleSetup setup, DefenseSimulation restored = null)
         {

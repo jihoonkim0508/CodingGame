@@ -33,7 +33,7 @@ namespace CodingGame.Defense
             shownCounts = new int[n]; Array.Fill(shownCounts, -1);
             view.PauseClicked += () => { if (battle) battle.TogglePause(); };
             view.SpeedClicked += () => { if (battle) battle.ToggleSpeed(); };
-            view.RestartClicked += () => { if (battle) battle.RetryWave(); };
+            view.RestartClicked += () => { if (battle) battle.AskRestartWave(); }; // asks first (2026-12-05; was RetryWave at once)
         }
 
         void LateUpdate()
