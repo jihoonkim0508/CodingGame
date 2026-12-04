@@ -35,6 +35,7 @@
     <Compile Include="PlacementCheck.cs" />
     <Compile Include="MoveCheck.cs" />
     <Compile Include="TankCheck.cs" />
+    <Compile Include="WaveUpgradeCheck.cs" />
     <Compile Include="AuditCheck.cs" />
     <Compile Include="StageProgressCheck.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Stage/StageProgress.cs" />

@@ -32,6 +32,22 @@ namespace CodingGame.Defense.Editor
             };
         }
 
+        // The table's level-ups worked out again (WaveSetupTable.AddUpgrades) with the campaign's upgrade cost and level cap.
+        [MenuItem("Tools/Develop/캐시 표 업그레이드 다시 계산")]
+        public static void UpgradeFile()
+        {
+            var table = JsonUtility.FromJson<WaveSetupTable>(File.ReadAllText(WaveSetupTable.File));
+            Upgrade(table);
+            File.WriteAllText(WaveSetupTable.File, JsonUtility.ToJson(table, true));
+            AssetDatabase.Refresh();
+            Debug.Log("[캐시 표] 업그레이드: " + string.Join(", ", table.waves.Select(w => $"{w.id} {string.Join("/", w.robots.Select(r => r.level))} ({w.coins})")));
+        }
+        public static void Upgrade(WaveSetupTable table)
+        {
+            var campaign = AssetDatabase.LoadAssetAtPath<DefenseCampaignDefinition>("Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset");
+            table.AddUpgrades(campaign.progression.upgradeCost, campaign.rules.maxLevel);
+        }
+
         [MenuItem("Tools/Develop/캐시 표 검사")]
         public static void Run()
         {

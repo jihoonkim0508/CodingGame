@@ -188,6 +188,7 @@ namespace CodingGame.Defense.Editor
             var table = File.Exists(WaveSetupTable.File) ? JsonUtility.FromJson<WaveSetupTable>(File.ReadAllText(WaveSetupTable.File)) : new WaveSetupTable();
             var stages = recorded.Values.Select(Stage).Distinct().ToArray();
             table.waves = table.waves.Where(row => passed ? !stages.Contains(Stage(row)) : !recorded.ContainsKey(row.id)).Concat(recorded.Values).OrderBy(Stage).ThenBy(Wave).ToArray();
+            WaveSetupCheck.Upgrade(table);
             File.WriteAllText(WaveSetupTable.File, JsonUtility.ToJson(table, true));
             AssetDatabase.Refresh();
             return string.Join(", ", recorded.Keys.OrderBy(k => k));

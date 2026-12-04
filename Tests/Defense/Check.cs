@@ -152,6 +152,7 @@ static class Check
         PlacementCheck.Run();
         MoveCheck.Run();
         TankCheck.Run();
+        WaveUpgradeCheck.Run();
         AuditCheck.Run();
         GameDataCheck.Run();
         BalanceCheck.Run();
