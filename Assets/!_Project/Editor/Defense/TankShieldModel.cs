@@ -53,6 +53,7 @@ namespace CodingGame.Defense.Editor
             lens.SetColor("_BaseColor", new Color(.55f, .88f, 1, .16f)); lens.SetColor("_FresnelColor", new Color(.45f, 1.5f, 2.2f));
             lens.SetFloat("_FresnelPower", 3); lens.SetFloat("_Smoothness", .95f); lens.SetFloat("_IntersectionPower", 100);
             lens.SetFloat("_RimFade", .3f); lens.SetFloat("_Fade", 1);
+            lens.renderQueue = 2999; // before the enemies' health bars (Transparent), so the lens does not cover them (2026-12-05)
             EditorUtility.SetDirty(lens);
 
             var model = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Fbx));

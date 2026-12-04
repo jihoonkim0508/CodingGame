@@ -65,6 +65,7 @@ Shader "CC0Shaders/Code/EnergyShield"
             }
             
             Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off // see-through: what stands behind it (an enemy's health bar) is not cut out of the depth
 
             HLSLPROGRAM
             #pragma vertex vert
