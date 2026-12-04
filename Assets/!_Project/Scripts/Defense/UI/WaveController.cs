@@ -6,17 +6,17 @@ namespace CodingGame.Defense
     // The next-wave panel's controller, on the WaveUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Its cards follow the wave's own enemy types in spawn order (a boss group is its own card even when it shares its
     // minions' kind): between waves the next wave's, while fighting the wave being fought, counting down as its enemies die.
-    // The row of pause and speed (top right), with 웨이브 재시작 on a line under its right end, shows while a wave is fought
-    // (speed once the battle allows it, 웨이브 재시작 while the wave can be started over). The wave's start (Ready to Running, not
-    // a resume) is called over the map with a horn. While the goal bar shows, the panel and the row (웨이브 재시작 with it) keep
-    // below it where it reaches over them (TargetController.Drop); while the boss's plate is up mid-screen (kept below the goal
-    // bar as the row is), the row sits level with it, or below it in a window too narrow for both side by side (BelowBoss).
+    // The row of pause, speed and 웨이브 재시작 (top right) shows while a wave is fought (speed once the battle allows it,
+    // 웨이브 재시작 while the wave can be started over). The wave's start (Ready to Running, not a resume) is called over the map
+    // with a horn. While the goal bar shows, the panel and the row keep below it where it reaches over them
+    // (TargetController.Drop); while the boss's plate is up mid-screen (kept below the goal bar as the row is), the row sits
+    // level with it, or below it in a window too narrow for both side by side (BelowBoss).
     [DefaultExecutionOrder(1)] // after the goal bar's controller, so the panel keeps below the bar in the same frame
     public sealed class WaveController : MonoBehaviour
     {
         [SerializeField] WaveView view;
         [SerializeField] DefenseBattle battle;
-        [SerializeField, Tooltip("The goal bar the panel and the row of pause and speed (웨이브 재시작 under it) keep below")] TargetController goal;
+        [SerializeField, Tooltip("The goal bar the panel and the row of pause, speed and 웨이브 재시작 keep below")] TargetController goal;
         [SerializeField, Tooltip("The Esc menu: the wave call hides while it is open")] UI.EscMenuController escMenu;
 
         int[] cardDefinitions = Array.Empty<int>(), cardCounts = Array.Empty<int>(), shownCounts = Array.Empty<int>();
@@ -60,14 +60,10 @@ namespace CodingGame.Defense
         // and the open goal bar pushes both 8 under itself (top 168 with a one-line goal); folded, the bar lets both up
         // (2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'). Level with the plate the row sits beside it with
         // its middle on the plate's middle (2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘': 15 lower, top 183 under
-        // the open bar, 121 with it folded or hidden; never up into the goal bar). The row is pause and speed, 324 wide, 24 in from
-        // the right edge (1572 to 1896 at 1920x1080, the plate 640 to 1280); 웨이브 재시작 hangs 8 under its right end, inside its
-        // width (2026-12-04, '이거 아래로 내려줘'), so it clears the plate wherever the row does, and only the row is measured: level,
-        // the row's middle (not the two lines') is on the plate's. The row reaches over the plate's right end (its left edge
-        // within BossGap of it) only in a window narrower than about 1352 canvas units (704 + twice its width; with the canvas
-        // scaler matching width and height halfway, a window taller than about 8:9; was 1660, 5:4 and narrower, with 웨이브 재시작
-        // in the row), so then it keeps below the plate instead, 웨이브 재시작 under it. drop: how far down the goal bar already
-        // puts the parts; lowered: how far down they are now.
+        // the open bar, 121 with it folded or hidden; never up into the goal bar). In a window narrower than about 1660 canvas
+        // units (5:4 and narrower; 1352 without 웨이브 재시작) the row, 24 in from the right edge, reaches over the plate's right
+        // end, so then it keeps below the plate instead. drop: how far down the goal bar already puts the parts; lowered: how far
+        // down they are now.
         readonly Vector3[] plateCorners = new Vector3[4], partCorners = new Vector3[4];
         const float BossGap = 8; // as the goal bar's gap
         float BelowBoss(RectTransform[] parts, float lowered, float drop)
