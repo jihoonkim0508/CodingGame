@@ -124,11 +124,12 @@ namespace CodingGame.Defense
         Vector3 shotWide, shotClose;
         float pushSeconds, pushTime, punch, punchTime = -1;
         // road: which way the boss's road goes on from its feet (the low shot looks from that side; zero: any side).
-        public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts, IReadOnlyList<Rect> floor, Vector3 road = default)
+        // facingRoad: the boss faces down its road (stage 2): the low shot looks at it from in front, along its road, the boss centred.
+        public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts, IReadOnlyList<Rect> floor, Vector3 road = default, bool facingRoad = false)
         {
             Initialize();
             SetFloor(floor, feet.y);
-            var shot = FrameBoss(new Body(feet, height, radius), parts, road, out var framed);
+            var shot = FrameBoss(new Body(feet, height, radius), parts, road, facingRoad, out var framed);
             FramedBoss = framed;
             var middle = feet + Vector3.up * (height * .5f);
             Begin(ShotMoveSeconds); focused = true;
@@ -197,7 +198,8 @@ namespace CodingGame.Defense
         static readonly Vector2 ShotPitches = new Vector2(35, 70);
         const float NearTurn = 35, NearRise = 15, MaxSlide = .25f, Clear = .02f;
         const float Blocked = 5, HideCost = 3, LowHideCost = 40, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
-        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts, Vector3 road, out Vector2 framed)
+        static readonly float[] RoadTurns = { 0, 10, -10, 20, -20 };
+        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts, Vector3 road, bool facingRoad, out Vector2 framed)
         {
             var lens = new Lens(homeFov, battleCamera.aspect, battleCamera.TryGetComponent(out DefenseCameraLensOffset offset) ? offset.Offset : Vector2.zero);
             var zone = DefenseBossWarning.BossZone(Screen.width, Screen.height);
@@ -222,10 +224,15 @@ namespace CodingGame.Defense
             float bestTurn = 0, bestRise = 0, bestHidden = 0; bool bestSeen = true, bestBody = false;
             // The low shot keeps the player's heading (2026-12-05, '보스 등장 후 우측으로 잠깐 도는데 이거 안돌아가도록 만들어': the
             // -75° turn on 1-5 and 2-7 swung back right as the camera returned): it only rises, as far as it must.
+            // Facing its road: the camera stands in front of it (the turn from the player's heading to the road, a little either
+            // side if props are in the way), the boss in the middle of the screen.
+            float ahead = front && facingRoad ? Vector3.SignedAngle(Back(0), road, Vector3.up) : float.NaN;
+            if (!float.IsNaN(ahead)) maxSlide = 0;
             if (lowShot)
                 foreach (float rise in LowRises)
                 {
-                    Try(0, rise);
+                    if (float.IsNaN(ahead)) Try(0, rise);
+                    else foreach (float turn in RoadTurns) Try(ahead + turn, rise);
                     if (clear || free) break; // free: a way here keeps the body's middle in view (2026-12-04)
                 }
             else
