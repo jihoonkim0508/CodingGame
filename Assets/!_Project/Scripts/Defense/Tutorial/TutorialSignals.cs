@@ -37,7 +37,7 @@ namespace CodingGame.Defense
     // Target keys bound in TutorialInputBridge (scene) and checked by DefenseBattle.TutorialAllows.
     public static class TutorialKeys
     {
-        public const string Start = "Battle.Start", Pause = "Battle.Pause", Speed = "Battle.ToggleSpeed", Develop = "Battle.Develop", Deployment = "Battle.DeploymentArea", SelectedRobot = "Robot.Selected",
+        public const string Start = "Battle.Start", Pause = "Battle.Pause", Speed = "Battle.ToggleSpeed", ClaimRewards = "Battle.ClaimRewards", Develop = "Battle.Develop", Deployment = "Battle.DeploymentArea", SelectedRobot = "Robot.Selected",
             DropZone = "Editor.ProgramDropZone", Palette = "Editor.BlockPalette", Close = "Editor.Close", RestoreAutomatic = "Editor.RestoreAutomatic",
             Hint = "Editor.Hint", Preview = "Editor.Preview", CoreHealth = "Battle.CoreHealth", Route = "Battle.Route", RewardPanel = "Battle.RewardPanel", NextWave = "Battle.NextWave",
             Floor = "Battle.Floor";

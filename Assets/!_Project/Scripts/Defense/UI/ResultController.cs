@@ -20,6 +20,7 @@ namespace CodingGame.Defense
 
         public bool Shown => isActiveAndEnabled && view && view.Shown;
         public float Fade => view ? view.Fade : 1;
+        public bool ClaimVisible => isActiveAndEnabled && view && view.ClaimVisible;
         public Vector2 CardOffset => view ? view.CardOffset : Vector2.zero;
 
         BattlePhase shownPhase;
@@ -54,7 +55,8 @@ namespace CodingGame.Defense
         void Refresh(DefenseSimulation sim, bool reward)
         {
             bool retry = battle.CanRetryWave;
-            view.ShowClaim(sim.Phase != BattlePhase.Victory || sim.CanAdvanceStage || battle.FromStageMap, reward ? (sim.WaveIndex + 1 == sim.Setup.Waves.Length ? "보상 수령 · 스테이지 완료" : "보상 수령 · 다음 준비") :
+            bool canContinue = reward ? battle.CanClaimRewards : sim.Phase != BattlePhase.Victory || sim.CanAdvanceStage || battle.FromStageMap;
+            view.ShowClaim(canContinue && shownPhase == sim.Phase, reward ? (sim.WaveIndex + 1 == sim.Setup.Waves.Length ? "보상 수령 · 스테이지 완료" : "보상 수령 · 다음 준비") :
                 retry ? $"WAVE {sim.Checkpoint.Wave + 1} 다시 도전" : sim.Phase != BattlePhase.Victory ? "이 스테이지 재도전" : battle.ReturnsToMap ? "스테이지 맵으로" : sim.CanAdvanceStage ? $"스테이지 {battle.Stage + 1}로 진행" : "4스테이지 완료",
                 retry);
             if (shownPhase == sim.Phase && shownWave == sim.WaveIndex && shownStage == battle.Stage) return;

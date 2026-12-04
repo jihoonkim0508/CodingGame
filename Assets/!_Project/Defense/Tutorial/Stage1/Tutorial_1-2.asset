@@ -31,7 +31,7 @@ MonoBehaviour:
         \uB20C\uB7EC \uC918!"
       focusKeys: []
       highlightKeys: []
-      hiddenFromLevel: 3
+      hiddenFromLevel: 4
       blockHowTo: 0
     targetKeys:
     - Robot.Unit.0
@@ -86,7 +86,7 @@ MonoBehaviour:
       focusKeys:
       - Battle.Upgrade
       highlightKeys: []
-      hiddenFromLevel: 3
+      hiddenFromLevel: 4
       blockHowTo: 0
     targetKeys: []
     dim: 0
@@ -135,13 +135,11 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\u2018\uD68C\uC218\u2019</b>\uB294 \uB85C\uBD07\uC744 \uC778\uBCA4\uD1A0\uB9AC\uB85C
-        \uB3CC\uB824\uB194.\n\uB2E4\uB978 \uC790\uB9AC\uC5D0 \uB2E4\uC2DC \uC138\uC6B8
-        \uB54C \uC368!"
+      text: "<b>‘이동’</b>으로 로봇을 다른 자리에 옮기고,\n<b>‘회수’</b>로 인벤토리에 돌려놓을 수 있어."
       focusKeys:
       - Battle.Recall
       highlightKeys: []
-      hiddenFromLevel: 3
+      hiddenFromLevel: 4
       blockHowTo: 0
     targetKeys: []
     dim: 0
@@ -305,7 +303,7 @@ MonoBehaviour:
       focusKeys:
       - Battle.Pause
       highlightKeys: []
-      hiddenFromLevel: 3
+      hiddenFromLevel: 4
       blockHowTo: 0
     targetKeys: []
     dim: 0
@@ -360,7 +358,7 @@ MonoBehaviour:
       focusKeys:
       - Battle.ToggleSpeed
       highlightKeys: []
-      hiddenFromLevel: 3
+      hiddenFromLevel: 4
       blockHowTo: 0
     targetKeys: []
     dim: 0

@@ -42,6 +42,7 @@ namespace CodingGame.Defense
         public event Action CoinRang; // after the stars
         public bool Shown => panel && panel.activeInHierarchy;
         public float Fade => fade ? fade.alpha : 1;
+        public bool ClaimVisible => Shown && shownAt >= 0 && GameClock.Now - shownAt >= PanelFadeFrom + .4f;
         public Vector2 CardOffset => card && ready ? card.anchoredPosition - cardRest : Vector2.zero;
 
         // The banner, the panel fading in under it, then the rewarded blocks popping out in turn; the panel waits until the
@@ -91,7 +92,7 @@ namespace CodingGame.Defense
         public void ShowClaim(bool interactable, string label, bool split)
         {
             Ready();
-            if (claim) claim.interactable = interactable;
+            if (claim) claim.interactable = interactable && ClaimVisible;
             if (claimLabel) claimLabel.text = label;
             if (restart) restart.gameObject.SetActive(split);
         }

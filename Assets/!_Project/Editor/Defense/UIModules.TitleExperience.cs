@@ -11,8 +11,8 @@ using Object = UnityEngine.Object;
 
 namespace CodingGame.Defense.Editor
 {
-    // TitleExperienceUI: after 게임 시작, the question "코딩, 얼마나 해 봤어?" on a dark plate over the title, four level cards (no
-    // level numbers, each with its colour on a stripe), the 블록코딩 해봤어요 toggle under them and 시작하기 (the chosen draft,
+    // TitleExperienceUI: after 게임 시작, the coding experience question on a dark plate over the title, four level cards (no
+    // level numbers, each with its colour on a stripe), the block coding toggle and start button under them (the chosen draft,
     // 시안/2026-12-03/코딩경험선택UI/3차/3차2_막대없음_문구만.png, 2026-12-03). The plate covers the title logo; rounded shapes are
     // CommandProblemFrame. Placed on Title.unity's canvas before the Esc menu; UI.unity's Title group holds the same prefab.
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.TitleExperienceModule.Build -quit
@@ -20,7 +20,7 @@ namespace CodingGame.Defense.Editor
     {
         public const string Prefab = UIScreenModules.TitleFolder + "/TitleExperienceUI.prefab";
         const string Font = "Assets/!_Project/Resources/UI/Jalnan2 SDF.asset";
-        static readonly string[] Levels = { "코딩은 처음이에요", "변수랑 조건문, 반복문 알아요", "기본 문법은 다 알아요", "감히 날 평가하려해?" };
+        static readonly string[] Levels = { "코딩은\n처음이야", "변수, 조건문,\n반복문은 알아", "기본 문법은\n다 알아", "필요한 안내만\n볼래" };
         static readonly int[] Stripes = { 0x2FCF86, 0x46A0FF, 0xFFC531, 0xFF5C8A }; // green, blue, yellow, pink: the logo's blocks
         const float CardWidth = 280, CardHeight = 240, CardGap = 24, Stripe = 18, Row = -149;
         const int Navy = 0x142636, Ink = 0x10202E, Yellow = 0xFFD43B;
@@ -76,7 +76,7 @@ namespace CodingGame.Defense.Editor
 
                 Frame(Box("Plate", panel, new Vector2(0, 43), new Vector2(1280, 534)), 0x2C4D6D, 3, 30, new Color(10 / 255f, 20 / 255f, 32 / 255f)); // opaque, so the logo under it does not show
                 var title = Box("Title", panel, new Vector2(0, 237), new Vector2(900, 50));
-                Text(title, "코딩, 얼마나 해 봤어?", 38, 0xFFFFFF, TextAlignmentOptions.Center, Vector2.zero, Vector2.zero).name = "Text";
+                Text(title, "코딩, 어디까지 해 봤어?", 38, 0xFFFFFF, TextAlignmentOptions.Center, Vector2.zero, Vector2.zero).name = "Text";
 
                 var buttons = new Button[Levels.Length]; var edges = new CommandProblemFrame[Levels.Length]; var marks = new GameObject[Levels.Length];
                 for (int i = 0; i < Levels.Length; i++)
@@ -101,7 +101,7 @@ namespace CodingGame.Defense.Editor
                     buttons[i] = level.GetComponent<Button>(); buttons[i].targetGraphic = body; buttons[i].colors = Tints;
                 }
 
-                // Under the cards: the toggle on the left (the whole row takes the click), 시작하기 on the right.
+                // Under the cards: the toggle on the left (the whole row takes the click), the start button on the right.
                 float edgeX = 2 * (CardWidth + CardGap) - CardGap / 2; // the outer card edges
                 var toggle = Box("BlockCoding", panel, new Vector2(-edgeX + 170, Row), new Vector2(340, 70));
                 Frame(toggle, 0x36597A, 2, 16, UITheme.Hex(Navy), true);
@@ -109,14 +109,14 @@ namespace CodingGame.Defense.Editor
                 box.anchorMin = box.anchorMax = box.pivot = new Vector2(0, .5f);
                 var boxFrame = Frame(box, 0xA9C3D8, 3, 9, UITheme.Hex(0x0B1622));
                 var on = Frame(Box("Check", box, Vector2.zero, new Vector2(22, 22)), Yellow, 0, 5, UITheme.Hex(Yellow));
-                Text(toggle, "블록코딩 해봤어요", 24, 0xFFFFFF, TextAlignmentOptions.MidlineLeft, new Vector2(76, 0), new Vector2(-12, 0));
+                Text(toggle, "블록코딩 해 봤어", 24, 0xFFFFFF, TextAlignmentOptions.MidlineLeft, new Vector2(76, 0), new Vector2(-12, 0));
                 var check = toggle.gameObject.AddComponent<Toggle>();
                 check.targetGraphic = boxFrame; check.graphic = on; check.isOn = false; check.colors = Tints;
 
                 var start = Box("Start", panel, new Vector2(edgeX - 150, Row), new Vector2(300, 70), typeof(Button));
                 var startBody = Frame(start, 0xFFC531, 0, 16, UITheme.Hex(0xFFC531), true);
                 var bottom = start.gameObject.AddComponent<Shadow>(); bottom.effectColor = UITheme.Hex(0xC99412); bottom.effectDistance = new Vector2(0, -7);
-                Text(start, "시작하기", 28, Ink, TextAlignmentOptions.Center, Vector2.zero, Vector2.zero);
+                Text(start, "시작하자!", 28, Ink, TextAlignmentOptions.Center, Vector2.zero, Vector2.zero);
                 var startButton = start.GetComponent<Button>(); startButton.targetGraphic = startBody; startButton.colors = Tints; startButton.interactable = false;
 
                 var view = root.gameObject.AddComponent<TitleExperienceView>();

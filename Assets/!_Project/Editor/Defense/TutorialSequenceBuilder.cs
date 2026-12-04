@@ -131,7 +131,7 @@ namespace CodingGame.Defense.Editor
             // The three tabs show the same code (자연어 · 블록 · 파이썬), told about once the editor is first open.
             L("1-1.C02a", Focus(TutorialKeys.Modes)), L("1-1.C03", Focus(Preview)),
             L("1-1.C05", Code(Code11, With(
-                s => { s.Pointer = "Editor.Palette.Slash"; s.Demo = "Editor.Palette.Slash>Editor.Code.Start"; },
+                s => { s.Pointer = "Editor.Palette.Slash"; s.Demo = "Editor.Palette.Slash>Editor.Code.Start"; s.Padding = 4; },
                 Focus("Editor.Palette.Slash", "Editor.Code.Start")))),
             L("1-1.C09", Focus("Editor.Code.Line.1")), L("1-1.C10", Focus("Editor.Code.Line.1")),
             // The line is about when the function is called (the preview calls it again whenever it ends).
@@ -345,7 +345,12 @@ namespace CodingGame.Defense.Editor
         // centipedes on the team's queue), 4-8 (shielders and healers), 4-10 the boss. Their hint is the wave's last taught
         // code; the editor shows each shooter the hint closest to its own code (DefenseCodeEditor.HintCode).
         static List<S> FourTwo() => Free("4-2", Code41, 4);
-        static List<S> FourFour() => Free("4-4", Code43, 4, 1);
+        static List<S> FourFour()
+        {
+            var steps = Free("4-4", Code43, 4, 1);
+            steps.First(s => s.Id == "B02").Trigger = TutorialSignals.WaveCleared;
+            return steps;
+        }
         static List<S> FourSix() => Free("4-6", Code45, 4);
         static List<S> FourEight() => Free("4-8", Code47, 4, 1);
         static List<S> FourTen() => Free("4-10", Code49, 4, 1);
@@ -854,7 +859,10 @@ namespace CodingGame.Defense.Editor
                                 bool tab = step.targetKeys.Any(k => k.StartsWith(TutorialKeys.PaletteTabPrefix, StringComparison.Ordinal));
                                 bool setsCode = step.clearProgram || step.prepareDistanceExample || step.prepareBaselineExample || !string.IsNullOrEmpty(step.prepareExample);
                                 if (step.kind != TutorialStepKind.ActionGuide && !setsCode || step.kind == TutorialStepKind.ActionGuide && tab) continue;
-                                var after = sequence.steps.Skip(i + 1).FirstOrDefault(s => s.kind == TutorialStepKind.ActionGuide && !dropped.Contains(s));
+                                // Claim depends on the battle's reward phase, even when every earlier guide was skipped.
+                                var after = sequence.steps.Skip(i + 1).FirstOrDefault(s => s.kind == TutorialStepKind.ActionGuide && !s.IsRewardClaim && !dropped.Contains(s));
+                                // Level 3 retains the standalone close, start and play controls after omitting code lessons.
+                                if (level == 3 && after != null && after.targetKeys.All(k => k == TutorialKeys.Close || k == TutorialKeys.Start || k.StartsWith("Robot.Play.", StringComparison.Ordinal))) continue;
                                 if (after != null) throw new InvalidOperationException($"경험 {level}{(block ? "+블록" : "")}: {sequence.sequenceId}.{step.stepId}을 건너뛰면 뒤의 {after.stepId}에서 막힙니다.");
                             }
                             if (level == 0 && !block && shown != sequence) throw new InvalidOperationException(sequence.sequenceId + ": 0단계에서 대사가 빠졌습니다.");

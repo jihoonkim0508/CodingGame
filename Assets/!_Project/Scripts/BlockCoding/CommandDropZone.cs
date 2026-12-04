@@ -169,8 +169,9 @@ namespace CodingGame.BlockCoding
             float bottom = chain.Min(b => b.Rect.anchoredPosition.y - b.Rect.rect.height - (b == gapAfter ? gapHeight : 0));
             return new Vector2(chain.Max(b => b.Rect.anchoredPosition.x + b.Rect.rect.width) - FirstPosition.x, FirstPosition.y - bottom);
         }
-        // Local rect (in Rect space) where the first block snaps, sized like one statement row.
-        public Rect StartArea => new Rect(rect.rect.xMin + FirstPosition.x, rect.rect.yMax + FirstPosition.y - 40, 180, 40);
+        // Local rect where the first block snaps, sized to the empty body of the function card.
+        public Rect StartArea => new Rect(rect.rect.xMin + FirstPosition.x, rect.rect.yMax + FirstPosition.y - CommandCodingPanel.DefEmptyMouth,
+            CommandCodingPanel.DefMinBodyWidth, CommandCodingPanel.DefEmptyMouth);
         internal void BringToFront(CommandBlockView block)
         {
             if (!freePlacement) return;

@@ -292,7 +292,7 @@ namespace CodingGame.Defense
                 var first = program.StartChain().FirstOrDefault();
                 if (first) return Corners(first.Rect, null, corners);
                 var slot = program.StartArea;
-                var size = Incoming(key, program.Rect) ?? new Vector2(Mathf.Max(slot.width, 352), 46);
+                var size = Incoming(key) ?? slot.size;
                 return Corners(program.Rect, new Rect(slot.xMin, slot.yMax - size.y, size.x, size.y), corners);
             }
             if (parts[0] == "Loose") { var loose = program.LooseRoots().FirstOrDefault(); return Corners(loose ? loose.Rect : null, null, corners); }
@@ -326,7 +326,7 @@ namespace CodingGame.Defense
                     // An empty body: the place its first line goes, at the size of the block the step's demo drops there (one
                     // line otherwise: the closed body is an 8 px strip, and a box that thin hung under the header like a broken slot).
                     var bodyRect = block.Body.Rect.rect;
-                    var fit = Incoming(key, block.Body.Rect) ?? new Vector2(bodyRect.width - CommandDropZone.Inset.x, 46);
+                    var fit = Incoming(key) ?? new Vector2(bodyRect.width - CommandDropZone.Inset.x, 46);
                     return Corners(block.Body.Rect, new Rect(bodyRect.xMin + CommandDropZone.Inset.x, bodyRect.yMax - CommandDropZone.Inset.y - fit.y, fit.x, fit.y), corners);
                 case "Arg":
                     CommandDropZone slot = null;
@@ -342,10 +342,9 @@ namespace CodingGame.Defense
         }
         // The tutorial step's drag demo ("Editor.Palette.X>destination|…", TutorialStep.dragDemo), set by the director.
         public string TutorialDemo { get; set; }
-        // The size, in target's units, of the palette block the demo drops on destination; null when none does. Kept from when
-        // that block was last on screen: another palette tab hides it (2-1 B02: a click on 제어 shrank the slot's box to a sliver).
+        // Match the size of the placed copy, which resets the palette block's scale. Keep the last measurement when a tab hides it.
         readonly Dictionary<string, Vector2> incomingSeen = new Dictionary<string, Vector2>();
-        Vector2? Incoming(string destination, RectTransform target)
+        Vector2? Incoming(string destination)
         {
             foreach (var pair in (TutorialDemo ?? "").Split('|'))
             {
@@ -355,7 +354,7 @@ namespace CodingGame.Defense
                 if (TutorialPaletteItem(source) is RectTransform item)
                 {
                     var view = item.GetComponent<CommandBlockView>();
-                    return incomingSeen[source] = new Vector2(view.preferredWidth, view.preferredHeight) * (item.lossyScale.x / target.lossyScale.x);
+                    return incomingSeen[source] = new Vector2(view.preferredWidth, view.preferredHeight);
                 }
                 if (incomingSeen.TryGetValue(source, out var seen)) return seen;
             }

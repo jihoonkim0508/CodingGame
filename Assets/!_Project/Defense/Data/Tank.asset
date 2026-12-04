@@ -23,7 +23,7 @@ MonoBehaviour:
     role: 2
     range: 2.6
     damage: 2
-    interval: 2.5
+    interval: 1
     radius: 0.7
     blockRadius: 2.2
     effectRadius: 2

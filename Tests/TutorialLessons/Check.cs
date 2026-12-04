@@ -23,7 +23,7 @@ static class Check
         loop.Body.AddRange(body); return loop;
     }
     // The warrior as in Warrior.asset.
-    static RobotSpec Warrior() => new RobotSpec { role = RobotRole.Melee, range = 3.6f, interval = 1.6f, damage = 7 };
+    static RobotSpec Warrior() => new RobotSpec { role = RobotRole.Melee, range = 3.6f, interval = 1, damage = 7 };
     static RobotSpec[] Profiles() => Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>()
         .Select(role => role == RobotRole.Melee ? Warrior() : new RobotSpec { role = role, range = 3.6f, interval = .8f, damage = 14 }).ToArray();
     static int Attacks(string op)
@@ -138,7 +138,7 @@ static class Check
         const string swing = "while True:\n    slash()";
         Require(TutorialWatcher.Matches(new DefenseProgram("swing", new[] { Loop(new CodeBlock(BlockKind.Slash)) }), swing), "while True: slash() must finish 1-3's loop lesson");
         Require(!TutorialWatcher.Matches(new DefenseProgram("empty", new[] { Loop() }), swing), "A loop without slash() must not finish 1-3's loop lesson");
-        // 2-3's fast enemy (Balance.md): slashing at air rests the warrior 1.6 s, and a strike hits only who was in the ring
+        // 2-3's fast enemy (Balance.md): slashing at air starts the warrior's 1 s cooldown, and a strike hits only who was in the ring
         // when the swing started, so an enemy walking in is struck too seldom; the condition swings the moment one is in
         // range. Never worse, better over the entry moments.
         int plain = 0, guardedKills = 0;

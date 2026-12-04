@@ -708,10 +708,12 @@ namespace CodingGame.Defense
             RefreshHUD();
             ReportTutorialAction("Battle.Start", "TargetClicked", "BattleStarted");
         }
+        public bool CanClaimRewards => Simulation?.Phase == BattlePhase.Reward &&
+            (TutorialAllows(TutorialKeys.ClaimRewards) || TutorialAllows("Battle.ContinueCampaign"));
         public void ClaimRewards()
         {
-            if (!TutorialAllows("Battle.ClaimRewards") && !(Simulation.Phase == BattlePhase.Reward && TutorialAllows("Battle.ContinueCampaign"))) return;
-            if (Simulation.Phase == BattlePhase.Reward) Trace($"wave-end kills={Simulation.Kills} leaks={Simulation.Leaks} rewards={Simulation.PendingDrops.Count}");
+            if (!CanClaimRewards) return;
+            Trace($"wave-end kills={Simulation.Kills} leaks={Simulation.Leaks} rewards={Simulation.PendingDrops.Count}");
             if (!Simulation.ClaimRewards()) return;
             // The stage is won here, so it counts here: the Esc menu's buttons leave the result screen without ContinueCampaign.
             if (Simulation.Phase == BattlePhase.Victory && FromStageMap)
@@ -726,7 +728,7 @@ namespace CodingGame.Defense
                 "스테이지 완료 · 다음 스테이지로 진행하세요." : "모든 스테이지를 완료했습니다." :
                 "보상을 수령했습니다. 로봇과 코드를 정비하고 다음 전투를 시작하세요."); RefreshHUD();
             Trace(InventoryLine());
-            ReportTutorialAction("Battle.ClaimRewards", "TargetClicked", "RewardsClaimed");
+            ReportTutorialAction(TutorialKeys.ClaimRewards, "TargetClicked", "RewardsClaimed");
             ReportTutorialAction("Battle.ContinueCampaign", "TargetClicked", "RewardsClaimed");
         }
         // The stage's best stars before this clear: the result screen's "새 기록!" compares with it (the new record is written by then).

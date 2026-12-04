@@ -22,6 +22,8 @@ namespace CodingGame.Defense.Editor
         static string last;
         static double since, next;
         static bool practiced, practicedFour, practicedFive, bossVisualSeen, gapPressed, controlsTried;
+        static bool expertRushObserved;
+        static double expertRewardSince = -1;
         static double tankFrom = -1, tankTo = -1, rushFrom = -1;
         static int coreAtThirdWave, killsAtThirdWave, leaksAtThirdWave, killsAtFifthWave;
         // The boss pause check: 1 paused, 2 aura sampled, then held and resumed (0 again).
@@ -99,6 +101,7 @@ namespace CodingGame.Defense.Editor
             File.WriteAllText(LogPath, "START beginner lessons 1-1 to 1-5 integration check\n");
             last = null; practiced = practicedFour = practicedFive = bossVisualSeen = false;
             coreAtThirdWave = -1; next = 0;
+            expertRushObserved = false; expertRewardSince = -1;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", true);
             ReadLevel();
@@ -135,6 +138,7 @@ namespace CodingGame.Defense.Editor
             File.WriteAllText(LogPath, $"START stage {stage} lessons {stage}-1 to {stage}-{LessonCodes.Waves(stage)} integration check\n");
             last = null; practiced = practicedFour = practicedFive = bossVisualSeen = false;
             coreAtThirdWave = -1; next = 0;
+            expertRewardSince = -1;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", false);
             ReadLevel();
@@ -247,6 +251,8 @@ namespace CodingGame.Defense.Editor
             next = now + .4;
             var battle = DevTest.Battle; var sim = DevTest.Sim; var director = battle.Tutorial;
             if (!director.EditorSynced) return;
+            if (sim.Phase != BattlePhase.Reward) expertRewardSince = -1;
+            if (Expert && battle.Stage == 1 && sim.WaveIndex == 0 && director.Rushing) expertRushObserved = true;
             if (SessionState.GetBool(Record, false) && sim.Checkpoint != null) recorded[sim.Checkpoint.Stage + "-" + (sim.Checkpoint.Wave + 1)] = WaveSetup.From(sim.Checkpoint);
             if (sim.Phase == BattlePhase.Running && !director.DialogueView.IsVisible)
                 foreach (var robot in sim.Robots.ToArray())
@@ -262,6 +268,18 @@ namespace CodingGame.Defense.Editor
                     End($"PASS {battle.Stage}-1 to {battle.Stage}-{sim.Setup.Waves.Length} completed: every lesson's steps, every free wave with the taught code, the boss; kills={sim.Kills} leaks={sim.Leaks} core={sim.BaseHealth}"); return;
                 }
                 if (sim.Phase == BattlePhase.Defeat) { End($"FAIL stage {battle.Stage} wave {sim.WaveIndex + 1} lost; kills={sim.Kills} leaks={sim.Leaks}"); return; }
+                if (Expert && sim.Phase == BattlePhase.Reward)
+                {
+                    if (expertRewardSince < 0) expertRewardSince = now;
+                    var result = UnityEngine.Object.FindFirstObjectByType<ResultView>(FindObjectsInactive.Include);
+                    Require(now - expertRewardSince < 8, "The level-3 reward screen did not finish opening");
+                    if (!result || !result.Shown || result.Fade < 1) return;
+                    Require(director.IsActive && director.EditorStep?.IsRewardClaim == true, "The level-3 reward guide did not show");
+                    if (battle.Stage == 1 && sim.WaveIndex == 0) Require(expertRushObserved, "The tank did not speed up in level-3 1-1");
+                    Log($"CLEAR wave={battle.Stage}-{sim.WaveIndex + 1} core={sim.BaseHealth} kills={sim.Kills} leaks={sim.Leaks}" + Tanks(sim));
+                    ClickExpertReward(battle, result);
+                    return;
+                }
                 // A wave whose lesson does not claim its reward: the checker does.
                 if (sim.Phase == BattlePhase.Reward && !director.IsActive)
                 {
@@ -271,7 +289,16 @@ namespace CodingGame.Defense.Editor
                 // Free time (a wave without a lesson, or a lesson waiting for the wave's end): every robot in stock placed
                 // and coded, then the battle.
                 if (sim.Phase == BattlePhase.Ready && (!director.IsActive || director.EditorStep?.trigger == TutorialSignals.WaveCleared))
-                { FreeSetup(battle); StartWave(battle); return; }
+                {
+                    if (Expert)
+                    {
+                        var deck = UnityEngine.Object.FindFirstObjectByType<DeckView>();
+                        Require(deck, "The level-3 deployment UI is missing");
+                        var start = Field<Button>(deck, "start");
+                        Require(start && start.isActiveAndEnabled && start.IsInteractable(), "The level-3 start button is unavailable");
+                    }
+                    FreeSetup(battle); StartWave(battle); return;
+                }
             }
             if (!allFive && battle.Stage == 1 && sim.WaveIndex >= 3) { End("PASS waves 1-1, 1-2, 1-3 completed; reached 1-4 without changing it"); return; }
             if (allFive && sim.Phase == BattlePhase.Victory)
@@ -452,6 +479,7 @@ namespace CodingGame.Defense.Editor
             if (step.targetKeys.Contains(TutorialKeys.Play(0)))
             {
                 var teacher = TutorialWatcher.TeachingRobot(sim);
+                if (key == "1/E03b") Require(sim.CanInvoke(teacher.Id), "The first Play instruction paused the battle while the robot was still running or cooling down");
                 Require(battle.TutorialAllows(TutorialKeys.Play(0)) && director.EditorBridge.TryGetArea(TutorialKeys.Play(0), out _),
                     "The robot's Play button is not offered at " + key);
                 // The button itself, as the player presses it (its slot once called no robot, 2026-12-01); the teacher's is shown first.
@@ -638,6 +666,36 @@ namespace CodingGame.Defense.Editor
             battle.CodeEditor.Close(); battle.StartBattle();
             Require(sim.Phase == BattlePhase.Running, "Free play cannot start battle");
             Log("PASS free play: one slash() for the extra warrior, optional hint, close/reopen unfinished draft, original code retained, battle start");
+        }
+
+        static void ClickExpertReward(DefenseBattle battle, ResultView result)
+        {
+            var sim = battle.Simulation;
+            var button = Field<Button>(result, "claim");
+            Require(button && button.isActiveAndEnabled && button.IsInteractable(), "The level-3 reward button is unavailable");
+            var rect = (RectTransform)button.transform;
+            var canvas = rect.GetComponentInParent<Canvas>().rootCanvas;
+            var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            var events = EventSystem.current;
+            var pointer = new PointerEventData(events)
+            {
+                button = PointerEventData.InputButton.Left,
+                position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center))
+            };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            events.RaycastAll(pointer, hits);
+            var target = hits.Count > 0 ? ExecuteEvents.GetEventHandler<IPointerClickHandler>(hits[0].gameObject) : null;
+            Require(target == button.gameObject, "The level-3 reward button is behind " + (hits.Count > 0 ? hits[0].gameObject.name : "no raycast target"));
+
+            int wave = sim.WaveIndex;
+            var blocks = sim.PendingDrops.GroupBy(kind => kind).ToDictionary(group => group.Key, group => sim.Owned(group.Key) + group.Count());
+            var robots = sim.PendingRobots.GroupBy(role => role).ToDictionary(group => group.Key, group =>
+                (sim.RobotInventory.TryGetValue(group.Key, out int count) ? count : 0) + group.Count());
+            ExecuteEvents.Execute(target, pointer, ExecuteEvents.pointerClickHandler);
+            Require(wave + 1 == sim.Setup.Waves.Length ? sim.Phase == BattlePhase.Victory : sim.Phase == BattlePhase.Ready && sim.WaveIndex == wave + 1,
+                "The level-3 reward click did not advance the wave");
+            Require(sim.PendingDrops.Count == 0 && sim.PendingRobots.Count == 0 && blocks.All(pair => sim.Owned(pair.Key) == pair.Value) &&
+                robots.All(pair => sim.RobotInventory.TryGetValue(pair.Key, out int count) && count == pair.Value), "The level-3 reward click did not grant the inventory");
         }
 
         static int Place(DefenseBattle battle, RobotRole role) => Enumerable.Range(0, battle.Simulation.Setup.ActionProfiles.Length).First(i => battle.DefinitionRole(i) == role);
