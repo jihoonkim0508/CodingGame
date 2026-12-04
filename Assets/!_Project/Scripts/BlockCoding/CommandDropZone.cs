@@ -90,8 +90,9 @@ namespace CodingGame.BlockCoding
                 var box = hint.rectTransform;
                 if (box.anchorMin.x == 0 && box.anchorMax.x == 1) { box.offsetMin = new Vector2(10, box.offsetMin.y); box.offsetMax = new Vector2(-10, box.offsetMax.y); }
             }
-            // An if's body takes clicks: placed, it is selected (1-3 D01); in the palette, OnPointerClick hands the click to the block.
-            if (parent && parent.Body == this) background.raycastTarget = true;
+            // A palette if's body takes clicks: OnPointerClick hands them to the block. A placed one's does not: its empty space is
+            // not the block's (CommandBlockView.IsRaycastLocationValid, 2026-12-05).
+            if (parent && parent.Body == this && parent.IsPalette) background.raycastTarget = true;
             // A placed block's empty value slot shows its hint as a warning, so "slash(enemy)" is not read as already connected.
             if (parent && !parent.IsPalette && slot != BlockSlotKind.Statement) { hint.fontStyle = FontStyles.Italic; hint.color = EmptyHint; if (!hint.text.StartsWith("+ ")) hint.text = "+ " + hint.text; }
             foreach (var block in blocks) block.Bind(panel, this);

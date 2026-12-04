@@ -9,7 +9,8 @@ using UnityEngine.UI;
 namespace CodingGame.BlockCoding
 {
     public sealed class CommandBlockView : MonoBehaviour, ILayoutElement, ILayoutGroup,
-        IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler
+        IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler, IPointerDownHandler, IPointerEnterHandler, IPointerExitHandler,
+        ICanvasRaycastFilter
     {
         [SerializeField] BlockKind kind;
         [SerializeField] RectTransform rect;
@@ -61,8 +62,7 @@ namespace CodingGame.BlockCoding
         public RectTransform InputRect => input ? input.transform as RectTransform : null;
         public RectTransform OptionRect => dropdown ? dropdown.transform as RectTransform : null;
         // A for-each names its variable in its own field, like `name =` does (for [e] in get_enemies():).
-        // ponytail: renaming a for-each's variable does not carry its `e.` uses along (RenameVariable is for `name =` only);
-        // they are retyped by hand. Give it RenameVariable if players rename loop variables often.
+        // Renaming it, like renaming a `name =`, leaves its `e.` uses as they are.
         // A def card and a call hold their function's name in the same kind of field.
         bool Names => kind == BlockKind.DeclareVariable || kind == BlockKind.ForEach || kind == BlockKind.Def || kind == BlockKind.Call;
         public string VariableName => Names ? input.text :
@@ -291,6 +291,16 @@ namespace CodingGame.BlockCoding
             badge.anchorMin = badge.anchorMax = new Vector2(0, 1); badge.pivot = new Vector2(.5f, .5f);
             badge.sizeDelta = new Vector2(22, 22); badge.anchoredPosition = new Vector2(-Out, -headHeight * .5f);
         }
+        // A placed if/while/for/def is ㄷ-shaped to the pointer (2026-12-05, 'ㄷ자 안의 빈공간은 ㄷ자 블록의 선택범위가 아니여야해'): over
+        // its body's empty space nothing of it takes a click, drag or hover; what lies behind does. Unity asks this of every
+        // graphic under the block, so a block in the body still takes the pointer. A palette block stays whole: a click anywhere adds it.
+        public bool IsRaycastLocationValid(Vector2 point, Camera eventCamera)
+        {
+            if (IsPalette || !body || !RectTransformUtility.RectangleContainsScreenPoint(body.Rect, point, eventCamera)) return true;
+            foreach (var inner in body.Blocks)
+                if (inner && RectTransformUtility.RectangleContainsScreenPoint(inner.Rect, point, eventCamera)) return true;
+            return false;
+        }
         public void OnPointerEnter(PointerEventData e) { if (Panel && !IsPalette && !readOnlyPreview) Panel.HoverProblem(this, true); }
         public void OnPointerExit(PointerEventData e) { if (Panel && !IsPalette && !readOnlyPreview) Panel.HoverProblem(this, false); }
 
@@ -303,8 +313,9 @@ namespace CodingGame.BlockCoding
                 try
                 {
                     string current = PythonTreeCompiler.NormalizeIdentifier(value);
-                    // While the name is another variable's (or function's), the uses keep the last one they were given.
-                    if (IsPalette || current == RetainedName || (kind == BlockKind.Def ? Panel.RenameFunction(this, RetainedName, current) : Panel.RenameVariable(this, RetainedName, current))) RetainedName = current;
+                    // A declaration's new name is its own: the variable blocks keep theirs (2026-12-05, '선언에서 이름을 변경해도 다른
+                    // 블록에서 이름이 변경되면 안돼'). A def's calls follow it; while the name is another function's they keep the last one.
+                    if (IsPalette || current == RetainedName || kind == BlockKind.DeclareVariable || Panel.RenameFunction(this, RetainedName, current)) RetainedName = current;
                 }
                 catch (FormatException) { }
             }
@@ -357,7 +368,8 @@ namespace CodingGame.BlockCoding
             LayoutRebuilder.MarkLayoutForRebuild(rect);
         }
         // A def's name ends where its `():` starts, as in Python (2026-12-02): little room past the text for the caret.
-        float MinField => kind == BlockKind.Number ? 16 : kind == BlockKind.Def ? 8 : 40;
+        // A variable's name too (2026-12-05, 'e크기보다 블록크기가 큼'): a one-letter e is as wide as its letter.
+        float MinField => kind == BlockKind.Number || kind == BlockKind.Variable || kind == BlockKind.DeclareVariable || kind == BlockKind.ForEach ? 16 : kind == BlockKind.Def ? 8 : 40;
         float Caret => kind == BlockKind.Def ? 1 : 4;
         // A typed field as wide as its text (or its placeholder) plus its text area's insets and the caret, at least min (play
         // feedback 3: fields kept their authored widths, a lone 0 in a 94 px box and long names cut off).

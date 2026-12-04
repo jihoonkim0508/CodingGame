@@ -88,8 +88,8 @@ public static class BlockEditorAuditCheck
     }
 
     // --- B2 ---
-    // Backspacing `enemy_distance` passes through `enemy`: its uses are renamed into the other variable's name and from then on
-    // no longer follow it (CommandCodingPanel.RenameVariable renames by name, and stops once two declarations share one).
+    // Renaming a declaration renames nothing else (2026-12-05): backspacing `enemy_distance` down to `enem`, through `enemy`,
+    // leaves every variable block with the name it had.
     static void RenameThroughAnotherName()
     {
         Open(a);
@@ -105,8 +105,8 @@ public static class BlockEditorAuditCheck
         // enemy_distanc, enemy_distan, ... enemy_, enemy, enem: one backspace at a time, as typed.
         for (string name = "enemy_distanc"; name.Length >= 4; name = name.Substring(0, name.Length - 1)) declaration.SetText(name);
         Require(declaration.VariableName == "enem", "setup: the name was typed down to enem: " + declaration.VariableName);
-        Require(use.VariableName == "enem" && receiver.VariableName == "enemy" && target.VariableName == "enemy",
-            "enemy_distance backspaced through enemy to enem: its use reads x = " + use.VariableName + " (expected enem), the other variable's uses " +
+        Require(use.VariableName == "enemy_distance" && receiver.VariableName == "enemy" && target.VariableName == "enemy",
+            "enemy_distance backspaced through enemy to enem: its use reads x = " + use.VariableName + " (expected enemy_distance), the other variable's uses " +
             receiver.VariableName + ".distance() and shoot(" + target.VariableName + ") (expected enemy)");
     }
 
