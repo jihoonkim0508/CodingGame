@@ -54,7 +54,7 @@ MonoBehaviour:
   line: {fileID: 201460973291469250}
   prefix: "\uBAA9\uD45C \xB7 "
   minWidth: 360
-  maxWidth: 1100
+  maxWidth: 0
   maxLines: 4
   sideMargin: 24
   padding: 32
