@@ -96,7 +96,7 @@ namespace CodingGame.StageMap
             stars[number] = count;
         }
 
-        public static void ResetAll(int count)
+        public static void ResetAll()
         {
             previewClears.Clear();
             Experience = -1; BlockCoding = false;

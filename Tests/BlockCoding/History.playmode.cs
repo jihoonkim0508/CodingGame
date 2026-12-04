@@ -24,10 +24,10 @@ try
 {
     // Sandbox with exact stock: these checks count reservations, so the inventory limit stays on.
     battle.EditorStartSession(2, 1, false, new CodingGame.Defense.DefenseTestOptions { tutorial = false, tutorialInput = false });
-    battle.Simulation.GrantRobot(CodingGame.Defense.RobotRole.Ranged, 1); battle.Simulation.GrantRobot(CodingGame.Defense.RobotRole.Melee, 1);
+    battle.Simulation.AddRobots(CodingGame.Defense.RobotRole.Ranged, 1); battle.Simulation.AddRobots(CodingGame.Defense.RobotRole.Melee, 1);
     battle.Simulation.Inventory[shotKind] = 3; // exact stock: Stage 2 already starts with some attack blocks
     battle.Simulation.Inventory[CodingGame.BlockCoding.BlockKind.NearestEnemy] = 20;
-    if (CodingGame.Defense.DefenseProgression.Consumes(CodingGame.BlockCoding.BlockKind.Wait)) battle.Simulation.GrantBlock(CodingGame.BlockCoding.BlockKind.Wait, 2);
+    if (CodingGame.Defense.DefenseProgression.Consumes(CodingGame.BlockCoding.BlockKind.Wait)) battle.Simulation.AddBlocks(CodingGame.BlockCoding.BlockKind.Wait, 2);
     Check(Place(4), "place first robot");
     int firstId = battle.SelectedId;
     battle.SelectRobot(firstId); battle.DevelopSelected();
@@ -50,7 +50,7 @@ try
     panel.Redo(); Check(panel.Program.Blocks.Count == 0, "redo clear");
     var loop = new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.While);
     loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Wait, "0", new CodingGame.BlockCoding.CodeBlock[] { null }));
-    battle.Simulation.GrantBlock(CodingGame.BlockCoding.BlockKind.While, 1);
+    battle.Simulation.AddBlocks(CodingGame.BlockCoding.BlockKind.While, 1);
     panel.LoadProgram("nested_draft", new[] { loop });
     editor.Close(); editor.Open(battle.SelectedId);
     Check(panel.Program.Blocks[0].Body.Blocks.Count == 1 && panel.Program.Blocks[0].Body.Blocks[0].Read().Arguments[0] == null, "nested incomplete body restored");

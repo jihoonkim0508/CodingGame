@@ -72,6 +72,12 @@ static class ProgramCheck
         var previous=robot.Program; bool rejected=false;
         try{sim.ApplyProgram(robot.Id,"bad",new[]{new CodeBlock(BlockKind.Break)});}catch(FormatException){rejected=true;}
         Assert(rejected&&robot.Program==previous,"invalid replacement keeps previous applied code");
+        foreach(var deep in new[]{"x = "+new string('(',5000)+"1"+new string(')',5000),"x = "+string.Concat(Enumerable.Repeat("not ",5000))+"1"})
+        {
+            string message=null;
+            try{PythonTreeParser.Parse(deep);}catch(FormatException e){message=e.Message;}
+            Assert(message=="괄호가 너무 깊어요.","deep nesting is a syntax error, not a stack overflow");
+        }
 
         sim=Make();robot=Bot(sim);
         sim.ApplyProgram(robot.Id,"wait_then_fire",new[]{new CodeBlock(BlockKind.Wait,"0",N("0.5")),new CodeBlock(BlockKind.Slash)});

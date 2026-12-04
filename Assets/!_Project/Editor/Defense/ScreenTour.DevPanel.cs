@@ -88,5 +88,16 @@ namespace CodingGame.Defense.Editor
             Expect(went == "1-3 대기로 이동" && at.Setup.Stage == 1 && at.WaveIndex == 2 && at.Phase == BattlePhase.Ready && at.Robots.Count == 0 && at.Options.tutorial,
                 $"S-W 1-3 with the lessons on: they stay on · {went} · {at.Setup.Stage}-{at.WaveIndex + 1} {at.Phase}, robots {at.Robots.Count}, tutorial {at.Options.tutorial}");
         }
+
+        // A screenshot into Report/ (the user's work folder), named by the date and what it shows.
+        static IEnumerator Report(string name)
+        {
+            bool saved = false;
+            Directory.CreateDirectory("Report");
+            var host = EditorCapture.Screen(Path.Combine("Report", "2026-12-03_" + name + ".png"), () => saved = true);
+            yield return Until(() => saved, 10);
+            if (!saved) failed = true;
+            if (host) Object.DestroyImmediate(host);
+        }
     }
 }

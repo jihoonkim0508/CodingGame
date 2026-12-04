@@ -85,15 +85,13 @@ namespace CodingGame.Defense
         public bool Invoke(int robotId) { if (!CanInvoke(robotId) || !FindRobot(robotId).Program.Invoke()) return false; return true; }
         public long Ticks { get; private set; }
         // The robot's function runs as `for i in range(5): f()` per wave; once loops unlock it runs once, so the player writes the loop.
-        public void GrantRobot(RobotRole role, int count) { AddRobots(role, count); }
-        public void GrantBlock(BlockKind kind, int count) { AddBlocks(kind, count); }
-        void AddRobots(RobotRole role, int count)
+        public void AddRobots(RobotRole role, int count)
         {
             if (!Enum.IsDefined(typeof(RobotRole), role) || count < 1) throw new ArgumentException("아이템 종류와 양수 수량을 확인하세요.");
             AddStock(RobotInventory, role, count);
             Emit("robot-granted",0,(int)role,Vector2.Zero,count);
         }
-        void AddBlocks(BlockKind kind, int count)
+        public void AddBlocks(BlockKind kind, int count)
         {
             if (!DefenseProgression.Consumes(kind) || count < 1) throw new ArgumentException("아이템 종류와 양수 수량을 확인하세요.");
             kind = DefenseProgression.Canonical(kind); AddStock(Inventory, kind, count);
@@ -551,7 +549,7 @@ namespace CodingGame.Defense
         public ActionResult RequestAction(int robotId, RobotAction action, int targetId = 0)
         {
             var bot = FindRobot(robotId);
-            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow || action == RobotAction.Slow) return ActionResult.Unavailable;
+            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow) return ActionResult.Unavailable;
             bool breaking = action == RobotAction.BreakShield; // its own cooldown, so it can go right before a shot
             if (bot.Down(Time) || Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
             var profile = bot.Spec;

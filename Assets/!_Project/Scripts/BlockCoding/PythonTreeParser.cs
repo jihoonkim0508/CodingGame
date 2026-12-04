@@ -196,12 +196,15 @@ namespace CodingGame.BlockCoding
                 throw Error(Peek() == null ? keyword + " 줄 끝에 콜론(:)이 필요해요." : $"'{Peek()}' 자리에 콜론(:)이 와야 해요.");
             }
 
+            // How deep Expression and Not are nested: held-down ( or not would otherwise overflow the stack (uncatchable).
+            int nest;
             // Python's order: or, and, not, then one comparison (or in / not in), + -, * /, a value.
             CodeBlock Expression()
             {
+                if (++nest > 64) throw Error("괄호가 너무 깊어요.");
                 var left = And();
                 while (Peek() == "or") { Take(); left = Allow(new CodeBlock(BlockKind.Or, "0", left, And())); }
-                return left;
+                nest--; return left;
             }
             CodeBlock And()
             {
@@ -212,7 +215,9 @@ namespace CodingGame.BlockCoding
             CodeBlock Not()
             {
                 if (Peek() != "not") return Comparison();
-                Take(); return Allow(new CodeBlock(BlockKind.Not, "0", Not()));
+                if (++nest > 64) throw Error("괄호가 너무 깊어요.");
+                Take(); var inner = Not(); nest--;
+                return Allow(new CodeBlock(BlockKind.Not, "0", inner));
             }
             CodeBlock Comparison()
             {
