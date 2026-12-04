@@ -166,7 +166,7 @@ namespace CodingGame.Defense
                 Waves = new[] { demo }
             };
             CopyRules(setup);
-            simulation = new DefenseSimulation(setup);
+            simulation = new DefenseSimulation(setup) { Library = live, LibraryRobot = selected.Id };
             var bot = simulation.Place(selected.Spec.Copy(), selected.DefinitionIndex, DemoPoint(selected.Spec), out var error);
             if (bot == null) throw new InvalidOperationException(error);
             bot.Level = selected.Level;
