@@ -27,7 +27,7 @@ namespace CodingGame.Defense.Editor
         [MenuItem("Tools/Develop/원거리 발사 시안 촬영")]
         public static void Run() => ScreenTour.RunShotLooks();
 
-        // The look the battle draws, to try one in Play (a static: it holds until the scripts reload, then RecommendedLook).
+        // The look the battle draws, to try one in Play (a static: it holds until the scripts reload, then RecommendedLook, the railgun since 2026-12-05).
         const string Pick = "Tools/Develop/원거리 발사 시안 고르기/";
         [MenuItem(Pick + "0 현재")] static void Pick0() => DefenseShotLooks.Look = ShotLook.Current;
         [MenuItem(Pick + "1 플라즈마 포")] static void Pick1() => DefenseShotLooks.Look = ShotLook.Plasma;
