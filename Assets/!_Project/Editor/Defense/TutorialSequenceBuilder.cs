@@ -173,8 +173,7 @@ namespace CodingGame.Defense.Editor
             // The trigger hides the guide and releases input until the wave ends. Keep all player code.
             // Free play has no exact answer, compulsory editor visit or forced clear.
             return new List<S> {
-                // The robot's 레벨업 and 회수, told about first (no press: 회수 would take the warrior away). 레벨업 opens from 1-2;
-                // 회수 and 이동 work from 1-1, but its lesson holds both (none of its steps takes them), so this is their first word.
+                // The robot's 레벨업 and 회수, told about first (no press: 회수 would take the warrior away); both open from 1-2.
                 L("1-2.A00", Click(Unit0, s => s.Pointer = Unit0)),
                 L("1-2.A00a", With(Focus("Battle.Upgrade"), s => s.Pointer = "Battle.Upgrade")),
                 L("1-2.A00b", With(Focus("Battle.Recall"), s => s.Pointer = "Battle.Recall")),

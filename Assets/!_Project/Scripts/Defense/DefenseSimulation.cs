@@ -414,12 +414,12 @@ namespace CodingGame.Defense
             Robots.Add(bot);
             return bot;
         }
-        // Recall works while preparing, from 1-1 on (2026-12-04, the user: '1-1 웨이브에서 로봇 한마리 설치했는데 이동, 회수가 안 돼';
-        // it waited for 1-2 before). The 1-1 lesson still holds it: its every step before the battle is on screen and none takes
-        // Battle.Recall or Battle.Move (DefenseBattle.TutorialAllows), so its warrior stays put; 1-2's start tells about it.
+        // Recall opens with 1-2, whose start tells about it (1-1's warrior keeps its code through the first lesson).
+        // Keep 1-1 locked, move too (2026-12-04, the user, after c50887e4 opened it: '스테 1에서 로봇 한마리 설치했는데 이동, 회수이 안 되는 게 맞대').
+        public bool RecallUnlocked => !Setup.PlayerFlow || Setup.Stage != 1 || WaveIndex >= 1;
         public bool RemoveRobot(int id)
         {
-            if (Setup.PlayerFlow && !CanPrepare) return false;
+            if (Setup.PlayerFlow && !CanPrepare || !RecallUnlocked) return false;
             var bot = FindRobot(id);
             if (bot == null) return false;
             if (Setup.PlayerFlow) AddRobots(bot.Spec.role, 1);
@@ -428,8 +428,10 @@ namespace CodingGame.Defense
             Detach(bot);
             return true;
         }
-        // Moving follows recall's rule: while preparing, from 1-1 on. The robot keeps its id, level, code and name; it is up.
-        string MoveBlocked() => Setup.PlayerFlow && !CanPrepare ? "로봇 이동은 웨이브 준비 중에만 가능합니다." : null;
+        // Moving follows recall's rules: while preparing, from 1-2. The robot keeps its id, level, code and name; it is up.
+        string MoveBlocked() => Setup.PlayerFlow && !CanPrepare ? "로봇 이동은 웨이브 준비 중에만 가능합니다." : !RecallUnlocked ? MoveLocked : null;
+        // No stage named: the gate is recall's (RecallUnlocked), wherever that opens.
+        public const string MoveLocked = "이동은 회수와 함께 열립니다.";
         public string MoveError(int id, Vector2 point) => FindRobot(id) is RobotState bot ? PlacementError(bot.Spec, point, bot) : "로봇을 선택하세요.";
         public bool MoveRobot(int id, Vector2 point, out string error)
         {
