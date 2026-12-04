@@ -16,9 +16,9 @@ namespace CodingGame.TitleScreen
         {
             if (!view) return;
             view.Show(false);
-            view.Chosen += (level, blockCoding) =>
+            view.Chosen += level =>
             {
-                StageProgress.SetExperience(level, blockCoding);
+                StageProgress.SetExperience(level);
                 view.Show(false);
                 var next = then; then = null; next?.Invoke();
             };

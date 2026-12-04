@@ -36,18 +36,18 @@ namespace CodingGame.Defense.Editor
                 { SessionState.EraseString(RecordNext); EditorApplication.delayCall += () => RecordFrom(next); }
                 // Play resets the session's progress (StageProgress): the experience the run is for goes back in before the lesson begins.
                 if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(Running, false))
-                    StageMap.StageProgress.SetExperience(SessionState.GetInt(Level, 0), SessionState.GetBool(LevelBlock, false));
+                    StageMap.StageProgress.SetExperience(SessionState.GetInt(Level, 0));
             };
         }
 
-        // LESSON_LEVEL=3, 1b, 0b ...: the run plays the lessons cut down for that coding experience (the title's question; b:
-        // 블록코딩 해봤어요). 3 (튜토리얼 필요 없어요) turns the lessons off, so every wave is set up and fought as a free wave.
-        const string Level = "CodingGame.BeginnerLessons.Level", LevelBlock = "CodingGame.BeginnerLessons.LevelBlock";
+        // LESSON_LEVEL=1, 2, 3: the run plays the lessons cut down for that coding experience (the title's question). 3 (튜토리얼
+        // 필요 없어요) turns the lessons off, so every wave is set up and fought as a free wave.
+        const string Level = "CodingGame.BeginnerLessons.Level";
         static void ReadLevel()
         {
             string level = Environment.GetEnvironmentVariable("LESSON_LEVEL");
             if (string.IsNullOrEmpty(level)) level = "0";
-            SessionState.SetInt(Level, level[0] - '0'); SessionState.SetBool(LevelBlock, level.EndsWith("b"));
+            SessionState.SetInt(Level, level[0] - '0');
             if (level != "0") File.AppendAllText(LogPath, "EXPERIENCE " + level + "\n");
         }
         static string shownWait; static int shownFrom;
@@ -228,7 +228,7 @@ namespace CodingGame.Defense.Editor
         }
         static void End(string result)
         {
-            Log(result); SessionState.SetBool(Running, false); Time.timeScale = 1; SessionState.EraseInt(Level); SessionState.EraseBool(LevelBlock);
+            Log(result); SessionState.SetBool(Running, false); Time.timeScale = 1; SessionState.EraseInt(Level);
             bool recorded = SessionState.GetBool(Record, false);
             string next = SessionState.GetString(RecordNext, ""); SessionState.EraseString(RecordNext);
             if (recorded)

@@ -33,7 +33,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -86,7 +85,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Robot.Unit.0
     dim: 0
@@ -139,7 +137,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Battle.Develop
     dim: 0
@@ -195,7 +192,6 @@ MonoBehaviour:
       - Editor.Code.Line.1/1
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -250,7 +246,6 @@ MonoBehaviour:
       - Editor.Code.Line.1
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -305,7 +300,6 @@ MonoBehaviour:
       - Editor.Code.After.1/1
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -362,7 +356,6 @@ MonoBehaviour:
       - Editor.Code.Arg.1/2.0
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -419,7 +412,6 @@ MonoBehaviour:
       - Editor.Code.Arg.1/2.0.0
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -474,7 +466,6 @@ MonoBehaviour:
       - Editor.Code.Option.1/2.0.0
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -531,7 +522,6 @@ MonoBehaviour:
       - Editor.Code.Arg.1/2.0
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -586,7 +576,6 @@ MonoBehaviour:
       - Editor.Code.Body.1/2
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -643,7 +632,6 @@ MonoBehaviour:
       - Editor.Code.Arg.1/2/1.0
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -699,7 +687,6 @@ MonoBehaviour:
       - Editor.Preview
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.Preview
     dim: 0
@@ -755,7 +742,6 @@ MonoBehaviour:
       - Editor.Code.Line.1/2
       highlightKeys: []
       hiddenFromLevel: 1
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -807,7 +793,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.Close
     dim: 0
@@ -862,7 +847,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -914,7 +898,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -967,7 +950,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0

@@ -31,7 +31,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -85,7 +84,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -139,7 +137,6 @@ MonoBehaviour:
       - Battle.Goal
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -192,7 +189,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -245,7 +241,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0

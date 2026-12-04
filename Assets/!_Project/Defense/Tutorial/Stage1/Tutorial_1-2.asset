@@ -32,7 +32,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Robot.Unit.0
     dim: 0
@@ -87,7 +86,6 @@ MonoBehaviour:
       - Battle.Upgrade
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -139,10 +137,10 @@ MonoBehaviour:
         \uC790\uB9AC\uC5D0 \uC62E\uAE30\uACE0,\n<b>\u2018\uD68C\uC218\u2019</b>\uB85C
         \uC778\uBCA4\uD1A0\uB9AC\uC5D0 \uB3CC\uB824\uB193\uC744 \uC218 \uC788\uC5B4."
       focusKeys:
+      - Battle.Move
       - Battle.Recall
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -162,7 +160,7 @@ MonoBehaviour:
     trigger: 
     skipIf: 
     expectedCode: 
-    pointerKey: Battle.Recall
+    pointerKey: 
     autoSelectSlot: 
     hintCode: 
     pointerDelay: 0
@@ -196,7 +194,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -250,7 +247,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -306,7 +302,6 @@ MonoBehaviour:
       - Battle.Pause
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -361,7 +356,6 @@ MonoBehaviour:
       - Battle.ToggleSpeed
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -413,7 +407,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -466,7 +459,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 1
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -518,7 +510,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0

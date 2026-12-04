@@ -32,7 +32,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -85,7 +84,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Robot.Unit.0
     dim: 0
@@ -138,7 +136,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Battle.Develop
     dim: 0
@@ -192,7 +189,6 @@ MonoBehaviour:
       - Editor.ProgramDropZone
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -247,7 +243,6 @@ MonoBehaviour:
       - Editor.Palette.Tab.0
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 1
     targetKeys:
     - Editor.Palette.Tab.0
     dim: 0
@@ -303,7 +298,6 @@ MonoBehaviour:
       - Editor.Code.Start
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -360,7 +354,6 @@ MonoBehaviour:
       - Editor.Code.Line.1
       highlightKeys: []
       hiddenFromLevel: 1
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -415,7 +408,6 @@ MonoBehaviour:
       - Editor.Code.Body.1
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -473,7 +465,6 @@ MonoBehaviour:
       - Editor.Code.Line.1
       highlightKeys: []
       hiddenFromLevel: 1
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -530,7 +521,6 @@ MonoBehaviour:
       - Editor.Preview
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -582,7 +572,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.Close
     dim: 0
@@ -637,7 +626,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -690,7 +678,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -742,7 +729,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0

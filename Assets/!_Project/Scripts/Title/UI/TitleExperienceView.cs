@@ -5,9 +5,8 @@ using UnityEngine.UI;
 
 namespace CodingGame.TitleScreen
 {
-    // The coding-experience question's view (UI/Modules/Title/TitleExperienceUI.prefab): four cards, the 블록코딩 해봤어요 toggle
-    // under them and 시작하기. A card click picks it (its edge turns yellow, a check shows); 시작하기 raises Chosen with the picked
-    // level and the toggle as it is.
+    // The coding-experience question's view (UI/Modules/Title/TitleExperienceUI.prefab): four cards and 시작하기 under them. A card
+    // click picks it (its edge turns yellow, a check shows); 시작하기 raises Chosen with the picked level.
     public sealed class TitleExperienceView : MonoBehaviour
     {
         [SerializeField, Tooltip("The backdrop and the plate, shown while asking")] GameObject panel;
@@ -16,12 +15,10 @@ namespace CodingGame.TitleScreen
         [SerializeField, Tooltip("Each card's check, shown on the picked card")] GameObject[] marks = Array.Empty<GameObject>();
         [SerializeField] Color pickedEdge = new Color32(0xFF, 0xD4, 0x3B, 0xFF);
         [SerializeField] float pickedWidth = 4;
-        [SerializeField] Toggle blockCoding;
         [SerializeField, Tooltip("시작하기: opens once a card is picked")] Button start;
-        public event Action<int, bool> Chosen;
+        public event Action<int> Chosen;
         public bool IsShowing => panel && panel.activeSelf;
         public Button Level(int level) => levels[level];
-        public Toggle BlockCoding => blockCoding;
         public Button StartButton => start;
         public int Picked { get; private set; } = -1;
 
@@ -38,7 +35,7 @@ namespace CodingGame.TitleScreen
                 int level = i;
                 levels[i].onClick.AddListener(() => Pick(level));
             }
-            if (start) start.onClick.AddListener(() => { if (Picked >= 0) Chosen?.Invoke(Picked, blockCoding && blockCoding.isOn); });
+            if (start) start.onClick.AddListener(() => { if (Picked >= 0) Chosen?.Invoke(Picked); });
         }
         void Pick(int level)
         {
@@ -56,7 +53,7 @@ namespace CodingGame.TitleScreen
         public void Show(bool shown)
         {
             Ready();
-            if (shown) { if (blockCoding) blockCoding.isOn = false; Pick(-1); }
+            if (shown) Pick(-1);
             if (panel) panel.SetActive(shown);
         }
     }

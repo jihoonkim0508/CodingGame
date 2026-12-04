@@ -381,10 +381,10 @@ namespace CodingGame.Defense
         }
         readonly Dictionary<(string, int), string> livePointers = new Dictionary<(string, int), string>();
         // The first "palette>slot" pair with both ends on screen and its slot still empty plays as a drag demo until the step is done;
-        // with block coding known none plays, but the slot is still boxed at the block's size (2-1 B01's box ran past def's body).
+        // the slot is boxed at the block's size (2-1 B01's box ran past def's body).
         void UpdateDragDemo(TutorialStep step)
         {
-            if (viewedStep == progressStep && !completedStep.Contains(step.stepId) && !string.IsNullOrWhiteSpace(step.dragDemo) && Editor && !StageMap.StageProgress.BlockCoding)
+            if (viewedStep == progressStep && !completedStep.Contains(step.stepId) && !string.IsNullOrWhiteSpace(step.dragDemo) && Editor)
                 foreach (var pair in TutorialInputBridge.Options(step.dragDemo))
                 {
                     var ends = TutorialInputBridge.Options(pair, '>');
@@ -441,7 +441,7 @@ namespace CodingGame.Defense
             launched.Add(sequence.sequenceId); shownText = null; completedStep.Clear();
             // The player's coding experience (asked after the title) leaves out what they know; the robots a left-out step
             // would have stood are stood now (only a lesson left out up to its end drops one: TutorialSequenceBuilder checks).
-            var shown = sequence.ForExperience(Mathf.Max(0, StageMap.StageProgress.Experience), StageMap.StageProgress.BlockCoding, out var dropped);
+            var shown = sequence.ForExperience(Mathf.Max(0, StageMap.StageProgress.Experience), out var dropped);
             rushWithoutGuide = dropped.Any(step => step.rushTank) && !shown.steps.Any(step => step.rushTank);
             if (shown != sequence) copies.Add(shown);
             if (Editor) foreach (var step in dropped) Place(step);

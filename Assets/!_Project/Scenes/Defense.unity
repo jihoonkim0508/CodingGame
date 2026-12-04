@@ -3565,6 +3565,10 @@ MonoBehaviour:
     uiTarget: {fileID: 511801241}
     worldTarget: {fileID: 0}
     allowRuntimeTarget: 0
+  - key: Battle.Move
+    uiTarget: {fileID: 932994526}
+    worldTarget: {fileID: 0}
+    allowRuntimeTarget: 0
   - key: Battle.Robot.0
     uiTarget: {fileID: 511801246}
     worldTarget: {fileID: 0}
@@ -4709,6 +4713,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58bf75b1963871e479f78b8766f538af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.DefenseTooltip
+--- !u!224 &932994526 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5115789514114520594, guid: 8649606e41f3b59488c993b494535a9c, type: 3}
+  m_PrefabInstance: {fileID: 511801239}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &973637425
 PrefabInstance:
   m_ObjectHideFlags: 0

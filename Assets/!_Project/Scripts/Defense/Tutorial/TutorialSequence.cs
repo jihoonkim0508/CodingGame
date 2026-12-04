@@ -21,9 +21,7 @@ namespace CodingGame.Defense
         public string[] highlightKeys = Array.Empty<string>();
         [Tooltip("이 개발 경험 단계부터 이 대사를 건너뜁니다(제목 뒤에 고른 단계, StageProgress.Experience). 1 변수·조건·반복을 앎, 2 자료구조(리스트·큐·스택·트리)를 앎, 3 튜토리얼 필요 없어요(수업이 아예 꺼져 쓰이지 않음), 4 언제나 보임.")]
         [Range(1, 4)] public int hiddenFromLevel = 3;
-        [Tooltip("'블록코딩 해봤어요'를 고르면 건너뜁니다(블록 끌어 놓기·끼우기·팔레트 탭처럼 블록코딩 자체의 설명).")]
-        public bool blockHowTo;
-        public bool Hidden(int level, bool blockCoding) => level >= hiddenFromLevel || blockCoding && blockHowTo;
+        public bool Hidden(int level) => level >= hiddenFromLevel;
     }
 
     [Serializable]
@@ -105,18 +103,18 @@ namespace CodingGame.Defense
         public float typeSpeed = 3f;
         public TutorialStep[] steps = Array.Empty<TutorialStep>();
 
-        // The lesson for the player's coding experience: lines the level or the block-coding answer hides are left out, a step
-        // with none left goes (dropped, in order: the director still stands the robots they would have). With block coding known
-        // the director plays no drag demo. This sequence itself when nothing changes, else a copy the caller destroys.
-        public TutorialSequence ForExperience(int level, bool blockCoding, out TutorialStep[] dropped)
+        // The lesson for the player's coding experience: lines the level hides are left out, a step with none left goes
+        // (dropped, in order: the director still stands the robots they would have). This sequence itself when nothing
+        // changes, else a copy the caller destroys.
+        public TutorialSequence ForExperience(int level, out TutorialStep[] dropped)
         {
-            dropped = steps.Where(s => s.texts.All(t => t.Hidden(level, blockCoding))).ToArray();
-            if (dropped.Length == 0 && !steps.Any(s => s.texts.Any(t => t.Hidden(level, blockCoding))))
+            dropped = steps.Where(s => s.texts.All(t => t.Hidden(level))).ToArray();
+            if (dropped.Length == 0 && !steps.Any(s => s.texts.Any(t => t.Hidden(level))))
                 return this;
             var copy = Instantiate(this);
             copy.name = name;
-            copy.steps = copy.steps.Where(s => !s.texts.All(t => t.Hidden(level, blockCoding))).ToArray();
-            foreach (var step in copy.steps) step.texts = step.texts.Where(t => !t.Hidden(level, blockCoding)).ToArray();
+            copy.steps = copy.steps.Where(s => !s.texts.All(t => t.Hidden(level))).ToArray();
+            foreach (var step in copy.steps) step.texts = step.texts.Where(t => !t.Hidden(level)).ToArray();
             return copy;
         }
     }

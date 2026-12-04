@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace CodingGame.Defense.Editor
 {
     // TitleExperienceUI: after 게임 시작, the question "코딩, 얼마나 해 봤어?" on a dark plate over the title, four level cards (no
-    // level numbers, each with its colour on a stripe), the 블록코딩 해봤어요 toggle under them and 시작하기 (the chosen draft,
+    // level numbers, each with its colour on a stripe) and 시작하기 under them (the chosen draft,
     // 시안/2026-12-03/코딩경험선택UI/3차/3차2_막대없음_문구만.png, 2026-12-03). The plate covers the title logo; rounded shapes are
     // CommandProblemFrame. Placed on Title.unity's canvas before the Esc menu; UI.unity's Title group holds the same prefab.
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.TitleExperienceModule.Build -quit
@@ -102,17 +102,8 @@ namespace CodingGame.Defense.Editor
                     buttons[i] = level.GetComponent<Button>(); buttons[i].targetGraphic = body; buttons[i].colors = Tints;
                 }
 
-                // Under the cards: the toggle on the left (the whole row takes the click), 시작하기 on the right.
+                // Under the cards on the right: 시작하기 (the 블록코딩 해봤어요 toggle on its left went 2026-12-05).
                 float edgeX = 2 * (CardWidth + CardGap) - CardGap / 2; // the outer card edges
-                var toggle = Box("BlockCoding", panel, new Vector2(-edgeX + 170, Row), new Vector2(340, 70));
-                Frame(toggle, 0x36597A, 2, 16, UITheme.Hex(Navy), true);
-                var box = Box("Box", toggle, new Vector2(22, 0), new Vector2(38, 38));
-                box.anchorMin = box.anchorMax = box.pivot = new Vector2(0, .5f);
-                var boxFrame = Frame(box, 0xA9C3D8, 3, 9, UITheme.Hex(0x0B1622));
-                var on = Frame(Box("Check", box, Vector2.zero, new Vector2(22, 22)), Yellow, 0, 5, UITheme.Hex(Yellow));
-                Text(toggle, "블록코딩 해봤어요", 24, 0xFFFFFF, TextAlignmentOptions.MidlineLeft, new Vector2(76, 0), new Vector2(-12, 0));
-                var check = toggle.gameObject.AddComponent<Toggle>();
-                check.targetGraphic = boxFrame; check.graphic = on; check.isOn = false; check.colors = Tints;
 
                 var start = Box("Start", panel, new Vector2(edgeX - 150, Row), new Vector2(300, 70), typeof(Button));
                 var startBody = Frame(start, 0xFFC531, 0, 16, UITheme.Hex(0xFFC531), true);
@@ -129,7 +120,6 @@ namespace CodingGame.Defense.Editor
                     for (int i = 0; i < items.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
                 }
                 List("levels", buttons); List("edges", edges); List("marks", marks);
-                so.FindProperty("blockCoding").objectReferenceValue = check;
                 so.FindProperty("start").objectReferenceValue = startButton;
                 so.ApplyModifiedPropertiesWithoutUndo();
                 var controller = root.gameObject.AddComponent<TitleExperienceController>();

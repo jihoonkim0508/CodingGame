@@ -31,7 +31,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -84,7 +83,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 1
     undimmed: 0
@@ -138,7 +136,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 1
     undimmed: 0
@@ -192,7 +189,6 @@ MonoBehaviour:
       - Battle.Route
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -246,7 +242,6 @@ MonoBehaviour:
       - Battle.CoreHealth
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -299,7 +294,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -353,7 +347,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Battle.Robot.0
     dim: 1
@@ -409,7 +402,6 @@ MonoBehaviour:
       - Battle.Floor
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Battle.DeploymentArea
     dim: 1
@@ -463,7 +455,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Robot.Unit.0
     dim: 0
@@ -518,7 +509,6 @@ MonoBehaviour:
       highlightKeys:
       - Robot.Range.0
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -570,8 +560,7 @@ MonoBehaviour:
         \uC6C0\uC9C1\uC5EC."
       focusKeys: []
       highlightKeys: []
-      hiddenFromLevel: 1
-      blockHowTo: 0
+      hiddenFromLevel: 3
     - textId: t2
       speaker: "\uB514\uBC84"
       text: "<b>\u2018\uAC1C\uBC1C\u2019</b>\uC744 \uB20C\uB7EC \uCF54\uB4DC\uB97C
@@ -579,7 +568,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Battle.Develop
     dim: 0
@@ -635,7 +623,6 @@ MonoBehaviour:
       - Editor.ProgramDropZone
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 1
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -690,7 +677,6 @@ MonoBehaviour:
       - Editor.Code.Modes
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -744,7 +730,58 @@ MonoBehaviour:
       - Editor.Preview
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
+    targetKeys: []
+    dim: 0
+    undimmed: 0
+    blockInput: 1
+    outline: 1
+    roundFocus: 0
+    completionMode: 0
+    completionSignal: 
+    requiredSlotBlock: 
+    sourceKey: 
+    destinationKey: 
+    pauseBattle: 1
+    slowBattle: 0
+    allowPreview: 1
+    rushTank: 0
+    highlightPadding: 10
+    trigger: 
+    skipIf: 
+    expectedCode: 
+    pointerKey: 
+    autoSelectSlot: 
+    hintCode: 
+    pointerDelay: 0
+    closeEditor: 0
+    clearProgram: 0
+    openEditor: 0
+    robotIndex: 0
+    prepareDistanceExample: 0
+    placeShooter: 0
+    placeWarrior: 0
+    placeTank: 0
+    prepareBaselineExample: 0
+    prepareExample: 
+    restartPreview: 0
+    introEntrance: 0
+    alertCards: 0
+    dragDemo: 
+    autoAdvance: 0
+    dismissable: 0
+    holdSeconds: 0
+    triggerDelay: 0
+  - stepId: C04
+    kind: 0
+    dialoguePosition: 0
+    texts:
+    - textId: t1
+      speaker: "\uB514\uBC84"
+      text: "\uCF54\uB4DC\uAC00 \uC544\uC9C1 \uC5C6\uC5B4\uC11C \uADF8\uB798."
+      focusKeys:
+      - Editor.ProgramDropZone
+      highlightKeys: []
+      hiddenFromLevel: 4
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -799,7 +836,6 @@ MonoBehaviour:
       - Editor.Code.Start
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Editor.ProgramDropZone
     - Editor.BlockPalette
@@ -855,7 +891,6 @@ MonoBehaviour:
       - Editor.Code.Line.1
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -909,8 +944,7 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Line.1
       highlightKeys: []
-      hiddenFromLevel: 2
-      blockHowTo: 0
+      hiddenFromLevel: 3
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -966,7 +1000,6 @@ MonoBehaviour:
       - Editor.Preview
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1020,7 +1053,6 @@ MonoBehaviour:
       - Editor.Preview
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Editor.Preview
     dim: 0
@@ -1075,7 +1107,6 @@ MonoBehaviour:
       - Editor.Preview
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1129,7 +1160,6 @@ MonoBehaviour:
       - Editor.Code.Status
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1182,7 +1212,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Editor.Close
     dim: 0
@@ -1236,7 +1265,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1290,7 +1318,6 @@ MonoBehaviour:
       - Battle.NextWave
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1345,7 +1372,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Battle.Start
     dim: 0
@@ -1399,7 +1425,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1453,7 +1478,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys:
     - Robot.Play.0
     dim: 0
@@ -1508,7 +1532,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Robot.Play.0
     dim: 0
@@ -1563,7 +1586,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1617,7 +1639,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1671,7 +1692,6 @@ MonoBehaviour:
       - Battle.CoreHealth
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1726,7 +1746,6 @@ MonoBehaviour:
       - Battle.CoreHealth
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1778,7 +1797,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys: []
     dim: 0
     undimmed: 0
@@ -1832,7 +1850,6 @@ MonoBehaviour:
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
-      blockHowTo: 0
     targetKeys:
     - Battle.ClaimRewards
     dim: 0
