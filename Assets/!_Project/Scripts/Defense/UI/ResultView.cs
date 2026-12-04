@@ -72,7 +72,7 @@ namespace CodingGame.Defense
         // the blocks' colours stand out on it (ink text, no edge on the blocks). 시안4 강조: the rewards a quarter larger on a
         // soft gold glow, a NEW badge on each block not unlocked before. The 이 웨이브 다시하기 button and the tip line are the same in every look.
         public enum RewardLook { Current, Tidy, Tiles, LightWindow, Spotlight }
-        public const RewardLook DefaultLook = RewardLook.Tidy;
+        public const RewardLook DefaultLook = RewardLook.Current; // until the user picks one of the shots (2026-12-04); the tour's pick is Tidy
         public static RewardLook Look = DefaultLook;
         // Back to the default with every Play (domain reload is off): a tour stopped halfway leaves no look behind.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetLook() => Look = DefaultLook;
