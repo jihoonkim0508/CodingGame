@@ -22,6 +22,8 @@ namespace CodingGame.Defense
     {
         public RobotRole role;
         public float range = 4, damage = 12, interval = 1, radius = .45f;
+        public int damageOverrideFromStage; // 0 uses the regular damage at every stage.
+        public float stageDamage;
         public float blockRadius = 1.1f;
         public float effectRadius = 2, duration = 2;
         public float projectileSpeed = 4;
@@ -33,10 +35,18 @@ namespace CodingGame.Defense
         // Slash: the sword passes the front (and the damage lands) this share of the interval after the swing starts.
         public double strikeShare = .4; // double: the strike time is computed in double
         public RobotSpec Copy() => (RobotSpec)MemberwiseClone();
+        public RobotSpec CopyForStage(int stage)
+        {
+            var spec = Copy();
+            if (damageOverrideFromStage > 0 && stage >= damageOverrideFromStage)
+                spec.damage = stageDamage;
+            return spec;
+        }
         public RobotAction NativeAction => Rules.NativeAction(role);
         public void Validate()
         {
             if (!Enum.IsDefined(typeof(RobotRole), role) || !Rules.Positive(range) || !Rules.Nonnegative(damage) ||
+                damageOverrideFromStage < 0 || !Rules.Nonnegative(stageDamage) ||
                 !Rules.Positive(interval) || !Rules.Positive(radius) || !Rules.Positive(effectRadius) || !Rules.Positive(projectileSpeed) ||
                 !Rules.Positive(duration) || !(strikeShare >= 0 && strikeShare <= 1) ||
                 !Rules.Positive(blockRadius) || !Rules.Positive(guard) || !Rules.Positive(knockback) || holds < 1 ||

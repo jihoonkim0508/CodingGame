@@ -13,6 +13,7 @@ static class LearningCheck
         Require(progression.initial.Length == 0 && progression.robots.Length == 0, "No blanket starting stock");
         Require(progression.lessons.Length == 15, "15 explicit lessons");
         var profiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role=r }).ToArray();
+        profiles[(int)RobotRole.Melee] = new RobotSpec { role = RobotRole.Melee, damage = 7, damageOverrideFromStage = 3, stageDamage = 7.5f };
         var setup = new BattleSetup { Stage=1, PlayerFlow=true, Progression=progression,
             Min=new Vector2(-20,-20), Max=new Vector2(20,20), ActionProfiles=profiles,
             Routes=new[]{new Route(new[]{new Vector2(-10,0),new Vector2(10,0)},1)},
@@ -39,7 +40,11 @@ static class LearningCheck
         for(int stage=1;stage<=3;stage++)
         {
             Require(sim.Setup.Stage==stage,"Stage advances sequentially");
+            float meleeDamage = stage >= 3 ? 7.5f : 7f;
+            Require(sim.Robots.Where(r => r.Spec.role == RobotRole.Melee).All(r => r.Damage == meleeDamage), "Carried warriors use the current stage damage");
             if(stage==3) { tank=sim.Place(profiles[(int)RobotRole.Melee],1,new Vector2(0,-3),out _); }
+            if (stage == 3) Require(tank != null && tank.Damage == 7.5f, "A newly placed stage 3 warrior uses damage 7.5");
+            Require(profiles[(int)RobotRole.Melee].damage == 7, "Stage damage preserves the original profile");
             for(int wave=1;wave<=5;wave++)
             {
                 Require(sim.WaveIndex==wave-1 && sim.Lesson.stage==stage && sim.Lesson.wave==wave,"Correct lesson");

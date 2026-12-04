@@ -191,7 +191,7 @@ namespace CodingGame.Defense
             BaseHealth=Setup.BaseHealth;Projectiles.Clear();strikes.Clear();
             foreach(var bot in Robots)
             {
-                bot.Spec=robots[bot.DefinitionIndex].Copy();bot.LevelCap=Setup.RulesConfig.maxLevel;bot.UpgradeFactor=Setup.RulesConfig.upgradeMultiplier;
+                bot.Spec=robots[bot.DefinitionIndex].CopyForStage(Setup.Stage);bot.LevelCap=Setup.RulesConfig.maxLevel;bot.UpgradeFactor=Setup.RulesConfig.upgradeMultiplier;
                 bot.Level=Math.Min(bot.Level,bot.LevelCap);
                 bot.Guard=bot.MaxGuard;bot.KnockedUntil=0;bot.DownUntil=0;bot.NextAction=Time;
             }
@@ -229,6 +229,7 @@ namespace CodingGame.Defense
         {
             if (!CanAdvanceStage) return false;
             Setup.Stage++; WaveIndex = 0;
+            foreach (var bot in Robots) bot.Spec = bot.Spec.CopyForStage(Setup.Stage);
             if (Setup.CampaignWaves != null) Setup.Waves = Setup.CampaignWaves[Setup.Stage-1]; BaseHealth = Setup.BaseHealth;
             nextWave = null;
             PrepareWave(); ResetPrograms(); Phase = BattlePhase.Ready; return true;
@@ -469,7 +470,7 @@ namespace CodingGame.Defense
         {
             spec.Validate(); error = PlacementError(spec, point);
             if (error != null) {Events.Add(new CombatEvent{Kind="placement-failed",Reason=error,Target=definitionIndex,Position=point});return null;}
-            var bot = new RobotState { Id = nextId++, DefinitionIndex = definitionIndex, Position = point, Spec = spec.Copy(),
+            var bot = new RobotState { Id = nextId++, DefinitionIndex = definitionIndex, Position = point, Spec = spec.CopyForStage(Setup.Stage),
                 LevelCap = Setup.RulesConfig.maxLevel, UpgradeFactor = Setup.RulesConfig.upgradeMultiplier,
                 Action = spec.NativeAction, Guard = spec.guard,
                 NextAction = Time };
