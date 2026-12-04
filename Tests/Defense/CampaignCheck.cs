@@ -185,9 +185,10 @@ static class CampaignCheck
         runs.ApplyProgram(caller.Id,"swing",new[]{new CodeBlock(BlockKind.Slash)});
         Assert(!runs.CanInvoke(caller.Id),"Play waits for the battle");
         runs.Start();Assert(caller.Program.Running&&!runs.Invoke(caller.Id),"battle start calls the function; Play is locked while it runs");
-        for(int i=0;i<60&&caller.Program.Running;i++)runs.Advance(1.0/60);
-        Assert(!caller.Program.Running&&caller.Program.CompletedRuns==1&&!runs.Invoke(caller.Id),"Play stays locked while the swing's cooldown runs");
-        for(int i=0;i<600&&runs.CoolingDown(caller);i++)runs.Advance(1.0/60);
+        runs.Advance(1.0/60);
+        Assert(caller.Program.Running&&runs.CoolingDown(caller)&&!runs.Invoke(caller.Id),"slash() returns after its cooldown (synchronous): the function runs on and Play stays locked");
+        for(int i=0;i<600&&caller.Program.Running;i++)runs.Advance(1.0/60);
+        Assert(!caller.Program.Running&&caller.Program.CompletedRuns==1&&!runs.CoolingDown(caller),"the function ends as the swing's cooldown does");
         Assert(runs.Invoke(caller.Id)&&caller.Program.Running,"after the cooldown Play calls it again");
         runs.Advance(1.0/60);Assert(runs.CoolingDown(caller),"that press swings on the next tick");
         var flow=Setup();

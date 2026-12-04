@@ -40,8 +40,8 @@ static class MeleeCheck
         sim = Make(new[] { line }, new SpawnGroup { Enemy = new EnemySpec { health = 20, speed = 1 }, Count = 2, Interval = 5 });
         bot = Warrior(sim, 0, 2f);
         sim.ApplyProgram(bot.Id, "twice", new[] { Loop(2, Slash()) });
-        sim.Start(); Tick(sim, 1);
-        Assert(bot.Executions == 2 && sim.Kills == 0 && !bot.Program.Running, "slash() swings at nobody instead of waiting; the function then ends");
+        sim.Start(); Tick(sim, 1.2);
+        Assert(bot.Executions == 2 && sim.Kills == 0 && !bot.Program.Running, "slash() swings at nobody instead of waiting; each returns after its cooldown, then the function ends");
         Tick(sim, 8);
         Assert(sim.Invoke(bot.Id), "Play with the first enemy near");
         Tick(sim, 1.5);
@@ -58,6 +58,19 @@ static class MeleeCheck
         sim.Start(); Tick(sim, 1);
         Assert(bot.Executions == 0 && bot.LoopTurnsThisWave == 2 && !bot.Program.Running && bot.Program.Fault == null,
             "a loop turn whose if is false is spent (synchronous: nothing waits for the condition)");
+
+        // Synchronous actions (the user, 2026-12-04: 'slash() 호출 -> 공속만큼 기다리고 반환'): the if is read again after the
+        // cooldown, not before it. A falls to a swing; B, fast, is in the ring only about .56 s, starting just after the
+        // swing's cooldown ends. Before, the loop's next slash() (A still alive, so the if was true) waited at the line and
+        // swung at the empty ring when the cooldown ended, and B passed during the next cooldown (2-3: 2 kills, 8 through).
+        sim = Make(new[] { line }, new SpawnGroup { Enemy = new EnemySpec { health = 20, speed = 1 }, Count = 1, Interval = 1 },
+            new SpawnGroup { Enemy = new EnemySpec { health = 20, speed = 8 }, Count = 1, Delay = 8.03f, Interval = 1 });
+        bot = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 3, damage = 20, interval = 1 }, (int)RobotRole.Melee, new Vector2(0, 2), out _);
+        sim.ApplyProgram(bot.Id, "guard", CodingGame.BlockCoding.PythonTreeParser.Parse(
+            "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"));
+        sim.Start(); Tick(sim, 12);
+        Assert(sim.Kills == 2 && sim.Leaks == 0 && bot.Executions == 2,
+            $"an if-guarded slash() reads the if after its cooldown: no swing at the empty ring, the fast enemy right after falls (kills={sim.Kills} leaks={sim.Leaks} swings={bot.Executions})");
 
         // The sword hits who is inside the range ring both when the swing starts and when it lands (the user, 2026-11-20: a
         // blind swing at an empty ring cut enemies that walked in during it). A runs into the ring during the swing, B runs

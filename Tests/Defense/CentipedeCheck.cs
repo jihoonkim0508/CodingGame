@@ -80,13 +80,13 @@ static class CentipedeCheck
         Seconds(sim, .5);
         Assert(segs[0].Health < 100 && segs.Skip(1).All(Untouched), "boom's blast damages only the queue's front");
 
-        // e.size: shots only while the queue has five segments. The second shoot() was reached while the first shot flew (size
-        // still 5) and fires after its cooldown, so two die; then no more.
+        // e.size: shots only while the queue has five segments. shoot() returns after its cooldown (synchronous actions,
+        // 2026-12-04), so the if is read again with the front gone: one dies, then no more.
         sim = Make(C(EnemyType.Queue, 5));
         sim.Start(); Seconds(sim, 4.5);
         Robot(sim, "while True:\n    for e in get_enemies():\n        if e.size == 5:\n            shoot(e.front())", new Vector2(0, 2));
         Seconds(sim, 3); int sized = sim.Kills; Seconds(sim, 3);
-        Assert(sized == 2 && sim.Kills == 2 && sim.Enemies.Count(e => e.Active) == 3, "e.size counts the segments (" + sim.Kills + " kills)");
+        Assert(sized == 1 && sim.Kills == 1 && sim.Enemies.Count(e => e.Active) == 4, "e.size counts the segments (" + sim.Kills + " kills)");
 
         // Stack: three segments, the head pushes one onto the tail every 2 s up to five. Spawns at 0, 1, 2; pushes at 2 and 4.
         sim = Make(C(EnemyType.Stack, 3));

@@ -76,6 +76,9 @@ namespace CodingGame.Defense
         readonly Dictionary<CodeBlock, string> names = new Dictionary<CodeBlock, string>();
         int pc, nextLoop, waitingAt = -1; // waitingAt: the attack statement cooling down, waitedReflecting: its target was reflecting then
         bool waitedReflecting;
+        // An executed action holds the code on its line until the robot can act again, then goes on (synchronous: slash()
+        // returns after its cooldown, so a condition after it is read fresh, not while the robot cannot swing).
+        bool resting;
         double wakeTime;
         public string Name { get; }
         public string Source { get; private set; }
@@ -90,7 +93,7 @@ namespace CodingGame.Defense
         // run before it, for the code hologram.
         public CodeBlock CurrentBlock => Running && pc < code.Count ? code[pc].Block ?? (pc > 0 ? code[pc - 1].Block : null) : null;
         public IReadOnlyList<CodeBlock> CopyBlocks() => blocks.Select(Clone).ToList();
-        void EndInvocation() { pc = 0; depth = 0; waitingAt = -1; Running = false; variables.Clear(); loops.Clear(); }
+        void EndInvocation() { pc = 0; depth = 0; waitingAt = -1; resting = false; Running = false; variables.Clear(); loops.Clear(); }
         // A call while the function runs (or after it faulted) is refused: Play stays locked until it ends.
         public bool Invoke()
         {
@@ -171,7 +174,7 @@ namespace CodingGame.Defense
             Patch(entries, errors);
             linked = wanted;
             // ponytail: only dev mode edits mid-battle; a robot inside a function that moved starts its own function again.
-            if (inside && Running) { pc = 0; depth = 0; waitingAt = -1; variables.Clear(); loops.Clear(); }
+            if (inside && Running) { pc = 0; depth = 0; waitingAt = -1; resting = false; variables.Clear(); loops.Clear(); }
         }
         // Another robot's def renamed (DefenseSimulation.RenameCalls): this code's calls follow it, in place, so a running robot
         // keeps going; Link then points them at the renamed def. False when no call here had the old name.
@@ -252,6 +255,8 @@ namespace CodingGame.Defense
         {
             StepsLastTick = 0;
             if (!Running || Fault != null || sim.Phase != BattlePhase.Running || sim.Time + 1e-9 < wakeTime) return;
+            // pc stays on the action while resting, so the code hologram (CurrentBlock) keeps it lit through the cooldown.
+            if (resting) { if (sim.Time + .000001 < robot.NextAction) return; resting = false; pc++; } // RequestAction's own margin
             try
             {
                 // 무한 반복문도 한 틱을 독점하지 못하도록 실행 예산을 나눕니다.
@@ -332,13 +337,17 @@ namespace CodingGame.Defense
                                 if (target == 0 || Active(sim, target) == null)
                                 { robot.LastResult = ActionResult.NoTarget; pc++; return; }
                             }
-                            // 재사용 대기 중에는 같은 명령에서 기다리고, 실행 결과가 나오면 다음으로 이동합니다. A target out of
-                            // range is a miss (NoTarget): the next statement runs, nothing waits for it to come closer.
-                            // A target that starts reflecting while the robot waits here is given up like a miss, so code that
-                            // checked e.reflecting before the attack is not caught by the cooldown (a shot at it would come back).
+                            // 동기 실행: 실행된 명령은 공격 간격(재사용 대기)이 끝날 때까지 그 줄에서 기다린 뒤 다음으로 넘어갑니다
+                            // (slash() 호출 → 공속만큼 기다림 → 반환). An executed action rests on its line until the robot can act
+                            // again (resting); break_shield() alone returns at once (its own 3 s cooldown would let the shield come
+                            // back before the shot it is made for, 4-7). A target out of range is a miss (NoTarget): the next
+                            // statement runs at once. Still cooling down (knocked down, or break_shield's cooldown): the robot waits at
+                            // the line and acts when it can; a target that starts reflecting meanwhile is given up like a miss, so code
+                            // that checked e.reflecting before the attack is not caught by the wait (a shot at it would come back).
                             bool reflecting = target != 0 && Active(sim, target).Reflecting;
-                            if (sim.RequestAction(robot.Id, action, target) != ActionResult.CoolingDown || waitingAt == pc && reflecting && !waitedReflecting)
-                            { pc++; waitingAt = -1; }
+                            var result = sim.RequestAction(robot.Id, action, target);
+                            if (result == ActionResult.Executed && action != RobotAction.BreakShield) { waitingAt = -1; resting = true; }
+                            else if (result != ActionResult.CoolingDown || waitingAt == pc && reflecting && !waitedReflecting) { pc++; waitingAt = -1; }
                             else { waitingAt = pc; waitedReflecting = reflecting; }
                             return;
                     }
