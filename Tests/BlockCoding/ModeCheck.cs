@@ -21,17 +21,15 @@ static class ModeCheck
         Assert(Close("shoot|", '(') == ')' && Close("x = |", '[') == ']' && Close("d = |", '{') == '}', "brackets bring their closer");
         Assert(Close("wait(|)", '(') == ')' && Close("f(|, 1)", '[') == ']' && Close("a|\nb", '(') == ')', "a bracket closes before a closer, a comma, the line's end");
         Assert(Close("f|x", '(') == '\0' && Close("|enemy", '[') == '\0', "no closer before a word");
-        Assert(Close("x = |", '"') == '"' && Close("x = |", '\'') == '\'' && Close("f(|)", '"') == '"', "quotes bring their closer");
-        Assert(Close("it|", '\'') == '\0' && Close("x = \"abc|", '"') == '\0' && Close("x = 'a|", '"') == '\0', "no quote pair after a word or inside a string");
-        Assert(Close("x = f|", '"') == '"' && Close("x = \"a\" + |", '"') == '"' && Close("s = 'it\\'s|", '"') == '\0', "f\" is a pair, a closed string is over, an escaped quote does not close one");
-        Assert(Close("# note |", '\'') == '\0' && Close("# note |", '"') == '"' && Close("# note |", '(') == ')' && Close("x = 'a |", '(') == ')', "comments: no ' pair; brackets close anywhere");
+        Assert(Close("x = |", '"') == '\0' && Close("x = |", '\'') == '\0', "quotes go in alone (the parser takes no strings)");
+        Assert(Close("# note |", '(') == ')' && Close("x = 'a |", '(') == ')', "brackets close anywhere");
         Assert(Close("x|", 'a') == '\0' && Close("x|", ')') == '\0', "other characters go in alone");
         bool Over(string at, char c) => CodeTyping.TypesOver(at.Replace("|", ""), at.IndexOf('|'), c);
-        Assert(Over("f(|)", ')') && Over("x = \"a|\"", '"') && !Over("f(|]", ')') && !Over("f(|", ')') && !Over("'a\\|'", '\''), "typing a closer steps over the same closer");
+        Assert(Over("f(|)", ')') && !Over("f(|]", ')') && !Over("f(|", ')') && !Over("x = \"a|\"", '"'), "typing a closer steps over the same closer");
         bool Pair(string at) => CodeTyping.InEmptyPair(at.Replace("|", ""), at.IndexOf('|'));
-        Assert(Pair("f(|)") && Pair("[|]") && Pair("x = '|'") && !Pair("f(|]") && !Pair("f(a|)") && !Pair("|()") && !Pair("(|"), "an empty pair round the caret");
+        Assert(Pair("f(|)") && Pair("[|]") && !Pair("x = '|'") && !Pair("f(|]") && !Pair("f(a|)") && !Pair("|()") && !Pair("(|"), "an empty pair round the caret");
         bool Tab(string at) => CodeTyping.TabsOut(at.Replace("|", ""), at.IndexOf('|'));
-        Assert(Tab("shoot(enemy|)") && Tab("x = [1|]") && Tab("s = \"a|\"") && Tab("a\nwait(1|)"), "Tab before a closer steps out");
+        Assert(Tab("shoot(enemy|)") && Tab("x = [1|]") && !Tab("s = \"a|\"") && Tab("a\nwait(1|)"), "Tab before a closer steps out");
         Assert(!Tab("    |)") && !Tab("|)") && !Tab("wait(|1)") && !Tab("wait(1)|") && !Tab("a)\n|"), "Tab indents at the line's start, before other characters, at the end");
         // The indent as one unit: stops every 4 columns and at the end of the blanks.
         int Snap(string at, int dir) => CodeTyping.Snap(at.Replace("|", ""), at.IndexOf('|'), dir);
