@@ -134,6 +134,8 @@ namespace CodingGame.BlockCoding
             }
             else foreach (var problem in problems.OrderByDescending(p => p.error))
                 {
+                    // The robot's own function name: its ! is the def card's (blocks only; Python reads it as line 1's syntax).
+                    if (problem.statement == null && problem.error && !python) { current.Add(("name " + problem.message, true, () => NameBadge)); continue; }
                     if (problem.statement == null || !places.TryGetValue(problem.statement, out var place)) continue;
                     var statement = problem.statement;
                     current.Add((place + " " + problem.message, problem.error,
@@ -145,6 +147,51 @@ namespace CodingGame.BlockCoding
             Canvas.ForceUpdateCanvases();
             BlinkMark(fresh.mark());
             if (fresh.error) Feedback?.Invoke("code-error"); // a new 오류 (not a warning) is heard too
+        }
+        // ---- The robot's own function name (2026-12-05, '함수이름오류는 하단상태줄이 아니라 !가 떠야하는거야. def자체에 붙이면 돼'):
+        // its 오류 has no line block, so the def card carries the ! at its header's left edge as a line block does. It blinks when
+        // new; a click on it, or a rest of HoverDelay on it or the name row, shows the message right of the row ----
+        Image nameBadge; string nameProblem, nameHoverText;
+        public Graphic NameBadge => nameBadge && nameBadge.gameObject.activeInHierarchy ? nameBadge : null;
+        void MarkName(string message)
+        {
+            nameProblem = message;
+            if (message == null || !defBlock) { if (nameBadge) nameBadge.gameObject.SetActive(false); return; }
+            if (!nameBadge)
+            {
+                nameBadge = CommandBlockView.NewBadge(defBlock.rectTransform);
+                nameBadge.color = CommandBlockView.ErrorColor; nameBadge.GetComponentInChildren<TMP_Text>().color = Color.white;
+                var badge = nameBadge.rectTransform;
+                badge.anchorMin = badge.anchorMax = new Vector2(0, 1); badge.pivot = new Vector2(.5f, .5f);
+                badge.sizeDelta = new Vector2(22, 22); badge.anchoredPosition = new Vector2(-4, -DefHeader * .5f);
+                nameBadge.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (nameProblem != null) Bubble(nameProblem, BesideName(), true); });
+            }
+            nameBadge.gameObject.SetActive(true); nameBadge.transform.SetAsLastSibling();
+        }
+        // Right of the name row's words (def name():), at its middle.
+        Vector3 BesideName() => titleBar.TransformPoint(new Vector3(titleBar.rect.xMin + LayoutUtility.GetPreferredWidth(titleBar) + 12, titleBar.rect.center.y));
+        float nameHoverSince = -1;
+        void HoverName()
+        {
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            bool over = false;
+            if (nameProblem != null && NameBadge && mouse != null)
+            {
+                var root = nameBadge.canvas.rootCanvas;
+                var camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+                var at = mouse.position.ReadValue();
+                over = RectTransformUtility.RectangleContainsScreenPoint(nameBadge.rectTransform, at, camera) || RectTransformUtility.RectangleContainsScreenPoint(titleBar, at, camera);
+            }
+            if (!over)
+            {
+                if (nameHoverText != null && bubble == null && tipText == nameHoverText) ShowTip(null, default);
+                nameHoverSince = -1; nameHoverText = null;
+                return;
+            }
+            if (nameHoverSince < 0) nameHoverSince = Time.unscaledTime;
+            if (nameHoverText != null || Time.unscaledTime - nameHoverSince < HoverDelay || TipText != null) return;
+            nameHoverText = nameProblem;
+            ShowTip(nameProblem, BesideName(), true);
         }
         // The line block's ! clicked.
         public void ReshowProblem(CommandBlockView view) { if (view && view.Problem != null) Bubble(view.Problem, BesideLine(view), view.ProblemIsError); }

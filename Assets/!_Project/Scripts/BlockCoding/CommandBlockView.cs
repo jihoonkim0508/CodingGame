@@ -253,15 +253,7 @@ namespace CodingGame.BlockCoding
                 problemFrame.GetComponent<LayoutElement>().ignoreLayout = true;
                 problemFrame.rectTransform.SetParent(rect, false);
                 problemFrame.raycastTarget = false;
-                problemBadge = new GameObject("Badge", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).GetComponent<Image>();
-                problemBadge.GetComponent<LayoutElement>().ignoreLayout = true;
-                problemBadge.rectTransform.SetParent(rect, false);
-                problemBadge.sprite = UITheme.Circle; problemBadge.raycastTarget = true; // clicked, it shows the message again
-                var mark = new GameObject("Mark", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                mark.rectTransform.SetParent(problemBadge.rectTransform, false);
-                mark.rectTransform.anchorMin = Vector2.zero; mark.rectTransform.anchorMax = Vector2.one; mark.rectTransform.offsetMin = mark.rectTransform.offsetMax = Vector2.zero;
-                if (UITheme.Bold) mark.font = UITheme.Bold;
-                mark.text = "!"; mark.fontSize = 17; mark.alignment = TextAlignmentOptions.Center; mark.raycastTarget = false;
+                problemBadge = NewBadge(rect);
             }
             var color = error ? ErrorColor : WarningColor;
             problemFrame.color = color; problemBadge.color = color;
@@ -274,6 +266,20 @@ namespace CodingGame.BlockCoding
             PlaceProblem();
         }
         public static readonly Color ErrorColor = new Color(.93f, .2f, .22f), WarningColor = new Color(1f, .78f, .1f);
+        // The round ! (its colour the caller's): a line block's, and the def card's for its function name (CommandCodingPanel).
+        internal static Image NewBadge(Transform parent)
+        {
+            var badge = new GameObject("Badge", typeof(RectTransform), typeof(Image), typeof(LayoutElement)).GetComponent<Image>();
+            badge.GetComponent<LayoutElement>().ignoreLayout = true;
+            badge.rectTransform.SetParent(parent, false);
+            badge.sprite = UITheme.Circle; badge.raycastTarget = true; // clicked, it shows the message again
+            var mark = new GameObject("Mark", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            mark.rectTransform.SetParent(badge.rectTransform, false);
+            mark.rectTransform.anchorMin = Vector2.zero; mark.rectTransform.anchorMax = Vector2.one; mark.rectTransform.offsetMin = mark.rectTransform.offsetMax = Vector2.zero;
+            if (UITheme.Bold) mark.font = UITheme.Bold;
+            mark.text = "!"; mark.fontSize = 17; mark.alignment = TextAlignmentOptions.Center; mark.raycastTarget = false;
+            return badge;
+        }
         void PlaceProblem()
         {
             if (!problemFrame || !problemFrame.gameObject.activeSelf) return;

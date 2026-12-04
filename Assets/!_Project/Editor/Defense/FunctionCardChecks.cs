@@ -245,7 +245,9 @@ namespace CodingGame.Defense.Editor
             panel.FunctionName = "1robot";
             Require(!panel.IsApplied && panel.StatusLine.GetComponent<TMP_Text>().text.Contains("'1'로 시작") && sim.FindRobot(robot).Program.Source == good,
                 "an invalid first digit is explained and the robot keeps the working program");
+            Require(panel.NameBadge, "the invalid name puts a ! on the def card");
             panel.FunctionName = "robot_1";
+            Require(!panel.NameBadge, "the corrected name takes the def card's ! away");
             var copied = Cards().Last();
             copied.GetComponentInChildren<TMP_InputField>().text = "func!_2";
             Require(!panel.IsApplied && copied.ProblemIsError && copied.Problem.Contains("5번째 글자('!')"), "invalid punctuation is marked on its card");

@@ -1041,11 +1041,12 @@ namespace CodingGame.BlockCoding
             // With the library's names, as the code is applied: jobs in a robot's code was marked as never declared.
             try { if (BoardMode) PythonTreeCompiler.CompileBoard(History.commit, out _, Shared?.Invoke()); else PythonTreeCompiler.Compile(functionName.text, History.commit, Shared?.Invoke()); }
             catch (CodeError error) { problems.Add((error.Statement, error.Message, true)); }
-            catch (FormatException) { } // the function name: the status line says it
+            catch (FormatException) { } // neither a line's nor the name's: the status line says it
             // 에러 shows beside an 오류 on another line (it reads the lines, not the compiled code); on the same line red wins.
             foreach (var (statement, message) in CodeLint.Check(History.commit)) problems.Add((statement, message, false));
             foreach (var block in program.AllBlocks()) block.SetProblem(null, false);
             MarkBlocks(History.commit, program.ProgramViews());
+            MarkName(BoardMode ? null : problems.FirstOrDefault(p => p.statement == null && p.error).message);
             ShowSquiggles();
             PopNewProblem();
         }
