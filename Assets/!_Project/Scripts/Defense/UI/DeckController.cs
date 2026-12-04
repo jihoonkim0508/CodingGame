@@ -124,8 +124,9 @@ namespace CodingGame.Defense
         }
         // The menu's robot shows a twinkling pale gold outline (DefenseActorView.ShowSelected; 2026-12-03, the user: "로봇 선택했을
         // 때 로봇 지금 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"; steady yellow earlier on 12-04, "너무
-        // 반짝여 테두리만 노랗게 해서 알려줘"; paler and twinkling since, "외각선 부분만 반짝이게 해줘 너무 노래보여"), one robot at
-        // a time, on and off in the frame the menu shows
+        // 반짝여 테두리만 노랗게 해서 알려줘"; paler and twinkling since, "외각선 부분만 반짝이게 해줘 너무 노래보여"; or one of
+        // DefenseSelectLooks' white shimmers to try, 2026-12-05, "로봇 선택했을 때 흰색으로 반짝이는 거 시안 여러 개 뽑아서
+        // 보여줘"), one robot at a time, on and off in the frame the menu shows
         // and hides: another robot clicked, the ground clicked, 이동 (back on where it lands), 회수, 개발, a wave starting.
         DefenseActorView glowing;
         void Glow(DefenseActorView robot)
@@ -133,6 +134,7 @@ namespace CodingGame.Defense
             if (robot == glowing) return;
             if (glowing) glowing.ShowSelected(false); // a recalled robot's view is switched off or destroyed by now
             glowing = robot;
+            DefenseSelectLooks.Viewer = battleCamera; // the shimmer's stars start on the robot's side facing it
             if (robot) robot.ShowSelected(true);
         }
         void OnDisable() => Glow(null);
