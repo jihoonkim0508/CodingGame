@@ -479,8 +479,9 @@ namespace CodingGame.Defense
         // lessons only, and only while the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
         public bool CanRestartWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) && CheckpointRetryable && TutorialAllows("Battle.ContinueCampaign");
         // A won wave played again from its start, from its result (2026-12-04, '보상창 옆에 이 웨이브 다시하기 버튼도 있으면 좋을 거
-        // 같아'; ResultView's button beside the card). The same checkpoint: Start() took it as this wave began and nothing
-        // replaces it before the next Start(), so on the result it is still this wave's (claiming leaves it too, but moves on to
+        // 같아'; ResultView's button, beside the claim button in the card's bottom bar since the same day's '보상창 이렇게
+        // 바꿔줘'). The same checkpoint: Start() took it as this wave began and nothing replaces it before the next Start(), so
+        // on the result it is still this wave's (claiming leaves it too, but moves on to
         // the next wave, so only an unclaimed result offers this). The result's reward is never claimed: the new session's stock
         // is built from the waves before this one (PreviousStageRewards up to InitialWave), the robots' from the checkpoint, and
         // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result

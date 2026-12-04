@@ -21,13 +21,14 @@ namespace CodingGame.Defense.Editor
     // 수 있게 보내줘'): every ResultView.RewardLook on five real results, each shown right after a result with nothing in it
     // (as 2-2's after 2-1's, RunRewardBlocks): (a) 1-2, one while True (the user's case, with the 완벽 방어 tip), (b) 2-2's
     // if, comparison, get_my_pos(), my_attack_range(), (c) 4-4's six blocks, (d) 1-5's two robots and six blocks with
-    // 이 웨이브 다시하기 beside the card, (e) Stage 1's clear with its stars (1-5's reward claimed). Each wave is won for real
-    // (the core takes no damage; a lost one is played again with every robot), then each look is put on the same result
-    // (ResultController refreshed by hand) and the card, the stats window and the new button are cut out at the screen's own
-    // pixels: 시안/2026-12-04/보상 창/시안N_<이름>_<case>.png, and 한눈에.png (looks down, cases across). The whole frames go to
-    // TestResults/Editor/rewardlooks. One line per picture in the log ([RewardLooks]): the card, the paddings round the
-    // rewards, the replay button, where the tutorial focus ends, the blocks' brightness, and any zero-size rect, overlap or
-    // picture its pop would push past the window. Leaves Play by itself; puts back the look, the stage map's selected stage
+    // 이 웨이브 다시하기 beside the claim button in the card's bottom bar, (e) Stage 1's clear with its stars (1-5's reward
+    // claimed; the claim alone across the bar). Each wave is won for real (the core takes no damage; a lost one is played
+    // again with every robot), then each look is put on the same result (ResultController refreshed by hand) and the card
+    // and the stats window are cut out at the screen's own pixels: 시안/2026-12-04/보상 창/시안N_<이름>_<case>.png, and
+    // 한눈에.png (looks down, cases across). The whole frames go to TestResults/Editor/rewardlooks. One line per picture in
+    // the log ([RewardLooks]): the card, the paddings round the rewards, the bottom bar's buttons, where the tutorial focus
+    // ends, the blocks' brightness, and any zero-size rect, overlap, button out of its place or picture its pop would push
+    // past the window. Leaves Play by itself; puts back the look, the stage map's selected stage
     // (a clear from the map would be recorded) and the Game view's size.
     public static partial class ScreenTour
     {
@@ -145,10 +146,12 @@ namespace CodingGame.Defense.Editor
         }
 
         // The result as drawn: the card's and window's sizes, the paddings round the rewards (from the window's frame), the
-        // replay button, where the tutorial focus ends under the rewards, and the blocks' brightness; and what is wrong: a
-        // zero-size rect, pictures overlapping, a picture its pop (1.15x, the stars' 1.4x) would push past the window, the
-        // replay button on the card, the stats window or 디버's corner, the tip on the window or the claim button, an empty
-        // result that left the list shown. area: the card with the stats window and the buttons beside and under it, on screen.
+        // bottom bar's buttons, where the tutorial focus ends under the rewards, and the blocks' brightness; and what is wrong:
+        // a zero-size rect, pictures overlapping, a picture its pop (1.15x, the stars' 1.4x) would push past the window, the
+        // bottom bar out of its place (2026-12-04, '보상창 이렇게 바꿔줘': the claim and 이 웨이브 다시하기 side by side in it,
+        // inside the card, not overlapping, level, as wide, the pair on the card's middle; the claim alone: across it, more
+        // than half the card), the tip on the window or the claim button, an empty result that left the list shown. area: the
+        // card with the stats window beside it and the small 스테이지 처음부터 under it, on screen.
         static (string line, List<string> found, Rect area) RewardLooksCheck(ResultView view, System.Func<string, RectTransform> named, bool hidden)
         {
             var found = new List<string>();
@@ -188,17 +191,28 @@ namespace CodingGame.Defense.Editor
             var shapes = graphics.OfType<CommandBlockShape>().ToList();
             string bright = graphics.Count == 0 ? "" : $", blocks' renderer alpha >= {graphics.Min(g => g.canvasRenderer.GetAlpha()):0.00}, " +
                 $"tint >= {graphics.Min(g => g.canvasRenderer.GetColor().grayscale):0.00}, fade <= {(shapes.Count == 0 ? 0 : shapes.Max(s => s.Fade)):0.00}, edge {(shapes.Count == 0 ? "-" : shapes[0].Outline.ToString())}";
-            string button = "no replay button";
-            if (replay && replay.gameObject.activeInHierarchy)
+            // The bottom bar: the claim and 이 웨이브 다시하기 side by side, or the claim alone across it.
+            var sheet = World(card); var c = claim ? World(claim) : default;
+            string button = "no claim button";
+            if (claim && replay && replay.gameObject.activeInHierarchy)
             {
                 var r = World(replay);
-                button = $"replay {r.width:0}x{r.height:0} at x {r.xMin:0}-{r.xMax:0} y {r.yMin:0}-{r.yMax:0}";
+                button = $"claim {c.width:0}x{c.height:0} at x {c.xMin:0}-{c.xMax:0} and replay {r.width:0}x{r.height:0} at x {r.xMin:0}-{r.xMax:0}, " +
+                    $"{r.xMin - c.xMax:0} apart, y {r.yMin:0}-{r.yMax:0}, the pair's middle {(c.xMin + r.xMax) * .5f - sheet.center.x:0} off the card's";
                 if (r.width < 1 || r.height < 1) found.Add("the replay button has no size");
-                if (r.Overlaps(World(card))) found.Add("the replay button is on the card");
-                if (stats && stats.gameObject.activeInHierarchy && r.Overlaps(World(stats))) found.Add("the replay button is on the stats window");
-                var guide = Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "Guide" && t.GetComponentInParent<GuideController>());
-                if (guide && r.Overlaps(World(guide))) found.Add("the replay button is on 디버's corner");
-                if (r.xMax > view.GetComponentInParent<Canvas>().rootCanvas.pixelRect.width || r.yMin < 0) found.Add("the replay button is off the screen");
+                if (r.Overlaps(c)) found.Add("the replay button is on the claim button");
+                if (r.xMin < c.xMax) found.Add("the replay button is not right of the claim button");
+                if (!Inside(c, sheet, .5f)) found.Add("the claim button is not inside the card");
+                if (!Inside(r, sheet, .5f)) found.Add("the replay button is not inside the card");
+                if (Mathf.Abs(r.yMin - c.yMin) > .5f || Mathf.Abs(r.height - c.height) > .5f) found.Add("the replay button is not level with the claim button");
+                if (Mathf.Abs(r.width - c.width) > 1) found.Add("the two buttons are not as wide");
+                if (Mathf.Abs((c.xMin + r.xMax) * .5f - sheet.center.x) > 1) found.Add("the two buttons are off the card's middle");
+            }
+            else if (claim)
+            {
+                button = $"claim alone {c.width:0}x{c.height:0} at x {c.xMin:0}-{c.xMax:0}";
+                if (!Inside(c, sheet, .5f)) found.Add("the claim button is not inside the card");
+                if (c.width <= sheet.width * .5f || Mathf.Abs(c.center.x - sheet.center.x) > 1) found.Add("the claim button alone does not span the bar");
             }
             if (tip && tip.gameObject.activeInHierarchy)
             {
@@ -207,7 +221,7 @@ namespace CodingGame.Defense.Editor
                 if (window && t.yMax > frame.yMin + .5f) found.Add("the tip runs into the reward window");
             }
             var area = World(card);
-            foreach (var beside in new[] { stats, replay, restart })
+            foreach (var beside in new[] { stats, restart })
                 if (beside && beside.gameObject.activeInHierarchy)
                 {
                     var b = World(beside);
