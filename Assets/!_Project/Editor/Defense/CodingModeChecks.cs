@@ -269,21 +269,22 @@ namespace CodingGame.Defense.Editor
             Require(stale.Problem != null && !stale.ProblemIsError && panel.IsApplied && !panel.Program.AllBlocks().Any(b => b.ProblemIsError && b.Problem != null),
                 "the slot filled: red gone, yellow stays on the loop, the robot runs");
 
-            // A new 오류 shows no message: its ! blinks three times (the message does not); nothing blinks again on an unchanged
-            // line; clicking ! shows the message, still. After the load (before it, the slot just filled could still be blinking).
+            // A new 오류 shows its message beside its line (2026-12-05, '에러나면 에러창이 떠야') and its ! blinks three times; the
+            // message goes after BubbleHold, the ! stays; nothing shows again on an unchanged line; clicking ! shows it again.
+            // After the load (before it, the slot just filled could still be blinking).
             panel.LoadProgram("robot_1", PythonTreeParser.Parse("while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)\n").ToArray());
             yield return Wait(.8);
             Require(panel.BlinkingMark == null && panel.TipText == null, "an opened program's problems do not blink");
             panel.Program.StartChain()[0].Body.Insert(Palette(BlockKind.Shot), 2);
             var shot = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Shot && b.Problem != null);
             string popped = shot.Problem;
-            Require(popped.Contains("공격 대상") && panel.TipText == null && panel.BlinkingMark && panel.BlinkingMark == shot.ProblemBadge,
-                "a new 오류: no message, its ! blinks (" + popped + ")");
+            Require(popped.Contains("공격 대상") && panel.TipText == popped && panel.BlinkingMark && panel.BlinkingMark == shot.ProblemBadge,
+                "a new 오류: its message shows and its ! blinks (" + popped + " / " + panel.TipText + ")");
             yield return Wait(.05);
-            yield return Shot("2026-12-02_새 오류는 느낌표만 깜박임");
+            yield return Shot("2026-12-05_새 오류 메시지 창");
             var badgeGroup = shot.ProblemBadge.GetComponent<CanvasGroup>();
-            for (double end = EditorApplication.timeSinceStartup + 10; panel.BlinkingMark && EditorApplication.timeSinceStartup < end;) yield return null;
-            Require(!panel.BlinkingMark && panel.BubbleBlinks == 3 && panel.TipText == null && badgeGroup && badgeGroup.alpha == 1, $"the ! blinked {panel.BubbleBlinks} times and stays lit, no message");
+            for (double end = EditorApplication.timeSinceStartup + 10; (panel.BlinkingMark || panel.BubbleText != null) && EditorApplication.timeSinceStartup < end;) yield return null;
+            Require(!panel.BlinkingMark && panel.BubbleBlinks == 3 && panel.TipText == null && badgeGroup && badgeGroup.alpha == 1, $"the ! blinked {panel.BubbleBlinks} times and stays lit, the message gone after {CommandCodingPanel.BubbleHold} s");
             Require(shot.ProblemIsError && shot.GetComponentsInChildren<Button>().Any(b => b.name == "Badge"), "the red border and ! stay");
             panel.FunctionName = "robot_9"; panel.FunctionName = "robot_1";
             Require(!panel.BlinkingMark, "an edit that leaves the 오류 as it was does not blink it again");

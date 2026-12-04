@@ -45,8 +45,9 @@ namespace CodingGame.BlockCoding
             return field.rectTransform.TransformPoint(new Vector3(x + 18, (row.ascender + row.descender) / 2));
         }
 
-        // ---- Message bubbles: a click on a ! shows its message for 1.5 s, then it fades; a new 오류 or 에러 blinks its ! (block
-        // badge or Python gutter mark) and shows no message (play feedback: the message popping up got in the way) ----
+        // ---- Message bubbles: a new 오류 or 에러 shows its message beside its line for 1.5 s, then it fades, and blinks its !
+        // (block badge or Python gutter mark); a click on a ! shows it again (2026-12-05, '에러나면 에러창이 떠야하는데'; from
+        // 12-02 only the ! blinked) ----
         Coroutine bubble, markBlink;
         public string BubbleText { get; private set; }
         public int BubbleBlinks { get; private set; }
@@ -121,30 +122,58 @@ namespace CodingGame.BlockCoding
             }
             return view;
         }
-        // After each read of the code: the first problem not on screen before blinks its ! (오류 first).
+        // After each read of the code: the first problem not on screen before shows its message and blinks its ! (오류 first).
         void PopNewProblem()
         {
             var places = Places();
-            var current = new List<(string key, bool error, Func<Graphic> mark)>();
+            var current = new List<(string key, bool error, Func<Graphic> mark, Func<(string, Vector3)> message)>();
             bool python = Mode == CodingMode.Python && pythonInput;
             if (python && SyntaxError != null)
             {
                 var syntax = SyntaxError;
-                current.Add(("syntax " + syntax.Line + " " + syntax.Message, true, () => GutterMark(syntax.Line)));
+                current.Add(("syntax " + syntax.Line + " " + syntax.Message, true, () => GutterMark(syntax.Line), () => (LineProblem(syntax.Line) ?? syntax.Message, BesideLine(syntax.Line))));
             }
             else foreach (var problem in problems.OrderByDescending(p => p.error))
                 {
-                    if (problem.statement == null || !places.TryGetValue(problem.statement, out var place)) continue;
-                    var statement = problem.statement;
-                    current.Add((place + " " + problem.message, problem.error,
-                        () => python ? (pythonLines.TryGetValue(statement, out int line) ? GutterMark(line) : null) : ViewAt(place)?.ProblemBadge));
+                    var (statement, text) = (problem.statement, problem.message);
+                    // The robot's own function name has no line of its own: its name in the def header (or the def line).
+                    if (statement == null && problem.error)
+                        current.Add(("name " + text, true, () => python ? GutterMark(1) : null, () => (text, python ? BesideLine(1) : BesideName())));
+                    if (statement == null || !places.TryGetValue(statement, out var place)) continue;
+                    current.Add((place + " " + text, problem.error,
+                        () => python ? (pythonLines.TryGetValue(statement, out int line) ? GutterMark(line) : null) : ViewAt(place)?.ProblemBadge,
+                        () => python ? (pythonLines.TryGetValue(statement, out int line) ? (LineProblem(line) ?? text, BesideLine(line)) : (text, BesideName()))
+                            : (text, ViewAt(place) is CommandBlockView view ? BesideLine(view) : BesideName())));
                 }
             var fresh = current.FirstOrDefault(c => !seenProblems.Contains(c.key));
             seenProblems = new HashSet<string>(current.Select(c => c.key));
             if (fresh.key == null || quietProblems || loading || restoringHistory) return;
             Canvas.ForceUpdateCanvases();
+            var (message, world) = fresh.message();
+            Bubble(message, world, fresh.error);
             BlinkMark(fresh.mark());
             if (fresh.error) Feedback?.Invoke("code-error"); // a new 오류 (not a warning) is heard too
+        }
+        // Level with the robot's function name, right of the def block (over its header it covered the "():").
+        Vector3 BesideName()
+        {
+            var name = (RectTransform)functionName.transform;
+            var at = name.TransformPoint(name.rect.center);
+            if (defBlock) { var box = defBlock.rectTransform; at.x = box.TransformPoint(new Vector3(box.rect.xMax + 12, 0)).x; }
+            return at;
+        }
+        // An 오류 in the robot's own name (InvalidFunctionNameError, or a name another function has) underlines it in red; it has
+        // no block to frame.
+        Color nameInk; bool nameInkKept;
+        public bool NameMarked { get; private set; }
+        void MarkName(bool bad)
+        {
+            var text = functionName ? functionName.textComponent : null;
+            if (!text || bad == NameMarked) return;
+            if (!nameInkKept) { nameInkKept = true; nameInk = text.color; }
+            NameMarked = bad;
+            text.color = bad ? CommandBlockView.ErrorColor : nameInk;
+            text.fontStyle = bad ? text.fontStyle | FontStyles.Underline : text.fontStyle & ~FontStyles.Underline;
         }
         // The line block's ! clicked.
         public void ReshowProblem(CommandBlockView view) { if (view && view.Problem != null) Bubble(view.Problem, BesideLine(view), view.ProblemIsError); }
