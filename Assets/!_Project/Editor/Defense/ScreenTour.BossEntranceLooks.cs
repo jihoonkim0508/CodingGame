@@ -117,7 +117,12 @@ namespace CodingGame.Defense.Editor
             yield return Until(() => GameClock.Now >= began + DefenseBossWarning.Seconds + BossTail, 15);
             var saved = PlayRecorder.Stop();
             File.WriteAllText(Path.Combine(into, "entrance.txt"), began.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture) + "\n");
-            Debug.Log($"[BossEntranceLooks] {name}{(replay ? " (replayed)" : "")}: the entrance from frame {before}, camera {DefenseSelectionCamera.FramedBoss} — {saved}");
+            // How the shot looked at the boss too (2026-12-04, after 2-7's capture, '보스 등장 애니메이션 너무 하이앵글이야 4번째
+            // 사진처럼 각도를 바꿔줘'): the turn from the player's heading, the rise and the pitch, the share of the boss props hide.
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            string way = string.Format(c, "turn {0:0}°, rise {1:0}° (pitch {2:0}°), hidden {3:0.000}{4}", DefenseSelectionCamera.FramedTurn,
+                DefenseSelectionCamera.FramedRise, DefenseSelectionCamera.FramedPitch, DefenseSelectionCamera.FramedHidden, DefenseSelectionCamera.FramedClear ? "" : " (no clear way; the least blocked)");
+            Debug.Log($"[BossEntranceLooks] {name}{(replay ? " (replayed)" : "")}: the entrance from frame {before}, camera {DefenseSelectionCamera.FramedBoss}, {way} — {saved}");
         }
     }
 }
