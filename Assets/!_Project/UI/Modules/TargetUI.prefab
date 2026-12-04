@@ -58,12 +58,12 @@ MonoBehaviour:
   maxWidth: 0
   maxLines: 4
   sideMargin: 24
-  padding: 32
+  padding: 0
   wrapPadding: 6
   bobPixels: 2
   bobSeconds: 3.6
   icon: {fileID: 3928945187993874350}
-  foldedY: -47
+  besideGap: 12
 --- !u!114 &7896139737579365112
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -189,8 +189,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 38, y: 0}
-  m_SizeDelta: {x: -140, y: -16}
+  m_AnchoredPosition: {x: 33, y: 0}
+  m_SizeDelta: {x: -130, y: -16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6641808462624094830
 CanvasRenderer:
@@ -255,7 +255,7 @@ MonoBehaviour:
   m_fontSizeMin: 20
   m_fontSizeMax: 24
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
+  m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -327,8 +327,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 48.82353, y: 0}
-  m_SizeDelta: {x: 23, y: 23}
+  m_AnchoredPosition: {x: 54.1, y: 0}
+  m_SizeDelta: {x: 46, y: 46}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8179262755103958150
 CanvasRenderer:

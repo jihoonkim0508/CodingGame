@@ -76,7 +76,7 @@ namespace CodingGame.Defense
         // top at 3 px a unit: 6.3..29.3 under the dock's top, middle 18 (where the arrow was); across, the sprite is even.
         // The arrow counts by its triangle (Kenney right.png: 64 of its 100 px, across the 20-wide arrow turned a quarter).
         const float BandMiddle = 18, ArrowSize = 20, ArrowFace = ArrowSize * .64f, ArrowGap = 6, HeaderInset = 24;
-        // The count's letters are measured once per new text (as TargetView.CentreFolded does); the group is moved then and
+        // The count's letters are measured once per new text (as TargetView.Fit does); the group is moved then and
         // when the arrow shows or hides. Both sit on the dock's middle, so its width easing moves neither.
         void CentreHeader()
         {

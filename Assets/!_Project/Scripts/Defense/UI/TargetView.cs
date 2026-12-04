@@ -12,8 +12,10 @@ namespace CodingGame.Defense
     // them, and hiding puts them back.
     // Folding (2026-12-04, '목표 접기기능이 안된다 ... 아이콘 가져와서 작업하고 오른쪽에 왼쪽화살표로 둬서 접히도록'): the bar's arrow
     // (foldArrow, at its right end) points left while it is open; a click on the bar folds it to ⊕ and 목표 with the arrow
-    // pointing right, at the top middle since 2026-12-05 (icon, foldedY), and a click opens it again. The bar has its own
-    // canvas, so the prefab gives it a raycaster.
+    // pointing right, its ⊕ on the screen's middle line (icon), and a click opens it again. The bar has its own canvas, so the
+    // prefab gives it a raycaster.
+    // Left-aligned (2026-12-05, '목표도 왼쪽에 붙어있도록만들고, 칸줄여 ... 왼쪽빈공간 없도록'): the line starts right after the ⊕'s
+    // cell, open or folded, and only the arrow's room is kept at its right, so the bar ends just past the arrow.
     // Always stretched (2026-12-04, '목표의 크기가 1번째 그림 처럼 바뀔떄가 있는데 2번째로 고정시켜줘'): the prefab's maxWidth is
     // 0, so every goal, a short one too, gets the header bar's width; one that fits on one line keeps the prefab's height.
     // Compact again (2026-12-05, '목표는 다음웨이브랑 우측버튼이랑 겹치지 않으면 작은 상태로 있어야해', replacing the above): maxWidth 0
@@ -32,11 +34,11 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("Room added beside the line and its insets")] float padding = 32;
         [SerializeField, Tooltip("Room added above and below the lines of a wrapped goal")] float wrapPadding = 6;
         [SerializeField, Tooltip("Pixels up and down, and seconds per bob")] float bobPixels = 2, bobSeconds = 3.6f;
-        // Folded at the top middle (2026-12-05, '목표 접는거를 화면 가운데에 배치되도록 ... 타겟표시 저거 정중앙오도록'): the ⊕ on
-        // the screen's middle line, the tab up in the header bar's row, so what sat under the open bar can move up into its
-        // place (the boss's plate, LayoutChanged).
+        // Folded in the middle (2026-12-05, '목표 접는거를 화면 가운데에 배치되도록 ... 타겟표시 저거 정중앙오도록'): the ⊕ on the
+        // screen's middle line, at the open bar's height ('y위치는 똑같아야해'). The boss's plate rises into that row while the
+        // goal is folded (DefenseBossBar), so over it the tab moves right of it, gap px off ('보스체력 오른쪽으로 빼').
         [SerializeField, Tooltip("The ⊕ in the bar's left cell: folded, it sits on the screen's middle line")] RectTransform icon;
-        [SerializeField, Tooltip("Folded: the tab's anchored y (the header bar's middle: -47)")] float foldedY = -47;
+        [SerializeField, Tooltip("Folded: room between the boss's plate and the tab moved right of it")] float besideGap = 12;
         // Raised when the bar is shown, hidden, folded, opened or refitted: what keeps clear of it moves then, not every frame.
         public event System.Action LayoutChanged;
 
@@ -51,6 +53,7 @@ namespace CodingGame.Defense
         Image background; Vector2 home, rest, size; Vector3 scale; Color colour;
         float since, openWidth; (float, float) fittedFor = (-1, -1); string shown;
         bool ready;
+        RectTransform beside; readonly Vector3[] besideCorners = new Vector3[4];
         // Folded by a click on the bar: only ⊕ 목표 and the arrow are left, a click opens it again. Kept for the battle.
         public bool Folded { get; private set; }
         void Awake() => Ready();
@@ -74,6 +77,13 @@ namespace CodingGame.Defense
         {
             if (line) line.text = Folded ? prefix.TrimEnd(' ', '·') : prefix + shown;
             if (foldArrow) foldArrow.localEulerAngles = new Vector3(0, 0, Folded ? 90 : -90); // the sprite points down
+        }
+
+        // The boss's plate while it is up (null: none): the folded tab keeps right of it where they would meet.
+        public void KeepRightOf(RectTransform plate)
+        {
+            if (plate == beside) return;
+            beside = plate; fittedFor = (-1, -1);
         }
 
         // stretchTo: the width a long goal stretches to, in the bar's parent's units (0: the screen less sideMargin a side).
@@ -119,11 +129,10 @@ namespace CodingGame.Defense
             bar.sizeDelta = new Vector2(screen, size.y);
             var wrapping = line.textWrappingMode; line.textWrappingMode = TextWrappingModes.NoWrap;
             line.ForceMeshUpdate();
-            // Room for the arrow left of the line's right inset (32), both sides, as the line is centred: folded to the arrow's
-            // middle, open past its left edge and a gap (now the bar is as wide as its line, the arrow sat over its last letter;
-            // the margin keeps a wrapped line clear of it too).
-            float arrowRoom = !foldArrow ? 0 : 2 * Mathf.Max(0, -foldArrow.anchoredPosition.x - 32 + (Folded ? 0 : foldArrow.rect.width * .5f + 6));
-            line.margin = new Vector4(arrowRoom * .5f, 0, arrowRoom * .5f, 0);
+            // Room for the arrow inside the line's right inset: to its left edge and a gap (the margin keeps a wrapped line clear
+            // of it too).
+            float arrowRoom = !foldArrow ? 0 : Mathf.Max(0, -foldArrow.anchoredPosition.x + text.offsetMax.x + foldArrow.rect.width * .5f + 6);
+            line.margin = new Vector4(0, 0, arrowRoom, 0);
             float width = line.renderedWidth + sides + padding + arrowRoom;
             line.textWrappingMode = wrapping;
             Stretched = !Folded && width > (maxWidth > 0 ? Mathf.Min(maxWidth, wide) : wide);
@@ -143,8 +152,20 @@ namespace CodingGame.Defense
             if (!Folded) openWidth = bar.sizeDelta.x;
             else if (maxWidth <= 0) openWidth = wide; // ponytail: with maxWidth > 0 a resize while folded keeps the last open width
             rest = home + Vector2.down * ((height - size.y) * (1 - bar.pivot.y)) + Vector2.left * (Folded ? (openWidth - bar.sizeDelta.x) * bar.pivot.x : 0);
-            // Folded: the ⊕'s middle on the anchor's x (the screen's middle; the icon is anchored at the bar's left edge).
-            if (Folded && icon) rest = new Vector2(bar.sizeDelta.x * bar.pivot.x - icon.anchoredPosition.x, foldedY);
+            // Folded: the ⊕'s middle on the anchor's x (the screen's middle; the icon is anchored at the bar's left edge), or the
+            // tab right of the boss's plate where they would meet.
+            if (Folded && icon)
+            {
+                var parent = (RectTransform)bar.parent;
+                float lead = bar.sizeDelta.x * bar.pivot.x, x = lead - icon.anchoredPosition.x;
+                if (beside && beside.gameObject.activeInHierarchy)
+                {
+                    beside.GetWorldCorners(besideCorners);
+                    float mid = parent.rect.center.x, left = parent.InverseTransformPoint(besideCorners[0]).x, right = parent.InverseTransformPoint(besideCorners[2]).x;
+                    if (mid + x - lead < right + besideGap && mid + x - lead + bar.sizeDelta.x > left - besideGap) x = right + besideGap - mid + lead;
+                }
+                rest = new Vector2(x, home.y);
+            }
             line.ForceMeshUpdate();
             return true;
         }

@@ -358,6 +358,7 @@ namespace CodingGame.Defense
         {
             phase = Phase.Up; since = 0; shakeClock = Random.Range(0f, 100f);
             root.gameObject.SetActive(true);
+            if (goal && goal.View) goal.View.KeepRightOf(holder);
         }
         // The killing blow as a hit (it took the rest), then the fall's own: the plate white, a full shake, 격파!, a grey portrait.
         void Fall()
@@ -375,6 +376,7 @@ namespace CodingGame.Defense
         {
             phase = Phase.Hidden; since = 0; boss = null;
             if (root) root.gameObject.SetActive(false);
+            if (goal && goal.View) goal.View.KeepRightOf(null);
             ResetLookParts();
         }
         // The looks' pieces and numbers gone, their state from the health as it stands (a new boss, or another look).
@@ -762,14 +764,16 @@ namespace CodingGame.Defense
         }
 
         // Under the goal bar, which grows down when a long goal wraps (TargetController.Drop, as the next-wave panel keeps below it).
-        // Folded, the goal is a tab up in the header's row and the plate takes the open bar's place, FoldLift up (2026-12-05,
-        // '목표 접었을 때 체력바가 위쪽으로 이동하도록 ... UI에서 event사용해서'), and back down as it opens: on the bar's
-        // LayoutChanged, not every frame.
-        const float FoldLift = 72; // the open bar's 64 and its gap of 8: the plate's top at the bar's, 96
+        // Folded, the plate takes the open bar's place (2026-12-05, '목표 접었을 때 체력바가 위쪽으로 이동하도록 ...
+        // UI에서 event사용해서'), and back down as it opens: on the bar's LayoutChanged, not every frame. The folded tab stays in
+        // that row, right of the plate while it is up (Enter, Hide: TargetView.KeepRightOf).
+        // The plate's top at the open bar's, 96 down, from wherever the module rests it (PR #30 moved it from 168 to 106, and a
+        // fixed lift of 72 put it up in the header's row).
+        const float FoldedTop = 96;
         void KeepBelowGoal()
         {
             var view = goal.View;
-            float drop = view.Shown && view.Folded ? -FoldLift : Mathf.Round(goal.Drop(keptBelow, lowered)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
+            float drop = view.Shown && view.Folded ? FoldedTop + home.y : Mathf.Round(goal.Drop(keptBelow, lowered)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
             if (drop == lowered) return;
             lowered = drop; holder.anchoredPosition = home + Vector2.down * drop;
         }
