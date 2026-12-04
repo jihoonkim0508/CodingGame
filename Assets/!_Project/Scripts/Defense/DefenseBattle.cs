@@ -297,6 +297,8 @@ namespace CodingGame.Defense
             content.ValidateContent();
             if (selectedStage < 1 || selectedStage > content.stages.Length) throw new ArgumentException("스테이지 범위 오류");
             UseStageMap(selectedStage);
+            // The 파이썬 tab picked in one stage opened the next one's editor on it (2026-12-05, '3스 디폴트가 파이썬으로 변경되는건지'): each stage starts on 블록.
+            CodingGame.BlockCoding.CommandCodingPanel.ResetMode();
             var map=routes[0].Map;
             var bounds=MapArea(map);
             var tiles=MapTiles(map).ToArray();

@@ -966,10 +966,10 @@ namespace CodingGame.BlockCoding
         void OnDisable() { EndDrag(); CloseMenu(); CloseCompletion(); HideTip(); }
 
         // ---- The three tabs (Docs/코딩_모드_3탭.md) ----
-        // The tab last chosen, kept while the editor closes and opens on another robot.
+        // The tab last chosen, kept while the editor closes and opens on another robot; a stage starts on 블록 (DefenseBattle.MakeSetup).
         static CodingMode chosenMode = CodingMode.Block;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetMode() => chosenMode = CodingMode.Block;
+        internal static void ResetMode() => chosenMode = CodingMode.Block;
         public CodingMode Mode { get; private set; } = CodingMode.Block;
         public event Action ModeChanged; // after SetMode or UseMode (the host's hint follows the tab)
         readonly List<(CodeBlock statement, string message, bool error)> problems = new List<(CodeBlock, string, bool)>();
