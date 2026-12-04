@@ -32,8 +32,8 @@ namespace CodingGame.Defense.Editor
     {
         const string BossHpFolder = "시안/2026-12-04/보스 체력/frames";
         const int HpFps = 20;
-        // The frame round the plate's holder (640 x 76 canvas units in 남색 HUD, the game's design since 2026-12-04; 680 x 80 in
-        // Current): the goal bar above, the falling numbers and pieces below.
+        // The frame round the plate's holder (640 x 76 canvas units, 남색 HUD): the goal bar above, the falling numbers and pieces
+        // below.
         const float HpCropSide = 80, HpCropTop = 80, HpCropBottom = 110;
         // The hits are in 1-5's boss's health (183.68: '/ 184'), scaled to another boss's.
         const float HpBossHealth = 183.68f;
@@ -127,7 +127,7 @@ namespace CodingGame.Defense.Editor
             hpResults[hpResults.Count - 1] = good;
         }
 
-        // 1-5's boss wave up to its plate (2026-12-04; shared with ScreenTour.BossHpDesigns): plateBoss is the boss on the road,
+        // 1-5's boss wave up to its plate (2026-12-04): plateBoss is the boss on the road,
         // its plate up 1.6 s and more (dropped in, its fill swept up and the shine along it), the battle standing still
         // (timeScale 0; the plate runs on GameClock); null after a warning (tag, name) and a failed tour if it went wrong.
         // Nothing but the caller's hits touches the boss: no robots, the core takes no damage, no enemy walks (none leaks: the

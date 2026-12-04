@@ -23,8 +23,8 @@ namespace CodingGame.Defense.Editor
             DefenseScenePath = "Assets/!_Project/Scenes/Defense.unity";
         const double StepSeconds = 120;
         // The plate's parts the Inspector must hold.
-        static readonly string[] Parts = { "battle", "goal", "holder", "root", "group", "track", "glow", "brackets", "rim", "flash", "fillImage", "chipImage",
-            "sliceImage", "edgeImage", "shine", "portrait", "portraitGlow", "portraitRim", "icon", "hpText", "dropText", "stampText", "shardImages", "cellFlashes", "flyerTexts" };
+        static readonly string[] Parts = { "battle", "goal", "holder", "root", "group", "track", "glow", "rim", "flash", "fillImage", "chipImage",
+            "sliceImage", "edgeImage", "shine", "portrait", "portraitRim", "icon", "hpText", "dropText", "stampText", "shardImages", "cellFlashes", "flyerTexts" };
         static int step, partsBefore = -1; static double since; static float enteredAt, waitUntil;
         static GameObject shooter;
         static readonly StringBuilder report = new StringBuilder();

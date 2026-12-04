@@ -61,9 +61,9 @@ namespace CodingGame.Defense
         // (2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'). Level with the plate the row sits beside it with
         // its middle on the plate's middle (2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘': 15 lower, top 183 under
         // the open bar, 121 with it folded or hidden; never up into the goal bar). In a window narrower than about 1660 canvas
-        // units (5:4 and narrower; 1352 without 웨이브 재시작, 1700 and 1392 with 현재's 680-wide plate) the row, 24 in from the
-        // right edge, reaches over the plate's right end, so then it keeps below the plate instead. drop: how far down the goal
-        // bar already puts the parts; lowered: how far down they are now.
+        // units (5:4 and narrower; 1352 without 웨이브 재시작) the row, 24 in from the right edge, reaches over the plate's right
+        // end, so then it keeps below the plate instead. drop: how far down the goal bar already puts the parts; lowered: how far
+        // down they are now.
         readonly Vector3[] plateCorners = new Vector3[4], partCorners = new Vector3[4];
         const float BossGap = 8; // as the goal bar's gap
         float BelowBoss(RectTransform[] parts, float lowered, float drop)
@@ -71,7 +71,7 @@ namespace CodingGame.Defense
             if (!DefenseBossBar.Showing || parts == null || parts.Length == 0 || !parts[0]) return drop;
             var holder = DefenseBossBar.Holder;
             if (!holder) return drop;
-            holder.GetWorldCorners(plateCorners); // the plate's holder: its resting place, the design's size
+            holder.GetWorldCorners(plateCorners); // the plate's holder: its resting place
             var s = parts[0].lossyScale;
             float shift = (lowered - drop) * s.y; // from where the parts are to where the goal bar puts them
             float top = float.MinValue, bottom = float.MaxValue, left = float.MaxValue, right = float.MinValue;
