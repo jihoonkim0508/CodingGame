@@ -20,14 +20,8 @@ namespace CodingGame.Defense
         void Start()
         {
             if (!battleCamera || !battle || !canvasRoot) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
-            if (escMenu)
-            {
-                escMenu.Toggled += MenuToggled;
-                // 이 웨이브 다시하기 (2026-12-02): offered while a wave is under way and the battle can start it over, the same
-                // restart as the HUD's 웨이브 재시작 (DefenseBattle.CanRestartWave, RetryWave).
-                escMenu.CanRetryWave = () => battle.CanRestartWave;
-                escMenu.RetryWaveChosen += battle.RetryWave;
-            }
+            // The menu has no 이 웨이브 다시하기 (2026-12-04, '이 창에 웨이브 다시 시작 버튼 없애줘'): the HUD's 웨이브 재시작 is the one.
+            if (escMenu) escMenu.Toggled += MenuToggled;
             if (canvasRoot.transform is RectTransform canvas) DefenseBossBar.Make(canvas, battle);
         }
         public void SetVisible(bool visible) => canvasRoot.SetActive(visible);

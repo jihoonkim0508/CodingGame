@@ -467,10 +467,9 @@ namespace CodingGame.Defense
         bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
         bool LessonRedoes(int wave) => tutorial && Simulation.Options.tutorial && tutorial.Sequences.Any(s => s && s.enabled && s.stage == stage && s.wave == wave + 1 && !s.OnlyTalksBeforeBattle);
         public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && CheckpointRetryable;
-        // The same retry taken while the wave runs or is paused, from two places (2026-12-02): the HUD's 웨이브 재시작 (bottom
-        // right, WaveController) and the pause menu's 이 웨이브 다시하기 ('일시정지에서 이 웨이브 다시하기', DefensePlayerHUD hands
-        // it to EscMenuController.CanRetryWave). Both start it over from where it began, the same lessons only, and only while
-        // the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
+        // The same retry taken while the wave runs or is paused (2026-12-02): the HUD's 웨이브 재시작 (WaveController; the pause
+        // menu's 이 웨이브 다시하기 went on 2026-12-04, leaving this the one). It starts the wave over from where it began, the same
+        // lessons only, and only while the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
         public bool CanRestartWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) && CheckpointRetryable && TutorialAllows("Battle.ContinueCampaign");
         public void RetryWave()
         {
