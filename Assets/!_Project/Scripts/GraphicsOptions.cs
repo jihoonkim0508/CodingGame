@@ -6,11 +6,11 @@ namespace CodingGame
 {
     // Frame pacing and anti-aliasing, set before the first scene.
     // Uncapped since 2026-12-04 (VSync off at start, though the PC quality level keeps it on in its asset); a build in the
-    // background still drops to 30 frames a second.
+    // background drops to 24 frames a second.
     // 164: MSAA off, 2x or 4x from the Esc menu, saved like the volume (the pipeline's 4x until changed).
     public static class GraphicsOptions
     {
-        const int BackgroundFps = 30;
+        const int BackgroundFps = 24;
         // The refresh rate of the display the game is on (60 when the system does not say).
         public static int DisplayHz
         {
