@@ -38,7 +38,10 @@ namespace CodingGame.Defense
             foreach (var each in new[] { stageOneMap, workshopMap, stageFourMap }) if (each) each.gameObject.SetActive(each == map);
             var spot = map == stageOneMap ? stageOneView : map == stageFourMap ? stageFourView : null;
             var view = spot ? new Pose(spot.position, spot.rotation) : workshopView;
-            selectionCamera.SetHome(view.position, view.rotation, map == stageOneMap ? 2 : 0);
+            // Stage 2 starts two wheel notches in and nudged as the user framed its first wave (2026-12-05, '1웨이브 디폴트
+            // 카메라구도 이렇게해'): the pan read off the live camera.
+            bool stageTwo = selectedStage == 2 && map == workshopMap;
+            selectionCamera.SetHome(view.position + (stageTwo ? new Vector3(-.201f, 0, -.783f) : Vector3.zero), view.rotation, map == stageOneMap || stageTwo ? 2 : 0);
             floorParts = null;
             CoreModel = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CodeBase");
             var gate = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "ErrorGate");
