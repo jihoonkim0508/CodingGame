@@ -65,9 +65,10 @@ namespace CodingGame.Defense
         // The hazard stripes, the fold before CameraBackAt and every beat stay as they were. ScreenTour.BossEntranceLooks films
         // each; Look is the one the game plays.
         public static readonly string[] LookNames = { "현재", "위 띠", "아래 띠", "먼저 크게 후 위로", "옆 태그" };
-        public const BossEntranceLook RecommendedLook = BossEntranceLook.BigThenTop;
-        // Current until the user picks one of the filmed looks (2026-12-04, '그 중에서 선택할게'); RecommendedLook is the tour's pick.
-        public static BossEntranceLook Look = BossEntranceLook.Current;
+        public const BossEntranceLook RecommendedLook = BossEntranceLook.BottomBand;
+        // The user picked 시안2 아래 띠 (2026-12-04: '보스 출현은 하단에 경고 표시'): the WARNING band low, over the deck and
+        // under the boss. The tour's stage-2 shot films it.
+        public static BossEntranceLook Look = RecommendedLook;
         public static bool Centred => Look != BossEntranceLook.Current;
         public const float CentreHeight = .53f, CentredSlide = .125f;
         const float Gap = 10, ThinBand = 124, BigBand = 250, TagBand = 92, TagWidth = 520;
