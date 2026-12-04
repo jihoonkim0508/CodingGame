@@ -207,6 +207,11 @@ namespace CodingGame.Defense
         public bool HasDialogueBlockingWindow => HelpOpen || (inventoryUI && inventoryUI.IsOpen) || (playerHUD && playerHUD.MenuOpen);
         int palette = -1, selected, moving; // moving: the placed robot being moved (MoveSelected), 0 for none
         bool draggingRobot;
+        // A left press on the map while placing or moving places on its release, and only if it stayed a click: dragged, it
+        // pans the map as outside placement (placePressPans: the camera may pan; placePressMoved: the cursor went DragPixels
+        // from placePressAt, and stays so). It placed on the press, so a drag meant to pan showed the road's '설치 불가능!'
+        // (2026-12-04, '종종 갑자기 이 창이 뜰 때가 있는데 어떤 경우에서 이 창이 뜨는지 확인하고 뜨면 안 되는 경우 없애줘').
+        bool placePress, placePressPans, placePressMoved; Vector2 placePressAt;
         public DefenseSimulation Simulation { get; private set; }
         public int SelectedId => selected;
         public bool IsPlacing => palette >= 0;
@@ -1032,7 +1037,8 @@ namespace CodingGame.Defense
             ReportTutorialAction("Battle.Recall", "TargetClicked", "RobotRecalled");
         }
         // 이동: the robot is picked up into placement mode (its body marker and range ring follow the cursor); a click on a
-        // spot that fits moves it there as it is, right-click or Esc leaves it where it stood. Gated like recall.
+        // spot that fits moves it there as it is, right-click, Esc or (outside lessons) a click on the robot itself leaves it
+        // where it stood. Gated like recall.
         public void MoveSelected()
         {
             if (!TutorialAllows("Battle.Move")) return;
@@ -1064,6 +1070,14 @@ namespace CodingGame.Defense
         }
         void Update()
         {
+            // A placement press (placePress) goes stale on a new press, with no mouse, or once the button is up without this
+            // frame's release: one that moved a dialogue on, took a card or came while help was open never places. Read off
+            // Mouse.current, as the mouse below is null while a dialogue or the start check takes the input.
+            var pointer = Mouse.current;
+            if (pointer == null || pointer.leftButton.wasPressedThisFrame || (!pointer.leftButton.isPressed && !pointer.leftButton.wasReleasedThisFrame))
+                placePress = false;
+            else if (placePress && (pointer.position.ReadValue() - placePressAt).sqrMagnitude >= DefenseSelectionCamera.DragPixels * DefenseSelectionCamera.DragPixels)
+                placePressMoved = true; // a drag that comes back has still panned
             if (Simulation == null || HelpOpen) return;
             // The start check takes all input: Esc answers 아니요, and nothing reaches the map or the menu behind it.
             bool confirming = playerHUD.ConfirmOpen;
@@ -1097,12 +1111,30 @@ namespace CodingGame.Defense
                 {
                     if (Placing)
                     {
-                        var spot = new Point(point.x, point.z); var bot = Simulation.FindRobot(moving);
-                        string error = bot != null ? Simulation.MoveError(bot.Id, spot) : Simulation.PlacementError(robots[palette].stats, spot);
-                        bool tutorialAllowed = !tutorial || tutorial.AllowsWorldPoint(point);
-                        rangeRing.Show(point, bot != null ? bot.Range : robots[palette].stats.range, error == null ? RangeColor : new Color(.55f,.55f,.58f));
-                        hologram.Show(robots[bot != null ? bot.DefinitionIndex : palette].prefab, actorsRoot.parent, point, battleCamera.transform.position, error == null);
-                        if (mouse.leftButton.wasPressedThisFrame && tutorialAllowed) { if (bot != null) MoveRobot(point); else PlaceRobot(palette, point); }
+                        // A robot under the pointer takes the click outside lessons: it selects that robot, as outside placement,
+                        // or leaves the robot being moved where it stood. No hologram there: the ground behind its body was often
+                        // the road, and a click meant to select the robot showed the road's toast (2026-12-04).
+                        var under = tutorialActive ? null : RobotUnder(mouse.position.ReadValue());
+                        if (under != null)
+                        {
+                            hologram.Hide(); rangeRing.Hide();
+                            if (mouse.leftButton.wasPressedThisFrame) { if (under.Id == moving) CancelPlacement(); else SelectRobot(under.Id); }
+                        }
+                        else
+                        {
+                            var spot = new Point(point.x, point.z); var bot = Simulation.FindRobot(moving);
+                            string error = bot != null ? Simulation.MoveError(bot.Id, spot) : Simulation.PlacementError(robots[palette].stats, spot);
+                            bool tutorialAllowed = !tutorial || tutorial.AllowsWorldPoint(point);
+                            rangeRing.Show(point, bot != null ? bot.Range : robots[palette].stats.range, error == null ? RangeColor : new Color(.55f,.55f,.58f));
+                            hologram.Show(robots[bot != null ? bot.DefinitionIndex : palette].prefab, actorsRoot.parent, point, battleCamera.transform.position, error == null);
+                            // The press only arms the click (placePress, placed on its release below); dragged, it pans.
+                            if (mouse.leftButton.wasPressedThisFrame && tutorialAllowed)
+                            {
+                                placePress = true; placePressAt = mouse.position.ReadValue(); placePressMoved = false;
+                                placePressPans = CameraInput().drag;
+                                if (placePressPans) selectionCamera.GrabGround();
+                            }
+                        }
                     }
                     else if (mouse.leftButton.wasPressedThisFrame)
                     {
@@ -1112,6 +1144,17 @@ namespace CodingGame.Defense
                     }
                 }
                 else if (Placing) { hologram.Hide(); rangeRing.Hide(); }
+                // The placement press's release, over UI or not: it places where the button comes up if it stayed a click (a
+                // lesson's camera cannot pan, so any press there does), the placement is still on and the spot is off UI and
+                // (outside lessons) off a robot's body, where the hologram hides.
+                if (placePress && mouse.leftButton.wasReleasedThisFrame)
+                {
+                    placePress = false;
+                    var up = mouse.position.ReadValue();
+                    if ((!placePressMoved || !placePressPans) && Placing && !eventSystem.IsPointerOverGameObject() && (tutorialActive || RobotUnder(up) == null) &&
+                        PointerPosition(up, out var released) && (!tutorial || tutorial.AllowsWorldPoint(released)))
+                    { if (moving != 0) MoveRobot(released); else PlaceRobot(palette, released); }
+                }
             }
             double previous = Simulation.Time;
             // The entrance runs on GameClock, which stands still behind the Esc menu.
@@ -1174,7 +1217,7 @@ namespace CodingGame.Defense
             draggingRobot = false; HidePlacement(); rangeRing.Hide();
             Tell(move ? "이동 취소 · 로봇은 제자리에 있습니다." : "배치 취소 · 설치한 로봇을 클릭하면 상세 정보를 볼 수 있습니다.");
         }
-        void HidePlacement() { palette = -1; moving = 0; hologram.Hide(); }
+        void HidePlacement() { palette = -1; moving = 0; placePress = false; hologram.Hide(); }
         void ClearCombatVisuals()
         {
             effectRing.Hide();

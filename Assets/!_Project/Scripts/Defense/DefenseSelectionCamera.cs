@@ -386,7 +386,8 @@ namespace CodingGame.Defense
         // Not kept over a script reload in Play: the reload brought it back, held or not, as an empty control with no device
         // that threw every frame (2026-11-29, CameraReloadCheck).
         [NonSerialized] UnityEngine.InputSystem.Controls.ButtonControl held; Vector2 pressAt, dragAt; bool dragging, groundPress;
-        // DefenseBattle: this left press found nothing to click (empty ground, no robot, no placement), so dragging it may pan.
+        // DefenseBattle: this left press found nothing to click (empty ground, no robot), or armed a placement that places only
+        // if it stays a click, so dragging it may pan.
         public void GrabGround() => groundPress = true;
         Bounds area = new Bounds(Vector3.zero, Vector3.one * 30);
         public void SetArea(Bounds ground) => area = ground; // the map's DeploymentArea, placed as its model is: the pan's limits
