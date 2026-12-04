@@ -206,5 +206,65 @@ namespace CodingGame.Defense.Editor
             module.transform.Find("Panel").gameObject.SetActive(false);
             Wire(module.GetComponent<DefenseTeamBoardView>(), "battle", HudField(scene, "battle"));
         }
+
+        // ---- the boss's plate ----
+        public const string BossBarPrefab = Folder + "/BossBarUI.prefab";
+        const string BossBarArt = Folder + "/BossBar";
+        // The prefab made the first time (DefenseBossBar.EditorBuild, its shapes saved as PNG sprites in UI/Modules/BossBar), then
+        // placed. A rerun keeps the prefab as it was edited and only places it again.
+        public static void BuildBossBar()
+        {
+            if (!AssetDatabase.LoadAssetAtPath<GameObject>(BossBarPrefab)) MakeBossBar();
+            var scene = Open("Defense"); PlaceBossBar(scene); Save(scene);
+            BuildEditingScene();
+            Debug.Log("[UIModules] boss bar module built");
+        }
+        static void MakeBossBar()
+        {
+            if (!AssetDatabase.IsValidFolder(BossBarArt)) AssetDatabase.CreateFolder(Folder, "BossBar");
+            var shapes = DefenseBossBar.EditorShapes();
+            var sprites = new Sprite[shapes.Length];
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                var (texture, pixelsPerUnit, border) = shapes[i];
+                string path = BossBarArt + "/" + texture.name + ".png";
+                System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+                Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = pixelsPerUnit; importer.spriteBorder = new Vector4(border, border, border, border);
+                importer.mipmapEnabled = false; importer.wrapMode = TextureWrapMode.Clamp; importer.filterMode = FilterMode.Bilinear;
+                importer.textureCompression = TextureImporterCompression.Uncompressed; importer.npotScale = TextureImporterNPOTScale.None;
+                var settings = new TextureImporterSettings(); importer.ReadTextureSettings(settings);
+                settings.spriteMeshType = SpriteMeshType.FullRect; importer.SetTextureSettings(settings);
+                importer.SaveAndReimport();
+                sprites[i] = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                Check(sprites[i], path + " as a sprite");
+            }
+            var materials = Folder + "/Materials/";
+            var root = new GameObject("BossBarUI", typeof(RectTransform));
+            try
+            {
+                Stretch((RectTransform)root.transform);
+                root.AddComponent<DefenseBossBar>().EditorBuild(sprites, UITheme.Display,
+                    AssetDatabase.LoadAssetAtPath<Material>(materials + "Jalnan2 SDF Label.mat"), AssetDatabase.LoadAssetAtPath<Material>(materials + "Jalnan2 SDF Banner.mat"));
+                PrefabUtility.SaveAsPrefabAsset(root, BossBarPrefab);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+        // Under PlayerCanvas right before the start check (it drew over the rest of the HUD when the HUD made it last), its
+        // plate hidden until a boss comes, wired to the battle and the goal bar it keeps below.
+        static void PlaceBossBar(Scene scene)
+        {
+            var canvas = PlayerCanvas(scene);
+            var confirm = canvas.Cast<Transform>().FirstOrDefault(c => c.GetComponent<ConfirmController>());
+            var module = Place(scene, BossBarPrefab, confirm ? confirm.GetSiblingIndex() : canvas.childCount);
+            if (confirm) module.transform.SetSiblingIndex(confirm.GetSiblingIndex());
+            module.transform.Find("Boss bar/Bar").gameObject.SetActive(false);
+            var bar = module.GetComponent<DefenseBossBar>();
+            Wire(bar, "battle", HudField(scene, "battle"));
+            Wire(bar, "goal", All<TargetController>(scene).FirstOrDefault());
+        }
     }
 }

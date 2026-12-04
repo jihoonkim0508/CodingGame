@@ -19,7 +19,8 @@ namespace CodingGame.Defense.Editor
     [InitializeOnLoad]
     public static class BossBarCheck
     {
-        const string Key = "CodingGame.BossBarCheck.", Folder = "TestResults/Editor/", Prefab = "Assets/!_Project/UI/Modules/BossBarUI.prefab";
+        const string Key = "CodingGame.BossBarCheck.", Folder = "TestResults/Editor/", Prefab = "Assets/!_Project/UI/Modules/BossBarUI.prefab",
+            DefenseScenePath = "Assets/!_Project/Scenes/Defense.unity";
         const double StepSeconds = 120;
         // The plate's parts the Inspector must hold.
         static readonly string[] Parts = { "battle", "goal", "holder", "root", "group", "track", "glow", "brackets", "rim", "flash", "fillImage", "chipImage",
@@ -38,6 +39,9 @@ namespace CodingGame.Defense.Editor
             PlayModeWindow.SetCustomRenderingResolution(1920, 1080, "BossBarCheck");
             Directory.CreateDirectory(Folder);
             SessionState.SetBool(Key + "on", true);
+            // The game loads its scenes at run time, which keeps no prefab link: the placement is read from the scene file.
+            string guid = AssetDatabase.AssetPathToGUID(Prefab), scene = File.ReadAllText(DefenseScenePath);
+            SessionState.SetBool(Key + "placed", guid != "" && scene.Contains("m_SourcePrefab: {fileID: 100100000, guid: " + guid + ", type: 3}"));
             Hook(); // lost if the scripts reload on the way into Play Mode: the constructor hooks again
             var options = new DefenseTestOptions { tutorial = false, tutorialInput = false, baseDamage = false, enemyMovement = false, drops = false };
             DevTest.PlayDefense(1, 5, false, options);
@@ -112,9 +116,9 @@ namespace CodingGame.Defense.Editor
             Require(bars.Length == 1, $"{when}: one plate ({bars.Length})");
             if (bars.Length == 0) return;
             var bar = bars[0];
-            var source = PrefabUtility.GetCorrespondingObjectFromSource(bar.gameObject);
-            Require(source && AssetDatabase.GetAssetPath(source) == Prefab && bar.gameObject.scene.name == GameFlow.DefenseScene,
-                $"{when}: the plate is the {Prefab} instance placed in {GameFlow.DefenseScene}.unity (source {(source ? AssetDatabase.GetAssetPath(source) : "none")}, scene {bar.gameObject.scene.name})");
+            bool placed = SessionState.GetBool(Key + "placed", false);
+            Require(placed && bar.gameObject.scene.name == GameFlow.DefenseScene && bar.name == "BossBarUI",
+                $"{when}: the plate is the {Prefab} instance placed in {DefenseScenePath} (in the scene file: {placed}; at run time {bar.name} in {bar.gameObject.scene.name})");
             int parts = bar.GetComponentsInChildren<Transform>(true).Length;
             Require(partsBefore > 1 && parts == partsBefore, $"{when}: no objects made under the plate ({partsBefore} before the boss, {parts} now)");
             var made = new List<string>();

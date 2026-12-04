@@ -8,7 +8,7 @@ namespace CodingGame.Defense
     // world object). Everything on screen is a module's (UI/Modules, each with its controller): the top bar HeaderUI, the goal
     // bar TargetUI, the next-wave panel WaveUI, the deck DeckUI, the result ResultUI and 디버's corner GuideUI, the start check
     // ConfirmUI, combat numbers and the placement error FeedbackUI, the code chips CodeChipUI, the hover card TooltipUI, the
-    // prototype's end PrototypeEndUI and the Esc menu EscMenuUI.
+    // prototype's end PrototypeEndUI, the Esc menu EscMenuUI and the boss's plate BossBarUI.
     public sealed class DefensePlayerHUD : MonoBehaviour
     {
         [SerializeField] DefenseBattle battle;
@@ -22,7 +22,6 @@ namespace CodingGame.Defense
             if (!battleCamera || !battle || !canvasRoot) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             // The menu has no 이 웨이브 다시하기 (2026-12-04, '이 창에 웨이브 다시 시작 버튼 없애줘'): the HUD's 웨이브 재시작 is the one.
             if (escMenu) escMenu.Toggled += MenuToggled;
-            if (canvasRoot.transform is RectTransform canvas) DefenseBossBar.Make(canvas, battle);
         }
         public void SetVisible(bool visible) => canvasRoot.SetActive(visible);
         public void ShowPlacementError(string reason) { if (feedback) feedback.ShowPlacementError(reason); }
