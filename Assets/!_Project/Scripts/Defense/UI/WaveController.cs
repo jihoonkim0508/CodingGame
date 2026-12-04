@@ -6,16 +6,17 @@ namespace CodingGame.Defense
     // The next-wave panel's controller, on the WaveUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Its cards follow the wave's own enemy types in spawn order (a boss group is its own card even when it shares its
     // minions' kind): between waves the next wave's, while fighting the wave being fought, counting down as its enemies die.
-    // The pause and speed buttons show while a wave is fought (speed once the battle allows it), 웨이브 재시작 (bottom right)
-    // while the wave can be started over. The wave's start (Ready to Running, not a resume) is called over the map with a horn.
-    // While the goal bar shows, the panel and the buttons keep below it where it reaches over them (TargetController.Drop), and
-    // the buttons below the boss's plate too, which sits under the goal bar mid-screen (BelowBoss).
+    // The row of pause, speed and 웨이브 재시작 (top right) shows while a wave is fought (speed once the battle allows it,
+    // 웨이브 재시작 while the wave can be started over). The wave's start (Ready to Running, not a resume) is called over the map
+    // with a horn. While the goal bar shows, the panel and the row keep below it where it reaches over them
+    // (TargetController.Drop); while the boss's plate is up mid-screen (kept below the goal bar as the row is), the row sits
+    // level with it, or below it in a window too narrow for both side by side (BelowBoss).
     [DefaultExecutionOrder(1)] // after the goal bar's controller, so the panel keeps below the bar in the same frame
     public sealed class WaveController : MonoBehaviour
     {
         [SerializeField] WaveView view;
         [SerializeField] DefenseBattle battle;
-        [SerializeField, Tooltip("The goal bar the panel and the pause/speed buttons keep below")] TargetController goal;
+        [SerializeField, Tooltip("The goal bar the panel and the row of pause, speed and 웨이브 재시작 keep below")] TargetController goal;
         [SerializeField, Tooltip("The Esc menu: the wave call hides while it is open")] UI.EscMenuController escMenu;
 
         int[] cardDefinitions = Array.Empty<int>(), cardCounts = Array.Empty<int>(), shownCounts = Array.Empty<int>();
@@ -32,7 +33,7 @@ namespace CodingGame.Defense
             shownCounts = new int[n]; Array.Fill(shownCounts, -1);
             view.PauseClicked += () => { if (battle) battle.TogglePause(); };
             view.SpeedClicked += () => { if (battle) battle.ToggleSpeed(); };
-            view.RestartClicked += () => { if (battle) battle.RetryWave(); };
+            view.RestartClicked += () => { if (battle) battle.AskRestartWave(); }; // asks first (2026-12-05; was RetryWave at once)
             if (goal) goal.KeepClearOf(view);
         }
 
@@ -44,9 +45,10 @@ namespace CodingGame.Defense
             bool fighting = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
             view.ShowControls(fighting, fighting, fighting && battle.SpeedUnlocked, sim.Phase == BattlePhase.Paused ? "계속" : "일시정지");
             view.ShowRestart(battle.CanRestartWave);
-            // The tutorial's rush (1-1's tank) shows its own pace, 1x to 5x.
+            // The tutorial's rush (1-1's tank) shows its own pace, x1 to x5.
             int speed = fighting && battle.Tutorial && battle.Tutorial.Rushing ? Mathf.RoundToInt(battle.Tutorial.BattlePace) : Mathf.RoundToInt(battle.BattleSpeed);
-            if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed(speed + "x"); }
+            // x1, x2, x3 (x5 with developer rights): the x first (2026-12-05, '배속은 x1 x2 x3 이렇게 해줘'; was 1x).
+            if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed("x" + speed); }
             RefreshCards(sim, fighting);
             bool clear = goal && goal.isActiveAndEnabled;
             // Both stay up under the header (the user, 2026-12-01) unless the goal bar reaches over them: since 2026-12-05 it keeps
@@ -56,9 +58,9 @@ namespace CodingGame.Defense
         }
 
         // The boss's plate (DefenseBossBar, the BossBarUI module: mid-screen, while a boss is on the road): at the screen's
-        // right edge (2026-12-04) the pause/speed row reaches over the plate's right end in a window narrower than about 1392
-        // canvas units (900x1000: by 18) once the goal bar has pushed it down to the plate's height, so then it keeps below the
-        // plate as well. drop: how far down the goal bar already puts the parts; lowered: how far down they are now.
+        // right edge (2026-12-04) the row of pause, speed and 웨이브 재시작 reaches over the plate's right end in a narrow window
+        // once the goal bar has pushed it down to the plate's height, so then it keeps below the plate as well. drop: how far
+        // down the goal bar already puts the parts; lowered: how far down they are now.
         readonly Vector3[] plateCorners = new Vector3[4], partCorners = new Vector3[4];
         const float BossGap = 8; // as the goal bar's gap
         float BelowBoss(RectTransform[] parts, float lowered, float drop)

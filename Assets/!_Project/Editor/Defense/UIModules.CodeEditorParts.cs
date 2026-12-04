@@ -330,7 +330,9 @@ namespace CodingGame.Defense.Editor
             item.transform.SetParent(box, false);
             var size = item.GetComponent<LayoutElement>(); size.preferredWidth = 150; size.preferredHeight = 46;
             var button = item.GetComponent<Button>(); button.targetGraphic = UITheme.Style(item.GetComponent<Image>(), UITheme.Button, UITheme.Sky);
-            MenuText(item.transform, "복사", 22, Color.white);
+            // 복사 on the button's light face (2026-12-05, '상하 간격은 맞도록 전부 수정해'): ui_button's face is 4 px under its top and
+            // 17 over its bottom, its 56 px of borders shrunk to the 46-high item (UITheme.FaceInsets).
+            MenuText(item.transform, "복사", 22, Color.white, new Vector2(17, 4) * (46f / 56));
             item.SetActive(false);
 
             var note = new GameObject("Note", typeof(RectTransform), typeof(LayoutElement));
@@ -375,12 +377,13 @@ namespace CodingGame.Defense.Editor
             }
             return dots;
         }
-        static void MenuText(Transform parent, string text, float size, Color color)
+        // face: the room left under (x) and over (y) the label, as a sticker's face leaves it.
+        static void MenuText(Transform parent, string text, float size, Color color, Vector2 face = default)
         {
             var label = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             label.rectTransform.SetParent(parent, false);
             label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            label.rectTransform.offsetMin = new Vector2(0, face.x); label.rectTransform.offsetMax = new Vector2(0, -face.y);
             if (UITheme.Bold) label.font = UITheme.Bold;
             label.text = text; label.fontSize = size; label.color = color; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
         }

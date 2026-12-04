@@ -41,7 +41,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Count == 0) run.Push(Steps());
                 var top = run.Peek();
                 if (top.MoveNext()) { if (top.Current is IEnumerator inner) run.Push(inner); }
-                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, typing (pairs, Tab out, Enter, undo, Ctrl+V held, D2Coding), completion, typed code, hint per tab"); }
+                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, typing (pairs, Tab out, Enter, undo, Ctrl+V once a press, D2Coding), completion, typed code, hint per tab"); }
             }
             catch (Exception error) { End("FAIL " + error); }
         }
@@ -760,9 +760,12 @@ namespace CodingGame.Defense.Editor
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Require(input.text == full + "k", "Ctrl+Z then Ctrl+Shift+Z: the same text again: " + Typed());
 
-            // 2026-12-04: Ctrl+V held, then let go ("ctrl V 꾹 눌렀다가 땐 순간 갑자기 정상적으로 slash 가 되는 게 아니라 줄이 이상하게 바뀌어").
-            // Each repeat is the field's own Ctrl+V event and pastes the clipboard as it is: with both keys down, after V or Ctrl went
-            // up first, after both did (the field takes repeats a frame or more after the keys), and two repeats in one frame.
+            // 2026-12-05: Ctrl+V held pastes once ("ctrl V 꾹 누르면 계속 붙여넣기가 돼 이거 빼라고 했어"; 2026-12-04: "ctrl V 꾹 눌렀다가 땐 순간
+            // ... 줄이 이상하게 바뀌어"). The system sends the field's own Ctrl+V event again and again while the keys are held, and a
+            // slow frame hands it those after V or Ctrl went up first, or both: only the first event of a press pastes, as it is. A press
+            // let go within the frame still pastes once. Every text field in the editor (names, the blocks' values) is one of those.
+            var plain = panel.GetComponentsInChildren<TMP_InputField>(true).Where(f => !(f is PasteOnceInputField)).Select(f => f.name).ToList();
+            Require(plain.Count == 0, "every text field in the editor pastes once a press: " + string.Join(", ", plain));
             var ctrl = SystemInfo.operatingSystemFamily == OperatingSystemFamily.MacOSX ? EventModifiers.Command : EventModifiers.Control;
             void Paste(int repeats = 1)
             {
@@ -784,17 +787,23 @@ namespace CodingGame.Defense.Editor
                     GUIUtility.systemCopyBuffer = copied;
                     string given = GUIUtility.systemCopyBuffer; // what the field pastes (the system's clipboard may give \r\n back)
                     Require(given.Replace("\r", "") == copied, "the clipboard holds the text to paste");
+                    // Held: the press, its repeats with both keys down (two in one frame too), then after Ctrl went up first, then both.
+                    Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Paste(); Paste(); Paste(2);
+                    Hold(UnityEngine.InputSystem.Key.V); Paste();
+                    Hold(); Paste(); Paste(2);
+                    // Again, V let go first.
                     Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Paste(); Paste();
                     Hold(UnityEngine.InputSystem.Key.LeftCtrl); Paste();
-                    Hold(UnityEngine.InputSystem.Key.V); Paste();
-                    Hold(); Paste(); Paste(); Paste(2);
-                    string pasted = head + string.Concat(Enumerable.Repeat(given, 8));
+                    Hold(); Paste();
+                    // Pressed and let go before the field takes the event: once, its repeat not.
+                    Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Hold(); Paste(2);
+                    string pasted = head + string.Concat(Enumerable.Repeat(given, 3));
                     Require(input.text == pasted && input.caretPosition == pasted.Length,
-                        "Ctrl+V held and let go pastes \"" + copied.Replace("\n", "\\n") + "\" 8 times as it is: " + Typed() + " caret " + input.caretPosition + "/" + input.text.Length);
+                        "Ctrl+V pressed 3 times, held and let go, pastes \"" + copied.Replace("\n", "\\n") + "\" 3 times as it is: " + Typed() + " caret " + input.caretPosition + "/" + input.text.Length);
                 }
                 panel.TypePython(head); panel.CloseCompletion(); frame.Invoke(panel, null);
                 GUIUtility.systemCopyBuffer = "slash()";
-                Paste(); Press('(');
+                Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Hold(); Paste(); Press('(');
                 Require(At("slash()()", 1), "after a paste a typed ( still brings its ): " + Typed() + " caret " + input.caretPosition);
             }
             finally { GUIUtility.systemCopyBuffer = clipboard; Hold(); }
@@ -895,8 +904,13 @@ namespace CodingGame.Defense.Editor
             // 2026-12-04: a paste goes in as it is even when the keyboard no longer shows Ctrl+V (a ) went missing pasting a
             // line again and again), and the def header keeps "def" and "():": only its name is typed, select all takes the body.
             var keyed = (CodeInputField)input;
-            // Ctrl+V as the field gets it, while the keyboard state shows no Ctrl (let go within the frame).
-            void PasteText(string text) { Late(); GUIUtility.systemCopyBuffer = text; keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = EventModifiers.Control })); input.ForceLabelUpdate(); Late(); frame.Invoke(panel, null); }
+            // Ctrl+V pressed, and as the field gets it the keyboard state shows no Ctrl (let go within the frame) or, held, both keys.
+            void PasteText(string text, bool held = false)
+            {
+                Late(); GUIUtility.systemCopyBuffer = text;
+                Hold(); Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); if (!held) Hold();
+                keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = EventModifiers.Control })); input.ForceLabelUpdate(); Late(); frame.Invoke(panel, null);
+            }
             void Caret(int at) { input.caretPosition = at; input.textComponent.ForceMeshUpdate(); Late(); }
             string Robot() => sim.FindRobot(editor.EditingId).Program?.Name;
             // The tester's case: 32 lines of slash() pasted again and again, at the end and then with the caret inside the lines.
@@ -917,7 +931,7 @@ namespace CodingGame.Defense.Editor
                     $"the 32 lines pasted {n} times inside the lines, every ) kept ({Closers()} of {32 * (4 + n)}), caret {input.caretPosition}");
             }
             pastedBefore = input.text; int pastedAt = input.caretPosition;
-            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); PasteText(block); Hold();
+            PasteText(block, held: true); Hold();
             Require(input.text == pastedBefore.Insert(pastedAt, block), "and with Ctrl still down as it is pasted: " + Closers() + " of " + 32 * 8);
             input.caretPosition = input.text.Length; input.textComponent.ForceMeshUpdate(); yield return Wait(.3);
             yield return Shot("2026-12-04/파이썬 편집기 - slash 반복 붙여넣기");
@@ -1060,6 +1074,9 @@ namespace CodingGame.Defense.Editor
                 var c = label.textInfo.characterInfo[i]; if (!c.isVisible) continue;
                 lo = Vector3.Min(lo, c.bottomLeft); hi = Vector3.Max(hi, c.topRight);
             }
+            // One line goes up and down by its letters' top and baseline, as LabelCentre puts it (2026-12-05, '상하 간격은 맞도록
+            // 전부 수정해'): what hangs under the baseline is not counted.
+            if (label.textInfo.lineCount == 1 && CodingGame.UI.LabelCentre.Letters(label, out float lettersTop, out float lettersBottom)) { lo.y = lettersBottom; hi.y = lettersTop; }
             Vector3 min = tip.InverseTransformPoint(label.transform.TransformPoint(lo)), max = tip.InverseTransformPoint(label.transform.TransformPoint(hi));
             Rect r = tip.rect;
             float left = min.x - r.xMin, right = r.xMax - max.x, top = r.yMax - max.y, bottom = min.y - r.yMin - 7; // the card's shadow is no fill

@@ -8,9 +8,10 @@ using UnityEngine.UI;
 namespace CodingGame.Defense
 {
     // The next-wave panel's view (UI/Modules/WaveUI.prefab): the tab and its label over up to three enemy cards (picture and
-    // count), the pause and speed buttons, and the wave call (the wave's name large over the map on a band that opens and
-    // closes). It shows what it is given and raises the buttons' clicks; layout, colours, fonts and sprites are the prefab's.
-    // Moving below the goal bar, and the call's slide, scale and fade, are offsets from where the prefab puts them.
+    // count), the row of pause, speed and 웨이브 재시작, and the wave call (the wave's name large over the map on a band that
+    // opens and closes). It shows what it is given and raises the buttons' clicks; layout, colours, fonts and sprites are the
+    // prefab's. Moving below the goal bar, the row closing up without 웨이브 재시작, and the call's slide, scale and fade, are
+    // offsets from where the prefab puts them.
     public sealed class WaveView : MonoBehaviour
     {
         [SerializeField, Tooltip("Tab, label and cards: they move as one below the goal bar")] RectTransform[] nextWave = Array.Empty<RectTransform>();
@@ -18,9 +19,14 @@ namespace CodingGame.Defense
         [SerializeField] TMP_Text label;
         [SerializeField] GameObject[] cards = Array.Empty<GameObject>();
         [SerializeField] TMP_Text[] counts = Array.Empty<TMP_Text>();
-        [SerializeField, Tooltip("Pause and speed: shown while a wave is fought")] RectTransform combat;
+        [SerializeField, Tooltip("The row of pause, speed and 웨이브 재시작: shown while a wave is fought")] RectTransform combat;
         [SerializeField] Button pause, speed;
-        [SerializeField, Tooltip("웨이브 재시작, bottom right: shown while a wave is fought and can be started over")] Button restart;
+        // 웨이브 재시작 in the row, right of speed (2026-12-04, '우측 하단에 있는 버튼을 위로 올려줘': it was alone at the bottom
+        // right; again on 2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘', after main had put it back there; back in
+        // the row on 2026-12-05, '웨이브 재시작 그냥 1줄로 쭉 해줘 예전처럼', after a day on its own line under it). The
+        // row keeps its right end, 24 in from the screen's right edge as the left column is from the left, and is as wide as its
+        // buttons: without 웨이브 재시작 it narrows by its slot, pause and speed moving over to the right end, so no hole is left.
+        [SerializeField, Tooltip("웨이브 재시작, the row's last button: shown while a wave is fought and can be started over")] Button restart;
         [SerializeField] TMP_Text pauseLabel, speedLabel;
         [SerializeField] TextMeshProUGUI call;
         [SerializeField] Image band;
@@ -39,6 +45,7 @@ namespace CodingGame.Defense
         RawImage[] pictures; DefenseHoverInfo[] hovers;
         RectTransform[] combatParts = Array.Empty<RectTransform>();
         Vector2[] nextWaveAt; Vector2 combatAt, callAt; Vector3 callScale, bandScale;
+        float combatWidth, restartSlot; // the row as the prefab has it (웨이브 재시작 in), and what it narrows by without it
         float calledAt = -100;
         bool ready;
         void Awake() => Ready();
@@ -48,7 +55,14 @@ namespace CodingGame.Defense
             ready = true;
             nextWave = nextWave.Where(r => r).ToArray();
             nextWaveAt = nextWave.Select(r => r.anchoredPosition).ToArray();
-            if (combat) { combatParts = new[] { combat }; combatAt = combat.anchoredPosition; }
+            if (combat) { combatParts = new[] { combat }; combatAt = combat.anchoredPosition; combatWidth = combat.sizeDelta.x; }
+            // 웨이브 재시작's slot: from the right end of the button before it to the row's right end (its width and the gap).
+            if (combat && restart && restart.transform.parent == combat)
+            {
+                float rest = 0;
+                foreach (RectTransform part in combat) if (part != restart.transform) rest = Mathf.Max(rest, part.anchorMax.x * combatWidth + part.offsetMax.x);
+                restartSlot = combatWidth - rest;
+            }
             pictures = cards.Select(c => c ? c.GetComponentInChildren<RawImage>(true) : null).ToArray();
             hovers = cards.Select(c => c ? c.GetComponent<DefenseHoverInfo>() : null).ToArray();
             if (pause) pause.onClick.AddListener(() => PauseClicked?.Invoke());
@@ -59,6 +73,7 @@ namespace CodingGame.Defense
                 if (button) foreach (var image in button.GetComponentsInChildren<Image>(true)) if (image != button.targetGraphic) UI.ButtonTintFollower.Follow(image, button);
             if (call) { callAt = call.rectTransform.anchoredPosition; callScale = call.rectTransform.localScale; }
             if (band) bandScale = band.rectTransform.localScale;
+            FitCombat();
         }
 
         // The panel's title over the first `shown` cards (none: the tab and label go too).
@@ -87,9 +102,22 @@ namespace CodingGame.Defense
             if (speed) speed.interactable = speedOn;
             if (pauseLabel) pauseLabel.text = pauseText;
         }
-        public void ShowRestart(bool shown) { Ready(); if (restart) restart.gameObject.SetActive(shown); }
+        public void ShowRestart(bool shown)
+        {
+            Ready();
+            if (!restart || restart.gameObject.activeSelf == shown) return;
+            restart.gameObject.SetActive(shown);
+            FitCombat();
+            LayoutChanged?.Invoke(); // the row narrows or widens: the goal bar's room changes
+        }
+        // The row's width by whether 웨이브 재시작 shows; its pivot at the right end keeps that end where it is.
+        void FitCombat()
+        {
+            if (!combat || restartSlot <= 0) return;
+            combat.sizeDelta = new Vector2(combatWidth - (restart.gameObject.activeSelf ? 0 : restartSlot), combat.sizeDelta.y);
+        }
         public void ShowSpeed(string text) { if (speedLabel) speedLabel.text = text; }
-        // Down from where the prefab puts them, in canvas units: the next-wave group and the pause/speed buttons.
+        // Down from where the prefab puts them, in canvas units: the next-wave group and the row of pause, speed and 웨이브 재시작.
         public void Lower(float nextWaveDrop, float combatDrop)
         {
             Ready();

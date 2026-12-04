@@ -264,8 +264,8 @@ namespace CodingGame.BlockCoding
 
         // Enter keeps the line's indent (one more after a colon), Tab puts four spaces (or steps over the closer after the caret),
         // both take the completion when it is up; Ctrl+Space opens it. A typed bracket or quote brings its closer, and typing that
-        // closer steps over it (CodeTyping). The field hands every character here, a paste's too (Ctrl+V, one by one), so a command
-        // is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
+        // closer steps over it (CodeTyping). The field hands every character here, a paste's too (Ctrl+V, one by one; once a press,
+        // PasteOnceInputField), so a command is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
         char ValidatePython(string text, int index, char c)
         {
             // The header keeps its punctuation and lets the parser report errors in its name.

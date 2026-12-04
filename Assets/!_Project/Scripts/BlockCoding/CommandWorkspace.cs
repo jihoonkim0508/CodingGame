@@ -105,10 +105,13 @@ namespace CodingGame.BlockCoding
             click.onClick.AddListener(RevealTarget);
             arrow = new GameObject("Arrow", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
             arrow.SetParent(note, false);
-            arrow.anchorMin = arrow.anchorMax = new Vector2(0, .5f); arrow.sizeDelta = new Vector2(28, 28); arrow.anchoredPosition = new Vector2(26, 0);
+            // The arrow and the words on the pill's light face, not its rect: the shadow under the face put them 1.7 low (2026-12-05,
+            // '상하 간격은 맞도록 전부 수정해').
+            var face = UITheme.FaceInsets(noteImage);
+            arrow.anchorMin = arrow.anchorMax = new Vector2(0, .5f); arrow.sizeDelta = new Vector2(28, 28); arrow.anchoredPosition = new Vector2(26, (face.y - face.x) / 2);
             var image = arrow.GetComponent<Image>(); image.sprite = Resources.Load<Sprite>("UI/ui_arrow"); image.preserveAspect = true; image.raycastTarget = false;
             var text = Label(note, "동떨어진 블록이 있어요", 19, UITheme.Ink);
-            text.rectTransform.offsetMin = new Vector2(40, 0);
+            text.rectTransform.offsetMin = new Vector2(40, face.y); text.rectTransform.offsetMax = new Vector2(0, -face.x);
             note.gameObject.SetActive(false);
         }
         static TextMeshProUGUI Label(RectTransform parent, string text, float size, Color color)

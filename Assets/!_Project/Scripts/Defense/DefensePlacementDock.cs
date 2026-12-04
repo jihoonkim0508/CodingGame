@@ -85,16 +85,16 @@ namespace CodingGame.Defense
                 headerText = placed.text;
                 placed.ForceMeshUpdate();
                 var info = placed.textInfo;
-                float xMin = float.MaxValue, xMax = float.MinValue, yMin = float.MaxValue, yMax = float.MinValue;
+                float xMin = float.MaxValue, xMax = float.MinValue;
                 for (int i = 0; i < info.characterCount; i++)
                 {
                     var c = info.characterInfo[i];
                     if (!c.isVisible) continue;
                     xMin = Mathf.Min(xMin, c.bottomLeft.x); xMax = Mathf.Max(xMax, c.topRight.x);
-                    yMin = Mathf.Min(yMin, c.bottomLeft.y); yMax = Mathf.Max(yMax, c.topRight.y);
                 }
-                if (xMin > xMax) xMin = xMax = yMin = yMax = 0;
-                textLeft = xMin; textWidth = xMax - xMin; textMiddle = (yMin + yMax) / 2;
+                // Up and down by the letters' top and baseline (2026-12-05, '상하 간격은 맞도록 전부 수정해'; was their glyph boxes).
+                if (xMin > xMax || !CodingGame.UI.LabelCentre.Letters(placed, out float top, out float bottom)) xMin = xMax = top = bottom = 0;
+                textLeft = xMin; textWidth = xMax - xMin; textMiddle = (top + bottom) / 2;
                 headerWidth = textWidth + ArrowFace + ArrowGap + 2 * HeaderInset; // the group with the arrow, 24 to spare a side
             }
             float room = arrow && arrow.gameObject.activeSelf ? ArrowFace + ArrowGap : 0, left = -(room + textWidth) / 2;

@@ -19,7 +19,7 @@ static class GuideSpeechCheck
         said = GuideSpeech.Speakable("가운데 기호 칸을 눌러\n<b><=</b>(작거나 같다)로 바꿔 줘!");
         Assert(said == "가운데 기호 칸을 눌러 작거나 같다로 바꿔 줘!", "a symbol with its reading in brackets is read once: " + said);
         Assert(GuideSpeech.Speakable("기호를 <b>!=</b>(같지 않다)로, <b>></b>(크다)로") == "기호를 같지 않다로, 크다로", "!= and > with their readings");
-        Assert(GuideSpeech.Speakable("'1x' 버튼, enemy_distance") == "원 엑스 버튼, 에너미 디스턴스", "speed button and a long name");
+        Assert(GuideSpeech.Speakable("'x1' 버튼, enemy_distance") == "엑스 원 버튼, 에너미 디스턴스", "speed button (x1 since 2026-12-05) and a long name");
         Assert(GuideSpeech.Speakable("코어 체력이 <b>12 → 11</b>로") == "코어 체력이 12, 11로", "arrow read as a pause");
         Console.WriteLine($"Guide speech checks passed: {checks}");
     }

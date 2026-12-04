@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CodingGame.Defense
 {
-    // The battle's HUD as DefenseBattle reaches it: what it calls (ConfirmStart, CloseConfirm, ConfirmOpen, ShowCombatText,
+    // The battle's HUD as DefenseBattle reaches it: what it calls (ConfirmStart, Confirm, CloseConfirm, ConfirmOpen, ShowCombatText,
     // ShowPlacementError, ToggleMenu, MenuOpen, SetVisible) handed to the UI modules, and the tag over each robot's head (a
     // world object). Everything on screen is a module's (UI/Modules, each with its controller): the top bar HeaderUI, the goal
     // bar TargetUI, the next-wave panel WaveUI, the deck DeckUI, the result ResultUI and 디버's corner GuideUI, the start check
@@ -77,6 +77,9 @@ namespace CodingGame.Defense
         [SerializeField] ConfirmController confirm;
         public bool ConfirmOpen => confirm && confirm.IsOpen;
         public void ConfirmStart(System.Collections.Generic.IEnumerable<string> problems, Action start) { if (confirm) confirm.Ask(problems, start); else start?.Invoke(); }
+        // The same card with other words (웨이브 재시작's check, 2026-12-05): cancel runs when it closes without yes.
+        public void Confirm(string title, System.Collections.Generic.IEnumerable<string> lines, string question, string yes, string no, Action confirmed, Action cancel)
+        { if (confirm) confirm.Ask(title, lines, question, yes, no, confirmed, cancel); else confirmed?.Invoke(); }
         public void CloseConfirm() { if (confirm) confirm.Close(); }
     }
 }
