@@ -111,9 +111,10 @@ namespace CodingGame.Defense
             view.ShowActionState(sim.UpgradeError(selected.Id) == null, sim.RecallUnlocked,
                 !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인");
         }
-        // The menu's robot shows a yellow outline (DefenseActorView.ShowSelected; 2026-12-03, the user: "로봇 선택했을 때 로봇 지금
-        // 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"; steady since 12-04, "너무 반짝여 테두리만 노랗게 해서
-        // 알려줘"), one robot at a time, on and off in the frame the menu shows
+        // The menu's robot shows a twinkling pale gold outline (DefenseActorView.ShowSelected; 2026-12-03, the user: "로봇 선택했을
+        // 때 로봇 지금 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"; steady yellow earlier on 12-04, "너무
+        // 반짝여 테두리만 노랗게 해서 알려줘"; paler and twinkling since, "외각선 부분만 반짝이게 해줘 너무 노래보여"), one robot at
+        // a time, on and off in the frame the menu shows
         // and hides: another robot clicked, the ground clicked, 이동 (back on where it lands), 회수, 개발, a wave starting.
         DefenseActorView glowing;
         void Glow(DefenseActorView robot)
