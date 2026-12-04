@@ -16,6 +16,9 @@ namespace CodingGame.Defense
     // canvas, so the prefab gives it a raycaster.
     // Always stretched (2026-12-04, '목표의 크기가 1번째 그림 처럼 바뀔떄가 있는데 2번째로 고정시켜줘'): the prefab's maxWidth is
     // 0, so every goal, a short one too, gets the header bar's width; one that fits on one line keeps the prefab's height.
+    // Compact again (2026-12-05, '목표는 다음웨이브랑 우측버튼이랑 겹치지 않으면 작은 상태로 있어야해', replacing the above): maxWidth 0
+    // caps at the width given (TargetController: the room between the next-wave panel and the pause/speed buttons), so a
+    // goal that fits on one line there is as wide as its line, centred, and a longer one wraps at that width.
     public sealed class TargetView : MonoBehaviour
     {
         [SerializeField] RectTransform bar;
@@ -23,7 +26,7 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("The fold arrow at the bar's right end: points left while open, right while folded")] RectTransform foldArrow;
         [SerializeField, Tooltip("Words in front of the goal")] string prefix = "목표 · ";
         [SerializeField, Tooltip("Narrowest the bar gets")] float minWidth = 360;
-        [SerializeField, Tooltip("Widest the bar gets for a goal on one line; a longer goal stretches the bar and wraps. 0: every goal stretches (the prefab's, 2026-12-04)")] float maxWidth = 0;
+        [SerializeField, Tooltip("Widest the bar gets for a goal on one line; a longer goal stretches the bar and wraps. 0: no cap but the width given (the prefab's; 2026-12-05)")] float maxWidth = 0;
         [SerializeField, Tooltip("Most lines a stretched goal wraps onto (past them its text shrinks to its auto size's minimum)")] int maxLines = 4;
         [SerializeField, Tooltip("Room left at each side of the screen when there is no width to stretch to")] float sideMargin = 24;
         [SerializeField, Tooltip("Room added beside the line and its insets")] float padding = 32;
@@ -116,13 +119,16 @@ namespace CodingGame.Defense
             bar.sizeDelta = new Vector2(screen, size.y);
             var wrapping = line.textWrappingMode; line.textWrappingMode = TextWrappingModes.NoWrap;
             line.ForceMeshUpdate();
-            float width = line.renderedWidth + sides + padding;
+            // Room for the arrow left of the line's right inset (32), both sides, as the line is centred: folded to the arrow's
+            // middle, open past its left edge and a gap (now the bar is as wide as its line, the arrow sat over its last letter;
+            // the margin keeps a wrapped line clear of it too).
+            float arrowRoom = !foldArrow ? 0 : 2 * Mathf.Max(0, -foldArrow.anchoredPosition.x - 32 + (Folded ? 0 : foldArrow.rect.width * .5f + 6));
+            line.margin = new Vector4(arrowRoom * .5f, 0, arrowRoom * .5f, 0);
+            float width = line.renderedWidth + sides + padding + arrowRoom;
             line.textWrappingMode = wrapping;
-            Stretched = !Folded && width > Mathf.Min(maxWidth, screen);
+            Stretched = !Folded && width > (maxWidth > 0 ? Mathf.Min(maxWidth, wide) : wide);
             float height = size.y;
-            // Folded, room for the arrow left of the line's right inset (32), both sides, as the line is centred.
-            float arrowRoom = foldArrow ? 2 * Mathf.Max(0, -foldArrow.anchoredPosition.x - 32) : 0;
-            if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width + arrowRoom : Mathf.Max(width, minWidth), size.y);
+            if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width : Mathf.Min(Mathf.Max(width, minWidth), wide), size.y);
             else
             {
                 // At the stretched width with room for every line, then as tall as its lines (one line keeps the prefab's height).

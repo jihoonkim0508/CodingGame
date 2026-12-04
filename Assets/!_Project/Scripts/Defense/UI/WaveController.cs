@@ -33,6 +33,7 @@ namespace CodingGame.Defense
             view.PauseClicked += () => { if (battle) battle.TogglePause(); };
             view.SpeedClicked += () => { if (battle) battle.ToggleSpeed(); };
             view.RestartClicked += () => { if (battle) battle.RetryWave(); };
+            if (goal) goal.KeepClearOf(view);
         }
 
         void LateUpdate()
@@ -48,8 +49,8 @@ namespace CodingGame.Defense
             if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed(speed + "x"); }
             RefreshCards(sim, fighting);
             bool clear = goal && goal.isActiveAndEnabled;
-            // Both stay up under the header (the user, 2026-12-01) unless the goal bar reaches over them: while it shows, always
-            // (it is as wide as the header since 2026-12-04, '2번째로 고정시켜줘').
+            // Both stay up under the header (the user, 2026-12-01) unless the goal bar reaches over them: since 2026-12-05 it keeps
+            // to the room between them (TargetController.KeepClearOf), so only a screen too narrow for any room pushes them down.
             float combatDrop = clear ? goal.Drop(view.Combat, view.CombatDrop, true) : 0;
             view.Lower(clear ? goal.Drop(view.NextWave, view.NextWaveDrop, true) : 0, BelowBoss(view.Combat, view.CombatDrop, combatDrop));
         }
