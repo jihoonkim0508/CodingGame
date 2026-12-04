@@ -16,15 +16,15 @@ namespace CodingGame.Defense
             => EditorCombatEvent?.Invoke(origin, sim, evt);
         public bool EditorBossEntered => bossEntranceStarted;
         // The boss's entrance again where it stands (the build-up, its drop, slam and roar, the camera's shot and its way back,
-        // the battle held, on the same beats as in play: BeginBossEntrance), with a given warning draft: for photographing drafts.
-        public void EditorReplayBossEntrance(int style)
+        // the battle held, on the same beats as in play: BeginBossEntrance), with its warning: for photographing it.
+        public void EditorReplayBossEntrance()
         {
             var boss = Simulation.Enemies.FirstOrDefault(e => e.Boss && e.Active && enemyViews.ContainsKey(e.Id));
             var aura = boss != null ? enemyViews[boss.Id].GetComponent<DefenseBossAura>() : null;
             if (!aura) return;
             BeginBossEntrance(aura, DefenseViews.World(boss.Position));
             aura.Replay();
-            BossWarning.Play(style);
+            BossWarning.Play();
         }
         public void EditorStartSession(int testStage, int wave, bool previousStageRewards, DefenseTestOptions options,
             DefenseCampaignDefinition overrideCampaign = null)

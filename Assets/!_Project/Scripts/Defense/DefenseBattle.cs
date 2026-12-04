@@ -928,7 +928,7 @@ namespace CodingGame.Defense
                         {
                             BeginBossEntrance(aura, DefenseViews.World(enemy.Position));
                             Tell("보스 출현! · 작은 오류 코드를 모두 막아 낸 뒤 강력한 오류 코드가 등장했습니다.");
-                            BossWarning.Play(DefenseBossWarning.Style);
+                            BossWarning.Play();
                         }
                     }
                     enemyViews.Add(enemy.Id, view);
