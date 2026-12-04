@@ -8,8 +8,8 @@ namespace CodingGame.Defense
     public sealed partial class DefenseBattle
     {
         Pose workshopView; bool workshopViewKnown;
-        // Stage 1 plays on a short road, Stage 4 on its server room map and Stages 2·3 on the workshop (play feedback: the workshop was too big for the
-        // first lessons). Only one map is active, so routes, tiles and props (DefenseRoute.Map) come from it; the camera and the
+        // Stage 1 plays on a short road, Stage 3 on its factory (the workshop's cells and road), Stage 4 on its server room map and
+        // Stage 2 on the workshop (play feedback: the workshop was too big for the first lessons). Only one map is active, so routes, tiles and props (DefenseRoute.Map) come from it; the camera and the
         // core's glitch follow.
         // The core model of the map in use (the core bar stands over it) and the camera that shows it.
         public Transform CoreModel { get; private set; }
@@ -35,7 +35,7 @@ namespace CodingGame.Defense
             if (!stageOneMap || !workshopMap || !stageOneView) return;
             if (!workshopViewKnown) { workshopView = new Pose(battleCamera.transform.position, battleCamera.transform.rotation); workshopViewKnown = true; }
             var map = MapFor(selectedStage);
-            foreach (var each in new[] { stageOneMap, workshopMap, stageFourMap }) if (each) each.gameObject.SetActive(each == map);
+            foreach (var each in new[] { stageOneMap, workshopMap, stageThreeMap, stageFourMap }) if (each) each.gameObject.SetActive(each == map);
             var spot = map == stageOneMap ? stageOneView : map == stageFourMap ? stageFourView : null;
             var view = spot ? new Pose(spot.position, spot.rotation) : workshopView;
             // Stage 2 starts two wheel notches in and nudged as the user framed its first wave (2026-12-05, '1웨이브 디폴트
@@ -59,9 +59,10 @@ namespace CodingGame.Defense
             var t = box.transform; // off the transform: a box just switched on with its map may not have its physics bounds yet
             return new Bounds(t.TransformPoint(box.center), Vector3.Scale(box.size, t.lossyScale));
         }
-        // Stage 1 on its ㄷ road, Stage 4 on the server room map (when built), the rest on the workshop.
+        // Stage 1 on its ㄷ road, Stage 3 on the factory and Stage 4 on the server room map (when built), the rest on the workshop.
         CodingGame.Art.MapPainter.ModularMapRoot MapFor(int selectedStage) =>
-            selectedStage == 1 ? stageOneMap : selectedStage == 4 && stageFourMap && stageFourView ? stageFourMap : workshopMap;
+            selectedStage == 1 ? stageOneMap : selectedStage == 3 && stageThreeMap ? stageThreeMap
+            : selectedStage == 4 && stageFourMap && stageFourView ? stageFourMap : workshopMap;
         // 163: the floor and road tiles (about 250 renderers) drawn as a few combined meshes once they stop moving. Not marked
         // static in the scene, since the map's build animation raises and scales each tile when the map first shows.
         System.Collections.IEnumerator CombineTiles(CodingGame.Art.MapPainter.ModularMapRoot map)
@@ -71,10 +72,10 @@ namespace CodingGame.Defense
             while (build && build.IsAnimating) yield return null;
             foreach (var group in new[] { map.floorGroup, map.roadGroup })
                 if (group && !group.GetComponentsInChildren<MeshRenderer>(true).Any(r => r.isPartOfStaticBatch)) StaticBatchingUtility.Combine(group.gameObject);
-            // Stage 4's server props (racks, queue, firewall, screen, disks, switches) likewise; the gate and the core keep moving.
-            if (map == stageFourMap)
+            // Stage 3's factory props and Stage 4's server props likewise; the gate and the core keep moving.
+            if (map == stageThreeMap || map == stageFourMap)
             {
-                var parts = map.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.isPartOfStaticBatch && r.transform.parent.name.StartsWith("Server_"))
+                var parts = map.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.isPartOfStaticBatch && r.transform.parent.name.StartsWith(map == stageFourMap ? "Server_" : "Factory_"))
                     .Select(r => r.gameObject).ToArray();
                 if (parts.Length > 0) StaticBatchingUtility.Combine(parts, map.gameObject);
             }
