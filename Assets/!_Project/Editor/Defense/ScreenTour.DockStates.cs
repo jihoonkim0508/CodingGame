@@ -44,7 +44,7 @@ namespace CodingGame.Defense.Editor
             battle.RequestStartBattle();
             yield return DockShot("02 로봇 없이 전투 시작 누름");
             Object.FindFirstObjectByType<DefensePlayerHUD>().CloseConfirm(); // its warning (robots left) answered 취소
-            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.GrantRobot(RobotRole.Melee, 1);
+            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.AddRobots(RobotRole.Melee, 1);
             battle.ChooseRobot(melee);
             yield return DockShot("03 배치 중");
             Cancel();
@@ -58,11 +58,11 @@ namespace CodingGame.Defense.Editor
             yield return DockShot("07 이동 취소");
             for (int guard = 0; sim.Robots.Count < sim.Setup.RobotLimit && guard < 12; guard++)
             {
-                if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.GrantRobot(RobotRole.Melee, 1);
+                if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.AddRobots(RobotRole.Melee, 1);
                 spot = Spots()[0];
                 battle.ChooseRobot(melee); battle.PlaceRobot(melee, new Vector3(spot.X, 0, spot.Y));
             }
-            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.GrantRobot(RobotRole.Melee, 1);
+            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.AddRobots(RobotRole.Melee, 1);
             battle.SelectRobot(0); battle.ChooseRobot(melee);
             yield return DockShot("08 설치 한도에서 로봇 고름");
             // The wheel's furthest view (DefenseSelectionCamera.MaxDistance), the whole frame.

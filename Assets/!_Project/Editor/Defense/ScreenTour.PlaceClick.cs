@@ -38,7 +38,7 @@ namespace CodingGame.Defense.Editor
             int melee = Enumerable.Range(0, Rules.RoleCount).First(i => battle.DefinitionRole(i) == RobotRole.Melee);
             var stats = battle.RobotDefinition(melee).stats;
             string name = battle.RobotDefinition(melee).displayName;
-            sim.GrantRobot(RobotRole.Melee, 3);
+            sim.AddRobots(RobotRole.Melee, 3);
             bool ok = true;
             void Check(string what, bool pass, string detail) { ok &= pass; Debug.Log($"[PlaceClick] {what}: {detail} {(pass ? "OK" : "FAIL")}"); }
             var status = typeof(DefenseBattle).GetProperty("StatusMessage");

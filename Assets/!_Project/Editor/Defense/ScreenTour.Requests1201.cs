@@ -31,7 +31,7 @@ namespace CodingGame.Defense.Editor
             var battle = DevTest.Battle; var sim = battle.Simulation; var road = sim.Setup.Routes[0];
             int melee = Enumerable.Range(0, Rules.RoleCount).First(i => battle.DefinitionRole(i) == RobotRole.Melee);
             var stats = battle.RobotDefinition(melee).stats;
-            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.GrantRobot(RobotRole.Melee, 1);
+            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.AddRobots(RobotRole.Melee, 1);
             var spots = (from along in new[] { .3f, .55f, .8f, .42f, .65f } from side in Enumerable.Range(8, 16) from sign in new[] { -1, 1 }
                          select Beside(road, along, side * .25f * sign)).Where(s => sim.PlacementError(stats, s) == null).ToArray();
             var first = new Vector3(spots[0].X, 0, spots[0].Y);
@@ -64,7 +64,7 @@ namespace CodingGame.Defense.Editor
             yield return Seconds(.4);
 
             // The warrior's hologram under the cursor at a free spot away from the first one, close up; then placed there.
-            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.GrantRobot(RobotRole.Melee, 1);
+            if (sim.RobotAvailable(RobotRole.Melee) < 1) sim.AddRobots(RobotRole.Melee, 1);
             var spot = spots.First(s => System.Numerics.Vector2.Distance(s, spots[0]) > 4 && sim.PlacementError(stats, s) == null);
             var world = new Vector3(spot.X, 0, spot.Y);
             yield return Frame(world + Vector3.up * 1.2f, .42f);

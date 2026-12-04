@@ -664,7 +664,7 @@ namespace CodingGame.Defense
             {
                 int index = Enum.TryParse(r.role, out RobotRole role) ? Array.FindIndex(robots, d => d.stats.role == role) : -1;
                 if (index < 0) { problems.Add("없는 로봇 " + r.role); continue; }
-                if (sim.RobotAvailable(role) < 1) sim.GrantRobot(role, 1);
+                if (sim.RobotAvailable(role) < 1) sim.AddRobots(role, 1);
                 var bot = sim.Place(robots[index].stats, index, new Point(r.x, r.y), out var error);
                 if (bot == null) { problems.Add($"{r.role} ({r.x}, {r.y}): {error}"); continue; }
                 // ponytail: the level is set, not bought, so recalling it refunds nothing (UpgradeCostPaid 0); fine for a dev jump.
@@ -816,7 +816,7 @@ namespace CodingGame.Defense
         {
             if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
             int count = 0;
-            foreach (var kind in DefenseProgression.ItemKinds) if (Simulation.Available(kind) == 0) { Simulation.GrantBlock(kind, 1); count++; }
+            foreach (var kind in DefenseProgression.ItemKinds) if (Simulation.Available(kind) == 0) { Simulation.AddBlocks(kind, 1); count++; }
             RefreshHUD();
             return Notice(count == 0 ? "블록이 모두 해금되어 있습니다." : $"블록 {count}종 해금");
         }
@@ -828,7 +828,7 @@ namespace CodingGame.Defense
             var role = robots[index].stats.role;
             Simulation.RobotInventory.TryGetValue(role, out int have);
             if (have >= DeveloperRobotMax) return Notice($"{robots[index].displayName}: 최대 {DeveloperRobotMax}대");
-            Simulation.GrantRobot(role, 1); RefreshHUD();
+            Simulation.AddRobots(role, 1); RefreshHUD();
             return Notice($"{robots[index].displayName} 지급 · 보유 {have + 1}대");
         }
         public void ToggleSpeed()

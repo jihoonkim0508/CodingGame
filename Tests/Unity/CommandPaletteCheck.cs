@@ -13,8 +13,8 @@ internal class CommandScript : IRunCommand
         if (!Application.isPlaying) throw new InvalidOperationException("Enter Play Mode first.");
         var battle = UnityEngine.Object.FindFirstObjectByType<DefenseBattle>();
         battle.EditorStartSession(2, 1, false, new CodingGame.Defense.DefenseTestOptions { tutorial = false, tutorialInput = false, inventoryLimit = false, unlockAll = true }); // sandbox: Stage 1 locks robots and placement for teaching
-        battle.Simulation.GrantBlock(BlockKind.For, 3);
-        battle.Simulation.GrantBlock(BlockKind.Number, 3);
+        battle.Simulation.AddBlocks(BlockKind.For, 3);
+        battle.Simulation.AddBlocks(BlockKind.Number, 3);
         Require(battle.PlaceRobot(4, new Vector3(-9, 0, 2)), "Place shooter");
         battle.SelectRobot(battle.SelectedId);
         battle.DevelopSelected();

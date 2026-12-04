@@ -74,7 +74,7 @@ namespace CodingGame.Defense.Editor
 
             // 3. A plain right click while placing a robot cancels it and turns nothing.
             int melee = Enumerable.Range(0, Rules.RoleCount).First(i => battle.DefinitionRole(i) == RobotRole.Melee);
-            if (battle.Simulation.RobotAvailable(RobotRole.Melee) < 1) battle.Simulation.GrantRobot(RobotRole.Melee, 1);
+            if (battle.Simulation.RobotAvailable(RobotRole.Melee) < 1) battle.Simulation.AddRobots(RobotRole.Melee, 1);
             battle.ChooseRobot(melee);
             yield return Seconds(.3);
             var placingProp = typeof(DefenseBattle).GetProperty("Placing", BindingFlags.NonPublic | BindingFlags.Instance);
