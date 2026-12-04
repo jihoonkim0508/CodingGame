@@ -233,7 +233,7 @@ namespace CodingGame.Defense
             Emit(sparks, chest, Violet, .2f, 30);
             Kick(.95f); roarPulse = 1; bloomKick = Mathf.Max(bloomKick, 1.2f);
         }
-        static readonly Color Error = new Color(1, .3f, .45f), Cyan = new Color(.35f, .9f, 1), Gold = new Color(1, .82f, .3f), Mint = new Color(.3f, 1, .7f), Ember = new Color(1, .55f, .2f);
+        static readonly Color Taunt = new Color(1, .22f, .15f), Error = new Color(1, .3f, .45f), Cyan = new Color(.35f, .9f, 1), Gold = new Color(1, .82f, .3f), Mint = new Color(.3f, 1, .7f), Ember = new Color(1, .55f, .2f);
         static Color Accent(EnemyType type) => type == EnemyType.Healer ? Mint : type == EnemyType.Shielder ? Cyan : type == EnemyType.Tank ? Ember :
             type == EnemyType.Fast ? new Color(.6f, .95f, 1) : type == EnemyType.Stack ? new Color(.8f, .6f, 1) : type == EnemyType.Queue ? Ember : Error;
 
@@ -265,7 +265,7 @@ namespace CodingGame.Defense
                         break;
                     }
                     if (has && e.chain) { Emit(sparks, at, color, .2f, 8); Emit(ring, DefenseViews.World(evt.Position, .08f), color, 2.2f); break; }
-                    Emit(flash, at, color, 2.2f); Emit(flash, at, Color.white, .9f);
+                    // The burst itself is DefenseHitVisuals' EnemyDeath (2026-12-04); here its colour: a ring, sparks and shards.
                     Emit(ring, DefenseViews.World(evt.Position, .08f), color, 3.4f);
                     Emit(sparks, at, color, .24f, 14); Emit(shards, at, color, .22f, 8);
                     if (has && e.type == EnemyType.Tank) { Emit(smoke, at, new Color(.5f, .4f, .35f, .6f), 1.1f, 5); Kick(.12f); }
@@ -281,6 +281,9 @@ namespace CodingGame.Defense
                     Emit(flash, at, Error, 3.2f); Emit(ring, DefenseViews.World(evt.Position, .08f), Error, 5);
                     Emit(sparks, at, Error, .25f, 18);
                     Kick(.45f);
+                    break;
+                case "stun": // the tank's block(): a red shout rolling out over the floor to its range (the taunt)
+                    Emit(ring, DefenseViews.World(evt.Position, .06f), Taunt, evt.Radius * 2);
                     break;
                 case "shield-break":
                     Emit(sparks, at + Vector3.up * .3f, Cyan, .22f, 16); Emit(ring, DefenseViews.World(evt.Position, .1f), Cyan, 2.6f); Kick(.1f);

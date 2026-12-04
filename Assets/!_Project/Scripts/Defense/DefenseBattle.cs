@@ -178,6 +178,19 @@ namespace CodingGame.Defense
         bool bossEntranceStarted, bossCameraRestored;
         bool bossMusic; // the boss track plays while a boss is on the map
         readonly HashSet<int> liveIds = new HashSet<int>();
+        readonly List<DefenseActorView> falling = new List<DefenseActorView>();
+        bool Killed(int id) { foreach (var evt in Simulation.Events) if (evt.Kind == "killed" && evt.Target == id) return true; return false; }
+        // The robot whose block() holds this enemy stunned (the taunt), if any: a centipede or pile shows it on its front only, a
+        // tree legion on its root.
+        RobotState Taunter(EnemyState enemy)
+        {
+            if (enemy.Chain != null && enemy.Chain.Front != enemy || enemy.Node != null && enemy.Node.Parent != null) return null;
+            foreach (var effect in enemy.Effects) if (effect.StunUntil > Simulation.Time) return Simulation.FindRobot(effect.Source);
+            return null;
+        }
+        // Effects' time this frame: the battle's while it runs, still while paused, on after a wave (DefenseHitVisuals.Tick).
+        float EffectStep(float elapsed) => Simulation.Phase == BattlePhase.Paused ? 0 :
+            Simulation.Phase == BattlePhase.Running ? elapsed : UnityEngine.Time.deltaTime * BattleSpeed * fx.EffectScale;
         readonly List<int> goneIds = new List<int>();
         [SerializeField, HideInInspector] DefenseBossWarning bossWarning; // baked in the scene (Tools/Optimize/128 Bake Battle UI)
         DefenseBossWarning BossWarning => bossWarning ? bossWarning : bossWarning = new GameObject("BossWarning").AddComponent<DefenseBossWarning>();
@@ -488,7 +501,8 @@ namespace CodingGame.Defense
             tutorial?.UnregisterRuntimeTarget(TutorialKeys.SelectedRobot, null);
             foreach (var view in robotViews.Values) DefenseViews.Discard(view);
             foreach (var view in enemyViews.Values) ReleaseEnemyView(view);
-            robotViews.Clear(); enemyViews.Clear();
+            foreach (var view in falling) ReleaseEnemyView(view);
+            robotViews.Clear(); enemyViews.Clear(); falling.Clear();
             ClearDrops();
             projectileViews.Clear();
             hitEffects.Clear();
@@ -1107,8 +1121,7 @@ namespace CodingGame.Defense
             float elapsed = (float)(Simulation.Time - previous);
             SyncViews(elapsed);
             SyncTutorialTargets();
-            hitEffects.Tick(Simulation.Phase == BattlePhase.Paused ? 0 :
-                Simulation.Phase == BattlePhase.Running ? elapsed : UnityEngine.Time.deltaTime * BattleSpeed * fx.EffectScale);
+            hitEffects.Tick(EffectStep(elapsed));
             foreach (var evt in Simulation.Events)
             {
                 robotViews.TryGetValue(evt.Source, out var source);
@@ -1303,7 +1316,15 @@ namespace CodingGame.Defense
             foreach (var id in goneIds) { DefenseViews.Discard(robotViews[id]); robotViews.Remove(id); }
             liveIds.Clear(); foreach (var e in Simulation.Enemies) liveIds.Add(e.Id);
             goneIds.Clear(); foreach (var id in enemyViews.Keys) if (!liveIds.Contains(id)) goneIds.Add(id);
-            foreach (var id in goneIds) { enemyViews[id].Die(); ReleaseEnemyView(enemyViews[id]); enemyViews.Remove(id); }
+            foreach (var id in goneIds)
+            {
+                var gone = enemyViews[id]; gone.Die(); enemyViews.Remove(id);
+                // Killed (not leaked): a pooled single body tips over first (DefenseActorView.Falling), off the enemy views already.
+                if (Simulation.Options.hitEffects && gone.Falls && enemyPrefab.ContainsKey(gone) && Killed(id)) falling.Add(gone); else ReleaseEnemyView(gone);
+            }
+            float step = EffectStep(elapsed);
+            for (int i = falling.Count - 1; i >= 0; i--)
+                if (!falling[i] || !falling[i].Falling(step, battleCamera.transform.rotation)) { if (falling[i]) ReleaseEnemyView(falling[i]); falling.RemoveAt(i); }
             foreach (var bot in Simulation.Robots)
             {
                 // A robot placed straight into the simulation (dev tools, tests) has no view; skip it instead of throwing every frame.
@@ -1336,6 +1357,8 @@ namespace CodingGame.Defense
                     enemyViews.Add(enemy.Id, view);
                 }
                 view.SyncEnemy(enemy, Simulation.Time, DefenseViews.World(enemy.Position), battleCamera.transform.rotation);
+                var taunter = Taunter(enemy);
+                view.ShowTaunt(taunter != null ? DefenseViews.World(taunter.Position) : (Vector3?)null, Simulation.Time, battleCamera.transform.rotation, enemy.Chain == null && enemy.Node == null);
                 if (enemy.Boss && BossEntering) view.StandStill(); // it roars standing, not walking on the spot
                 if (view.FollowsRoute) { var road = WorldRoute(enemy.RouteIndex); view.FollowRoute(road.points, road.length - Simulation.RemainingPath(enemy)); }
                 view.TickVisual(elapsed); view.SetPace(pace);
