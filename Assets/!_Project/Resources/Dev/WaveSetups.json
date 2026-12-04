@@ -31,7 +31,7 @@
                     "x": 7.100000381469727,
                     "y": 1.5,
                     "level": 1,
-                    "code": "def practice():\n    slash()\n"
+                    "code": "def robot_2():\n    slash()\n"
                 }
             ]
         },
@@ -52,7 +52,7 @@
                     "x": 7.100000381469727,
                     "y": 1.5,
                     "level": 1,
-                    "code": "def practice():\n    slash()\n"
+                    "code": "def robot_2():\n    slash()\n"
                 }
             ]
         },
@@ -73,14 +73,14 @@
                     "x": 7.100000381469727,
                     "y": 1.5,
                     "level": 1,
-                    "code": "def practice():\n    slash()\n"
+                    "code": "def robot_2():\n    while True:\n        slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 10.100000381469727,
                     "y": 1.5,
                     "level": 1,
-                    "code": "def loop_practice():\n    while True:\n        slash()\n"
+                    "code": "def robot_3():\n    while True:\n        slash()\n"
                 }
             ]
         },
@@ -101,21 +101,21 @@
                     "x": 7.100000381469727,
                     "y": 1.5,
                     "level": 1,
-                    "code": "def practice():\n    slash()\n"
+                    "code": "def robot_2():\n    while True:\n        slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 10.100000381469727,
                     "y": 1.5,
                     "level": 1,
-                    "code": "def loop_practice():\n    while True:\n        slash()\n"
+                    "code": "def robot_3():\n    while True:\n        slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.1000003814697267,
                     "y": -4.5,
                     "level": 1,
-                    "code": "def loop_practice_2():\n    while True:\n        slash()\n"
+                    "code": "def robot_4():\n    while True:\n        slash()\n"
                 }
             ]
         },
@@ -129,14 +129,14 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": -6.0,
                     "y": 1.2999999523162842,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        slash()\n"
+                    "code": "def robot_2():\n    while True:\n        slash()\n"
                 }
             ]
         },
@@ -150,14 +150,14 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": -6.0,
                     "y": 1.2999999523162842,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        slash()\n"
+                    "code": "def robot_2():\n    while True:\n        slash()\n"
                 }
             ]
         },
@@ -171,14 +171,14 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": -6.0,
                     "y": 1.2999999523162842,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 }
             ]
         },
@@ -192,27 +192,27 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": -6.0,
                     "y": 1.2999999523162842,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 }
             ]
         },
         {
             "id": "2-5",
-            "coins": 295,
+            "coins": 300,
             "board": "",
             "robots": [
                 {
@@ -220,27 +220,27 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": -6.0,
                     "y": 1.2999999523162842,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 }
             ]
         },
         {
             "id": "2-6",
-            "coins": 340,
+            "coins": 350,
             "board": "",
             "robots": [
                 {
@@ -248,21 +248,21 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": -6.0,
                     "y": 1.2999999523162842,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Tank",
@@ -275,7 +275,7 @@
         },
         {
             "id": "2-7",
-            "coins": 390,
+            "coins": 405,
             "board": "",
             "robots": [
                 {
@@ -283,21 +283,21 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": -6.0,
                     "y": 1.2999999523162842,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Tank",
@@ -311,7 +311,7 @@
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 }
             ]
         },
@@ -325,35 +325,35 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": -5.30000114440918,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6999988555908203,
                     "y": -1.1000003814697266,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
@@ -374,42 +374,42 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": -5.30000114440918,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6999988555908203,
                     "y": -1.1000003814697266,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": -1.600000023841858,
                     "y": -2.3999998569488527,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -423,42 +423,42 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.type != Enemy.Tank:\n            continue\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.type != Enemy.Tank:\n            continue\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.type != Enemy.Tank:\n            continue\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.type != Enemy.Tank:\n            continue\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": -5.30000114440918,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.type != Enemy.Tank:\n            continue\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.type != Enemy.Tank:\n            continue\n        while not enemy.is_dead():\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6999988555908203,
                     "y": -1.1000003814697266,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": -1.600000023841858,
                     "y": -2.3999998569488527,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -472,42 +472,42 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.reflecting:\n                break\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_1():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.reflecting:\n                break\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.reflecting:\n                break\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.reflecting:\n                break\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": -5.30000114440918,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.reflecting:\n                break\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
+                    "code": "def robot_3():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            if enemy.reflecting:\n                break\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                break\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6999988555908203,
                     "y": -1.1000003814697266,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": -1.600000023841858,
                     "y": -2.3999998569488527,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -521,42 +521,42 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": -5.30000114440918,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6999988555908203,
                     "y": -1.1000003814697266,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": -1.600000023841858,
                     "y": -2.3999998569488527,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -570,42 +570,42 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": -5.30000114440918,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6999988555908203,
                     "y": -1.1000003814697266,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": -1.600000023841858,
                     "y": -2.3999998569488527,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -619,42 +619,42 @@
                     "x": -8.0,
                     "y": -1.2000000476837159,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": -5.30000114440918,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            if enemy.reflecting:\n                continue\n            if enemy.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(enemy)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6999988555908203,
                     "y": -1.1000003814697266,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": -1.600000023841858,
                     "y": -2.3999998569488527,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -668,42 +668,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -717,42 +717,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -766,42 +766,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -815,42 +815,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        block(enemy)\n"
                 }
             ]
         },
@@ -864,42 +864,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
+                    "code": "def robot_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
                 }
             ]
         },
@@ -913,42 +913,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
+                    "code": "def robot_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_3():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
                 }
             ]
         },
@@ -962,42 +962,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
+                    "code": "def robot_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        target = get_nearest_enemy()\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
+                    "code": "def robot_3():\n    while True:\n        target = get_nearest_enemy()\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
                 }
             ]
         },
@@ -1011,42 +1011,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
+                    "code": "def robot_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        target = get_nearest_enemy()\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
+                    "code": "def robot_3():\n    while True:\n        target = get_nearest_enemy()\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
                 }
             ]
         },
@@ -1060,42 +1060,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
+                    "code": "def robot_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        target = get_nearest_enemy()\n        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
+                    "code": "def robot_3():\n    while True:\n        target = get_nearest_enemy()\n        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
                 }
             ]
         },
@@ -1109,42 +1109,42 @@
                     "x": 8.0,
                     "y": 10.0,
                     "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                    "code": "def robot_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 7.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
+                    "code": "def robot_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 12.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_3():\n    while True:\n        target = get_nearest_enemy()\n        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
+                    "code": "def robot_3():\n    while True:\n        target = get_nearest_enemy()\n        while target.left or target.right:\n            if target.left:\n                target = target.left\n            else:\n                target = target.right\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
                 },
                 {
                     "role": "Melee",
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
                     "x": 3.700000286102295,
                     "y": 7.199999809265137,
                     "level": 1,
-                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
+                    "code": "def robot_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
                 }
             ]
         }
