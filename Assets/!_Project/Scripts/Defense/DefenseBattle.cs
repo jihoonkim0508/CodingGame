@@ -1424,7 +1424,9 @@ namespace CodingGame.Defense
         // of the WARNING band (DefenseSelectionCamera.FocusBoss, ShotParts, ShotFloor) and comes back at CameraBackAt; the effects and a rumble build up at the spawn (DefenseBattleFx.BossBuildUp) until the boss drops
         // in; its landing slams (rings, dust, a thud, the lens kicked) and its roar rolls out (a ring, a red pulse, the layered
         // roar, the lens kicked harder), on DefenseBossAura's beats. Where the shot holds the boss (low under the band, or at the
-        // middle) and where the title goes are DefenseBossWarning.Look's (2026-12-04); the beats are the same for every look.
+        // middle) and where the title goes are DefenseBossWarning.Look's (2026-12-04); the beats are the same for every look. The
+        // default 가운데 띠 lays the band across the screen's middle and shoots the boss big from low down, the band over its legs
+        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야').
         void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
         {
             aura.Entrance = true; aura.Viewer = battleCamera.transform;

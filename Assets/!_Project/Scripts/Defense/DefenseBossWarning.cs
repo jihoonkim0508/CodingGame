@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CodingGame.Defense
 {
     // Where the boss's entrance shot holds the boss and where its title goes (DefenseBossWarning.Look).
-    public enum BossEntranceLook { Current, TopBand, BottomBand, BigThenTop, SideTag }
+    public enum BossEntranceLook { Current, TopBand, BottomBand, BigThenTop, SideTag, CentreBand }
 
     // The boss's entrance warning (12차 120), shown over the map while the camera holds on the boss. Five drafts to choose
     // from; Style picks the one the game plays. The played draft is the BossWarningUI module (UI/Modules/BossWarningUI.prefab,
@@ -62,14 +62,21 @@ namespace CodingGame.Defense
         //   SideTag: no middle band; a stacked tag (BOSS, 보스 출현, the name the boss bar gives it) slides in at the left or
         //     right third, on the side away from the boss (DefenseSelectionCamera.FramedBoss), punched by the landing and
         //     shaken by the roar.
+        //   CentreBand (2026-12-04, after the pick: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야 4번째
+        //     사진처럼 각도를 바꿔줘', with the 마지막 웨이브 call as the picture of it): BottomBand's thin band with its middle on
+        //     the screen's middle (the call's band, WaveUI, stands 104 higher), and the low close shot (LowShot): the boss big, its
+        //     feet under the band, the band over its legs, its chest, arms and head over the band.
         // The hazard stripes, the fold before CameraBackAt and every beat stay as they were. ScreenTour.BossEntranceLooks films
         // each; Look is the one the game plays.
-        public static readonly string[] LookNames = { "현재", "위 띠", "아래 띠", "먼저 크게 후 위로", "옆 태그" };
-        public const BossEntranceLook RecommendedLook = BossEntranceLook.BottomBand;
-        // The user picked 시안2 아래 띠 (2026-12-04: '보스 출현은 하단에 경고 표시'): the WARNING band low, over the deck and
-        // under the boss. The tour's stage-2 shot films it.
+        public static readonly string[] LookNames = { "현재", "위 띠", "아래 띠", "먼저 크게 후 위로", "옆 태그", "가운데 띠" };
+        // The user picked 시안2 아래 띠 (2026-12-04: '보스 출현은 하단에 경고 표시'), then asked the same day for the band in the
+        // middle and the camera lower ('경고 표시 가운데로 오게해줘', '... 너무 하이앵글이야'): 가운데 띠. The tour's stage-2 shot
+        // films it.
+        public const BossEntranceLook RecommendedLook = BossEntranceLook.CentreBand;
         public static BossEntranceLook Look = RecommendedLook;
         public static bool Centred => Look != BossEntranceLook.Current;
+        // The low close shot (DefenseSelectionCamera.FrameBoss) goes with the centred band; the other looks keep their shots.
+        public static bool LowShot => Look == BossEntranceLook.CentreBand;
         public const float CentreHeight = .53f, CentredSlide = .125f;
         const float Gap = 10, ThinBand = 124, BigBand = 250, TagBand = 92, TagWidth = 520;
         const float ShrinkAt = DefenseBossAura.DropAt - .12f, ShrinkSeconds = DefenseBossAura.LandAt - ShrinkAt;
@@ -80,11 +87,12 @@ namespace CodingGame.Defense
         {
             BossEntranceLook.TopBand => new Vector2(half - StripeHeight - Gap - ThinBand, half - StripeHeight - Gap),
             BossEntranceLook.BottomBand => new Vector2(-half + DeckHeight + Gap, -half + DeckHeight + Gap + ThinBand),
+            BossEntranceLook.CentreBand => new Vector2(-ThinBand / 2, ThinBand / 2),
             BossEntranceLook.BigThenTop => new Vector2(half - StripeHeight - Gap - TagBand, half - StripeHeight - Gap),
             _ => new Vector2(BandRaise - BandHeight / 2, BandRaise + BandHeight / 2),
         };
         // BossZone for the looks other than Current: over the deck and under the band, over the band and under the top stripe
-        // (BottomBand), or between the deck and the top stripe (SideTag).
+        // (BottomBand), or between the deck and the top stripe (SideTag; CentreBand, whose band the shot lays over its legs).
         static Vector2 LookZone(float width, float height)
         {
             float scale = Mathf.Sqrt(width / 1920f * (height / 1080f)), half = height / scale * .5f, top = 1 - StripeHeight * scale / height;
@@ -92,11 +100,12 @@ namespace CodingGame.Defense
             return Look switch
             {
                 BossEntranceLook.BottomBand => new Vector2(.5f + edges.y * scale / height, top),
-                BossEntranceLook.SideTag => new Vector2(DeckHeight * scale / height, top),
+                BossEntranceLook.SideTag or BossEntranceLook.CentreBand => new Vector2(DeckHeight * scale / height, top),
                 _ => new Vector2(DeckHeight * scale / height, .5f + edges.x * scale / height),
             };
         }
-        // Open for the looks other than Current: the larger open part first (x-y), the smaller second (z-w).
+        // Open for the looks other than Current: the larger open part first (x-y), the smaller second (z-w); CentreBand's
+        // halves are as large, under the band first (y: the band's lower edge, which the low shot sets the boss's feet by).
         static Vector4 LookOpen(float width, float height)
         {
             float scale = Mathf.Sqrt(width / 1920f * (height / 1080f)), half = height / scale * .5f, stripe = StripeHeight * scale / height;
@@ -127,7 +136,7 @@ namespace CodingGame.Defense
             var edges = BandEdges(look, half); float middle = (edges.x + edges.y) * .5f;
             return look switch
             {
-                BossEntranceLook.TopBand or BossEntranceLook.BottomBand =>
+                BossEntranceLook.TopBand or BossEntranceLook.BottomBand or BossEntranceLook.CentreBand =>
                     new BandLayout(middle, band.width, ThinBand, new Vector2(0, 16), .62f, new Vector2(0, -36), .7f),
                 BossEntranceLook.BigThenTop => new BandLayout(middle, TagWidth, TagBand, new Vector2(0, 12), .5f, new Vector2(0, -27), .52f),
                 _ => band,
