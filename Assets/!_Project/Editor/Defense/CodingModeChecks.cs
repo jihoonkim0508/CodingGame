@@ -41,7 +41,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Count == 0) run.Push(Steps());
                 var top = run.Peek();
                 if (top.MoveNext()) { if (top.Current is IEnumerator inner) run.Push(inner); }
-                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, typing (pairs, Tab out, Enter, undo, D2Coding), completion, typed code, hint per tab"); }
+                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, typing (pairs, Tab out, Enter, undo, Ctrl+V held, D2Coding), completion, typed code, hint per tab"); }
             }
             catch (Exception error) { End("FAIL " + error); }
         }
@@ -668,6 +668,45 @@ namespace CodingGame.Defense.Editor
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Require(input.text == full + "k", "Ctrl+Z then Ctrl+Shift+Z: the same text again: " + Typed());
+
+            // 2026-12-04: Ctrl+V held, then let go ("ctrl V 꾹 눌렀다가 땐 순간 갑자기 정상적으로 slash 가 되는 게 아니라 줄이 이상하게 바뀌어").
+            // Each repeat is the field's own Ctrl+V event and pastes the clipboard as it is: with both keys down, after V or Ctrl went
+            // up first, after both did (the field takes repeats a frame or more after the keys), and two repeats in one frame.
+            var ctrl = SystemInfo.operatingSystemFamily == OperatingSystemFamily.MacOSX ? EventModifiers.Command : EventModifiers.Control;
+            void Paste(int repeats = 1)
+            {
+                Late();
+                for (int i = 0; i < repeats; i++) input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = ctrl });
+                typeof(TMP_InputField).GetField("m_IsTextComponentUpdateRequired", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(input, true);
+                input.ForceLabelUpdate();
+                Late();
+                frame.Invoke(panel, null);
+            }
+            string clipboard = GUIUtility.systemCopyBuffer;
+            try
+            {
+                // The screenshot's: a line and the next one's indent. Then without and with a line break, a line break first, and lines
+                // with brackets and quotes inside.
+                foreach (string copied in new[] { "slash()\n    ", "slash()", "slash()\n", "\n    slash()", "shoot(get_nearest_enemy())\n    wait(1)\n    s = \"a\" + '(b)'\n    " })
+                {
+                    panel.TypePython(head); panel.CloseCompletion(); frame.Invoke(panel, null);
+                    GUIUtility.systemCopyBuffer = copied;
+                    string given = GUIUtility.systemCopyBuffer; // what the field pastes (the system's clipboard may give \r\n back)
+                    Require(given.Replace("\r", "") == copied, "the clipboard holds the text to paste");
+                    Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Paste(); Paste();
+                    Hold(UnityEngine.InputSystem.Key.LeftCtrl); Paste();
+                    Hold(UnityEngine.InputSystem.Key.V); Paste();
+                    Hold(); Paste(); Paste(); Paste(2);
+                    string pasted = head + string.Concat(Enumerable.Repeat(given, 8));
+                    Require(input.text == pasted && input.caretPosition == pasted.Length,
+                        "Ctrl+V held and let go pastes \"" + copied.Replace("\n", "\\n") + "\" 8 times as it is: " + Typed() + " caret " + input.caretPosition + "/" + input.text.Length);
+                }
+                panel.TypePython(head); panel.CloseCompletion(); frame.Invoke(panel, null);
+                GUIUtility.systemCopyBuffer = "slash()";
+                Paste(); Press('(');
+                Require(At("slash()()", 1), "after a paste a typed ( still brings its ): " + Typed() + " caret " + input.caretPosition);
+            }
+            finally { GUIUtility.systemCopyBuffer = clipboard; Hold(); }
 
             // 2026-12-02 (2): the page edits as in VS Code. Lines of 8, 4 and 6 blanks: the indent is one unit for the caret, the mouse and
             // Backspace/Delete; Shift+Tab takes one indent off; a click only places the caret and a double click is two clicks close by.
