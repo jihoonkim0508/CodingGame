@@ -11,13 +11,17 @@ namespace CodingGame.Defense
         [SerializeField] ParticleSystem slashPrefab; // Super Anime FX DefaultSlash_Rotation, one turn (Resources/Effects/SlashRotationOnce, planner)
         [SerializeField] DefenseRangeRing hitRangePrefab;
         [SerializeField, Min(.01f)] float lifetime = 1.5f;
-        // Ranged attack (Stylized Projectile Pack, Laser_Blue_Small): flare at the muzzle, a shot flying to the target, impact there.
+        // Ranged attack (2026-12-04, Defense/Effects copies): Laser_Blue_Medium's flare at the muzzle and shot flying to the target,
+        // Super Anime FX's Hit_Pierce where it lands.
         [SerializeField] ParticleSystem shotPrefab, shotFlarePrefab, shotImpactPrefab;
+        // An enemy's fall (Defense/Effects/EnemyDeath, Stylized Projectile Pack's Bullet_BlazingRed_Big_Impact); none: only DefenseBattleFx's burst.
+        [SerializeField] ParticleSystem deathPrefab;
         // The slash is one flat ring round the robot that sweeps once: at scale 1 its outer edge is 3 from the centre, it shows
         // from about .1 s to .45 s and is fullest about .25 s in. Scaled so the outer edge is the attack range, started so it
         // is fullest as the strike lands.
         const float SlashOuterRadius = 3f;
         const float SlashLead = .25f;
+        const float InFront = .7f;
         readonly List<(float wait, Action show)> delayed = new List<(float, Action)>();
         readonly List<(ParticleSystem shot, Vector3 target, float speed, Quaternion rotation)> shots = new List<(ParticleSystem, Vector3, float, Quaternion)>();
         readonly List<(ParticleSystem effect, float remaining)> active = new List<(ParticleSystem, float)>();
@@ -55,7 +59,7 @@ namespace CodingGame.Defense
         readonly List<ParticleSystem> warm = new List<ParticleSystem>();
         public IEnumerable<ParticleSystem> Warm(Transform parent, Vector3 at, int copies, bool monsters)
         {
-            var kinds = new List<ParticleSystem> { prefab, slashPrefab, shotPrefab, shotFlarePrefab, shotImpactPrefab };
+            var kinds = new List<ParticleSystem> { prefab, slashPrefab, shotPrefab, shotFlarePrefab, shotImpactPrefab, deathPrefab };
             if (monsters) foreach (var named in new[] { "HealPulse", "ShieldCast", "BlockedSpark" })
                 { var cast = DefenseActorView.Effect(named); if (cast) kinds.Add(cast.GetComponent<ParticleSystem>()); }
             foreach (var kind in kinds)
@@ -94,7 +98,7 @@ namespace CodingGame.Defense
                 else if (evt.Kind == "slash") source.Spin(position, evt.Seconds);
                 else if (evt.Kind == "shot") Fire(source, position + Vector3.up * .45f, evt.Seconds, rotation, parent);
                 else if (evt.Kind == "stun") source.AimAt(position); // block(): the shield raise (its hit is close, no beam)
-                else if (!evt.Melee && evt.Kind == "hit") source.FireAt(position);
+                else if (!evt.Melee && evt.Kind == "hit" && !laser) source.FireAt(position); // a shooter's shot already flew there
             }
             if (Options.ranges && area && evt.Radius > 0 && evt.Kind != "slash")
             {
@@ -108,6 +112,10 @@ namespace CodingGame.Defense
             // Started so it is fullest as the strike lands.
             if (evt.Kind == "slash") { Later(evt.Seconds - SlashLead, () => Slash(evt, parent, offset)); return; }
             if (!Options.hitEffects) return;
+            // The hit, impact and fall bursts stand a little in front of the enemy (towards the camera): their soft particles fade
+            // where they meet a model, so inside its body they hardly showed.
+            var front = rotation * Vector3.back * InFront;
+            if (evt.Kind == "killed") { if (deathPrefab) Play(active, deathPrefab, offset + DefenseViews.World(evt.Position, .45f) + front, rotation, parent); return; }
             // The 2-4 / 3-4 monsters' events (Resources/Effects/Monsters): a heal or shield cast round the caster, the spark of a
             // hit on a centipede segment or book that is not the open end.
             var named = evt.Kind == "heal" ? "HealPulse" : evt.Kind == "shield" ? "ShieldCast" : evt.Kind == "blocked" ? "BlockedSpark" : null;
@@ -115,9 +123,9 @@ namespace CodingGame.Defense
             if (monsterEffect) { Play(active, monsterEffect.GetComponent<ParticleSystem>(), offset + DefenseViews.World(evt.Position, named == "BlockedSpark" ? .35f : .05f), Quaternion.identity, parent); return; }
             if ((evt.Kind != "hit" && evt.Kind != "projectile-hit") || evt.Amount <= 0) return;
             // The laser's impact is drawn where the enemy is when the hit lands, not where it was at launch.
-            if (laser) { Play(active, shotImpactPrefab, offset + DefenseViews.World(evt.Position, .45f) + Scatter(), rotation, parent); return; }
+            if (laser) { Play(active, shotImpactPrefab, offset + DefenseViews.World(evt.Position, .45f) + Scatter() + front, rotation, parent); return; }
             // Manual simulation keeps every child particle in sync with battle pause and speed.
-            Play(active, prefab, offset + DefenseViews.World(evt.Position, .45f) + Scatter(), rotation, parent);
+            Play(active, prefab, offset + DefenseViews.World(evt.Position, .45f) + Scatter() + front, rotation, parent);
         }
         // A random nudge round a hit point, so hits landing together on one enemy (two warriors' 7s) burst and number
         // apart instead of exactly on top of each other. Visuals only: UnityEngine.Random never touches the simulation.

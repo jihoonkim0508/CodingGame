@@ -108,7 +108,8 @@ namespace CodingGame.Defense
         // The bar's width in the world: one unit at the actor's own scale (Heavy 1.3, Runner 0.8), as the cubes were.
         public float HealthWidth => transform.lossyScale.x;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        public static readonly Color StunTint = new Color(.8f, .4f, 1); // a tree legion paints its whole tree with it (DefenseTreeView)
+        // Taunted by the tank's block() (stunned): reddened, angry, not purple (2026-12-04). A tree legion paints its whole tree with it (DefenseTreeView).
+        public static readonly Color StunTint = new Color(1, .6f, .55f);
         Color shownTint = new Color(-1, -1, -1, -1);
         void Awake()
         {
@@ -410,6 +411,53 @@ namespace CodingGame.Defense
             var system = effect.GetComponent<ParticleSystem>(); if (system) system.Play(true);
             return effect;
         }
+        // Taunted (the tank's block(), its enemy stunned): an anger mark (Kenney's Emote_Anger) pops up over its head and
+        // shakes, and it turns to face the tank holding it. tank: the robot that stunned it, null when not taunted.
+        Transform tauntMark; static Material tauntMaterial;
+        double tauntSince = -1;
+        const float TauntMarkSize = .8f, TauntTurn = 540;
+        public void ShowTaunt(Vector3? tank, double time, Quaternion viewRotation, bool turn)
+        {
+            if (tank == null) { tauntSince = -1; if (tauntMark) tauntMark.gameObject.SetActive(false); return; }
+            if (!tauntMark)
+            {
+                if (!tauntMaterial) tauntMaterial = new Material(Resources.Load<Shader>("Effects/WorldIconOnTop")) { name = "Taunt mark", mainTexture = Resources.Load<Texture2D>("Effects/Robots/TauntMark"), renderQueue = 3002 };
+                tauntMark = new GameObject("Taunt mark").transform; tauntMark.gameObject.layer = gameObject.layer; tauntMark.SetParent(transform, false);
+                IconQuad(tauntMark, "Taunt mark", tauntMaterial, TauntMarkSize, Vector3.zero);
+            }
+            if (tauntSince < 0) tauntSince = time;
+            float t = (float)(time - tauntSince);
+            // Pops up big and settles (.25 s), then a small angry shake.
+            float pop = t < .12f ? 1.3f * t / .12f : t < .25f ? Mathf.Lerp(1.3f, 1, (t - .12f) / .13f) : 1;
+            tauntMark.gameObject.SetActive(true);
+            tauntMark.SetPositionAndRotation(HealthAnchor + viewRotation * Vector3.up * (.45f + .08f * Mathf.Min(1, t / .12f)),
+                viewRotation * Quaternion.Euler(0, 0, 8 * Mathf.Sin(t * 26)));
+            WorldShape.KeepWorldScale(tauntMark); tauntMark.localScale *= Mathf.Max(.01f, pop);
+            if (!turn) return;
+            var toward = tank.Value - transform.position; toward.y = 0;
+            if (toward.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toward), TauntTurn * Time.deltaTime * pace);
+        }
+        // A killed enemy's fall (DefenseBattle keeps its view this long after its enemy is gone, apart from the enemy views):
+        // it hops back, tips over backwards and sinks away. Visual only. True while it is still falling.
+        public const float FallSeconds = .5f;
+        float fallen = -1; Quaternion fallFrom; Vector3 fallAt, fallScale;
+        public bool Falls => parts.Length < 2 && !train; // not a centipede's or a pile's segment (their own pop, SegmentDeath)
+        public bool Falling(float delta)
+        {
+            if (fallen < 0)
+            {
+                fallen = 0; fallFrom = transform.rotation; fallAt = transform.position; fallScale = transform.localScale;
+                healthBar?.Hide(); if (tauntMark) tauntMark.gameObject.SetActive(false); if (animator) animator.speed = 0;
+                if (bubble) bubble.SetActive(false); if (marker) marker.SetActive(false); if (mirror) mirror.SetActive(false);
+            }
+            fallen += delta;
+            float k = Mathf.Clamp01(fallen / FallSeconds), tip = 1 - (1 - k) * (1 - k) * (1 - k);
+            transform.rotation = Quaternion.AngleAxis(-85 * tip, fallFrom * Vector3.right) * fallFrom;
+            transform.position = fallAt + Vector3.up * (.35f * Mathf.Sin(Mathf.PI * Mathf.Min(1, k * 1.7f))) - (fallFrom * Vector3.forward) * (.4f * tip);
+            transform.localScale = fallScale * (k < .6f ? 1 : 1 - (k - .6f) / .4f * .9f);
+            return k < 1;
+        }
+        void EndFall() { if (fallen < 0) return; transform.localScale = fallScale; fallen = -1; }
         // The segment's end: a pop where it was (its view goes with it).
         public void Die() { if (!string.IsNullOrEmpty(deathEffect)) Burst(deathEffect, body.bounds.center); }
         GameObject bubble, marker;
@@ -681,6 +729,7 @@ namespace CodingGame.Defense
         // ahead, the animator back at its first state.
         public void Recycle()
         {
+            EndFall(); ShowTaunt(null, 0, default, false);
             ClearVisuals(); spinSeconds = 0; strikeSpeed = 0;
             head.localRotation = Quaternion.identity;
             if (knockLabel) { knockLabel.enabled = false; knocked = false; }
