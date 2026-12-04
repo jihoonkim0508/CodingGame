@@ -31,12 +31,66 @@ namespace CodingGame.BlockCoding
             Remember();
         }
 
+        // The robot's def header on the first line (CodeTyping.Header): the caret and the selection stay off "def" and "():", and a
+        // key's edit that would change more than the name is taken back, so select all, cut, paste and Backspace never take or
+        // replace it. NameLocked: the name is fixed too (the team board).
+        public bool NameLocked;
+        // True while a paste (or an IME's last syllable on leaving) goes in, letter by letter through onValidateInput.
+        public bool Pasting { get; private set; }
+        public override void OnUpdateSelected(BaseEventData eventData) => Keyed(() => base.OnUpdateSelected(eventData));
+        // Runs the field's own key handling (public for the checks, which hand it one key event).
+        public void Keyed(System.Action keys)
+        {
+            string before = text; int anchor = selectionAnchorPosition, focus = selectionFocusPosition;
+            keys();
+            if (text != before && !CodeTyping.HeaderKept(before, text, NameLocked))
+            {
+                text = before;
+                selectionAnchorPosition = selectionStringAnchorPosition = anchor; selectionFocusPosition = selectionStringFocusPosition = focus;
+            }
+            KeepHeader();
+        }
+        protected override void Append(string input)
+        {
+            // A paste in the header takes only a name's letters: whole code pasted there neither renames nor breaks it.
+            int at = System.Math.Min(stringPositionInternal, stringSelectPositionInternal) - Composition.Length;
+            if (CodeTyping.Header(text, NameLocked, out _, out _, out int body) && at < body && !System.Linq.Enumerable.All(input, CodeTyping.IsNameChar)) return;
+            Pasting = true;
+            try { base.Append(input); }
+            finally { Pasting = false; }
+        }
+        // The IME's syllable being put together (한글 조합 중), where TMP reads it: outside text until it is committed, while the
+        // caret TMP reports already counts it.
+        public string Composition => EventSystem.current && EventSystem.current.currentInputModule && EventSystem.current.currentInputModule.input ?
+            EventSystem.current.currentInputModule.input.compositionString ?? "" : "";
+        // Where that syllable sits in text (TMP's string position without it).
+        public int CompositionStart => stringPositionInternal - Composition.Length;
+        void KeepHeader()
+        {
+            if (Composition.Length > 0) return;
+            // Ctrl+A sets only the string ends (the caret ends follow when drawn): read them so.
+            bool all = text.Length > 0 && selectionStringAnchorPosition == text.Length && selectionStringFocusPosition == 0;
+            int a = all ? text.Length : selectionAnchorPosition, f = all ? 0 : selectionFocusPosition, was = a, wasFocus = f;
+            CodeTyping.KeepOffHeader(text, NameLocked, ref a, ref f);
+            if (a == was && f == wasFocus) return;
+            selectionAnchorPosition = selectionStringAnchorPosition = a; selectionFocusPosition = selectionStringFocusPosition = f;
+            ForceLabelUpdate();
+        }
+
         public override void OnPointerDown(PointerEventData eventData)
         {
             // TMP counts any two clicks within its delay: one before the focus went elsewhere, or far from this one, was one too.
             bool again = isFocused && Time.unscaledTime - clickTime < DoubleClickTime && (eventData.position - clickAt).sqrMagnitude <= DoubleClickPixels * DoubleClickPixels;
             TmpClickTime?.SetValue(this, again ? Time.unscaledTime : float.NegativeInfinity);
             clickTime = Time.unscaledTime; clickAt = eventData.position;
+            // A click while a syllable is being put together commits it where it is, once: put in, then the IME's own copy
+            // dropped (its mode reset, as TMP does on leaving the field), or the syllable went along to the clicked place.
+            if (Composition.Length > 0)
+            {
+                var ime = EventSystem.current.currentInputModule.input; string syllable = Composition;
+                ime.imeCompositionMode = IMECompositionMode.Off; ime.imeCompositionMode = IMECompositionMode.On;
+                Append(syllable);
+            }
             base.OnPointerDown(eventData);
             SnapTo(0, 0);
         }
@@ -46,10 +100,12 @@ namespace CodingGame.BlockCoding
         protected override void LateUpdate()
         {
             base.LateUpdate();
+            // A syllable being put together moves the caret TMP reports, not the text: no snap, the snapshot waits for its commit.
+            if (Composition.Length > 0) return;
             // The keys moved the caret: a step of one lands on the next stop that way, a longer jump (up, down, Home, Ctrl+A) on the nearest.
             if (text == known && !settle && (selectionAnchorPosition != knownAnchor || selectionFocusPosition != knownFocus))
                 SnapTo(Step(selectionAnchorPosition - knownAnchor), Step(selectionFocusPosition - knownFocus));
-            Remember();
+            KeepHeader(); Remember();
         }
         static int Step(int moved) => moved == 1 || moved == -1 ? moved : 0;
 
@@ -61,7 +117,7 @@ namespace CodingGame.BlockCoding
                 selectionAnchorPosition = a; selectionFocusPosition = f;
                 ForceLabelUpdate();
             }
-            Remember();
+            KeepHeader(); Remember();
         }
 
         // Backspace or Delete that took one blank inside the leading blanks takes the whole indent.

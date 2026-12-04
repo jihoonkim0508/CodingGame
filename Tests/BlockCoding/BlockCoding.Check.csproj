@@ -17,6 +17,7 @@
     <Reference Include="UnityEngine"><HintPath>$(UnityEditorPath)/Data/Managed/UnityEngine/UnityEngine.dll</HintPath></Reference>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(UnityEditorPath)/Data/Managed/UnityEngine/UnityEngine.CoreModule.dll</HintPath></Reference>
     <Reference Include="UnityEngine.UIModule"><HintPath>$(UnityEditorPath)/Data/Managed/UnityEngine/UnityEngine.UIModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(UnityEditorPath)/Data/Managed/UnityEngine/UnityEngine.InputLegacyModule.dll</HintPath></Reference>
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(UnityEditorPath)/Data/Managed/UnityEngine/UnityEngine.TextRenderingModule.dll</HintPath></Reference>
     <Reference Include="UnityEngine.UI"><HintPath>../../Library/ScriptAssemblies/UnityEngine.UI.dll</HintPath></Reference>
     <Reference Include="Unity.InputSystem"><HintPath>../../Library/ScriptAssemblies/Unity.InputSystem.dll</HintPath></Reference>

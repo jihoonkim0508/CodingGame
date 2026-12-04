@@ -51,6 +51,27 @@ static class ModeCheck
         Assert(outdented == "def f():\n    x\ny\n    z\nw" && a == 9 && f == 30 - 4 - 4 - 2, "Shift+Tab over a selection: 8, 4 and 6 blanks lose 4, 4 and 2");
         a = 9; f = 15; outdented = CodeTyping.Outdent("def f():\n    x\n    y\n", ref a, ref f);
         Assert(outdented == "def f():\nx\n    y\n" && a == 9 && f == 11, "a selection ending at a line's start leaves that line");
+
+        // The def header (2026-12-04): only the name is typed; select all, paste and Backspace leave "def" and "():".
+        const string robot = "def robot():\n    slash()\n";
+        Assert(CodeTyping.Header(robot, false, out int ns, out int ne, out int bs) && ns == 4 && ne == 9 && bs == 13 && !CodeTyping.Header("slash()\n", false, out _, out _, out _), "the header's name and body");
+        Assert(CodeTyping.HeaderAccepts(robot, false, 9, 'x') && !CodeTyping.HeaderAccepts(robot, false, 9, '(') && !CodeTyping.HeaderAccepts(robot, false, 2, 'x') &&
+            !CodeTyping.HeaderAccepts(robot, false, 11, 'x') && CodeTyping.HeaderAccepts(robot, false, 13, '(') && !CodeTyping.HeaderAccepts(robot, true, 5, 'x'), "keys in the header: letters in the name only");
+        Assert(CodeTyping.HeaderKept(robot, "def r():\n    slash()\n", false) && CodeTyping.HeaderKept(robot, "def ():\n    slash()\n", false) &&
+            CodeTyping.HeaderKept(robot, robot + "    wait(1)\n", false), "the name typed or deleted, the body edited");
+        Assert(!CodeTyping.HeaderKept(robot, "defrobot():\n    slash()\n", false) && !CodeTyping.HeaderKept(robot, "def robot()\n    slash()\n", false) &&
+            !CodeTyping.HeaderKept(robot, "def robot():    slash()\n", false) && !CodeTyping.HeaderKept(robot, "def other():\n    shoot()\n", false) &&
+            !CodeTyping.HeaderKept(robot, "def robot2():\n    slash()\n", true), "def, (): and the line break stay; a whole code pasted over does not replace them");
+        a = robot.Length; f = 0; CodeTyping.KeepOffHeader(robot, false, ref a, ref f);
+        Assert(a == robot.Length && f == 13, "select all: the body");
+        a = 0; f = 3; CodeTyping.KeepOffHeader(robot, false, ref a, ref f);
+        Assert(a == 4 && f == 4, "def is not selected");
+        a = 1; f = 20; CodeTyping.KeepOffHeader(robot, false, ref a, ref f);
+        Assert(a == 13 && f == 20, "a drag from def into the code: the code");
+        a = 5; f = 12; CodeTyping.KeepOffHeader(robot, false, ref a, ref f);
+        Assert(a == 5 && f == 9, "in the name: up to its end");
+        try { PythonTreeParser.Parse("def ():\n    slash()\n", out _); Assert(false, "an empty name reads"); }
+        catch (PythonSyntaxError e) { Assert(e.Message.Contains("이름을 써야"), "an empty name: " + e.Message); }
     }
     static bool Same(IReadOnlyList<CodeBlock> a, IReadOnlyList<CodeBlock> b) => a.Count == b.Count && a.Zip(b, Same).All(x => x);
     static bool Same(CodeBlock a, CodeBlock b) => a == null || b == null ? a == b :

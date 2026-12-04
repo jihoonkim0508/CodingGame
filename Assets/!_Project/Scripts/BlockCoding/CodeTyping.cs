@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace CodingGame.BlockCoding
 {
@@ -89,6 +90,41 @@ namespace CodingGame.BlockCoding
             anchor = Moved(anchor); focus = Moved(focus);
             for (int i = cuts.Count - 1; i >= 0; i--) text = text.Remove(cuts[i].at, cuts[i].n);
             return text;
+        }
+
+        // ---- The robot's def header, the page's first line as the panel prints it ("def name():"): the keys may type the name, never "def" or "():" ----
+        static readonly Regex HeaderLine = new Regex(@"^def ([\p{L}\p{Nd}_]*)\(\):\n");
+        public static bool IsNameChar(char c) => c == '_' || char.IsLetterOrDigit(c);
+        // The name's span and where the body starts; false when the text has no header (a lesson's code a check typed in whole).
+        // nameLocked (the team board): the name is fixed too, its span the body's start.
+        public static bool Header(string text, bool nameLocked, out int nameStart, out int nameEnd, out int bodyStart)
+        {
+            var match = HeaderLine.Match(text ?? "");
+            bodyStart = match.Length;
+            nameStart = nameLocked ? bodyStart : 4; nameEnd = nameLocked ? bodyStart : 4 + match.Groups[1].Length;
+            return match.Success;
+        }
+        // Typing c at index: in the body anything, in the name its letters only, in "def" and "():" nothing.
+        public static bool HeaderAccepts(string text, bool nameLocked, int index, char c) =>
+            !Header(text, nameLocked, out int start, out int end, out int body) || index >= body || index >= start && index <= end && IsNameChar(c);
+        // An edit (before → now) changed only the body, or only the name's letters.
+        public static bool HeaderKept(string before, string now, bool nameLocked)
+        {
+            if (!Header(before, nameLocked, out int start, out int end, out int body)) return true;
+            int same = 0, tail = 0;
+            while (same < before.Length && same < now.Length && before[same] == now[same]) same++;
+            while (tail < before.Length - same && tail < now.Length - same && before[before.Length - 1 - tail] == now[now.Length - 1 - tail]) tail++;
+            if (same >= body) return true;
+            for (int i = same; i < now.Length - tail; i++) if (!IsNameChar(now[i])) return false;
+            return same >= start && before.Length - tail <= end;
+        }
+        // The selection off the header: an end in "def" or "():" goes to the name, and one spanning name and body keeps the body.
+        public static void KeepOffHeader(string text, bool nameLocked, ref int anchor, ref int focus)
+        {
+            if (!Header(text, nameLocked, out int start, out int end, out int body)) return;
+            int Keep(int p) => p < start ? start : p > end && p < body ? end : p;
+            anchor = Keep(anchor); focus = Keep(focus);
+            if (anchor <= end != focus <= end) { if (anchor <= end) anchor = body; else focus = body; }
         }
 
         static int LineStart(string text, int caret) => caret == 0 ? 0 : text.LastIndexOf('\n', caret - 1) + 1;
