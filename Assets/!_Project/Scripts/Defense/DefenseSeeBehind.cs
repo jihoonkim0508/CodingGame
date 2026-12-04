@@ -34,7 +34,10 @@ namespace CodingGame.Defense
         ModularMapRoot map;
         readonly List<(Renderer r, Material[] was)> props = new List<(Renderer, Material[])>();
         readonly List<Renderer[]> propParts = new List<Renderer[]>(); // each desk prop's parts
+        // The props' boxes stand still once the map is built: taken again when the map changes, while its build animation moves
+        // the props (and the frame after), and when it is switched on or off.
         readonly List<Bounds> propBoxes = new List<Bounds>();
+        Transform coreFor; MapBuildSequence build; bool boxesStale, wasBuilding, mapOn;
         readonly Dictionary<DefenseActorView, Unit> robots = new Dictionary<DefenseActorView, Unit>();
         readonly List<DefenseActorView> gone = new List<DefenseActorView>();
         readonly Unit ghost = new Unit();
@@ -51,11 +54,22 @@ namespace CodingGame.Defense
         {
             var camera = battle ? battle.BattleCamera : null;
             if (!camera) return;
-            var now = battle.CoreModel ? battle.CoreModel.GetComponentInParent<ModularMapRoot>() : null;
-            if (now != map) { RestoreProps(); map = now; if (map) UseProps(); }
+            var core = battle.CoreModel;
+            if (core != coreFor)
+            {
+                coreFor = core;
+                var now = core ? core.GetComponentInParent<ModularMapRoot>() : null;
+                if (now != map) { RestoreProps(); map = now; if (map) UseProps(); boxesStale = true; }
+            }
             frame++;
-            propBoxes.Clear();
-            foreach (var parts in propParts) if (Around(parts) is Bounds box) propBoxes.Add(box);
+            bool building = build && build.IsAnimating, on = map && map.gameObject.activeInHierarchy;
+            if (boxesStale || building || wasBuilding || on != mapOn)
+            {
+                propBoxes.Clear();
+                foreach (var parts in propParts) if (Around(parts) is Bounds box) propBoxes.Add(box);
+                boxesStale = false; mapOn = on;
+            }
+            wasBuilding = building;
             int count = 0;
             float step = Time.unscaledDeltaTime / FadeSeconds; // fades while the battle is paused too
             if (battle.Simulation != null)
@@ -141,6 +155,7 @@ namespace CodingGame.Defense
         void UseProps()
         {
             if (!workshop) workshop = Shader.Find(WorkshopSurface);
+            build = map.GetComponent<MapBuildSequence>();
             foreach (Transform group in map.transform)
             {
                 if (group == map.floorGroup || group == map.roadGroup || group.GetComponent<BlueprintBackdrop>()) continue;
@@ -180,11 +195,11 @@ namespace CodingGame.Defense
         void RestoreProps()
         {
             foreach (var (r, was) in props) if (r) r.sharedMaterials = was;
-            props.Clear(); propParts.Clear();
+            props.Clear(); propParts.Clear(); build = null;
         }
         void OnDisable()
         {
-            RestoreProps(); map = null;
+            RestoreProps(); map = null; coreFor = null; // LateUpdate looks the map up again
             foreach (var pair in robots)
                 for (int i = 0; i < pair.Value.parts.Length; i++) if (pair.Value.parts[i]) pair.Value.parts[i].sharedMaterials = pair.Value.was[i];
             robots.Clear(); ghost.fade = 0;

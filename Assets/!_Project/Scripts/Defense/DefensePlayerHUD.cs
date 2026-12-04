@@ -41,13 +41,19 @@ namespace CodingGame.Defense
         }
         // A tag over each robot's head (DefenseDebrief.LiveStatus), a world object standing on its repair icon while it is down
         // (DefenseActorView.ShowTag, 2026-11-28); the selected robot's tag hides while its action menu is open over its head.
+        readonly System.Collections.Generic.Dictionary<int, string> resultTags = new System.Collections.Generic.Dictionary<int, string>();
+        BattlePhase tagsPhase; int tagsWave;
         void RefreshRobotStatus(DefenseSimulation sim)
         {
             bool results = sim.Phase == BattlePhase.Reward || sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
+            // The result's tags stand as they are made until the result changes or goes.
+            if (!results || tagsPhase != sim.Phase || tagsWave != sim.WaveIndex) { resultTags.Clear(); tagsPhase = sim.Phase; tagsWave = sim.WaveIndex; }
             foreach (var bot in sim.Robots)
             {
                 // With the result up, every robot wears its debrief name so the advice points at a robot on the map.
-                string text = results ? DefenseDebrief.ResultTag(sim, bot, ResultController.RobotLabel(battle, sim, bot)) : DefenseDebrief.LiveStatus(sim, bot);
+                string text;
+                if (!results) text = DefenseDebrief.LiveStatus(sim, bot);
+                else if (!resultTags.TryGetValue(bot.Id, out text)) resultTags[bot.Id] = text = DefenseDebrief.ResultTag(sim, bot, ResultController.RobotLabel(battle, sim, bot));
                 if (deck && deck.ActionsOpen && bot.Id == battle.SelectedId) text = null;
                 var view = battle.RobotView(bot.Id);
                 if (view) view.ShowTag(text, battleCamera.transform.rotation);

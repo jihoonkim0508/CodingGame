@@ -376,8 +376,12 @@ namespace CodingGame.Defense
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
         // text fields, menus, the lesson's locks and the pointer over UI); drag: nothing blocks a held drag.
         public Func<(bool keys, bool wheel, bool drag)> Gate;
-        // Recordings (ScreenTour) lock out the real mouse and keyboard.
+        // Recordings (ScreenTour) lock out the real mouse and keyboard; a build has no screen tour.
+#if UNITY_EDITOR
         public static bool InputLocked;
+#else
+        const bool InputLocked = false;
+#endif
         public const float MinDistance = .42f, MaxDistance = 1.8f; // of the home view's distance to the ground (the start is StartDistance)
         const float SmoothSeconds = .1f, ZoomSeconds = .11f, WheelStep = .88f, PanSpeed = .85f;
         public const float DragPixels = 7;
@@ -395,7 +399,6 @@ namespace CodingGame.Defense
         float HomeDistance => Mathf.Max(1, homePosition.y / Mathf.Max(.05f, -(homeRotation * Vector3.forward).y));
         Vector3 UserPosition => homePosition + pan + homeRotation * Vector3.forward * dolly;
         public float Zoom => (HomeDistance - dolly) / HomeDistance; // 1 = home, MinDistance = closest, MaxDistance = furthest
-        public bool Panned => pan.sqrMagnitude > .01f || Mathf.Abs(dolly) > .05f;
         void Steer()
         {
             var (keys, wheelOn, drag) = Gate != null && !InputLocked ? Gate() : (!InputLocked, !InputLocked, !InputLocked);

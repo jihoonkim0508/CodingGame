@@ -56,10 +56,10 @@ namespace CodingGame.Defense
         public static string LiveStatus(DefenseSimulation sim, RobotState bot)
         {
             if (bot.AutoExecute) return null;
-            if (bot.Program == null || bot.Program.IsEmpty) return sim.Setup.PlayerFlow ? Tag("E8590C", "코드 없음") : null;
-            if (bot.Program.Fault != null) return Tag("E03131", "코드 오류");
+            if (bot.Program == null || bot.Program.IsEmpty) return sim.Setup.PlayerFlow ? "<color=#E8590C>코드 없음</color>" : null;
+            if (bot.Program.Fault != null) return "<color=#E03131>코드 오류</color>";
             if (sim.Phase != BattlePhase.Running && sim.Phase != BattlePhase.Paused) return null;
-            return bot.Program.Running ? null : Tag("E8590C", "함수 끝");
+            return bot.Program.Running ? null : "<color=#E8590C>함수 끝</color>";
         }
         // On the result screen: the robot's debrief name over its head, yellow when the debrief has advice for it.
         public static string ResultTag(DefenseSimulation sim, RobotState bot, string name) => Tag(Diagnose(sim, bot) == Issue.None ? "1971C2" : "E8590C", name);
