@@ -81,10 +81,10 @@ namespace CodingGame.Defense.Editor
             // 110: a clear and its stars count for this run only; nothing is written to PlayerPrefs.
             const string ClearKey = "CodingGame.StageMap.Cleared.stage-1", StarsKey = "CodingGame.StageMap.Stars.stage-1";
             PlayerPrefs.DeleteKey(ClearKey); PlayerPrefs.DeleteKey(StarsKey);
-            StageProgress.ResetAll(3); StageProgress.MarkCleared(1); StageProgress.RecordStars(1, 3);
+            StageProgress.ResetAll(); StageProgress.MarkCleared(1); StageProgress.RecordStars(1, 3);
             Check(StageProgress.GetState(2) == StageState.Available && StageProgress.BestStars(1) == 3 && !PlayerPrefs.HasKey(ClearKey) && !PlayerPrefs.HasKey(StarsKey),
                 "110 a clear opens the next island and keeps its stars without a save file");
-            StageProgress.ResetAll(3);
+            StageProgress.ResetAll();
             Check(StageProgress.GetState(2) == StageState.Locked && StageProgress.BestStars(1) == 0, "110 a new run starts from stage 1");
 
             DevTest.OpenSceneAlone(Scene);

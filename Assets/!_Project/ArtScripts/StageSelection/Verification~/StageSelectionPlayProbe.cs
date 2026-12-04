@@ -33,7 +33,7 @@ public sealed class StageSelectionPlayProbe:MonoBehaviour
         var nodes=FindObjectsByType<StageNode>(FindObjectsSortMode.None).OrderBy(n=>n.Number).ToArray();
         var controller=FindFirstObjectByType<StageMapController>();var mover=FindFirstObjectByType<StageCameraController>();
         Check(nodes.Length==3&&nodes.Select(n=>n.Number).SequenceEqual(new[]{1,2,3}),"Real GameFlow bootstraps exactly three stage nodes");
-        StageProgress.ResetAll(3);StageProgress.SelectedStage=0;Refresh(controller);
+        StageProgress.ResetAll();StageProgress.SelectedStage=0;Refresh(controller);
         Check(nodes[0].State==StageState.Available&&nodes[1].State==StageState.Locked&&nodes[2].State==StageState.Locked,"Initial availability and locks");
         var roots=nodes.Select(n=>n.transform.position).ToArray();var visual=nodes[0].GetComponent<StageIslandView>().visualRoot;var pose=visual.localPosition;
         yield return new WaitForSecondsRealtime(.4f);Check(Vector3.Distance(pose,visual.localPosition)>.001f,"Floating island motion is active");
