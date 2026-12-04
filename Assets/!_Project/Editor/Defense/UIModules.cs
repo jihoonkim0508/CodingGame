@@ -21,7 +21,8 @@ namespace CodingGame.Defense.Editor
     // BuildEscMenu: EscMenuUI's instances in Title, Stage and Defense, UI.unity.
     // BuildTarget: TargetUI in its place in Defense.unity, and in UI.unity.
     // The rest of the battle HUD (2026-11-29): BuildWave (WaveUI), BuildDeck (DeckUI), BuildConfirm (ConfirmUI), BuildResult
-    // (ResultUI), BuildGuide (GuideUI), BuildFeedback (FeedbackUI): each placed in Defense.unity and UI.unity.
+    // (ResultUI), BuildGuide (GuideUI), BuildFeedback (FeedbackUI): each placed in Defense.unity and UI.unity. BuildBossBar
+    // (BossBarUI, 2026-12-04): the boss's plate, which DefensePlayerHUD made at run time before.
     // The rest of the HUD (phase 4, UIModules.Hud.cs): BuildHeader (HeaderUI), BuildTooltip (TooltipUI), BuildCodeChip
     // (CodeChipUI), BuildPrototypeEnd (PrototypeEndUI) and BuildFade (FadeUI, every scene's, from Resources; UI.unity's Common).
     // After a merge took another branch's Defense.unity or UI.unity: PlaceAll puts every module back in both from the prefabs
@@ -99,6 +100,7 @@ namespace CodingGame.Defense.Editor
             PlaceTutorial(scene);
             PlaceBossWarning(scene);
             PlaceTeamBoard(scene);
+            PlaceBossBar(scene);
             Save(scene);
             Debug.Log("[UIModules] Defense.unity's modules placed");
         }
@@ -342,7 +344,7 @@ namespace CodingGame.Defense.Editor
         // ---- the editing scene ----
         // The battle's modules in a Battle group box, in the battle's draw order (PlayerCanvas, the start check last); other
         // modules by name after it, the Esc menu last.
-        static readonly string[] Battle = { "CodeChipUI", "FeedbackUI", "HeaderUI", "TargetUI", "DeckUI", "WaveUI", "TeamBoardUI", "ResultUI", "GuideUI", "InventoryUI", "TooltipUI", "PrototypeEndUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI" };
+        static readonly string[] Battle = { "CodeChipUI", "FeedbackUI", "HeaderUI", "TargetUI", "DeckUI", "WaveUI", "TeamBoardUI", "ResultUI", "GuideUI", "InventoryUI", "TooltipUI", "PrototypeEndUI", "BossBarUI", "ConfirmUI", "CodeEditorUI", "BlockHelpUI", "BossWarningUI", "TutorialUI" };
         // Off when UI.unity opens, so it shows the battle HUD as it prepares rather than every screen on top of each other:
         // the title's and the map's groups, the full-screen overlays (the result, 디버 beside it, the start check, the prototype's
         // end), the hover card, the Esc menu and the scene change's fade.

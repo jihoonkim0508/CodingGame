@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace CodingGame.BlockCoding
 {
-    public sealed class CommandCodingPanel : MonoBehaviour
+    public sealed partial class CommandCodingPanel : MonoBehaviour
     {
         [Serializable]
         public struct PaletteItem { public CommandBlockView view; public int category; }
@@ -118,7 +118,10 @@ namespace CodingGame.BlockCoding
         public bool CanUndo => History.index > 0;
         public bool CanRedo => History.index + 1 < History.states.Count;
         // Any field taking typed text, the Python tab's among them: its keys (Ctrl+Z) are the field's, not the block editor's.
-        public bool TextInputFocused => functionName.isFocused || PythonFocused || program.AllBlocks().Any(b => b.TextInputFocused);
+        // A focused block input is the selected object under the program: the walk over every block only then (it ran every frame).
+        public bool TextInputFocused => functionName.isFocused || PythonFocused ||
+            EventSystem.current && EventSystem.current.currentSelectedGameObject && EventSystem.current.currentSelectedGameObject.transform.IsChildOf(program.transform) &&
+            program.AllBlocks().Any(b => b.TextInputFocused);
         public Func<string, IReadOnlyList<CodeBlock>, string> ApplyToTarget { get; set; }
         public Func<BlockKind, bool> IsAvailable { get; set; }
         public Func<BlockKind, int> Remaining { get; set; }
@@ -203,14 +206,24 @@ namespace CodingGame.BlockCoding
         // The block list scrolls up and down only (play feedback: it scrolled sideways): a block wider than the list is drawn
         // smaller to fit its width (the list's layout groups count the children's scale).
         ScrollRect paletteList;
+        // Fitted again only for a few frames after the list was shown or its blocks changed (their widths come with the next
+        // layout pass), or when the list's width changed.
+        int paletteFitUntil; float paletteFitWidth = -1; bool paletteShown;
+        readonly List<CommandBlockView> paletteViews = new List<CommandBlockView>();
         void FitPalette()
         {
-            if (!paletteList || !paletteList.content || !paletteList.gameObject.activeInHierarchy) return;
+            bool shown = paletteList && paletteList.content && paletteList.gameObject.activeInHierarchy;
+            if (shown && !paletteShown) paletteFitUntil = Time.frameCount + 2;
+            paletteShown = shown;
+            if (!shown) return;
             var content = paletteList.content;
+            if (Time.frameCount > paletteFitUntil && content.rect.width == paletteFitWidth) return;
+            paletteFitWidth = content.rect.width;
             var group = content.GetComponent<LayoutGroup>();
             float room = content.rect.width - (group ? group.padding.horizontal : 0) - 4;
             if (room <= 0) return;
-            foreach (var view in content.GetComponentsInChildren<CommandBlockView>())
+            content.GetComponentsInChildren(paletteViews);
+            foreach (var view in paletteViews)
             {
                 if (view.transform.parent.GetComponentInParent<CommandBlockView>()) continue; // a block inside a palette block
                 float scale = Mathf.Min(1, room / Mathf.Max(1, view.preferredWidth));
@@ -219,7 +232,7 @@ namespace CodingGame.BlockCoding
         }
         public void ShowCategory(int category)
         {
-            currentCategory = category;
+            currentCategory = category; paletteFitUntil = Time.frameCount + 2;
             foreach (var item in palette)
             {
                 item.view.gameObject.SetActive(item.category == category && (IsAvailable?.Invoke(item.view.Kind) ?? true));
@@ -307,11 +320,17 @@ namespace CodingGame.BlockCoding
         // shows another robot's code (the editor has no block/text modes: its Python view and preview toggles are switched off).
         public void ShowDefAtTopLeft() { if (Workspace) Workspace.ShowAtTopLeft(DefOrigin); }
         // What the off-screen note looks for: the def block (with the program in it), each function card and each loose chain.
-        internal IEnumerable<IReadOnlyList<RectTransform>> Chains()
+        // Read every frame, so made again only when the program's lines or links changed.
+        readonly List<IReadOnlyList<RectTransform>> chains = new List<IReadOnlyList<RectTransform>>();
+        int chainsVersion = -1;
+        internal IReadOnlyList<IReadOnlyList<RectTransform>> Chains()
         {
-            if (defBlock) yield return new[] { defBlock.rectTransform };
-            foreach (var card in program.Functions()) yield return new[] { card.Rect };
-            foreach (var root in program.LooseRoots()) yield return program.Group(root).Select(b => b.Rect).ToList();
+            if (chainsVersion == program.Version) return chains;
+            chainsVersion = program.Version; chains.Clear();
+            if (defBlock) chains.Add(new[] { defBlock.rectTransform });
+            foreach (var card in program.Functions()) chains.Add(new[] { card.Rect });
+            foreach (var root in program.LooseRoots()) chains.Add(program.Group(root).Select(b => b.Rect).ToList());
+            return chains;
         }
         public void ShowMessage(string text) => status.text = text;
         // The team board's def row reads team_board and cannot be renamed.
@@ -1102,638 +1121,6 @@ namespace CodingGame.BlockCoding
             updating = true;
             try { selected = program; program.Load(blocks); }
             finally { updating = false; }
-        }
-
-        // ---- The Python tab ----
-        Dictionary<CodeBlock, int> pythonLines = new Dictionary<CodeBlock, int>();
-        public PythonSyntaxError SyntaxError { get; private set; }
-        public string PythonText => pythonInput ? pythonInput.text : null;
-        public bool PythonFocused => pythonInput && pythonInput.isFocused;
-        bool pythonDirty; float pythonEdited;
-        const float ReadDelay = .5f;
-        readonly List<Button> gutterMarks = new List<Button>();
-        // The coloured copy, line numbers, current line band and gutter ! marks for the text as it is now.
-        void PaintPython()
-        {
-            if (!pythonInput) return;
-            string text = pythonInput.text;
-            // The IME's syllable being put together (한글 조합 중) is outside text, drawn only on the field's own clear letters: the
-            // copy shows it where the field does, or it stayed unseen until committed.
-            paintedComposition = pythonInput is CodeInputField code ? code.Composition : "";
-            coloured.text = PythonTreeParser.Colorize(paintedComposition.Length > 0 ? text.Insert(Mathf.Clamp(((CodeInputField)pythonInput).CompositionStart, 0, text.Length), paintedComposition) : text);
-            int count = text.Count(c => c == '\n') + 1;
-            lineNumbers.text = string.Join("\n", Enumerable.Range(1, count));
-            PlaceCurrentLine();
-            PlaceGutterMarks();
-        }
-        int paintedCaret = -1; string paintedComposition = "";
-        void PlaceCurrentLine()
-        {
-            var field = pythonInput.textComponent;
-            field.ForceMeshUpdate();
-            var info = field.textInfo;
-            int line = pythonInput.text.Substring(0, Mathf.Clamp(pythonInput.caretPosition, 0, pythonInput.text.Length)).Count(c => c == '\n');
-            paintedCaret = pythonInput.caretPosition;
-            currentLine.enabled = pythonInput.isFocused && line < info.lineCount;
-            if (!currentLine.enabled) return;
-            var row = info.lineInfo[line]; var r = field.rectTransform.rect;
-            var band = currentLine.rectTransform; band.anchorMin = new Vector2(0, 1); band.anchorMax = Vector2.one;
-            band.offsetMin = new Vector2(0, row.descender - r.yMax); band.offsetMax = new Vector2(0, row.ascender - r.yMax);
-        }
-        // A ! in the gutter on each line with a problem (a copy of the template, at its x, on the line's middle); clicked, it
-        // shows the message again. An 오류's looks like the template, an 에러's takes the warning colours.
-        void PlaceGutterMarks()
-        {
-            if (!gutterMark) return;
-            var lines = Squiggles.Select(s => s.line).Distinct().ToList();
-            var field = pythonInput.textComponent; var info = field.textInfo; var r = field.rectTransform.rect;
-            var mark = (RectTransform)gutterMark.transform;
-            for (int i = 0; i < Math.Max(lines.Count, gutterMarks.Count); i++)
-            {
-                if (i >= gutterMarks.Count) { var copy = Instantiate(gutterMark, mark.parent); copy.name = gutterMark.name; gutterMarks.Add(copy); }
-                var button = gutterMarks[i];
-                bool shown = i < lines.Count && lines[i] - 1 < info.lineCount;
-                button.gameObject.SetActive(shown);
-                if (!shown) continue;
-                int line = lines[i];
-                var row = info.lineInfo[line - 1];
-                bool error = Squiggles.Any(s => s.line == line && s.color == CommandBlockView.ErrorColor);
-                if (button.targetGraphic) button.targetGraphic.color = error ? gutterMark.targetGraphic.color : warningFill;
-                var label = button.GetComponentInChildren<TMP_Text>(true);
-                if (label) label.color = error ? gutterMark.GetComponentInChildren<TMP_Text>(true).color : warningText;
-                ((RectTransform)button.transform).anchoredPosition = new Vector2(mark.anchoredPosition.x, (row.ascender + row.descender) * .5f - r.yMax);
-                button.onClick.RemoveAllListeners(); button.onClick.AddListener(() => ReshowLine(line));
-            }
-        }
-        public IReadOnlyList<Button> GutterMarks => gutterMarks.Where(b => b.gameObject.activeSelf).ToList();
-        // The gutter's ! on a line (they go in the order of the lines with a problem, as PlaceGutterMarks lays them).
-        Graphic GutterMark(int line)
-        {
-            int i = Squiggles.Select(s => s.line).Distinct().ToList().IndexOf(line);
-            return i >= 0 && i < gutterMarks.Count && gutterMarks[i].gameObject.activeSelf ? gutterMarks[i].targetGraphic : null;
-        }
-        // The commit under the def block's header line, one indent in (ReadPython takes the name back from it).
-        void ShowCommitText()
-        {
-            var lines = new Dictionary<CodeBlock, int>();
-            string text = PythonTreeCompiler.PrintProgram(functionName.text, History.commit, lines);
-            pythonLines = lines;
-            ShowPython(text, 0);
-            SyntaxError = null;
-        }
-        void ShowPython(string text, int caret)
-        {
-            pythonInput.SetTextWithoutNotify(text);
-            pythonInput.caretPosition = pythonInput.selectionAnchorPosition = Mathf.Clamp(caret, 0, text.Length);
-            pythonDirty = false; PaintPython();
-            RecordPython();
-            // ponytail: the text's undo steps live for one stay in the tab (a text shown from the blocks starts them again); keep them in EditHistory if they should outlive a tab or robot switch.
-            pythonUndo.Clear(); pythonUndo.Add((text, pythonInput.caretPosition)); pythonUndoIndex = 0; autoClosed.Clear();
-        }
-        void RecordPython()
-        {
-            if (!pythonInput) return;
-            History.pythonRecord = pythonInput.text; History.pythonCaret = pythonInput.caretPosition; History.pythonRecordCommit = History.CommitNumber;
-        }
-        void PythonEdited()
-        {
-            TrackClosers(History.pythonRecord ?? "", pythonInput.text); RecordUndo();
-            pythonDirty = true; pythonEdited = Time.unscaledTime;
-            RecordPython();
-            RefreshCompletion(false); PaintPython();
-        }
-        // ---- The Python page's own undo: its text after each run of typing ----
-        readonly List<(string text, int caret)> pythonUndo = new List<(string text, int caret)>();
-        int pythonUndoIndex;
-        // One step per run of typing: keys less than UndoPause apart, on one line.
-        public const float UndoPause = .5f;
-        float undoTyped = float.NegativeInfinity;
-        void RecordUndo()
-        {
-            string text = pythonInput.text;
-            if (pythonUndo.Count > 0 && pythonUndo[pythonUndoIndex].text == text) return;
-            bool run = pythonUndoIndex > 0 && pythonUndoIndex == pythonUndo.Count - 1 && Time.unscaledTime - undoTyped < UndoPause &&
-                text.Count(c => c == '\n') == pythonUndo[pythonUndoIndex].text.Count(c => c == '\n');
-            undoTyped = Time.unscaledTime;
-            if (pythonUndo.Count > 0) pythonUndo.RemoveRange(pythonUndoIndex + 1, pythonUndo.Count - pythonUndoIndex - 1);
-            if (run) { pythonUndo[pythonUndoIndex] = (text, pythonInput.caretPosition); return; }
-            pythonUndo.Add((text, pythonInput.caretPosition));
-            if (pythonUndo.Count > 100) pythonUndo.RemoveAt(0);
-            pythonUndoIndex = pythonUndo.Count - 1;
-        }
-        void StepPython(int step)
-        {
-            int to = pythonUndoIndex + step;
-            if (to < 0 || to >= pythonUndo.Count) return;
-            pythonUndoIndex = to; undoTyped = float.NegativeInfinity; // the next key starts a step of its own
-            var (text, caret) = pythonUndo[to];
-            pythonInput.SetTextWithoutNotify(text);
-            pythonInput.caretPosition = pythonInput.selectionAnchorPosition = savedCaret = Mathf.Clamp(caret, 0, text.Length);
-            autoClosed.Clear(); pending = null; CloseCompletion();
-            pythonDirty = true; pythonEdited = Time.unscaledTime;
-            RecordPython(); PaintPython();
-        }
-        // ---- Closers the editor typed (CodeTyping: only those are stepped over, or go with their opener on Backspace) ----
-        readonly List<int> autoClosed = new List<int>();
-        void TrackClosers(string before, string now)
-        {
-            int caret = pythonInput.caretPosition, at = 0, grown = now.Length - before.Length;
-            // Backspace in an empty pair the editor closed: the closer goes too.
-            if (grown == -1 && caret == savedCaret - 1 && autoClosed.Contains(savedCaret) && CodeTyping.InEmptyPair(before, savedCaret) && before.Remove(caret, 1) == now)
-                pending = (1, "", 0);
-            while (at < before.Length && at < now.Length && before[at] == now[at]) at++;
-            for (int i = 0; i < autoClosed.Count; i++) if (autoClosed[i] >= at) autoClosed[i] += grown;
-            autoClosed.RemoveAll(i => i < 0 || i >= now.Length || !CodeTyping.IsCloser(now[i]));
-        }
-        // Reads the text into blocks: committed when it parses (and differs), else the red underline on the bad line.
-        // Function names in the text: one function per name across every robot (a taken one is not saved, as a def without a
-        // name); a def renamed here (the same card, by order) takes its calls along, in this text and in the other robots' code.
-        void FollowNames(List<CodeBlock> parsed, string function, Dictionary<CodeBlock, int> lines)
-        {
-            var defs = parsed.Where(b => b.Kind == BlockKind.Def).ToList();
-            if (function != null && function != functionName.text && Taken(function)) throw new PythonSyntaxError(1, PythonTreeCompiler.TakenName(function));
-            var seen = new HashSet<string> { function ?? functionName.text };
-            foreach (var def in defs)
-                if (!seen.Add(def.Value) || Taken(def.Value)) throw new PythonSyntaxError(lines.TryGetValue(def, out int line) ? line : 1, PythonTreeCompiler.TakenName(def.Value));
-            var before = History.commit.Where(b => b.Kind == BlockKind.Def).ToList();
-            var renames = new List<(string previous, string current, bool def)>();
-            if (function != null && function != functionName.text && functionName.text.Length > 0) renames.Add((functionName.text, function, false));
-            if (before.Count == defs.Count)
-                for (int i = 0; i < defs.Count; i++)
-                    if (before[i].Value != defs[i].Value && !seen.Contains(before[i].Value) && !before.Any(b => b.Value == defs[i].Value))
-                    {
-                        renames.Add((before[i].Value, defs[i].Value, true));
-                        if (defs[i].Arguments.Count == 0) defs[i].Arguments.AddRange(before[i].Arguments.Select(a => new CodeBlock(a.Kind, a.Value)));
-                    }
-            if (renames.Count == 0) return;
-            void Follow(IEnumerable<CodeBlock> blocks, string previous, string current)
-            {
-                foreach (var b in blocks.Where(b => b != null))
-                { if (b.Kind == BlockKind.Call && b.Value == previous) b.Value = current; Follow(b.Arguments, previous, current); Follow(b.Body, previous, current); }
-            }
-            string text = pythonInput.text; int caret = pythonInput.caretPosition;
-            foreach (var (previous, current, def) in renames)
-            {
-                Follow(parsed, previous, current);
-                text = System.Text.RegularExpressions.Regex.Replace(text, @"(?<![\w.])" + System.Text.RegularExpressions.Regex.Escape(previous) + @"(?=\(\))",
-                    m => { if (m.Index < caret) caret += current.Length - previous.Length; return current; });
-                if (def) FunctionRenamed?.Invoke(previous, current);
-            }
-            if (text == pythonInput.text) return;
-            pythonInput.SetTextWithoutNotify(text);
-            pythonInput.caretPosition = pythonInput.selectionAnchorPosition = savedCaret = Mathf.Clamp(caret, 0, text.Length);
-            PaintPython();
-        }
-        public void ReadPython()
-        {
-            if (!pythonInput) return;
-            pythonDirty = false;
-            var lines = new Dictionary<CodeBlock, int>();
-            try
-            {
-                var parsed = PythonTreeParser.Parse(pythonInput.text, out string function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
-                if (!BoardMode) FollowNames(parsed, function, lines);
-                SyntaxError = null; pythonLines = lines;
-                // The def line renames the def block (not the team board's fixed team_board); a text without it keeps the name.
-                if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); RefreshFunctionNameSize(); }
-                // A function typed here has no card place of its own: it keeps the one its card had in the block tabs.
-                foreach (var def in parsed.Where(b => b.Kind == BlockKind.Def))
-                    if (History.commit.FirstOrDefault(b => b.Kind == BlockKind.Def && b.Value == def.Value) is CodeBlock card) def.Arguments.AddRange(card.Arguments.Select(a => new CodeBlock(a.Kind, a.Value)));
-                if (SameBlocks(parsed, History.commit)) { History.commit = parsed; Changed(); }
-                else
-                {
-                    try { LoadSilently(parsed); }
-                    catch (FormatException error) { throw new PythonSyntaxError(1, error.Message); }
-                    // A new function's card was given a free place: the text's blocks take it, so they stay the commit.
-                    var loaded = program.Read();
-                    for (int i = 0; i < parsed.Count; i++) if (parsed[i].Kind == BlockKind.Def && parsed[i].Arguments.Count == 0) parsed[i].Arguments.AddRange(loaded[i].Arguments);
-                    History.commit = parsed; History.CommitNumber++;
-                    Changed();
-                }
-            }
-            catch (PythonSyntaxError error)
-            {
-                SyntaxError = error;
-                ShowSquiggles(); PopNewProblem();
-                ShowMessage("코드가 바뀌지 않음 · 로봇은 마지막 정상 코드로 움직여요 · " + Counts(1, 0) + error.Text);
-                // A syntax error says nothing of meaning: the other underlines wait for the text to read again.
-            }
-            RecordPython();
-        }
-        void ShowSquiggles()
-        {
-            if (!squiggles) return;
-            var marks = new List<(int line, Color color)>();
-            if (SyntaxError != null) marks.Add((SyntaxError.Line, CommandBlockView.ErrorColor));
-            else foreach (var problem in problems.OrderBy(p => p.error))
-                    // 에러 in a bright yellow on the dark page.
-                    if (problem.statement != null && pythonLines.TryGetValue(problem.statement, out int line)) marks.Add((line, problem.error ? CommandBlockView.ErrorColor : WarningLine));
-            squiggles.Show(pythonInput.textComponent, marks); PlaceGutterMarks();
-        }
-        public static readonly Color WarningLine = new Color(1f, .8f, .15f);
-        public IReadOnlyList<(int line, Color color)> Squiggles => squiggles ? squiggles.Marks : Array.Empty<(int, Color)>();
-        // The message for a Python line (for the hover tip); null when the line is fine.
-        public string LineProblem(int line)
-        {
-            if (SyntaxError != null) return SyntaxError.Line == line ? SyntaxError.Text : null;
-            var found = problems.Where(p => p.statement != null && pythonLines.TryGetValue(p.statement, out int at) && at == line).OrderByDescending(p => p.error).ToList();
-            return found.Count > 0 ? line + "번째 줄: " + found[0].message : null;
-        }
-        // For the checks: type text as a player would, and read it now instead of after the pause.
-        public void TypePython(string text, int caret = -1)
-        {
-            pythonInput.text = text;
-            pythonInput.caretPosition = pythonInput.selectionAnchorPosition = caret < 0 ? text.Length : caret;
-            PythonEdited();
-        }
-
-        // Enter keeps the line's indent (one more after a colon), Tab puts four spaces (or steps over the closer after the caret),
-        // both take the completion when it is up; Ctrl+Space opens it. A typed bracket or quote brings its closer, and typing that
-        // closer steps over it (CodeTyping). The field hands every character here, a paste's too (Ctrl+V, one by one), so a command
-        // is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
-        char ValidatePython(string text, int index, char c)
-        {
-            // The def header's "def" and "():" take no key, its name only a name's letters (CodeInputField keeps the rest).
-            var code = pythonInput as CodeInputField;
-            // TMP counts a syllable already being put together (the next one, as the IME commits this one) in the index: off it.
-            if (code) index = Math.Max(0, index - code.Composition.Length);
-            if (code && !CodeTyping.HeaderAccepts(text, code.NameLocked, index, c)) return '\0';
-            var keys = UnityEngine.InputSystem.Keyboard.current;
-            // A paste goes in as it is, whatever the keyboard says by then (Ctrl let go in the frame of the V, a slow frame:
-            // the typing rules took its brackets, and a ) went missing).
-            if (keys == null || code && code.Pasting) return c;
-            bool tab = c == '\t' && Down(keys.tabKey), enter = c == '\n' && (Down(keys.enterKey) || Down(keys.numpadEnterKey));
-            if (c == '\t' && Down(keys.tabKey) && keys.shiftKey.isPressed) { outdentAsked |= Time.frameCount - outdentFrame > 1; return '\0'; } // Shift+Tab (done in Update)
-            if (c == ' ' && keys.ctrlKey.isPressed && Down(keys.spaceKey)) { RefreshCompletion(true); return '\0'; }
-            if ((enter || tab) && completion.Count > 0) { AcceptCompletion(); return '\0'; }
-            if (tab) { pending = CodeTyping.TabsOut(text, index) ? (0, "", 1) : (0, "    ", 4); return '\0'; }
-            if (enter)
-            {
-                int start = text.LastIndexOf('\n', Math.Max(0, index - 1)) + 1;
-                if (index == 0) start = 0;
-                string line = text.Substring(start, Math.Max(0, index - start));
-                string indent = new string(' ', line.Length - line.TrimStart(' ').Length);
-                if (line.TrimEnd().EndsWith(":")) indent += "    ";
-                pending = (0, indent, indent.Length);
-                return c;
-            }
-            if (keys.ctrlKey.isPressed && !keys.altKey.isPressed && (Down(keys.zKey) || Down(keys.yKey))) return '\0'; // undo and redo are the host's keys, never a character
-            if (pythonInput.selectionAnchorPosition != pythonInput.selectionFocusPosition) return c;
-            // The closer typed in the frame its opener was: it is the one still waiting to go in.
-            if (pending is (0, string waiting, 0) && waiting == c.ToString()) { pending = (0, waiting, 1); return '\0'; }
-            if (autoClosed.Contains(index) && CodeTyping.TypesOver(text, index, c)) { pending = (0, "", 1); return '\0'; }
-            char close = CodeTyping.AutoClose(text, index, c);
-            if (close != '\0') pending = (0, close.ToString(), 0);
-            return c;
-        }
-        // What the key just typed still does at the caret, on the panel's next frame (the field puts its own character in first):
-        // characters to take out after it, text to put in, and how far the caret goes on.
-        (int delete, string insert, int advance)? pending;
-        // Shift+Tab takes one indent off the caret's line (every selected line). The field may hand the key over as a '\t' (asked) or
-        // not at all (the keyboard says it was pressed); either way once, outdentFrame keeping the second report of one press out.
-        bool outdentAsked; int outdentFrame = -10;
-        void Outdent()
-        {
-            int anchor = pythonInput.selectionAnchorPosition, focus = pythonInput.selectionFocusPosition;
-            string text = CodeTyping.Outdent(pythonInput.text, ref anchor, ref focus);
-            if (text == pythonInput.text) return;
-            pythonInput.text = text;
-            pythonInput.selectionAnchorPosition = anchor; pythonInput.selectionFocusPosition = focus;
-            pythonInput.ForceLabelUpdate();
-        }
-        // Held, or pressed and let go within this frame.
-        static bool Down(UnityEngine.InputSystem.Controls.KeyControl key) => key.isPressed || key.wasPressedThisFrame;
-
-        // ---- Completion list and parameter hint ----
-        List<CodeCompletion.Item> completion = new List<CodeCompletion.Item>();
-        int completionStart, completionIndex;
-        int savedCaret = -1;
-        public IReadOnlyList<CodeCompletion.Item> CompletionItems => completion;
-        public bool CompletionOpen => completion.Count > 0;
-        // True on the frame Esc closed the list (the host's Esc then does not close the editor).
-        public bool CompletionWasOpen { get; private set; }
-        public string HintText { get; private set; }
-        void RefreshCompletion(bool forced)
-        {
-            if (!pythonInput) return;
-            string text = pythonInput.text; int caret = pythonInput.caretPosition;
-            var items = CodeCompletion.Candidates(text, caret, IsAvailable, out completionStart);
-            bool member = completionStart > 0 && text[completionStart - 1] == '.';
-            // From the first letter typed, as VS Code lists them (it was two: "s" alone showed nothing, 2026-12-02).
-            // None in the def header: a name taken from the list would bring its brackets into it.
-            bool header = pythonInput is CodeInputField code && CodeTyping.Header(text, code.NameLocked, out _, out _, out int body) && caret < body;
-            completion = !header && (forced || member || caret > completionStart) ? items.Take(8).ToList() : new List<CodeCompletion.Item>();
-            completionIndex = 0;
-            HintText = CodeCompletion.Hint(text, caret);
-            DrawCompletion();
-        }
-        public void CloseCompletion() { completion.Clear(); HintText = null; DrawCompletion(); }
-        public void AcceptCompletion()
-        {
-            if (completion.Count == 0) return;
-            var item = completion[completionIndex];
-            string text = pythonInput.text; int caret = pythonInput.caretPosition;
-            string next = text.Substring(0, completionStart) + item.Text + text.Substring(caret);
-            completion.Clear();
-            pythonInput.text = next;
-            pythonInput.caretPosition = pythonInput.selectionAnchorPosition = completionStart + item.Text.Length;
-            savedCaret = pythonInput.caretPosition;
-            PythonEdited();
-            RefreshCompletion(false);
-            if (item.Text.EndsWith(".")) RefreshCompletion(true);
-        }
-        public void MoveCompletion(int step) { if (completion.Count > 0) { completionIndex = (completionIndex + step + completion.Count) % completion.Count; DrawCompletion(); } }
-        void DrawCompletion()
-        {
-            if (!pythonInput || !completionBox || !completionItem || !hintBox || !hintLabel) return;
-            foreach (Transform row in completionBox) if (row != completionItem.transform) { row.gameObject.SetActive(false); Destroy(row.gameObject); }
-            completionBox.gameObject.SetActive(completion.Count > 0);
-            hintBox.gameObject.SetActive(completion.Count == 0 && HintText != null);
-            // The list starts under the word being completed; the hint under the caret.
-            Vector2 at = CaretPoint(completion.Count > 0 ? completionStart : pythonInput.caretPosition);
-            var ink = completionItem.GetComponentInChildren<TMP_Text>(true).color;
-            for (int i = 0; i < completion.Count; i++)
-            {
-                var item = completion[i];
-                var row = Instantiate(completionItem, completionBox);
-                row.name = completionItem.name; row.gameObject.SetActive(true);
-                // The chosen row in the template's colour, the others clear (they still take the click off the page).
-                row.color = i == completionIndex ? completionItem.color : Color.clear;
-                var label = row.GetComponentInChildren<TMP_Text>(true);
-                FitRow(label, item.Text + "   <size=80%><color=#9D9D9D>" + item.Label + "</color></size>");
-                label.color = ink;
-            }
-            completionBox.anchoredPosition = at;
-            if (hintBox.gameObject.activeSelf)
-            {
-                int words = HintText.IndexOf("  ", StringComparison.Ordinal);
-                FitRow(hintLabel, words < 0 ? HintText : HintText.Substring(0, words) + "<color=#9D9D9D>" + HintText.Substring(words) + "</color>");
-                hintBox.anchoredPosition = at;
-            }
-        }
-        // A popup row's text, the row as wide as it (the box takes its widest row).
-        static void FitRow(TMP_Text label, string text)
-        {
-            label.text = text;
-            if (label.transform.parent.TryGetComponent<LayoutElement>(out var row)) row.preferredWidth = Mathf.Ceil(label.GetPreferredValues(text).x + 24);
-        }
-        // Just under the caret, in the input's top-left space.
-        Vector2 CaretPoint(int index)
-        {
-            var text = pythonInput.textComponent;
-            text.ForceMeshUpdate();
-            var info = text.textInfo;
-            int caret = Mathf.Clamp(index, 0, Math.Max(0, info.characterCount));
-            Vector3 local;
-            if (info.characterCount == 0) local = new Vector3(text.rectTransform.rect.xMin, text.rectTransform.rect.yMax - text.fontSize * 1.3f);
-            else if (caret > 0) { var ch = info.characterInfo[caret - 1]; local = ch.character == '\n' ? new Vector3(text.rectTransform.rect.xMin, ch.descender - info.lineInfo[0].lineHeight) : new Vector3(ch.xAdvance, ch.descender); }
-            else { var ch = info.characterInfo[0]; local = new Vector3(ch.origin, ch.descender); }
-            var box = (RectTransform)pythonInput.transform;
-            Vector2 point = box.InverseTransformPoint(text.rectTransform.TransformPoint(local));
-            return point - new Vector2(box.rect.xMin, box.rect.yMax) + new Vector2(-6, -4);
-        }
-
-        // ---- Hover messages (blocks and Python lines) ----
-        readonly HashSet<CommandBlockView> hovered = new HashSet<CommandBlockView>();
-        internal void HoverProblem(CommandBlockView view, bool enter)
-        {
-            if (enter) hovered.Add(view); else hovered.Remove(view);
-            hovered.RemoveWhere(v => !v);
-            // The innermost line with a problem under the pointer.
-            var line = hovered.Where(v => v.Problem != null).OrderByDescending(v => v.transform.GetComponentsInParent<CommandBlockView>().Length).FirstOrDefault();
-            if (line == hoverBlock) return;
-            // The message waits till the pointer has rested HoverDelay on the line (play feedback: popping at once got in the
-            // way while coding); it goes when the pointer leaves.
-            hoverBlock = line; hoverBlockSince = Time.unscaledTime; hoverBlockShown = false;
-            HideTip();
-        }
-        CommandBlockView hoverBlock; float hoverBlockSince; bool hoverBlockShown;
-        void HoverBlock()
-        {
-            if (!hoverBlock || hoverBlockShown || hoverBlock.Problem == null || Time.unscaledTime - hoverBlockSince < HoverDelay) return;
-            hoverBlockShown = true;
-            if (TipText == null) ShowTip(hoverBlock.Problem, BesideLine(hoverBlock), hoverBlock.ProblemIsError);
-        }
-        // Right of the line's header, at its middle height, so a taller bubble spreads evenly instead of over the next line.
-        static Vector3 BesideLine(CommandBlockView line) => line.Rect.TransformPoint(new Vector3(line.Rect.rect.xMin + LineWidth(line) + 12, line.Rect.rect.yMax - line.HeaderHeight / 2));
-        static float LineWidth(CommandBlockView line) => line.Body ? LayoutUtility.GetPreferredWidth((RectTransform)line.Rect.GetChild(0)) + 28 : line.Rect.rect.width;
-        // Right of a Python line's last character.
-        Vector3 BesideLine(int line)
-        {
-            var field = pythonInput.textComponent; field.ForceMeshUpdate();
-            var info = field.textInfo;
-            if (line < 1 || line > info.lineCount) return field.rectTransform.TransformPoint(field.rectTransform.rect.center);
-            var row = info.lineInfo[line - 1];
-            float x = row.lastVisibleCharacterIndex >= row.firstCharacterIndex && row.lastVisibleCharacterIndex < info.characterCount
-                ? info.characterInfo[row.lastVisibleCharacterIndex].xAdvance : field.rectTransform.rect.xMin + field.margin.x;
-            return field.rectTransform.TransformPoint(new Vector3(x + 18, (row.ascender + row.descender) / 2));
-        }
-
-        // ---- Message bubbles: a click on a ! shows its message for 1.5 s, then it fades; a new 오류 or 에러 blinks its ! (block
-        // badge or Python gutter mark) and shows no message (play feedback: the message popping up got in the way) ----
-        Coroutine bubble, markBlink;
-        public string BubbleText { get; private set; }
-        public int BubbleBlinks { get; private set; }
-        public Graphic BlinkingMark { get; private set; }
-        void BlinkMark(Graphic mark)
-        {
-            if (markBlink != null) StopCoroutine(markBlink);
-            if (BlinkingMark && BlinkingMark.TryGetComponent<CanvasGroup>(out var last)) last.alpha = 1;
-            BlinkingMark = mark; BubbleBlinks = 0; markBlink = null;
-            if (mark && isActiveAndEnabled) markBlink = StartCoroutine(BlinkMarkRoutine(mark));
-        }
-        System.Collections.IEnumerator BlinkMarkRoutine(Graphic mark)
-        {
-            if (!mark.TryGetComponent<CanvasGroup>(out var group)) group = mark.gameObject.AddComponent<CanvasGroup>();
-            for (int i = 0; i < 3 && group; i++)
-            {
-                group.alpha = .1f; yield return new WaitForSecondsRealtime(.15f);
-                if (!group) break;
-                group.alpha = 1; BubbleBlinks++; yield return new WaitForSecondsRealtime(.2f);
-            }
-            if (group) group.alpha = 1;
-            markBlink = null; BlinkingMark = null;
-        }
-        HashSet<string> seenProblems = new HashSet<string>();
-        bool quietProblems; // a robot's code just opened: its problems are not new
-        void StopBubble()
-        {
-            if (bubble != null) StopCoroutine(bubble);
-            bubble = null; BubbleText = null;
-            if (tip && tip.TryGetComponent<CanvasGroup>(out var group)) group.alpha = 1;
-        }
-        void HideTip() { StopBubble(); ShowTip(null, default); }
-        void Bubble(string text, Vector3 world, bool error)
-        {
-            StopBubble();
-            ShowTip(text, world, error);
-            if (!isActiveAndEnabled) return;
-            BubbleText = text;
-            bubble = StartCoroutine(Hold());
-        }
-        public const float BubbleHold = 1.5f, BubbleFade = .4f;
-        System.Collections.IEnumerator Hold()
-        {
-            if (!tip.TryGetComponent<CanvasGroup>(out var group)) group = tip.gameObject.AddComponent<CanvasGroup>();
-            group.blocksRaycasts = false;
-            yield return new WaitForSecondsRealtime(BubbleHold);
-            for (float start = Time.unscaledTime; Time.unscaledTime - start < BubbleFade;) { group.alpha = 1 - (Time.unscaledTime - start) / BubbleFade; yield return null; }
-            group.alpha = 1; bubble = null; BubbleText = null;
-            ShowTip(null, default);
-        }
-        // Lines by their place in the commit ("0", "2/1"): the same in every tab, so a tab switch shows nothing new.
-        Dictionary<CodeBlock, string> Places()
-        {
-            var places = new Dictionary<CodeBlock, string>();
-            void Walk(IReadOnlyList<CodeBlock> list, string prefix)
-            {
-                for (int i = 0; i < list.Count; i++)
-                    if (list[i] != null) { places[list[i]] = prefix + i; Walk(list[i].Body, prefix + i + "/"); }
-            }
-            Walk(History.commit, "");
-            return places;
-        }
-        CommandBlockView ViewAt(string place)
-        {
-            IReadOnlyList<CommandBlockView> list = program.ProgramViews();
-            CommandBlockView view = null;
-            foreach (var step in place.Split('/'))
-            {
-                int i = int.Parse(step);
-                if (list == null || i >= list.Count) return null;
-                view = list[i]; list = view.Body ? view.Body.Blocks : null;
-            }
-            return view;
-        }
-        // After each read of the code: the first problem not on screen before blinks its ! (오류 first).
-        void PopNewProblem()
-        {
-            var places = Places();
-            var current = new List<(string key, bool error, Func<Graphic> mark)>();
-            bool python = Mode == CodingMode.Python && pythonInput;
-            if (python && SyntaxError != null)
-            {
-                var syntax = SyntaxError;
-                current.Add(("syntax " + syntax.Line + " " + syntax.Message, true, () => GutterMark(syntax.Line)));
-            }
-            else foreach (var problem in problems.OrderByDescending(p => p.error))
-                {
-                    if (problem.statement == null || !places.TryGetValue(problem.statement, out var place)) continue;
-                    var statement = problem.statement;
-                    current.Add((place + " " + problem.message, problem.error,
-                        () => python ? (pythonLines.TryGetValue(statement, out int line) ? GutterMark(line) : null) : ViewAt(place)?.ProblemBadge));
-                }
-            var fresh = current.FirstOrDefault(c => !seenProblems.Contains(c.key));
-            seenProblems = new HashSet<string>(current.Select(c => c.key));
-            if (fresh.key == null || quietProblems || loading || restoringHistory) return;
-            Canvas.ForceUpdateCanvases();
-            BlinkMark(fresh.mark());
-            if (fresh.error) Feedback?.Invoke("code-error"); // a new 오류 (not a warning) is heard too
-        }
-        // The line block's ! clicked.
-        public void ReshowProblem(CommandBlockView view) { if (view && view.Problem != null) Bubble(view.Problem, BesideLine(view), view.ProblemIsError); }
-        // The Python gutter's ! clicked.
-        public void ReshowLine(int line)
-        {
-            string message = LineProblem(line);
-            if (message != null) Bubble(message, BesideLine(line), SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message)));
-        }
-        string tipText;
-        Color tipFill, tipInk; bool tipLook;
-        void ShowTip(string text, Vector3 world, bool error = true)
-        {
-            tipText = text;
-            if (text == null) { if (tip) tip.gameObject.SetActive(false); return; }
-            if (!tip || !tipLabel) return;
-            var image = tip.GetComponent<Image>();
-            // An 오류 in the tip's own colours, an 에러 in the warning ones.
-            if (!tipLook) { tipLook = true; tipFill = image ? image.color : Color.white; tipInk = tipLabel.color; }
-            if (image) image.color = error ? tipFill : warningFill;
-            tipLabel.text = text; tipLabel.color = error ? tipInk : warningText;
-            // As wide as its text up to the room left in the workspace (560 at most, 260 at least), then it wraps and grows taller.
-            var canvasRect = (RectTransform)tip.parent;
-            var corners = new Vector3[4]; (workspace ? workspace : definitionPanel).GetWorldCorners(corners);
-            float right = canvasRect.InverseTransformPoint(corners[2]).x - 8;
-            var at = canvasRect.InverseTransformPoint(world);
-            var element = tipLabel.GetComponent<LayoutElement>();
-            element.preferredWidth = Mathf.Min(Mathf.Clamp(right - at.x - 28, 260, 560), tipLabel.GetPreferredValues(text).x + 2); element.preferredHeight = -1;
-            tip.gameObject.SetActive(true);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(tip);
-            // Hug the drawn lines: wrapped lines are narrower than the cap, and TMP's line box pads one line but not several.
-            tipLabel.ForceMeshUpdate();
-            var drawn = tipLabel.GetRenderedValues(true);
-            element.preferredWidth = Mathf.Min(element.preferredWidth, drawn.x + 4); element.preferredHeight = drawn.y + 12;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(tip);
-            tip.localPosition = new Vector3(Mathf.Min(at.x, right - tip.rect.width), at.y, at.z);
-        }
-        public string TipText => tip && tip.gameObject.activeSelf ? tipText : null;
-
-        string hoverMessage;
-        TMP_SelectionCaret pythonCaret;
-        void Update()
-        {
-            CompletionWasOpen = false;
-            HoverBlock();
-            FitPalette();
-            if (Mode != CodingMode.Python || !pythonInput || !pythonInput.gameObject.activeInHierarchy) return;
-            // TMP makes its caret (selection too) the text area's first child, under the text's opaque current-line band: last, it shows.
-            if (!pythonCaret && (pythonCaret = pythonInput.textViewport.GetComponentInChildren<TMP_SelectionCaret>(true))) pythonCaret.transform.SetAsLastSibling();
-            if (pythonInput is CodeInputField ime && ime.Composition != paintedComposition) PaintPython();
-            if (pending is (int delete, string insert, int advance))
-            {
-                pending = null;
-                int caret = pythonInput.caretPosition - (pythonInput is CodeInputField composing ? composing.Composition.Length : 0); // the caret before a syllable being put together
-                pythonInput.text = pythonInput.text.Remove(caret, Mathf.Min(delete, pythonInput.text.Length - caret)).Insert(caret, insert);
-                pythonInput.caretPosition = pythonInput.selectionAnchorPosition = caret + advance;
-                if (insert.Length == 1 && advance == 0) autoClosed.Add(caret); // a closer put in after the caret
-            }
-            // A closer the caret has passed, or left on another line, is the player's own from then on.
-            if (autoClosed.Count > 0)
-            {
-                string text = pythonInput.text; int caret = pythonInput.caretPosition;
-                autoClosed.RemoveAll(i => i < caret || i >= text.Length || text.IndexOf('\n', caret, i - caret) >= 0);
-            }
-            // An undo goes back to where the caret was left in that text.
-            if (pythonUndo.Count > 0 && pythonUndo[pythonUndoIndex].text == pythonInput.text) pythonUndo[pythonUndoIndex] = (pythonInput.text, pythonInput.caretPosition);
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (outdentAsked || keyboard != null && keyboard.tabKey.wasPressedThisFrame && keyboard.shiftKey.isPressed && Time.frameCount - outdentFrame > 1)
-            { outdentAsked = false; outdentFrame = Time.frameCount; Outdent(); }
-            if (keyboard != null && completion.Count > 0)
-            {
-                if (keyboard.escapeKey.wasPressedThisFrame) { CloseCompletion(); CompletionWasOpen = true; }
-                else if (keyboard.upArrowKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
-                {
-                    MoveCompletion(keyboard.upArrowKey.wasPressedThisFrame ? -1 : 1);
-                    // The field moved its caret a line up or down on the same key: put it back.
-                    if (savedCaret >= 0) pythonInput.caretPosition = pythonInput.selectionAnchorPosition = savedCaret;
-                }
-            }
-            if (pythonInput.isFocused && pythonInput.caretPosition != savedCaret && completion.Count == 0 && HintText != (CodeCompletion.Hint(pythonInput.text, pythonInput.caretPosition)))
-            { HintText = CodeCompletion.Hint(pythonInput.text, pythonInput.caretPosition); DrawCompletion(); }
-            savedCaret = pythonInput.caretPosition;
-            if (paintedCaret != pythonInput.caretPosition || currentLine.enabled != pythonInput.isFocused) PlaceCurrentLine();
-            if (pythonDirty && Time.unscaledTime - pythonEdited >= ReadDelay) ReadPython();
-            var mouse = UnityEngine.InputSystem.Mouse.current;
-            if (mouse != null) HoverPython(mouse.position.ReadValue());
-        }
-        // The message for the underlined characters under the pointer once it has rested on them HoverDelay; it goes when the
-        // pointer leaves them (play feedback: the whole line's width, at once, was too wide).
-        public const float HoverDelay = .5f;
-        int hoverLine; float hoverSince;
-        void HoverPython(Vector2 pointer)
-        {
-            var root = pythonInput.GetComponentInParent<Canvas>().rootCanvas;
-            var camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
-            int line = 0;
-            if (squiggles && RectTransformUtility.RectangleContainsScreenPoint(pythonInput.textViewport, pointer, camera) &&
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(squiggles.rectTransform, pointer, camera, out var local)) line = squiggles.LineAt(local);
-            if (line != hoverLine) { hoverLine = line; hoverSince = Time.unscaledTime; }
-            string message = line > 0 && Time.unscaledTime - hoverSince >= HoverDelay ? LineProblem(line) : null;
-            if (message == hoverMessage) return;
-            hoverMessage = message;
-            // Beside the line, as its ! shows it: under the pointer it would cover the characters pointed at.
-            if (message != null) { StopBubble(); ShowTip(message, BesideLine(line), SyntaxError != null || problems.Any(p => p.error && message.EndsWith(p.message))); }
-            else if (bubble == null) ShowTip(null, default);
         }
     }
 

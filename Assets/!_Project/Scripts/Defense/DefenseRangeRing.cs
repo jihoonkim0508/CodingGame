@@ -62,21 +62,6 @@ namespace CodingGame.Defense
             Fill(center + Vector3.up * FillHeight, points.Length, color);
         }
         public void Hide() { line.enabled = false; line.widthMultiplier = lineWidth; if (fillRenderer) fillRenderer.enabled = false; }
-        public void ShowSemicircle(Vector3 center, Vector3 forward, float radius, Color color)
-        {
-            forward.y = 0;
-            forward.Normalize();
-            if (Unchanged(center, forward, radius, color)) return;
-            var right = Vector3.Cross(Vector3.up, forward);
-            for (int i = 0; i < points.Length - 1; i++)
-            {
-                float angle = -Mathf.PI * .5f + i * Mathf.PI / (points.Length - 2);
-                points[i] = center + (forward * Mathf.Cos(angle) + right * Mathf.Sin(angle)) * radius;
-            }
-            points[points.Length - 1] = points[0];
-            Draw(color);
-            Fill(center, points.Length - 1, color);
-        }
         void Draw(Color color)
         {
             line.useWorldSpace = true; line.positionCount = points.Length;

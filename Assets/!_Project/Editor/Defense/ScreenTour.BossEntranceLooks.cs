@@ -90,7 +90,7 @@ namespace CodingGame.Defense.Editor
             if (replay)
             {
                 yield return Seconds(1.5);
-                battle.EditorReplayBossEntrance(DefenseBossWarning.Style);
+                battle.EditorReplayBossEntrance();
             }
             else
             {

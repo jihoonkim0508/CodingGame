@@ -37,8 +37,14 @@ namespace CodingGame.Defense
 
         void Awake() => Instance = this;
 
+        // OnGUI costs an IMGUI pass every frame its component is on: it lives on its own, on only for the developer.
+        sealed class Gui : MonoBehaviour { public DefenseDevWindow owner; void OnGUI() => owner.Draw(); }
+        Gui gui;
+
         void Update()
         {
+            if (!gui) (gui = gameObject.AddComponent<Gui>()).owner = this;
+            if (gui.enabled != GameFlow.Developer) gui.enabled = GameFlow.Developer;
             if (!GameFlow.Developer) { jumpOpen = balanceOpen = false; pending = null; }
             var keyboard = Keyboard.current;
             if (GameFlow.Developer && keyboard != null)
@@ -74,7 +80,7 @@ namespace CodingGame.Defense
             blocker.rectTransform.sizeDelta = area.size * scale;
         }
 
-        void OnGUI()
+        void Draw()
         {
             if (!GameFlow.Developer) return;
             float scale = Screen.height / 1080f;

@@ -57,10 +57,9 @@ namespace CodingGame.BlockCoding
         public CommandDropZone Body => body;
         public IReadOnlyList<CommandDropZone> Arguments => arguments;
         public RectTransform Rect => rect;
-        // Tutorial targets: the name field and the comparison picker, and what they hold before the line compiles.
+        // Tutorial targets: the name field and the comparison picker.
         public RectTransform InputRect => input ? input.transform as RectTransform : null;
         public RectTransform OptionRect => dropdown ? dropdown.transform as RectTransform : null;
-        public string DraftValue => Choices(kind) is string[] choices ? choices[dropdown.value] : input ? input.text : null;
         // A for-each names its variable in its own field, like `name =` does (for [e] in get_enemies():).
         // ponytail: renaming a for-each's variable does not carry its `e.` uses along (RenameVariable is for `name =` only);
         // they are retyped by hand. Give it RenameVariable if players rename loop variables often.
@@ -459,7 +458,8 @@ namespace CodingGame.BlockCoding
             // One count column at the palette's right edge for every block, each count centred in it and on its block's first line.
             var edge = rect.InverseTransformPoint(stockColumn.TransformPoint(new Vector3(stockColumn.rect.xMax - 8, 0, 0)));
             var label = stockLabel.rectTransform;
-            label.anchoredPosition = new Vector2(edge.x - rect.rect.xMax - label.rect.width * .5f, -Mathf.Min(rect.rect.height, headHeight) * .5f);
+            var at = new Vector2(edge.x - rect.rect.xMax - label.rect.width * .5f, -Mathf.Min(rect.rect.height, headHeight) * .5f);
+            if (label.anchoredPosition != at) label.anchoredPosition = at;
         }
         public void SelectOption(int value) { dropdown.value = value; }
         internal void LoadData(CodeBlock data)

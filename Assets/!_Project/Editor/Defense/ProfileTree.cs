@@ -38,6 +38,47 @@ namespace CodingGame.Defense.Editor
             }
         }
 
+        // The managed garbage one frame's PlayerLoop made, leaving out the samples named with `skip` (a probe's own). In the editor
+        // "GC Allocated In Frame" also counts the editor's loop (some 8 KB a frame in batchmode), which a build does not run.
+        public static long PlayerLoopAlloc(int frame, string skip)
+        {
+            using var h = ProfilerDriver.GetHierarchyFrameDataView(frame, 0, HierarchyFrameDataView.ViewModes.Default, HierarchyFrameDataView.columnGcMemory, false);
+            long Sum(int id)
+            {
+                var kids = new List<int>(); h.GetItemChildren(id, kids); long total = 0;
+                foreach (var k in kids)
+                {
+                    var name = h.GetItemName(k);
+                    if (name.Contains(skip) || h.GetItemColumnDataAsDouble(k, HierarchyFrameDataView.columnGcMemory) <= 0) continue;
+                    total += name == "GC.Alloc" ? (long)h.GetItemColumnDataAsDouble(k, HierarchyFrameDataView.columnGcMemory) : Sum(k);
+                }
+                return total;
+            }
+            var roots = new List<int>(); h.GetItemChildren(h.GetRootItemID(), roots);
+            return roots.Where(r => h.GetItemName(r) == "PlayerLoop").Sum(Sum);
+        }
+
+        // Where one frame's managed garbage came from: each GC.Alloc sample's caller path, the most bytes first (not under `skip`).
+        public static void AppendAllocs(StringBuilder s, int frame, string skip, int top = 12)
+        {
+            using var h = ProfilerDriver.GetHierarchyFrameDataView(frame, 0, HierarchyFrameDataView.ViewModes.Default, HierarchyFrameDataView.columnGcMemory, false);
+            var bytes = new Dictionary<string, long>();
+            void Walk(int id, string path)
+            {
+                var kids = new List<int>();
+                h.GetItemChildren(id, kids);
+                foreach (var k in kids)
+                {
+                    var name = h.GetItemName(k);
+                    if (name.Contains(skip)) continue;
+                    if (name == "GC.Alloc") { bytes.TryGetValue(path, out long b); bytes[path] = b + (long)h.GetItemColumnDataAsDouble(k, HierarchyFrameDataView.columnGcMemory); }
+                    else if (h.GetItemColumnDataAsDouble(k, HierarchyFrameDataView.columnGcMemory) > 0) Walk(k, path.Length == 0 ? name : path + " > " + name);
+                }
+            }
+            Walk(h.GetRootItemID(), "");
+            foreach (var x in bytes.OrderByDescending(x => x.Value).Take(top)) s.AppendLine($"    {x.Value,7}B  {x.Key}");
+        }
+
         static void Collect(HierarchyFrameDataView h, int id, Dictionary<string, (float ms, int calls)> self)
         {
             var kids = new List<int>();
