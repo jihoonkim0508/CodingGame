@@ -245,7 +245,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 26}
-  m_SizeDelta: {x: 470, y: 120}
+  m_SizeDelta: {x: 440, y: 120}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &2593250371353577998
 CanvasRenderer:
@@ -905,6 +905,7 @@ MonoBehaviour:
   stageSelect: {fileID: 8636110635457961780}
   toTitle: {fileID: 8841759311103591379}
   quit: {fileID: 4357136813460351790}
+  primary: {r: 0.9372549, g: 0.79607844, b: 0.5176471, a: 1}
   sound: {fileID: 9151181801886290910}
   voice: {fileID: 7937433635781934677}
   soundPercent: {fileID: 5639722675536669399}
@@ -1390,7 +1391,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -195}
-  m_SizeDelta: {x: 380, y: 66}
+  m_SizeDelta: {x: 440, y: 66}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2260752747901155127
 CanvasRenderer:
@@ -1524,7 +1525,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -35}
-  m_SizeDelta: {x: 380, y: 66}
+  m_SizeDelta: {x: 440, y: 66}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6485039469465103815
 CanvasRenderer:
@@ -3405,7 +3406,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 500, y: 710}
+  m_SizeDelta: {x: 470, y: 710}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2110952751750728957
 CanvasRenderer:
@@ -3760,7 +3761,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -115}
-  m_SizeDelta: {x: 380, y: 66}
+  m_SizeDelta: {x: 440, y: 66}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1895228005574225263
 CanvasRenderer:
