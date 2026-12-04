@@ -12,8 +12,9 @@
 // the texts in one box only the largest is its label; a box with lines stacked over each other (a stage card) is left out.
 // Its middle: the box's, less an icon's room (the rule since 2026-12-04): an icon at one end takes the space from its far edge to
 // the other end of the box less the icon's own inset ([p][icon][g][text][g][p]); a key hint at the other end (Speed's F) bounds
-// it instead; an icon over or under the text does the same up and down (DeckUI's 개발, 회수, 이동). The letters' middle is their
-// drawn shape's (the characters' glyph boxes), not the line's.
+// it instead; an icon over or under the text does the same up and down (DeckUI's 개발, 회수, 이동). An icon the prefab does not
+// draw (switched off, clear, an image with no sprite) takes no room (2026-12-04, '이것도 가운데': WaveUI's WaveIcon, off, had
+// pushed 다음 웨이브 right). The letters' middle is their drawn shape's (the characters' glyph boxes), not the line's.
 // Texts made at run time (the boss plate's, the result's NEW, the alarm bar's) are not here: they exist only in Play.
 using System;
 using System.Collections.Generic;
@@ -30,6 +31,8 @@ public static class UiCenterCheck
     const string Folder = "Assets/!_Project/UI/Modules";
     const float Tolerance = 2; // canvas units
     static readonly List<string> lines = new List<string>();
+    // The objects the prefab has switched off, before the check switches everything on (2026-12-04, '이것도 가운데').
+    static readonly HashSet<Transform> off = new HashSet<Transform>();
     static int checkedCount, centred, skipped;
 
     public static string Main()
@@ -62,6 +65,8 @@ public static class UiCenterCheck
             var canvas = holder.GetComponent<Canvas>(); canvas.renderMode = RenderMode.WorldSpace;
             var canvasRect = (RectTransform)holder.transform; canvasRect.sizeDelta = new Vector2(1920, 1080); canvasRect.localScale = Vector3.one;
             var copy = UnityEngine.Object.Instantiate(asset, holder.transform, false);
+            off.Clear();
+            foreach (var t in copy.GetComponentsInChildren<Transform>(true)) if (!t.gameObject.activeSelf) off.Add(t);
             foreach (var t in copy.GetComponentsInChildren<Transform>(true)) t.gameObject.SetActive(true);
             // Deepest first, so a fitted button is sized before the row that holds it.
             foreach (var r in copy.GetComponentsInChildren<RectTransform>(true).OrderByDescending(Depth))
@@ -179,6 +184,7 @@ public static class UiCenterCheck
         {
             if (!part || part == label.rectTransform || part == box || !part.GetComponent<Graphic>()) continue;
             if (label.rectTransform.IsChildOf(part)) continue;
+            if (!Drawn(part)) continue;
             var r = Within(box, part);
             if (!room.Contains(r.center)) continue;
             if (r.width >= room.width * .6f && r.height >= room.height * .6f) continue; // a frame or a highlight over the whole box
@@ -210,6 +216,21 @@ public static class UiCenterCheck
         float dx = (ink.center.x - (l + rr) / 2) * scale.x, dy = (ink.center.y - (b + tp) / 2) * scale.y;
         if (Mathf.Abs(dx) <= Tolerance && Mathf.Abs(dy) <= Tolerance) { centred++; return; }
         lines.Add($"OFF {prefab}: {PathOf(label.transform)} dx={dx:0.0} dy={dy:0.0} '{label.text.Replace("\n", " ")}' in {box.name}");
+    }
+    // An icon or hint as the prefab draws it: switched on in the prefab, its graphic enabled and not clear (nor under a clear
+    // CanvasGroup of its own), an image with a sprite, a raw image with a texture (2026-12-04, '이것도 가운데': WaveUI's WaveIcon,
+    // off since 2026-11-29, took room in 다음 웨이브's tab and put the label 13.5 right of the tab's middle). Its own switch only:
+    // its parent is the box or the label's parent, which the label shares (CombatControls is off in WaveUI but Pause's icon shows
+    // in Play). An icon off in the prefab that code switches on in Play (Pause's ResumeIcon, at its Icon's place) is not counted.
+    static bool Drawn(RectTransform part)
+    {
+        if (off.Contains(part)) return false;
+        var g = part.GetComponent<Graphic>();
+        if (!g || !g.enabled || g.color.a <= 0) return false;
+        if (part.GetComponent<CanvasGroup>() is CanvasGroup group && group.alpha <= 0) return false;
+        if (g is Image image && !image.sprite) return false;
+        if (g is RawImage raw && !raw.texture) return false;
+        return true;
     }
     static string PathOf(Transform t)
     {
