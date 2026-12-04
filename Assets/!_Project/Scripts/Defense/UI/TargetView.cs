@@ -13,7 +13,8 @@ namespace CodingGame.Defense
     // Folding (2026-12-04, '목표 접기기능이 안된다 ... 아이콘 가져와서 작업하고 오른쪽에 왼쪽화살표로 둬서 접히도록'): the bar's arrow
     // (foldArrow, at its right end) points left while it is open; a click on the bar folds it to its left end, ⊕ and 목표 with
     // the arrow pointing right, and a click opens it again. The bar has its own canvas, so the prefab gives it a raycaster.
-    // Folded, 목표 and the arrow sit as one group in the middle of the cell right of the ⊕ cell's divider (CentreFolded).
+    // Folded, 목표 and the arrow sit as one group in the middle of the cell right of the ⊕ cell's divider, then 목표 alone
+    // foldedWordShift further left (CentreFolded).
     // Always stretched (2026-12-04, '목표의 크기가 1번째 그림 처럼 바뀔떄가 있는데 2번째로 고정시켜줘'): the prefab's maxWidth is
     // 0, so every goal, a short one too, gets the header bar's width; one that fits on one line keeps the prefab's height.
     public sealed class TargetView : MonoBehaviour
@@ -34,6 +35,9 @@ namespace CodingGame.Defense
         // right side at sprite px 292 (85.9), the frame's inner right edge 44 px (12.9) in from the bar's right end.
         [SerializeField, Tooltip("Folded: where the cell right of the bar's divider starts, from the bar's left edge")] float cellLeft = 86;
         [SerializeField, Tooltip("Folded: where that cell ends, in from the bar's right edge (the frame's inner edge)")] float cellRight = 13;
+        // Folded, 목표 alone a little further left of where the pair's centring puts it, the arrow staying there (2026-12-04,
+        // '목표 조금 더 왼쪽으로 보내줘').
+        [SerializeField, Tooltip("Folded: how far 목표 sits left of where centring it with the arrow puts it; the arrow stays")] float foldedWordShift = 12;
 
         public RectTransform Bar => bar;
         public TMP_Text Line => line;
@@ -144,7 +148,8 @@ namespace CodingGame.Defense
         // Folded: 목표 and the arrow moved together so the pair's drawn middle is on the middle of the cell right of the
         // divider, and 목표's letters' middle on the arrow's (the bar's) up and down. Was: 목표 centred in its rect (108 to the
         // bar's right end less 32) and the arrow at 60 from that end, the pair 13 right of the cell's middle (the user's
-        // screenshot, 2026-12-04). Open, both stay as the prefab has them.
+        // screenshot, 2026-12-04). Then 목표 alone foldedWordShift further left, the arrow where the centred pair has it (2026-12-04,
+        // '목표 조금 더 왼쪽으로 보내줘'). Open, both stay as the prefab has them.
         void CentreFolded()
         {
             var info = line.textInfo;
@@ -169,7 +174,8 @@ namespace CodingGame.Defense
             float left = Mathf.Min(xMin, arrowX - half), right = Mathf.Max(xMax, arrowX + half);
             var cell = bar.rect;
             var shift = new Vector2((cell.xMin + cellLeft + cell.xMax - cellRight) / 2 - (left + right) / 2, arrowY - middle);
-            text.offsetMin = lineMin + shift; text.offsetMax = lineMax + shift;
+            var word = shift + Vector2.left * foldedWordShift; // 목표 only: the arrow keeps the centred pair's place
+            text.offsetMin = lineMin + word; text.offsetMax = lineMax + word;
             if (foldArrow) foldArrow.anchoredPosition = arrowAt + Vector2.right * shift.x;
         }
         // Unscaled time keeps the motion steady while the player pauses or changes the battle speed.
