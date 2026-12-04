@@ -111,6 +111,11 @@ namespace CodingGame.Defense
             popping.Clear();
             blocks ??= Array.Empty<(BlockKind, RectTransform, int)>(); robots ??= Array.Empty<(RobotRole, RectTransform, TMP_Text, Vector2, int)>();
             if (blocks.Count == 0 && robots.Count == 0) return;
+            // The list shown while its pictures are measured. Settle hides it after a result with nothing in it (a wave with no
+            // reward, a defeat), and under a hidden list no layout runs: every block measured as its minimum (a value 36 px, a
+            // line 100) and was drawn squeezed in a pile with its words and slots spilling out (2-2's rewards after 2-1's empty
+            // result, 2026-12-04). Settle shows or hides it again for this result.
+            if (scroll) scroll.gameObject.SetActive(true);
             if (!rewardBlocks)
             {
                 rewardBlocks = new GameObject("Reward blocks", typeof(RectTransform)).GetComponent<RectTransform>();
