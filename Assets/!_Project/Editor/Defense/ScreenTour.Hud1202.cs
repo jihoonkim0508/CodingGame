@@ -8,7 +8,8 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense.Editor
 {
-    // 2026-12-02 battle HUD and flow: the dock's strip without "Esc 메뉴", 웨이브 재시작 (bottom right), Esc during the title
+    // 2026-12-02 battle HUD and flow: the dock's strip without "Esc 메뉴", 웨이브 재시작 (bottom right then; since 2026-12-04 in
+    // the top row right of the speed button, WaveView), Esc during the title
     // intro, no confetti on the stage's victory, the reward window's scroll hint, the F1 panel's 캐싱 button.
     // TestResults/Editor/hud1202/NN_*.png and Report/2026-12-02_*.png. Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunHud1202 -logFile hud.log
@@ -67,7 +68,7 @@ namespace CodingGame.Defense.Editor
             var restart = Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None).First(b => b.name == "RestartWave");
             Debug.Log($"[Hud] fighting: phase {sim.Phase} wave {sim.WaveIndex} enemies {sim.Enemies.Count(e => e.Active)} restart active {restart.gameObject.activeInHierarchy} rect {R((RectTransform)restart.transform)} CanRestartWave {battle.CanRestartWave}");
             yield return Shot("fighting_restart");
-            ToReport("웨이브 재시작 버튼 (오른쪽 아래)", "fighting_restart");
+            ToReport("웨이브 재시작 버튼 (위쪽 줄, 배속 오른쪽)", "fighting_restart");
             restart.onClick.Invoke();
             yield return Seconds(1.5);
             sim = battle.Simulation;

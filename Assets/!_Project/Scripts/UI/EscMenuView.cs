@@ -11,7 +11,8 @@ namespace CodingGame.UI
     // The Esc menu's view (UI/Modules/EscMenuUI.prefab): a shade with a paper card of rows. It shows what its controller gives
     // it and raises an event per control; it holds no rules. Layout, colours, fonts and sprites are the prefab's, as authored.
     // The rows are the card's children: a row switched off (by its scene, ShowRows, or in the prefab) closes up, the rows
-    // under it moving up by its slot and the card shrinking by it, each an offset from where the prefab puts it.
+    // under it moving up by its slot and the card shrinking by it, each an offset from where the prefab puts it. The ✕ is no
+    // row: anchored to the card's top-right corner, it keeps there as the card shrinks.
     public sealed class EscMenuView : MonoBehaviour
     {
         [SerializeField, Tooltip("The shade and card, shown while the menu is open")] GameObject menu;
@@ -19,17 +20,19 @@ namespace CodingGame.UI
         [SerializeField] TMP_Text title;
         [SerializeField, Tooltip("Title while the game waits behind the menu (the battle)")] string pausedTitle = "일시정지";
         [SerializeField, Tooltip("Title elsewhere")] string menuTitle = "메뉴";
-        [SerializeField] Button resume, stageSelect, toTitle, quit;
+        // ✕ in the card's top-right corner, on the title's line (2026-12-04, '계속하기 버튼 지우고 우측 상단에 X 버튼 만들어줘'):
+        // closes the menu and the game goes on, as 계속하기 under the title did; Esc still does the same (the scene's Toggle).
+        [SerializeField, Tooltip("✕ at the card's top-right corner: closes the menu (계속하기 until 2026-12-04)")] Button close;
+        [SerializeField] Button stageSelect, toTitle, quit;
         [SerializeField] Slider sound, voice;
         [SerializeField] TMP_Text soundPercent, voicePercent;
         [SerializeField, Tooltip("끔, 2x, 4x: GraphicsOptions.MsaaLevels in order")] Button[] msaa = Array.Empty<Button>();
         [SerializeField, Tooltip("Fill of the anti-aliasing level in use; the others keep the colour the prefab gives them")] Color msaaChosen = new Color(1f, .8f, .42f);
         [SerializeField, Tooltip("Battle note: leaving mid-stage loses it")] GameObject note;
-        [SerializeField, Tooltip("이 웨이브 다시하기: shown while the battle can start its wave over (the controller asks)")] Button retryWave;
         [SerializeField, Tooltip("The i beside 안티에일리어싱 (a picture, not a button), and the note it shows while pointed at")] Graphic msaaInfo;
         [SerializeField] GameObject msaaTip;
 
-        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, SoundReleased, RetryWaveChosen; // SoundReleased: the 전체 음량 slider let go
+        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, SoundReleased; // SoundReleased: the 전체 음량 slider let go
         public event Action<float> SoundChanged, VoiceChanged;
         public event Action<int> MsaaChosen; // index into msaa
 
@@ -44,11 +47,10 @@ namespace CodingGame.UI
         {
             if (ready) return;
             ready = true;
-            if (resume) resume.onClick.AddListener(() => Resumed?.Invoke());
+            if (close) close.onClick.AddListener(() => Resumed?.Invoke());
             if (stageSelect) stageSelect.onClick.AddListener(() => StageSelectChosen?.Invoke());
             if (toTitle) toTitle.onClick.AddListener(() => TitleChosen?.Invoke());
             if (quit) quit.onClick.AddListener(() => QuitChosen?.Invoke());
-            if (retryWave) retryWave.onClick.AddListener(() => RetryWaveChosen?.Invoke());
             // What anti-aliasing is (2026-12-02): the note shows only while the i is pointed at (2026-12-03: '마우스 커서가 위로
             // 올려져 있을 때만 ... 클릭 기능을 없애줘').
             if (msaaInfo && msaaTip)
@@ -71,7 +73,7 @@ namespace CodingGame.UI
             for (int i = 0; i < msaa.Length; i++) { int index = i; if (msaa[i]) msaa[i].onClick.AddListener(() => MsaaChosen?.Invoke(index)); }
             msaaPlain = msaa.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
             // The title buttons' hover sound, heard though the menu silences the rest.
-            foreach (var b in new[] { resume, retryWave, stageSelect, toTitle, quit }.Concat(msaa).Where(b => b))
+            foreach (var b in new[] { close, stageSelect, toTitle, quit }.Concat(msaa).Where(b => b))
             {
                 var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
                 enter.callback.AddListener(_ => { if (b.IsInteractable()) UISound.Play("hover", .6f, true); });
@@ -79,7 +81,7 @@ namespace CodingGame.UI
             }
             if (card)
             {
-                rows = card.Cast<Transform>().OfType<RectTransform>().ToArray();
+                rows = card.Cast<Transform>().OfType<RectTransform>().Where(r => !close || r != close.transform).ToArray();
                 rowPositions = rows.Select(r => r.anchoredPosition).ToArray();
                 cardSize = card.sizeDelta;
             }
@@ -91,14 +93,6 @@ namespace CodingGame.UI
             if (title) title.text = paused ? pausedTitle : menuTitle;
             if (menu) menu.SetActive(open); // its own canvas (sorting order 90) draws it over the scene's other UI
             if (msaaTip && !open) msaaTip.SetActive(false);
-        }
-        // 이 웨이브 다시하기's row, closing up when it is off (CloseUp).
-        public void ShowRetry(bool shown)
-        {
-            Ready();
-            if (!retryWave || retryWave.gameObject.activeSelf == shown) return;
-            retryWave.gameObject.SetActive(shown);
-            CloseUp();
         }
         // The scene's own rows; the note goes with 스테이지 선택 (it is about leaving a stage).
         public void ShowRows(bool stageSelectRow, bool titleRow, bool quitRow)
