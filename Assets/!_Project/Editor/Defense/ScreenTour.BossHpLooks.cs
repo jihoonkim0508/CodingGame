@@ -32,7 +32,8 @@ namespace CodingGame.Defense.Editor
     {
         const string BossHpFolder = "시안/2026-12-04/보스 체력/frames";
         const int HpFps = 20;
-        // The frame round the plate's holder (680 x 80 canvas units): the goal bar above, the falling numbers and pieces below.
+        // The frame round the plate's holder (640 x 76 canvas units, 남색 HUD): the goal bar above, the falling numbers and pieces
+        // below.
         const float HpCropSide = 80, HpCropTop = 80, HpCropBottom = 110;
         // The hits are in 1-5's boss's health (183.68: '/ 184'), scaled to another boss's.
         const float HpBossHealth = 183.68f;
@@ -94,42 +95,10 @@ namespace CodingGame.Defense.Editor
             string name = $"시안{(int)look}_{DefenseBossBar.LookNames[(int)look]}", into = Path.Combine(BossHpFolder, name);
             hpResults.Add(false);
             DefenseBossBar.Look = look;
-            // Nothing but the hits touches the boss: no robots, the core takes no damage, no enemy walks (none leaks: the boss
-            // would never come), no block drops.
-            var options = Sandbox.Copy(); options.baseDamage = false; options.enemyMovement = false; options.drops = false;
-            DevTest.PlayDefense(1, 5, false, options);
-            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
-            if (!DevTest.Ready) { Debug.LogWarning($"[BossHpLooks] {name}: no battle"); failed = true; yield break; }
-            int bossWave = System.Array.FindIndex(DevTest.Sim.Setup.Waves, groups => groups.Any(g => g.Boss));
-            if (bossWave < 0) { Debug.LogWarning($"[BossHpLooks] {name}: stage 1 has no boss wave"); failed = true; yield break; }
-            if (DevTest.Sim.WaveIndex != bossWave)
-            {
-                DevTest.PlayDefense(1, bossWave + 1, false, options);
-                yield return Until(() => DevTest.Ready && !GameFlow.Loading && DevTest.Sim.WaveIndex == bossWave, 120);
-            }
-            var battle = DevTest.Battle; var sim = battle.Simulation;
-            yield return Seconds(.3);
-            battle.StartBattle();
-            if (sim.Phase != BattlePhase.Running) { Debug.LogWarning($"[BossHpLooks] {name}: the wave did not start ({sim.Phase})"); failed = true; yield break; }
-            // The minions struck down as they come (as a robot's blow would fell them), at 20x, until the boss comes in.
-            DevTest.Speed(20);
-            var fall = typeof(DefenseSimulation).GetMethod("Fall", BindingFlags.NonPublic | BindingFlags.Instance);
-            for (double end = EditorApplication.timeSinceStartup + 60; !battle.EditorBossEntered && sim.Phase == BattlePhase.Running && EditorApplication.timeSinceStartup < end;)
-            {
-                foreach (var minion in sim.Enemies.Where(e => e.Active && !e.Boss).ToArray()) fall.Invoke(sim, new object[] { minion, 0 });
-                yield return null;
-            }
-            DevTest.Speed(1);
-            if (!battle.EditorBossEntered) { Debug.LogWarning($"[BossHpLooks] {name}: no boss came ({sim.Phase})"); failed = true; yield break; }
-            // Its entrance, then the plate's: down, its fill swept up and the shine along it.
-            yield return Until(() => !battle.BossEntering, 10);
-            yield return Until(() => DefenseBossBar.UpFor >= 1.6f, 10);
-            var boss = sim.Enemies.FirstOrDefault(e => e.Active && e.Boss);
-            DevTest.Speed(0); // the battle stands still from here
-            if (DefenseBossBar.UpFor < 1.6f || boss == null)
-            { Debug.LogWarning($"[BossHpLooks] {name}: the plate is not up (up for {DefenseBossBar.UpFor:0.00} s, boss {(boss == null ? "gone" : "here")})"); failed = true; yield break; }
-            if (boss.Health < boss.Spec.health - .01f) Debug.LogWarning($"[BossHpLooks] {name}: the boss was hit before the hits ({boss.Health:0.##}/{boss.Spec.health:0.##})");
-            yield return Seconds(.3);
+            yield return BossPlateUp("BossHpLooks", name);
+            var boss = plateBoss;
+            if (boss == null) yield break;
+            var sim = DevTest.Sim;
             var crop = HpCrop();
             PlayRecorder.StartFrames(into, crop.width, HpFps, crop);
             HpArm(sim, boss);
@@ -156,6 +125,52 @@ namespace CodingGame.Defense.Editor
                 $"hits {landed.Count}/{planned} ({late} off their frame), boss {(boss.Active ? "STILL UP" : "fallen")}, plate {(DefenseBossBar.UpFor < 0 ? "gone" : "STILL UP")} → {into}";
             if (good) Debug.Log(line); else { Debug.LogWarning(line + "\n" + saved); failed = true; }
             hpResults[hpResults.Count - 1] = good;
+        }
+
+        // 1-5's boss wave up to its plate (2026-12-04): plateBoss is the boss on the road,
+        // its plate up 1.6 s and more (dropped in, its fill swept up and the shine along it), the battle standing still
+        // (timeScale 0; the plate runs on GameClock); null after a warning (tag, name) and a failed tour if it went wrong.
+        // Nothing but the caller's hits touches the boss: no robots, the core takes no damage, no enemy walks (none leaks: the
+        // boss would never come), no block drops; its minions are struck down as they come at 20x.
+        static EnemyState plateBoss;
+        static IEnumerator BossPlateUp(string tag, string name)
+        {
+            plateBoss = null;
+            var options = Sandbox.Copy(); options.baseDamage = false; options.enemyMovement = false; options.drops = false;
+            DevTest.PlayDefense(1, 5, false, options);
+            yield return Until(() => DevTest.Ready && !GameFlow.Loading, 120);
+            if (!DevTest.Ready) { Debug.LogWarning($"[{tag}] {name}: no battle"); failed = true; yield break; }
+            int bossWave = System.Array.FindIndex(DevTest.Sim.Setup.Waves, groups => groups.Any(g => g.Boss));
+            if (bossWave < 0) { Debug.LogWarning($"[{tag}] {name}: stage 1 has no boss wave"); failed = true; yield break; }
+            if (DevTest.Sim.WaveIndex != bossWave)
+            {
+                DevTest.PlayDefense(1, bossWave + 1, false, options);
+                yield return Until(() => DevTest.Ready && !GameFlow.Loading && DevTest.Sim.WaveIndex == bossWave, 120);
+            }
+            var battle = DevTest.Battle; var sim = battle.Simulation;
+            yield return Seconds(.3);
+            battle.StartBattle();
+            if (sim.Phase != BattlePhase.Running) { Debug.LogWarning($"[{tag}] {name}: the wave did not start ({sim.Phase})"); failed = true; yield break; }
+            // The minions struck down as they come (as a robot's blow would fell them), at 20x, until the boss comes in.
+            DevTest.Speed(20);
+            var fall = typeof(DefenseSimulation).GetMethod("Fall", BindingFlags.NonPublic | BindingFlags.Instance);
+            for (double end = EditorApplication.timeSinceStartup + 60; !battle.EditorBossEntered && sim.Phase == BattlePhase.Running && EditorApplication.timeSinceStartup < end;)
+            {
+                foreach (var minion in sim.Enemies.Where(e => e.Active && !e.Boss).ToArray()) fall.Invoke(sim, new object[] { minion, 0 });
+                yield return null;
+            }
+            DevTest.Speed(1);
+            if (!battle.EditorBossEntered) { Debug.LogWarning($"[{tag}] {name}: no boss came ({sim.Phase})"); failed = true; yield break; }
+            // Its entrance, then the plate's: down, its fill swept up and the shine along it.
+            yield return Until(() => !battle.BossEntering, 10);
+            yield return Until(() => DefenseBossBar.UpFor >= 1.6f, 10);
+            var boss = sim.Enemies.FirstOrDefault(e => e.Active && e.Boss);
+            DevTest.Speed(0); // the battle stands still from here
+            if (DefenseBossBar.UpFor < 1.6f || boss == null)
+            { Debug.LogWarning($"[{tag}] {name}: the plate is not up (up for {DefenseBossBar.UpFor:0.00} s, boss {(boss == null ? "gone" : "here")})"); failed = true; yield break; }
+            if (boss.Health < boss.Spec.health - .01f) Debug.LogWarning($"[{tag}] {name}: the boss was hit before the hits ({boss.Health:0.##}/{boss.Spec.health:0.##})");
+            yield return Seconds(.3);
+            plateBoss = boss;
         }
 
         // The plate's holder on the screen, with HpCrop* canvas units round it, in whole pixels, even sizes, inside the screen.

@@ -98,9 +98,24 @@ namespace CodingGame.Defense
         // Where the shot holds the boss is the entrance look's (2026-12-04, DefenseBossWarning.Look): Current's in the middle of
         // the strip BossZone leaves (low: about 36% up the screen); the others' at DefenseBossWarning.CentreHeight, slid at most
         // CentredSlide across. FramedBoss: where on screen the last shot put the boss's middle (the side tag goes the other way).
+        // The low close shot (DefenseBossWarning.LowShot, the default 가운데 띠; 2026-12-04: '보스 등장 애니메이션 너무 하이앵글이야
+        // 4번째 사진처럼 각도를 바꿔줘', the user's picture from low down and close, the boss big with the robots in front of it):
+        // LowPitch down (was the player's 47.5° and up to 15° more), the boss's box LowShare of the screen high (was WideShare:
+        // about 3.6 times its height from its middle, was 6.2), the box's foot FeetUnderBand under the WARNING band's lower
+        // edge, so the band lies over its legs and its chest, arms and head stand over the band through the landing and roar.
         public static Vector2 FramedBoss { get; private set; } = new Vector2(.5f, .5f);
+        // How the last shot looked at the boss, for the entrance tour's log (2026-12-04, after 2-7's capture: '보스 등장
+        // 애니메이션 너무 하이앵글이야 4번째 사진처럼 각도를 바꿔줘'): degrees turned from the player's heading, degrees risen
+        // over the starting pitch and the pitch it came to, the share of the boss props hide (Hidden), and whether it saw the
+        // boss clear (false: no way round did, and this was the least blocked).
+        public static float FramedTurn { get; private set; }
+        public static float FramedRise { get; private set; }
+        public static float FramedPitch { get; private set; }
+        public static float FramedHidden { get; private set; }
+        public static bool FramedClear { get; private set; } = true;
         public const float ShotMoveSeconds = .8f, ShotBackSeconds = .55f;
         const float WideShare = .21f, PushIn = .94f, PunchSeconds = .8f;
+        const float LowPitch = 28, LowShare = .4f, FeetUnderBand = .08f;
         Vector3 shotWide, shotClose;
         float pushSeconds, pushTime, punch, punchTime = -1;
         public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts, IReadOnlyList<Rect> floor)
@@ -143,11 +158,23 @@ namespace CodingGame.Defense
         // VoidCost), and a little for turning, tilting and sliding; the cheapest wins. Only if none of those sees the boss
         // clear are the ways further round (FarTurns, to 120°: stage 1's gate opens to the side of the player's view, its
         // pillars stand either side of the boss) and steeper (FarRises) tried too, dearer the further.
+        // The low shot (2026-12-04) starts at LowPitch whatever the player's pitch and rises only as far as it must: at each of
+        // LowRises in turn, lowest first, the near turns and then the far ones, stopping at the first rise where one sees the
+        // boss clear (turning keeps the low angle, so every turn is tried before rising; was the near turns up to 12°, then
+        // the far turns and 16° and 20°). Its Hidden is strict (below), it is clear only with none of the body's middle hidden,
+        // and a way that is not clear costs LowHideCost (was HideCost) for each share hidden and Blocked more again if any of
+        // the body's middle is hidden. On 2-7 (the capture of the same day: the gate's coral pillar over the boss's belly and
+        // middle from the chest down for the whole landing and roar) the boss stands in the gate's doorway, its reach wider
+        // than the doorway, and no way at all came out clear: from the gate's outer side, where nothing stands in front of it,
+        // its lowest points sat a hair under the pillars (they stand .08 off the ground) and counted hidden; so the cheapest
+        // blocked way won (10° turned, 20° up, hidden .17, HideCost too little against the empty grid and the turn). Now a
+        // point a hair under a part is in it, and the least blocked way wins if none is clear, up to 40° (68°) up.
         static readonly float[] NearTurns = { 0, 10, -10, 20, -20, 30, -30 }, NearRises = { 0, 5, 10, 15 },
-            FarTurns = { 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120 }, FarRises = { 25, 30 }, Slides = { 0, .0625f, .125f, .1875f, .25f };
+            FarTurns = { 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120 }, FarRises = { 25, 30 }, Slides = { 0, .0625f, .125f, .1875f, .25f },
+            LowRises = { 0, 4, 8, 12, 16, 20, 30, 40 };
         static readonly Vector2 ShotPitches = new Vector2(35, 70);
         const float NearTurn = 35, NearRise = 15, MaxSlide = .25f, Clear = .02f;
-        const float Blocked = 5, HideCost = 3, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
+        const float Blocked = 5, HideCost = 3, LowHideCost = 40, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
         View FrameBoss(Body boss, IReadOnlyList<Bounds> parts, out Vector2 framed)
         {
             var lens = new Lens(homeFov, battleCamera.aspect, battleCamera.TryGetComponent(out DefenseCameraLensOffset offset) ? offset.Offset : Vector2.zero);
@@ -155,25 +182,40 @@ namespace CodingGame.Defense
             var open = DefenseBossWarning.Open(Screen.width, Screen.height);
             var pieces = Pieces(parts, boss);
             // Its box at the end of the push-in, swollen by the roar, stands in the zone: its middle half way up the room left.
-            float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
+            bool lowShot = DefenseBossWarning.LowShot;
+            float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(lowShot ? LowShare : WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
             float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f, maxSlide = MaxSlide;
             if (DefenseBossWarning.Centred)
             {
                 float low = zone.x + .01f + close * .5f, high = Mathf.Max(low, zone.y - .01f - (swell - .5f) * close);
-                middle = Mathf.Clamp(DefenseBossWarning.CentreHeight, low, high); maxSlide = DefenseBossWarning.CentredSlide;
+                // The low shot: the box's foot FeetUnderBand under the band (open.y, its lower edge), as long as it still fits.
+                float want = lowShot ? open.y - FeetUnderBand + share * .5f : DefenseBossWarning.CentreHeight;
+                middle = Mathf.Clamp(want, low, high); maxSlide = DefenseBossWarning.CentredSlide;
             }
             var forward = homeRotation * Vector3.forward;
             float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
-            float pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
+            float pitch = lowShot ? LowPitch : Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
             View best = default; Vector2 bestAt = new Vector2(.5f, middle); float least = float.PositiveInfinity; bool clear = false;
-            foreach (float turn in NearTurns) foreach (float rise in NearRises) Try(turn, rise);
-            if (!clear)
+            float bestTurn = 0, bestRise = 0, bestHidden = 0; bool bestSeen = true;
+            if (lowShot)
+                foreach (float rise in LowRises)
+                {
+                    foreach (float turn in NearTurns) Try(turn, rise);
+                    if (!clear) foreach (float turn in FarTurns) Try(turn, rise);
+                    if (clear) break;
+                }
+            else
             {
-                foreach (float turn in FarTurns) foreach (float rise in NearRises) Try(turn, rise);
-                foreach (float turn in NearTurns) foreach (float rise in FarRises) Try(turn, rise);
-                foreach (float turn in FarTurns) foreach (float rise in FarRises) Try(turn, rise);
+                foreach (float turn in NearTurns) foreach (float rise in NearRises) Try(turn, rise);
+                if (!clear)
+                {
+                    foreach (float turn in FarTurns) foreach (float rise in NearRises) Try(turn, rise);
+                    foreach (float turn in NearTurns) foreach (float rise in FarRises) Try(turn, rise);
+                    foreach (float turn in FarTurns) foreach (float rise in FarRises) Try(turn, rise);
+                }
             }
             framed = bestAt;
+            FramedTurn = bestTurn; FramedRise = bestRise; FramedPitch = Mathf.Min(pitch + bestRise, 82); FramedHidden = bestHidden; FramedClear = bestSeen;
             return best;
 
             void Try(float turn, float rise)
@@ -188,10 +230,13 @@ namespace CodingGame.Defense
                     var at = new Vector2(.5f - away * slide, middle);
                     var view = Place(boss, turned, at, share, lens);
                     var pushed = view; pushed.eye = boss.middle + (view.eye - boss.middle) * PushIn;
-                    float hidden = Mathf.Max(Hidden(view, boss, pieces), Hidden(pushed, boss, pieces));
-                    float cost = (hidden > Clear ? Blocked : 0) + HideCost * hidden + VoidCost * (1 - Filled(view, lens, open)) + bias + SlideCost * slide / MaxSlide;
-                    clear |= hidden <= Clear;
-                    if (cost < least) { least = cost; best = view; bestAt = at; }
+                    float hidden = Mathf.Max(Hidden(view, boss, pieces, lowShot, out bool body), Hidden(pushed, boss, pieces, lowShot, out bool pushedBody));
+                    body |= pushedBody;
+                    bool seen = hidden <= Clear && !body;
+                    float hide = seen ? HideCost * hidden : Blocked + (lowShot ? LowHideCost : HideCost) * hidden + (body ? Blocked : 0);
+                    float cost = hide + VoidCost * (1 - Filled(view, lens, open)) + bias + SlideCost * slide / MaxSlide;
+                    clear |= seen;
+                    if (cost < least) { least = cost; best = view; bestAt = at; bestTurn = turn; bestRise = rise; bestHidden = hidden; bestSeen = seen; }
                 }
             }
         }
@@ -225,11 +270,19 @@ namespace CodingGame.Defense
         // along its front at its feet, are each looked at from the eye: a point is hidden when the line to it passes through
         // a part on the way (a part the point stands inside is the boss reaching into it, not in the way). The lower body's
         // points (under LowBody of its height, and the feet's front) count LowWeight times.
-        static readonly float[] Across = { -1, -.5f, 0, .5f, 1 }, Up = { .02f, .18f, .34f, .5f, .66f, .82f, .98f }, FeetAcross = { -.5f, 0, .5f };
-        const float LowBody = .4f, LowWeight = 2.5f;
+        // Strict, for the low shot (2026-12-04, after 2-7's capture: '보스 등장 애니메이션 너무 하이앵글이야 4번째 사진처럼 각도를
+        // 바꿔줘', the gate's coral pillar over the boss's belly): the body's middle (across less than Core of its reach either
+        // way) is looked at in more columns (LowAcross: ±.25 too), and a point of it inside a part is hidden (the prop stands
+        // over the body; only the arms reach into the parts beside it); a point up to Snug of the boss's height under a part
+        // is in it (the gate's pillars stand .08 off the ground, its lowest points .08 up). body: whether any point of the
+        // middle is hidden.
+        static readonly float[] Across = { -1, -.5f, 0, .5f, 1 }, Up = { .02f, .18f, .34f, .5f, .66f, .82f, .98f }, FeetAcross = { -.5f, 0, .5f },
+            LowAcross = { -1, -.5f, -.25f, 0, .25f, .5f, 1 };
+        const float LowBody = .4f, LowWeight = 2.5f, Core = .5f, Snug = .03f;
         static readonly List<Bounds> inWay = new List<Bounds>();
-        static float Hidden(View view, Body boss, List<Bounds> pieces)
+        static float Hidden(View view, Body boss, List<Bounds> pieces, bool strict, out bool body)
         {
+            body = false;
             var across = view.right; across.y = 0; across = across.normalized * boss.radius;
             var ahead = Vector3.Cross(across, Vector3.up).normalized * (boss.radius * .5f); // away from the camera, as deep as Rect's box
             // Only parts near the lines from the eye to the boss can cross them (the boss within reach of its middle).
@@ -237,19 +290,26 @@ namespace CodingGame.Defense
             inWay.Clear();
             foreach (var b in pieces)
             {
-                if (b.Contains(view.eye)) return 100;
+                if (b.Contains(view.eye)) { body = strict; return 100; }
                 if (Distance(b.center, view.eye, boss.middle) <= b.extents.magnitude + reach) inWay.Add(b);
             }
             if (inWay.Count == 0) return 0;
-            float hidden = 0, all = 0;
-            foreach (float v in Up) foreach (float u in Across) Look(boss.feet + across * u + Vector3.up * (boss.height * v), v < LowBody ? LowWeight : 1);
-            foreach (float u in FeetAcross) Look(boss.feet - ahead + across * u + Vector3.up * (boss.height * Up[0]), LowWeight);
+            float hidden = 0, all = 0, snug = strict ? boss.height * Snug : 0; bool middleHidden = false;
+            foreach (float v in Up) foreach (float u in strict ? LowAcross : Across) Look(boss.feet + across * u + Vector3.up * (boss.height * v), v < LowBody ? LowWeight : 1, u);
+            foreach (float u in FeetAcross) Look(boss.feet - ahead + across * u + Vector3.up * (boss.height * Up[0]), LowWeight, u);
+            body = middleHidden;
             return hidden / all;
 
-            void Look(Vector3 point, float weight)
+            void Look(Vector3 point, float weight, float u)
             {
                 all += weight;
-                foreach (var b in inWay) if (!b.Contains(point) && Blocks(b, view.eye, point)) { hidden += weight; return; }
+                bool middle = strict && Mathf.Abs(u) < Core;
+                foreach (var b in inWay)
+                {
+                    bool inside = point.x >= b.min.x && point.x <= b.max.x && point.z >= b.min.z && point.z <= b.max.z && point.y >= b.min.y - snug && point.y <= b.max.y;
+                    if (inside && !middle) continue; // the boss reaching into it
+                    if (inside || Blocks(b, view.eye, point)) { hidden += weight; middleHidden |= middle; return; }
+                }
             }
         }
         // How far point lies from the segment a-b.

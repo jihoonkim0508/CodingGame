@@ -247,7 +247,7 @@ namespace CodingGame.Defense.Editor
             try
             {
                 Stretch((RectTransform)root.transform);
-                root.AddComponent<DefenseBossBar>().EditorBuild(sprites, UITheme.Display,
+                root.AddComponent<DefenseBossBar>().EditorBuild(sprites, UITheme.Display, UITheme.Bold,
                     AssetDatabase.LoadAssetAtPath<Material>(materials + "Jalnan2 SDF Label.mat"), AssetDatabase.LoadAssetAtPath<Material>(materials + "Jalnan2 SDF Banner.mat"));
                 PrefabUtility.SaveAsPrefabAsset(root, BossBarPrefab);
             }
