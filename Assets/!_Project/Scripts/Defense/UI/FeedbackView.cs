@@ -198,6 +198,15 @@ namespace CodingGame.Defense
             }
             rect.anchoredPosition = toastAt; toast.alpha = 0; shaking = null;
         }
+        // The HUD hidden mid-toast (PlayerCanvas off while the code editor is open, or in developer mode) ends it: switched off,
+        // its shake stops for good, and the toast stood at full when the HUD came back (2026-12-04, '설치 불가능 적 경로에는
+        // 탱커만 설치할 수 있습니다. 는 창이 뜨는 도중에 개발 누르면 설치 불가능 UI 계속 남아있대').
+        void OnDisable()
+        {
+            if (shaking == null) return;
+            StopCoroutine(shaking); shaking = null;
+            if (toast) { ((RectTransform)toast.transform).anchoredPosition = toastAt; toast.alpha = 0; }
+        }
 
         // Clear in the middle, opaque toward the edges (saved as Resources/LearningSkins/LeakEdgeGlow by the editor).
         public static Texture2D EdgeGlowTexture()
