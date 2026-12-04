@@ -10,12 +10,16 @@ namespace CodingGame.Defense
     // the screen less sideMargin a side) and wraps onto as many lines as it needs, up to maxLines, the bar growing down from
     // its top. Position, height, colours, font and sprite are the prefab's; the stretch, the bob and the glow are offsets from
     // them, and hiding puts them back.
+    // Folding (2026-12-04, '목표 접기기능이 안된다 ... 아이콘 가져와서 작업하고 오른쪽에 왼쪽화살표로 둬서 접히도록'): the bar's arrow
+    // (foldArrow, at its right end) points left while it is open; a click on the bar folds it to its left end, ⊕ and 목표 with
+    // the arrow pointing right, and a click opens it again. The bar has its own canvas, so the prefab gives it a raycaster.
     // Always stretched (2026-12-04, '목표의 크기가 1번째 그림 처럼 바뀔떄가 있는데 2번째로 고정시켜줘'): the prefab's maxWidth is
     // 0, so every goal, a short one too, gets the header bar's width; one that fits on one line keeps the prefab's height.
     public sealed class TargetView : MonoBehaviour
     {
         [SerializeField] RectTransform bar;
         [SerializeField] TMP_Text line;
+        [SerializeField, Tooltip("The fold arrow at the bar's right end: points left while open, right while folded")] RectTransform foldArrow;
         [SerializeField, Tooltip("Words in front of the goal")] string prefix = "목표 · ";
         [SerializeField, Tooltip("Narrowest the bar gets")] float minWidth = 360;
         [SerializeField, Tooltip("Widest the bar gets for a goal on one line; a longer goal stretches the bar and wraps. 0: every goal stretches (the prefab's, 2026-12-04)")] float maxWidth = 0;
@@ -34,9 +38,9 @@ namespace CodingGame.Defense
         public bool Stretched { get; private set; }
 
         Image background; Vector2 home, rest, size; Vector3 scale; Color colour;
-        float since; (float, float) fittedFor = (-1, -1); string shown;
+        float since, openWidth; (float, float) fittedFor = (-1, -1); string shown;
         bool ready;
-        // Folded by a click on the bar: only "목표 ▼" is left, a click opens it again ("목표 · goal ▲"). Kept for the battle.
+        // Folded by a click on the bar: only ⊕ 목표 and the arrow are left, a click opens it again. Kept for the battle.
         public bool Folded { get; private set; }
         void Awake() => Ready();
         void Ready()
@@ -57,7 +61,8 @@ namespace CodingGame.Defense
         }
         void Compose()
         {
-            if (line) line.text = Folded ? prefix.TrimEnd(' ', '·') + " <size=70%>▼</size>" : prefix + shown + " <size=70%>▲</size>";
+            if (line) line.text = Folded ? prefix.TrimEnd(' ', '·') : prefix + shown;
+            if (foldArrow) foldArrow.localEulerAngles = new Vector3(0, 0, Folded ? 90 : -90); // the sprite points down
         }
 
         // stretchTo: the width a long goal stretches to, in the bar's parent's units (0: the screen less sideMargin a side).
@@ -104,7 +109,9 @@ namespace CodingGame.Defense
             line.textWrappingMode = wrapping;
             Stretched = !Folded && width > Mathf.Min(maxWidth, screen);
             float height = size.y;
-            if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width : Mathf.Max(width, minWidth), size.y);
+            // Folded, room for the arrow left of the line's right inset (32), both sides, as the line is centred.
+            float arrowRoom = foldArrow ? 2 * Mathf.Max(0, -foldArrow.anchoredPosition.x - 32) : 0;
+            if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width + arrowRoom : Mathf.Max(width, minWidth), size.y);
             else
             {
                 // At the stretched width with room for every line, then as tall as its lines (one line keeps the prefab's height).
@@ -115,8 +122,10 @@ namespace CodingGame.Defense
                 if (lines > 1) height = Mathf.Max(size.y, lines * lineHeight + ends + 2 * wrapPadding);
                 bar.sizeDelta = new Vector2(wide, height);
             }
-            // Grown down from the prefab's top edge.
-            rest = home + Vector2.down * ((height - size.y) * (1 - bar.pivot.y));
+            // Grown down from the prefab's top edge; folded, kept to the open bar's left end.
+            if (!Folded) openWidth = bar.sizeDelta.x;
+            else if (maxWidth <= 0) openWidth = wide; // ponytail: with maxWidth > 0 a resize while folded keeps the last open width
+            rest = home + Vector2.down * ((height - size.y) * (1 - bar.pivot.y)) + Vector2.left * (Folded ? (openWidth - bar.sizeDelta.x) * bar.pivot.x : 0);
             line.ForceMeshUpdate();
             return true;
         }
