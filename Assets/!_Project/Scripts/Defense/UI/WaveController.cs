@@ -6,16 +6,17 @@ namespace CodingGame.Defense
     // The next-wave panel's controller, on the WaveUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Its cards follow the wave's own enemy types in spawn order (a boss group is its own card even when it shares its
     // minions' kind): between waves the next wave's, while fighting the wave being fought, counting down as its enemies die.
-    // The pause and speed buttons show while a wave is fought (speed once the battle allows it), 웨이브 재시작 (bottom right)
-    // while the wave can be started over. The wave's start (Ready to Running, not a resume) is called over the map with a horn.
-    // While the goal bar shows, the panel and the buttons keep below it where it reaches over them (TargetController.Drop), and
-    // the buttons below the boss's plate too, which sits under the goal bar mid-screen (BelowBoss).
+    // The row of pause, speed and 웨이브 재시작 (top right) shows while a wave is fought (speed once the battle allows it,
+    // 웨이브 재시작 while the wave can be started over). The wave's start (Ready to Running, not a resume) is called over the map
+    // with a horn. While the goal bar shows, the panel and the row keep below it where it reaches over them
+    // (TargetController.Drop); while the boss's plate is up under the goal bar mid-screen, the row sits level with it, or below
+    // it in a window too narrow for both side by side (BelowBoss).
     [DefaultExecutionOrder(1)] // after the goal bar's controller, so the panel keeps below the bar in the same frame
     public sealed class WaveController : MonoBehaviour
     {
         [SerializeField] WaveView view;
         [SerializeField] DefenseBattle battle;
-        [SerializeField, Tooltip("The goal bar the panel and the pause/speed buttons keep below")] TargetController goal;
+        [SerializeField, Tooltip("The goal bar the panel and the row of pause, speed and 웨이브 재시작 keep below")] TargetController goal;
         [SerializeField, Tooltip("The Esc menu: the wave call hides while it is open")] UI.EscMenuController escMenu;
 
         int[] cardDefinitions = Array.Empty<int>(), cardCounts = Array.Empty<int>(), shownCounts = Array.Empty<int>();
@@ -54,10 +55,14 @@ namespace CodingGame.Defense
             view.Lower(clear ? goal.Drop(view.NextWave, view.NextWaveDrop, true) : 0, BelowBoss(view.Combat, view.CombatDrop, combatDrop));
         }
 
-        // The boss's plate (DefenseBossBar, made at run time: mid-screen, 8 under the goal bar, while a boss is on the road):
-        // at the screen's right edge (2026-12-04) the pause/speed row reaches over the plate's right end in a window narrower
-        // than about 1392 canvas units (900x1000: by 18) once the goal bar has pushed it down to the plate's height, so then it
-        // keeps below the plate as well. drop: how far down the goal bar already puts the parts; lowered: how far down they are now.
+        // The boss's plate (DefenseBossBar, made at run time: mid-screen, 8 under the goal bar, while a boss is on the road;
+        // its holder 640x76 in 남색 HUD, the game's design since 2026-12-04). Once the goal bar has pushed the row down to the
+        // plate's height (top 168 at 1920x1080, the plate's top too) the row sits beside it with its middle on the plate's
+        // middle (2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘': at 1920x1080 15 lower, top 183 instead of 168;
+        // never up into the goal bar). In a window narrower than about 1660 canvas units (5:4 and narrower; 1352 without
+        // 웨이브 재시작, 1700 and 1392 with 현재's 680-wide plate) the row, 24 in from the right edge, reaches over the plate's right
+        // end, so then it keeps below the plate instead. drop: how far down the goal bar already puts the parts; lowered: how far
+        // down they are now.
         DefenseBossBar boss;
         readonly Vector3[] plateCorners = new Vector3[4], partCorners = new Vector3[4];
         const float BossGap = 8; // as the goal bar's gap
@@ -66,7 +71,7 @@ namespace CodingGame.Defense
             if (!DefenseBossBar.Showing || parts == null || parts.Length == 0 || !parts[0]) return drop;
             if (!boss) boss = FindAnyObjectByType<DefenseBossBar>();
             if (!boss) return drop;
-            ((RectTransform)boss.transform).GetWorldCorners(plateCorners); // the plate's holder: its resting place, 680x80
+            ((RectTransform)boss.transform).GetWorldCorners(plateCorners); // the plate's holder: its resting place
             var s = parts[0].lossyScale;
             float shift = (lowered - drop) * s.y; // from where the parts are to where the goal bar puts them
             float top = float.MinValue, bottom = float.MaxValue, left = float.MaxValue, right = float.MinValue;
@@ -78,9 +83,12 @@ namespace CodingGame.Defense
                 left = Mathf.Min(left, partCorners[0].x); right = Mathf.Max(right, partCorners[2].x);
             }
             if (top == float.MinValue) return drop;
-            bool beside = right > plateCorners[0].x - BossGap * s.x && left < plateCorners[2].x + BossGap * s.x;
+            bool over = right > plateCorners[0].x - BossGap * s.x && left < plateCorners[2].x + BossGap * s.x;
             bool level = bottom < plateCorners[1].y + BossGap * s.y && top > plateCorners[0].y - BossGap * s.y;
-            return beside && level ? drop + (top - plateCorners[0].y + BossGap * s.y) / s.y : drop;
+            if (!level) return drop;
+            if (over) return drop + (top - plateCorners[0].y + BossGap * s.y) / s.y;
+            float middle = (top + bottom) / 2, plateMiddle = (plateCorners[0].y + plateCorners[1].y) / 2;
+            return drop + Mathf.Max(0, middle - plateMiddle) / s.y;
         }
 
         void RefreshCards(DefenseSimulation sim, bool fighting)
