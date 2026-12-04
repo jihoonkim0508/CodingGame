@@ -52,17 +52,19 @@ static class RoleCheck
             for (int i = 0; i < 120; i++) { a.Advance(1.0 / 60); b.Advance(1.0 / 60); }
             Assert(a.Enemies[0].Health == b.Enemies[0].Health && a.Enemies[0].Health < 100000, "the same damage: " + action);
         }
-        // The game's own robots: Warrior (melee) and Shooter (ranged) assets and Balance.md's rows match but for range.
+        // The game's own robots: Warrior (melee) and Shooter (ranged) assets and Balance.md's rows match but for range and
+        // interval (melee swings every 1 s, ranged every 1.6 s since 2026-12-04, PR #29).
         string Stats(string file) => Regex.Match(File.ReadAllText(Path.Combine(Root, "Assets/!_Project/Defense/Data", file)), @"  stats:\n((?:    .*\n)+)").Groups[1].Value.Replace("\r", "");
         string Without(string stats, params string[] fields) => string.Join("\n", stats.Split('\n').Where(l => !fields.Any(f => l.TrimStart().StartsWith(f + ":"))));
         string warrior = Stats("Warrior.asset"), shooter = Stats("Shooter.asset");
         Assert(Regex.IsMatch(warrior, @"role: 0\n") && Regex.IsMatch(shooter, @"role: 1\n") && Regex.IsMatch(Stats("Tank.asset"), @"role: 2\n"),
             "robot assets carry Melee 0, Ranged 1, Tank 2");
-        Assert(Without(warrior, "role", "range") == Without(shooter, "role", "range") && warrior.Contains("range: 3.6") && shooter.Contains("range: 7"), "melee and ranged assets differ only in range (and role)");
+        Assert(Without(warrior, "role", "range", "interval") == Without(shooter, "role", "range", "interval") && warrior.Contains("range: 3.6") && shooter.Contains("range: 7") &&
+            warrior.Contains("interval: 1\n") && shooter.Contains("interval: 1.6\n"), "melee and ranged assets differ only in range and interval (and role)");
         foreach (var dropped in new[] { "Bomber.asset", "Utility.asset", "Buffer.asset" }) Assert(!File.Exists(Path.Combine(Root, "Assets/!_Project/Defense/Data", dropped)), "dropped robot gone: " + dropped);
         var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(Root, "GameData/Award.md")), File.ReadAllText(Path.Combine(Root, "GameData/Balance.md")), 1.2f);
         var m = data.Robots.Single(r => r.Role == RobotRole.Melee); var r2 = data.Robots.Single(r => r.Role == RobotRole.Ranged);
-        Assert(m.Damage == r2.Damage && m.Interval == r2.Interval && m.Range < r2.Range && data.Robots.Count == 3, "Balance.md: melee and ranged the same but for range");
+        Assert(m.Damage == r2.Damage && m.Interval < r2.Interval && m.Range < r2.Range && data.Robots.Count == 3, "Balance.md: melee and ranged the same but for range and interval");
         // Every serialized role in the campaign is one of the three.
         var roles = Regex.Matches(File.ReadAllText(Path.Combine(Root, "Assets/!_Project/Defense/Tutorial/Stage1/StageOneCampaign.asset")), @"- role: (\d+)").Select(x => int.Parse(x.Groups[1].Value)).ToArray();
         Assert(roles.Length > 0 && roles.All(v => v >= 0 && v <= 2) && roles.Contains(2), "campaign roles are 0..2, the tank among them");

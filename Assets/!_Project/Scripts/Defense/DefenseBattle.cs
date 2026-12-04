@@ -458,7 +458,7 @@ namespace CodingGame.Defense
             setup.PreviousStageRewards = FromStageMap;
             ResetSession(setup);
         }
-        // A lost wave starts over as it began (robots, code, levels, coins, core health), so a defeat costs one wave, not the
+        // A lost wave starts over as it began (robots, code, levels, core health; the coins as they are), so a defeat costs one wave, not the
         // stage. The new session replays the wave's tutorial sequence, so only one that just talks before the battle allows
         // it (1-2, 1-4, 1-5); 1-1 and 1-3 would ask for placing and coding again.
         bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
@@ -473,7 +473,7 @@ namespace CodingGame.Defense
         // 바꿔줘'). The same checkpoint: Start() took it as this wave began and nothing replaces it before the next Start(), so
         // on the result it is still this wave's (claiming leaves it too, but moves on to
         // the next wave, so only an unclaimed result offers this). The result's reward is never claimed: the new session's stock
-        // is built from the waves before this one (PreviousStageRewards up to InitialWave), the robots' from the checkpoint, and
+        // is the checkpoint's (what this wave began with, robots and blocks), and
         // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result
         // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
         public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
@@ -485,22 +485,25 @@ namespace CodingGame.Defense
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;
-            ResetSession(setup);
-            try
-            {
-                Simulation.Restore(checkpoint);
-                if (waveEdits.Keys.Any(k => k.stage == stage && k.wave == checkpoint.Wave)) Simulation.SetWaveGroups(stage, checkpoint.Wave, Simulation.Setup.Waves[checkpoint.Wave]);
-            }
+            // Restored before the session is swapped (Restore no longer runs short of stock): a checkpoint that still cannot be
+            // restored leaves the battle as it was, never a half-restored wave or the stage from its start.
+            var restored = new DefenseSimulation(setup);
+            try { restored.Restore(checkpoint); }
             catch (Exception error) when (error is ArgumentException || error is FormatException)
             {
                 Trace("retry-failed " + error.Message);
-                Restart(); Tell("웨이브를 되돌리지 못해 스테이지를 처음부터 시작합니다."); return;
+                Tell("웨이브를 되돌리지 못했습니다."); return;
             }
+            // The coins stay as they are now, not the wave start's (2026-12-04, '1-4W 에서 웨이브 다시 하기 하면은 코인이 이전 웨이브
+            // 기준으로 되돌아감 이거 수정해야할꺼같음'): what this try earned is kept.
+            restored.SetCoins(Simulation.Coins);
+            ResetSession(setup, restored);
+            if (waveEdits.Keys.Any(k => k.stage == stage && k.wave == checkpoint.Wave)) Simulation.SetWaveGroups(stage, checkpoint.Wave, Simulation.Setup.Waves[checkpoint.Wave]);
             foreach (var bot in Simulation.Robots) SpawnRobotView(bot);
             Tell($"WAVE {checkpoint.Wave + 1} 다시 도전 · 배치와 코드를 고친 뒤 전투를 시작하세요.");
             SyncViews(0); RefreshHUD();
         }
-        void ResetSession(BattleSetup setup)
+        void ResetSession(BattleSetup setup, DefenseSimulation restored = null)
         {
             setup.Validate();
             inventoryUI.Close();
@@ -513,7 +516,7 @@ namespace CodingGame.Defense
             ClearDrops();
             projectileViews.Clear();
             hitEffects.Clear();
-            Simulation = new DefenseSimulation(setup);
+            Simulation = restored ?? new DefenseSimulation(setup);
             bossEntranceStarted = bossCameraRestored = false;
             bossEntranceUntil = bossCameraRestoreAt = 0;
             selectionCamera.Restore();
@@ -670,7 +673,7 @@ namespace CodingGame.Defense
                 // ponytail: the level is set, not bought, so recalling it refunds nothing (UpgradeCostPaid 0); fine for a dev jump.
                 bot.Level = Math.Max(1, Math.Min(r.level, bot.LevelCap)); bot.Guard = bot.MaxGuard;
                 if (!string.IsNullOrWhiteSpace(r.code))
-                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? "robot_" + bot.Id, blocks); }
+                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? DefenseCodeEditor.DefaultName(sim, bot.Id), blocks); }
                     catch (FormatException error2) { problems.Add($"{r.role} 코드: {error2.Message}"); }
                 SpawnRobotView(bot);
             }

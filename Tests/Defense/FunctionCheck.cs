@@ -84,6 +84,26 @@ static class FunctionCheck
         // Another robot's own function is not callable.
         try { sim.ApplyProgram(c.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    robot_1()\n", out _)); Assert(false, "another robot's own function called"); }
         catch (CodeError error) { Assert(error.Message.Contains("다른 로봇의 함수") && error.Statement?.Kind == BlockKind.Call, "calling another robot's own function: " + error.Message); }
+        // Another robot's own function's name, as this robot's own (not only on a rename): refused, the last code kept.
+        sim.ApplyProgram(c.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    wait(1)\n", out _));
+        var kept = c.Program;
+        try { sim.ApplyProgram(c.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    slash()\n", out _)); Assert(false, "another robot's own name applied"); }
+        catch (NameTakenError error) { Assert(error.Message.Contains("이미 있어요") && c.Program == kept, "two robots' own functions of one name: " + error.Message); }
+        // A command's name (shoot, len, range) is no function's, the robot's own or a def card: refused, the last code kept.
+        foreach (var (name, code) in new[] { ("shoot", "def shoot():\n    slash()\n"), ("len", "def robot_2():\n    slash()\n\ndef len():\n    slash()\n"),
+            ("range", "def robot_2():\n    slash()\n\ndef range():\n    slash()\n") })
+            try { var blocks = PythonTreeParser.Parse(code, out string own); sim.ApplyProgram(c.Id, own, blocks); Assert(false, name + " taken as a function"); }
+            catch (NameTakenError error) { Assert(error.Message == $"'{name}'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요." && c.Program == kept, "a command's name: " + error.Message); }
+        // Copy and paste between robots: the block tab's lines, and the Python tab's (select all takes the body, never the def
+        // line), go in under the receiving robot's own name.
+        var first = sim.Robots.First(r => r.Program?.Name == "robot_1");
+        sim.ApplyProgram(c.Id, c.Program.Name, first.Program.CopyBlocks().Where(b => b.Kind != BlockKind.Def).ToList());
+        Assert(c.Program.Name == "robot_2" && first.Program.Name == "robot_1", "a block copy keeps each robot's own name");
+        string text = PythonTreeCompiler.PrintProgram("robot_1", first.Program.CopyBlocks().Where(b => b.Kind != BlockKind.Def).ToList());
+        int anchor = text.Length, focus = 0; CodeTyping.KeepOffHeader(text, false, ref anchor, ref focus);
+        var pasted = PythonTreeParser.Parse("def robot_2():\n" + text.Substring(Math.Min(anchor, focus)), out string pastedName);
+        sim.ApplyProgram(c.Id, pastedName, pasted);
+        Assert(pastedName == "robot_2" && c.Program.Name == "robot_2", "a Python copy keeps each robot's own name: " + pastedName);
 
         // The helper runs as its caller: A's position, A's slash, though B owns it.
         sim = Make();
