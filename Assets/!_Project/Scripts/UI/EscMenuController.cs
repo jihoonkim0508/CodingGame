@@ -9,7 +9,8 @@ namespace CodingGame.UI
     // and closes its view, keeps it in step with the settings (VolumeSettings, GraphicsOptions) and leaves for the stage map,
     // the title or the desktop. The scene's own code reads Esc, after what comes first there (the code editor, the inventory,
     // the start check, the title's intro skip), and calls Toggle. The battle has 스테이지 선택 and 타이틀로, the map 타이틀로;
-    // 게임 종료 is in every scene, the one red button (2026-12-03: kept, red; 타이틀로 in the plain colour).
+    // 게임 종료 is in every scene, the one red button (2026-12-03: kept, red); the top one of the other two shown is yellow
+    // (2026-12-04, as 계속하기 was: the battle's 스테이지 선택, the map's 타이틀로).
     // The game's clock stands still while it is open
     // (GameClock), except on the title, where nothing runs. No sound plays while it is open, the title's music included
     // (AudioListener.pause), but its buttons' hover and a slider's own check: 띠링 when 전체 음량 is let go, 디버 asking how it sounds once his voice slider stops moving.
@@ -22,9 +23,6 @@ namespace CodingGame.UI
         AudioSource check;
         // After it opens (true) or closes (false); the battle pauses and resumes its wave here.
         public event Action<bool> Toggled;
-        // 이 웨이브 다시하기 (2026-12-02): the battle says when it can (asked each time the menu opens); chosen, the menu closes first.
-        public Func<bool> CanRetryWave;
-        public event Action RetryWaveChosen;
         public bool IsOpen => isActiveAndEnabled && view && view.IsOpen;
 
         string Scene => gameObject.scene.name;
@@ -35,10 +33,8 @@ namespace CodingGame.UI
         {
             if (!view) return;
             view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, true);
-            view.ShowRetry(false);
             view.Show(false, Battle); // the prefab keeps it open for editing; the game starts with it closed
-            view.Resumed += () => Show(false);
-            view.RetryWaveChosen += () => { Show(false); RetryWaveChosen?.Invoke(); };
+            view.Resumed += () => Show(false); // the card's ✕ (계속하기 until 2026-12-04): as Esc, closed and going on
             view.StageSelectChosen += () => GameFlow.LoadScene(GameFlow.StageScene);
             view.TitleChosen += () => GameFlow.LoadScene(GameFlow.TitleScene);
             view.QuitChosen += GameFlow.QuitGame;
@@ -81,7 +77,6 @@ namespace CodingGame.UI
             {
                 view.ShowVolumes(VolumeSettings.Sound, VolumeSettings.Voice);
                 view.ShowMsaa(Array.IndexOf(GraphicsOptions.MsaaLevels, GraphicsOptions.Msaa));
-                view.ShowRetry(Battle && CanRetryWave != null && CanRetryWave());
             }
             view.Show(open, Battle);
             Pause(open);

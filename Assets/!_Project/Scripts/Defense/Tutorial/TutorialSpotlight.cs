@@ -74,8 +74,12 @@ namespace CodingGame.Defense
             return expanded.width > 0 && expanded.height > 0;
         }
 
+        // Screen points the spotlight never takes, wherever its holes are: the code editor's open hint window, which only its ✕
+        // closes (2026-12-04; TutorialInputBridge.SetPassThrough).
+        public Func<Vector2, bool> PassThrough;
         public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
         {
+            if (PassThrough != null && PassThrough(screenPoint)) return false;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, screenPoint, eventCamera, out var local)) return true;
             foreach (var hole in clicks) if (hole.Contains(local)) return false;
             return true;

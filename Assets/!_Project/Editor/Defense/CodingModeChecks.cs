@@ -41,7 +41,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Count == 0) run.Push(Steps());
                 var top = run.Peek();
                 if (top.MoveNext()) { if (top.Current is IEnumerator inner) run.Push(inner); }
-                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, typing (pairs, Tab out, Enter, undo, D2Coding), completion, typed code, hint per tab"); }
+                else { run.Pop(); if (run.Count == 0) End("PASS coding tabs: 1-6 example, round trips, errors, 에러, bubbles, typing (pairs, Tab out, Enter, undo, Ctrl+V held, D2Coding), completion, typed code, hint per tab"); }
             }
             catch (Exception error) { End("FAIL " + error); }
         }
@@ -392,10 +392,77 @@ namespace CodingGame.Defense.Editor
             Require(!editor.HintOpen, "the hint button closes the hint");
             Field<Button>(view, "hint").onClick.Invoke();
             Require(editor.HintOpen && view.HintRevealed && !gate.activeSelf, "once 보기 was pressed, 힌트 opens the hint itself, no gate");
+            // 2026-12-04 ('힌트가 뜨면 뒤에 어두워지는데 그것도 없애줘'): nothing dims the editor behind the open hint.
+            var popup = (RectTransform)Field<GameObject>(view, "hintPopup").transform;
+            Require(popup.parent.Cast<Transform>().All(t => t.name != "HintDim") && popup.Find("Window/Shadow"),
+                "no dim behind the hint (the window keeps its own drop shadow)");
             yield return Wait(.3);
             yield return Shot("2026-12-03_힌트 창");
+            // A lesson's spotlight lets presses over the open window through (TutorialDirector.OverHintWindow), so its ✕ works there,
+            // and a press on it is not a click for 디버's next line (InHintWindow).
+            var root = popup.GetComponentInParent<Canvas>().rootCanvas;
+            var corners = new Vector3[4]; popup.GetWorldCorners(corners);
+            var middle = RectTransformUtility.WorldToScreenPoint(root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera, (corners[0] + corners[2]) / 2);
+            Require(editor.HintWindowContains(middle) && !editor.HintWindowContains(Vector2.zero) && editor.InHintWindow(popup.Find("Window/Frame").gameObject) &&
+                !editor.InHintWindow(Field<Button>(view, "hint").gameObject), "the open hint window is found under the pointer, and only there");
+            // Its grip (bottom-right) scales the whole window (2026-12-04, '이 창 크기 조정 가능하게 해줘 전체 사이즈가 크고 작게 최소
+            // 크기 최대 크기 정해주고'): part of the window, so a lesson lets it through and 디버 leaves a drag on it alone; dragged
+            // far past either bound, through the grip's own handler, it stops at HintScaleMax (or where the window just fits
+            // the canvas) and at HintScaleMin, the window on the canvas, its top-left corner kept while it shrinks; the scale is
+            // kept for the next opening. The player's kept scale is put back afterwards.
+            var grip = (RectTransform)popup.Find("ResizeGrip");
+            Require(grip && grip.gameObject.activeInHierarchy && grip.GetComponent<Graphic>().raycastTarget && grip.GetComponent<UnityEngine.EventSystems.IDragHandler>() != null,
+                "the hint window has its resize grip");
+            float keptScale = CodeEditorView.KeptHintScale;
+            var gripCamera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+            var gripRaycaster = root.GetComponent<GraphicRaycaster>();
+            Vector2 GripAt() { var c = new Vector3[4]; grip.GetWorldCorners(c); return RectTransformUtility.WorldToScreenPoint(gripCamera, (c[0] + c[2]) / 2); }
+            Vector3 WindowCorner(int i) { var c = new Vector3[4]; popup.GetWorldCorners(c); return c[i]; }
+            bool OnCanvas()
+            {
+                var c = new Vector3[4]; ((RectTransform)root.transform).GetWorldCorners(c);
+                Vector3 low = WindowCorner(0), high = WindowCorner(2);
+                return low.x >= c[0].x - .5f && low.y >= c[0].y - .5f && high.x <= c[2].x + .5f && high.y <= c[2].y + .5f;
+            }
+            void DragGrip(Vector2 by)
+            {
+                var from = GripAt();
+                var data = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left,
+                    position = from, pressPosition = from, pointerPressRaycast = new UnityEngine.EventSystems.RaycastResult { module = gripRaycaster, gameObject = grip.gameObject } };
+                UnityEngine.EventSystems.ExecuteEvents.Execute(grip.gameObject, data, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+                data.position = from + by;
+                UnityEngine.EventSystems.ExecuteEvents.Execute(grip.gameObject, data, UnityEngine.EventSystems.ExecuteEvents.dragHandler);
+                UnityEngine.EventSystems.ExecuteEvents.Execute(grip.gameObject, data, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+            }
+            Require(editor.HintWindowContains(GripAt()) && editor.InHintWindow(grip.gameObject), "the grip is part of the hint window (a lesson's spotlight lets it through, 디버 leaves it alone)");
+            DragGrip(new Vector2(4000, -4000));
+            float largest = view.HintWindowScale, fits = view.HintScaleFit;
+            Require(Mathf.Abs(largest - Mathf.Min(CodeEditorView.HintScaleMax, fits)) < .001f && OnCanvas() && Mathf.Abs(CodeEditorView.KeptHintScale - largest) < .001f,
+                $"dragged far out, the window stops at {largest:0.###} (HintScaleMax {CodeEditorView.HintScaleMax}, fits to {fits:0.###}), on the canvas, and that is kept");
+            yield return Wait(.2);
+            yield return Shot("2026-12-04_힌트 창 크기 최대");
+            var topLeft = WindowCorner(1);
+            DragGrip(new Vector2(-4000, 4000));
+            float smallest = view.HintWindowScale;
+            Require(Mathf.Abs(smallest - CodeEditorView.HintScaleMin) < .001f && OnCanvas() && (WindowCorner(1) - topLeft).magnitude < 1 &&
+                Mathf.Abs(CodeEditorView.KeptHintScale - smallest) < .001f,
+                $"dragged far in, the window stops at {smallest:0.###} (HintScaleMin {CodeEditorView.HintScaleMin}), its top-left corner kept {(WindowCorner(1) - topLeft).magnitude:0.#} away, and that is kept");
+            yield return Wait(.2);
+            yield return Shot("2026-12-04_힌트 창 크기 최소");
+            view.ScaleHint(100);
+            Require(Mathf.Abs(view.HintWindowScale - Mathf.Min(CodeEditorView.HintScaleMax, view.HintScaleFit)) < .001f && OnCanvas(), "ScaleHint past the largest stops there too");
+            view.ScaleHint(.01f);
+            Require(Mathf.Abs(view.HintWindowScale - CodeEditorView.HintScaleMin) < .001f, "ScaleHint past the smallest stops there too");
             Field<Button>(view, "hint").onClick.Invoke();
-            Require(!editor.HintOpen, "the hint button closes the hint again");
+            Require(!editor.HintOpen && !editor.HintWindowContains(middle), "the hint button closes the hint again");
+            // Only its ✕ (and 힌트, and the editor closing) closes it (2026-12-04, '엑스를 눌러야만 없어지게 바꿔줘').
+            Field<Button>(view, "hint").onClick.Invoke();
+            var x = popup.Find("Window/TitleBar/Close").GetComponent<Button>();
+            Require(editor.HintOpen && x.gameObject.activeInHierarchy, "the hint opens again, with its ✕");
+            Require(Mathf.Abs(view.HintWindowScale - CodeEditorView.HintScaleMin) < .001f, $"it opens again at the scale it was left at: {view.HintWindowScale:0.###}");
+            x.onClick.Invoke();
+            Require(!editor.HintOpen, "its ✕ closes the hint");
+            CodeEditorView.KeptHintScale = keptScale;
             StageMap.StageProgress.HintGatePassed = gatePassed;
             yield return Blocks1202();
             yield return MainDef1203();
@@ -611,6 +678,45 @@ namespace CodingGame.Defense.Editor
             Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Z); host.Invoke(editor, null); Hold();
             Require(input.text == full + "k", "Ctrl+Z then Ctrl+Shift+Z: the same text again: " + Typed());
 
+            // 2026-12-04: Ctrl+V held, then let go ("ctrl V 꾹 눌렀다가 땐 순간 갑자기 정상적으로 slash 가 되는 게 아니라 줄이 이상하게 바뀌어").
+            // Each repeat is the field's own Ctrl+V event and pastes the clipboard as it is: with both keys down, after V or Ctrl went
+            // up first, after both did (the field takes repeats a frame or more after the keys), and two repeats in one frame.
+            var ctrl = SystemInfo.operatingSystemFamily == OperatingSystemFamily.MacOSX ? EventModifiers.Command : EventModifiers.Control;
+            void Paste(int repeats = 1)
+            {
+                Late();
+                for (int i = 0; i < repeats; i++) input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = ctrl });
+                typeof(TMP_InputField).GetField("m_IsTextComponentUpdateRequired", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(input, true);
+                input.ForceLabelUpdate();
+                Late();
+                frame.Invoke(panel, null);
+            }
+            string clipboard = GUIUtility.systemCopyBuffer;
+            try
+            {
+                // The screenshot's: a line and the next one's indent. Then without and with a line break, a line break first, and lines
+                // with brackets and quotes inside.
+                foreach (string copied in new[] { "slash()\n    ", "slash()", "slash()\n", "\n    slash()", "shoot(get_nearest_enemy())\n    wait(1)\n    s = \"a\" + '(b)'\n    " })
+                {
+                    panel.TypePython(head); panel.CloseCompletion(); frame.Invoke(panel, null);
+                    GUIUtility.systemCopyBuffer = copied;
+                    string given = GUIUtility.systemCopyBuffer; // what the field pastes (the system's clipboard may give \r\n back)
+                    Require(given.Replace("\r", "") == copied, "the clipboard holds the text to paste");
+                    Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Paste(); Paste();
+                    Hold(UnityEngine.InputSystem.Key.LeftCtrl); Paste();
+                    Hold(UnityEngine.InputSystem.Key.V); Paste();
+                    Hold(); Paste(); Paste(); Paste(2);
+                    string pasted = head + string.Concat(Enumerable.Repeat(given, 8));
+                    Require(input.text == pasted && input.caretPosition == pasted.Length,
+                        "Ctrl+V held and let go pastes \"" + copied.Replace("\n", "\\n") + "\" 8 times as it is: " + Typed() + " caret " + input.caretPosition + "/" + input.text.Length);
+                }
+                panel.TypePython(head); panel.CloseCompletion(); frame.Invoke(panel, null);
+                GUIUtility.systemCopyBuffer = "slash()";
+                Paste(); Press('(');
+                Require(At("slash()()", 1), "after a paste a typed ( still brings its ): " + Typed() + " caret " + input.caretPosition);
+            }
+            finally { GUIUtility.systemCopyBuffer = clipboard; Hold(); }
+
             // 2026-12-02 (2): the page edits as in VS Code. Lines of 8, 4 and 6 blanks: the indent is one unit for the caret, the mouse and
             // Backspace/Delete; Shift+Tab takes one indent off; a click only places the caret and a double click is two clicks close by.
             const string code = "def robot_1():\n        shoot()\n    wait(1)\n      x = 1\n";
@@ -708,7 +814,7 @@ namespace CodingGame.Defense.Editor
             // line again and again), and the def header keeps "def" and "():": only its name is typed, select all takes the body.
             var keyed = (CodeInputField)input;
             // Ctrl+V as the field gets it, while the keyboard state shows no Ctrl (let go within the frame).
-            void Paste(string text) { Late(); GUIUtility.systemCopyBuffer = text; keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = EventModifiers.Control })); input.ForceLabelUpdate(); Late(); frame.Invoke(panel, null); }
+            void PasteText(string text) { Late(); GUIUtility.systemCopyBuffer = text; keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = EventModifiers.Control })); input.ForceLabelUpdate(); Late(); frame.Invoke(panel, null); }
             void Caret(int at) { input.caretPosition = at; input.textComponent.ForceMeshUpdate(); Late(); }
             string Robot() => sim.FindRobot(editor.EditingId).Program?.Name;
             // The tester's case: 32 lines of slash() pasted again and again, at the end and then with the caret inside the lines.
@@ -717,19 +823,19 @@ namespace CodingGame.Defense.Editor
             panel.TypePython(head); frame.Invoke(panel, null); Hold();
             for (int n = 1; n <= 4; n++)
             {
-                Paste(block);
+                PasteText(block);
                 Require(input.text == head + string.Concat(Enumerable.Repeat(block, n)), $"the 32 lines pasted {n} times at the end, every ) kept ({Closers()} of {32 * n})");
             }
             string pastedBefore = input.text; int middle = head.Length + block.Length * 2 + "slash()\n".Length * 5;
             Caret(middle);
             for (int n = 1; n <= 3; n++)
             {
-                Paste(block);
+                PasteText(block);
                 Require(input.text == pastedBefore.Insert(middle, string.Concat(Enumerable.Repeat(block, n))) && input.caretPosition == middle + block.Length * n,
                     $"the 32 lines pasted {n} times inside the lines, every ) kept ({Closers()} of {32 * (4 + n)}), caret {input.caretPosition}");
             }
             pastedBefore = input.text; int pastedAt = input.caretPosition;
-            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); Paste(block); Hold();
+            Hold(UnityEngine.InputSystem.Key.LeftCtrl, UnityEngine.InputSystem.Key.V); PasteText(block); Hold();
             Require(input.text == pastedBefore.Insert(pastedAt, block), "and with Ctrl still down as it is pasted: " + Closers() + " of " + 32 * 8);
             input.caretPosition = input.text.Length; input.textComponent.ForceMeshUpdate(); yield return Wait(.3);
             yield return Shot("2026-12-04/파이썬 편집기 - slash 반복 붙여넣기");
@@ -740,9 +846,9 @@ namespace CodingGame.Defense.Editor
             Require(input.text == "def xrobot_1():" + body, "Backspace and ( do nothing in the header, a letter goes into the name: " + Where());
             Caret(9); keyed.Keyed(() => input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.A, modifiers = EventModifiers.Control })); Late();
             Require(Chosen() == body.Substring(1), "Ctrl+A selects the code under the def line: " + Where());
-            Paste("def robot_2():\n    shoot(get_nearest_enemy())\n");
+            PasteText("def robot_2():\n    shoot(get_nearest_enemy())\n");
             Require(input.text.StartsWith("def xrobot_1():\ndef robot_2():\n    shoot("), "a whole robot's code pasted over it leaves the def line as it was: " + Typed());
-            panel.TypePython("def xrobot_1():" + body); Caret(6); Paste("def robot_2():\n    slash()\n");
+            panel.TypePython("def xrobot_1():" + body); Caret(6); PasteText("def robot_2():\n    slash()\n");
             Require(input.text == "def xrobot_1():" + body, "pasted into the name, code does nothing: " + input.text);
             Caret(4); Click(1); Click(1);
             Require(!Selected() && input.caretPosition == 4, "a double click on def selects nothing: " + Where());

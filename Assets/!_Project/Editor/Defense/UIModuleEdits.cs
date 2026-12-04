@@ -39,10 +39,10 @@ namespace CodingGame.Defense.Editor
                 var card = root.transform.Find("Menu/Card");
                 card.GetComponent<Image>().color = new Color(.78f, .93f, .82f);          // colour
                 card.Find("Title").GetComponent<TMP_Text>().fontSize = 64;                 // font size
-                var resume = card.Find("Resume").GetComponent<Image>();
-                resume.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/Resources/LearningSkins/PlayTriangle.png") ?? resume.sprite; // sprite
+                var close = card.Find("Close").GetComponent<Image>(); // the ✕ (계속하기 until 2026-12-04)
+                close.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/!_Project/Resources/LearningSkins/PlayTriangle.png") ?? close.sprite; // sprite
                 ((RectTransform)card.Find("SoundRow")).anchoredPosition += new Vector2(0, 10); // position
-                Debug.Log($"[UIModuleEdits] EscMenuUI: card colour {card.GetComponent<Image>().color}, resume sprite {resume.sprite.name}");
+                Debug.Log($"[UIModuleEdits] EscMenuUI: card colour {card.GetComponent<Image>().color}, close sprite {close.sprite.name}");
             });
             Edit(UIScreenModules.MenuPrefab, root =>
             {

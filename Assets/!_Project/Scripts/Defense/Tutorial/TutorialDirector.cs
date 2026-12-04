@@ -55,6 +55,12 @@ namespace CodingGame.Defense
         public bool CanUseDialogueShortcut => initialized && IsActive && view.IsVisible && view.CanAdvance &&
             !bannerUp && autoNextAt <= 0 && (!battle || !battle.HasDialogueBlockingWindow);
         public void AdvanceDialogueShortcut() { if (CanUseDialogueShortcut) NextText(); }
+        // The code editor's open hint window (or 디버's gate): under a screen point, and what a press landed on. It closes only by
+        // its ✕ or 힌트 (2026-12-04, '엑스를 눌러야만 없어지게 바꿔줘'), so a step's spotlight lets presses over it through (else a
+        // hint opened while no line was up could hide a step's target with its ✕ out of reach), and a press on it does not count
+        // as a click for the next line; a click off it does (DefenseBattle.HasDialogueBlockingWindow no longer lists the hint).
+        public bool OverHintWindow(Vector2 screen) => battle && Editor && Editor.HintWindowContains(screen);
+        public bool InHintWindow(GameObject part) => battle && Editor && Editor.InHintWindow(part);
         // While the Esc menu is open (it opens mid-tutorial too): no steps or timed lines; the timers go on where they were.
         // The Esc menu: the lesson waits. Its timers run on GameClock, which stands still meanwhile, so none needs shifting.
         public bool Paused { get; private set; }
@@ -110,6 +116,7 @@ namespace CodingGame.Defense
             {
                 bridge.Initialize(this); bridge.Completed += CompleteAction;
                 bridge.SetEditorAreas((key, corners) => Editor && Editor.TryGetTutorialCorners(key, corners));
+                bridge.SetPassThrough(OverHintWindow);
                 view.Initialize(PreviousText, NextText);
                 dialogueInput=GetComponent<TutorialDialogueInput>();
                 if(!dialogueInput)dialogueInput=gameObject.AddComponent<TutorialDialogueInput>();

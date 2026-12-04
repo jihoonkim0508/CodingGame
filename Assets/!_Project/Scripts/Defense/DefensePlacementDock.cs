@@ -35,16 +35,35 @@ namespace CodingGame.Defense
         // The whole dock drawn 1.3 times its laid-out size (2026-12-02 mockup: '창 자체를 조금 더 크게', its texts with it); the
         // layout below stays in its own units, the slide and the screen's width are measured in the parent's.
         const float Scale = 1.3f;
-        // While a wave runs the dock slides down till only its header strip shows (Peek); the strip opens and closes it at any
-        // time (DeckController closes it when a wave starts and opens it for the next preparation).
+        // While a wave runs (or is paused) the dock slides down till only its header strip shows (Peek), and the strip opens and
+        // closes it (DeckController closes it when a wave starts and opens it when the wave ends).
+        // 2026-12-03 ('전투시작 전에 하단 바가 내려가지 않게 수정해줘'): outside a running wave (preparing before 전투 시작, the
+        // result window, a wave retried or restarted) it stays up with its cards and 전투 시작: not Collapsible, the strip takes
+        // no click and hides its arrow (the placed count stays), and Open(false) and Toggle leave it open. DeckController sets
+        // Collapsible every frame; until it does (and in UI.unity, with no battle) the dock is held up.
         const float Peek = 32, SlideSeconds = .25f; // the strip with its placed count whole
-        bool open = true;
+        bool open = true, collapsible;
         float shown = 1; // 1 open, 0 closed
         public bool IsOpen => open;
-        public void Open(bool value) => open = value;
-        public void Toggle() => open = !open;
+        public bool Collapsible
+        {
+            get => collapsible;
+            set { if (collapsible == value) return; collapsible = value; if (!value) open = true; ShowHandle(); }
+        }
+        public void Open(bool value) => open = value || !collapsible;
+        public void Toggle() { if (collapsible) open = !open; }
         Button handle;
+        Image strip;
         RectTransform arrow;
+        // The arrow and the click only while the strip can lower the dock. Held up, the strip is the dock's plain background (a
+        // press there passes to the dock's own image, as anywhere else on it), and the switched-off Button drops the keyboard's
+        // focus, so Enter cannot press it either.
+        void ShowHandle()
+        {
+            if (arrow) arrow.gameObject.SetActive(collapsible);
+            if (strip) strip.raycastTarget = collapsible;
+            if (handle) handle.interactable = collapsible;
+        }
         public void Layout() { previousMask = -1; LateUpdate(); }
         void LateUpdate()
         {
@@ -89,24 +108,25 @@ namespace CodingGame.Defense
             }
         }
         // The whole header strip is the handle (made at run time, so the scene keeps none), with the Start button's arrow turned
-        // up or down in its middle.
+        // up or down in its middle; both only while a wave runs (ShowHandle).
         void MakeHandle(RectTransform root)
         {
             var go = new GameObject("Dock handle", typeof(RectTransform), typeof(Image), typeof(Button));
             var r = (RectTransform)go.transform; r.SetParent(root, false);
             r.anchorMin = new Vector2(0, 1); r.anchorMax = Vector2.one; r.pivot = new Vector2(.5f, 1);
             r.anchoredPosition = Vector2.zero; r.sizeDelta = new Vector2(0, Peek);
-            go.GetComponent<Image>().color = Color.clear; // takes the click over the strip, draws nothing
+            strip = go.GetComponent<Image>(); strip.color = Color.clear; // takes the click over the strip, draws nothing
             handle = go.GetComponent<Button>();
             handle.onClick.AddListener(Toggle);
             var icon = action.Find("Icon") ? action.Find("Icon").GetComponent<Image>() : null;
-            if (!icon || !icon.sprite) { handle.transition = Selectable.Transition.None; return; }
+            if (!icon || !icon.sprite) { handle.transition = Selectable.Transition.None; ShowHandle(); return; }
             var a = new GameObject("Arrow", typeof(RectTransform), typeof(Image));
             arrow = (RectTransform)a.transform; arrow.SetParent(r, false);
             arrow.anchorMin = arrow.anchorMax = arrow.pivot = new Vector2(.5f, .5f);
             arrow.anchoredPosition = new Vector2(0, -2); arrow.sizeDelta = new Vector2(20, 20);
             var shape = a.GetComponent<Image>(); shape.sprite = icon.sprite; shape.color = icon.color; shape.raycastTarget = false;
             handle.targetGraphic = shape; // brightens on hover, as the other buttons do
+            ShowHandle();
         }
         static void Place(RectTransform r, float x, float y, float w, float h)
         {

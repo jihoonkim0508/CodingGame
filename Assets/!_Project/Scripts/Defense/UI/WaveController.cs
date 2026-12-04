@@ -6,15 +6,16 @@ namespace CodingGame.Defense
     // The next-wave panel's controller, on the WaveUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Its cards follow the wave's own enemy types in spawn order (a boss group is its own card even when it shares its
     // minions' kind): between waves the next wave's, while fighting the wave being fought, counting down as its enemies die.
-    // The pause and speed buttons show while a wave is fought (speed once the battle allows it). The wave's start (Ready to
-    // Running, not a resume) is called over the map with a horn. While the goal bar shows, the panel and the buttons keep
-    // below it where it reaches over them (TargetController.Drop).
+    // The row of pause, speed and 웨이브 재시작 shows while a wave is fought (speed once the battle allows it, 웨이브 재시작 while
+    // the wave can be started over). The wave's start (Ready to Running, not a resume) is called over the map with a horn.
+    // While the goal bar shows, the panel and the row keep below it where it reaches over them (TargetController.Drop), and
+    // the row below the boss's plate too, which sits under the goal bar mid-screen (BelowBoss).
     [DefaultExecutionOrder(1)] // after the goal bar's controller, so the panel keeps below the bar in the same frame
     public sealed class WaveController : MonoBehaviour
     {
         [SerializeField] WaveView view;
         [SerializeField] DefenseBattle battle;
-        [SerializeField, Tooltip("The goal bar the panel and the pause/speed buttons keep below")] TargetController goal;
+        [SerializeField, Tooltip("The goal bar the panel and the row of pause, speed and 웨이브 재시작 keep below")] TargetController goal;
         [SerializeField, Tooltip("The Esc menu: the wave call hides while it is open")] UI.EscMenuController escMenu;
 
         int[] cardDefinitions = Array.Empty<int>(), cardCounts = Array.Empty<int>(), shownCounts = Array.Empty<int>();
@@ -47,8 +48,39 @@ namespace CodingGame.Defense
             if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed(speed + "x"); }
             RefreshCards(sim, fighting);
             bool clear = goal && goal.isActiveAndEnabled;
-            // Both stay up under the header (the user, 2026-12-01) unless a long goal's bar reaches over them.
-            view.Lower(clear ? goal.Drop(view.NextWave, view.NextWaveDrop, true) : 0, clear ? goal.Drop(view.Combat, view.CombatDrop, true) : 0);
+            // Both stay up under the header (the user, 2026-12-01) unless the goal bar reaches over them: while it shows, always
+            // (it is as wide as the header since 2026-12-04, '2번째로 고정시켜줘').
+            float combatDrop = clear ? goal.Drop(view.Combat, view.CombatDrop, true) : 0;
+            view.Lower(clear ? goal.Drop(view.NextWave, view.NextWaveDrop, true) : 0, BelowBoss(view.Combat, view.CombatDrop, combatDrop));
+        }
+
+        // The boss's plate (DefenseBossBar, made at run time: mid-screen, 8 under the goal bar, while a boss is on the road):
+        // with 웨이브 재시작 in it (2026-12-04) the row is wide enough to reach over the plate's right end once the goal bar
+        // has pushed it down to the plate's height (at 16:9 by 27 units, more in a narrower window), so then it keeps below the
+        // plate as well. drop: how far down the goal bar already puts the parts; lowered: how far down they are now.
+        DefenseBossBar boss;
+        readonly Vector3[] plateCorners = new Vector3[4], partCorners = new Vector3[4];
+        const float BossGap = 8; // as the goal bar's gap
+        float BelowBoss(RectTransform[] parts, float lowered, float drop)
+        {
+            if (!DefenseBossBar.Showing || parts == null || parts.Length == 0 || !parts[0]) return drop;
+            if (!boss) boss = FindAnyObjectByType<DefenseBossBar>();
+            if (!boss) return drop;
+            ((RectTransform)boss.transform).GetWorldCorners(plateCorners); // the plate's holder: its resting place, 680x80
+            var s = parts[0].lossyScale;
+            float shift = (lowered - drop) * s.y; // from where the parts are to where the goal bar puts them
+            float top = float.MinValue, bottom = float.MaxValue, left = float.MaxValue, right = float.MinValue;
+            foreach (var r in parts)
+            {
+                if (!r || !r.gameObject.activeInHierarchy) continue;
+                r.GetWorldCorners(partCorners);
+                top = Mathf.Max(top, partCorners[1].y + shift); bottom = Mathf.Min(bottom, partCorners[0].y + shift);
+                left = Mathf.Min(left, partCorners[0].x); right = Mathf.Max(right, partCorners[2].x);
+            }
+            if (top == float.MinValue) return drop;
+            bool beside = right > plateCorners[0].x - BossGap * s.x && left < plateCorners[2].x + BossGap * s.x;
+            bool level = bottom < plateCorners[1].y + BossGap * s.y && top > plateCorners[0].y - BossGap * s.y;
+            return beside && level ? drop + (top - plateCorners[0].y + BossGap * s.y) / s.y : drop;
         }
 
         void RefreshCards(DefenseSimulation sim, bool fighting)

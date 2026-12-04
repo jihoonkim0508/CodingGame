@@ -5,6 +5,7 @@
 // Batchmode has no Game view: there the screen's cameras are drawn into a 16:9 texture every game frame and the overlay canvases,
 // moved onto a camera of the recorder's for it, over that; the game runs on Time.captureFramerate, one output frame per game
 // frame (FrameInBatch), so a clip lasts its game time however fast the machine draws.
+// Without FFmpeg, StartFrames writes a PNG sequence instead (the Game view only; see Frames below).
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -236,6 +237,7 @@ namespace CodingGame.Defense.Editor
         public static string Stop()
         {
             if (!Recording) return "녹화 중이 아닙니다.";
+            if (frameFolder != null) return StopFrames();
             if (batch) EndBatch();
             else
             {
@@ -258,6 +260,107 @@ namespace CodingGame.Defense.Editor
                 : "녹화 파일이 만들어지지 않았습니다.";
             if (problems.Length > 0) result += "\nFFmpeg: " + problems;
             if (problems.Length > 0 || !exited) Debug.LogWarning(result); else Debug.Log(result);
+            return result;
+        }
+
+        // ---- Frames: a PNG sequence instead of an mp4 (2026-12-04: no FFmpeg on the team's machine) ----
+        // folder/0000.png, 0001.png ..., `width` wide (the height by the Game view's aspect), one picture per game frame on a
+        // fixed step: Time.captureFramerate = fps for the game's time, and each frame held to 1/fps of real time for the clocks
+        // on unscaled time (PlayRecorderHost.BeginFrames). folder/times.txt has each picture's GameClock time ("0000 12.3456"),
+        // so a frame that came late shows as a longer gap instead of the clip running fast (Editor/Defense/Capture~/boss_gifs.py
+        // makes GIFs on that clock). The pictures are encoded on worker threads; the game never waits for them. The Game view
+        // only (not batchmode); Stop() ends it, puts captureFramerate back and waits for the last pictures to be written.
+        static string frameFolder;
+        static BlockingCollection<(byte[] pixels, int index)> frameQueue;
+        static Thread[] encoders;
+        static readonly ConcurrentQueue<(byte[] rgb, int index)> leftFrames = new ConcurrentQueue<(byte[], int)>();
+        static readonly List<(int index, float time)> frameTimes = new List<(int, float)>();
+        static int framesSaved, framesFailed, capturePrevious;
+        public static bool Frames => frameFolder != null;
+        public static int FramesTaken { get { lock (frameTimes) return frameTimes.Count; } }
+
+        // crop: only that part of the screen, in screen pixels from its bottom left (2026-12-04, ScreenTour.BossHpLooks: the boss's
+        // plate up close; `width` its own width keeps its pixels as they are); the height follows its aspect.
+        public static void StartFrames(string folder, int width = 960, int fps = 20, RectInt? crop = null)
+        {
+            if (!EditorApplication.isPlaying) throw new InvalidOperationException("Play 중에만 녹화할 수 있습니다.");
+            if (Application.isBatchMode) throw new InvalidOperationException("프레임 녹화는 Game 뷰가 있는 Editor에서만 됩니다.");
+            if (Recording) throw new InvalidOperationException("이미 녹화 중입니다: " + (frameFolder ?? output));
+            if (crop is RectInt part && (part.width < 2 || part.height < 2 || part.xMin < 0 || part.yMin < 0 || part.xMax > Screen.width || part.yMax > Screen.height))
+                throw new ArgumentException($"화면({Screen.width}x{Screen.height}) 밖의 영역입니다: {part}");
+            width &= ~1;
+            var area = crop ?? new RectInt(0, 0, Screen.width, Screen.height);
+            int height = Mathf.RoundToInt(width * (float)area.height / area.width) & ~1;
+            frameFolder = Path.GetFullPath(folder);
+            Directory.CreateDirectory(frameFolder);
+            foreach (var old in Directory.GetFiles(frameFolder, "*.png")) File.Delete(old);
+            File.Delete(Path.Combine(frameFolder, "times.txt"));
+            frameWidth = width; frameHeight = height; frameRate = fps; framesSaved = framesFailed = 0;
+            lock (errors) errors.Clear();
+            lock (frameTimes) frameTimes.Clear();
+            while (leftFrames.TryDequeue(out _)) { }
+            frameQueue = new BlockingCollection<(byte[], int)>(); // unbounded: a slow encoder never holds a frame up
+            encoders = new Thread[Mathf.Clamp(Environment.ProcessorCount - 2, 2, 6)];
+            for (int i = 0; i < encoders.Length; i++) { encoders[i] = new Thread(EncodeFrames) { IsBackground = true, Name = "PlayRecorder PNG " + i }; encoders[i].Start(); }
+            capturePrevious = Time.captureFramerate; Time.captureFramerate = fps;
+            var go = new GameObject("PlayRecorder frames") { hideFlags = HideFlags.HideAndDontSave };
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            host = go.AddComponent<PlayRecorderHost>();
+            host.BeginFrames(width, height, fps, (data, index, time) =>
+            {
+                if (frameQueue == null || frameQueue.IsAddingCompleted) return;
+                var pixels = new byte[data.Length]; data.CopyTo(pixels);
+                lock (frameTimes) frameTimes.Add((index, time));
+                frameQueue.Add((pixels, index));
+            }, crop);
+            Debug.Log($"[PlayRecorder] 프레임 녹화 시작 {width}x{height} {fps}fps{(crop is RectInt cut ? $" (화면 {cut.x},{cut.y}부터 {cut.width}x{cut.height})" : "")} → {frameFolder}");
+        }
+
+        // Rows flipped (the read-back runs top to bottom, an image array bottom to top, as in SavePng) and alpha left out, then
+        // encoded. A frame the encoder will not take on this thread waits for Stop, on the main thread.
+        static void EncodeFrames()
+        {
+            foreach (var (pixels, index) in frameQueue.GetConsumingEnumerable())
+            {
+                int w = frameWidth, h = frameHeight;
+                var rgb = new byte[w * h * 3];
+                for (int y = 0; y < h; y++)
+                    for (int x = 0, from = y * w * 4, to = (h - 1 - y) * w * 3; x < w; x++, from += 4, to += 3)
+                    { rgb[to] = pixels[from]; rgb[to + 1] = pixels[from + 1]; rgb[to + 2] = pixels[from + 2]; }
+                try { SaveFrame(rgb, index); }
+                catch (UnityException) { leftFrames.Enqueue((rgb, index)); }
+                catch (Exception e) { Interlocked.Increment(ref framesFailed); lock (errors) errors.AppendLine(e.Message); }
+            }
+        }
+        static void SaveFrame(byte[] rgb, int index)
+        {
+            var png = ImageConversion.EncodeArrayToPNG(rgb, UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8_SRGB, (uint)frameWidth, (uint)frameHeight, (uint)frameWidth * 3);
+            File.WriteAllBytes(Path.Combine(frameFolder, $"{index:0000}.png"), png);
+            Interlocked.Increment(ref framesSaved);
+        }
+        static string StopFrames()
+        {
+            int late = host.Late;
+            host.End(); // the read-backs still under way come in first
+            UnityEngine.Object.DestroyImmediate(host.gameObject);
+            host = null;
+            Time.captureFramerate = capturePrevious;
+            frameQueue.CompleteAdding();
+            foreach (var encoder in encoders) encoder.Join();
+            while (leftFrames.TryDequeue(out var left))
+                try { SaveFrame(left.rgb, left.index); }
+                catch (Exception e) { framesFailed++; lock (errors) errors.AppendLine(e.Message); }
+            List<(int index, float time)> times;
+            lock (frameTimes) times = frameTimes.OrderBy(f => f.index).ToList();
+            File.WriteAllLines(Path.Combine(frameFolder, "times.txt"),
+                times.Select(f => $"{f.index:0000} {f.time.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture)}"));
+            string folder = frameFolder, problems;
+            frameFolder = null; frameQueue = null; encoders = null;
+            lock (errors) problems = errors.ToString().Trim();
+            string result = $"[PlayRecorder] 프레임 {framesSaved}장 저장 {folder} ({frameWidth}x{frameHeight}, {frameRate}fps" +
+                (late > 0 ? $", 1/{frameRate}초를 넘긴 프레임 {late}개는 times.txt의 시각대로" : "") + (framesFailed > 0 ? $", 실패 {framesFailed}장" : "") + ")";
+            if (problems.Length > 0) result += "\n" + problems;
+            if (framesFailed > 0 || framesSaved == 0) Debug.LogWarning(result); else Debug.Log(result);
             return result;
         }
 

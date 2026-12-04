@@ -9,8 +9,8 @@ namespace CodingGame.Defense.Editor
 {
     // 2026-12-03 '조명에서 빛이랑 모델링 떨어져있네' and '회전할때 그리드 ... 안보이는데': each desk lamp close up (stages 1-3's
     // battle maps, the stage map's workshop island; stage 4 has none), its glow's box against its shade's logged as "[Lamp]",
-    // and the blueprint grid on stages 1 and 4 at the home view and turned (yaw 90°, 180°, tilted to the orbit's lowest 15°,
-    // that zoomed out, straight down zoomed out). Report/2026-12-03/2026-12-03_조명·그리드 - <title> 전|후.png, 1920x1080.
+    // and the blueprint grid on stages 1 and 4 at the home view and zoomed all the way out (the turned views went with the
+    // player's orbit). Report/2026-12-03/2026-12-03_조명·그리드 - <title> 전|후.png, 1920x1080.
     // Batchmode without -nographics:
     //   Unity.exe -batchmode -projectPath . -executeMethod CodingGame.Defense.Editor.ScreenTour.RunLampGridAfter -logFile lampgrid.log
     public static partial class ScreenTour
@@ -40,20 +40,14 @@ namespace CodingGame.Defense.Editor
                 var map = DevTest.Battle.CoreModel.GetComponentInParent<ModularMapRoot>();
                 if (stage == 1 || stage == 4)
                 {
-                    var player = PlayerCamera; var centre = Pivot();
+                    // The player no longer turns the view (2026-12-03, '우클릭 길게 누르면 맵 회전이 가능한데 이 기능 없애'): the
+                    // turned shots are gone; the home view and the furthest zoom out are all a player sees.
+                    var player = PlayerCamera;
                     var mid = new Vector2(Screen.width / 2f, Screen.height / 2f);
                     Debug.Log($"[Grid] stage {stage} fov {View.fieldOfView:0.0} far {View.farClipPlane}");
                     yield return LampGridShot($"그리드 {stage}스테이지 기본 시점");
-                    player.Orbit(centre, 90, 0); yield return Seconds(.6);
-                    yield return LampGridShot($"그리드 {stage}스테이지 90도 회전");
-                    player.Orbit(centre, 90, 0); yield return Seconds(.6);
-                    yield return LampGridShot($"그리드 {stage}스테이지 180도 회전");
-                    player.Orbit(centre, 45, -90); yield return Seconds(.6);
-                    yield return LampGridShot($"그리드 {stage}스테이지 225도 회전 낮게 기울임");
                     player.ZoomAt(mid, 10); yield return Seconds(.8);
-                    yield return LampGridShot($"그리드 {stage}스테이지 낮게 기울임 최대 축소");
-                    player.Orbit(centre, 0, 90); yield return Seconds(.6);
-                    yield return LampGridShot($"그리드 {stage}스테이지 위에서 내려봄 최대 축소");
+                    yield return LampGridShot($"그리드 {stage}스테이지 최대 축소");
                     var quad = map.GetComponentInChildren<BlueprintBackdrop>();
                     Debug.Log($"[Grid] stage {stage} last view: backdrop at {quad.transform.position} size {quad.GetComponent<Renderer>().bounds.size}");
                 }

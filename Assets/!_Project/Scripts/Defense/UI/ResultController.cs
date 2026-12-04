@@ -10,7 +10,8 @@ namespace CodingGame.Defense
     // wave cleared, the stage cleared or lost: the banner (English call over the Korean line), then the card with the
     // rewarded blocks and robots or the stage's stars, the debrief's tip on one line (DefenseDebrief), and what the claim
     // button does (next wave, the next stage or the map, retry the wave with a small 스테이지 처음부터 under the card, or the
-    // stage again). Over the result every tutorial line goes to the top and the card
+    // stage again), and on a won wave's result that the battle can replay, 이 웨이브 다시하기 beside the claim button in the
+    // card's bottom bar (DefenseBattle.CanReplayWave, RetryWave). Over the result every tutorial line goes to the top and the card
     // keeps below it. 디버's corner beside the card (GuideController) follows Shown, Fade and CardOffset.
     public sealed class ResultController : MonoBehaviour
     {
@@ -30,6 +31,8 @@ namespace CodingGame.Defense
             if (!view) return;
             view.Claimed += () => { if (battle) battle.ContinueCampaign(); };
             view.Restarted += () => { if (battle) battle.Restart(); };
+            // 이 웨이브 다시하기: the wave from its start, this result's reward unclaimed (earned again by winning again).
+            view.Replayed += () => { if (battle) battle.RetryWave(); };
             view.StarRang += n => { if (battle) battle.PlaySound("star" + n); };
             view.CoinRang += () => { if (battle) battle.PlaySound("coin-get"); };
         }
@@ -57,6 +60,7 @@ namespace CodingGame.Defense
             view.ShowClaim(sim.Phase != BattlePhase.Victory || sim.CanAdvanceStage || battle.FromStageMap, reward ? (sim.WaveIndex + 1 == sim.Setup.Waves.Length ? "보상 수령 · 스테이지 완료" : "보상 수령 · 다음 준비") :
                 retry ? $"WAVE {sim.Checkpoint.Wave + 1} 다시 도전" : sim.Phase != BattlePhase.Victory ? "이 스테이지 재도전" : battle.ReturnsToMap ? "스테이지 맵으로" : sim.CanAdvanceStage ? $"스테이지 {battle.Stage + 1}로 진행" : "4스테이지 완료",
                 retry);
+            view.ShowReplay(reward && battle.CanReplayWave);
             if (shownPhase == sim.Phase && shownWave == sim.WaveIndex && shownStage == battle.Stage) return;
             // Korean first; the banner keeps the English call as a small line above it.
             bool victory = sim.Phase == BattlePhase.Victory;
@@ -90,7 +94,7 @@ namespace CodingGame.Defense
                     else text = battle.RoleName(group.Key) + "   x" + group.Count() + "\n" + text;
                 }
             view.ShowTexts(title, text);
-            view.ShowBlocks(blocks, robots);
+            view.ShowBlocks(blocks, robots, kind => sim.Available(kind) > 0); // owned already: no NEW badge (시안4)
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
             view.ShowTip(OneLine(DefenseDebrief.Summary(sim, bot => RobotLabel(battle, sim, bot)).headline));
             // Beside the card (2026-12-03, '다른창'): a stage clear's record and kills; a defeat's kills only; a wave's reward none.

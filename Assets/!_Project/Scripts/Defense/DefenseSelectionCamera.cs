@@ -94,6 +94,10 @@ namespace CodingGame.Defense
         // the same line (the boss stays where it is on screen and grows to 1/PushIn, gently: its size should not jump about,
         // and the whole of it still shows at the closest) until the battle calls Restore at DefenseBossAura.CameraBackAt; the
         // landing and the roar kick the lens narrower for a moment (Punch). On GameClock, as the entrance is.
+        // Where the shot holds the boss is the entrance look's (2026-12-04, DefenseBossWarning.Look): Current's in the middle of
+        // the strip BossZone leaves (low: about 36% up the screen); the others' at DefenseBossWarning.CentreHeight, slid at most
+        // CentredSlide across. FramedBoss: where on screen the last shot put the boss's middle (the side tag goes the other way).
+        public static Vector2 FramedBoss { get; private set; } = new Vector2(.5f, .5f);
         public const float ShotMoveSeconds = .8f, ShotBackSeconds = .55f;
         const float WideShare = .21f, PushIn = .94f, PunchSeconds = .8f;
         Vector3 shotWide, shotClose;
@@ -102,7 +106,8 @@ namespace CodingGame.Defense
         {
             Initialize();
             SetFloor(floor, feet.y);
-            var shot = FrameBoss(new Body(feet, height, radius), parts);
+            var shot = FrameBoss(new Body(feet, height, radius), parts, out var framed);
+            FramedBoss = framed;
             var middle = feet + Vector3.up * (height * .5f);
             Begin(ShotMoveSeconds); focused = true;
             destination = shotWide = shot.eye; shotClose = middle + (shot.eye - middle) * PushIn;
@@ -142,7 +147,7 @@ namespace CodingGame.Defense
         static readonly Vector2 ShotPitches = new Vector2(35, 70);
         const float NearTurn = 35, NearRise = 15, MaxSlide = .25f, Clear = .02f;
         const float Blocked = 5, HideCost = 3, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
-        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts)
+        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts, out Vector2 framed)
         {
             var lens = new Lens(homeFov, battleCamera.aspect, battleCamera.TryGetComponent(out DefenseCameraLensOffset offset) ? offset.Offset : Vector2.zero);
             var zone = DefenseBossWarning.BossZone(Screen.width, Screen.height);
@@ -150,11 +155,16 @@ namespace CodingGame.Defense
             var pieces = Pieces(parts, boss);
             // Its box at the end of the push-in, swollen by the roar, stands in the zone: its middle half way up the room left.
             float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
-            float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f;
+            float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f, maxSlide = MaxSlide;
+            if (DefenseBossWarning.Centred)
+            {
+                float low = zone.x + .01f + close * .5f, high = Mathf.Max(low, zone.y - .01f - (swell - .5f) * close);
+                middle = Mathf.Clamp(DefenseBossWarning.CentreHeight, low, high); maxSlide = DefenseBossWarning.CentredSlide;
+            }
             var forward = homeRotation * Vector3.forward;
             float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             float pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
-            View best = default; float least = float.PositiveInfinity; bool clear = false;
+            View best = default; Vector2 bestAt = new Vector2(.5f, middle); float least = float.PositiveInfinity; bool clear = false;
             foreach (float turn in NearTurns) foreach (float rise in NearRises) Try(turn, rise);
             if (!clear)
             {
@@ -162,6 +172,7 @@ namespace CodingGame.Defense
                 foreach (float turn in NearTurns) foreach (float rise in FarRises) Try(turn, rise);
                 foreach (float turn in FarTurns) foreach (float rise in FarRises) Try(turn, rise);
             }
+            framed = bestAt;
             return best;
 
             void Try(float turn, float rise)
@@ -172,13 +183,14 @@ namespace CodingGame.Defense
                 float across = Vector3.Dot(mapMiddle - boss.feet, turned * Vector3.right), away = Mathf.Abs(across) < .5f ? 0 : Mathf.Sign(across);
                 foreach (float slide in Slides)
                 {
-                    if (slide > 0 && away == 0) break;
-                    var view = Place(boss, turned, new Vector2(.5f - away * slide, middle), share, lens);
+                    if (slide > 0 && away == 0 || slide > maxSlide) break;
+                    var at = new Vector2(.5f - away * slide, middle);
+                    var view = Place(boss, turned, at, share, lens);
                     var pushed = view; pushed.eye = boss.middle + (view.eye - boss.middle) * PushIn;
                     float hidden = Mathf.Max(Hidden(view, boss, pieces), Hidden(pushed, boss, pieces));
                     float cost = (hidden > Clear ? Blocked : 0) + HideCost * hidden + VoidCost * (1 - Filled(view, lens, open)) + bias + SlideCost * slide / MaxSlide;
                     clear |= hidden <= Clear;
-                    if (cost < least) { least = cost; best = view; }
+                    if (cost < least) { least = cost; best = view; bestAt = at; }
                 }
             }
         }
@@ -354,19 +366,18 @@ namespace CodingGame.Defense
         // so pause and 2x/3x do not change it. The authored view frames the whole map; the wheel goes out past it to MaxDistance
         // (2026-12-02: '최소로 보는 거 더 줄일 수 있게'). The centre of the view may wander as far over the map as the zoom shows
         // less of it.
-        // Dragging pans too (2026-11-28): the middle button pressed anywhere off UI, the left one pressed on empty ground
-        // (GrabGround). The ground under the cursor follows it once the cursor is DragPixels from the press; less stays a click.
-        // A drag is not smoothed ('러프 없애봐'): the ground stays under the cursor every frame and nothing glides after release.
-        // Orbit as in 3ds Max (2026-12-03: '회전축을 0,0,0을 기준으로 해 ... alt+휠로 하는 기능이랑 똑같이'): the right button
-        // (only it: '회전은 우클릭으로만', the middle button pans with or without Alt) dragged turns the view round the map's centre on the ground (its DeploymentArea's x-z centre, '앵커포인트를 맵중앙에'): across round the up axis, up and
-        // down round the view's horizontal axis, its pitch kept between MinPitch and MaxPitch. Less than DragPixels stays a
-        // plain right click.
+        // Dragging pans too (2026-11-28): the middle button pressed anywhere off UI (Alt held or not), the left one pressed on
+        // empty ground (GrabGround). The ground under the cursor follows it once the cursor is DragPixels from the press; less
+        // stays a click. A drag is not smoothed ('러프 없애봐'): the ground stays under the cursor every frame and nothing glides
+        // after release.
+        // Nothing the player does turns the view (2026-12-03: '우클릭 길게 누르면 맵 회전이 가능한데 이 기능 없애'): the same
+        // day's orbit, the right button dragged round the map's centre as in 3ds Max, is gone. The view keeps the authored
+        // heading and pitch, and a right press is the battle's alone (it drops a robot being placed).
         // Gate: whether the keys and the pointer may move the camera this frame (DefenseBattle.CameraInput: the code panel,
         // text fields, menus, the lesson's locks and the pointer over UI); drag: nothing blocks a held drag.
         public Func<(bool keys, bool wheel, bool drag)> Gate;
         // Recordings (ScreenTour) lock out the real mouse and keyboard.
         public static bool InputLocked;
-        const float DegreesPerPixel = .3f, MinPitch = 15, MaxPitch = 85;
         public const float MinDistance = .42f, MaxDistance = 1.8f; // of the home view's distance to the ground (the start is StartDistance)
         const float SmoothSeconds = .1f, ZoomSeconds = .11f, WheelStep = .88f, PanSpeed = .85f;
         public const float DragPixels = 7;
@@ -375,10 +386,11 @@ namespace CodingGame.Defense
         // Not kept over a script reload in Play: the reload brought it back, held or not, as an empty control with no device
         // that threw every frame (2026-11-29, CameraReloadCheck).
         [NonSerialized] UnityEngine.InputSystem.Controls.ButtonControl held; Vector2 pressAt, dragAt; bool dragging, groundPress;
-        // DefenseBattle: this left press found nothing to click (empty ground, no robot, no placement), so dragging it may pan.
+        // DefenseBattle: this left press found nothing to click (empty ground, no robot), or armed a placement that places only
+        // if it stays a click, so dragging it may pan.
         public void GrabGround() => groundPress = true;
         Bounds area = new Bounds(Vector3.zero, Vector3.one * 30);
-        public void SetArea(Bounds ground) => area = ground; // the map's DeploymentArea, placed as its model is: its x-z centre is the orbit's
+        public void SetArea(Bounds ground) => area = ground; // the map's DeploymentArea, placed as its model is: the pan's limits
         // The home view's distance to the ground along its view (where its centre ray meets y = 0).
         float HomeDistance => Mathf.Max(1, homePosition.y / Mathf.Max(.05f, -(homeRotation * Vector3.forward).y));
         Vector3 UserPosition => homePosition + pan + homeRotation * Vector3.forward * dolly;
@@ -425,8 +437,7 @@ namespace CodingGame.Defense
         {
             if (held == null && open)
             {
-                held = mouse.middleButton.wasPressedThisFrame && offUI ? mouse.middleButton : mouse.rightButton.wasPressedThisFrame && offUI ? mouse.rightButton :
-                    groundPress && mouse.leftButton.isPressed ? mouse.leftButton : null;
+                held = mouse.middleButton.wasPressedThisFrame && offUI ? mouse.middleButton : groundPress && mouse.leftButton.isPressed ? mouse.leftButton : null;
                 pressAt = dragAt = at; dragging = false;
             }
             groundPress = false;
@@ -435,8 +446,6 @@ namespace CodingGame.Defense
             if (!dragging && (at - pressAt).sqrMagnitude < DragPixels * DragPixels) return;
             if (!dragging) { panTarget = pan; panVelocity = Vector3.zero; } // the drag holds the view where it is drawn: a glide under way stops
             dragging = true;
-            if (held == mouse.rightButton)
-            { Orbit(new Vector3(area.center.x, 0, area.center.z), (at.x - dragAt.x) * DegreesPerPixel, (dragAt.y - at.y) * DegreesPerPixel); dragAt = at; return; }
             // The rays through the two points keep their directions wherever the camera is: it moves by the ground between them.
             var from = homePosition + homeRotation * Vector3.forward * dollyTarget;
             Vector3 a = battleCamera.ScreenPointToRay(dragAt).direction, b = battleCamera.ScreenPointToRay(at).direction;
@@ -460,19 +469,6 @@ namespace CodingGame.Defense
             var shift = before - after; shift.y = 0;
             panTarget = ClampPan(panTarget + shift, dollyTarget);
         }
-        // The camera turned rigidly round point: by yaw round the up axis, by pitch (down is +) round its horizontal axis,
-        // clamped to MinPitch..MaxPitch; the point stays where it is on screen. The pan so far goes into the turned home view
-        // (the pan's limits then count from where the view looks, so they cannot pull it off the point), the glide under way
-        // turns with the yaw and stays level.
-        public void Orbit(Vector3 point, float yaw, float pitch)
-        {
-            float now = Mathf.Asin(Mathf.Clamp(-(homeRotation * Vector3.forward).y, -1, 1)) * Mathf.Rad2Deg;
-            pitch = Mathf.Clamp(now + pitch, Mathf.Min(MinPitch, now), Mathf.Max(MaxPitch, now)) - now;
-            var spin = Quaternion.AngleAxis(yaw, Vector3.up);
-            var turn = spin * Quaternion.AngleAxis(pitch, homeRotation * Vector3.right);
-            homePosition = point + turn * (homePosition + pan - point); homeRotation = turn * homeRotation;
-            panTarget = spin * (panTarget - pan); panVelocity = spin * panVelocity; pan = Vector3.zero;
-        }
         public void Pan(Vector3 worldShift) { panTarget = ClampPan(panTarget + new Vector3(worldShift.x, 0, worldShift.z), dollyTarget); }
         // The view's centre (where the home view's centre ray meets the ground, moved by the pan) stays over the map: at home it
         // moves a quarter of the map (2026-11-28: 4% read as no pan at all), and the closer the zoom, the further it may go, up to
@@ -485,7 +481,7 @@ namespace CodingGame.Defense
             var centre = homePosition + homeRotation * Vector3.forward * HomeDistance;
             float Axis(float c, float v, float h, float min, float max)
             {
-                // The home view's own centre always counts as over the map: turned round a point near the edge it may lie off it.
+                // The home view's own centre always counts as over the map, even where it lies off the map's box.
                 float lo = Mathf.Max(Mathf.Min(min, c), c - h), hi = Mathf.Min(Mathf.Max(max, c), c + h);
                 return Mathf.Clamp(c + v, lo, hi) - c;
             }

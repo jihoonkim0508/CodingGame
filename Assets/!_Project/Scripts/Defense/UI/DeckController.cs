@@ -8,8 +8,8 @@ namespace CodingGame.Defense
     // The deck's controller, on the DeckUI module in Defense.unity (UI.unity holds one with no battle, for editing). The dock
     // shows how many robots stand (with the one-of-a-kind limits once that robot is in the game),
     // a card per unlocked robot kind (pickable while preparing with one left) and 전투 시작 while a wave can start. The
-    // selected robot's menu shows while the battle allows it (preparing, no window open); a Play button stands under each
-    // robot with code while a battle is on and calls its function (locked while it runs).
+    // selected robot's menu shows while the battle allows it (preparing, no window open), the robot's outline glowing with
+    // it; a Play button stands under each robot with code while a battle is on and calls its function (locked while it runs).
     public sealed class DeckController : MonoBehaviour
     {
         [SerializeField] DeckView view;
@@ -36,7 +36,8 @@ namespace CodingGame.Defense
         readonly List<int> playIds = new List<int>();
         int playShown;
         (int, int, bool) shownPlaced = (-1, -1, false);
-        // The dock slides down when a wave starts and back up when it ends (2026-12-02); its header strip toggles it between.
+        // The dock slides down when a wave starts and back up when it ends (2026-12-02); its header strip toggles it while the wave
+        // runs or is paused. Outside a wave it stays up, its strip inert (2026-12-03, '전투시작 전에 하단 바가 내려가지 않게').
         DefensePlacementDock dock;
         bool waveOn;
 
@@ -60,6 +61,9 @@ namespace CodingGame.Defense
             var sim = battle ? battle.Simulation : null;
             if (sim == null || !view) return;
             bool running = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
+            // Every frame, before the dock's own LateUpdate (it runs at 200): right on the first frame the HUD shows again after
+            // the code editor or F1 hid it, and after a new session (retry, restart, the next stage).
+            if (dock) dock.Collapsible = running;
             if (running != waveOn) { waveOn = running; if (dock) dock.Open(!running); }
             // The tank's limit only once it is in the game (탱커 from 2-6). Strings only when a number changes.
             var placed = (sim.Robots.Count, sim.Setup.RobotLimit, sim.RobotUnlocked(RobotRole.Tank));
@@ -100,12 +104,26 @@ namespace CodingGame.Defense
             var selected = sim.FindRobot(battle.SelectedId);
             bool open = ActionsOpen && battleCamera;
             view.ShowActions(open);
+            Glow(open ? battle.RobotView(selected.Id) : null);
             if (!open) return;
             // Above the robot's head and below its feet, measured on screen (the robot models are 2.5 tall).
             view.PlaceActions(battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, 0)), battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, DefenseBattle.RobotHeight)));
             view.ShowActionState(sim.UpgradeError(selected.Id) == null, sim.RecallUnlocked,
                 !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인");
         }
+        // The menu's robot shows a yellow outline (DefenseActorView.ShowSelected; 2026-12-03, the user: "로봇 선택했을 때 로봇 지금
+        // 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"; steady since 12-04, "너무 반짝여 테두리만 노랗게 해서
+        // 알려줘"), one robot at a time, on and off in the frame the menu shows
+        // and hides: another robot clicked, the ground clicked, 이동 (back on where it lands), 회수, 개발, a wave starting.
+        DefenseActorView glowing;
+        void Glow(DefenseActorView robot)
+        {
+            if (robot == glowing) return;
+            if (glowing) glowing.ShowSelected(false); // a recalled robot's view is switched off or destroyed by now
+            glowing = robot;
+            if (robot) robot.ShowSelected(true);
+        }
+        void OnDisable() => Glow(null);
 
         // A Play button under each robot with code while a battle is on (play feedback 4, like 'The Farmer Was Replaced'): it
         // calls the robot's function and shows a small "···" (locked) until the function ends. Registered for the tutorial.

@@ -36,7 +36,12 @@ namespace CodingGame.Defense
         bool ready;
         void Awake() => Ready();
         // Hiding the HUD (the code editor opening, developer mode) stops Shake mid-way: without this the toast stayed lit.
-        void OnDisable() { shaking = null; if (toast) { ((RectTransform)toast.transform).anchoredPosition = toastAt; toast.alpha = 0; } }
+        void OnDisable()
+        {
+            if (shaking != null) StopCoroutine(shaking);
+            shaking = null;
+            if (toast) { ((RectTransform)toast.transform).anchoredPosition = toastAt; toast.alpha = 0; }
+        }
         void Ready()
         {
             if (ready) return;

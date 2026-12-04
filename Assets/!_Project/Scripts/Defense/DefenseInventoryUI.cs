@@ -5,7 +5,8 @@ using UnityEngine.InputSystem;
 namespace CodingGame.Defense
 {
     // The inventory's controller, on the InventoryUI module (UI/Modules/InventoryUI.prefab) under PlayerCanvas (UI.unity
-    // holds one with no battle, for editing): opened with I (DefenseBattle), closed with 닫기 or Esc; a robot card picks that
+    // holds one with no battle, for editing). Nothing in the game opens it any more: Tab did until the user asked it gone
+    // (2026-12-04); only Toggle from editor tools (ScreenTour) shows it. Closed with 닫기 or Esc; a robot card picks that
     // robot to place and closes it; while open, the robot cards and each block's label follow the battle. Its view
     // (InventoryView) shows the window. Switched off in the scene, it never opens and nothing throws.
     public sealed class DefenseInventoryUI : MonoBehaviour

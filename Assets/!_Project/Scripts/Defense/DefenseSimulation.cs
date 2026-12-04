@@ -415,6 +415,7 @@ namespace CodingGame.Defense
             return bot;
         }
         // Recall opens with 1-2, whose start tells about it (1-1's warrior keeps its code through the first lesson).
+        // Keep 1-1 locked, move too (2026-12-04, the user, after c50887e4 opened it: '스테 1에서 로봇 한마리 설치했는데 이동, 회수이 안 되는 게 맞대').
         public bool RecallUnlocked => !Setup.PlayerFlow || Setup.Stage != 1 || WaveIndex >= 1;
         public bool RemoveRobot(int id)
         {
@@ -427,7 +428,7 @@ namespace CodingGame.Defense
             Detach(bot);
             return true;
         }
-        // Moving follows recall's rules: while preparing, from 1-3. The robot keeps its id, level, code and name; it is up.
+        // Moving follows recall's rules: while preparing, from 1-2. The robot keeps its id, level, code and name; it is up.
         string MoveBlocked() => Setup.PlayerFlow && !CanPrepare ? "로봇 이동은 웨이브 준비 중에만 가능합니다." : !RecallUnlocked ? MoveLocked : null;
         // No stage named: the gate is recall's (RecallUnlocked), wherever that opens.
         public const string MoveLocked = "이동은 회수와 함께 열립니다.";
