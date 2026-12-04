@@ -328,10 +328,36 @@ namespace CodingGame.Defense.Editor
             DevTest.Speed(1);
             var hud = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.enabled).ToArray();
             foreach (var canvas in hud) canvas.enabled = false;
+            // The desk props between the low camera and the straight stay hidden for the shot (12/4: a potted plant in the
+            // way): each prop group as DefenseSeeBehind takes them, hidden when a ray from the eye to the road meets its box first.
+            var hidden = new System.Collections.Generic.List<Renderer>();
+            var map = Object.FindFirstObjectByType<CodingGame.Art.MapPainter.ModularMapRoot>();
+            if (map)
+                foreach (Transform group in map.transform)
+                {
+                    if (group == map.floorGroup || group == map.roadGroup || group.GetComponent<CodingGame.Art.MapPainter.BlueprintBackdrop>()) continue;
+                    foreach (Transform prop in group)
+                    {
+                        if (prop.name == "ErrorGate" || prop.name == "CodeBase") continue;
+                        var parts = prop.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToArray();
+                        if (parts.Length == 0) continue;
+                        var box = parts[0].bounds; foreach (var r in parts) box.Encapsulate(r.bounds);
+                        bool inWay = Enumerable.Range(0, 11).Any(k =>
+                        {
+                            var to = Vector3.Lerp(exit, entry, k / 10f) + Vector3.up * .5f;
+                            return box.IntersectRay(new Ray(eye, to - eye), out float at) && at < (to - eye).magnitude;
+                        });
+                        if (!inWay) continue;
+                        foreach (var r in parts) r.enabled = false;
+                        hidden.AddRange(parts);
+                        Debug.Log("[ScreenTour] n01_horde: hid " + prop.name);
+                    }
+                }
             Begin("n01_horde");
             for (double t0 = Now, t = 0; t < 1; t = (Now - t0) / 6)
             { PlayerCamera.SetHome(eye + look * Vector3.forward * (1.5f * (float)t), look); yield return null; }
             End();
+            foreach (var r in hidden) if (r) r.enabled = true;
             foreach (var canvas in hud) canvas.enabled = true;
 
             // 3-5 with every robot out: six roles, spiders, flying runners and tanks.
@@ -530,6 +556,12 @@ namespace CodingGame.Defense.Editor
         static IEnumerator Battle(string name, double seconds)
         {
             var sim = DevTest.Sim;
+            if (only == BoothClips) // the booth edit's crops were set on the 12/3 clips, a quarter closer than the battle opens now
+            {
+                var view = View;
+                PlayerCamera.ZoomAt(new Vector2(view.pixelWidth * .5f, view.pixelHeight * .5f), .75f);
+                yield return Seconds(.5); // the zoom eases in
+            }
             var before = sim.Robots.ToDictionary(r => r.Id, r => r.ActionsThisWave);
             yield return Record(name, seconds);
             Debug.Log($"[ScreenTour] {name}: " + string.Join(", ", sim.Robots.Select(r => $"{r.Spec.role} " +
