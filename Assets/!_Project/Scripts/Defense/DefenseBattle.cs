@@ -1097,11 +1097,7 @@ namespace CodingGame.Defense
             bool tutorialActive = TutorialBlocksInput;
             // F1 works in a tutorial too (its dialogue-id jump is for the tutorial); the tutorial does not gate it.
             if (DeveloperTools && keyboard != null && keyboard.f1Key.wasPressedThisFrame) SetDeveloperMode(!DeveloperMode);
-            if (!tutorialActive && keyboard != null && keyboard.tabKey.wasPressedThisFrame && !codeEditor.IsOpen)
-            {
-                if (DeveloperMode) ToggleDeveloper();
-                CancelPlacement(); inventoryUI.Toggle();
-            }
+            // Tab no longer opens the inventory (the user, 2026-12-04): no key or button opens it now.
             if (!tutorialActive && keyboard != null && !DeveloperMode && !codeEditor.IsOpen && !inventoryUI.IsOpen)
             {
                 if (keyboard.spaceKey.wasPressedThisFrame && !playerHUD.MenuOpen) { if (Simulation.Phase == BattlePhase.Ready) RequestStartBattle(); else TogglePause(); }
@@ -1470,7 +1466,7 @@ namespace CodingGame.Defense
                 selectionText.text = $"{robots[bot.DefinitionIndex].displayName}  #{bot.Id}\n\n사거리 {bot.Range:0.00}    피해 {bot.Damage:0.##}\n공격 간격 {bot.Interval:0.00}s\n\n{ActionName(bot.Action)}\n{control}\n실행 {bot.Executions}회 · {attacks}" + (bot.Spec.role == RobotRole.Tank ? $" · 가드 {bot.Guard:0}/{bot.MaxGuard:0}" : "");
             }
             else if (palette >= 0) selectionText.text = robots[palette].displayName + "\n\n자유 배치 중\n초록: 설치 가능\n빨강: 설치 불가\n\n로봇: 경로 밖\n\n클릭 설치 / 우클릭 취소";
-            else selectionText.text = "로봇 클릭: 코드 편집\nTAB 인벤토리\nSPACE 시작 / 정지";
+            else selectionText.text = "로봇 클릭: 코드 편집\nSPACE 시작 / 정지";
             resultPanel.SetActive(ended);
             if (ended)
             {
