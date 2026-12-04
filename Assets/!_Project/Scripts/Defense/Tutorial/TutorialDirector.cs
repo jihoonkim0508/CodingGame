@@ -78,24 +78,27 @@ namespace CodingGame.Defense
         public float BattlePace => PauseBattle ? 0 : Rushing ? rushPace : IsActive && bridge && bridge.SlowBattle ? .2f : 1f;
         // The tutorial's rush sets the pace by itself, over the player's speed (DefenseBattle.Pace).
         public bool Rushing => rushPace > 1;
-        float rushPace = 1, rushStart = -1; double rushOut = -1; bool rushReached; int rushWave = -1;
+        float rushPace = 1, rushStart = -1; double rushOut = -1; bool rushReached, rushWithoutGuide;
         // rushTank (1-1 E05a, E05): the tank-bodied enemy meant to get through walks the rest fast. Once it has been in a
         // robot's reach and left it, with no other enemy on the road, 2 s of battle time later the pace eases from 1x to
         // 5x over 2.5 s and stays there until it is off the road (the leak), then 1x at once.
         void UpdateRush(TutorialStep step)
         {
-            if (session.WaveIndex != rushWave) { rushWave = session.WaveIndex; rushReached = false; }
             var road = session.Enemies.Where(e => e.Active).ToArray();
             bool tankInReach = road.Any(e => e.Spec.type == EnemyType.Tank && session.Robots.Any(r =>
                 System.Numerics.Vector2.DistanceSquared(e.Position, r.Position) <= r.Range * r.Range));
             rushReached |= tankInReach;
-            bool on = step != null && step.rushTank && !IsActive && session.Phase == BattlePhase.Running && rushReached && !tankInReach &&
+            bool on = (rushWithoutGuide || step?.rushTank == true) && !IsActive && session.Phase == BattlePhase.Running && rushReached && !tankInReach &&
                 road.Length > 0 && road.All(e => e.Spec.type == EnemyType.Tank);
-            if (!on) { rushOut = -1; rushStart = -1; rushPace = 1; return; }
+            if (!on) { StopRush(); return; }
             if (rushOut < 0) rushOut = session.Time;
             if (session.Time - rushOut < 2) return;
             if (rushStart < 0) rushStart = GameClock.Now;
             rushPace = Mathf.Lerp(1, 5, Mathf.SmoothStep(0, 1, (GameClock.Now - rushStart) / 2.5f));
+        }
+        void StopRush()
+        {
+            rushOut = -1; rushStart = -1; rushPace = 1;
         }
         public bool SpeedControlAvailable => battle && battle.SpeedUnlocked;
         public bool AllowPreview => IsActive && bridge && bridge.AllowPreview;
@@ -145,9 +148,15 @@ namespace CodingGame.Defense
             if (session != battle.Simulation)
             {
                 Finish(); session = battle.Simulation; launched.Clear(); rejected.Clear(); duplicateEntries.Clear(); visitedText.Clear(); completedStep.Clear();
+                signalWave = -1;
             }
             if (session == null) return;
-            if (session.WaveIndex != signalWave) { signals.Clear(); signalAt.Clear(); signalWave = session.WaveIndex; }
+            if (session.WaveIndex != signalWave)
+            {
+                signals.Clear(); signalAt.Clear(); signalWave = session.WaveIndex;
+                rushReached = rushWithoutGuide = false;
+                StopRush();
+            }
             var step = Current;
             foreach (var signal in watcher.Poll(session, step != null && step.completionSignal == TutorialSignals.ProgramMatches ? step.expectedCode : null, step?.robotIndex ?? 0))
                 Signal(signal);
@@ -233,8 +242,14 @@ namespace CodingGame.Defense
         }
 
         static bool Same(string a, string b) => Regex.Replace(a ?? "", @"\s", "") == Regex.Replace(b ?? "", @"\s", "");
-        bool Triggered(TutorialStep step) => string.IsNullOrWhiteSpace(step.trigger) ||
-            signals.Contains(step.trigger) && GameClock.Now - signalAt[step.trigger] >= step.triggerDelay;
+        bool Triggered(TutorialStep step)
+        {
+            // The first attack can still be cooling down when an enemy enters range. Do not pause the battle
+            // for the Play instruction until the robot can actually accept that press.
+            if (active && active.sequenceId == "1-1" && step.stepId == "E03b" &&
+                (TutorialWatcher.TeachingRobot(session) is not RobotState robot || !session.CanInvoke(robot.Id))) return false;
+            return string.IsNullOrWhiteSpace(step.trigger) || signals.Contains(step.trigger) && GameClock.Now - signalAt[step.trigger] >= step.triggerDelay;
+        }
         void Remember(string signal) { if (signals.Add(signal)) signalAt[signal] = GameClock.Now; }
 
         // A signal from the game or the watcher: remember it for trigger steps and complete an action step waiting on it.
@@ -329,7 +344,6 @@ namespace CodingGame.Defense
         // The first "palette>slot" pair with both ends on screen and its slot still empty plays as a drag demo until the step is done.
         void UpdateDragDemo(TutorialStep step)
         {
-            if (Editor) Editor.TutorialDemo = step.dragDemo;
             if (viewedStep == progressStep && !completedStep.Contains(step.stepId) && !string.IsNullOrWhiteSpace(step.dragDemo) && Editor)
                 foreach (var pair in step.dragDemo.Split('|'))
                 {
@@ -388,6 +402,7 @@ namespace CodingGame.Defense
             // The player's coding experience (asked after the title) leaves out what they know; the robots a left-out step
             // would have stood are stood now (only a lesson left out up to its end drops one: TutorialSequenceBuilder checks).
             var shown = sequence.ForExperience(Mathf.Max(0, StageMap.StageProgress.Experience), StageMap.StageProgress.BlockCoding, out var dropped);
+            rushWithoutGuide = dropped.Any(step => step.rushTank) && !shown.steps.Any(step => step.rushTank);
             if (shown != sequence) copies.Add(shown);
             if (Editor) foreach (var step in dropped) Place(step);
             if (shown.steps.Length == 0) return;
@@ -417,6 +432,7 @@ namespace CodingGame.Defense
         {
             if (!initialized) return;
             Finish(); session = battle.Simulation; jumpSequence = null; jumping = false;
+            StopRush(); rushReached = rushWithoutGuide = false;
             launched.Clear(); launched.UnionWith(sequences.Where(q => q && q.stage == battle.Stage && q.wave == session.WaveIndex + 1).Select(q => q.sequenceId));
             rejected.Clear(); duplicateEntries.Clear(); visitedText.Clear(); completedStep.Clear();
             signals.Clear(); signalAt.Clear(); signalWave = session.WaveIndex;
@@ -447,6 +463,7 @@ namespace CodingGame.Defense
             targetsSeen = false; targetsLostAt = -1;
             if (pointer) pointer.Hide();
             var step = active.steps[index];
+            if (Editor) Editor.TutorialDemo = step.dragDemo;
             if (step.completionSignal == TutorialSignals.PreviewSingleHit || step.completionSignal == TutorialSignals.PreviewMultiHit)
                 signals.Remove(step.completionSignal);
             // Only a run ending from now on counts (an earlier 실행 or the battle start's run has ended already).
@@ -631,6 +648,7 @@ namespace CodingGame.Defense
         void Finish()
         {
             active = null; progressStep = viewedStep = viewedText = 0; bannerUp = false; shownText = null;
+            if (battle && Editor) Editor.TutorialDemo = null;
             if (bridge) bridge.SetStep(null);
             if (view) view.Hide();
             if (alert) alert.Hide();

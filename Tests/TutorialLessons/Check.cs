@@ -23,7 +23,7 @@ static class Check
         loop.Body.AddRange(body); return loop;
     }
     // The warrior as in Warrior.asset.
-    static RobotSpec Warrior() => new RobotSpec { role = RobotRole.Melee, range = 3.6f, interval = 1.6f, damage = 7 };
+    static RobotSpec Warrior() => new RobotSpec { role = RobotRole.Melee, range = 3.6f, interval = 1, damage = 7 };
     static RobotSpec[] Profiles() => Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>()
         .Select(role => role == RobotRole.Melee ? Warrior() : new RobotSpec { role = role, range = 3.6f, interval = .8f, damage = 14 }).ToArray();
     static int Attacks(string op)
@@ -48,10 +48,12 @@ static class Check
     // `lag` seconds later, so the swings at air fall at a different moment. Returns the kills.
     static int Approach(bool guarded, float lag)
     {
+        // The road as it was timed for a 1.6 s swing, sped up to the warrior's own interval (Warrior.asset 1 s since 2026-12-04).
+        float k = 1.6f / Warrior().interval;
         var sim = new DefenseSimulation(new BattleSetup {
             Min = new Vector2(-30, -6), Max = new Vector2(30, 6), ActionProfiles = Profiles(),
             Routes = new[] { new Route(new[] { new Vector2(12, 0), new Vector2(-25, 0) }, .75f) },
-            Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = 10.7f, speed = 1.6f }, Count = 5, Delay = lag, Interval = 6.25f } } }
+            Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { health = 10.7f, speed = 1.6f * k }, Count = 5, Delay = lag / k, Interval = 6.25f / k } } }
         });
         var robot = sim.Place(Warrior(), (int)RobotRole.Melee, new Vector2(0, 2.6f), out var error);
         Require(robot != null, error);
@@ -138,7 +140,7 @@ static class Check
         const string swing = "while True:\n    slash()";
         Require(TutorialWatcher.Matches(new DefenseProgram("swing", new[] { Loop(new CodeBlock(BlockKind.Slash)) }), swing), "while True: slash() must finish 1-3's loop lesson");
         Require(!TutorialWatcher.Matches(new DefenseProgram("empty", new[] { Loop() }), swing), "A loop without slash() must not finish 1-3's loop lesson");
-        // 2-3's fast enemy (Balance.md): slashing at air rests the warrior 1.6 s, and a strike hits only who was in the ring
+        // 2-3's fast enemy (Balance.md): slashing at air starts the warrior's 1 s cooldown, and a strike hits only who was in the ring
         // when the swing started, so an enemy walking in is struck too seldom; the condition swings the moment one is in
         // range. Never worse, better over the entry moments.
         int plain = 0, guardedKills = 0;

@@ -83,16 +83,17 @@ static class MeleeCheck
         // 2-3's preview, as DefenseAttackPreview builds it (TimeMeleeDemo): `while True: slash()` swings at air as the enemy
         // walks in (that strike lands on it and misses) and lets it through with one strike (2-3 B01 '허공을 베고 쉬는 사이
         // 지나가 버렸어'), the if-guarded slash fells it (D07 '들어오자마자 벴어').
+        var demoRobot = new RobotSpec { role = RobotRole.Melee, range = 3.6f, damage = 7, interval = 1 };
         foreach (bool guarded in new[] { false, true })
         foreach (float waveSpeed in new[] { 1.1f, 1.6f, 2.4f }) // the wave's own pace no longer matters
         {
             var demo = new SpawnGroup { Enemy = new EnemySpec { health = 10.7f, speed = waveSpeed }, Count = 1, Interval = 1.4f };
-            DefenseSimulation.TimeMeleeDemo(demo, 3.6f, 1.8f, 7, 1.6f, 1.6f * .4f, 7);
+            DefenseSimulation.TimeMeleeDemo(demo, demoRobot.range, 1.8f, 7, demoRobot.interval, demoRobot.interval * (float)demoRobot.strikeShare, demoRobot.damage);
             sim = new DefenseSimulation(new BattleSetup {
                 Progression = FixtureProgression.Create(), Min = new Vector2(-50, -50), Max = new Vector2(50, 50), BaseHealth = 100,
-                ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r, damage = 7, interval = 1.6f, range = 3.6f }).ToArray(),
+                ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => r == RobotRole.Melee ? demoRobot : new RobotSpec { role = r }).ToArray(),
                 Routes = new[] { new Route(new[] { new Vector2(7, 0), new Vector2(-20, 0) }, .75f) }, Waves = new[] { new[] { demo } } });
-            bot = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 3.6f, damage = 7, interval = 1.6f }, (int)RobotRole.Melee, new Vector2(0, 1.8f), out var error);
+            bot = sim.Place(demoRobot, (int)RobotRole.Melee, new Vector2(0, 1.8f), out var error);
             Assert(bot != null, "the demo warrior stands 1.8 off the road: " + error);
             sim.ApplyProgram(bot.Id, "demo", CodingGame.BlockCoding.PythonTreeParser.Parse(guarded
                 ? "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
