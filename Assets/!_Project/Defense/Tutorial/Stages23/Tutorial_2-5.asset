@@ -740,7 +740,7 @@ MonoBehaviour:
     dragDemo: 
     autoAdvance: 0
     dismissable: 0
-    holdSeconds: 10
+    holdSeconds: 3
     triggerDelay: 0
   - stepId: D04
     kind: 0

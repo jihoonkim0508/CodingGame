@@ -81,6 +81,9 @@ namespace CodingGame.Defense.Editor
                 var field = Object.Instantiate(Find(BlockKind.DeclareVariable).transform.Find("Header/VariableName").gameObject, header);
                 field.name = "VariableName"; field.transform.SetSiblingIndex(1);
                 var input = field.GetComponent<TMP_InputField>(); input.text = "e";
+                var click = new SerializedObject(field.GetComponent<CommandBlockContextClick>());
+                click.FindProperty("block").objectReferenceValue = view;
+                click.ApplyModifiedPropertiesWithoutUndo();
                 var inLabel = Object.Instantiate(header.GetChild(0).gameObject, header);
                 inLabel.name = "InLabel"; inLabel.transform.SetSiblingIndex(2); inLabel.GetComponent<TMP_Text>().text = "in";
                 header.Find("Slot0/Hint").GetComponent<TMP_Text>().text = "list";

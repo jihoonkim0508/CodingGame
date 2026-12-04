@@ -25,9 +25,10 @@ public static class TutorialAuditCheck
         Target = "T1-guard target area takes the pointer", Both = "T1-guard focus that is also a target takes the pointer",
         Survey = "T1-guard no action step needs a focus-only area",
         Click = "Click palette click lands at the step's demo place", Prep = "Prep lesson preparation supplies its own blocks",
-        StartGuide = "C05 start guide matches the placed slash() block";
+        StartGuide = "C05 start guide matches the placed slash() block",
+        CallGuide = "4-3 C05 accepts the call at the edge of the highlighted loop body";
     // Every check, so one the run never reached still counts as failed.
-    static readonly string[] Names = { T1, Lit, Target, Both, Survey, Click, Prep, StartGuide };
+    static readonly string[] Names = { T1, Lit, Target, Both, Survey, Click, Prep, StartGuide, CallGuide };
     const string SlashLine = "Editor.Code.Line.1", PaletteSlash = "Editor.Palette.Slash";
 
     public static async Task<string> Main()
@@ -203,6 +204,34 @@ public static class TutorialAuditCheck
             }
         }
         Check(Click, wrong.Count == 0 && tried > 0, tried + " demo steps clicked; " + string.Join("; ", wrong));
+
+        Open(battle, 4, 3, RobotRole.Ranged, false);
+        yield return null;
+        editor.PrepareExample("4-3c");
+        panel.ShowCategory(0);
+        var tutorialOptions = battle.Simulation.Options.Copy();
+        tutorialOptions.tutorial = tutorialOptions.tutorialInput = true;
+        battle.EditorSetOptions(tutorialOptions);
+        var callLesson = director.Sequences.Single(s => s && s.sequenceId == "4-3");
+        director.EditorRun(callLesson, Array.FindIndex(callLesson.steps, s => s.stepId == "C05"));
+        const string callKey = "Editor.Palette.Call";
+        var call = editor.TutorialPaletteItem(callKey).GetComponent<CommandBlockView>();
+        Require(panel.Program.Insert(call, panel.Program.Blocks.Count), "could not place the call beside the loop");
+        yield return null;
+        var placedCall = editor.Line("2");
+        Require(At() == "C05" && placedCall && placedCall.BaseKind == BlockKind.Call, "a call beside the loop must leave C05 waiting");
+        Require(editor.TryGetTutorialCorners("Editor.Code.Body.1", corners), "the call's body guide is missing");
+        var drag = new PointerEventData(EventSystem.current) { pointerPressRaycast = Pointer(bridge, callKey) };
+        var edge = Vector3.Lerp(Vector3.Lerp(corners[0], corners[3], .98f), Vector3.Lerp(corners[1], corners[2], .98f), .5f);
+        var grab = placedCall.Rect.TransformPoint(new Vector3(placedCall.Rect.rect.xMin + 2, placedCall.Rect.rect.center.y));
+        drag.pressPosition = drag.position = RectTransformUtility.WorldToScreenPoint(drag.pressEventCamera, grab);
+        panel.BeginDrag(placedCall, drag);
+        drag.position = RectTransformUtility.WorldToScreenPoint(drag.pressEventCamera, edge);
+        panel.FinishDrag(drag);
+        yield return null;
+        Check(CallGuide, At() == "C06" && editor.Line("1/1") == placedCall,
+            "expected the existing call inside the loop and C06, saw " + At());
+        director.EditorStop();
 
         // Prep: 3-3's prepared code, once with the second shooter on 3-2's code (3-1's answer, a break) and once with it emptied. The lesson
         // supplies its own code's blocks: what the preparation adds to the stock (owned, and free) is the same both times.

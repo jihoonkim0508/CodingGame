@@ -6,6 +6,7 @@ using CodingGame.BlockCoding;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Point = System.Numerics.Vector2;
 
@@ -80,6 +81,27 @@ namespace CodingGame.Defense.Editor
         static void Open(int id) { editor.Close(false); editor.Open(id); if (!editor.IsOpen) throw new Exception("editor did not open"); }
         static CommandBlockView Palette(BlockKind kind) => panel.Palette.First(p => p.view.BaseKind == kind).view;
 
+        static void CheckForEachNameClick()
+        {
+            panel.ShowCategory(0);
+            panel.LoadProgram("robot_1", new[] { new CodeBlock(BlockKind.ForEach, "e", B(BlockKind.GetEnemies)) });
+            var loop = panel.Program.Blocks.Single();
+            var click = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            ExecuteEvents.Execute(loop.InputRect.gameObject, click, ExecuteEvents.pointerClickHandler);
+            Require(panel.Program.Blocks.Count == 1 && loop.Body.Blocks.Count == 0,
+                "clicking a placed for-each name does not add a variable assignment");
+            var input = loop.InputRect.GetComponent<TMP_InputField>();
+            input.text = "target";
+            Require(loop.VariableName == "target", "the placed for-each name remains editable");
+            EventSystem.current.SetSelectedGameObject(null);
+
+            panel.ClearProgram();
+            click.Reset();
+            ExecuteEvents.Execute(Palette(BlockKind.ForEach).InputRect.gameObject, click, ExecuteEvents.pointerClickHandler);
+            Require(panel.Program.Blocks.Count == 1 && panel.Program.Blocks[0].Kind == BlockKind.ForEach,
+                "clicking the palette for-each name adds the loop");
+        }
+
         static IEnumerator Steps()
         {
             battle = DevTest.Battle; sim = battle.Simulation; editor = battle.CodeEditor; panel = editor.Panel;
@@ -91,6 +113,7 @@ namespace CodingGame.Defense.Editor
             Require(panel.Mode == CodingMode.Block, "the editor opens on the 블록 tab");
             var tabs = panel.transform.GetComponentsInChildren<Button>(true).Where(b => b.name.StartsWith("Tab")).ToList();
             Require(tabs.Count == 3 && tabs.All(t => t.gameObject.activeInHierarchy), "three tabs in the 코딩 작업 공간 header");
+            CheckForEachNameClick();
             // 2026-12-04: the def row's name selected reads in a darker blue on the pale header.
             var nameField = Field<TMP_InputField>(panel, "functionName");
             nameField.ActivateInputField(); yield return Wait(.2);

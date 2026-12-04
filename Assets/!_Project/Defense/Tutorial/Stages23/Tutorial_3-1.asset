@@ -289,7 +289,7 @@ MonoBehaviour:
     dragDemo: 
     autoAdvance: 0
     dismissable: 0
-    holdSeconds: 11
+    holdSeconds: 3
     triggerDelay: 0
   - stepId: B02
     kind: 0
@@ -796,7 +796,7 @@ MonoBehaviour:
     dragDemo: 
     autoAdvance: 0
     dismissable: 0
-    holdSeconds: 10
+    holdSeconds: 3
     triggerDelay: 0
   - stepId: D02
     kind: 0

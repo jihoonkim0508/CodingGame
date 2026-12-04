@@ -31,7 +31,7 @@ namespace CodingGame.Defense.Editor
             ("1-1 C08 꺼내 둔 블록 연결로 진행", PreplacedBlocksProgress),
             ("2-3 B02 거리 기초 코드 한 줄 지급", DistanceLines),
             ("1-1 C08 반복 밖 베기는 통과 안 함", SlashInsideLoop),
-            ("1-1 D08 바로 적중해도 1.5초 보여 줌", PreviewHitHold),
+            ("1-1 D08 바로 적중해도 3초 보여 줌", PreviewHitHold),
             ("1-1 E08 보상 집중이 대화창에 안 가림", RewardFocusClear),
             ("1-2 B01 자유 플레이: 대사 숨고 조작 풀림, 힌트", OneTwoIntro),
             ("베기 이펙트 (360° Rotation 한 바퀴)", Slash),
@@ -391,7 +391,7 @@ namespace CodingGame.Defense.Editor
             Check(StepId == "D08", "바로 적중해도 0.8초 뒤 아직 D08 (" + StepId + ")");
             yield return Wait(() => StepId != "D08", "D08 넘어감", 10);
             double held = EditorApplication.timeSinceStartup - shown;
-            Check(StepId == "D09" && held >= 1.5, $"D09로 넘어감, D08이 {held:0.0}초 보임 (타이핑 + 1.5초)");
+            Check(StepId == "D09" && held >= 3, $"D09로 넘어감, D08이 {held:0.0}초 보임 (타이핑 + 3초)");
         }
 
         static IEnumerator RewardFocusClear()

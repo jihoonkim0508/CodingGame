@@ -632,7 +632,7 @@ MonoBehaviour:
     dragDemo: 
     autoAdvance: 0
     dismissable: 0
-    holdSeconds: 2
+    holdSeconds: 3
     triggerDelay: 0
   - stepId: C02a
     kind: 1
