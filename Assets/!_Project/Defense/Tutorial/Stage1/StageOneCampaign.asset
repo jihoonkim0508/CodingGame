@@ -991,18 +991,18 @@ MonoBehaviour:
         route: 0
         count: 6
         delay: 0
-        interval: 2.5
-        healthOverride: 13.64
+        interval: 2
+        healthOverride: 18
         speedOverride: 2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
         route: 0
         count: 2
-        delay: 6
-        interval: 4
-        healthOverride: 27.27
-        speedOverride: 1.5
+        delay: 4
+        interval: 3
+        healthOverride: 27
+        speedOverride: 1.8
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1139,22 +1139,22 @@ MonoBehaviour:
         boss: 1
   - waves:
     - groups:
-      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
-        route: 0
-        count: 2
-        delay: 0
-        interval: 3
-        healthOverride: 120
-        speedOverride: 3.5
-        leakDamageOverride: 0
-        boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
         count: 8
-        delay: 3
+        delay: 0
         interval: 1
-        healthOverride: 60
-        speedOverride: 2.2
+        healthOverride: 80
+        speedOverride: 2.6
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
+        route: 0
+        count: 2
+        delay: 6
+        interval: 3
+        healthOverride: 200
+        speedOverride: 4
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1188,29 +1188,29 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 3
+        count: 4
         delay: 0
         interval: 4
-        healthOverride: 300
-        speedOverride: 0.4
+        healthOverride: 250
+        speedOverride: 0.7
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
         route: 0
         count: 6
-        delay: 16
-        interval: 3
+        delay: 8
+        interval: 2
         healthOverride: 150
-        speedOverride: 1.2
+        speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 6
-        delay: 16
-        interval: 1
-        healthOverride: 60
-        speedOverride: 2.2
+        count: 3
+        delay: 10
+        interval: 1.5
+        healthOverride: 100
+        speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1329,11 +1329,11 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 10
+        count: 6
         delay: 0
         interval: 0.6
         healthOverride: 50
-        speedOverride: 1.2
+        speedOverride: 1.5
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
@@ -1341,17 +1341,17 @@ MonoBehaviour:
         count: 10
         delay: 10
         interval: 0.6
-        healthOverride: 65
-        speedOverride: 1.2
+        healthOverride: 50
+        speedOverride: 1.8
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 10
+        count: 4
         delay: 6
-        interval: 0.8
-        healthOverride: 60
-        speedOverride: 1.9
+        interval: 1.2
+        healthOverride: 140
+        speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1394,29 +1394,29 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
         route: 0
-        count: 3
+        count: 4
         delay: 0
         interval: 0.6
-        healthOverride: 20
-        speedOverride: 1.3
+        healthOverride: 45
+        speedOverride: 0.7
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 4
-        delay: 10
+        count: 5
+        delay: 6
         interval: 0.6
-        healthOverride: 16
+        healthOverride: 32
         speedOverride: 1
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
         route: 0
-        count: 3
-        delay: 20
+        count: 5
+        delay: 16
         interval: 0.6
-        healthOverride: 16
-        speedOverride: 0.7
+        healthOverride: 20
+        speedOverride: 1.3
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1468,38 +1468,38 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 5
+        count: 4
         delay: 0
-        interval: 1.4
-        healthOverride: 75
+        interval: 1.6
+        healthOverride: 140
         speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
         route: 0
         count: 3
-        delay: 3
-        interval: 4.5
-        healthOverride: 90
-        speedOverride: 1.4
+        delay: 4
+        interval: 3
+        healthOverride: 150
+        speedOverride: 1.2
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 5
-        delay: 14
+        count: 6
+        delay: 20
         interval: 1.6
-        healthOverride: 35
+        healthOverride: 80
         speedOverride: 1.4
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: f508e3c70d282f940b5b5cc944d9fb96, type: 2}
         route: 0
-        count: 2
-        delay: 20
-        interval: 3
+        count: 4
+        delay: 14
+        interval: 4.5
         healthOverride: 70
-        speedOverride: 1.9
+        speedOverride: 1.2
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1551,38 +1551,38 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 6
+        count: 4
         delay: 0
-        interval: 0.9
-        healthOverride: 26
-        speedOverride: 1.9
+        interval: 0.6
+        healthOverride: 70
+        speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
         route: 0
-        count: 3
+        count: 4
         delay: 0.5
-        interval: 2.5
+        interval: 1
         healthOverride: 50
-        speedOverride: 1.9
+        speedOverride: 1.4
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
         count: 6
-        delay: 14
-        interval: 0.9
-        healthOverride: 26
+        delay: 20
+        interval: 0.6
+        healthOverride: 40
         speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: dcc3b0825f8bd894383ffa01c5dd4ce8, type: 2}
         route: 0
-        count: 3
-        delay: 14.5
+        count: 4
+        delay: 22
         interval: 2.5
-        healthOverride: 50
-        speedOverride: 1.9
+        healthOverride: 70
+        speedOverride: 1.4
         leakDamageOverride: 0
         boss: 0
     - groups:
