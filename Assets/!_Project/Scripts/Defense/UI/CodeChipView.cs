@@ -80,20 +80,5 @@ namespace CodingGame.Defense
             if (!c.rect.gameObject.activeSelf) c.rect.gameObject.SetActive(true);
         }
         public void Hide(Chip c) { if (c.rect.gameObject.activeSelf) c.rect.gameObject.SetActive(false); }
-
-        // A right-pointing triangle, antialiased (saved as Resources/LearningSkins/PlayTriangle).
-        public static Texture2D PlayTriangleTexture()
-        {
-            var texture = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            var pixels = new Color32[64 * 64];
-            for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
-            {
-                float u = (x + .5f) / 64, v = (y + .5f) / 64;
-                float inside = Mathf.Min(u - .12f, (.5f - Mathf.Abs(v - .5f)) * 1.6f - (u - .12f) * .8f);
-                pixels[y * 64 + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(inside * 40)));
-            }
-            texture.SetPixels32(pixels); texture.Apply();
-            return texture;
-        }
     }
 }

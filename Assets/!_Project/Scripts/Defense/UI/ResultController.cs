@@ -23,7 +23,7 @@ namespace CodingGame.Defense
         public float Fade => view ? view.Fade : 1;
         public Vector2 CardOffset => view ? view.CardOffset : Vector2.zero;
 
-        BattlePhase shownPhase;
+        BattlePhase shownPhase; bool shownRetry;
         int shownWave = -1, shownStage = -1;
 
         void Awake()
@@ -56,12 +56,17 @@ namespace CodingGame.Defense
 
         void Refresh(DefenseSimulation sim, bool reward)
         {
-            bool retry = battle.CanRetryWave;
-            view.ShowClaim(sim.Phase != BattlePhase.Victory || sim.CanAdvanceStage || battle.FromStageMap, reward ? (sim.WaveIndex + 1 == sim.Setup.Waves.Length ? "보상 수령 · 스테이지 완료" : "보상 수령 · 다음 준비") :
-                retry ? $"WAVE {sim.Checkpoint.Wave + 1} 다시 도전" : sim.Phase != BattlePhase.Victory ? "이 스테이지 재도전" : battle.ReturnsToMap ? "스테이지 맵으로" : sim.CanAdvanceStage ? $"스테이지 {battle.Stage + 1}로 진행" : "4스테이지 완료",
-                retry);
+            bool retry = battle.CanRetryWave, changed = shownPhase != sim.Phase || shownWave != sim.WaveIndex || shownStage != battle.Stage;
+            // The button's words follow the phase, wave, stage and retry; the rest of what they read stands for the result.
+            if (changed || retry != shownRetry)
+            {
+                shownRetry = retry;
+                view.ShowClaim(sim.Phase != BattlePhase.Victory || sim.CanAdvanceStage || battle.FromStageMap, reward ? (sim.WaveIndex + 1 == sim.Setup.Waves.Length ? "보상 수령 · 스테이지 완료" : "보상 수령 · 다음 준비") :
+                    retry ? $"WAVE {sim.Checkpoint.Wave + 1} 다시 도전" : sim.Phase != BattlePhase.Victory ? "이 스테이지 재도전" : battle.ReturnsToMap ? "스테이지 맵으로" : sim.CanAdvanceStage ? $"스테이지 {battle.Stage + 1}로 진행" : "4스테이지 완료",
+                    retry);
+            }
             view.ShowReplay(reward && battle.CanReplayWave);
-            if (shownPhase == sim.Phase && shownWave == sim.WaveIndex && shownStage == battle.Stage) return;
+            if (!changed) return;
             // Korean first; the banner keeps the English call as a small line above it.
             bool victory = sim.Phase == BattlePhase.Victory;
             string english = reward ? $"WAVE {sim.WaveIndex + 1} CLEAR" :
@@ -125,8 +130,9 @@ namespace CodingGame.Defense
         // Robots of one kind are numbered in placement order; the same name heads the debrief line and the robot's tag (DefensePlayerHUD).
         internal static string RobotLabel(DefenseBattle battle, DefenseSimulation sim, RobotState bot)
         {
-            var same = sim.Robots.Where(r => r.DefinitionIndex == bot.DefinitionIndex).ToList();
-            return battle.DefinitionName(bot.DefinitionIndex) + (same.Count > 1 ? " " + (same.IndexOf(bot) + 1) : "");
+            int count = 0, at = 0;
+            foreach (var r in sim.Robots) if (r.DefinitionIndex == bot.DefinitionIndex) { count++; if (r == bot) at = count; }
+            return battle.DefinitionName(bot.DefinitionIndex) + (count > 1 ? " " + at : "");
         }
     }
 }

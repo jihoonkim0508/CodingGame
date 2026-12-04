@@ -45,7 +45,11 @@ namespace CodingGame.StageMap
             width = cards.Select(c => c.root ? c.root.sizeDelta.x : 0).ToArray();
             foreach (var card in cards) { int stage = card.stage; if (card.button) card.button.onClick.AddListener(() => Chosen?.Invoke(stage)); }
         }
-        int Index(int stage) => Array.FindIndex(cards, c => c.stage == stage && c.root);
+        int Index(int stage)
+        {
+            for (int i = 0; i < cards.Length; i++) if (cards[i].stage == stage && cards[i].root) return i; // no lambda: it runs per island per frame
+            return -1;
+        }
 
         // stars: the stage's best clear (StageProgress.BestStars), shown only on a cleared card.
         public void Show(int stage, StageState state, int previousStage, int stars = 0)
@@ -92,10 +96,12 @@ namespace CodingGame.StageMap
             if (card.button) card.button.interactable = shown;
             var size = ((RectTransform)transform).rect.size;
             float w = Mathf.Min(width[i], size.x * widthShare), h = card.root.sizeDelta.y;
-            card.root.sizeDelta = new Vector2(w, h);
-            card.root.anchoredPosition = new Vector2(
+            var cardSize = new Vector2(w, h);
+            if (card.root.sizeDelta != cardSize) card.root.sizeDelta = cardSize;
+            var place = new Vector2(
                 Mathf.Clamp(at.x, -size.x * .5f + w * .5f + sideMargin, size.x * .5f - w * .5f - sideMargin),
                 Mathf.Clamp(at.y, -size.y * .5f + bottomMargin + h, size.y * .5f - topMargin));
+            if (card.root.anchoredPosition != place) card.root.anchoredPosition = place;
         }
 
         // Where a card is on the screen (top-left origin, pixels), for input checks.

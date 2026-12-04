@@ -36,37 +36,76 @@ namespace CodingGame.Defense
         const float IntroDelay = .35f, IntroSeconds = .5f, IntroGrow = 140, DimSeconds = .25f, RippleEvery = 1.75f, RippleSeconds = .6f, RippleGrow = 22;
         float introStart = -10, dimStart = -10;
         public const float IntroTotal = IntroDelay + IntroSeconds; // until a new hole has closed in on its target
-        public void Pulse() => introStart = GameClock.Now;
+        public void Pulse() { introStart = GameClock.Now; SetVerticesDirty(); }
         float Intro => Mathf.Clamp01((GameClock.Now - introStart - IntroDelay) / IntroSeconds);
         bool Waiting => GameClock.Now - introStart < IntroDelay;
-        void Update() { if (dim || outlines.Count > 0 || roundedHoles.Count > 0) SetVerticesDirty(); }
+        // Rebuilt while the intro, the dark's fade or a ripple moves, once more when it stops, and when the holes change (SetHoles).
+        void Update()
+        {
+            bool moving = false;
+            if (dim || outlines.Count > 0 || roundedHoles.Count > 0)
+            {
+                float now = GameClock.Now, since = now - introStart - IntroDelay - IntroSeconds;
+                moving = now - introStart < IntroTotal || dim && now - dimStart < DimSeconds ||
+                    (outlines.Count > 0 || roundedOutlined.Contains(true)) && since >= 0 && since % RippleEvery < RippleSeconds;
+                if (moving || animating) SetVerticesDirty();
+            }
+            animating = moving;
+        }
+        bool animating, changed;
         // Shown again after a wait (spotlight off): fade the dark in rather than snapping to it.
         protected override void OnEnable() { base.OnEnable(); dimStart = GameClock.Now; }
         // Call before SetHoles. boxes are not padded.
-        public void SetRoad(IEnumerable<Rect> boxes, IEnumerable<Vector2[]> dimmed)
+        public void SetRoad(List<Rect> boxes, List<Vector2[]> dimmed)
         {
-            roadBoxes.Clear(); roadBoxes.AddRange(boxes); roadDim.Clear(); roadDim.AddRange(dimmed);
+            int n = 0; foreach (var box in boxes) Put(roadBoxes, ref n, box); Trim(roadBoxes, n);
+            n = 0;
+            foreach (var shape in dimmed)
+            {
+                if (n < roadDim.Count) { if (!Same(roadDim[n], shape)) { roadDim[n] = shape; changed = true; } }
+                else { roadDim.Add(shape); changed = true; }
+                n++;
+            }
+            Trim(roadDim, n);
         }
         // Call before SetHoles. Each shape is convex (see RoundedRect), already padded.
-        public void SetRounded(IEnumerable<(Vector2[] shape, bool outlined)> shapes)
+        public void SetRounded(List<(Vector2[] shape, bool outlined)> shapes)
         {
+            if (shapes.Count != roundedHoles.Count) changed = true;
+            else for (int i = 0; i < shapes.Count && !changed; i++) changed = !Same(roundedHoles[i], shapes[i].shape) || roundedOutlined[i] != shapes[i].outlined;
+            if (!changed) return;
             roundedHoles.Clear(); roundedOutlined.Clear();
             foreach (var (shape, outlined) in shapes) { roundedHoles.Add(shape); roundedOutlined.Add(outlined); }
         }
-        public void SetHoles(IEnumerable<Rect> clickable, IEnumerable<Rect> visible, IEnumerable<Rect> outlined, IEnumerable<Rect> round, float padding, bool darken)
+        public void SetHoles(List<Rect> clickable, List<Rect> visible, List<Rect> outlined, List<Rect> round, float padding, bool darken)
         {
-            clicks.Clear(); holes.Clear(); outlines.Clear(); rounds.Clear();
             if (darken && !dim) dimStart = GameClock.Now;
-            dim = darken;
-            foreach (var area in clickable) if (Expand(area, padding, out var r)) clicks.Add(r);
-            foreach (var area in visible) if (Expand(area, padding, out var r)) holes.Add(r);
+            if (dim != darken) { dim = darken; changed = true; }
+            int n = 0; foreach (var area in clickable) if (Expand(area, padding, out var r)) Put(clicks, ref n, r); Trim(clicks, n);
+            n = 0; foreach (var area in visible) if (Expand(area, padding, out var r)) Put(holes, ref n, r); Trim(holes, n);
             // Frames are drawn outside their rect (7 px); keep them that far inside the screen so a target on the edge (the start
             // button) shows its whole frame.
             var screen = rectTransform.rect; const float Edge = 10;
             var inner = Rect.MinMaxRect(screen.xMin + Edge, screen.yMin + Edge, screen.xMax - Edge, screen.yMax - Edge);
-            foreach (var area in outlined) if (Expand(area, padding, out var r)) outlines.Add(Intersect(inner, r));
-            foreach (var area in round) if (Expand(area, padding, out var r)) rounds.Add(r);
-            SetVerticesDirty();
+            n = 0; foreach (var area in outlined) if (Expand(area, padding, out var r)) Put(outlines, ref n, Intersect(inner, r)); Trim(outlines, n);
+            n = 0; foreach (var area in round) if (Expand(area, padding, out var r)) Put(rounds, ref n, r); Trim(rounds, n);
+            if (changed) SetVerticesDirty();
+            changed = false;
+        }
+        // Written only where it differs, so a frame that sets the same holes leaves the mesh alone.
+        void Put(List<Rect> to, ref int n, Rect value)
+        {
+            if (n < to.Count) { if (!to[n].Equals(value)) { to[n] = value; changed = true; } }
+            else { to.Add(value); changed = true; }
+            n++;
+        }
+        void Trim<T>(List<T> list, int n) { if (list.Count > n) { list.RemoveRange(n, list.Count - n); changed = true; } }
+        static bool Same(Vector2[] a, Vector2[] b)
+        {
+            if (a == b) return true;
+            if (a == null || b == null || a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (!a[i].Equals(b[i])) return false;
+            return true;
         }
         bool Expand(Rect area, float padding, out Rect expanded)
         {
@@ -92,10 +131,14 @@ namespace CodingGame.Defense
             // Grown for this frame only (the stored rects stay as set), so the hole closes in on its target.
             if (grow > .01f) { Grow(holes, grow); Grow(outlines, grow); Grow(rounds, grow); }
             var color = this.color; color.a = DimAlpha * Mathf.SmoothStep(0, 1, (GameClock.Now - dimStart) / DimSeconds);
-            var rounded = roundedHoles.ConvertAll(s => Offset(s, grow));
+            rounded.Clear(); foreach (var s in roundedHoles) rounded.Add(Offset(s, grow));
             try { Populate(vh, color, rounded); }
             finally { if (grow > .01f) { Grow(holes, -grow); Grow(outlines, -grow); Grow(rounds, -grow); } }
         }
+        // Rebuild buffers, reused.
+        readonly List<List<Vector2>> rounded = new List<List<Vector2>>();
+        readonly List<Rect> roundedBoxes = new List<Rect>(), lit = new List<Rect>();
+        readonly List<float> xs = new List<float>(), ys = new List<float>();
         static void Grow(List<Rect> rects, float by)
         {
             for (int i = 0; i < rects.Count; i++) { var r = rects[i]; rects[i] = Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by); }
@@ -104,10 +147,10 @@ namespace CodingGame.Defense
         void Populate(VertexHelper vh, Color color, List<List<Vector2>> rounded)
         {
             var bounds = rectTransform.rect;
-            var roundedBoxes = rounded.ConvertAll(Box);
-            var lit = new List<Rect>(holes); lit.AddRange(roadBoxes); lit.AddRange(roundedBoxes);
-            var xs = new List<float> { bounds.xMin, bounds.xMax };
-            var ys = new List<float> { bounds.yMin, bounds.yMax };
+            roundedBoxes.Clear(); foreach (var s in rounded) roundedBoxes.Add(Box(s));
+            lit.Clear(); lit.AddRange(holes); lit.AddRange(roadBoxes); lit.AddRange(roundedBoxes);
+            xs.Clear(); xs.Add(bounds.xMin); xs.Add(bounds.xMax);
+            ys.Clear(); ys.Add(bounds.yMin); ys.Add(bounds.yMax);
             foreach (var r in lit) { xs.Add(r.xMin); xs.Add(r.xMax); ys.Add(r.yMin); ys.Add(r.yMax); }
             xs.Sort(); ys.Sort();
             for (int x = 0; x < xs.Count - 1; x++)
@@ -116,7 +159,7 @@ namespace CodingGame.Defense
                 float x0 = xs[x], x1 = xs[x + 1], y0 = ys[y], y1 = ys[y + 1];
                 if (x1 <= x0 || y1 <= y0) continue;
                 var center = new Vector2((x0 + x1) * .5f, (y0 + y1) * .5f);
-                if (!dim || lit.Exists(h => h.Contains(center))) continue;
+                if (!dim || Lit(center)) continue;
                 AddQuad(vh, Rect.MinMaxRect(x0, y0, x1, y1), color);
             }
             if (dim)
@@ -160,20 +203,17 @@ namespace CodingGame.Defense
             float since = GameClock.Now - introStart - IntroDelay - IntroSeconds;
             float ripple = since < 0 ? -1 : since % RippleEvery / RippleSeconds;
             var sunny = UITheme.Sunny; var ripples = sunny; ripples.a = .8f * (1 - Mathf.Clamp01(ripple));
-            void Frame(Action<float, float, Color> band)
-            {
-                band(0, FrameWidth, sunny);
-                band(FrameWidth, FrameWidth + EdgeWidth, UITheme.Ink);
-                if (ripple >= 0 && ripple < 1)
-                {
-                    float from = FrameWidth + EdgeWidth + ripple * RippleGrow;
-                    band(from, from + 3, ripples);
-                }
-            }
-            foreach (var r in outlines) Frame((from, to, c) => Band(vh, r, from, to, c));
+            // The frame's bands: sunny, the ink edge, and the ripple while one runs.
+            int bands = ripple >= 0 && ripple < 1 ? 3 : 2;
+            float rippleFrom = FrameWidth + EdgeWidth + ripple * RippleGrow;
+            float From(int b) => b == 0 ? 0 : b == 1 ? FrameWidth : rippleFrom;
+            float To(int b) => b == 0 ? FrameWidth : b == 1 ? FrameWidth + EdgeWidth : rippleFrom + 3;
+            Color Of(int b) => b == 0 ? sunny : b == 1 ? UITheme.Ink : ripples;
+            foreach (var r in outlines) for (int b = 0; b < bands; b++) Band(vh, r, From(b), To(b), Of(b));
             for (int i = 0; i < rounded.Count; i++)
-                if (roundedOutlined[i]) Frame((from, to, c) => Strip(vh, Offset(rounded[i], from), Offset(rounded[i], to), c));
+                if (roundedOutlined[i]) for (int b = 0; b < bands; b++) Strip(vh, Offset(rounded[i], From(b)), Offset(rounded[i], To(b)), Of(b));
         }
+        bool Lit(Vector2 point) { foreach (var h in lit) if (h.Contains(point)) return true; return false; }
         // The ring between two offsets of one convex shape.
         static void Strip(VertexHelper vh, List<Vector2> inner, List<Vector2> outer, Color color)
         {

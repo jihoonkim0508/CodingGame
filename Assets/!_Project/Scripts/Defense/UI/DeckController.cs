@@ -33,6 +33,8 @@ namespace CodingGame.Defense
             return default;
         }
 
+        int[] shownCounts;
+        int costShown = -1; string costText;
         readonly List<int> playIds = new List<int>();
         int playShown;
         (int, int, bool) shownPlaced = (-1, -1, false);
@@ -74,15 +76,17 @@ namespace CodingGame.Defense
                 view.ShowPlaced($"설치 {sim.Robots.Count} / {sim.Setup.RobotLimit}대{Limit(RobotRole.Tank)}", sim.Robots.Count >= sim.Setup.RobotLimit);
             }
             view.ShowStart(sim.CanPrepare);
-            RefreshRobotButtons(battle, view.RobotButtons, view.RobotLabels, "\nx");
+            RefreshRobotButtons(battle, view.RobotButtons, view.RobotLabels, "\nx", ref shownCounts);
             RefreshActions(sim);
             RefreshPlayButtons(sim);
         }
 
         // Shared with the inventory window: unlocked robots show, and only stocked ones can be picked while preparing.
-        internal static void RefreshRobotButtons(DefenseBattle battle, Button[] buttons, TMP_Text[] labels, string separator)
+        // shown: each card's count as last written (+1, 0 for none yet), so the text is built only when it changes.
+        internal static void RefreshRobotButtons(DefenseBattle battle, Button[] buttons, TMP_Text[] labels, string separator, ref int[] shown)
         {
             var sim = battle.Simulation;
+            if (shown == null || shown.Length < buttons.Length) shown = new int[buttons.Length];
             for (int i = 0; i < buttons.Length && i < labels.Length; i++)
             {
                 if (!buttons[i]) continue;
@@ -90,12 +94,14 @@ namespace CodingGame.Defense
                 int count = sim.RobotAvailable(role);
                 buttons[i].gameObject.SetActive(sim.RobotUnlocked(role));
                 buttons[i].interactable = sim.CanPrepare && count > 0;
+                bool changed = shown[i] != count + 1;
+                shown[i] = count + 1;
                 if (buttons[i].TryGetComponent<LearningRobotBadge>(out var badge))
                 {
-                    if (labels[i]) labels[i].text = count.ToString();
+                    if (labels[i] && changed) labels[i].text = count.ToString();
                     badge.Refresh(count, battle.IsPlacing && battle.PlacingDefinition == i, buttons[i].interactable);
                 }
-                else if (labels[i]) labels[i].text = battle.DefinitionName(i) + separator + count;
+                else if (labels[i] && changed) labels[i].text = battle.DefinitionName(i) + separator + count;
             }
         }
 
@@ -109,7 +115,12 @@ namespace CodingGame.Defense
             // Above the robot's head and below its feet, measured on screen (the robot models are 2.5 tall).
             view.PlaceActions(battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, 0)), battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, DefenseBattle.RobotHeight)));
             view.ShowActionState(sim.UpgradeError(selected.Id) == null, sim.RecallUnlocked,
-                !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인");
+                !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : CostText(sim.UpgradeCostFor(selected)));
+        }
+        string CostText(int cost)
+        {
+            if (cost != costShown) { costShown = cost; costText = $"레벨업\n{cost} 코인"; }
+            return costText;
         }
         // The menu's robot shows a yellow outline (DefenseActorView.ShowSelected; 2026-12-03, the user: "로봇 선택했을 때 로봇 지금
         // 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"; steady since 12-04, "너무 반짝여 테두리만 노랗게 해서

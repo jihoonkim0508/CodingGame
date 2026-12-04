@@ -112,13 +112,23 @@ namespace CodingGame.StageMap
             lowerRing.startColor = lowerRing.endColor = color * (pulse + Rejection);
             upperRing.startColor = upperRing.endColor = new Color(color.r, color.g, color.b, (.65f + .35f * Rejection)*(1-ReleaseProgress));
             block.SetFloat(PulseId, pulse); block.SetFloat(RejectId, Rejection); wall.SetPropertyBlock(block);
-            if(presentationCamera)
+            if(presentationCamera && CameraMoved())
             {
                 float depth=Vector3.Dot(upperRing.bounds.center-presentationCamera.transform.position,presentationCamera.transform.forward);
                 float perPixel=2*Mathf.Max(.1f,depth)*Mathf.Tan(presentationCamera.fieldOfView*Mathf.Deg2Rad*.5f)/Mathf.Max(1,presentationCamera.pixelHeight);
                 upperRing.widthMultiplier=Mathf.Max(.055f,perPixel*1.5f);
                 lowerRing.widthMultiplier=Mathf.Max(.065f,perPixel*1.8f);
             }
+        }
+
+        // The rings' widths follow the camera's view alone (the rings stand still): worked out again only when it changes.
+        Vector3 seenPosition; Quaternion seenRotation; float seenFov; int seenHeight;
+        bool CameraMoved()
+        {
+            var view = presentationCamera.transform;
+            if (view.position == seenPosition && view.rotation == seenRotation && presentationCamera.fieldOfView == seenFov && presentationCamera.pixelHeight == seenHeight) return false;
+            seenPosition = view.position; seenRotation = view.rotation; seenFov = presentationCamera.fieldOfView; seenHeight = presentationCamera.pixelHeight;
+            return true;
         }
 
 #if UNITY_EDITOR

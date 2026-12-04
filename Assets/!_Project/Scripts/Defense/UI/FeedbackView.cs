@@ -119,7 +119,7 @@ namespace CodingGame.Defense
                 shown.Add(f.label);
             }
             // Numbers over a crowd that would overlap: each one (lowest first) moves up clear of those below it.
-            shown.Sort((a, b) => a.rectTransform.anchoredPosition.y.CompareTo(b.rectTransform.anchoredPosition.y));
+            if (shown.Count > 1) shown.Sort((a, b) => a.rectTransform.anchoredPosition.y.CompareTo(b.rectTransform.anchoredPosition.y));
             for (int i = 0; i < shown.Count; i++)
             {
                 var upper = shown[i]; var p = upper.rectTransform.anchoredPosition;
@@ -156,12 +156,12 @@ namespace CodingGame.Defense
         public bool AnimateCoins(Vector2 toScreen)
         {
             if (coins.Count == 0 || !layer) return false;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, toScreen, null, out var to);
-            to += coinLanding;
+            Vector2 to = default; bool placed = false; // the count's point in the layer, found when a coin is in flight
             float now = Time.unscaledTime; bool landed = false;
             foreach (var c in coins)
             {
                 if (!c.rect.gameObject.activeSelf) continue;
+                if (!placed) { placed = true; RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, toScreen, null, out to); to += coinLanding; }
                 float k = (now - c.born) / CoinSeconds;
                 if (k >= 1) { c.rect.gameObject.SetActive(false); landed = true; continue; }
                 // A short hop up where it fell (the first fifth), then an arc into the counter, shrinking.
@@ -204,23 +204,6 @@ namespace CodingGame.Defense
                 yield return null;
             }
             rect.anchoredPosition = toastAt; toast.alpha = 0; shaking = null;
-        }
-
-        // Clear in the middle, opaque toward the edges (saved as Resources/LearningSkins/LeakEdgeGlow by the editor).
-        public static Texture2D EdgeGlowTexture()
-        {
-            const int size = 128;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            var pixels = new Color32[size * size];
-            for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = (x + .5f) / size * 2 - 1, dy = (y + .5f) / size * 2 - 1;
-                    float edge = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) * .6f + Mathf.Sqrt(dx * dx + dy * dy) / 1.414f * .4f;
-                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.55f, 1, edge))));
-                }
-            texture.SetPixels32(pixels); texture.Apply();
-            return texture;
         }
     }
 }

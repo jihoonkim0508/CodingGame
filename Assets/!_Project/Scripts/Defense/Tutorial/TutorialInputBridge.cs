@@ -163,16 +163,15 @@ namespace CodingGame.Defense
             if (currentStep != null && !dismissed)
                 foreach (var key in focus)
                     // "a|b": the first one on screen (e.g. the empty slot once the block is placed, else the place to drop it).
-                    foreach (var option in key.Split('|'))
+                    foreach (var target in Options(key))
                     {
-                        string target = option.Trim();
                         int start = screenAreas.Count;
                         if (rounded && AddRounded(target, !TutorialKeys.IsRange(target)) || AddRoad(target)) break;
                         if (AddArea(target) > 0) { Show(start, !TutorialKeys.IsRange(target)); break; }
                     }
             // Once taught, speed remains clickable even while a later tutorial step limits other input.
             if (currentStep != null && director && director.SpeedControlAvailable &&
-                !currentStep.targetKeys.Contains(TutorialKeys.Speed))
+                Array.IndexOf(currentStep.targetKeys, TutorialKeys.Speed) < 0)
             {
                 int start = screenAreas.Count;
                 if (AddArea(TutorialKeys.Speed) > 0) { Show(start, false); for (int i = start; i < screenAreas.Count; i++) clickAreas.Add(screenAreas[i]); }
@@ -199,7 +198,27 @@ namespace CodingGame.Defense
         bool AddRoad(string key)
         {
             if (!TryGetParts(key, out var parts, out bool round) || round || parts.Length < 2 || IsBox(key)) return false;
-            if (key == TutorialKeys.Route) parts = Reveal(parts);
+            float k = key == TutorialKeys.Route ? Mathf.Clamp01((GameClock.Now - roadShown) / RoadRevealSeconds) : 1;
+            var view = worldCamera.projectionMatrix * worldCamera.worldToCameraMatrix; var pixels = worldCamera.pixelRect;
+            var canvasAt = spotlight.rectTransform.localToWorldMatrix;
+            var canvasView = CanvasCamera ? CanvasCamera.projectionMatrix * CanvasCamera.worldToCameraMatrix : Matrix4x4.identity;
+            // The same parts, length drawn and view as last time: the same shapes (the grid and corner cuts below allocate).
+            if (parts == roadOf && k == roadK && view.Equals(roadView) && pixels.Equals(roadPixels) && canvasAt.Equals(roadCanvas) && canvasView.Equals(roadCanvasView))
+            {
+                if (!roadMade) return false;
+                roadDim.AddRange(roadMadeDim); roadBoxes.Add(roadMadeBox); return true;
+            }
+            roadOf = parts; roadK = k; roadView = view; roadPixels = pixels; roadCanvas = canvasAt; roadCanvasView = canvasView;
+            int dimFrom = roadDim.Count;
+            roadMade = MakeRoad(key == TutorialKeys.Route ? Reveal(parts) : parts);
+            roadMadeDim.Clear(); for (int i = dimFrom; i < roadDim.Count; i++) roadMadeDim.Add(roadDim[i]);
+            if (roadMade) roadMadeBox = roadBoxes[roadBoxes.Count - 1];
+            return roadMade;
+        }
+        Bounds[] roadOf; float roadK; Matrix4x4 roadView, roadCanvas, roadCanvasView; Rect roadPixels, roadMadeBox; bool roadMade;
+        readonly List<Vector2[]> roadMadeDim = new List<Vector2[]>();
+        bool MakeRoad(Bounds[] parts)
+        {
             float y = parts[0].center.y;
             var box = Rect.zero;
             for (int i = 0; i < parts.Length * 4; i++)
@@ -292,8 +311,8 @@ namespace CodingGame.Defense
         // A UI rect (from any canvas) in spotlight-local space, to compare with TryGetArea.
         public Rect ToLocal(RectTransform rect)
         {
-            var corners = new Vector3[4]; rect.GetWorldCorners(corners);
-            var own = rect.GetComponentInParent<Canvas>(); var camera = own && own.renderMode != RenderMode.ScreenSpaceOverlay ? own.worldCamera : null;
+            rect.GetWorldCorners(corners);
+            var own = Parents(rect).canvas; var camera = own && own.renderMode != RenderMode.ScreenSpaceOverlay ? own.worldCamera : null;
             Vector2 Local(Vector3 corner)
             {
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(spotlight.rectTransform, RectTransformUtility.WorldToScreenPoint(camera, corner), CanvasCamera, out var p);
@@ -323,12 +342,11 @@ namespace CodingGame.Defense
             {
                 if (!binding.uiTarget.gameObject.activeInHierarchy) return 0;
                 // Scroll content (the code area) is drawn as the viewport the player sees, not its content size.
-                var scroll = binding.uiTarget.GetComponentInParent<ScrollRect>();
+                var (scroll, owner, graphic) = Parents(binding.uiTarget);
                 // World-space targets project through the battle camera.
-                var owner = binding.uiTarget.GetComponentInParent<Canvas>();
                 var camera = owner && owner.renderMode == RenderMode.WorldSpace ? worldCamera : CanvasCamera;
                 // A bare holder of cards (no graphic of its own, e.g. the next-wave cards) is drawn around the children it shows.
-                if (camera == CanvasCamera && !binding.uiTarget.GetComponent<Graphic>() && binding.uiTarget.childCount > 0 && !scroll)
+                if (camera == CanvasCamera && !graphic && binding.uiTarget.childCount > 0 && !scroll)
                 {
                     int start = screenAreas.Count;
                     foreach (RectTransform child in binding.uiTarget)
@@ -378,6 +396,30 @@ namespace CodingGame.Defense
             return added;
         }
 
+        // A UI target's scroll view, canvas and own graphic, looked up again only when it was moved under another parent (asked
+        // every frame); kept only from an active target, as inactive parents are not searched.
+        (ScrollRect scroll, Canvas canvas, Graphic graphic) Parents(RectTransform rect)
+        {
+            if (parentsOf.TryGetValue(rect, out var known) && known.parent == rect.parent) return (known.scroll, known.canvas, known.graphic);
+            var found = (parent: rect.parent, scroll: rect.GetComponentInParent<ScrollRect>(), canvas: rect.GetComponentInParent<Canvas>(), graphic: rect.GetComponent<Graphic>());
+            if (rect.gameObject.activeInHierarchy) parentsOf[rect] = found;
+            return (found.scroll, found.canvas, found.graphic);
+        }
+        readonly Dictionary<RectTransform, (Transform parent, ScrollRect scroll, Canvas canvas, Graphic graphic)> parentsOf =
+            new Dictionary<RectTransform, (Transform, ScrollRect, Canvas, Graphic)>();
+        // "a|b" or "a>b" split and trimmed, once per text (keys are asked for every frame).
+        internal static string[] Options(string text, char by = '|')
+        {
+            if (!split.TryGetValue((text, by), out var parts))
+            {
+                parts = text.Split(by);
+                for (int i = 0; i < parts.Length; i++) parts[i] = parts[i].Trim();
+                split[(text, by)] = parts;
+            }
+            return parts;
+        }
+        static readonly Dictionary<(string, char), string[]> split = new Dictionary<(string, char), string[]>();
+
         // UI world corners (in `corners`), seen through camera, to a spotlight-local rect.
         bool AddCorners(Camera camera)
         {
@@ -394,6 +436,7 @@ namespace CodingGame.Defense
             return true;
         }
 
+        readonly Bounds[] single = new Bounds[1]; // a collider target's one part, read at once by every caller
         bool IsBox(string key) => runtimeTargets.TryGetValue(key, out var runtime) && runtime.box;
         bool TryGetParts(string key, out Bounds[] parts, out bool round)
         {
@@ -401,7 +444,7 @@ namespace CodingGame.Defense
             if (runtimeTargets.TryGetValue(key, out var runtime) && runtime.owner && runtime.owner.activeInHierarchy)
             { parts = runtime.parts; round = runtime.round; return true; }
             if (byKey.TryGetValue(key, out var binding) && binding.worldTarget && binding.worldTarget.gameObject.activeInHierarchy)
-            { parts = new[] { binding.worldTarget.bounds }; return true; }
+            { single[0] = binding.worldTarget.bounds; parts = single; return true; }
             parts = null; return false;
         }
 
@@ -424,7 +467,9 @@ namespace CodingGame.Defense
         public bool AllowsWorldPoint(Vector3 point)
         {
             if (!IsGuiding) return true;
-            return Acting && Array.Exists(currentStep.targetKeys, key => Hits(key, point));
+            if (!Acting) return false;
+            foreach (var key in currentStep.targetKeys) if (Hits(key, point)) return true;
+            return false;
         }
 
         public bool AllowsRobotChoice(string robotKey)
@@ -454,12 +499,20 @@ namespace CodingGame.Defense
             return true;
         }
 
-        public void RegisterWorldTarget(string key, GameObject owner, Bounds[] parts, bool round = false, bool box = false)
+        public void RegisterWorldTarget(string key, GameObject owner, IReadOnlyList<Bounds> parts, bool round = false, bool box = false)
         {
-            if (!owner || parts == null || parts.Length == 0 || !HasRuntimeTarget(key))
+            if (!owner || parts == null || parts.Count == 0 || !HasRuntimeTarget(key))
                 throw new InvalidOperationException(name + ": 런타임 대상 키가 등록되지 않았습니다: " + key);
-            // LateUpdate redraws; the game re-registers its targets every frame.
-            runtimeTargets[key] = new RuntimeTarget { owner = owner, parts = parts, round = round, box = box };
+            // LateUpdate redraws; the game re-registers its targets every frame, kept as a copy and only when they changed.
+            if (runtimeTargets.TryGetValue(key, out var had) && had.owner == owner && had.round == round && had.box == box && Same(had.parts, parts)) return;
+            var copy = new Bounds[parts.Count]; for (int i = 0; i < copy.Length; i++) copy[i] = parts[i];
+            runtimeTargets[key] = new RuntimeTarget { owner = owner, parts = copy, round = round, box = box };
+        }
+        static bool Same(Bounds[] had, IReadOnlyList<Bounds> parts)
+        {
+            if (had.Length != parts.Count) return false;
+            for (int i = 0; i < had.Length; i++) if (!had[i].Equals(parts[i])) return false;
+            return true;
         }
 
         public void UnregisterRuntimeTarget(string key, GameObject owner)
@@ -496,8 +549,12 @@ namespace CodingGame.Defense
         }
 
         // The point lies over the key's world target footprint (height ignored).
-        bool Hits(string key, Vector3 point) => TryGetParts(key, out var parts, out _) &&
-            Array.Exists(parts, b => b.Contains(new Vector3(point.x, b.center.y, point.z)));
+        bool Hits(string key, Vector3 point)
+        {
+            if (!TryGetParts(key, out var parts, out _)) return false;
+            foreach (var b in parts) if (b.Contains(new Vector3(point.x, b.center.y, point.z))) return true;
+            return false;
+        }
         bool TargetContains(string key, RectTransform actual)
         {
             if (!byKey.TryGetValue(key, out var binding) || !binding.uiTarget) return false;
@@ -523,17 +580,17 @@ namespace CodingGame.Defense
         {
             area = default; chosen = null;
             if (string.IsNullOrWhiteSpace(key)) return false;
-            foreach (var option in key.Split('|'))
+            foreach (var option in Options(key))
             {
                 int before = screenAreas.Count, rounds = roundAreas.Count;
-                if (AddArea(option.Trim()) == 0) continue;
+                if (AddArea(option) == 0) continue;
                 area = screenAreas[before];
                 for (int i = before + 1; i < screenAreas.Count; i++)
                     area = Rect.MinMaxRect(Mathf.Min(area.xMin, screenAreas[i].xMin), Mathf.Min(area.yMin, screenAreas[i].yMin),
                         Mathf.Max(area.xMax, screenAreas[i].xMax), Mathf.Max(area.yMax, screenAreas[i].yMax));
                 // Only measured: the drawn areas come from RefreshAreas.
                 screenAreas.RemoveRange(before, screenAreas.Count - before); roundAreas.RemoveRange(rounds, roundAreas.Count - rounds);
-                chosen = option.Trim();
+                chosen = option;
                 return true;
             }
             return false;
@@ -544,6 +601,10 @@ namespace CodingGame.Defense
         public bool HasRuntimeTarget(string key) => !string.IsNullOrWhiteSpace(key) &&
             (TutorialKeys.IsRuntime(key) || byKey.TryGetValue(key, out var binding) && binding.allowRuntimeTarget);
 
-        bool ContainsKey(string key) => Array.Exists(currentStep.targetKeys, k => k == key || k == "*");
+        bool ContainsKey(string key)
+        {
+            foreach (var k in currentStep.targetKeys) if (k == key || k == "*") return true;
+            return false;
+        }
     }
 }

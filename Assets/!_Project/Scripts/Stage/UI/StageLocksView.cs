@@ -40,9 +40,12 @@ namespace CodingGame.StageMap
         public void Show(int stage, bool shown, Vector2 at, float release, float rejection, bool opening, bool spotlight)
         {
             Ready();
-            int i = Array.FindIndex(badges, b => b.stage == stage && b.root); if (i < 0) return;
+            int i = 0; // no lambda: this runs per island per frame
+            while (i < badges.Length && !(badges[i].stage == stage && badges[i].root)) i++;
+            if (i == badges.Length) return;
             var badge = badges[i];
             badge.root.gameObject.SetActive(shown);
+            if (!shown) return; // everything below is rewritten when it shows again
             float now = GameClock.Now;
             badge.root.anchoredPosition = at + new Vector2(Mathf.Sin(now * 65) * rejection * shakePixels, release * risePixels);
             badge.root.localScale = scale[i] * ((spotlight ? spotlightScale : 1) * (1 + Mathf.Sin(release * Mathf.PI) * .16f));
