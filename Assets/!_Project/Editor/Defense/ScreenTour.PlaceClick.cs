@@ -23,15 +23,17 @@ namespace CodingGame.Defense.Editor
         static IEnumerator PlaceClick()
         {
             bool async = ShaderUtil.allowAsyncCompilation; ShaderUtil.allowAsyncCompilation = false;
-            var settings = InputSystem.settings;
-            var open = Object.Instantiate(settings); open.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            InputSystem.settings = open;
             DefenseSelectionCamera.InputLocked = false; // the fake mouse is the input under test
             if (tourKeyboard == null) tourKeyboard = InputSystem.AddDevice<Keyboard>("TourKeyboard");
             tourKeyboard.MakeCurrent();
             InputSystem.QueueStateEvent(FakeMouse, new MouseState { position = new Vector2(960, 540) });
 
             yield return Ready(2, 1);
+            // Every device's input reaches the game view while the check runs (the Editor need not have focus), the one field
+            // flipped on the live settings and put back at the end. Swapping in a copy, as the older tours do, left
+            // InputSystem.settings a destroyed object after the run until the next domain reload.
+            var settings = InputSystem.settings; var behaviour = settings.editorInputBehaviorInPlayMode;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             var battle = DevTest.Battle; var sim = battle.Simulation; var road = sim.Setup.Routes[0];
             int melee = Enumerable.Range(0, Rules.RoleCount).First(i => battle.DefinitionRole(i) == RobotRole.Melee);
             var stats = battle.RobotDefinition(melee).stats;
@@ -107,7 +109,7 @@ namespace CodingGame.Defense.Editor
             var placed = sim.Robots.Count > count ? sim.Robots.Last() : null;
             Check("placing, click on a free spot", placed != null && Point.Distance(placed.Position, spot) < .2f && !Placing() && Rejected() == null,
                 $"robots {count} -> {sim.Robots.Count}, at {(placed != null ? $"{placed.Position.X:0.00},{placed.Position.Y:0.00}" : "-")}, placing {Placing()}, {pressed}, {Said()}");
-            if (placed == null) { FinishPlaceClick(async, settings, false); yield break; }
+            if (placed == null) { FinishPlaceClick(async, settings, behaviour, false); yield break; }
 
             // 4. Placing: a click on a robot's body (the ground behind it may be road) selects it, no toast.
             battle.ChooseRobot(melee); Quiet(); count = sim.Robots.Count;
@@ -142,15 +144,15 @@ namespace CodingGame.Defense.Editor
             Check("moving, click on a free spot", Moving() == 0 && Point.Distance(placed.Position, other) < .2f && Rejected() == null,
                 $"moving {Moving() != 0}, at {placed.Position.X:0.00},{placed.Position.Y:0.00} (wanted {other.X:0.00},{other.Y:0.00}), {pressed}, {Said()}");
 
-            FinishPlaceClick(async, settings, ok);
+            FinishPlaceClick(async, settings, behaviour, ok);
         }
-        static void FinishPlaceClick(bool async, InputSettings settings, bool ok)
+        static void FinishPlaceClick(bool async, InputSettings settings, InputSettings.EditorInputBehaviorInPlayMode behaviour, bool ok)
         {
             Debug.Log("[PlaceClick] " + (ok ? "all OK" : "FAILED"));
             if (!ok) failed = true;
             InputSystem.QueueStateEvent(FakeMouse, new MouseState { position = new Vector2(960, 1060) });
             ShaderUtil.allowAsyncCompilation = async;
-            if (settings) InputSystem.settings = settings;
+            settings.editorInputBehaviorInPlayMode = behaviour;
             DefenseSelectionCamera.InputLocked = false;
         }
     }
