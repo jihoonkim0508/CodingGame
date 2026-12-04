@@ -6,7 +6,9 @@ namespace CodingGame.Defense
 {
     // The code preview's camera: left drag pans, the wheel zooms. Frame (on opening) centres the robot, close enough that it, the
     // enemies near it and its attack read clearly (the user, 2026-12-03: "미리보기는 전체를 담을 필요는 없어. 로봇, 몬스터,
-    // 공격장면 이런게 정확하게 다 보이는 정도면 되는거야": the whole range ring need not fit); panning and zooming stop where the
+    // 공격장면 이런게 정확하게 다 보이는 정도면 되는거야": the whole range ring need not fit), at the zoom the user wheeled the
+    // warrior's preview out to (2026-12-04: "미리보기 디폴트 이정도 크기로 해줘", its range ring about 83% of the picture's width):
+    // camera size 4.8 for every robot, so robots read the same size as in that picture; panning and zooming stop where the
     // picture would show past the floor's edge.
     public sealed class DefensePreviewCameraControl : MonoBehaviour, IBeginDragHandler, IDragHandler, IScrollHandler
     {
@@ -14,7 +16,7 @@ namespace CodingGame.Defense
         [SerializeField] RectTransform viewport;
         [SerializeField, Tooltip("Share of the range shown each side of the robot when the preview opens")] float rangeShown = .4f;
         [SerializeField, Tooltip("Room added each side of that, in world units")] float ringMargin = 1;
-        [SerializeField, Tooltip("Closest the preview opens (camera size), for a short range")] float closestSize = 3;
+        [SerializeField, Tooltip("Size the preview opens at (camera size), unless a long range needs more")] float closestSize = 4.8f;
         [SerializeField, Tooltip("Smallest and largest camera size (half the picture's height)")] float minSize = 2, maxSize = 16;
         Vector3 homePosition;
         float homeSize, sceneSize;
@@ -33,8 +35,10 @@ namespace CodingGame.Defense
             Initialize(); previewCamera.transform.position = homePosition;
             previewCamera.orthographicSize = homeSize;
         }
-        // The robot (centre on the floor) in the middle, rangeShown of its range (radius) and ringMargin each side of it across
-        // the picture, from closestSize up to the scene's own view; ground: the floor's renderer bounds, which the picture keeps inside.
+        // The robot (centre on the floor) in the middle, at closestSize (4.8, the user's zoom of 2026-12-04, was 3): the warrior
+        // (range 3.6), the shooter (7) and the tank (2.6) all open there. Only a range past about 8.3 opens wider, with rangeShown
+        // of it (radius) and ringMargin each side of it across the picture, up to the scene's own view; ground: the floor's
+        // renderer bounds, which the picture keeps inside.
         public void Frame(Vector3 centre, float radius, Bounds ground)
         {
             Initialize();
