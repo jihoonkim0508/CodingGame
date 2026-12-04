@@ -22,6 +22,7 @@ namespace CodingGame.Defense.Editor
         static string last;
         static double since, next;
         static bool practiced, practicedFour, practicedFive, bossVisualSeen, gapPressed, controlsTried;
+        static bool expertRushObserved;
         static double tankFrom = -1, tankTo = -1, rushFrom = -1;
         static int coreAtThirdWave, killsAtThirdWave, leaksAtThirdWave, killsAtFifthWave;
         // The boss pause check: 1 paused, 2 aura sampled, then held and resumed (0 again).
@@ -99,6 +100,7 @@ namespace CodingGame.Defense.Editor
             File.WriteAllText(LogPath, "START beginner lessons 1-1 to 1-5 integration check\n");
             last = null; practiced = practicedFour = practicedFive = bossVisualSeen = false;
             coreAtThirdWave = -1; next = 0;
+            expertRushObserved = false;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", true);
             ReadLevel();
@@ -247,6 +249,7 @@ namespace CodingGame.Defense.Editor
             next = now + .4;
             var battle = DevTest.Battle; var sim = DevTest.Sim; var director = battle.Tutorial;
             if (!director.EditorSynced) return;
+            if (Expert && battle.Stage == 1 && sim.WaveIndex == 0 && director.Rushing) expertRushObserved = true;
             if (SessionState.GetBool(Record, false) && sim.Checkpoint != null) recorded[sim.Checkpoint.Stage + "-" + (sim.Checkpoint.Wave + 1)] = WaveSetup.From(sim.Checkpoint);
             if (sim.Phase == BattlePhase.Running && !director.DialogueView.IsVisible)
                 foreach (var robot in sim.Robots.ToArray())
@@ -265,13 +268,23 @@ namespace CodingGame.Defense.Editor
                 // A wave whose lesson does not claim its reward: the checker does.
                 if (sim.Phase == BattlePhase.Reward && !director.IsActive)
                 {
+                    if (Expert && battle.Stage == 1 && sim.WaveIndex == 0) Require(expertRushObserved, "The tank did not speed up in level-3 1-1");
                     Log($"CLEAR wave={battle.Stage}-{sim.WaveIndex + 1} core={sim.BaseHealth} kills={sim.Kills} leaks={sim.Leaks}" + Tanks(sim));
                     battle.ClaimRewards(); return;
                 }
                 // Free time (a wave without a lesson, or a lesson waiting for the wave's end): every robot in stock placed
                 // and coded, then the battle.
                 if (sim.Phase == BattlePhase.Ready && (!director.IsActive || director.EditorStep?.trigger == TutorialSignals.WaveCleared))
-                { FreeSetup(battle); StartWave(battle); return; }
+                {
+                    if (Expert)
+                    {
+                        var deck = UnityEngine.Object.FindFirstObjectByType<DeckView>();
+                        Require(deck, "The level-3 deployment UI is missing");
+                        var start = Field<Button>(deck, "start");
+                        Require(start && start.isActiveAndEnabled && start.IsInteractable(), "The level-3 start button is unavailable");
+                    }
+                    FreeSetup(battle); StartWave(battle); return;
+                }
             }
             if (!allFive && battle.Stage == 1 && sim.WaveIndex >= 3) { End("PASS waves 1-1, 1-2, 1-3 completed; reached 1-4 without changing it"); return; }
             if (allFive && sim.Phase == BattlePhase.Victory)
@@ -452,6 +465,7 @@ namespace CodingGame.Defense.Editor
             if (step.targetKeys.Contains(TutorialKeys.Play(0)))
             {
                 var teacher = TutorialWatcher.TeachingRobot(sim);
+                if (key == "1/E03b") Require(sim.CanInvoke(teacher.Id), "The first Play instruction paused the battle while the robot was still running or cooling down");
                 Require(battle.TutorialAllows(TutorialKeys.Play(0)) && director.EditorBridge.TryGetArea(TutorialKeys.Play(0), out _),
                     "The robot's Play button is not offered at " + key);
                 // The button itself, as the player presses it (its slot once called no robot, 2026-12-01); the teacher's is shown first.

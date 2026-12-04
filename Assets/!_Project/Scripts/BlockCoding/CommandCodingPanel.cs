@@ -92,6 +92,7 @@ namespace CodingGame.BlockCoding
         // DefGap and DefInset: the card's room between its header band and the code, and left and right of the code; small, so
         // the code starts at the card's top-left (2026-12-02).
         public const float DefHeader = 52, DefEmptyMouth = 52, DefGap = 8, DefInset = 8;
+        internal const float DefMinBodyWidth = 160;
         // The def block's top-left in the program's units: its side margin and header round the start anchor.
         public static Vector2 DefOrigin => CommandDropZone.FirstPosition + new Vector2(-DefInset, DefHeader + DefGap);
         public CommandWorkspace Workspace { get; private set; }
@@ -296,7 +297,7 @@ namespace CodingGame.BlockCoding
             var chain = program.StartChainSize();
             float mouth = Mathf.Max(DefEmptyMouth, chain.y);
             defMouth = Mathf.Abs(defMouth - mouth) < .5f ? mouth : Mathf.Lerp(defMouth, mouth, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 25));
-            float width = Mathf.Max(LayoutUtility.GetPreferredWidth(titleBar) + 28, 2 * DefInset + Mathf.Max(160, chain.x));
+            float width = Mathf.Max(LayoutUtility.GetPreferredWidth(titleBar) + 28, 2 * DefInset + Mathf.Max(DefMinBodyWidth, chain.x));
             var size = new Vector2(width, DefHeader + DefGap + defMouth + CommandBlockShape.ControlFooterHeight);
             if (defBlock.rectTransform.sizeDelta == size) return;
             CommandBlockView.Place(defBlock.rectTransform, DefOrigin.x, -DefOrigin.y, size.x, size.y);
