@@ -22,7 +22,10 @@ namespace CodingGame.Defense
             var boss = Simulation.Enemies.FirstOrDefault(e => e.Boss && e.Active && enemyViews.ContainsKey(e.Id));
             var aura = boss != null ? enemyViews[boss.Id].GetComponent<DefenseBossAura>() : null;
             if (!aura) return;
-            BeginBossEntrance(aura, DefenseViews.World(boss.Position));
+            // The way its road goes on from where it stands, as when it came (the shot looks from that side, 2026-12-04).
+            var feet = DefenseViews.World(boss.Position); var road = Simulation.Setup.Routes[boss.RouteIndex].Points;
+            var ahead = DefenseViews.World(road[Math.Min(boss.NextPoint, road.Length - 1)]) - feet; ahead.y = 0;
+            BeginBossEntrance(aura, feet, ahead);
             aura.Replay();
             BossWarning.Play();
         }

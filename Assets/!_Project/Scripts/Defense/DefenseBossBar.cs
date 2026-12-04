@@ -13,13 +13,15 @@ namespace CodingGame.Defense
     // root, its parts wired below, its shapes PNGs in UI/Modules/BossBar. EditorBuild made it once; at run time only the fill,
     // the words and the motion change.
     // A boss's plate, not a stretched pill (2026-12-03, '보스 체력 UI 인데 UI가 그냥 늘어난 느낌이 강해. 또한 체력 깎일때의 모션을
-    // 더 증가 시키는 게 좋을 거 같아'): the goal bar's look (a dark navy plate, cut corners with bracket marks off them, a soft glow)
-    // in coral; the boss's portrait in a frame of its own on the left; BOSS, its name, its health in numbers; a bar of
-    // ten cells with depth (a shaded fill with a shine and a darker under edge, an inner shadow). It drops in once the fight is
-    // moving and its fill sweeps up. A hit, by its size: the plate recoils (and shakes on a big one), the fill's end flashes
-    // white, the chunk it took stays yellow a moment and drains, the portrait punches, the numbers pop and the damage drops off
-    // the bar's end. Under 30% it pulses red. Its fall stamps 격파! and the plate folds away. Its shapes are white,
-    // coloured by Image.color. On GameClock: still behind the Esc menu, and 2x-5x leaves its pace alone.
+    // 더 증가 시키는 게 좋을 거 같아'), in 남색 HUD (시안1, the user's pick of six designs, 2026-12-04, '시안 1이랑 사진으로 준 UI
+    // 배치 확인해서 수정해줘'): the HUD's own navy panel, rounded, a thin pale-blue rim, no glow until low; a round portrait in a
+    // coral ring inside it; a small coral BOSS chip, the name after it, its health in numbers on the right; a rounded bar
+    // with depth (a shaded fill with a shine, an inner shadow) and three quarter marks. 640x76, its top 168. It drops in once
+    // the fight is moving and its fill sweeps up. A hit, by its size: the plate recoils (and shakes on a big one), the fill's
+    // end flashes white, the chunk it took stays yellow a moment and drains, the portrait punches, the numbers pop and the
+    // damage drops off the bar's end. Under 30% it pulses red (the rims red, a red glow round it). Its fall stamps 격파! and the
+    // plate folds away. Its shapes are white, coloured by Image.color. On GameClock: still behind the Esc menu, and 2x-5x
+    // leaves its pace alone.
     // Looks to choose from (2026-12-04, '보스 피 깎이는 거 시안 여러 개 영상 찍어서 보여줘'): the plate, its size, place and parts stay;
     // only how a hit reads changes. ScreenTour.BossHpLooks films each on the same hits.
     //   Current: all of the above, as 12-03.
@@ -48,14 +50,15 @@ namespace CodingGame.Defense
         public static bool Showing => current && current.isActiveAndEnabled && current.Covers();
         static DefenseBossBar current;
 
-        // Layout in the canvas's units (1920x1080): the portrait's frame is the full height, the plate behind it shorter.
-        const float Width = 680, Height = 80, Top = 168; // Top: down from the screen's top, 8 (its gap) under the goal bar (64 at -128)
-        const float PlateHeight = 60, PlateLeft = 44, Inside = 48, Right = 16, RowTop = 6, Row = 24, BarBottom = 7, BarHeight = 20;
-        const float TagWidth = 58, NameMax = 300;
-        const float Cut = 12, Corner = 14, GlowSpread = 16, BracketPad = 8; // Cut: off each corner, as the goal panel's
-        static readonly Color BodyColor = new Color(.07f, .085f, .14f, .96f), TrackColor = new Color(.03f, .035f, .06f, 1),
-            TickColor = new Color(.03f, .035f, .06f, .75f), FillColor = UITheme.Hex(0xFF4D5E), LowFillColor = UITheme.Hex(0xFF1530),
-            LowRimColor = UITheme.Hex(0xFF3347), GlowColor = new Color(1, .42f, .42f, .4f), LowGlowColor = new Color(1, .1f, .18f, .95f),
+        // Layout in the canvas's units (1920x1080), from the plate's top left (x right, y down): the plate, the portrait in
+        // it, BOSS and the name, the count, the bar under them.
+        const float Width = 640, Height = 76, Top = 168; // Top: down from the screen's top, 8 (its gap) under the goal bar (64 at -128)
+        const float BarX = 82, BarY = 44, BarWidth = Width - BarX - 14, BarHeight = 18, IconBox = 58;
+        const float GlowSpread = 16;
+        static readonly Color RimColor = UITheme.Hex(0x6E9CC4), BodyColor = UITheme.Hex(0x132638), PortraitColor = UITheme.Hex(0x0B1726),
+            TrackColor = UITheme.Hex(0x08121E), TickColor = new Color(.03f, .07f, .12f, .85f),
+            FillColor = UITheme.Hex(0xFF5A6A), LowFillColor = UITheme.Hex(0xFF1530),
+            LowRimColor = UITheme.Hex(0xFF3347), GlowColor = new Color(1, .1f, .18f, 0), LowGlowColor = new Color(1, .1f, .18f, .95f),
             BackdropColor = UITheme.Hex(0x8A2640), LowTextColor = UITheme.Hex(0xFF8C8C),
             HurtColor = new Color(1, .45f, .45f), DeadColor = new Color(.4f, .4f, .45f);
 
@@ -102,9 +105,8 @@ namespace CodingGame.Defense
         const float TrailHold = .8f, TrailMaxHold = 2, TrailDrain = .08f, TrailSpeedUp = 1.6f;
         const float FlyPop = .1f, FlyHang = .22f, FlyTime = .42f, FlyMerge = .12f, FlySize = 24;
         static readonly Color CalmChipColor = new Color(1, .78f, .78f, .55f), CalmDropColor = new Color(1, .86f, .86f);
-        // The bar and the health number in the plate's own space (the holder's, from its middle).
-        const float BarLeft = -Width / 2 + PlateLeft + Inside, BarRight = Width / 2 - Right, BarMiddle = -PlateHeight / 2 + BarBottom + BarHeight / 2,
-            RowMiddle = PlateHeight / 2 - RowTop - Row / 2;
+        // The bar in the plate's own space (the holder's, from its middle): NumberFlight's numbers start under it.
+        const float BarLeft = BarX - Width / 2, BarRight = BarX + BarWidth - Width / 2, BarMiddle = Height / 2 - (BarY + BarHeight / 2);
 
         enum Phase { Hidden, Waiting, Up, Falling, Leaving }
         [SerializeField] DefenseBattle battle;
@@ -113,7 +115,7 @@ namespace CodingGame.Defense
         // the whole HUD's) and in it root, the plate itself, switched on and off.
         [SerializeField] RectTransform holder, root, track, shine, portrait;
         [SerializeField] CanvasGroup group;
-        [SerializeField] Image glow, brackets, rim, flash, fillImage, chipImage, sliceImage, edgeImage, portraitGlow, portraitRim;
+        [SerializeField] Image glow, rim, flash, fillImage, chipImage, sliceImage, edgeImage, portraitRim;
         [SerializeField] RawImage icon;
         [SerializeField] TextMeshProUGUI hpText, dropText, stampText;
         // CellBreak's pieces and the cells' flashes, NumberFlight's numbers: hidden until a look uses them.
@@ -162,95 +164,84 @@ namespace CodingGame.Defense
 
 #if UNITY_EDITOR
         // The plate's parts made under this component's object (the module's root, stretched over the canvas) and wired: for
-        // UIModules.BuildBossBar, once. shapes: EditorShapes' sprites in its order; font and its Label and Banner looks.
-        public void EditorBuild(Sprite[] shapes, TMP_FontAsset font, Material label, Material banner)
+        // UIModules.BuildBossBar. shapes: EditorShapes' sprites in its order; display (Jalnan) and its Label and Banner looks,
+        // bold (Pretendard) for the BOSS chip.
+        public void EditorBuild(Sprite[] shapes, TMP_FontAsset display, TMP_FontAsset bold, Material label, Material banner)
         {
-            (plateSprite, glowSprite, bracketSprite, shadeSprite, glossSprite, softSprite) = (shapes[0], shapes[1], shapes[2], shapes[3], shapes[4], shapes[5]);
-            bakeFont = font; bakeLabel = label; bakeBanner = banner;
+            (shadeSprite, glossSprite, softSprite, rimSprite, bodySprite, trackSprite, chipSprite, glowSprite, discSprite) =
+                (shapes[0], shapes[1], shapes[2], shapes[3], shapes[4], shapes[5], shapes[6], shapes[7], shapes[8]);
+            bakeFont = display; bakeBold = bold; bakeLabel = label; bakeBanner = banner;
             holder = Node("Boss bar", transform);
             holder.anchorMin = holder.anchorMax = holder.pivot = new Vector2(.5f, 1); holder.anchoredPosition = new Vector2(0, -Top); holder.sizeDelta = new Vector2(Width, Height);
             holder.gameObject.AddComponent<Canvas>();
             Build();
         }
-        static TMP_FontAsset bakeFont;
+        static TMP_FontAsset bakeFont, bakeBold;
         static Material bakeLabel, bakeBanner;
         void Build()
         {
             root = Node("Bar", holder); Stretch(root, 0);
             group = root.gameObject.AddComponent<CanvasGroup>(); group.interactable = group.blocksRaycasts = false;
 
-            // The plate: its glow, the bracket marks off its corners, the coral rim, the navy body.
-            var plate = Node("Plate", root);
-            plate.anchorMin = new Vector2(0, .5f); plate.anchorMax = new Vector2(1, .5f);
-            plate.offsetMin = new Vector2(PlateLeft, -PlateHeight / 2); plate.offsetMax = new Vector2(0, PlateHeight / 2);
+            // The plate: a red glow round it only when low, the pale-blue rim, the navy body.
+            var plate = Box("Plate", root, 0, 0, Width, Height);
             glow = Picture("Glow", plate, GlowSprite, GlowColor, -GlowSpread);
-            brackets = Picture("Brackets", plate, BracketSprite, UITheme.Coral, -BracketPad);
-            rim = Picture("Rim", plate, PlateSprite, UITheme.Coral, 0);
-            Picture("Body", plate, PlateSprite, BodyColor, 2.5f);
+            rim = Picture("Rim", plate, RimSprite, RimColor, 0);
+            Picture("Body", plate, BodySprite, BodyColor, 2);
 
-            // The bar: the dark track; in it the yellow chunk under the shaded fill and its shine, the white of the chunk just
-            // taken, and the entrance's shine (the track's mask keeps it in).
-            track = Picture("Track", plate, null, TrackColor, 0).rectTransform; PlaceBar(track);
-            track.gameObject.AddComponent<RectMask2D>();
-            chipImage = Picture("Chip", track, null, UITheme.Sunny, 0); chipBar = chipImage.rectTransform;
-            fillImage = Picture("Fill", track, ShadeSprite, FillColor, 0); fillBar = fillImage.rectTransform;
-            var gloss = Picture("Shine", fillBar, GlossSprite, new Color(1, 1, 1, .42f), 0).rectTransform;
-            gloss.anchorMin = new Vector2(0, .48f); gloss.offsetMax = new Vector2(0, -2);
-            sliceImage = Picture("Hit", track, null, Color.white, 0); sliceBar = sliceImage.rectTransform;
+            // BOSS in a small coral chip, the name after it (as the entrance's warning calls it, DefenseBossWarning), the count
+            // on the right.
+            var chip = Piece("BOSS", root, ChipSprite, UITheme.Coral, 82, 11, 50, 20);
+            var chipText = Words("Text", chip.transform, bakeBold, null, 13, Color.white, TextAlignmentOptions.Center);
+            Stretch(chipText.rectTransform, 0); chipText.characterSpacing = 3; chipText.text = "BOSS";
+            Line("Name", root, bakeFont, null, 22, Color.white, TextAlignmentOptions.MidlineLeft, "거대한 오류 코드", 140, 7, 320, 28, 0);
+            hpText = Line("Health", root, bakeFont, null, 22, Color.white, TextAlignmentOptions.MidlineRight, "", Width - 14 - 200, 7, 200, 28, 1);
+
+            // The bar: the rounded track (its mask keeps in what is in it); in it the yellow chunk under the shaded fill and
+            // its shine, the white of the chunk just taken, the entrance's sweep and a shadow along its top.
+            track = Piece("Track", root, TrackSprite, TrackColor, BarX, BarY, BarWidth, BarHeight).rectTransform;
+            track.gameObject.AddComponent<Mask>();
+            chipImage = Picture("Chip", track, null, UITheme.Sunny, 0);
+            fillImage = Picture("Fill", track, ShadeSprite, FillColor, 0);
+            var gloss = Picture("Shine", fillImage.rectTransform, GlossSprite, new Color(1, 1, 1, .4f), 0).rectTransform;
+            gloss.anchorMin = new Vector2(0, .5f); gloss.offsetMax = new Vector2(0, -2);
+            sliceImage = Picture("Hit", track, null, Color.white, 0);
             shine = Picture("Sweep", track, SoftSprite, new Color(1, 1, 1, .6f), 0).rectTransform;
             shine.anchorMin = shine.anchorMax = new Vector2(0, .5f); shine.sizeDelta = new Vector2(36, BarHeight * 3);
             shine.localRotation = Quaternion.Euler(0, 0, -20);
-
-            // Over the bar, unmasked: the track's inner shadow, the ten cells' ticks, the flash on the fill's end, the damage.
-            var over = Node("Over", plate); PlaceBar(over);
-            var shadow = Picture("Inner shadow", over, null, new Color(0, 0, 0, .4f), 0).rectTransform;
+            var shadow = Picture("Inner shadow", track, null, new Color(0, 0, 0, .35f), 0).rectTransform;
             shadow.anchorMin = new Vector2(0, 1); shadow.offsetMin = new Vector2(0, -3);
-            for (int i = 1; i < 10; i++)
-            {
-                var tick = Picture("Tick", over, null, TickColor, 0).rectTransform;
-                tick.anchorMin = new Vector2(i / 10f, 0); tick.anchorMax = new Vector2(i / 10f, 1); tick.offsetMin = new Vector2(-1, 0); tick.offsetMax = new Vector2(1, 0);
-            }
-            edgeImage = Picture("Edge", over, SoftSprite, Color.white, 0); edge = edgeImage.rectTransform;
-            edge.anchorMax = new Vector2(0, 1); edge.sizeDelta = new Vector2(0, 16); edge.gameObject.SetActive(false); // its x and width follow the fill
-            dropText = Words("Damage", over, bakeFont, bakeLabel, DropSize, UITheme.Sunny, TextAlignmentOptions.Top);
-            dropRect = dropText.rectTransform; dropRect.pivot = new Vector2(.5f, 1); dropRect.sizeDelta = new Vector2(160, 44);
 
-            // The row over the bar: BOSS and the name on the left, the health on the right.
-            var row = Node("Row", plate);
-            row.anchorMin = new Vector2(0, 1); row.anchorMax = Vector2.one; row.pivot = new Vector2(0, 1);
-            row.offsetMin = new Vector2(Inside, -RowTop - Row); row.offsetMax = new Vector2(-Right, -RowTop);
-            var tag = Picture("BOSS", row, PlateSprite, UITheme.Coral, 0, 2).rectTransform;
-            tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(0, .5f); tag.sizeDelta = new Vector2(TagWidth, 22); tag.anchoredPosition = Vector2.zero;
-            var tagText = Words("Text", tag, bakeFont, bakeLabel, 16, Color.white, TextAlignmentOptions.Center);
-            Stretch(tagText.rectTransform, 0); tagText.characterSpacing = 4; tagText.text = "BOSS";
-            // The name as the entrance's warning calls it (DefenseBossWarning), at a fixed place after BOSS. Left to overflow its
-            // box: Jalnan's line at 24 is taller than the row, and Ellipsis then drops a first line that does not fit whole, so
-            // the name drew nothing at all (1-5, 2026-12-03). The enemy's kind beside it (일반병) read oddly for a boss and went.
-            var nameText = Words("Name", row, bakeFont, bakeLabel, 24, Color.white, TextAlignmentOptions.MidlineLeft);
-            LeftOfRow(nameText.rectTransform, TagWidth + 10, NameMax);
-            nameText.text = "거대한 오류 코드";
-            hpText = Words("Health", row, bakeFont, bakeLabel, 24, Color.white, TextAlignmentOptions.MidlineRight);
-            hpRect = hpText.rectTransform; hpRect.anchorMin = new Vector2(1, 0); hpRect.anchorMax = Vector2.one; hpRect.pivot = new Vector2(1, .5f);
-            hpRect.sizeDelta = new Vector2(180, 0); hpRect.anchoredPosition = Vector2.zero;
+            // Over the bar, unmasked: the quarter marks, the flash on the fill's end, the damage.
+            var over = Box("Over", root, BarX, BarY, BarWidth, BarHeight);
+            for (int i = 1; i < 4; i++)
+            {
+                var tick = Picture("Mark", over, null, TickColor, 0).rectTransform;
+                tick.anchorMin = new Vector2(i / 4f, 0); tick.anchorMax = new Vector2(i / 4f, 1); tick.offsetMin = new Vector2(-1, 0); tick.offsetMax = new Vector2(1, 0);
+            }
+            edgeImage = Picture("Edge", over, SoftSprite, Color.white, 0);
+            var edgeRect = edgeImage.rectTransform;
+            edgeRect.anchorMax = new Vector2(0, 1); edgeRect.sizeDelta = new Vector2(0, 14); edgeRect.gameObject.SetActive(false); // its x and width follow the fill
+            dropText = Words("Damage", over, bakeFont, bakeLabel, DropSize, UITheme.Sunny, TextAlignmentOptions.Top);
+            dropText.rectTransform.pivot = new Vector2(.5f, 1); dropText.rectTransform.sizeDelta = new Vector2(160, 44);
 
             // The white the whole plate flashes, and its fall's 격파!.
-            flash = Picture("Flash", plate, PlateSprite, Color.clear, 0);
-            stampText = Words("Defeated", plate, bakeFont, bakeBanner, 40, UITheme.Sunny, TextAlignmentOptions.Center);
-            stampRect = stampText.rectTransform; stampRect.sizeDelta = new Vector2(320, 64); stampRect.localRotation = Quaternion.Euler(0, 0, -6);
+            flash = Piece("Flash", root, RimSprite, Color.clear, 0, 0, Width, Height);
+            stampText = Words("Defeated", root, bakeFont, bakeBanner, 40, UITheme.Sunny, TextAlignmentOptions.Center);
+            At(stampText.rectTransform, Width / 2 - 160, Height / 2 - 32, 320, 64).localRotation = Quaternion.Euler(0, 0, -6);
             stampText.text = "격파!";
 
-            // The portrait over the plate's left end: its own rim and glow, a red light behind the boss's icon.
-            portrait = Node("Portrait", root);
-            portrait.anchorMin = portrait.anchorMax = new Vector2(0, .5f); portrait.sizeDelta = new Vector2(Height, Height); portrait.anchoredPosition = new Vector2(Height / 2, 0);
-            portraitGlow = Picture("Glow", portrait, GlowSprite, GlowColor, -GlowSpread);
-            portraitRim = Picture("Rim", portrait, PlateSprite, UITheme.Coral, 0);
-            Picture("Back", portrait, PlateSprite, BodyColor, 3);
-            Picture("Light", portrait, SoftSprite, BackdropColor, 3);
+            // The portrait: a coral ring, the boss in a navy disc (its mask keeps the icon round), a red light behind it.
+            portrait = Box("Portrait", root, 10, 8, 60, 60);
+            portraitRim = Picture("Ring", portrait, DiscSprite, UITheme.Coral, 0);
+            var back = Picture("Back", portrait, DiscSprite, PortraitColor, 3);
+            back.gameObject.AddComponent<Mask>();
+            Picture("Light", back.transform, SoftSprite, BackdropColor, 0);
             icon = new GameObject("Icon", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
-            icon.rectTransform.SetParent(portrait, false); icon.raycastTarget = false;
+            icon.rectTransform.SetParent(back.transform, false); icon.raycastTarget = false;
             stampText.gameObject.SetActive(false); dropText.gameObject.SetActive(false);
 
-            // CellBreak's pieces in the bar's unmasked layer (they fall out of it) and, over each cell in the track (its mask
+            // CellBreak's pieces in the bar's unmasked layer (they fall out of it) and, over each tenth of the track (its mask
             // keeps them in), its flash, white while a cell just emptied; NumberFlight's numbers over the plate.
             shardImages = new Image[ShardCount];
             for (int i = 0; i < shardImages.Length; i++)
@@ -273,15 +264,27 @@ namespace CodingGame.Defense
                 text.gameObject.SetActive(false);
             }
         }
-        static void PlaceBar(RectTransform r)
+        // Placed from its parent's top left (x right, y down), its pivot's x where asked (the middle by default).
+        static RectTransform At(RectTransform r, float x, float y, float w, float h, float pivotX = .5f)
         {
-            r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(1, 0);
-            r.offsetMin = new Vector2(Inside, BarBottom); r.offsetMax = new Vector2(-Right, BarBottom + BarHeight);
+            r.anchorMin = r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(pivotX, .5f);
+            r.sizeDelta = new Vector2(w, h); r.anchoredPosition = new Vector2(x + w * pivotX, -(y + h / 2));
+            return r;
         }
-        static void LeftOfRow(RectTransform r, float x, float width)
+        static RectTransform Box(string name, Transform parent, float x, float y, float w, float h) => At(Node(name, parent), x, y, w, h);
+        static Image Piece(string name, Transform parent, Sprite sprite, Color color, float x, float y, float w, float h)
         {
-            r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0, .5f);
-            r.sizeDelta = new Vector2(width, 0); r.anchoredPosition = new Vector2(x, 0);
+            var image = Picture(name, parent, sprite, color, 0);
+            At(image.rectTransform, x, y, w, h);
+            return image;
+        }
+        static TextMeshProUGUI Line(string name, Transform parent, TMP_FontAsset font, Material look, float size, Color color, TextAlignmentOptions alignment,
+            string words, float x, float y, float w, float h, float pivotX = .5f)
+        {
+            var text = Words(name, parent, font, look, size, color, alignment);
+            At(text.rectTransform, x, y, w, h, pivotX);
+            text.text = words;
+            return text;
         }
 #endif
 
@@ -328,7 +331,7 @@ namespace CodingGame.Defense
             lastHealth = Mathf.Clamp(e.Health, 0, maxHealth); ratio = chip = sliceFrom = lastHealth / maxHealth;
             sliceLeft = edgeLeft = blink = pop = low = trauma = recoil = recoilVelocity = punch = punchVelocity = 0;
             dropBorn = dropLast = -100; shownHp = -1;
-            hpTail = "<size=70%><color=#AEB8CC> / " + Mathf.CeilToInt(maxHealth - .001f) + "</color></size>";
+            hpTail = "<size=70%><color=#9FB3C8> / " + Mathf.CeilToInt(maxHealth - .001f) + "</color></size>";
             var definition = battle.EnemyAt(e.DefinitionIndex);
             ShowIcon(definition ? definition.IconFor(true) : null);
             stampText.gameObject.SetActive(false); dropText.gameObject.SetActive(false);
@@ -341,7 +344,7 @@ namespace CodingGame.Defense
             icon.texture = picture; icon.enabled = picture;
             if (!picture) return;
             icon.uvRect = picture.name == "EnemyTemp" ? new Rect(.32f, .25f, .36f, .52f) : picture.name == "EnemyPortrait" ? new Rect(.18f, .12f, .64f, .76f) : new Rect(.08f, .16f, .84f, .84f);
-            float aspect = picture.width * icon.uvRect.width / (picture.height * icon.uvRect.height), box = Height - 12;
+            float aspect = picture.width * icon.uvRect.width / (picture.height * icon.uvRect.height), box = IconBox;
             icon.rectTransform.sizeDelta = aspect >= 1 ? new Vector2(box, box / aspect) : new Vector2(box * aspect, box);
         }
         void Enter()
@@ -604,17 +607,16 @@ namespace CodingGame.Defense
             }
             if (!any) flying = 0;
         }
-        // The middle of the health number (the count, not its " / max"), from its laid-out characters: its right edge is the
-        // row's (BarRight). Not GetPreferredValues(string), which leaves that string in the text it measures with.
+        // The middle of the health number (the count, not its " / max"), from its laid-out characters, through its own
+        // transform into the plate's space. Not GetPreferredValues(string), which leaves that string in the text it measures with.
         Vector2 HealthPoint()
         {
             hpText.ForceMeshUpdate();
             var info = hpText.textInfo;
             int digits = Mathf.Max(0, shownHp).ToString().Length;
-            float x = -64;
-            if (info != null && info.characterCount >= digits)
-                x = (info.characterInfo[0].bottomLeft.x + info.characterInfo[digits - 1].topRight.x) / 2 * hpRect.localScale.x;
-            return new Vector2(BarRight + x, RowMiddle);
+            Vector3 middle = info != null && info.characterCount >= digits
+                ? (info.characterInfo[0].bottomLeft + info.characterInfo[digits - 1].topRight) / 2 : (Vector3)hpRect.rect.center;
+            return root.InverseTransformPoint(hpRect.TransformPoint(middle));
         }
 
         void Animate(float dt)
@@ -679,10 +681,10 @@ namespace CodingGame.Defense
             if (shine.gameObject.activeSelf != shining) shine.gameObject.SetActive(shining);
             if (shining) shine.anchorMin = shine.anchorMax = new Vector2(Mathf.Lerp(-.08f, 1.08f, pass), .5f);
 
-            // Colours: the low pulse, the hit's white.
-            var rimColor = Color.Lerp(UITheme.Coral, LowRimColor, beat);
-            rim.color = brackets.color = portraitRim.color = rimColor;
-            glow.color = portraitGlow.color = Color.Lerp(GlowColor, LowGlowColor, beat);
+            // Colours: the low pulse (the rim and the portrait's ring to red, the red glow up), the hit's white.
+            rim.color = Color.Lerp(RimColor, LowRimColor, beat);
+            portraitRim.color = Color.Lerp(UITheme.Coral, LowRimColor, beat);
+            glow.color = Color.Lerp(GlowColor, LowGlowColor, beat);
             fillImage.color = Color.Lerp(Color.Lerp(FillColor, LowFillColor, beat), Color.white, edgeLeft * (calm ? .1f : .3f));
             flash.color = new Color(1, 1, 1, blink);
             if (look != BossHpLook.Current) chipImage.color = ChunkColor(now);
@@ -800,32 +802,20 @@ namespace CodingGame.Defense
 
         // The shapes, white (Image.color colours them), Texels a canvas unit so they stay sharp at 2560x1440: made once as
         // textures, saved by UIModules.BuildBossBar as sprites (pixels a unit, the sliced border in pixels, FullRect) in EditorShapes'
-        // order: plate, glow, brackets, shade, gloss, soft.
+        // order: shade, gloss, soft, rim, body, track, chip, glow, disc.
         const int Texels = 2;
-        static Sprite plateSprite, glowSprite, bracketSprite, shadeSprite, glossSprite, softSprite;
-        static Sprite PlateSprite => plateSprite;
-        static Sprite GlowSprite => glowSprite;
-        static Sprite BracketSprite => bracketSprite;
+        static Sprite shadeSprite, glossSprite, softSprite, rimSprite, bodySprite, trackSprite, chipSprite, glowSprite, discSprite;
         static Sprite ShadeSprite => shadeSprite;
         static Sprite GlossSprite => glossSprite;
         static Sprite SoftSprite => softSprite;
+        static Sprite RimSprite => rimSprite;
+        static Sprite BodySprite => bodySprite;
+        static Sprite TrackSprite => trackSprite;
+        static Sprite ChipSprite => chipSprite;
+        static Sprite GlowSprite => glowSprite;
+        static Sprite DiscSprite => discSprite;
         public static (Texture2D texture, float pixelsPerUnit, float border)[] EditorShapes() => new[]
         {
-            // A square with Cut off each corner, sliced Corner in from each side.
-            Shape("Boss plate", 32, 0, Corner, (p, half) => .5f - Distance(p, half) * Texels),
-            // Its glow, GlowSpread round it (drawn that much bigger than what it glows round).
-            Shape("Boss plate glow", 64, GlowSpread, GlowSpread + Corner, (p, half) =>
-            {
-                float d = Distance(p, half);
-                return d <= 0 ? 1 : Mathf.Pow(Mathf.Clamp01(1 - d / GlowSpread), 2.2f);
-            }),
-            // A short stroke off each cut corner, as the goal panel's bracket marks (drawn BracketPad bigger than the plate).
-            Shape("Boss plate brackets", 48, BracketPad, BracketPad + Corner, (p, half) =>
-            {
-                float x = Mathf.Abs(p.x), y = Mathf.Abs(p.y);
-                float off = (x + y - (2 * half - Cut)) * .7071f, along = Mathf.Abs(x - y) * .7071f; // out from the cut's line, along it from its middle
-                return Mathf.Clamp01((1.1f - Mathf.Abs(off - 4.5f)) * Texels) * Mathf.Clamp01((Cut * .45f - along) * Texels);
-            }),
             // The fill's shading, bottom to top: a darker under edge, then lighter toward the top.
             Strip("Boss bar shade", v =>
             {
@@ -840,7 +830,20 @@ namespace CodingGame.Defense
                 float r = Mathf.Clamp01(p.magnitude / half);
                 return (1 - r) * (1 - r);
             }),
+            // Rounded rectangles, sliced: the plate's rim (and its flash), its body, the bar's track, the BOSS chip.
+            Round("Boss plate rim", 12), Round("Boss plate body", 10), Round("Boss bar track", 7.5f), Round("Boss chip", 6),
+            // The rim's glow, GlowSpread round it (drawn that much bigger than what it glows round).
+            Shape("Boss plate glow", (12 + 2 + GlowSpread) * 2, GlowSpread, GlowSpread + 12 + 1.5f, (p, half) =>
+            {
+                float d = RoundBox(p, half, 12);
+                return d <= 0 ? 1 : Mathf.Pow(Mathf.Clamp01(1 - d / GlowSpread), 2.2f);
+            }),
+            // A disc, not sliced: round at any size (the portrait's ring and its back).
+            Shape("Boss disc", 64, 0, 0, (p, half) => .5f + (half - p.magnitude) * Texels),
         };
+        // A rectangle with corners of `radius`, sliced: any size.
+        static (Texture2D, float, float) Round(string name, float radius) =>
+            Shape(name, radius * 2 + 4, 0, radius + 1.5f, (p, half) => .5f - RoundBox(p, half, radius) * Texels);
 
         // size: the square's side in canvas units; pad: room round the shape (half: the shape's half side); border: the slicing.
         static (Texture2D, float, float) Shape(string name, float size, float pad, float border, System.Func<Vector2, float, float> alpha)
@@ -868,12 +871,11 @@ namespace CodingGame.Defense
             texture.SetPixels(pixels); texture.Apply(false);
             return (texture, 100, 0);
         }
-        // Signed distance (canvas units, negative inside) from p to a square of half side `half` with Cut off each corner.
-        static float Distance(Vector2 p, float half)
+        // Signed distance (canvas units, negative inside) from p to a square of half side `half` with corners of `radius`.
+        static float RoundBox(Vector2 p, float half, float radius)
         {
-            float qx = Mathf.Abs(p.x) - half, qy = Mathf.Abs(p.y) - half;
-            float box = new Vector2(Mathf.Max(qx, 0), Mathf.Max(qy, 0)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0);
-            return Mathf.Max(box, (Mathf.Abs(p.x) + Mathf.Abs(p.y) - (2 * half - Cut)) * .7071f);
+            float qx = Mathf.Abs(p.x) - half + radius, qy = Mathf.Abs(p.y) - half + radius;
+            return new Vector2(Mathf.Max(qx, 0), Mathf.Max(qy, 0)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0) - radius;
         }
 #endif
     }

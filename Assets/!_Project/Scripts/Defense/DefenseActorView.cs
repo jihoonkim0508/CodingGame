@@ -563,6 +563,7 @@ namespace CodingGame.Defense
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
             if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); SlideHead(); }
             if (model && (downPose > 0 || slumped)) Droop();
+            if (selected) TwinkleSelected();
         }
         Vector3[] partScales;
         // Animation speed follows the battle clock: 0 while paused, 2-3 at 2x/3x.
@@ -600,30 +601,38 @@ namespace CodingGame.Defense
             if (body.sharedMaterial.HasProperty(SaturationId)) colors.SetFloat(SaturationId, Mathf.Lerp(materialSaturation, 0, drain));
             body.SetPropertyBlock(colors);
         }
-        // The robot whose menu is up shows a steady yellow outline, nothing else (2026-12-04, the user on a screenshot of the
-        // selected robot glowing white-yellow all over: "너무 반짝여 테두리만 노랗게 해서 알려줘"). It had beaten gold to HDR
-        // white with the body's edge light since 12-03 ("로봇 선택했을 때 로봇 지금 선택된거 확실하게 알아볼수있도록 로봇 근처
-        // 테두리 반짝 거리게 해"). DeckController turns it on and off with the menu. Only the ink outline (Character Surface's
-        // outline pass, 1.8 px) changes: yellow with every channel at most 1, under the battle's bloom threshold (1.2), and
-        // 4 px wide. Set once through the tint's property block, so no material is copied; Sync only adds the tint to that
-        // block, so the outline stays until ShowSelected(false). The edge light (_RimStrength) keeps the material's own value.
-        bool selected;
-        const float SelectedWidth = 4;
-        static readonly Color SelectedYellow = new Color(1, .84f, .12f);
+        // The robot whose menu is up shows its outline twinkling, pale gold to warm white, nothing else (2026-12-04, the user on
+        // a screenshot of the steady yellow outline: "외각선 부분만 반짝이게 해줘 너무 노래보여"). Earlier on 12-04 it was a steady
+        // yellow (1, .84, .12) outline 4 px wide (the user on the selected robot glowing white-yellow all over: "너무 반짝여
+        // 테두리만 노랗게 해서 알려줘"); since 12-03 it had beaten gold to HDR white with the body's edge light ("로봇 선택했을 때
+        // 로봇 지금 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"). DeckController turns it on and off with
+        // the menu. Only the ink outline (Character Surface's outline pass, 1.8 px) changes: pale gold, a glint to warm white
+        // every 1.2 s (a glint first, the moment it is clicked) and 3 px wide, 3.6 px at a glint. Every channel at most 1,
+        // under the battle's bloom threshold (1.2) as the robot's own white is. On unscaled time, so it twinkles the same
+        // while paused, at 2x-5x and behind the Esc menu. Written by LateUpdate only while selected, through the tint's
+        // property block, so no material is copied; Sync's tint and drain sit in the same block. The edge light (_RimStrength)
+        // keeps the material's own value.
+        bool selected; float selectedAt;
+        const float SelectedPeriod = 1.2f, SelectedWidth = 3, SelectedSwell = .6f;
+        static readonly Color SelectedGold = new Color(1, .93f, .65f), SelectedGlint = new Color(1, .99f, .92f);
         static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth"), OutlineColorId = Shader.PropertyToID("_OutlineColor");
         public void ShowSelected(bool on)
         {
             if (on == selected) return;
-            selected = on;
-            if (on)
-            {
-                colors.SetFloat(OutlineWidthId, SelectedWidth); colors.SetColor(OutlineColorId, SelectedYellow);
-                body.SetPropertyBlock(colors); return;
-            }
+            selected = on; selectedAt = Time.unscaledTime;
+            if (on) { TwinkleSelected(); return; }
             // Off at once: the block holds what Sync gives every other robot again (the tint and the knocked-down drain).
             colors.Clear();
             if (shownTint.r >= 0) colors.SetColor(BaseColorId, shownTint);
             if (body.sharedMaterial.HasProperty(SaturationId)) colors.SetFloat(SaturationId, Mathf.Lerp(materialSaturation, 0, Slump));
+            body.SetPropertyBlock(colors);
+        }
+        // A glint: a squared cosine, so the outline rests pale gold and brightens to warm white for about a third of each period.
+        void TwinkleSelected()
+        {
+            float wave = .5f + .5f * Mathf.Cos((Time.unscaledTime - selectedAt) * 2 * Mathf.PI / SelectedPeriod), glint = wave * wave;
+            colors.SetFloat(OutlineWidthId, SelectedWidth + SelectedSwell * glint);
+            colors.SetColor(OutlineColorId, Color.Lerp(SelectedGold, SelectedGlint, glint));
             body.SetPropertyBlock(colors);
         }
         // Called on every attack (slash, launch, ranged shot); strikeSeconds: a slash's time until its damage lands.

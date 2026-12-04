@@ -36,6 +36,12 @@ namespace CodingGame.Defense
         // How much bigger the roar swells it at its height (the camera's shot leaves it the room under the WARNING band).
         public const float RoarSwell = .2f;
         const float Grow = 1.65f, DropHeight = 7, SquashSeconds = .28f, TurnDegrees = 420; // a second
+        // Its violet light, at half its height (inside its waist) over where it stands (2026-12-04, '보스 보라색 이펙은 버그난 거
+        // 같아 확인하고 제대로 수정해줘'). It sat .13 over the floor between its feet: a point light falls off as 1/d², so the
+        // floor under it took about 60 times its intensity and burned white, and the inside of its feet with it. From half its
+        // height the floor round it gets a soft violet pool. Never lower than half its full height, so it does not sink to the
+        // floor while the boss is shrunk (before it drops in, growing in).
+        const float GlowShare = .5f;
         float enteredAt; bool landed, roared;
         Quaternion shownTurn, heading;
         Vector3 ground, shownAt;
@@ -77,11 +83,14 @@ namespace CodingGame.Defense
         // The entrance again from its first beat (the editor's replay, DefenseBattle.EditorReplayBossEntrance).
         public void Replay() { Entrance = true; enteredAt = GameClock.Now; landed = roared = false; }
         // The visuals under parent (the boss, or the prefab's root when the editor saves them).
+        // The motes' ring lies flat round its feet and grows with it (2026-12-04, '보스 보라색 이펙은 버그난 거 같아 확인하고
+        // 제대로 수정해줘'): a donut stands upright unless turned (its ring is in its own XY plane), so it was an arch through the
+        // legs, half under the floor; and it kept its own size (radius .63) whatever the boss's, inside the big boss's feet.
         public static void Build(Transform parent, out Light glow)
         {
             var aura = new GameObject("Boss violet aura");
             aura.transform.SetParent(parent, false);
-            aura.transform.localPosition = Vector3.up * .08f;
+            aura.transform.localPosition = Vector3.up * .2f;
             var particles = aura.AddComponent<ParticleSystem>();
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = particles.main;
@@ -92,6 +101,7 @@ namespace CodingGame.Defense
             main.startSize = new ParticleSystem.MinMaxCurve(.08f, .21f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(.72f, .26f, 1f, .75f), new Color(.16f, .9f, 1f, .5f));
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
             var emission = particles.emission;
             emission.rateOverTime = 32;
             emission.SetBursts(new[] { new ParticleSystem.Burst(.12f, 56) });
@@ -99,6 +109,7 @@ namespace CodingGame.Defense
             shape.shapeType = ParticleSystemShapeType.Donut;
             shape.radius = .63f;
             shape.donutRadius = .18f;
+            shape.rotation = new Vector3(-90, 0, 0);
             var color = particles.colorOverLifetime;
             color.enabled = true;
             var fade = new Gradient();
@@ -110,10 +121,14 @@ namespace CodingGame.Defense
             aura.GetComponent<ParticleSystemRenderer>().sharedMaterial = Resources.Load<Material>("Effects/BossAuraMotes");
             particles.Play();
 
-            glow = aura.AddComponent<Light>();
+            // Its light on its own object, placed at GlowShare of its height (LateUpdate), not on the motes' at the floor.
+            var light = new GameObject("Boss violet glow");
+            light.transform.SetParent(parent, false);
+            light.transform.localPosition = Vector3.up * 1.2f;
+            glow = light.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = new Color(.49f, .16f, 1f);
-            glow.range = 2.6f;
+            glow.range = 3.2f;
             glow.intensity = 1.8f;
             glow.shadows = LightShadows.None;
         }
@@ -164,6 +179,7 @@ namespace CodingGame.Defense
             if (transform.position != shownAt) ground = transform.position;
             float fall = Entrance && since >= DropAt && since < LandAt ? (since - DropAt) / DropSeconds : 1;
             transform.position = shownAt = ground + Vector3.up * (DropHeight * (1 - fall * fall));
+            if (glow) glow.transform.position = shownAt + Vector3.up * (Height * GlowShare * Mathf.Max(1, transform.localScale.y / fullScale.y));
             if (Quaternion.Angle(transform.rotation, shownTurn) > .01f) heading = transform.rotation;
             Quaternion want = heading;
             bool facing = Entrance && Viewer && since < EntranceSeconds;

@@ -112,13 +112,17 @@ namespace CodingGame.Defense
         }
         // The same props' renderers one by one, for the boss's shot to keep clear of (DefenseSelectionCamera.FocusBoss): the
         // gate a boss comes out of is pillars, a panel and a screen round it, where one box round them all would hold the boss.
-        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map)
+        // pieces (the low shot, 2026-12-04: '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘'): each renderer's
+        // mesh in its separate pieces (DefenseSelectionCamera.AddPieces): the gate's cream panels and red strips are one mesh
+        // each over both pillars, and the box round either filled the doorway stage 2's boss stands in.
+        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map, bool pieces = false)
         {
             var parts = new List<Bounds>();
             foreach (var group in PropGroups(map))
             {
                 foreach (var part in group.GetComponentsInChildren<Renderer>())
-                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled) parts.Add(part.bounds);
+                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled)
+                    { if (pieces) DefenseSelectionCamera.AddPieces(part, parts); else parts.Add(part.bounds); }
             }
             return parts;
         }
