@@ -128,9 +128,6 @@ namespace CodingGame.BlockCoding
         // e.left / e.right are Enemy values that may be None, so they also stand as a condition: `while n.left or n.right:`.
         public static bool Accepts(BlockSlotKind slot, BlockKind kind) => slot == OutputSlot(kind) ||
             slot == BlockSlotKind.Condition && (kind == BlockKind.Left || kind == BlockKind.Right);
-        // A value that is an Enemy, so a variable given it offers the enemy members after `name.`.
-        public static bool GivesEnemy(BlockKind kind) => kind == BlockKind.NearestEnemy || kind == BlockKind.Front || kind == BlockKind.Top ||
-            kind == BlockKind.Left || kind == BlockKind.Right || kind == BlockKind.WeakPoint;
         // What the editor offers after `name.`: an enemy's members, a robot's (hp, role), a list's (pop(0)); a list's item any.
         public enum Sort { None, Enemy, Robot, List, Any }
         // Each name's sort as the code assigns it, in order (a name given two sorts keeps the last); the board's names first.
