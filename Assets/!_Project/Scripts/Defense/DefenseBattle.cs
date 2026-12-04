@@ -1372,7 +1372,8 @@ namespace CodingGame.Defense
         // The camera frames the boss from about the player's own view, the map round it, clear of the props in front of it and
         // of the WARNING band (DefenseSelectionCamera.FocusBoss, ShotParts, ShotFloor) and comes back at CameraBackAt; the effects and a rumble build up at the spawn (DefenseBattleFx.BossBuildUp) until the boss drops
         // in; its landing slams (rings, dust, a thud, the lens kicked) and its roar rolls out (a ring, a red pulse, the layered
-        // roar, the lens kicked harder), on DefenseBossAura's beats.
+        // roar, the lens kicked harder), on DefenseBossAura's beats. Where the shot holds the boss (low under the band, or at the
+        // middle) and where the title goes are DefenseBossWarning.Look's (2026-12-04); the beats are the same for every look.
         void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
         {
             aura.Entrance = true; aura.Viewer = battleCamera.transform;

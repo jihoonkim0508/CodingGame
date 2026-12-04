@@ -5,6 +5,9 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
+    // Where the boss's entrance shot holds the boss and where its title goes (DefenseBossWarning.Look).
+    public enum BossEntranceLook { Current, TopBand, BottomBand, BigThenTop, SideTag }
+
     // The boss's entrance warning (12차 120), shown over the map while the camera holds on the boss. Five drafts to choose
     // from; Style picks the one the game plays. The played draft is the BossWarningUI module (UI/Modules/BossWarningUI.prefab,
     // under the scene's BossWarningCanvas, order 70, under the tutorial's 80): root is its Warning layer, shown and faded
@@ -28,6 +31,7 @@ namespace CodingGame.Defense
         // deck and under the raised band. The canvases scale from 1920 x 1080, width and height matched half and half.
         public static Vector2 BossZone(float width, float height)
         {
+            if (Centred) return LookZone(width, height);
             float scale = Mathf.Sqrt(width / 1920f * (height / 1080f));
             return new Vector2(DeckHeight * scale / height, .5f + (BandRaise - BandHeight / 2) * scale / height);
         }
@@ -38,9 +42,97 @@ namespace CodingGame.Defense
         // (2026-12-03, the team's capture: half the screen was the empty grid round the map).
         public static Vector4 Open(float width, float height)
         {
+            if (Centred) return LookOpen(width, height);
             float scale = Mathf.Sqrt(width / 1920f * (height / 1080f)) / height;
             return new Vector4(StripeHeight * scale, .5f + (BandRaise - BandHeight / 2) * scale, .5f + (BandRaise + BandHeight / 2) * scale, 1 - StripeHeight * scale);
         }
+
+        // ---- the entrance's looks (2026-12-04) ----
+        // The user's screenshot of the boss rising out of its portal low in the picture: '이 애니메이션이 나올때 너무 아래로 보여주는
+        // 게 큰 거 같아 가운데로 바뀌면 좋을 거 같은데 그럼 보스 출현이라는 글자랑 겹칠 거 같아서 보스 출현 다 다르게 영상 뽑아서 보여줘
+        // 그 중에서 선택할게'. It sat low because the shot framed it in the strip between the deck and the raised band (BossZone),
+        // its middle about 36% up the screen. Current is that shot and band as they were. The others hold the boss's middle at
+        // CentreHeight (a touch over the screen's middle: its portal adds weight under its feet), slid at most CentredSlide off
+        // the middle across, from its landing through its roar, and keep the title off it (draft 0's bands; the other drafts
+        // only get the shot):
+        //   TopBand: the band thinner (ThinBand) right under the top hazard stripe (which lies over the HUD's top bar).
+        //   BottomBand: the same thin band in the lower third, over the deck and under the boss's feet and portal.
+        //   BigThenTop: the band large over the middle while the effects gather (nothing stands there yet); as the boss drops in
+        //     it shrinks and slides up into a small tag under the top stripe (ShrinkAt to LandAt), clear before it lands.
+        //   SideTag: no middle band; a stacked tag (BOSS, 보스 출현, the name the boss bar gives it) slides in at the left or
+        //     right third, on the side away from the boss (DefenseSelectionCamera.FramedBoss), punched by the landing and
+        //     shaken by the roar.
+        // The hazard stripes, the fold before CameraBackAt and every beat stay as they were. ScreenTour.BossEntranceLooks films
+        // each; Look is the one the game plays.
+        public static readonly string[] LookNames = { "현재", "위 띠", "아래 띠", "먼저 크게 후 위로", "옆 태그" };
+        public const BossEntranceLook RecommendedLook = BossEntranceLook.BigThenTop;
+        public static BossEntranceLook Look = RecommendedLook;
+        public static bool Centred => Look != BossEntranceLook.Current;
+        public const float CentreHeight = .53f, CentredSlide = .125f;
+        const float Gap = 10, ThinBand = 124, BigBand = 250, TagBand = 92, TagWidth = 520;
+        const float ShrinkAt = DefenseBossAura.DropAt - .12f, ShrinkSeconds = DefenseBossAura.LandAt - ShrinkAt;
+        const float SideWidth = 460, SideHeight = 300, SideIn = .1f, SideInSeconds = .35f;
+        // A look's band as its lower and upper edge over the screen's middle, in canvas units, the canvas `half` units high
+        // (540 at 16:9; BigThenTop's where it ends, the tag; SideTag has none).
+        static Vector2 BandEdges(BossEntranceLook look, float half) => look switch
+        {
+            BossEntranceLook.TopBand => new Vector2(half - StripeHeight - Gap - ThinBand, half - StripeHeight - Gap),
+            BossEntranceLook.BottomBand => new Vector2(-half + DeckHeight + Gap, -half + DeckHeight + Gap + ThinBand),
+            BossEntranceLook.BigThenTop => new Vector2(half - StripeHeight - Gap - TagBand, half - StripeHeight - Gap),
+            _ => new Vector2(BandRaise - BandHeight / 2, BandRaise + BandHeight / 2),
+        };
+        // BossZone for the looks other than Current: over the deck and under the band, over the band and under the top stripe
+        // (BottomBand), or between the deck and the top stripe (SideTag).
+        static Vector2 LookZone(float width, float height)
+        {
+            float scale = Mathf.Sqrt(width / 1920f * (height / 1080f)), half = height / scale * .5f, top = 1 - StripeHeight * scale / height;
+            var edges = BandEdges(Look, half);
+            return Look switch
+            {
+                BossEntranceLook.BottomBand => new Vector2(.5f + edges.y * scale / height, top),
+                BossEntranceLook.SideTag => new Vector2(DeckHeight * scale / height, top),
+                _ => new Vector2(DeckHeight * scale / height, .5f + edges.x * scale / height),
+            };
+        }
+        // Open for the looks other than Current: the larger open part first (x-y), the smaller second (z-w).
+        static Vector4 LookOpen(float width, float height)
+        {
+            float scale = Mathf.Sqrt(width / 1920f * (height / 1080f)), half = height / scale * .5f, stripe = StripeHeight * scale / height;
+            var edges = BandEdges(Look, half);
+            float low = .5f + edges.x * scale / height, high = .5f + edges.y * scale / height;
+            return Look switch
+            {
+                BossEntranceLook.BottomBand => new Vector4(high, 1 - stripe, stripe, low),
+                BossEntranceLook.SideTag => new Vector4(stripe, 1 - stripe, stripe, 1 - stripe),
+                _ => new Vector4(stripe, low, high, 1 - stripe),
+            };
+        }
+        // A middle band's layout in canvas units: its middle over the screen's middle, its size, and its two lines' places in it
+        // and scales (WARNING's, then the sub line's).
+        readonly struct BandLayout
+        {
+            public readonly float y, width, height, titleScale, subScale; public readonly Vector2 title, sub;
+            public BandLayout(float y, float width, float height, Vector2 title, float titleScale, Vector2 sub, float subScale)
+            { this.y = y; this.width = width; this.height = height; this.title = title; this.titleScale = titleScale; this.sub = sub; this.subScale = subScale; }
+            public static BandLayout Lerp(BandLayout a, BandLayout b, float k) => new BandLayout(Mathf.Lerp(a.y, b.y, k), Mathf.Lerp(a.width, b.width, k),
+                Mathf.Lerp(a.height, b.height, k), Vector2.Lerp(a.title, b.title, k), Mathf.Lerp(a.titleScale, b.titleScale, k), Vector2.Lerp(a.sub, b.sub, k), Mathf.Lerp(a.subScale, b.subScale, k));
+        }
+        // Draft 0's band as built (Bands) or baked (the prefab's, read in BindBands): Current's.
+        static readonly BandLayout BuiltBand = new BandLayout(BandRaise, 1920, BandHeight, new Vector2(0, 22), 1, new Vector2(0, -52), 1);
+        // Where look's band rests (BigThenTop: the tag it ends as), from Current's (`band`).
+        static BandLayout Resting(BossEntranceLook look, BandLayout band, float half)
+        {
+            var edges = BandEdges(look, half); float middle = (edges.x + edges.y) * .5f;
+            return look switch
+            {
+                BossEntranceLook.TopBand or BossEntranceLook.BottomBand =>
+                    new BandLayout(middle, band.width, ThinBand, new Vector2(0, 16), .62f, new Vector2(0, -36), .7f),
+                BossEntranceLook.BigThenTop => new BandLayout(middle, TagWidth, TagBand, new Vector2(0, 12), .5f, new Vector2(0, -27), .52f),
+                _ => band,
+            };
+        }
+        // BigThenTop's band before the boss drops in: large over the screen's middle.
+        static BandLayout Big(BandLayout band) => new BandLayout(0, band.width, BigBand, new Vector2(0, 30), 1.35f, new Vector2(0, -78), 1.15f);
 
         static readonly Color Red = new Color(1, .18f, .22f), Yellow = new Color(1, .82f, .18f), Ink = new Color(.06f, .07f, .1f);
         [SerializeField, HideInInspector] RectTransform root;
@@ -58,9 +150,13 @@ namespace CodingGame.Defense
             else
             {
                 foreach (Transform child in root) Destroy(child.gameObject);
+                sideTag = null; // gone at the end of this frame: made again if wanted
                 bakedStyle = -1;
                 animate = style switch { 1 => Glitch(), 2 => Terminal(), 3 => Reticle(), 4 => Burst(), _ => Bands() };
             }
+            // The side tag rides on draft 0's motion (built here, not in Bands, which the editor's bake runs too).
+            var tag = style == 0 ? SideTagMotion() : null;
+            if (tag != null) { var bands = animate; animate = t => { bands(t); tag(t); }; }
             startedAt = GameClock.Now; // waits behind the Esc menu with the entrance
             root.gameObject.SetActive(true);
             animate(0);
@@ -112,27 +208,77 @@ namespace CodingGame.Defense
             var band = Box("MiddleBand", new Color(.55f, .02f, .05f, .82f), Vector2.zero, new Vector2(1920, BandHeight));
             var title = Label("Warning", band, "WARNING", 104, Yellow, new Vector2(0, 22));
             Label("Sub", band, "거대한 오류 코드 출현!", 40, Color.white, new Vector2(0, -52));
-            return BandsMotion(top, bottom, band, title);
+            return BandsMotion(top, bottom, band, title, BuiltBand);
         }
         // The baked bands (the BossWarningUI module's prefab), found by name; they slide in to where the prefab puts them.
         Vector2? topRest, bottomRest, bandRest;
+        BandLayout? bakedBand; // the prefab's middle band as baked, before any look moved it: Current's
         Action<float> BindBands()
         {
             var top = (RectTransform)root.Find("TopBand"); var bottom = (RectTransform)root.Find("BottomBand");
             var band = (RectTransform)root.Find("MiddleBand");
+            var title = band.Find("Warning").GetComponent<TMP_Text>(); var sub = (RectTransform)band.Find("Sub");
             topRest ??= top.anchoredPosition; bottomRest ??= bottom.anchoredPosition; bandRest ??= band.anchoredPosition;
-            return BandsMotion((top, top.GetComponent<RawImage>()), (bottom, bottom.GetComponent<RawImage>()), band, band.Find("Warning").GetComponent<TMP_Text>(), topRest.Value, bottomRest.Value, bandRest.Value);
+            bakedBand ??= new BandLayout(BandRaise, band.sizeDelta.x, band.sizeDelta.y, title.rectTransform.anchoredPosition, title.rectTransform.localScale.y,
+                sub ? sub.anchoredPosition : Vector2.zero, sub ? sub.localScale.y : 1);
+            return BandsMotion((top, top.GetComponent<RawImage>()), (bottom, bottom.GetComponent<RawImage>()), band, title, bakedBand.Value, topRest.Value, bottomRest.Value, bandRest.Value);
         }
-        static Action<float> BandsMotion((RectTransform rect, RawImage raw) top, (RectTransform rect, RawImage raw) bottom, RectTransform band, TMP_Text title, Vector2 topRest = default, Vector2 bottomRest = default, Vector2 bandRest = default)
+        // `rest` is the middle band as Current shows it; the look (read now) moves, sizes and scales it from there every frame,
+        // so a look played after another starts from its own layout. Current sets the band's place, size and lines to what they
+        // were and keeps its old motion: the band opens over .25 s, blinks, and folds away at FoldAt.
+        Action<float> BandsMotion((RectTransform rect, RawImage raw) top, (RectTransform rect, RawImage raw) bottom, RectTransform band, TMP_Text title, BandLayout rest, Vector2 topRest = default, Vector2 bottomRest = default, Vector2 bandRest = default)
         {
+            var look = Look;
+            var sub = (RectTransform)band.Find("Sub");
+            float half = root && root.rect.height > 1 ? root.rect.height * .5f : 540;
+            BandLayout to = Resting(look, rest, half), from = look == BossEntranceLook.BigThenTop ? Big(rest) : to;
             return t =>
             {
                 float slide = Ease(t / .3f);
                 top.rect.anchoredPosition = topRest + new Vector2(0, Mathf.Lerp(96, 0, slide)); bottom.rect.anchoredPosition = bottomRest + new Vector2(0, Mathf.Lerp(-96, 0, slide));
                 top.raw.uvRect = bottom.raw.uvRect = new Rect(t * 1.5f, 0, 1920f / 64, 96f / 64);
-                band.anchoredPosition = bandRest + new Vector2(0, BandRaise);
-                band.localScale = new Vector3(1, Ease(t / .25f) * (1 - Ease((t - FoldAt) / FoldSeconds)), 1);
+                var at = look == BossEntranceLook.BigThenTop ? BandLayout.Lerp(from, to, Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - ShrinkAt) / ShrinkSeconds))) : to;
+                band.anchoredPosition = bandRest + new Vector2(0, at.y);
+                band.sizeDelta = new Vector2(at.width, at.height);
+                title.rectTransform.anchoredPosition = at.title; title.rectTransform.localScale = Vector3.one * at.titleScale;
+                if (sub) { sub.anchoredPosition = at.sub; sub.localScale = Vector3.one * at.subScale; }
+                band.localScale = new Vector3(1, look == BossEntranceLook.SideTag ? 0 : Ease(t / .25f) * (1 - Ease((t - FoldAt) / FoldSeconds)), 1);
                 title.alpha = .55f + .45f * Mathf.Abs(Mathf.Cos(t * Mathf.PI * 2.5f));
+            };
+        }
+
+        // SideTag's tag (made once, on the canvas, kept hidden for the other looks): a dark panel with a red edge toward the
+        // boss, BOSS, 보스 출현 and the boss's name as the boss bar gives it. It slides in from its side of the screen from SideIn,
+        // its middle at the boss's height, kicks bigger as the boss lands, shakes with the roar, slides out from FoldAt.
+        RectTransform sideTag, sideEdge; TMP_Text sideBoss;
+        Action<float> SideTagMotion()
+        {
+            if (Look != BossEntranceLook.SideTag) { if (sideTag) sideTag.gameObject.SetActive(false); return null; }
+            if (!sideTag)
+            {
+                if (!font) font = UITheme.Display;
+                sideTag = Box("SideTag", new Color(.06f, .07f, .1f, .9f), Vector2.zero, new Vector2(SideWidth, SideHeight));
+                sideEdge = Box("Edge", Red, Vector2.zero, new Vector2(14, SideHeight), sideTag);
+                sideBoss = Label("Boss", sideTag, "BOSS", 120, Yellow, new Vector2(0, 76));
+                var title = Label("Title", sideTag, "보스 출현", 70, Color.white, new Vector2(0, -22));
+                Label("Name", sideTag, "거대한 오류 코드", 32, new Color(1, .55f, .6f), new Vector2(0, -100));
+                if (UITheme.Banner) sideBoss.fontSharedMaterial = title.fontSharedMaterial = UITheme.Banner;
+            }
+            sideTag.gameObject.SetActive(true); sideTag.SetAsLastSibling();
+            // Away from the boss: it stands at the middle or slid a little to one side (the shot's choice).
+            float bossX = DefenseSelectionCamera.FramedBoss.x, side = bossX > .51f ? -1 : bossX < .49f ? 1 : -1;
+            float width = root.rect.width > 1 ? root.rect.width : 1920, height = root.rect.height > 1 ? root.rect.height : 1080;
+            float rest = side * width / 3, off = side * (width * .5f + SideWidth * .5f + 40), y = (CentreHeight - .5f) * height;
+            sideEdge.anchoredPosition = new Vector2(-side * (SideWidth * .5f - 7), 0);
+            return t =>
+            {
+                float x = Mathf.Lerp(Mathf.Lerp(off, rest, Ease((t - SideIn) / SideInSeconds)), off, Ease((t - FoldAt) / FoldSeconds));
+                float land = t - DefenseBossAura.LandAt, roar = t - DefenseBossAura.RoarAt;
+                float kick = land >= 0 && land < .3f ? .1f * Mathf.Sin(Mathf.PI * land / .3f) : 0;
+                float shake = roar >= 0 && roar < DefenseBossAura.RoarSeconds ? 8 * (1 - roar / DefenseBossAura.RoarSeconds) : 0;
+                sideTag.anchoredPosition = new Vector2(x + shake * Mathf.Sin(roar * 95), y + shake * Mathf.Cos(roar * 70));
+                sideTag.localScale = Vector3.one * (1 + kick);
+                sideBoss.alpha = .7f + .3f * Mathf.Abs(Mathf.Cos(t * Mathf.PI * 2.5f));
             };
         }
 

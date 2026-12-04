@@ -94,6 +94,10 @@ namespace CodingGame.Defense
         // the same line (the boss stays where it is on screen and grows to 1/PushIn, gently: its size should not jump about,
         // and the whole of it still shows at the closest) until the battle calls Restore at DefenseBossAura.CameraBackAt; the
         // landing and the roar kick the lens narrower for a moment (Punch). On GameClock, as the entrance is.
+        // Where the shot holds the boss is the entrance look's (2026-12-04, DefenseBossWarning.Look): Current's in the middle of
+        // the strip BossZone leaves (low: about 36% up the screen); the others' at DefenseBossWarning.CentreHeight, slid at most
+        // CentredSlide across. FramedBoss: where on screen the last shot put the boss's middle (the side tag goes the other way).
+        public static Vector2 FramedBoss { get; private set; } = new Vector2(.5f, .5f);
         public const float ShotMoveSeconds = .8f, ShotBackSeconds = .55f;
         const float WideShare = .21f, PushIn = .94f, PunchSeconds = .8f;
         Vector3 shotWide, shotClose;
@@ -102,7 +106,8 @@ namespace CodingGame.Defense
         {
             Initialize();
             SetFloor(floor, feet.y);
-            var shot = FrameBoss(new Body(feet, height, radius), parts);
+            var shot = FrameBoss(new Body(feet, height, radius), parts, out var framed);
+            FramedBoss = framed;
             var middle = feet + Vector3.up * (height * .5f);
             Begin(ShotMoveSeconds); focused = true;
             destination = shotWide = shot.eye; shotClose = middle + (shot.eye - middle) * PushIn;
@@ -142,7 +147,7 @@ namespace CodingGame.Defense
         static readonly Vector2 ShotPitches = new Vector2(35, 70);
         const float NearTurn = 35, NearRise = 15, MaxSlide = .25f, Clear = .02f;
         const float Blocked = 5, HideCost = 3, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
-        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts)
+        View FrameBoss(Body boss, IReadOnlyList<Bounds> parts, out Vector2 framed)
         {
             var lens = new Lens(homeFov, battleCamera.aspect, battleCamera.TryGetComponent(out DefenseCameraLensOffset offset) ? offset.Offset : Vector2.zero);
             var zone = DefenseBossWarning.BossZone(Screen.width, Screen.height);
@@ -150,11 +155,16 @@ namespace CodingGame.Defense
             var pieces = Pieces(parts, boss);
             // Its box at the end of the push-in, swollen by the roar, stands in the zone: its middle half way up the room left.
             float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
-            float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f;
+            float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f, maxSlide = MaxSlide;
+            if (DefenseBossWarning.Centred)
+            {
+                float low = zone.x + .01f + close * .5f, high = Mathf.Max(low, zone.y - .01f - (swell - .5f) * close);
+                middle = Mathf.Clamp(DefenseBossWarning.CentreHeight, low, high); maxSlide = DefenseBossWarning.CentredSlide;
+            }
             var forward = homeRotation * Vector3.forward;
             float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             float pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
-            View best = default; float least = float.PositiveInfinity; bool clear = false;
+            View best = default; Vector2 bestAt = new Vector2(.5f, middle); float least = float.PositiveInfinity; bool clear = false;
             foreach (float turn in NearTurns) foreach (float rise in NearRises) Try(turn, rise);
             if (!clear)
             {
@@ -162,6 +172,7 @@ namespace CodingGame.Defense
                 foreach (float turn in NearTurns) foreach (float rise in FarRises) Try(turn, rise);
                 foreach (float turn in FarTurns) foreach (float rise in FarRises) Try(turn, rise);
             }
+            framed = bestAt;
             return best;
 
             void Try(float turn, float rise)
@@ -172,13 +183,14 @@ namespace CodingGame.Defense
                 float across = Vector3.Dot(mapMiddle - boss.feet, turned * Vector3.right), away = Mathf.Abs(across) < .5f ? 0 : Mathf.Sign(across);
                 foreach (float slide in Slides)
                 {
-                    if (slide > 0 && away == 0) break;
-                    var view = Place(boss, turned, new Vector2(.5f - away * slide, middle), share, lens);
+                    if (slide > 0 && away == 0 || slide > maxSlide) break;
+                    var at = new Vector2(.5f - away * slide, middle);
+                    var view = Place(boss, turned, at, share, lens);
                     var pushed = view; pushed.eye = boss.middle + (view.eye - boss.middle) * PushIn;
                     float hidden = Mathf.Max(Hidden(view, boss, pieces), Hidden(pushed, boss, pieces));
                     float cost = (hidden > Clear ? Blocked : 0) + HideCost * hidden + VoidCost * (1 - Filled(view, lens, open)) + bias + SlideCost * slide / MaxSlide;
                     clear |= hidden <= Clear;
-                    if (cost < least) { least = cost; best = view; }
+                    if (cost < least) { least = cost; best = view; bestAt = at; }
                 }
             }
         }
