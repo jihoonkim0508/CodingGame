@@ -10,7 +10,8 @@ namespace CodingGame.BlockCoding
     // own '\n' reaches the field: the focus went and the line break with it ("enter가 안먹어", 2026-12-02).
     // It also edits like VS Code: a click only places the caret, a double click is two clicks close in time and place, and a
     // 4-space indent is one unit (CodeTyping.Snap, IndentDelete) for the caret, the mouse, Backspace and Delete.
-    public sealed class CodeInputField : TMP_InputField
+    // Ctrl+V held pastes once (PasteOnceInputField, "ctrl V 꾹 누르면 계속 붙여넣기가 돼 이거 빼라고 했어", 2026-12-05).
+    public sealed class CodeInputField : PasteOnceInputField
     {
         public override void OnSubmit(BaseEventData eventData) { }
 
@@ -89,7 +90,7 @@ namespace CodingGame.BlockCoding
             {
                 var ime = EventSystem.current.currentInputModule.input; string syllable = Composition;
                 ime.imeCompositionMode = IMECompositionMode.Off; ime.imeCompositionMode = IMECompositionMode.On;
-                Append(syllable);
+                Commit(syllable);
             }
             base.OnPointerDown(eventData);
             SnapTo(0, 0);
