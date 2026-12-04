@@ -21,6 +21,8 @@ namespace CodingGame.Defense
     // Compact again (2026-12-05, '목표는 다음웨이브랑 우측버튼이랑 겹치지 않으면 작은 상태로 있어야해', replacing the above): maxWidth 0
     // caps at the width given (TargetController: the room between the next-wave panel and the pause/speed buttons), so a
     // goal that fits on one line there is as wide as its line, centred, and a longer one wraps at that width.
+    // Long ones full width (2026-12-05, '3-2에서 목표가 긴거보니까 전체로 늘어나야하는데 안늘어나네'): a goal too long for that room
+    // stretches to the header bar's width (fitWithin), and the parts under it move down (TargetController.Drop).
     public sealed class TargetView : MonoBehaviour
     {
         [SerializeField] RectTransform bar;
@@ -51,7 +53,7 @@ namespace CodingGame.Defense
         public bool Stretched { get; private set; }
 
         Image background; Vector2 home, rest, size; Vector3 scale; Color colour;
-        float since, openWidth; (float, float) fittedFor = (-1, -1); string shown;
+        float since, openWidth; (float, float, float) fittedFor = (-1, -1, -1); string shown;
         bool ready;
         RectTransform beside; readonly Vector3[] besideCorners = new Vector3[4];
         // Folded by a click on the bar: only ⊕ 목표 and the arrow are left, a click opens it again. Kept for the battle.
@@ -71,7 +73,7 @@ namespace CodingGame.Defense
         void Fold()
         {
             Folded = !Folded;
-            Compose(); fittedFor = (-1, -1);
+            Compose(); fittedFor = (-1, -1, -1);
         }
         void Compose()
         {
@@ -83,18 +85,19 @@ namespace CodingGame.Defense
         public void KeepRightOf(RectTransform plate)
         {
             if (plate == beside) return;
-            beside = plate; fittedFor = (-1, -1);
+            beside = plate; fittedFor = (-1, -1, -1);
         }
 
         // stretchTo: the width a long goal stretches to, in the bar's parent's units (0: the screen less sideMargin a side).
-        public void Show(string goal, float stretchTo = 0)
+        // fitWithin: the widest the compact bar of a one-line goal gets (0: stretchTo); a longer goal stretches to stretchTo.
+        public void Show(string goal, float stretchTo = 0, float fitWithin = 0)
         {
             Ready();
             if (!bar) return;
             bool appeared = !bar.gameObject.activeSelf;
             if (appeared) { since = Time.unscaledTime; bar.gameObject.SetActive(true); }
-            if (!ReferenceEquals(goal, shown)) { shown = goal; Compose(); fittedFor = (-1, -1); }
-            Refitted = Fit(stretchTo);
+            if (!ReferenceEquals(goal, shown)) { shown = goal; Compose(); fittedFor = (-1, -1, -1); }
+            Refitted = Fit(stretchTo, fitWithin);
             Animate();
             if (appeared || Refitted) LayoutChanged?.Invoke();
         }
@@ -105,7 +108,7 @@ namespace CodingGame.Defense
             if (!bar || !bar.gameObject.activeSelf) return;
             bar.gameObject.SetActive(false);
             bar.anchoredPosition = home; bar.sizeDelta = size; bar.localScale = scale; rest = home;
-            fittedFor = (-1, -1); Stretched = false;
+            fittedFor = (-1, -1, -1); Stretched = false;
             if (background) background.color = colour;
             LayoutChanged?.Invoke();
         }
@@ -117,12 +120,13 @@ namespace CodingGame.Defense
         }
 
         // Laid out first and measured as drawn (GetPreferredValues came out a few % short of the drawn line).
-        bool Fit(float stretchTo)
+        bool Fit(float stretchTo, float fitWithin)
         {
             float screen = ((RectTransform)bar.parent).rect.width - 2 * sideMargin;
             float wide = stretchTo > 0 ? Mathf.Min(stretchTo, ((RectTransform)bar.parent).rect.width) : screen;
-            if ((screen, wide) == fittedFor || !line) return false;
-            fittedFor = (screen, wide);
+            float fit = fitWithin > 0 ? Mathf.Min(fitWithin, wide) : wide;
+            if ((screen, wide, fit) == fittedFor || !line) return false;
+            fittedFor = (screen, wide, fit);
             var text = line.rectTransform;
             float sides = text.offsetMin.x - text.offsetMax.x, ends = text.offsetMin.y - text.offsetMax.y;
             // On one line, as wide as the screen allows: the line's own width.
@@ -135,9 +139,9 @@ namespace CodingGame.Defense
             line.margin = new Vector4(0, 0, arrowRoom, 0);
             float width = line.renderedWidth + sides + padding + arrowRoom;
             line.textWrappingMode = wrapping;
-            Stretched = !Folded && width > (maxWidth > 0 ? Mathf.Min(maxWidth, wide) : wide);
+            Stretched = !Folded && width > (maxWidth > 0 ? Mathf.Min(maxWidth, fit) : fit);
             float height = size.y;
-            if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width : Mathf.Min(Mathf.Max(width, minWidth), wide), size.y);
+            if (!Stretched) bar.sizeDelta = new Vector2(Folded ? width : Mathf.Min(Mathf.Max(width, minWidth), fit), size.y);
             else
             {
                 // At the stretched width with room for every line, then as tall as its lines (one line keeps the prefab's height).

@@ -61,9 +61,8 @@ namespace CodingGame.Defense
             var line = battle.Tutorial ? battle.Tutorial.DialogueView : null;
             bool show = !string.IsNullOrEmpty(goal) && sim.Phase != BattlePhase.Reward && !ended && !(line && line.IsVisible && (line.AtTop || line.IsCentered));
             if (show && view.Bar && ((RectTransform)view.Bar.parent).rect.width != roomFor) Measure();
-            float wide = header ? header.Width : 0;
-            if (room > 0) wide = wide > 0 ? Mathf.Min(wide, room) : room;
-            if (show) view.Show(goal, wide); else view.Hide();
+            // Compact within the room; a goal too long for it stretches to the header's width (2026-12-05).
+            if (show) view.Show(goal, header ? header.Width : 0, room); else view.Hide();
             if (show && battle.Tutorial) battle.Tutorial.RegisterUITarget(TutorialKeys.Goal, view.Bar);
         }
 
