@@ -115,7 +115,7 @@
                     "x": 3.1000003814697267,
                     "y": -4.5,
                     "level": 1,
-                    "code": "def loop_practice():\n    while True:\n        slash()\n"
+                    "code": "def loop_practice_2():\n    while True:\n        slash()\n"
                 }
             ]
         },

@@ -201,7 +201,7 @@ static class CampaignCheck
         var saved=bot.Program;
         var many=Enumerable.Range(0,10).Select(i=>new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy))).ToArray();
         sim.ApplyProgram(bot.Id,"many",many);
-        var second=Place(sim,RobotRole.Melee,-5);sim.ApplyProgram(second.Id,"many",many);
+        var second=Place(sim,RobotRole.Melee,-5);sim.ApplyProgram(second.Id,"many_2",many);
         Assert(bot.Program.BlockCount(BlockKind.Shot)==10&&second.Program.BlockCount(BlockKind.Shot)==10&&sim.Available(BlockKind.Shot)==int.MaxValue,"placing blocks never uses them up");
         sim.RemoveRobot(second.Id);var applied=bot.Program;
         Reject(()=>sim.ApplyProgram(bot.Id,"locked",new[]{new CodeBlock(BlockKind.While)}),"a locked block is rejected");
@@ -239,9 +239,9 @@ static class CampaignCheck
         items.RobotInventory[RobotRole.Ranged]=0;Assert(Place(items,RobotRole.Ranged)==null,"empty inventory prevents placement");
         items.GrantRobot(RobotRole.Ranged,2);var armed=Place(items,RobotRole.Ranged);
         Assert(armed!=null&&items.RobotAvailable(RobotRole.Ranged)==1,"granted robot deploys");
-        items.ApplyProgram(armed.Id,"wait",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"1"))});
+        items.ApplyProgram(armed.Id,"waiter",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"1"))});
         items.Inventory.Remove(BlockKind.Number);var previous=armed.Program;
-        Reject(()=>items.ApplyProgram(armed.Id,"wait",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"2"))}),"a locked parameter block blocks apply");
+        Reject(()=>items.ApplyProgram(armed.Id,"waiter",new[]{new CodeBlock(BlockKind.Wait,"0",new CodeBlock(BlockKind.Number,"2"))}),"a locked parameter block blocks apply");
         Assert(armed.Program==previous,"a locked parameter preserves old code");
         items.Inventory[BlockKind.Number]=12;
         items.GrantBlock(BlockKind.Attack,2);Assert(items.Inventory[BlockKind.Shot]==5,"legacy grant canonicalizes attack");

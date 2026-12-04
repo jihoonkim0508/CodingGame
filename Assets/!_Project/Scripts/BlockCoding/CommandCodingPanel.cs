@@ -56,7 +56,6 @@ namespace CodingGame.BlockCoding
         public Action<string, string> FunctionRenamed { get; set; }
         // Another robot's function has the name (every function name is one robot's only).
         bool Taken(string name) => !BoardMode && Shared?.Invoke()?.Taken(name) == true;
-        string savedName; // the robot's function name as loaded or last applied: only a new name is checked against the others'
         // The team board's own lines are edited here too: then the code compiles as the board (`name = value` only).
         public bool BoardMode { get; set; }
         List<CommandBlockView> dragging = new List<CommandBlockView>();
@@ -395,7 +394,6 @@ namespace CodingGame.BlockCoding
                 SyncVariables();
                 UpdateCommit();
                 Diagnose();
-                if (functionName.text != savedName && Taken(functionName.text)) throw new NameTakenError(functionName.text, null);
                 var blocks = CompilePreview(out string source);
                 if (!loading) Publish(blocks, source);
             }
@@ -441,7 +439,7 @@ namespace CodingGame.BlockCoding
         public void LoadHistory(EditHistory history)
         {
             if (history == null || history.index < 0) throw new ArgumentException("편집 기록이 비어 있습니다.");
-            Initialize(); History = history; quietProblems = true; HideTip(); savedName = history.states[history.index].name;
+            Initialize(); History = history; quietProblems = true; HideTip();
             try { RestoreHistory(false); if (tabsOn) Enter(false); }
             finally { quietProblems = false; }
             ShowDefAtTopLeft();
@@ -491,7 +489,7 @@ namespace CodingGame.BlockCoding
         void Publish(IReadOnlyList<CodeBlock> blocks, string source)
         {
             string appliedMessage = ApplyToTarget?.Invoke(functionName.text, blocks);
-            AppliedSource = source; IsApplied = true; savedName = functionName.text;
+            AppliedSource = source; IsApplied = true;
             // 에러 (CodeLint, the stale enemy loop among them) runs the robot all the same; the line says so.
             var warning = problems.FirstOrDefault(p => !p.error);
             // No "자동 적용됨" line (2026-12-03): the line shows only what the target says (an empty robot) and warnings.
@@ -505,7 +503,7 @@ namespace CodingGame.BlockCoding
             try
             {
                 Initialize(); EndDrag(); updating = true;
-                functionName.SetTextWithoutNotify(name); RefreshFunctionNameSize(); selected = program; program.Load(blocks); savedName = name;
+                functionName.SetTextWithoutNotify(name); RefreshFunctionNameSize(); selected = program; program.Load(blocks);
             }
             finally { updating = false; loading = false; }
             quietProblems = true; HideTip(); // a message of the code that was there goes with it

@@ -79,7 +79,7 @@ namespace CodingGame.Defense.Editor
                     Debug.Log($"[Boss1202] place ({x},{z}): {sim.PlacementError(battle.RobotDefinition(melee).stats, p) ?? "ok"} {battle.PlaceRobot(melee, new Vector3(x, 0, z))}");
                 }
                 var loop = new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.While); loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Slash));
-                foreach (var r in sim.Robots) sim.ApplyProgram(r.Id, "loop", new[] { loop });
+                foreach (var r in sim.Robots) sim.ApplyProgram(r.Id, "loop_" + r.Id, new[] { loop });
                 battle.StartBattle();
                 EnemyState boss = null; double inRings = 0, bossAt = 0; var hits = sim.Robots.ToDictionary(r => r.Id, r => 0.0);
                 for (double t = 0; t < 300 && sim.Phase == BattlePhase.Running; t += DefenseSimulation.TickDuration)
