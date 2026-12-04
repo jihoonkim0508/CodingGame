@@ -449,18 +449,8 @@ namespace CodingGame.Defense
         }
         // The map's floor and road cells as squares on the ground (x-z, as MapTiles), for the boss's shot to fill the screen
         // with the map rather than the grid round it (2026-12-03).
-        static List<UnityEngine.Rect> ShotFloor(CodingGame.Art.MapPainter.ModularMapRoot map)
-        {
-            var cells = new List<UnityEngine.Rect>();
-            if (!map) return cells;
-            foreach (var cell in map.floorCells.Concat(map.roadCells))
-            {
-                Vector3 a = map.transform.TransformPoint(new Vector3((cell.x - .5f) * map.cellSize, 0, (cell.z - .5f) * map.cellSize));
-                Vector3 b = map.transform.TransformPoint(new Vector3((cell.x + .5f) * map.cellSize, 0, (cell.z + .5f) * map.cellSize));
-                cells.Add(UnityEngine.Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)));
-            }
-            return cells;
-        }
+        static List<UnityEngine.Rect> ShotFloor(CodingGame.Art.MapPainter.ModularMapRoot map) =>
+            MapTiles(map).Select(t => UnityEngine.Rect.MinMaxRect(t.Min.X, t.Min.Y, t.Max.X, t.Max.Y)).ToList();
         public void Restart()
         {
             if (!TutorialAllows("Battle.Restart") && !(Simulation != null && Simulation.Phase == BattlePhase.Defeat && TutorialAllows("Battle.ContinueCampaign"))) return;
