@@ -992,6 +992,9 @@ namespace CodingGame.Defense.Editor
                 var c = label.textInfo.characterInfo[i]; if (!c.isVisible) continue;
                 lo = Vector3.Min(lo, c.bottomLeft); hi = Vector3.Max(hi, c.topRight);
             }
+            // One line goes up and down by its letters' top and baseline, as LabelCentre puts it (2026-12-05, '상하 간격은 맞도록
+            // 전부 수정해'): what hangs under the baseline is not counted.
+            if (label.textInfo.lineCount == 1 && CodingGame.UI.LabelCentre.Letters(label, out float lettersTop, out float lettersBottom)) { lo.y = lettersBottom; hi.y = lettersTop; }
             Vector3 min = tip.InverseTransformPoint(label.transform.TransformPoint(lo)), max = tip.InverseTransformPoint(label.transform.TransformPoint(hi));
             Rect r = tip.rect;
             float left = min.x - r.xMin, right = r.xMax - max.x, top = r.yMax - max.y, bottom = min.y - r.yMin - 7; // the card's shadow is no fill

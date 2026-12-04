@@ -233,9 +233,12 @@ namespace CodingGame.Defense
                 card = new Card { Rect = Box("Card", row.Content, UITheme.Card, Color.white) };
                 card.Face = card.Rect.GetComponent<Image>();
                 card.Label = Text("Kind", card.Rect, "", 15, UITheme.Ink, UITheme.Display); Stretch(card.Label.rectTransform); card.Label.alignment = TextAlignmentOptions.Center;
-                card.Label.rectTransform.offsetMin = new Vector2(0, 4);
+                // The kind and the ✕ on the card's light face (ui_card's 4 px under its top and 11 over its bottom at 1 px a unit),
+                // 3.5 over the 52 x 60 rect's middle (2026-12-05, '상하 간격은 맞도록 전부 수정해'; the kind was 2 over, the ✕ on it).
+                card.Label.rectTransform.offsetMin = new Vector2(0, 11); card.Label.rectTransform.offsetMax = new Vector2(0, -4);
                 card.Number = Text("Number", card.Rect, "", 17, UITheme.Ink, UITheme.Display); Place(card.Number.rectTransform, 6, 1, 22, 20);
                 card.Cross = Text("Dead", card.Rect, "✕", 34, new Color(.85f, .15f, .15f, .9f), UITheme.Bold); Stretch(card.Cross.rectTransform); card.Cross.alignment = TextAlignmentOptions.Center;
+                card.Cross.rectTransform.offsetMin = new Vector2(0, 11); card.Cross.rectTransform.offsetMax = new Vector2(0, -4);
             }
             card.Rect.SetParent(row.Content, false);
             card.Rect.anchorMin = card.Rect.anchorMax = card.Rect.pivot = new Vector2(0, 1);

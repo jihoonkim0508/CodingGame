@@ -153,18 +153,18 @@ namespace CodingGame.Defense
         void CentreFolded()
         {
             var info = line.textInfo;
-            float xMin = float.MaxValue, xMax = float.MinValue, yMin = float.MaxValue, yMax = float.MinValue;
+            float xMin = float.MaxValue, xMax = float.MinValue;
             for (int i = 0; i < info.characterCount; i++)
             {
                 var c = info.characterInfo[i];
                 if (!c.isVisible) continue;
                 xMin = Mathf.Min(xMin, c.bottomLeft.x); xMax = Mathf.Max(xMax, c.topRight.x);
-                yMin = Mathf.Min(yMin, c.bottomLeft.y); yMax = Mathf.Max(yMax, c.topRight.y);
             }
-            if (xMin > xMax) return;
+            // Up and down by the letters' top and baseline (2026-12-05, '상하 간격은 맞도록 전부 수정해'; was their glyph boxes).
+            if (xMin > xMax || !CodingGame.UI.LabelCentre.Letters(line, out float top, out float bottom)) return;
             var text = line.rectTransform;
             Vector2 at = text.localPosition; // the letters are in the line's space, from its pivot; this puts them in the bar's
-            xMin += at.x; xMax += at.x; float middle = (yMin + yMax) / 2 + at.y;
+            xMin += at.x; xMax += at.x; float middle = (top + bottom) / 2 + at.y;
             float arrowX = foldArrow ? foldArrow.localPosition.x : xMax, arrowY = foldArrow ? foldArrow.localPosition.y : bar.rect.center.y, half = 0;
             if (foldArrow) // its width across the bar, turned a quarter (the sprite points down)
             {

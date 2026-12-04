@@ -34,6 +34,35 @@ namespace CodingGame
         public static Sprite Fill => Load("ui_fill"); // no outline: the coloured part inside a sticker
         static Sprite Load(string name) => Resources.Load<Sprite>("UI/" + name);
 
+        // The light face of each sticker, in sprite px in from its top and bottom edges (measured on the PNGs, 2026-12-05): the
+        // outline over it; under it a button's lip, the outline and the shadow. A label in a sticker is centred on its face, not
+        // on the rect (2026-12-04 '이거 가운데 정렬', the Esc menu's buttons; 2026-12-05 '상하 간격은 맞도록 전부 수정해').
+        static readonly (string sprite, float top, float bottom)[] Faces =
+            { ("ui_button", 4, 17), ("ui_pill", 3, 8), ("ui_card", 4, 11), ("ui_tab", 3, 7), ("ui_chip", 3, 4), ("ui_card_flat", 3, 4) };
+        // How far a sticker image's face lies in from its rect's top (x) and bottom (y), in the rect's units, as the image draws
+        // it now (a sliced border shrinks with a short rect); zero for other art. Reads the sprite's name: not for every frame.
+        public static Vector2 FaceInsets(Image image)
+        {
+            if (!image || !image.sprite) return Vector2.zero;
+            string name = image.sprite.name;
+            foreach (var face in Faces)
+            {
+                if (face.sprite != name) continue;
+                float height = image.rectTransform.rect.height;
+                if (image.type == Image.Type.Sliced || image.type == Image.Type.Tiled)
+                {
+                    float scale = 1 / Mathf.Max(.0001f, image.pixelsPerUnit * image.pixelsPerUnitMultiplier);
+                    float borders = image.sprite.border.y + image.sprite.border.w;
+                    if (borders > 0 && borders * scale > height) scale = height / borders; // as Image.GetAdjustedBorders
+                    return new Vector2(face.top, face.bottom) * scale;
+                }
+                return new Vector2(face.top, face.bottom) * (height / Mathf.Max(1, image.sprite.rect.height));
+            }
+            return Vector2.zero;
+        }
+        // How far up from its rect's middle a sticker image's face has its middle.
+        public static float FaceLift(Image image) { var face = FaceInsets(image); return (face.y - face.x) / 2; }
+
         static TMP_FontAsset display;
         // Jalnan 2 for headings, buttons and banners (Resources/UI/Jalnan2 SDF, made by UIRestyle); null before that runs.
         public static TMP_FontAsset Display => display ? display : display = Resources.Load<TMP_FontAsset>("UI/Jalnan2 SDF");
