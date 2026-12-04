@@ -478,9 +478,11 @@ namespace CodingGame.Defense
         // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
         // Only when the core lost health in this wave (2026-12-04, '보상창에서 이 웨이브 다시하기는 코어가 깎였을때만 나오게
         // 해줘'): the core now below the checkpoint's, what the wave began with; a wave won with the core whole offers none.
+        // Never on 1-1 (2026-12-04, '1-1에도 보상창 이 웨이브 다시하기 없애줘'), lessons on or off: with them off (a cleared
+        // stage 1 from the map, developer rights, F1's 튜토리얼 꺼짐) LessonRedoes and HasSequence no longer keep it away.
         public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
             Simulation.Checkpoint.Stage == Simulation.Setup.Stage && Simulation.Checkpoint.Wave == Simulation.WaveIndex &&
-            Simulation.BaseHealth < Simulation.Checkpoint.BaseHealth &&
+            Simulation.BaseHealth < Simulation.Checkpoint.BaseHealth && !(Simulation.Setup.Stage == 1 && Simulation.WaveIndex == 0) &&
             CheckpointRetryable && !(tutorial && tutorial.HasSequence) && TutorialAllows("Battle.ContinueCampaign");
         public void RetryWave()
         {
