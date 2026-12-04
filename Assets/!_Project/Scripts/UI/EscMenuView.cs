@@ -24,6 +24,9 @@ namespace CodingGame.UI
         // closes the menu and the game goes on, as 계속하기 under the title did; Esc still does the same (the scene's Toggle).
         [SerializeField, Tooltip("✕ at the card's top-right corner: closes the menu (계속하기 until 2026-12-04)")] Button close;
         [SerializeField] Button stageSelect, toTitle, quit;
+        // The topmost shown of 스테이지 선택 and 타이틀로 is filled yellow, as 계속하기 was (2026-12-04, the older menu's look):
+        // the battle's 스테이지 선택, the map's 타이틀로. 게임 종료 stays red.
+        [SerializeField, Tooltip("Fill of the topmost shown of 스테이지 선택 and 타이틀로 (계속하기's yellow); the other keeps the colour the prefab gives it")] Color primary = new Color(.9372549f, .79607844f, .5176471f);
         [SerializeField] Slider sound, voice;
         [SerializeField] TMP_Text soundPercent, voicePercent;
         [SerializeField, Tooltip("끔, 2x, 4x: GraphicsOptions.MsaaLevels in order")] Button[] msaa = Array.Empty<Button>();
@@ -40,6 +43,7 @@ namespace CodingGame.UI
         public int MsaaCount => msaa.Length;
 
         Color[] msaaPlain;
+        Button[] tops; Color[] topsPlain; // 스테이지 선택 and 타이틀로, and the fill the prefab gives each
         RectTransform[] rows; Vector2[] rowPositions; Vector2 cardSize;
         bool ready;
         void Awake() => Ready();
@@ -72,6 +76,8 @@ namespace CodingGame.UI
             }
             for (int i = 0; i < msaa.Length; i++) { int index = i; if (msaa[i]) msaa[i].onClick.AddListener(() => MsaaChosen?.Invoke(index)); }
             msaaPlain = msaa.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
+            tops = new[] { stageSelect, toTitle };
+            topsPlain = tops.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
             // The title buttons' hover sound, heard though the menu silences the rest.
             foreach (var b in new[] { close, stageSelect, toTitle, quit }.Concat(msaa).Where(b => b))
             {
@@ -102,6 +108,9 @@ namespace CodingGame.UI
             if (toTitle) toTitle.gameObject.SetActive(titleRow);
             if (quit) quit.gameObject.SetActive(quitRow);
             if (note) note.SetActive(stageSelectRow);
+            // The first of them still on gets primary (the button's colour tint multiplies it, as with msaaChosen).
+            int top = Array.FindIndex(tops, b => b && b.gameObject.activeSelf);
+            for (int i = 0; i < tops.Length; i++) if (tops[i] && tops[i].targetGraphic) tops[i].targetGraphic.color = i == top ? primary : topsPlain[i];
             CloseUp();
         }
         public void ShowVolumes(float soundValue, float voiceValue)
