@@ -158,12 +158,13 @@ namespace CodingGame.Defense
             }
             slumped = k > 0;
         }
-        // While down, where the health bar stood: a wrench working a bolt (a turn, then a quick swing back for the next) and
-        // the seconds left beside it, drawn over everything as the status tag is. Hidden while up.
-        Transform repair, wrench, bolt; TMPro.TextMeshPro repairTimer;
-        // RepairTop: how far the wrench's jaw reaches over the bolt (the tag stands on it).
-        const float RepairSize = .8f, BoltSize = .26f, RepairLift = .5f, RepairTop = .2f, WrenchRock = 30, RepairCycle = .7f;
-        static Material wrenchMaterial, boltMaterial, timerMaterial;
+        // While down, where the health bar stood: three stars going round a faint ring over its head (dazed; 시안1 of
+        // 시안/2026-12-04/다운 수리 아이콘, the user 2026-12-04) and the seconds left beside them, drawn over everything as the
+        // status tag is. Hidden while up.
+        Transform repair; Transform[] stars; TMPro.TextMeshPro repairTimer;
+        // RepairTop: how far the stars reach over the ring's middle (the tag stands on it).
+        const float OrbitWidth = .9f, OrbitHeight = .33f, StarSize = .38f, RepairLift = .5f, RepairTop = OrbitHeight / 2 + StarSize / 2, OrbitSeconds = 1.2f;
+        static Material starMaterial, orbitMaterial, timerMaterial;
         public bool RepairShown => repair && repair.gameObject.activeSelf;
         void ShowRepair(float left, float time, Quaternion viewRotation)
         {
@@ -172,26 +173,30 @@ namespace CodingGame.Defense
             repair.gameObject.SetActive(true); repairTimer.enabled = true;
             var at = HealthAnchor + viewRotation * Vector3.up * RepairLift;
             repair.SetPositionAndRotation(at, viewRotation); WorldShape.KeepWorldScale(repair);
-            // A stroke turns the bolt with the wrench over 70% of the cycle (eased), the wrench swings back alone in the rest.
-            float phase = time / RepairCycle % 1, stroke = phase < .7f ? Mathf.SmoothStep(0, 1, phase / .7f) : 1 - (phase - .7f) / .3f;
-            wrench.localRotation = Quaternion.Euler(0, 0, -40 + WrenchRock * (stroke - .5f)); // the handle down to the left, clear of the timer
-            bolt.localRotation = Quaternion.Euler(0, 0, 60 * (Mathf.Floor(time / RepairCycle) + (phase < .7f ? stroke : 1)));
+            float turn = time / OrbitSeconds * 360;
+            for (int i = 0; i < stars.Length; i++)
+            {
+                // far: the back of the ring (up on screen), where a star is smaller and behind the front ones.
+                float a = (turn + i * 120) * Mathf.Deg2Rad, far = Mathf.Sin(a);
+                stars[i].localPosition = new Vector3(Mathf.Cos(a) * OrbitWidth / 2, far * OrbitHeight / 2, -.01f * (1 - far));
+                stars[i].localScale = Vector3.one * StarSize * (1 - .2f * far);
+                stars[i].localRotation = Quaternion.Euler(0, 0, -turn * .5f);
+            }
             repairTimer.text = left.ToString("0.0") + "s";
-            repairTimer.transform.SetPositionAndRotation(at + viewRotation * Vector3.right * (BoltSize + repairTimer.rectTransform.sizeDelta.x * .5f), viewRotation);
+            repairTimer.transform.SetPositionAndRotation(at + viewRotation * Vector3.right * (OrbitWidth / 2 + StarSize * .4f + repairTimer.rectTransform.sizeDelta.x * .5f), viewRotation);
         }
         void BuildRepair()
         {
-            if (!wrenchMaterial)
+            if (!starMaterial)
             {
                 var shader = Resources.Load<Shader>("Effects/WorldIconOnTop");
-                wrenchMaterial = new Material(shader) { name = "Repair wrench", mainTexture = Resources.Load<Texture2D>("Effects/Robots/RepairWrench"), renderQueue = 3001 };
-                boltMaterial = new Material(shader) { name = "Repair bolt", mainTexture = Resources.Load<Texture2D>("Effects/Robots/RepairBolt"), renderQueue = 3000 };
+                starMaterial = new Material(shader) { name = "Dizzy star", mainTexture = Resources.Load<Texture2D>("Effects/Robots/DizzyStar"), renderQueue = 3001 };
+                orbitMaterial = new Material(shader) { name = "Dizzy orbit", mainTexture = Resources.Load<Texture2D>("Effects/Robots/DizzyOrbit"), renderQueue = 3000 };
             }
             repair = new GameObject("Repair icon").transform; repair.gameObject.layer = gameObject.layer; repair.SetParent(transform, false);
-            bolt = IconQuad(repair, "Repair bolt", boltMaterial, BoltSize * 2, Vector3.zero);
-            // The wrench turns about its jaw, which holds the bolt: its texture's jaw is .45 of the way up from the middle.
-            wrench = new GameObject("Wrench").transform; wrench.gameObject.layer = gameObject.layer; wrench.SetParent(repair, false);
-            IconQuad(wrench, "Repair wrench", wrenchMaterial, RepairSize, new Vector3(0, -.45f * RepairSize * .5f, -.01f));
+            IconQuad(repair, "Dizzy orbit", orbitMaterial, 1, new Vector3(0, 0, .01f)).localScale = new Vector3(OrbitWidth, OrbitHeight, 1);
+            stars = new Transform[3];
+            for (int i = 0; i < stars.Length; i++) stars[i] = IconQuad(repair, "Dizzy star", starMaterial, StarSize, Vector3.zero);
             repairTimer = OverheadLabel("Repair timer"); repairTimer.alignment = TMPro.TextAlignmentOptions.Left;
             repairTimer.color = UITheme.Sunny;
             if (!timerMaterial) { timerMaterial = new Material(repairTimer.fontSharedMaterial) { name = "Repair timer (on top)" }; timerMaterial.SetFloat("unity_GUIZTestMode", (float)UnityEngine.Rendering.CompareFunction.Always); }

@@ -308,13 +308,15 @@ public static class HudAuditCheck
             int id = Place(sim, RobotRole.Melee); var view = ViewOf(id); var cam = battle.BattleCamera; var home = cam.transform.position;
             sim.FindRobot(id).DownUntil = sim.Time + DefenseSimulation.KnockdownSeconds; // as after a reflected hit
             Set(battle, "selected", 0); // its action menu would hide the tag
+            // Every shape of that name together (the three stars).
             Rect Seen(string name)
             {
-                var shape = view.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name == name);
-                if (!shape) return default;
-                var m = shape.sharedMesh.bounds;
-                var p = new[] { m.min, m.max, new Vector3(m.min.x, m.max.y), new Vector3(m.max.x, m.min.y) }.Select(c => (Vector2)cam.WorldToScreenPoint(shape.transform.TransformPoint(c))).ToArray();
-                return Rect.MinMaxRect(p.Min(c => c.x), p.Min(c => c.y), p.Max(c => c.x), p.Max(c => c.y));
+                var p = view.GetComponentsInChildren<MeshFilter>().Where(f => f.name == name).SelectMany(shape =>
+                {
+                    var m = shape.sharedMesh.bounds;
+                    return new[] { m.min, m.max, new Vector3(m.min.x, m.max.y), new Vector3(m.max.x, m.min.y) }.Select(c => (Vector2)cam.WorldToScreenPoint(shape.transform.TransformPoint(c)));
+                }).ToArray();
+                return p.Length == 0 ? default : Rect.MinMaxRect(p.Min(c => c.x), p.Min(c => c.y), p.Max(c => c.x), p.Max(c => c.y));
             }
             var problems = new List<string>();
             try
@@ -323,12 +325,13 @@ public static class HudAuditCheck
                 {
                     cam.transform.position = Vector3.Lerp(home, view.HealthAnchor, closer);
                     typeof(DefenseBattle).GetMethod("SyncViews", All).Invoke(battle, new object[] { 0f }); Late(hud);
-                    Rect bolt = Seen("Repair bolt"), wrench = Seen("Repair wrench"), tag = Seen("Status tag");
+                    Rect ring = Seen("Dizzy orbit"), stars = Seen("Dizzy star"), tag = Seen("Status tag");
                     var text = view.GetComponentsInChildren<TextMeshPro>().FirstOrDefault(t => t.name == "Status");
-                    if (bolt.width <= 0 || wrench.width <= 0 || tag.width <= 0 || !text || !text.text.Contains("코드 없음")) { problems.Add($"camera {closer:0%} closer: no repair icon ({bolt.width:0}/{wrench.width:0} px) or '코드 없음' tag ({tag.width:0} px)"); continue; }
-                    // The wrench's jaw holds the bolt at the top of the icon (its handle leans down to the left).
-                    if (tag.yMin <= bolt.yMax) problems.Add($"camera {closer:0%} closer: the tag ({tag.yMin:0}~{tag.yMax:0} px) overlaps the repair icon (bolt top {bolt.yMax:0} px)");
-                    if (Mathf.Abs(tag.center.x - bolt.center.x) > 2) problems.Add($"camera {closer:0%} closer: the tag is {tag.center.x - bolt.center.x:0} px beside the icon");
+                    if (ring.width <= 0 || stars.width <= 0 || tag.width <= 0 || !text || !text.text.Contains("코드 없음")) { problems.Add($"camera {closer:0%} closer: no repair icon ({ring.width:0}/{stars.width:0} px) or '코드 없음' tag ({tag.width:0} px)"); continue; }
+                    // The stars go round the ring: the tag stands clear of both, over the ring's middle.
+                    float top = Mathf.Max(ring.yMax, stars.yMax);
+                    if (tag.yMin <= top) problems.Add($"camera {closer:0%} closer: the tag ({tag.yMin:0}~{tag.yMax:0} px) overlaps the repair icon (top {top:0} px)");
+                    if (Mathf.Abs(tag.center.x - ring.center.x) > 2) problems.Add($"camera {closer:0%} closer: the tag is {tag.center.x - ring.center.x:0} px beside the icon");
                 }
             }
             finally { cam.transform.position = home; }
