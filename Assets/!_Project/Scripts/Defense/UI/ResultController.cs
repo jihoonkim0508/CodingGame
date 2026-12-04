@@ -10,8 +10,8 @@ namespace CodingGame.Defense
     // wave cleared, the stage cleared or lost: the banner (English call over the Korean line), then the card with the
     // rewarded blocks and robots or the stage's stars, the debrief's tip on one line (DefenseDebrief), and what the claim
     // button does (next wave, the next stage or the map, retry the wave with a small 스테이지 처음부터 under the card, or the
-    // stage again), and on a won wave's result that the battle can replay, 이 웨이브 다시하기 beside the card
-    // (DefenseBattle.CanReplayWave, RetryWave). Over the result every tutorial line goes to the top and the card
+    // stage again), and on a won wave's result that the battle can replay, 이 웨이브 다시하기 beside the claim button in the
+    // card's bottom bar (DefenseBattle.CanReplayWave, RetryWave). Over the result every tutorial line goes to the top and the card
     // keeps below it. 디버's corner beside the card (GuideController) follows Shown, Fade and CardOffset.
     public sealed class ResultController : MonoBehaviour
     {
