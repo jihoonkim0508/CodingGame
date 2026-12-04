@@ -233,7 +233,7 @@ public static class UiCenterCheck
             var r = Within(box, part);
             if (!box.rect.Contains(r.center)) continue;
             if (r.width >= box.rect.width * .6f && r.height >= box.rect.height * .6f) continue; // a frame or a highlight over the whole box
-            if (part.GetComponent<TextMeshProUGUI>() is TextMeshProUGUI hint) // a text beside the label (F): its letters, not its rect
+            if (part.TryGetComponent<TextMeshProUGUI>(out var hint)) // a text beside the label (F): its letters, not its rect
             {
                 if (hint.textInfo == null || hint.textInfo.characterCount == 0) continue;
                 var letters = Ink(box, hint);
@@ -274,7 +274,9 @@ public static class UiCenterCheck
         if (live ? !part.gameObject.activeInHierarchy : off.Contains(part)) return false;
         var g = part.GetComponent<Graphic>();
         if (!g || !g.enabled || g.color.a <= 0) return false;
-        if (part.GetComponent<CanvasGroup>() is CanvasGroup group && group.alpha <= 0) return false;
+        // TryGetComponent, not GetComponent + is: in the editor a missing component comes back as a fake-null placeholder that
+        // passes `is` and throws on use (2026-12-05, UiCenterCheck.Main stopped on HeaderFoot in 9 prefabs).
+        if (part.TryGetComponent<CanvasGroup>(out var group) && group.alpha <= 0) return false;
         if (g is Image image && !image.sprite) return false;
         if (g is RawImage raw && !raw.texture) return false;
         return true;
