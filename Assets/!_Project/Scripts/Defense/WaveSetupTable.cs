@@ -36,6 +36,7 @@ namespace CodingGame.Defense
                         robots[i].level = i < before.Length && before[i].role == robots[i].role ? before[i].level : 1;
                         coins -= Paid(robots[i].level);
                     }
+                    if (row.id == "1-1") { row.coins = coins; before = robots; continue; } // level-ups open at 1-2 (DefenseSimulation.UpgradeUnlocked)
                     while (robots.Where(r => r.level < maxLevel).OrderBy(r => r.level).FirstOrDefault() is WaveRobot next && coins >= upgradeCost * next.level)
                     { coins -= upgradeCost * next.level; next.level++; }
                     row.coins = coins; before = robots;
