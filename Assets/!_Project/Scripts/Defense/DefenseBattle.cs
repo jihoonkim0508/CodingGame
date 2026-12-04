@@ -1025,7 +1025,6 @@ namespace CodingGame.Defense
         {
             if (!TutorialAllows("Battle.Recall")) return;
             if (!Simulation.CanPrepare) return;
-            if (!Simulation.RecallUnlocked) { Tell("회수는 1-2부터 열립니다."); return; }
             codeEditor.Close();
             if (robotViews.TryGetValue(selected, out var removed)) tutorial?.UnregisterRuntimeTarget(TutorialKeys.SelectedRobot, removed.gameObject);
             Simulation.RemoveRobot(selected); selected = 0; rangeRing.Hide();
@@ -1033,12 +1032,11 @@ namespace CodingGame.Defense
             ReportTutorialAction("Battle.Recall", "TargetClicked", "RobotRecalled");
         }
         // 이동: the robot is picked up into placement mode (its body marker and range ring follow the cursor); a click on a
-        // spot that fits moves it there as it is, right-click or Esc leaves it where it stood. Gated like recall.
+        // spot that fits moves it there as it is, right-click or Esc leaves it where it stood. Gated like recall (preparing, from 1-1).
         public void MoveSelected()
         {
             if (!TutorialAllows("Battle.Move")) return;
             if (!Simulation.CanPrepare) return;
-            if (!Simulation.RecallUnlocked) { Tell(DefenseSimulation.MoveLocked); return; }
             var bot = Simulation.FindRobot(selected);
             if (bot == null) return;
             codeEditor.Close(); palette = -1; moving = bot.Id;
