@@ -202,7 +202,9 @@ namespace CodingGame.Defense
         public static bool? TutorialChoice;
         public static bool TutorialDefault => TutorialChoice ?? !GameFlow.Developer;
         public bool HelpOpen { get; internal set; }
-        public bool HasDialogueBlockingWindow => HelpOpen || (inventoryUI && inventoryUI.IsOpen) || (codeEditor && codeEditor.HintOpen) || (playerHUD && playerHUD.MenuOpen);
+        // Windows that take a click anywhere, so it does not move 디버's line on. Not the code editor's hint (2026-12-04): it stays
+        // open until its ✕, beside the lesson, so a click off it goes on to 디버 again; one on it is its own (TutorialDirector.InHintWindow).
+        public bool HasDialogueBlockingWindow => HelpOpen || (inventoryUI && inventoryUI.IsOpen) || (playerHUD && playerHUD.MenuOpen);
         int palette = -1, selected, moving; // moving: the placed robot being moved (MoveSelected), 0 for none
         bool draggingRobot;
         public DefenseSimulation Simulation { get; private set; }

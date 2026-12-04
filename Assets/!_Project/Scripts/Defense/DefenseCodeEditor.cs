@@ -28,6 +28,10 @@ namespace CodingGame.Defense
         // The team board's lines are open instead of a robot's code (DefenseTeamBoardView's 편집).
         public bool EditingBoard => IsOpen && editingId == DefenseSimulation.BoardId;
         public bool HintOpen => IsOpen && view.HintOpen;
+        // A screen point over the open hint window (or 디버's gate), and a part of it: the lesson leaves presses there to it
+        // (TutorialDirector.OverHintWindow, InHintWindow).
+        public bool HintWindowContains(Vector2 screen) => HintOpen && view.HintWindowContains(screen);
+        public bool InHintWindow(GameObject part) => HintOpen && view.InHintWindow(part);
         public int EditingId => editingId;
         public CommandCodingPanel Panel => panel;
         bool HasCurrentSession => editingSession != null && editingSession == battle.Simulation;
@@ -139,8 +143,8 @@ namespace CodingGame.Defense
         void ToggleHint()
         {
             // Not held by a lesson's step (2026-12-02: the hint shows this wave's code in every state); a step teaching it still hears the click.
-            // 디버's gate only until its 보기 has been pressed once (StageProgress.HintGatePassed). A press off the open hint closes
-            // it too (CodeEditorView.Update), but not one on this button: its click is the toggle.
+            // 디버's gate only until its 보기 has been pressed once (StageProgress.HintGatePassed). A plain click: open, it shuts the
+            // hint, as the window's ✕ does; a press off the hint leaves it open (2026-12-04, '엑스를 눌러야만 없어지게 바꿔줘').
             view.ShowHintPopup(!view.HintOpen, !StageMap.StageProgress.HintGatePassed);
             ShowHint(); // sized once shown: a text never yet enabled measures as nothing (the first Python hint opened 258×73)
             battle.ReportTutorialAction(TutorialKeys.Hint, TutorialSignals.TargetClicked);

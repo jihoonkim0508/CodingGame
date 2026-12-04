@@ -3,7 +3,6 @@ using CodingGame.BlockCoding;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace CodingGame.Defense
@@ -13,8 +12,8 @@ namespace CodingGame.Defense
     // tutorial's hint button and popup (a picture of its blocks, or its code as coloured Python text, under a title) and the
     // robot stats card. It shows what its controller (DefenseCodeEditor) gives it and raises the buttons' clicks; layout,
     // colours, fonts and sprites are the prefab's (the hint popup takes its picture's or its text's size), except the hint's
-    // window, drawn here at run time (BuildHintWindow): a window of its own that is dragged by its title bar and closes on a
-    // press off it.
+    // window, drawn here at run time (BuildHintWindow): a window of its own that is dragged by its title bar and closes only
+    // by its ✕ or 힌트 again (or with the editor), not on a press off it, and leaves the editor behind it undimmed.
     public sealed class CodeEditorView : MonoBehaviour
     {
         [SerializeField, Tooltip("The editor window, shown while a robot's code (or the team board) is open")] GameObject window;
@@ -70,7 +69,6 @@ namespace CodingGame.Defense
             if (!hintPopup) return;
             if (shown && !hintPopup.activeSelf) revealed = !hintGate || !withGate;
             hintPopup.SetActive(shown);
-            if (hintDim) hintDim.gameObject.SetActive(shown);
             if (shown) Layout();
         }
         public bool HintRevealed => HintOpen && revealed;
@@ -121,19 +119,18 @@ namespace CodingGame.Defense
         // sky title, so it read as one more part of the code area. Now it is a window over it: a soft drop shadow, a Sunny frame
         // whose top is the title bar (the title in Ink, grip dots, ✕), a slate body clearly lighter than the code area, and in it
         // a dark well, the pictures' own backdrop, that the blocks' picture (or the Python text in its dark-tab colours) sits in as
-        // before; the editor behind it dims a little while it is open. The prefab's frame and its sky Outline are switched off.
+        // before. The prefab's frame and its sky Outline are switched off. The editor behind it no longer dims while it is open
+        // (2026-12-04, '힌트가 뜨면 뒤에 어두워지는데 그것도 없애줘'): the window's own frame and drop shadow set it apart.
         const float Border = 3, Corner = 12, WellPad = 6, WellCorner = 8, ShadowSoft = 18, ShadowDrop = 8;
         // The title's room on the bar: the grip dots on the left, ✕ on the right.
         const float TitleLeft = 34, TitleRight = 40, GripDot = 4, GripStep = 7, CloseSize = 26, CloseStroke = 14;
-        // The body, #34486C, against the code area's #18232E; the well, #070E17, the hint pictures' own backdrop. In the linear
-        // colour space a black at α .45 darkens the editor by about a quarter on screen (the spotlight needed .92 for 70%).
+        // The body, #34486C, against the code area's #18232E; the well, #070E17, the hint pictures' own backdrop.
         static readonly Color FrameColor = UITheme.Sunny, BodyColor = UITheme.Hex(0x34486C), WellColor = UITheme.Hex(0x070E17),
-            ShadowColor = new Color(0, 0, 0, .7f), DimColor = new Color(0, 0, 0, .45f),
+            ShadowColor = new Color(0, 0, 0, .7f),
             GripColor = new Color(UITheme.Ink.r, UITheme.Ink.g, UITheme.Ink.b, .55f), CloseChipColor = new Color(UITheme.Ink.r, UITheme.Ink.g, UITheme.Ink.b, .14f);
         // Window edge to the picture or text: the frame, the body's room, the well's margin.
         float ContentInset => Border + hintPad + WellPad;
         RectTransform popupRect, hintChrome;
-        Image hintDim;
         Vector2 hintHome;
         void BuildHintWindow()
         {
@@ -141,12 +138,6 @@ namespace CodingGame.Defense
             hintHome = popupRect.anchoredPosition;
             if (hintPopup.TryGetComponent<Image>(out var frame)) frame.enabled = false;
             if (hintPopup.TryGetComponent<Outline>(out var outline)) outline.enabled = false;
-
-            // The dim: right under the popup, over the rest of the editor; only seen, never in the way of a click.
-            hintDim = Picture("HintDim", popupRect.parent, null, DimColor);
-            Stretch(hintDim.rectTransform, Vector2.zero, Vector2.zero);
-            hintDim.transform.SetSiblingIndex(popupRect.GetSiblingIndex());
-            hintDim.gameObject.SetActive(hintPopup.activeSelf);
 
             // Behind the prefab's text, picture, title and gate.
             hintChrome = Node("Window", popupRect); hintChrome.SetSiblingIndex(0); Stretch(hintChrome, Vector2.zero, Vector2.zero);
@@ -173,7 +164,7 @@ namespace CodingGame.Defense
                 dot.anchorMin = dot.anchorMax = new Vector2(0, .5f); dot.sizeDelta = new Vector2(GripDot, GripDot);
                 dot.anchoredPosition = new Vector2(Border + 13 + i % 2 * GripStep, (i / 2 - 1) * GripStep);
             }
-            // ✕ on its right, closing the hint as a press off it does.
+            // ✕ on its right: what closes the hint, as 힌트 again does (2026-12-04, '엑스를 눌러야만 없어지게 바꿔줘').
             var chip = Picture("Close", barRect, RoundSprite(CloseSize / 2), CloseChipColor); chip.raycastTarget = true;
             var chipRect = chip.rectTransform; chipRect.anchorMin = chipRect.anchorMax = new Vector2(1, .5f);
             chipRect.sizeDelta = new Vector2(CloseSize, CloseSize); chipRect.anchoredPosition = new Vector2(-Border - TitleRight / 2, 0);
@@ -243,32 +234,20 @@ namespace CodingGame.Defense
             if (shift != Vector2.zero) popupRect.anchoredPosition += shift;
         }
 
-        // A press anywhere off the open hint closes it (2026-12-03, '힌트창 밖을 클릭하면 그 힌트 안 보이게 해줘'), 디버's gate too.
-        // Read from the pointer itself, not from the UI's raycasts: in a lesson the tutorial's spotlight (TutorialOverlay, over
-        // this canvas) takes the clicks off its targets, and a press there is off the hint as well. A press on the window
-        // (its title bar's drag, 보기, ✕, the picture; the wheel is no press) keeps it, and so does one on 힌트, whose click then
-        // toggles it shut (closed here on the press, its release would open it again). The press still goes on to what it
-        // landed on (a block, a tab, a button), as it did; TutorialDialogueInput, earlier in the frame, saw the hint open and
-        // does not count it as a click for 디버's next line.
-        const float OutsideSlack = 4; // the frame's soft edge
-        void Update()
-        {
-            if (!hintPopup || !hintPopup.activeInHierarchy) return;
-            var pointer = Pointer.current;
-            if (pointer == null || !pointer.press.wasPressedThisFrame) return;
-            var at = pointer.position.ReadValue();
-            if (Over(popupRect, at, OutsideSlack) || hint && hint.gameObject.activeInHierarchy && Over((RectTransform)hint.transform, at, 0)) return;
-            ShowHintPopup(false);
-        }
-        static bool Over(RectTransform rect, Vector2 screen, float slack)
+        // A press off the open hint no longer closes it (2026-12-04, '이 힌트 지금은 밖에 눌러도 없어지는데 엑스를 눌러야만 없어지게
+        // 바꿔줘'; 2026-12-03 had it close on one): only its ✕, 힌트 again (a plain click: DefenseCodeEditor.ToggleHint) and the
+        // editor closing (닫기, Esc, another robot: Show, Open) shut it, 디버's gate by its own 닫기 as well. It is the player's
+        // own window, so in a lesson it stays usable: the tutorial's spotlight (TutorialOverlay, over this canvas) lets presses
+        // over it through, and 디버's click-to-go-on leaves presses on it to it (TutorialDirector.OverHintWindow, InHintWindow).
+        public bool HintWindowContains(Vector2 screen) => hintPopup && hintPopup.activeInHierarchy && Over(popupRect, screen);
+        public bool InHintWindow(GameObject part) => part && hintPopup && hintPopup.activeInHierarchy && part.transform.IsChildOf(hintPopup.transform);
+        static bool Over(RectTransform rect, Vector2 screen)
         {
             if (!rect) return false;
             var canvas = rect.GetComponentInParent<Canvas>(true);
             var root = canvas ? canvas.rootCanvas : null;
             var camera = root && root.renderMode != RenderMode.ScreenSpaceOverlay ? root.worldCamera : null;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, screen, camera, out var local)) return false;
-            var r = rect.rect;
-            return local.x >= r.xMin - slack && local.x <= r.xMax + slack && local.y >= r.yMin - slack && local.y <= r.yMax + slack;
+            return RectTransformUtility.RectangleContainsScreenPoint(rect, screen, camera);
         }
 
         static RectTransform Node(string name, Transform parent)

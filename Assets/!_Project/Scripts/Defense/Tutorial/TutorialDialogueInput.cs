@@ -57,7 +57,9 @@ namespace CodingGame.Defense
             hits.Clear(); system.RaycastAll(new PointerEventData(system) { position = position }, hits);
             if (hits.Count == 0) return false;
             var hit = hits[0].gameObject;
-            return hit.GetComponentInParent<Selectable>() || hit.GetComponentInParent<ScrollRect>() ||
+            // The code editor's hint window is a window of its own: a press on it, its body and picture too, is its own
+            // (TutorialDirector.InHintWindow; 디버's line over it still takes its clicks).
+            return director.InHintWindow(hit) || hit.GetComponentInParent<Selectable>() || hit.GetComponentInParent<ScrollRect>() ||
                 hit.GetComponentInParent<CommandBlockView>() || hit.GetComponentInParent<CommandDropZone>() ||
                 ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit) || ExecuteEvents.GetEventHandler<IDragHandler>(hit);
         }
