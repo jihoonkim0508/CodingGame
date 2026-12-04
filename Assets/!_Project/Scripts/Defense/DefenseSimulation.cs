@@ -22,7 +22,8 @@ namespace CodingGame.Defense
         readonly List<(double at, RobotState bot, float damage, List<EnemyState> inRing)> strikes = new List<(double, RobotState, float, List<EnemyState>)>();
         readonly List<(double at, RobotState bot, float damage, List<EnemyState> inRing)> dueStrikes = new List<(double, RobotState, float, List<EnemyState>)>();
         public readonly List<CombatEvent> Events = new List<CombatEvent>();
-        // 팀 보드: the shared names every robot's code reads and writes (stage 4). Its blocks are held like a robot's (BoardId).
+        // The library (the player's 라이브러리; DefenseTeamBoard): the functions every robot calls and the names every robot's code
+        // reads and writes (stage 4). Its blocks are held like a robot's (BoardId).
         public readonly DefenseTeamBoard Board = new DefenseTeamBoard();
         public const int BoardId = -1;
         public BattlePhase Phase { get; private set; } = BattlePhase.Ready;
@@ -246,21 +247,24 @@ namespace CodingGame.Defense
         {
             try { return new DefenseProgram(name, blocks, SharedFor(id)); } catch (FormatException) { return null; }
         }
-        // Def cards are global, like a module's functions: a robot's code calls any other robot's, and the body runs as the
-        // caller. The robots' own functions stay private. Every function name is one robot's only (PythonTreeCompiler.Compile).
-        // Library: the attack preview's robot calls the live battle's other robots' (LibraryRobot, the robot it copies, left out).
-        public DefenseSimulation Library; public int LibraryRobot;
+        // The library's def cards (Board) are every robot's, like a module's functions: the body runs as the caller. A robot's
+        // own function and def cards are its own (2026-12-04): another robot's code cannot call them (PythonTreeCompiler.Compile).
+        // Live: the attack preview's battle, whose other robots' names (Live Robot, the robot it copies, left out) the preview's
+        // robot is checked against as in the battle.
+        public DefenseSimulation Live; public int LiveRobot;
         IEnumerable<DefenseProgram> Others(int id) => Robots.Where(r => r.Id != id).Select(r => r.Program)
-            .Concat(Library?.Robots.Where(r => r.Id != LibraryRobot).Select(r => r.Program) ?? Enumerable.Empty<DefenseProgram>()).Where(p => p != null);
-        // The board's names and the other robots' function names, for compiling (and the editor checking) robot id's code.
+            .Concat(Live?.Robots.Where(r => r.Id != LiveRobot).Select(r => r.Program) ?? Enumerable.Empty<DefenseProgram>()).Where(p => p != null);
+        // The library's names and the other robots' function names, for compiling (and the editor checking) robot id's code;
+        // for BoardId, every robot's (the library's functions may take none of them).
         public PythonTreeCompiler.Shared SharedFor(int id) => PythonTreeCompiler.Shared.With(Board.Shared, Others(id).SelectMany(p => p.Functions.Keys), Others(id).Select(p => p.Name));
-        // Robot owner's def renamed (its code already applied under the new name): the other robots' calls follow it.
+        // A library def renamed (the library already applied under the new name): every robot's calls follow it.
         public void RenameCalls(int owner, string previous, string current)
         {
             foreach (var bot in Robots) if (bot.Id != owner) bot.Program?.RenameCalls(previous, current, SharedFor(bot.Id));
             Link();
         }
-        // Every robot's calls to other robots' functions, after code is applied, a robot leaves or a wave is restored.
+        // Every robot's calls to the library's functions, after code or the library is applied, a robot leaves or a wave is
+        // restored. A call to another robot's def (code that compiled before it became private) faults with the reason.
         void Link()
         {
             foreach (var bot in Robots)
@@ -269,17 +273,17 @@ namespace CodingGame.Defense
                 var others = Others(bot.Id).ToList();
                 bot.Program.Link(name =>
                 {
-                    var def = others.FirstOrDefault(p => p.Functions.ContainsKey(name))?.Functions[name];
-                    return (def, def == null ? PythonTreeCompiler.MissingFunction(name) : null);
+                    if (Board.Functions.TryGetValue(name, out var def)) return (def, null);
+                    return (null, others.Any(p => p.Name == name || p.Functions.ContainsKey(name)) ? PythonTreeCompiler.OtherMain(name) : PythonTreeCompiler.MissingFunction(name));
                 });
             }
         }
-        // The team board's lines (`jobs = []`): checked like a robot's code (syntax, then unlocks), then every robot's code is
-        // compiled again against the new names (one that no longer compiles keeps running and faults on the missing name).
+        // The library (`jobs = []` and def cards): checked like a robot's code (syntax, names, then unlocks), then every robot's
+        // code is compiled again against the new names (one that no longer compiles keeps running and faults on the missing name).
         public void ApplyBoard(IReadOnlyList<CodingGame.BlockCoding.CodeBlock> blocks)
         {
-            if (!CanEdit) throw new FormatException("팀 보드는 웨이브 준비 중에만 고칠 수 있어요.");
-            PythonTreeCompiler.CompileBoard(blocks, out _);
+            if (!CanEdit) throw new FormatException("라이브러리는 웨이브 준비 중에만 고칠 수 있어요.");
+            PythonTreeCompiler.CompileBoard(blocks, out _, SharedFor(BoardId));
             if (Setup.PlayerFlow) foreach (var kind in DefenseProgression.Used(blocks).Distinct())
                 if (Available(kind) < 1) throw new FormatException(DefenseProgression.Label(kind) + " 블록은 아직 해금되지 않았습니다.");
             Board.Apply(blocks);

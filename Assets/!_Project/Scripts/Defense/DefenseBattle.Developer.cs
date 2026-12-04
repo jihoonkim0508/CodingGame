@@ -149,7 +149,7 @@ namespace CodingGame.Defense
             var sim = Simulation; var problems = new List<string>();
             if (!string.IsNullOrWhiteSpace(row.board))
                 try { sim.ApplyBoard(CodingGame.BlockCoding.PythonTreeParser.Parse(row.board)); }
-                catch (FormatException error) { problems.Add("팀 보드: " + error.Message); }
+                catch (FormatException error) { problems.Add("라이브러리: " + error.Message); }
             foreach (var r in row.robots ?? Array.Empty<WaveRobot>())
             {
                 int index = Enum.TryParse(r.role, out RobotRole role) ? Array.FindIndex(robots, d => d.stats.role == role) : -1;

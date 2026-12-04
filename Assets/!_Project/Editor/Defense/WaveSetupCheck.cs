@@ -116,7 +116,7 @@ namespace CodingGame.Defense.Editor
                 r.Program == null ? null : PythonTreeCompiler.PrintProgram(r.Program.Name, r.Program.CopyBlocks()))).ToArray();
             if (!have.SequenceEqual(want)) return $"로봇 {string.Join(" / ", have)} ≠ 표 {string.Join(" / ", want)}";
             if (ready && sim.Coins != row.coins) return $"코인 {sim.Coins} ≠ 표 {row.coins}";
-            if (ready && (row.board ?? "").Trim() != PythonTreeCompiler.Print(sim.Board.Blocks).Trim()) return $"팀 보드 '{sim.Board.Source}' ≠ 표 '{row.board}'";
+            if (ready && (row.board ?? "").Trim() != DefenseTeamBoard.Text(sim.Board.Blocks).Trim()) return $"라이브러리 '{sim.Board.Source}' ≠ 표 '{row.board}'";
             return null;
         }
 

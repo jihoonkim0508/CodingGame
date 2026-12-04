@@ -134,10 +134,10 @@ namespace CodingGame.Defense
         {
             foreach (var b in Flatten(list)) if (b.Kind != BlockKind.DeclareVariable && b.Arguments.Any(a => Flatten(new[] { a }).Any(x => x?.Kind == BlockKind.Pop))) pops.Add(b);
         }
-        // This robot's def cards by name, which the other robots' code may call (DefenseSimulation.Link); its own function is private.
+        // This robot's def cards by name (its own: another robot's call to one is refused, DefenseSimulation.Link).
         public readonly Dictionary<string, CodeBlock> Functions = new Dictionary<string, CodeBlock>();
         readonly Dictionary<string, int> ownEntries = new Dictionary<string, int>();
-        // The other robots' functions this code calls (and those call), emitted after its own code from ownCode on.
+        // The library's functions this code calls (and those call), emitted after its own code from ownCode on.
         int ownCode, ownLoops;
         List<(string name, CodeBlock def, string error)> linked = new List<(string, CodeBlock, string)>();
         // Links the calls to names this robot does not define: resolve gives the def card a name stands for, or the error a call
@@ -176,7 +176,7 @@ namespace CodingGame.Defense
             // ponytail: only dev mode edits mid-battle; a robot inside a function that moved starts its own function again.
             if (inside && Running) { pc = 0; depth = 0; waitingAt = -1; resting = false; variables.Clear(); loops.Clear(); }
         }
-        // Another robot's def renamed (DefenseSimulation.RenameCalls): this code's calls follow it, in place, so a running robot
+        // A library def renamed (DefenseSimulation.RenameCalls): this code's calls follow it, in place, so a running robot
         // keeps going; Link then points them at the renamed def. False when no call here had the old name.
         internal bool RenameCalls(string previous, string current, PythonTreeCompiler.Shared shared)
         {

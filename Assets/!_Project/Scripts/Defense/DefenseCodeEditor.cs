@@ -93,22 +93,23 @@ namespace CodingGame.Defense
             for (int n = 2; shared.Taken(name); n++) name = "robot_" + id + "_" + n;
             return name;
         }
-        // The team board in the same editor: its def row reads team_board (fixed), and its code compiles as the board's lines.
+        // The library (the team board) in the same editor: its def row reads library (fixed), and its code compiles as the
+        // library's def cards and lines.
         public void OpenBoard()
         {
             var sim = battle.Simulation;
             if (!isActiveAndEnabled || !view || sim == null || !sim.CanEdit || EditingBoard) return;
-            Close(false); editingSession = sim; editingId = DefenseSimulation.BoardId;
+            Close(false); editingSession = sim; editingId = DefenseSimulation.BoardId; renamed.Clear();
             if (draftSession != sim) { drafts.Clear(); draftSession = sim; }
-            view.SetTitle("팀 보드 · 모든 로봇이 함께 쓰는 변수");
+            view.SetTitle("라이브러리 · 모든 로봇이 함께 쓰는 함수");
             view.Show(true); UISound.Play("open"); view.ShowStats(false);
             panel.BoardMode = true;
             if (drafts.TryGetValue(DefenseSimulation.BoardId, out var history)) panel.LoadHistory(history);
-            else panel.LoadProgram("team_board", sim.Board.Blocks);
+            else panel.LoadProgram(PythonTreeCompiler.LibraryFunction, sim.Board.Blocks);
             panel.SetNameEditable(false);
             panel.ShowCategory(0); panel.RefreshPalette();
-            view.ShowHintPopup(false); ShowHint(); // the board's own hint
-            panel.ShowMessage("팀 보드 · 웨이브가 시작할 때 한 번 실행 · 여기 만든 변수(jobs = [])는 모든 로봇의 코드에서 같은 것이에요");
+            view.ShowHintPopup(false); ShowHint(); // the library's own hint
+            panel.ShowMessage("라이브러리 · 여기 만든 def 함수는 어느 로봇의 코드에서나 불러 쓸 수 있어요 · 부른 로봇이 그 함수를 실행해요");
         }
         readonly List<(string previous, string current)> renamed = new List<(string, string)>();
         static void Rename(CommandCodingPanel.EditHistory history, string previous, string current)
@@ -128,20 +129,21 @@ namespace CodingGame.Defense
             if (editingId == DefenseSimulation.BoardId)
             {
                 editingSession.ApplyBoard(blocks);
+                // A library def renamed: once its new name is applied, every robot's calls (their code and drafts) follow it.
+                foreach (var (previous, current) in renamed)
+                {
+                    editingSession.RenameCalls(editingId, previous, current);
+                    foreach (var draft in drafts.Where(d => d.Key != editingId)) Rename(draft.Value, previous, current);
+                }
+                renamed.Clear();
                 panel.RefreshPalette();
-                return blocks.Count == 0 ? "팀 보드 비어 있음" : "팀 보드 적용됨 · 다음 웨이브 시작에 실행";
+                return blocks.Count == 0 ? "라이브러리 비어 있음" : "라이브러리 적용됨";
             }
             // Emptying the robot does not depend on the name field: under a name Python rejects the last code kept running
             // while the editor said the robot does nothing.
             if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = DefaultName(editingSession, editingId); }
             editingSession.ApplyProgram(editingId, name, blocks);
-            // A def renamed: once its new name is applied, the other robots' calls (their code and their drafts) follow it.
-            foreach (var (previous, current) in renamed)
-            {
-                editingSession.RenameCalls(editingId, previous, current);
-                foreach (var draft in drafts.Where(d => d.Key != editingId)) Rename(draft.Value, previous, current);
-            }
-            renamed.Clear();
+            renamed.Clear(); // a robot's def cards are its own: no other robot calls them
             panel.RefreshPalette();
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
             return ""; // no "코드 없음 · 행동하지 않음" line under an empty robot (2026-12-03)
@@ -203,7 +205,7 @@ namespace CodingGame.Defense
             if (code.Length == 0) view.ShowHintPopup(false);
             var mode = panel ? panel.Mode : CodingMode.Block;
             var sprite = code.Length > 0 && mode != CodingMode.Python ? Resources.Load<Sprite>(HintPicture(code, mode)) : null;
-            view.SetHint(code, sprite, EditingBoard ? "예제 힌트 · 팀 보드" : IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
+            view.SetHint(code, sprite, EditingBoard ? "예제 힌트 · 라이브러리" : IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
         }
         // Empties a robot's code; through the editor when it is open on that robot.
         public void ClearRobotProgram(int id)

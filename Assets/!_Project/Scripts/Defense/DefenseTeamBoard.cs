@@ -5,8 +5,10 @@ using CodingGame.BlockCoding;
 
 namespace CodingGame.Defense
 {
-    // 팀 보드 (stage 4): `name = value` lines no robot owns, run once at each wave's start (DefenseSimulation.Start). A name
-    // declared here is one object for every robot: `jobs = []` on the board and `jobs.append(e)` in one robot's code and
+    // The player sees this as 라이브러리 (2026-12-04; the class keeps its name, so the script's GUID stays): the one place for
+    // functions every robot calls. A def card here runs as the robot that called it (DefenseSimulation.Link); a robot's own def
+    // cards are its own. It also holds `name = value` lines no robot owns, run once at each wave's start (DefenseSimulation.Start).
+    // A name declared here is one object for every robot: `jobs = []` here and `jobs.append(e)` in one robot's code and
     // `jobs.pop(0)` in another's touch the same list (reference semantics). Robots keep their own code panels.
     public sealed class DefenseTeamBoard
     {
@@ -33,13 +35,20 @@ namespace CodingGame.Defense
             string source = blocks.Count == 0 ? "" : PythonTreeCompiler.CompileBoard(blocks, out shared);
             Shared = blocks.Count == 0 ? null : shared; Source = source;
             Blocks = blocks.Select(DefenseProgram.Clone).ToList();
-            names.Clear(); names.AddRange(Blocks.Select(b => PythonTreeCompiler.NormalizeIdentifier(b.Value)).Distinct());
+            names.Clear(); names.AddRange(Blocks.Where(b => b.Kind != BlockKind.Def).Select(b => PythonTreeCompiler.NormalizeIdentifier(b.Value)).Distinct());
+            Functions.Clear(); foreach (var def in Blocks.Where(b => b.Kind == BlockKind.Def)) Functions[PythonTreeCompiler.NormalizeIdentifier(def.Value)] = def;
         }
+        // The library's def cards by name, which every robot's code calls.
+        public readonly Dictionary<string, CodeBlock> Functions = new Dictionary<string, CodeBlock>();
+        // The library as one text (the wave table's board cell): the lines alone, as before; with def cards, under the editor's
+        // fixed `def library():` row, which PythonTreeParser.Parse reads back.
+        public static string Text(IReadOnlyList<CodeBlock> blocks) => blocks == null || blocks.Count == 0 ? "" :
+            blocks.Any(b => b.Kind == BlockKind.Def) ? PythonTreeCompiler.PrintProgram(PythonTreeCompiler.LibraryFunction, blocks) : PythonTreeCompiler.Print(blocks);
         // Fresh objects every wave: last wave's jobs do not carry over.
         internal void Run(DefenseSimulation sim)
         {
             Variables.Clear(); Notes.Clear(); NoteCount = 0;
-            if (Blocks.Count > 0) DefenseProgram.RunBoard(Blocks, sim, Variables);
+            if (names.Count > 0) DefenseProgram.RunBoard(Blocks.Where(b => b.Kind != BlockKind.Def).ToList(), sim, Variables);
         }
         // Only the board's own lists: a robot's `mine = []` in a loop would otherwise pile up notes all wave.
         internal void Record(string kind, object list, DefenseProgram.Val item, int robot, double time)

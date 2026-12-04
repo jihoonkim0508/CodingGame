@@ -8,8 +8,9 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
-    // The team board on screen (stage 4): a small panel of its own, apart from the robots' code panels. Each board name is a
-    // row: a list as cards (an append slides a card in from the robot that added it, a pop flies it to the robot that took
+    // The library on screen (the player sees the team board as 라이브러리; the class keeps its name for the script's GUID): a
+    // small panel of its own, apart from the robots' code panels. Each library function is a row (def name():), and each name
+    // is a row: a list as cards (an append slides a card in from the robot that added it, a pop flies it to the robot that took
     // it; a dead enemy's card stays, greyed, until it is popped), a dict as a small table, anything else as its value. On
     // the field every enemy in a board list wears a numbered reticle (its place in the list, 1 first) and a robot working
     // on a job it popped draws a thin line to it. The panel (title, 편집, the empty board's hint, the rows' box) is the
@@ -24,7 +25,7 @@ namespace CodingGame.Defense
         string shownSource;
         sealed class Row { public string Name; public RectTransform Root, Content; public TMP_Text Value; public readonly List<Card> Cards = new List<Card>(); public object List;
             // What the row last drew, so its text and layout are written only when they change.
-            public bool Drawn, Made; public DefenseProgram.ValueKind Kind; public long Print; public float Y = float.NaN, Height = float.NaN; public bool Listed; }
+            public bool Drawn, Made, Function; public DefenseProgram.ValueKind Kind; public long Print; public float Y = float.NaN, Height = float.NaN; public bool Listed; }
         sealed class Card { public RectTransform Rect; public Image Face; public TMP_Text Label, Number, Cross; public DefenseProgram.Val Item; public float Fly = -1; public Vector3 Goal; public Graphic[] Graphics; public int Shown, Dressed = -1; }
         readonly List<Row> rowViews = new List<Row>();
         readonly List<Card> flying = new List<Card>(), spare = new List<Card>();
@@ -83,6 +84,15 @@ namespace CodingGame.Defense
                 rowViews.Add(row);
                 y += 26 + Height(name);
             }
+            foreach (var function in Sim.Board.Functions.Keys)
+            {
+                var row = new Row { Name = function, Function = true, Root = new GameObject(function, typeof(RectTransform)).GetComponent<RectTransform>() };
+                row.Root.SetParent(rows, false);
+                var label = Text("Name", row.Root, "def " + function + "():", 20, new Color(.1f, .44f, .76f), UITheme.Bold); Place(label.rectTransform, 0, 0, Width - 28, 26);
+                Place(row.Root, 0, y, Width - 28, 0);
+                rowViews.Add(row);
+                y += 30;
+            }
             shownSource = Sim.Board.Source;
         }
         float Height(string name) => Sim.Board.Variables.TryGetValue(name, out var v) ? v.Kind == DefenseProgram.ValueKind.List ? CardHeight + 12 :
@@ -95,7 +105,7 @@ namespace CodingGame.Defense
             panel.gameObject.SetActive(shown);
             if (!shown) { ClearField(); return; }
             var board = Sim.Board;
-            if (shownSource != board.Source || rowViews.Count != board.Names.Count) Rebuild();
+            if (shownSource != board.Source || rowViews.Count != board.Names.Count + board.Functions.Count) Rebuild();
             edit.interactable = Sim.CanEdit;
             if (battle.Tutorial) battle.Tutorial.RegisterUITarget(TutorialKeys.TeamBoard, (RectTransform)edit.transform);
             hint.gameObject.SetActive(board.IsEmpty);
@@ -110,6 +120,7 @@ namespace CodingGame.Defense
             {
                 var row = rowViews[r];
                 if (row.Y != y) { row.Root.anchoredPosition = new Vector2(0, -y); row.Y = y; }
+                if (row.Function) { y += 30; continue; }
                 bool made = board.Variables.TryGetValue(row.Name, out var value);
                 bool list = made && value.Kind == DefenseProgram.ValueKind.List;
                 long print = !made ? 0 : list ? value.Items.Count : Print(value);

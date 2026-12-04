@@ -293,10 +293,10 @@ namespace CodingGame.Defense.Editor
             // The team (stage 4): lists (the pop(0) entry points back to the queue centipede's front). The dict, robots as
             // objects, weak_point(), and and elif have no entry: no wave hands them out (2026-12-01).
             Help(BlockKind.EmptyList, BlockKind.GetEnemies, "[] · 빈 리스트",
-                "값을 차례로 담는 리스트를 새로 만듭니다. 팀 보드에 jobs = []처럼 두면 모든 로봇이 같은 리스트 하나를 함께 씁니다: 한 로봇이 넣은 것을 다른 로봇이 꺼내요.\n" +
-                "팀 보드는 웨이브가 시작할 때마다 한 번 실행되어, 매 웨이브 새 빈 리스트로 시작합니다.", "# 팀 보드\njobs = []");
+                "값을 차례로 담는 리스트를 새로 만듭니다. 라이브러리에 jobs = []처럼 두면 모든 로봇이 같은 리스트 하나를 함께 씁니다: 한 로봇이 넣은 것을 다른 로봇이 꺼내요.\n" +
+                "라이브러리는 웨이브가 시작할 때마다 한 번 실행되어, 매 웨이브 새 빈 리스트로 시작합니다.", "# 라이브러리\njobs = []");
             Help(BlockKind.Append, BlockKind.EmptyList, "list.append(v) · 리스트에 넣기",
-                "리스트의 맨 뒤에 값을 넣습니다. 쓰러진 적도 누군가 꺼낼 때까지 리스트에 남아 있으니(팀 보드 카드에 ✕) 꺼낸 뒤 is_dead()로 확인하세요.",
+                "리스트의 맨 뒤에 값을 넣습니다. 쓰러진 적도 누군가 꺼낼 때까지 리스트에 남아 있으니(라이브러리 카드에 ✕) 꺼낸 뒤 is_dead()로 확인하세요.",
                 "for e in get_enemies():\n    if e.type == Enemy.Healer:\n        jobs.append(e)");
             Help(BlockKind.Pop, BlockKind.Append, "list.pop(0) · 맨 앞 꺼내기",
                 "리스트의 맨 앞(가장 먼저 넣은) 값을 꺼내 돌려줍니다. 큐 지네에서 본 큐처럼 먼저 넣은 것이 먼저 나와요(FIFO). 꺼낸 값은 리스트에서 빠지니 다른 로봇이 같은 일을 다시 꺼내지 않아요.\n" +

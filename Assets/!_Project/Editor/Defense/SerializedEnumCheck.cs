@@ -106,7 +106,7 @@ namespace CodingGame.Defense.Editor
                 try
                 {
                     var blocks = PythonTreeParser.Parse(example);
-                    if (example.StartsWith("# 팀 보드", StringComparison.Ordinal)) PythonTreeCompiler.CompileBoard(blocks, out _);
+                    if (example.StartsWith("# 라이브러리", StringComparison.Ordinal)) PythonTreeCompiler.CompileBoard(blocks, out _);
                     else PythonTreeCompiler.Compile("example", blocks, board);
                     log.AppendLine($"help {kind} example compiles ({example.Split('\n').Length} lines)");
                 }

@@ -19,14 +19,14 @@ namespace CodingGame.Defense
     {
         public string id; // "2-4"
         public int coins;
-        public string board = ""; // the team board's lines (stage 4 from 4-5)
+        public string board = ""; // the library's lines (DefenseTeamBoard.Text: with def cards under def library():)
         public WaveRobot[] robots = Array.Empty<WaveRobot>();
 
         // A battle's start (DefenseSimulation.Checkpoint) as a row.
         public static WaveSetup From(WaveCheckpoint c) => new WaveSetup
         {
             id = c.Stage + "-" + (c.Wave + 1), coins = c.Coins,
-            board = c.Board == null || c.Board.Count == 0 ? "" : PythonTreeCompiler.Print(c.Board),
+            board = DefenseTeamBoard.Text(c.Board),
             robots = c.Robots.Select(r => new WaveRobot { role = r.Spec.role.ToString(), x = r.Position.X, y = r.Position.Y,
                 level = r.Level, code = r.Code == null ? "" : PythonTreeCompiler.PrintProgram(r.Name, r.Code) }).ToArray(),
         };
