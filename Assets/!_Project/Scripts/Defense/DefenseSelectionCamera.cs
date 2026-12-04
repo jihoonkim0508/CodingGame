@@ -97,9 +97,15 @@ namespace CodingGame.Defense
         // Where the shot holds the boss is the entrance look's (2026-12-04, DefenseBossWarning.Look): Current's in the middle of
         // the strip BossZone leaves (low: about 36% up the screen); the others' at DefenseBossWarning.CentreHeight, slid at most
         // CentredSlide across. FramedBoss: where on screen the last shot put the boss's middle (the side tag goes the other way).
+        // The low close shot (DefenseBossWarning.LowShot, the default 가운데 띠; 2026-12-04: '보스 등장 애니메이션 너무 하이앵글이야
+        // 4번째 사진처럼 각도를 바꿔줘', the user's picture from low down and close, the boss big with the robots in front of it):
+        // LowPitch down (was the player's 47.5° and up to 15° more), the boss's box LowShare of the screen high (was WideShare:
+        // about 3.6 times its height from its middle, was 6.2), the box's foot FeetUnderBand under the WARNING band's lower
+        // edge, so the band lies over its legs and its chest, arms and head stand over the band through the landing and roar.
         public static Vector2 FramedBoss { get; private set; } = new Vector2(.5f, .5f);
         public const float ShotMoveSeconds = .8f, ShotBackSeconds = .55f;
         const float WideShare = .21f, PushIn = .94f, PunchSeconds = .8f;
+        const float LowPitch = 28, LowShare = .4f, FeetUnderBand = .08f;
         Vector3 shotWide, shotClose;
         float pushSeconds, pushTime, punch, punchTime = -1;
         public void FocusBoss(Vector3 feet, float height, float radius, IReadOnlyList<Bounds> parts, IReadOnlyList<Rect> floor)
@@ -142,8 +148,13 @@ namespace CodingGame.Defense
         // VoidCost), and a little for turning, tilting and sliding; the cheapest wins. Only if none of those sees the boss
         // clear are the ways further round (FarTurns, to 120°: stage 1's gate opens to the side of the player's view, its
         // pillars stand either side of the boss) and steeper (FarRises) tried too, dearer the further.
+        // The low shot (2026-12-04) starts at LowPitch whatever the player's pitch and rises only as far as it must: the near
+        // turns at each of LowRises in turn, lowest first, stopping at the first rise where one sees the boss clear (turning
+        // keeps the low angle, so it is tried before rising); only if none up to 12° does, the far turns, and LowFarRises (up to
+        // 48°, about the player's own pitch), as above.
         static readonly float[] NearTurns = { 0, 10, -10, 20, -20, 30, -30 }, NearRises = { 0, 5, 10, 15 },
-            FarTurns = { 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120 }, FarRises = { 25, 30 }, Slides = { 0, .0625f, .125f, .1875f, .25f };
+            FarTurns = { 45, -45, 60, -60, 75, -75, 90, -90, 105, -105, 120, -120 }, FarRises = { 25, 30 }, Slides = { 0, .0625f, .125f, .1875f, .25f },
+            LowRises = { 0, 4, 8, 12 }, LowFarRises = { 16, 20 };
         static readonly Vector2 ShotPitches = new Vector2(35, 70);
         const float NearTurn = 35, NearRise = 15, MaxSlide = .25f, Clear = .02f;
         const float Blocked = 5, HideCost = 3, VoidCost = 1, TurnCost = .12f, RiseCost = .1f, SlideCost = .08f;
@@ -154,23 +165,28 @@ namespace CodingGame.Defense
             var open = DefenseBossWarning.Open(Screen.width, Screen.height);
             var pieces = Pieces(parts, boss);
             // Its box at the end of the push-in, swollen by the roar, stands in the zone: its middle half way up the room left.
-            float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
+            bool lowShot = DefenseBossWarning.LowShot;
+            float swell = 1 + DefenseBossAura.RoarSwell, share = Mathf.Min(lowShot ? LowShare : WideShare, (zone.y - zone.x - .02f) * PushIn / swell), close = share / PushIn;
             float middle = (zone.x + .01f + close * .5f + zone.y - .01f - (swell - .5f) * close) * .5f, maxSlide = MaxSlide;
             if (DefenseBossWarning.Centred)
             {
                 float low = zone.x + .01f + close * .5f, high = Mathf.Max(low, zone.y - .01f - (swell - .5f) * close);
-                middle = Mathf.Clamp(DefenseBossWarning.CentreHeight, low, high); maxSlide = DefenseBossWarning.CentredSlide;
+                // The low shot: the box's foot FeetUnderBand under the band (open.y, its lower edge), as long as it still fits.
+                float want = lowShot ? open.y - FeetUnderBand + share * .5f : DefenseBossWarning.CentreHeight;
+                middle = Mathf.Clamp(want, low, high); maxSlide = DefenseBossWarning.CentredSlide;
             }
             var forward = homeRotation * Vector3.forward;
             float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
-            float pitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
+            float pitch = lowShot ? LowPitch : Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-forward.y, -1, 1)) * Mathf.Rad2Deg, ShotPitches.x, ShotPitches.y);
             View best = default; Vector2 bestAt = new Vector2(.5f, middle); float least = float.PositiveInfinity; bool clear = false;
-            foreach (float turn in NearTurns) foreach (float rise in NearRises) Try(turn, rise);
+            var nearRises = lowShot ? LowRises : NearRises; var farRises = lowShot ? LowFarRises : FarRises;
+            if (lowShot) foreach (float rise in nearRises) { foreach (float turn in NearTurns) Try(turn, rise); if (clear) break; }
+            else foreach (float turn in NearTurns) foreach (float rise in nearRises) Try(turn, rise);
             if (!clear)
             {
-                foreach (float turn in FarTurns) foreach (float rise in NearRises) Try(turn, rise);
-                foreach (float turn in NearTurns) foreach (float rise in FarRises) Try(turn, rise);
-                foreach (float turn in FarTurns) foreach (float rise in FarRises) Try(turn, rise);
+                foreach (float turn in FarTurns) foreach (float rise in nearRises) Try(turn, rise);
+                foreach (float turn in NearTurns) foreach (float rise in farRises) Try(turn, rise);
+                foreach (float turn in FarTurns) foreach (float rise in farRises) Try(turn, rise);
             }
             framed = bestAt;
             return best;
