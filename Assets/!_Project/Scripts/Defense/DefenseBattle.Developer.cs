@@ -145,7 +145,7 @@ namespace CodingGame.Defense
             if (!ready && w == 1) return null;
             var row = LoadWaveTable().Find(s, ready ? w : w - 1);
             if (row == null) return $"캐시 표에 {s}-{(ready ? w : w - 1)} 없음";
-            var sim = Simulation; var problems = new List<string>();
+            var sim = Simulation; var problems = new List<string>(); var codes = new List<(RobotState bot, string role, string code)>();
             if (!string.IsNullOrWhiteSpace(row.board))
                 try { sim.ApplyBoard(DefenseTeamBoard.Parse(row.board)); }
                 catch (FormatException error) { problems.Add("라이브러리: " + error.Message); }
@@ -158,10 +158,22 @@ namespace CodingGame.Defense
                 if (bot == null) { problems.Add($"{r.role} ({r.x}, {r.y}): {error}"); continue; }
                 // ponytail: the level is set, not bought, so recalling it refunds nothing (UpgradeCostPaid 0); fine for a dev jump.
                 bot.Level = Math.Max(1, Math.Min(r.level, bot.LevelCap)); bot.Guard = bot.MaxGuard;
-                if (!string.IsNullOrWhiteSpace(r.code))
-                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? DefenseCodeEditor.DefaultName(sim, bot.Id), blocks); }
-                    catch (FormatException error2) { problems.Add($"{r.role} 코드: {error2.Message}"); }
+                if (!string.IsNullOrWhiteSpace(r.code)) codes.Add((bot, r.role, r.code));
                 SpawnRobotView(bot);
+            }
+            // The codes once every robot stands, again while one more goes in: a code that calls another robot's def (defs are
+            // global) goes in after that robot's, wherever the row has it (2026-12-05: stage 4's third shooter has shoot_target()).
+            for (int left = -1; codes.Count > 0 && codes.Count != left;)
+            {
+                left = codes.Count; var errors = new List<string>();
+                foreach (var (bot, role, code) in codes.ToArray())
+                    try
+                    {
+                        var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(code, out string name);
+                        sim.ApplyProgram(bot.Id, name ?? DefenseCodeEditor.DefaultName(sim, bot.Id), blocks); codes.Remove((bot, role, code));
+                    }
+                    catch (FormatException error2) { errors.Add($"{role} 코드: {error2.Message}"); }
+                if (codes.Count == left) problems.AddRange(errors);
             }
             if (ready) sim.SetCoins(row.coins);
             SyncViews(0); RefreshHUD();
