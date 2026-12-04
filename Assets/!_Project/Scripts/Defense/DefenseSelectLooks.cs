@@ -3,12 +3,13 @@ using UnityEngine;
 
 namespace CodingGame.Defense
 {
-    // The selected robot's white shimmer drawn six ways (선택 반짝임 시안, 2026-12-05, the user: "로봇 선택했을 때 흰색으로 반짝이는
+    // The selected robot's shimmer drawn six ways (선택 반짝임 시안, 2026-12-05, the user: "로봇 선택했을 때 흰색으로 반짝이는
     // 거 시안 여러 개 뽑아서 보여줘"). DefenseActorView.ShowSelected turns it on and off with the robot's menu (DeckController);
     // every look runs on unscaled time from the click, as the 12-04 twinkle does, so it shimmers the same while paused, at
     // 2x-5x and behind the Esc menu.
-    //   Current (the game's, RecommendedLook): the outline twinkles pale gold to warm white (2026-12-04, "외각선 부분만 반짝이게
-    //   해줘 너무 노래보여"), 3 px, 3.6 px at a glint every 1.2 s.
+    //   Current (the game's, RecommendedLook): the outline twinkles black to a dark charcoal (2026-12-05, "로봇 현재에서 색은
+    //   검은색으로 바꿔줘"; pale gold to warm white before, 2026-12-04, "외각선 부분만 반짝이게 해줘 너무 노래보여"), 3 px,
+    //   3.6 px at a glint every 1.2 s.
     //   Pulse: the outline all white, cool grey-white to pure white and 2.6 to 3.7 px wide, a smooth beat every .9 s.
     //   Orbit: a thin steady white outline (2.3 px) and a four-point star going once round the robot's waist every 1.6 s,
     //   a fading tail behind it, hidden by the body as it passes behind.
@@ -49,10 +50,11 @@ namespace CodingGame.Defense
         // ---- The outline and the edge light (Character Surface's outline pass and _RimStrength), t seconds after the click.
         static readonly int OutlineWidthId = Shader.PropertyToID("_OutlineWidth"), OutlineColorId = Shader.PropertyToID("_OutlineColor"),
             RimStrengthId = Shader.PropertyToID("_RimStrength"), AccentColorId = Shader.PropertyToID("_AccentColor");
-        // Current: as DefenseActorView had it on 12-04, a squared cosine, so it rests pale gold and glints warm white for about a
-        // third of each period, a glint first.
+        // Current: as DefenseActorView had it on 12-04, a squared cosine, so it rests black and glints a dark charcoal for about
+        // a third of each period, a glint first. Black since 2026-12-05 ("로봇 현재에서 색은 검은색으로 바꿔줘"; pale gold
+        // (1, .93, .65) to warm white (1, .99, .92) before): the charcoal is just light enough for the beat to show.
         const float CurrentPeriod = 1.2f, CurrentWidth = 3, CurrentSwell = .6f;
-        static readonly Color CurrentGold = new Color(1, .93f, .65f), CurrentGlint = new Color(1, .99f, .92f);
+        static readonly Color CurrentInk = Color.black, CurrentGlint = new Color(.2f, .22f, .26f);
         // Pulse: a plain cosine, at its widest and whitest the moment it is clicked.
         const float PulsePeriod = .9f, PulseWidth = 2.6f, PulseSwell = 1.1f;
         static readonly Color PulseRest = new Color(.84f, .88f, .93f), PulsePeak = Color.white;
@@ -74,7 +76,7 @@ namespace CodingGame.Defense
                 {
                     float wave = Beat(t, CurrentPeriod), glint = wave * wave;
                     block.SetFloat(OutlineWidthId, CurrentWidth + CurrentSwell * glint);
-                    block.SetColor(OutlineColorId, Color.Lerp(CurrentGold, CurrentGlint, glint));
+                    block.SetColor(OutlineColorId, Color.Lerp(CurrentInk, CurrentGlint, glint));
                     break;
                 }
                 case SelectLook.Pulse:

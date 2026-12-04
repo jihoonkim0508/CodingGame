@@ -638,15 +638,16 @@ namespace CodingGame.Defense
         }
         // The robot whose menu is up shimmers in DefenseSelectLooks.Look (선택 반짝임 시안, 2026-12-05, the user: "로봇 선택했을 때
         // 흰색으로 반짝이는 거 시안 여러 개 뽑아서 보여줘"); DeckController turns it on and off with the menu. The game's look is
-        // still the 12-04 one (RecommendedLook Current): only the ink outline (Character Surface's outline pass, 1.8 px)
-        // changes, pale gold with a glint to warm white every 1.2 s (a glint first, the moment it is clicked), 3 px wide, 3.6 px
-        // at a glint (the user on a screenshot of the steady yellow outline: "외각선 부분만 반짝이게 해줘 너무 노래보여"). Earlier
-        // on 12-04 it was a steady yellow (1, .84, .12) outline 4 px wide (the user on the selected robot glowing white-yellow
-        // all over: "너무 반짝여 테두리만 노랗게 해서 알려줘"); since 12-03 it had beaten gold to HDR white with the body's edge
-        // light ("로봇 선택했을 때 로봇 지금 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝 거리게 해"). On unscaled time,
-        // so it shimmers the same while paused, at 2x-5x and behind the Esc menu. The outline and edge light are written by
-        // LateUpdate only while selected, through the tint's property block, so no material is copied; Sync's tint and drain
-        // sit in the same block. A look's world pieces (stars, a tail, rings) are DefenseSelectLooks' one rig, placed round
+        // the 12-04 one (RecommendedLook Current) in black: only the ink outline (Character Surface's outline pass, 1.8 px)
+        // changes, black with a glint to a dark charcoal every 1.2 s (a glint first, the moment it is clicked), 3 px wide, 3.6 px
+        // at a glint (black since 2026-12-05, the user keeping 0 현재 of the looks: "로봇 현재에서 색은 검은색으로 바꿔줘";
+        // pale gold to warm white before, the user on a screenshot of the steady yellow outline: "외각선 부분만 반짝이게 해줘
+        // 너무 노래보여"). Earlier on 12-04 it was a steady yellow (1, .84, .12) outline 4 px wide (the user on the selected
+        // robot glowing white-yellow all over: "너무 반짝여 테두리만 노랗게 해서 알려줘"); since 12-03 it had beaten gold to HDR
+        // white with the body's edge light ("로봇 선택했을 때 로봇 지금 선택된거 확실하게 알아볼수있도록 로봇 근처 테두리 반짝
+        // 거리게 해"). On unscaled time, so it shimmers the same while paused, at 2x-5x and behind the Esc menu. The outline and
+        // edge light are written by LateUpdate only while selected, through the tint's property block, so no material is
+        // copied; Sync's tint and drain sit in the same block. A look's world pieces (stars, a tail, rings) are DefenseSelectLooks' one rig, placed round
         // this robot while it is selected.
         bool selected; float selectedAt; SelectLook selectedLook;
         public void ShowSelected(bool on)
