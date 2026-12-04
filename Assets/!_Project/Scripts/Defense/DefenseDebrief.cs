@@ -32,7 +32,7 @@ namespace CodingGame.Defense
         {
             switch (issue)
             {
-                case Issue.NoCode: return bot.Spec.role == RobotRole.Tank ? "코드 없이도 길은 막았어요. block(enemy)로 방패를 휘두르면 붙잡은 적이 기절해 가드가 덜 닳아요."
+                case Issue.NoCode: return bot.Spec.role == RobotRole.Tank ? "코드가 없어 길을 막지 못했어요. while True: 안에 block()을 넣으면 방패로 길을 막아요."
                     : "코드가 없어 아무것도 하지 않았어요. 로봇을 클릭해 '개발'에서 코드를 넣어 보세요.";
                 case Issue.Fault: return "코드가 실행 중에 멈췄어요: " + bot.Program.Fault;
                 case Issue.NoEnemyInRange: return bot.Spec.role == RobotRole.Tank ? "적을 한 번도 붙잡지 못했어요. 적이 지나가는 길 위에 세워 보세요."

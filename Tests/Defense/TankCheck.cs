@@ -21,7 +21,13 @@ static class TankCheck
         Waves = new[] { new[] { new SpawnGroup { Enemy = new EnemySpec { type = type, health = 1000, speed = 2, weight = type == EnemyType.Tank ? 2.5f : 1 }, Count = count, Interval = .5f, Boss = boss } } },
         RulesConfig = new DefenseBalanceRules { maxLevel = 3 } };
     static void Advance(DefenseSimulation sim, double seconds) { for (int i = 0; i < (int)Math.Round(seconds * 60); i++) sim.Advance(1.0 / 60); }
-    static RobotState Place(DefenseSimulation sim, Vector2 at) => sim.Place(Tank(), (int)RobotRole.Tank, at, out var error) ?? throw new Exception(error);
+    // The tank holds only while its block() runs (2026-12-05): placed with `while True: block()` unless code is false.
+    static RobotState Place(DefenseSimulation sim, Vector2 at, bool code = true)
+    {
+        var bot = sim.Place(Tank(), (int)RobotRole.Tank, at, out var error) ?? throw new Exception(error);
+        if (code) sim.ApplyProgram(bot.Id, "robot_" + bot.Id, PythonTreeParser.Parse("while True:\n    block()"));
+        return bot;
+    }
 
     public static void Run()
     {
@@ -31,7 +37,7 @@ static class TankCheck
         var held = new DefenseSimulation(Setup(3));
         Assert(held.PlacementError(Tank(), new Vector2(0, 1.6f)) != null && held.PlacementError(Tank(), new Vector2(0, .5f)) != null, "the tank stands only inside the road");
         var tank = Place(held, new Vector2(0, 0));
-        Assert(tank.Guard == 10 && tank.Holding(0), "placed with a full guard, holding");
+        Assert(tank.Guard == 10 && !tank.Holding(0), "placed with a full guard, not holding before its first block()");
         held.Start(); Advance(held, 5.5); // the zone starts 9.8 from the spawn, 4.9 s at speed 2
         var front = held.Enemies.OrderBy(e => held.RemainingPath(e)).First();
         float edge = -2.2f;
@@ -46,7 +52,7 @@ static class TankCheck
         float before = tank.Guard; Advance(held, .5);
         Assert(Math.Abs(before - tank.Guard - 1.5f) < .1f, $"three held wear 3 a second ({before - tank.Guard:0.00} in .5 s)");
         double broke = -1;
-        for (int i = 0; i < 600 && broke < 0; i++) { held.Advance(1.0 / 60); if (!tank.Holding(held.Time)) broke = held.Time; }
+        for (int i = 0; i < 600 && broke < 0; i++) { held.Advance(1.0 / 60); if (tank.Knocked(held.Time)) broke = held.Time; }
         Assert(broke > 0 && held.Events.Any(e => e.Kind == "guard-break") && tank.KnockedThisWave == 1, "the guard runs out: it falls");
         Assert(held.Enemies.All(e => e.BlockedBy == 0) && Math.Abs(tank.KnockedUntil - broke - 3) < .02, "knocked back 3 s, the held ones let go");
         float x = held.Enemies.Max(e => e.Position.X); Advance(held, 1);
@@ -71,10 +77,15 @@ static class TankCheck
         var heavy = new DefenseSimulation(Setup(1, EnemyType.Tank)); var wall = Place(heavy, new Vector2(0, 0));
         heavy.Start(); Advance(heavy, 6); before = wall.Guard; Advance(heavy, .4);
         Assert(heavy.Enemies.Single().BlockedBy == wall.Id && Math.Abs(before - wall.Guard - 1) < .05f, $"a tank-type enemy wears 2.5 a second ({(before - wall.Guard) / .4f:0.00})");
-        Assert(heavy.RequestAction(wall.Id, RobotAction.Block) == ActionResult.Executed && heavy.Enemies.Single().Stunned(heavy.Time),
-            "block() bashes the held enemy: stunned");
-        before = wall.Guard; Advance(heavy, 1);
-        Assert(Math.Abs(wall.Guard - before) < 1e-4f, "a stunned enemy neither wears the guard nor lets it recover");
+        Assert(wall.Executions > 0 && !heavy.Enemies.Single().Stunned(heavy.Time), "the tank's block() is the hold itself: it stuns nothing");
+
+        // No block(), no hold: a tank with no code lets the enemy walk past and wears nothing; with while True: block() it holds it.
+        var bare = new DefenseSimulation(Setup(1)); var idle = Place(bare, new Vector2(0, 0), code: false);
+        bare.Start(); Advance(bare, 8);
+        Assert(bare.Enemies.Single().BlockedBy == 0 && bare.Enemies.Single().Position.X > 2.2f && idle.HeldThisWave == 0 && idle.Guard == 10, "a tank with no code holds nothing: the enemy walks past");
+        var looped = new DefenseSimulation(Setup(1)); var blocker = Place(looped, new Vector2(0, 0));
+        looped.Start(); Advance(looped, 8);
+        Assert(looped.Enemies.Single().BlockedBy == blocker.Id && looped.Enemies.Single().Position.X < 0, "a tank on while True: block() holds the enemy");
 
         // A boss is not held, only slowed while at the shield.
         var boss = new DefenseSimulation(Setup(1, boss: true)); var stand = Place(boss, new Vector2(0, 0));
@@ -92,6 +103,17 @@ static class TankCheck
         Assert(plain.RequestAction(melee.Id, RobotAction.Buff) == ActionResult.Unavailable, "RequestAction(Buff) does nothing");
         bool refused = false; try { PythonTreeCompiler.Compile("r", new[] { new CodeBlock(BlockKind.Buff) }); } catch (FormatException) { refused = true; }
         Assert(refused && !DefenseProgression.ItemKinds.Contains(BlockKind.Buff) && !DefenseProgression.ItemKinds.Contains(BlockKind.BuffRobot), "a buff block does not compile and is no item");
+        // The wave table cache (not reseeded: its tanks edited by hand): every code parses, every tank's is while True: block().
+        using (var table = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../../Assets/!_Project/Resources/Dev/WaveSetups.json"))))
+            foreach (var wave in table.RootElement.GetProperty("waves").EnumerateArray())
+                foreach (var robot in wave.GetProperty("robots").EnumerateArray())
+                {
+                    string text = robot.GetProperty("code").GetString(), id = wave.GetProperty("id").GetString();
+                    bool isTank = robot.GetProperty("role").GetString() == "Tank";
+                    if (text == "" && !isTank) continue;
+                    Assert(text != "" && PythonTreeParser.Parse(text, out _).Count > 0, $"wave table {id}: code parses");
+                    if (isTank) Assert(text.EndsWith("    while True:\n        block()\n"), $"wave table {id}: the tank runs while True: block()");
+                }
         Console.WriteLine($"Tank checks passed: {checks} (guard broke {broke:0.0} s into the wave)");
     }
 }

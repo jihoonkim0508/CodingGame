@@ -237,7 +237,10 @@ namespace CodingGame.Defense
         public float MaxGuard => GuardAt(Level);
         public float Knockback => KnockbackAt(Level);
         public int HoldLimit => Spec.holds + Level - 1; // 3, 4, 5
-        public bool Holding(double time) => Spec.role == RobotRole.Tank && time >= KnockedUntil;
+        // The tank holds only while its block() is in effect: each executed block() opens HoldUntil (until its next action).
+        public double HoldUntil;
+        public bool Knocked(double time) => Spec.role == RobotRole.Tank && time < KnockedUntil;
+        public bool Holding(double time) => Spec.role == RobotRole.Tank && time >= KnockedUntil && time < HoldUntil;
         public double LastReflected = double.NegativeInfinity; // when a reflector last sent a hit back (the view flashes)
         public ActionResult LastResult;
         public int Executions;

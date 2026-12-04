@@ -321,7 +321,7 @@ namespace CodingGame.Defense
                             }
                             var action = Action(block.Kind); robot.Action = action;
                             int target = 0;
-                            if (PythonTreeCompiler.HasEnemyArgument(block.Kind))
+                            if (PythonTreeCompiler.HasEnemyArgument(block.Kind) && !(block.Kind == BlockKind.Block && robot.Spec.role == RobotRole.Tank)) // a tank's block() holds, whatever is in range
                             {
                                 var enemy = waitingAt == pc && pops.Contains(block) ? waitingTarget : Value(block.Arguments[0], sim, robot);
                                 waitingTarget = enemy;

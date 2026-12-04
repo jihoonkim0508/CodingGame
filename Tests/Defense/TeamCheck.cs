@@ -132,7 +132,7 @@ static class TeamCheck
         Seconds(tree, nodes * .5 + 3);
         Assert(!root.Active && tree.Events.Where(e => e.Kind == "projectile-hit").All(e => e.Amount == 30), $"shoot(e.weak_point()) fells the whole tree ({nodes} nodes), every shot at full damage");
     }
-    // get_robots() and r.role: the tank bashes the nearest enemy only while a melee robot is on the team, wherever it stands.
+    // get_robots() and r.role: the tank blocks only while a melee robot is on the team, wherever it stands.
     // A robot has no hp (robot health left the game 2026-12-03).
     static void Robots()
     {
@@ -140,9 +140,9 @@ static class TeamCheck
         {
             var sim = Make(Group(EnemyType.Normal, 1));
             Robot(sim, RobotRole.Ranged, new Vector2(15, 8)); if (melee) Robot(sim, RobotRole.Melee, new Vector2(-1, 3));
-            Robot(sim, RobotRole.Tank, new Vector2(-15, 0), "for r in get_robots():\n    if r.role == Robot.Melee:\n        e = get_nearest_enemy()\n        block(e)\n");
+            var tank = Robot(sim, RobotRole.Tank, new Vector2(-15, 0), "for r in get_robots():\n    if r.role == Robot.Melee:\n        e = get_nearest_enemy()\n        block(e)\n");
             sim.Start(); Seconds(sim, .5);
-            var e = sim.Enemies.Single(); return e.Health < e.Spec.health;
+            return tank.Executions > 0; // the tank's block() holds, it hurts nothing
         }
         Assert(Bashed(true) && !Bashed(false), "get_robots() finds the melee robot by r.role anywhere on the map");
         Assert(Fault(() => PythonTreeCompiler.Compile("r", PythonTreeParser.Parse("for r in get_robots():\n    if r.hp < 30:\n        break"))) != null, "r.hp: a robot has no hp");

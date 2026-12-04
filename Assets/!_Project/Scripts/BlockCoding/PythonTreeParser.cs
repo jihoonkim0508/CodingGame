@@ -329,6 +329,7 @@ namespace CodingGame.BlockCoding
                     if (Peek() != ")")
                         while (true) { arguments.Add(Expression()); if (Peek() != ",") break; Take(); }
                     Expect(")", token + "( 의 괄호를 ) 로 닫아 주세요.");
+                    if (kind == BlockKind.Block && arguments.Count == 0) arguments.Add(new CodeBlock(BlockKind.NearestEnemy)); // block(): the tank's hold needs no target
                     int count = PythonTreeCompiler.ArgumentCount(kind);
                     if (arguments.Count != count) throw Error(count == 0 ? token + "()의 괄호 안은 비워 둬요." : $"{token}()의 괄호 안에는 값 {count}개가 들어가요.");
                     if (arguments.Any(a => a != null && PythonTreeCompiler.OutputSlot(a.Kind) == BlockSlotKind.Statement))
