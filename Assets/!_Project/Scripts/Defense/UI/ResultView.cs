@@ -10,7 +10,7 @@ namespace CodingGame.Defense
 {
     // The result's view (UI/Modules/ResultUI.prefab): the banner across the screen (its own canvas, over the whole HUD), and
     // the full-screen shade with the result card: title, the stage's stars, the rewarded blocks as they look in the editor,
-    // the reward text, the debrief's one-line tip under that window, the claim button and, on a defeat that can go back one
+    // the reward text, the debrief's tip under that window, the claim button and, on a defeat that can go back one
     // wave, a small 스테이지 처음부터 under the card; beside the card a small window with the record, kills and leaks. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
     // earned star's landing; layout, colours, fonts and sprites are the prefab's. The banner, the panel's fade, the stars'
     // spin and the blocks' pop run by the time the result began (GameClock, so they wait behind the Esc menu); the card's
@@ -57,7 +57,8 @@ namespace CodingGame.Defense
         // 시안 (블록 외곽선 보상창): the look the user picks stays.
         const CommandBlockShape.OutlineLook RewardOutline = CommandBlockShape.OutlineLook.Dark;
 
-        float shownAt = -100, cardShift, cardHeight; int starsEarned, starsRung, starsChimed;
+        const float TipFitSize = 24;
+        float shownAt = -100, cardShift, cardHeight, scrollBottom, tipY, tipSize; int starsEarned, starsRung, starsChimed;
         Vector2 cardRest; Vector4 margin;
         RectTransform rewardBlocks;
         readonly List<RectTransform> popping = new List<RectTransform>();
@@ -74,6 +75,9 @@ namespace CodingGame.Defense
             if (restart) restart.onClick.AddListener(() => Restarted?.Invoke());
             if (card) { cardRest = card.anchoredPosition; cardHeight = card.sizeDelta.y; }
             if (items) margin = items.margin;
+            if (scroll) scrollBottom = ((RectTransform)scroll.transform).offsetMin.y;
+            if (debriefRoot) tipY = debriefRoot.anchoredPosition.y;
+            if (debriefHeadline) tipSize = debriefHeadline.fontSize;
         }
 
         public void Show(bool shown) { if (panel) panel.SetActive(shown); }
@@ -187,14 +191,27 @@ namespace CodingGame.Defense
             if (items) { var m = items.margin; m.y = ListTop + StarRowHeight + 8; items.margin = m; }
         }
 
-        // The debrief's tip on one line (the prefab's text does not wrap), its own line between the reward window and the
-        // claim button (2026-12-03, '보상이랑 안내문구는 따로둬'). Empty: none.
+        // The debrief's tip, its own line between the reward window and the claim button (2026-12-03, '보상이랑 안내문구는
+        // 따로둬'), in the prefab's 26 px (2026-12-04, '이 팁 부분 폰트 키워줘': it was 19.55, shrunk to fit down to 15 and
+        // cut with "…"). A tip a little too long for one line is drawn a little smaller, down to TipFitSize, rather than leave a
+        // word alone on a second line (the leak tip, '…옮겨 보세요.', is a few % too long at 26). A longer one wraps: the lines past
+        // the first raise the reward window's bottom by their height (the tip's own bottom stays over the claim button), and
+        // Settle grows the card by as much. Empty: none.
         public void ShowTip(string tip)
         {
             Ready();
             if (!debriefRoot) return;
-            if (debriefHeadline) debriefHeadline.text = tip;
+            if (debriefHeadline) { debriefHeadline.text = tip; debriefHeadline.fontSize = tipSize; }
             debriefRoot.gameObject.SetActive(!string.IsNullOrEmpty(tip));
+            float extra = 0;
+            if (debriefHeadline && debriefRoot.gameObject.activeInHierarchy)
+            {
+                float width = debriefRoot.rect.width, line = debriefHeadline.GetPreferredValues(tip).x;
+                if (line > width && line * TipFitSize / tipSize <= width) debriefHeadline.fontSize = Mathf.Floor(tipSize * width / line * 10) / 10;
+                extra = Mathf.Max(0, Mathf.Ceil(debriefHeadline.GetPreferredValues(tip, width, 0).y - debriefHeadline.GetPreferredValues("가", width, 0).y));
+            }
+            debriefRoot.anchoredPosition = new Vector2(debriefRoot.anchoredPosition.x, tipY + extra * .5f); // centred: grown by extra, its bottom stays
+            if (scroll) { var area = (RectTransform)scroll.transform; area.offsetMin = new Vector2(area.offsetMin.x, scrollBottom + extra); }
         }
         // The window beside the card, as tall as its text; empty: hidden.
         public void ShowStats(string text)
