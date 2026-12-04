@@ -347,6 +347,13 @@
                     "y": 0.8999996185302734,
                     "level": 1,
                     "code": "def robot_5():\n    while True:\n        block()\n"
+                },
+                {
+                    "role": "Ranged",
+                    "x": -5.3,
+                    "y": -0.1,
+                    "level": 1,
+                    "code": "def robot_6():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 }
             ]
         },

@@ -398,7 +398,9 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards: []
-      rewardRobots: []
+      rewardRobots:
+      - role: 1
+        count: 1
       startCoins: -1
       coinsPerKill: 5
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
@@ -420,9 +422,7 @@ MonoBehaviour:
       rewards:
       - kind: 17
         count: 1
-      rewardRobots:
-      - role: 1
-        count: 1
+      rewardRobots: []
       startCoins: -1
       coinsPerKill: 5
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
@@ -430,6 +430,8 @@ MonoBehaviour:
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
+      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
+        shoot(enemy)"
       - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
         shoot(enemy)"
       - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
@@ -853,7 +855,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 420
+        healthOverride: 640
         speedOverride: 1.4
         leakDamageOverride: 12
         boss: 1
