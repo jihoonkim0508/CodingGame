@@ -22,11 +22,10 @@ namespace CodingGame
         // The robot's own def card (the function the game calls): pastel blue, apart from the placed def cards' green.
         public static readonly Color MainDef = new Color(.6f, .77f, .98f); // pastel blue ('main def는 파스텔색의 파란색'), its header words in Ink
         // Rich-text colours that read on paper.
-        public const string InkHex = "#262A3E", MutedHex = "#6B7085", CodeHex = "#1971C2", GoodHex = "#2B8A3E", WarnHex = "#E8590C",
+        public const string MutedHex = "#6B7085", CodeHex = "#1971C2", GoodHex = "#2B8A3E", WarnHex = "#E8590C",
             DangerHex = "#E03131", GoldHex = "#A35C00", KeywordHex = "#D6336C", CalmHex = "#0C8A73";
 
         public static Sprite Card => Load("ui_card");
-        public static Sprite FlatCard => Load("ui_card_flat");
         public static Sprite Button => Load("ui_button");
         public static Sprite Pill => Load("ui_pill");
         public static Sprite Chip => Load("ui_chip");

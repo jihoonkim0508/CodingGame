@@ -8,7 +8,7 @@ namespace CodingGame.Defense
     // world object). Everything on screen is a module's (UI/Modules, each with its controller): the top bar HeaderUI, the goal
     // bar TargetUI, the next-wave panel WaveUI, the deck DeckUI, the result ResultUI and 디버's corner GuideUI, the start check
     // ConfirmUI, combat numbers and the placement error FeedbackUI, the code chips CodeChipUI, the hover card TooltipUI, the
-    // prototype's end PrototypeEndUI and the Esc menu EscMenuUI.
+    // prototype's end PrototypeEndUI, the Esc menu EscMenuUI and the boss's plate BossBarUI.
     public sealed class DefensePlayerHUD : MonoBehaviour
     {
         [SerializeField] DefenseBattle battle;
@@ -22,7 +22,6 @@ namespace CodingGame.Defense
             if (!battleCamera || !battle || !canvasRoot) throw new InvalidOperationException("DefensePlayerHUD Inspector 참조를 연결하세요.");
             // The menu has no 이 웨이브 다시하기 (2026-12-04, '이 창에 웨이브 다시 시작 버튼 없애줘'): the HUD's 웨이브 재시작 is the one.
             if (escMenu) escMenu.Toggled += MenuToggled;
-            if (canvasRoot.transform is RectTransform canvas) DefenseBossBar.Make(canvas, battle);
         }
         public void SetVisible(bool visible) => canvasRoot.SetActive(visible);
         public void ShowPlacementError(string reason) { if (feedback) feedback.ShowPlacementError(reason); }
@@ -41,13 +40,19 @@ namespace CodingGame.Defense
         }
         // A tag over each robot's head (DefenseDebrief.LiveStatus), a world object standing on its repair icon while it is down
         // (DefenseActorView.ShowTag, 2026-11-28); the selected robot's tag hides while its action menu is open over its head.
+        readonly System.Collections.Generic.Dictionary<int, string> resultTags = new System.Collections.Generic.Dictionary<int, string>();
+        BattlePhase tagsPhase; int tagsWave;
         void RefreshRobotStatus(DefenseSimulation sim)
         {
             bool results = sim.Phase == BattlePhase.Reward || sim.Phase == BattlePhase.Victory || sim.Phase == BattlePhase.Defeat;
+            // The result's tags stand as they are made until the result changes or goes.
+            if (!results || tagsPhase != sim.Phase || tagsWave != sim.WaveIndex) { resultTags.Clear(); tagsPhase = sim.Phase; tagsWave = sim.WaveIndex; }
             foreach (var bot in sim.Robots)
             {
                 // With the result up, every robot wears its debrief name so the advice points at a robot on the map.
-                string text = results ? DefenseDebrief.ResultTag(sim, bot, ResultController.RobotLabel(battle, sim, bot)) : DefenseDebrief.LiveStatus(sim, bot);
+                string text;
+                if (!results) text = DefenseDebrief.LiveStatus(sim, bot);
+                else if (!resultTags.TryGetValue(bot.Id, out text)) resultTags[bot.Id] = text = DefenseDebrief.ResultTag(sim, bot, ResultController.RobotLabel(battle, sim, bot));
                 if (deck && deck.ActionsOpen && bot.Id == battle.SelectedId) text = null;
                 var view = battle.RobotView(bot.Id);
                 if (view) view.ShowTag(text, battleCamera.transform.rotation);

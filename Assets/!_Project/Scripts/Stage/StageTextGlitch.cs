@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -15,6 +16,7 @@ namespace CodingGame.StageMap
         const int MaxModels = 8, MaxSlices = 32, MaxBars = 32, SlicesPerBurst = 7, BarsPerBurst = 8;
         static readonly int MaskValue = Shader.PropertyToID("_GlitchMaskValue");
         static readonly Color[] BarColors = { Color.cyan, Color.magenta, Color.white };
+        static readonly List<Material> partMaterials = new List<Material>(); // GetSharedMaterials fills it; sharedMaterials would allocate an array per call
         Camera view;
         RenderTexture mask;
         Material flat, glitch;
@@ -74,7 +76,8 @@ namespace CodingGame.StageMap
                 foreach (var part in model.Parts)
                 {
                     if (!part || !part.enabled || !part.gameObject.activeInHierarchy) continue;
-                    for (int m = 0; m < part.sharedMaterials.Length; m++) commands.DrawRenderer(part, flat, m);
+                    part.GetSharedMaterials(partMaterials);
+                    for (int m = 0; m < partMaterials.Count; m++) commands.DrawRenderer(part, flat, m);
                     if (boxed) box.Encapsulate(part.bounds); else { box = part.bounds; boxed = true; }
                 }
                 if (!boxed) continue;

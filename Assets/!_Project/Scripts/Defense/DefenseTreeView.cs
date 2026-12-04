@@ -50,6 +50,7 @@ namespace CodingGame.Defense
         // so it is placed first each frame).
         static readonly Dictionary<EnemyState, DefenseTreeView> Roots = new Dictionary<EnemyState, DefenseTreeView>();
         void OnDisable() { if (node != null && Roots.TryGetValue(node, out var root) && root == this) Roots.Remove(node); }
+        void OnDestroy() { if (mudMesh) Destroy(mudMesh); }
 
         // Called from DefenseActorView.SyncEnemy, after it turned the root to its walk, with where the simulation has it (every
         // node rides at its root's feet, in the battle or the code preview's arena): where the node stands.

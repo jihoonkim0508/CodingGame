@@ -20,8 +20,24 @@ namespace CodingGame.Defense
         readonly List<EnemyState> road = new List<EnemyState>();
 
         // Installation order: Robot.Unit.0 is the first robot placed (1-3's loop lesson teaches the warrior from 1-1).
-        public static IReadOnlyList<RobotState> OrderedRobots(DefenseSimulation sim) =>
-            sim == null ? Array.Empty<RobotState>() : sim.Robots.OrderBy(robot => robot.Id).ToArray();
+        // Sorted again only when the simulation's robot list changed (asked many times a frame); a new array then, so a list
+        // a caller still holds stays as it was.
+        public static IReadOnlyList<RobotState> OrderedRobots(DefenseSimulation sim)
+        {
+            if (sim == null) return Array.Empty<RobotState>();
+            if (sim == orderedOf && SameRobots(sim.Robots)) return ordered;
+            orderedOf = sim; orderedFrom.Clear(); orderedFrom.AddRange(sim.Robots);
+            return ordered = sim.Robots.OrderBy(robot => robot.Id).ToArray();
+        }
+        static DefenseSimulation orderedOf;
+        static RobotState[] ordered;
+        static readonly List<RobotState> orderedFrom = new List<RobotState>();
+        static bool SameRobots(List<RobotState> robots)
+        {
+            if (robots.Count != orderedFrom.Count) return false;
+            for (int i = 0; i < robots.Count; i++) if (robots[i] != orderedFrom[i]) return false;
+            return true;
+        }
         // A negative index counts from the newest (-1: 2-3's warrior, stood by the road by the lesson itself).
         // From TutorialKeys.RoleUnit on: the first placed robot of that kind (RoleUnit + (int)RobotRole), for a lesson that
         // teaches "the shooter" in a stage where the player chose what to place first (Stage 3 on); NthOf the n-th of that kind.
@@ -29,12 +45,20 @@ namespace CodingGame.Defense
         {
             var robots = OrderedRobots(sim);
             if (index >= TutorialKeys.RoleUnit)
-                return robots.Where(robot => robot.Spec.role == TutorialKeys.RoleOf(index)).ElementAtOrDefault(TutorialKeys.NthIn(index));
-            return robots.ElementAtOrDefault(index < 0 ? robots.Count + index : index);
+            {
+                var role = TutorialKeys.RoleOf(index); int n = TutorialKeys.NthIn(index);
+                foreach (var robot in robots) if (robot.Spec.role == role && n-- == 0) return robot;
+                return null;
+            }
+            if (index < 0) index += robots.Count;
+            return index >= 0 && index < robots.Count ? robots[index] : null;
         }
-        public static int RobotIndex(DefenseSimulation sim, int id) =>
-            OrderedRobots(sim).Select((robot, index) => (robot, index)).Where(entry => entry.robot.Id == id)
-                .Select(entry => entry.index).DefaultIfEmpty(-1).First();
+        public static int RobotIndex(DefenseSimulation sim, int id)
+        {
+            var robots = OrderedRobots(sim);
+            for (int i = 0; i < robots.Count; i++) if (robots[i].Id == id) return i;
+            return -1;
+        }
         public static RobotState TeachingRobot(DefenseSimulation sim) => Robot(sim, 0);
 
         // Generated Python body equals the expected lines, ignoring the def header, indentation, blank lines and the names the
@@ -45,6 +69,16 @@ namespace CodingGame.Defense
         public static bool Matches(DefenseProgram program, string expected)
         {
             if (program == null) return false;
+            // Asked every frame while a step waits on the code: worked out again only when the code or the lesson's lines change.
+            string source = program.Source;
+            if (source != null && source == matchedSource && expected == matchedExpected) return matched;
+            matchedSource = source; matchedExpected = expected;
+            return matched = Compare(program, expected);
+        }
+        static string matchedSource, matchedExpected;
+        static bool matched;
+        static bool Compare(DefenseProgram program, string expected)
+        {
             var actual = Canonical(Lines(Own(program))).Select(AnyCount).ToList();
             var wanted = Canonical(Lines(expected)).Select(AnyCount).ToList();
             return actual.SequenceEqual(wanted) || actual.OrderBy(l => l).SequenceEqual(wanted.OrderBy(l => l));
@@ -97,8 +131,8 @@ namespace CodingGame.Defense
             { firstAttack = true; signals.Add(TutorialSignals.FirstAttack); }
             if (sim.Leaks > leaks) { leaks = sim.Leaks; signals.Add(TutorialSignals.Leak); }
             // An enemy on the road last poll, now off it with health left, reached the core (a killed one has none).
-            if (road.Any(e => !e.Active && e.Health > 0 && e.Spec.type == EnemyType.Tank)) signals.Add(TutorialSignals.LeakTank);
-            road.Clear(); road.AddRange(sim.Enemies.Where(e => e.Active));
+            foreach (var e in road) if (!e.Active && e.Health > 0 && e.Spec.type == EnemyType.Tank) { signals.Add(TutorialSignals.LeakTank); break; }
+            road.Clear(); foreach (var e in sim.Enemies) if (e.Active) road.Add(e);
             var teacher = TeachingRobot(sim);
             // Once the first run has ended and its swing has played out (the robot could act again), at any attack speed; a
             // later 실행 does not push it back.

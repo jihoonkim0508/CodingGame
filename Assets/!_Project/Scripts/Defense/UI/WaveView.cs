@@ -148,7 +148,7 @@ namespace CodingGame.Defense
             if (!shown) return;
             float open = t < .16f ? Mathf.SmoothStep(0, 1, t / .16f) : t > callSeconds - .3f ? Mathf.SmoothStep(1, 0, (t - (callSeconds - .3f)) / .3f) : 1;
             band.rectTransform.localScale = new Vector3(bandScale.x, bandScale.y * open, bandScale.z);
-            foreach (Transform edge in band.transform) if (edge.TryGetComponent<Image>(out var line)) line.color = new Color(accent.r, accent.g, accent.b, .9f);
+            for (int i = 0; i < band.transform.childCount; i++) if (band.transform.GetChild(i).TryGetComponent<Image>(out var line)) line.color = new Color(accent.r, accent.g, accent.b, .9f);
         }
 
         static void ShowPicture(RawImage image, Texture icon)

@@ -146,16 +146,16 @@ namespace CodingGame.Defense
             if (debriefHeadline) tipSize = debriefHeadline.fontSize;
         }
 
-        public void Show(bool shown) { if (panel) panel.SetActive(shown); }
+        public void Show(bool shown) { if (panel && panel.activeSelf != shown) { panel.SetActive(shown); posed = false; } }
         // A new result: the banner's words over the screen, and the clock its animations run by.
         public void Begin(string bannerText, bool lost)
         {
             Ready();
             if (banner) { banner.color = lost ? bannerLost : bannerWon; banner.text = bannerText.Replace("  /  ", "  "); }
-            shownAt = GameClock.Now; // GameClock stands still behind the Esc menu
+            shownAt = GameClock.Now; posed = false; // GameClock stands still behind the Esc menu
         }
         // No result up: a restart right after the result clears its banner too, not only after BannerSeconds.
-        public void End() => shownAt = -100;
+        public void End() { if (shownAt != -100) { shownAt = -100; posed = false; } }
 
         // The claim button in the card's bottom bar (alone, or its left half when ShowReplay shows 이 웨이브 다시하기); split adds
         // the small 스테이지 처음부터 under the card (the prefab's place), a defeat's, never with the replay (a won wave's).
@@ -223,7 +223,7 @@ namespace CodingGame.Defense
         {
             Ready();
             if (!items) return;
-            ApplyLook();
+            ApplyLook(); posed = false;
             // A reward with no picture (its name only) sits Pad from the window's top and bottom too in the looks after 시안0.
             items.margin = Look == RewardLook.Current ? new Vector4(margin.x, ListTop + 8, margin.z, 12) : new Vector4(margin.x, Pad, margin.z, Pad);
             if (listHeight) listHeight.preferredHeight = -1;
@@ -297,7 +297,7 @@ namespace CodingGame.Defense
         // looks after 시안0, as much room under them as above, just what their 1.4x spin needs (StarPad), centred on the window.
         public void ShowStars(bool show, int earned, Color earnedColor, Color emptyColor)
         {
-            Ready();
+            Ready(); posed = false;
             if (starRow) starRow.gameObject.SetActive(show);
             if (!show || !starRow) return;
             ApplyLook();
@@ -661,9 +661,14 @@ namespace CodingGame.Defense
         }
 
         // Each frame, by the time the result began.
+        // posed: the last pass was past every animation, so there is nothing to do until a result begins or its pictures change.
+        bool posed;
         public void Animate()
         {
             float t = GameClock.Now - shownAt;
+            float over = Mathf.Max(Mathf.Max(BannerSeconds, StarsFrom + (stars.Count + 1) * StarStagger + StarPop), BlocksFrom + (popping.Count / 2 + 1) * BlockStagger + BlockPop); // the fade ends before the stars begin
+            if (posed && t >= over) return;
+            posed = t >= over;
             if (banner)
             {
                 banner.transform.parent.gameObject.SetActive(t < BannerSeconds);

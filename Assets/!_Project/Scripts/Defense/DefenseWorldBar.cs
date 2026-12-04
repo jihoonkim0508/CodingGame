@@ -41,6 +41,7 @@ namespace CodingGame.Defense
             WorldShape.End(mesh);
         }
         public void Hide() => root.gameObject.SetActive(false);
+        public void Dispose() { if (mesh) Object.Destroy(mesh); } // its owner's OnDestroy: the mesh is no child of it
     }
 
     // The status tag over a robot ('코드 없음', '함수 끝', its name on the result screen): ink text on a paper chip with an ink
@@ -91,6 +92,7 @@ namespace CodingGame.Defense
             WorldShape.Rounded(-width * .5f + rim, width * .5f - rim, rim, ChipHeight - rim, ChipHeight * .32f - rim, UITheme.Paper);
             WorldShape.End(chip);
         }
+        public void Dispose() { if (chip) Object.Destroy(chip); }
     }
 
     // Flat shapes for the bars and tags: one mesh per object, built in local units with vertex colours, drawn by Sprites/Default
@@ -124,7 +126,9 @@ namespace CodingGame.Defense
         public static void KeepWorldScale(Transform shape)
         {
             var owner = shape.parent;
-            if (owner) shape.localScale = Vector3.one / Mathf.Max(.01f, owner.lossyScale.x);
+            if (!owner) return;
+            var scale = Vector3.one / Mathf.Max(.01f, owner.lossyScale.x);
+            if (!shape.localScale.Equals(scale)) shape.localScale = scale; // the owner's scale rarely changes, so most frames write nothing
         }
         public static void Begin() { points.Clear(); colors.Clear(); triangles.Clear(); }
         public static void End(Mesh mesh)

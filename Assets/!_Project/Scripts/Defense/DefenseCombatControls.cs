@@ -14,8 +14,6 @@ namespace CodingGame.Defense
         [SerializeField] TMP_Text speedValue;
         int shownPhase=-1;
         float shownSpeed=-1;
-        public void Configure(DefenseBattle source,Image background,GameObject pause,GameObject resume,TMP_Text speed)
-        {battle=source;pauseBackground=background;pauseIcon=pause;resumeIcon=resume;speedValue=speed;shownPhase=-1;shownSpeed=-1;}
         void OnEnable(){shownPhase=-1;shownSpeed=-1;}
         void LateUpdate()
         {

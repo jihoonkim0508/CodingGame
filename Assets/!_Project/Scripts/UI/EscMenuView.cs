@@ -40,7 +40,6 @@ namespace CodingGame.UI
         public event Action<int> MsaaChosen; // index into msaa
 
         public bool IsOpen => menu && menu.activeSelf;
-        public int MsaaCount => msaa.Length;
 
         Color[] msaaPlain;
         Button[] tops; Color[] topsPlain; // 스테이지 선택 and 타이틀로, and the fill the prefab gives each

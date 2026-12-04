@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CodingGame.BlockCoding;
@@ -21,8 +22,10 @@ namespace CodingGame.Defense
         [SerializeField] Button edit;
         [SerializeField] TMP_Text hint;
         string shownSource;
-        sealed class Row { public string Name; public RectTransform Root, Content; public TMP_Text Value; public readonly List<Card> Cards = new List<Card>(); public object List; }
-        sealed class Card { public RectTransform Rect; public Image Face; public TMP_Text Label, Number, Cross; public DefenseProgram.Val Item; public float Fly = -1; public Vector3 Goal; }
+        sealed class Row { public string Name; public RectTransform Root, Content; public TMP_Text Value; public readonly List<Card> Cards = new List<Card>(); public object List;
+            // What the row last drew, so its text and layout are written only when they change.
+            public bool Drawn, Made; public DefenseProgram.ValueKind Kind; public long Print; public float Y = float.NaN, Height = float.NaN; public bool Listed; }
+        sealed class Card { public RectTransform Rect; public Image Face; public TMP_Text Label, Number, Cross; public DefenseProgram.Val Item; public float Fly = -1; public Vector3 Goal; public Graphic[] Graphics; public int Shown, Dressed = -1; }
         readonly List<Row> rowViews = new List<Row>();
         readonly List<Card> flying = new List<Card>(), spare = new List<Card>();
         readonly Dictionary<int, EnemyType> kinds = new Dictionary<int, EnemyType>();
@@ -45,24 +48,6 @@ namespace CodingGame.Defense
                 battle.CodeEditor.OpenBoard();
                 if (battle.CodeEditor.EditingBoard) battle.ReportTutorialAction(TutorialKeys.TeamBoard, TutorialSignals.TargetClicked, TutorialSignals.EditorOpened);
             });
-        }
-        // The panel as the board first drew it at run time (UIModules.BuildTeamBoard makes the module's prefab with it).
-        public static (RectTransform panel, RectTransform rows, Button edit, TMP_Text hint) BuildFrame(RectTransform parent)
-        {
-            var panel = Box("Panel", parent, UITheme.Card, new Color(UITheme.Paper.r, UITheme.Paper.g, UITheme.Paper.b, .96f));
-            // Bottom left, over the desk's corner: the left middle covered the enemies' gate (play capture 2026-11-26).
-            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0, 0); panel.anchoredPosition = new Vector2(18, 64);
-            panel.sizeDelta = new Vector2(Width, 66 + 56); // the empty board's height; it follows the rows at run time
-            var title = Text("Title", panel, "팀 보드", 26, UITheme.Ink, UITheme.Display); Place(title.rectTransform, 18, 12, 200, 34);
-            var sub = Text("Subtitle", panel, "모든 로봇이 함께 쓰는 변수", 15, UITheme.Muted, UITheme.Bold); Place(sub.rectTransform, 122, 20, 200, 22);
-            var edit = Box("Edit", panel, UITheme.Button, UITheme.Sky).gameObject.AddComponent<Button>();
-            var editRect = (RectTransform)edit.transform; editRect.anchorMin = editRect.anchorMax = editRect.pivot = new Vector2(1, 1);
-            editRect.anchoredPosition = new Vector2(-14, -12); editRect.sizeDelta = new Vector2(70, 34);
-            var editLabel = Text("Label", editRect, "편집", 18, UITheme.Ink, UITheme.Display); Stretch(editLabel.rectTransform); editLabel.alignment = TextAlignmentOptions.Center;
-            var rows = new GameObject("Rows", typeof(RectTransform)).GetComponent<RectTransform>(); rows.SetParent(panel, false);
-            Place(rows, 14, 56, Width - 28, 10);
-            var hint = Text("Hint", panel, "편집을 눌러 jobs = [] 처럼\n모든 로봇이 함께 쓸 변수를 만들어요.", 16, UITheme.Muted, UITheme.Bold); Place(hint.rectTransform, 18, 58, Width - 36, 50);
-            return (panel, rows, edit, hint);
         }
         static RectTransform Box(string name, RectTransform parent, Sprite sprite, Color color)
         {
@@ -121,19 +106,30 @@ namespace CodingGame.Defense
             for (notesSeen = Mathf.Max(notesSeen, Mathf.Max(first, board.NoteCount - PlaysPerFrame)); notesSeen < board.NoteCount; notesSeen++)
                 Play(board.Notes[notesSeen - first]);
             float y = 0, dt = Time.unscaledDeltaTime;
-            foreach (var row in rowViews)
+            for (int r = 0; r < rowViews.Count; r++)
             {
-                row.Root.anchoredPosition = new Vector2(0, -y);
+                var row = rowViews[r];
+                if (row.Y != y) { row.Root.anchoredPosition = new Vector2(0, -y); row.Y = y; }
                 bool made = board.Variables.TryGetValue(row.Name, out var value);
                 bool list = made && value.Kind == DefenseProgram.ValueKind.List;
-                row.Value.text = !made ? "웨이브가 시작되면 만들어져요" : list ? (value.Items.Count == 0 ? "[ ]  비어 있음" : $"len {value.Items.Count}") : Describe(value);
-                row.Value.rectTransform.anchoredPosition = new Vector2(list ? 110 : 0, list ? 0 : -26);
+                long print = !made ? 0 : list ? value.Items.Count : Print(value);
+                if (!row.Drawn || row.Made != made || row.Kind != value.Kind || row.Print != print)
+                {
+                    row.Drawn = true; row.Made = made; row.Kind = value.Kind; row.Print = print;
+                    row.Value.text = !made ? "웨이브가 시작되면 만들어져요" : list ? (value.Items.Count == 0 ? "[ ]  비어 있음" : $"len {value.Items.Count}") : Describe(value);
+                }
                 if (list) Sync(row, value.Items, dt); else { foreach (var card in row.Cards) Recycle(card); row.Cards.Clear(); }
                 float height = list ? CardHeight + 12 : value.Kind == DefenseProgram.ValueKind.Dict ? 22 * Mathf.Max(1, value.Table.Keys.Count) + 10 : 30;
-                row.Value.rectTransform.sizeDelta = new Vector2(Width - 28 - (list ? 110 : 0), list ? 24 : height);
+                if (row.Height != height || row.Listed != list)
+                {
+                    row.Height = height; row.Listed = list;
+                    row.Value.rectTransform.anchoredPosition = new Vector2(list ? 110 : 0, list ? 0 : -26);
+                    row.Value.rectTransform.sizeDelta = new Vector2(Width - 28 - (list ? 110 : 0), list ? 24 : height);
+                }
                 y += 26 + height;
             }
-            panel.sizeDelta = new Vector2(panel.sizeDelta.x, 66 + Mathf.Max(board.IsEmpty ? 56 : 0, y));
+            var size = new Vector2(panel.sizeDelta.x, 66 + Mathf.Max(board.IsEmpty ? 56 : 0, y));
+            if (panel.sizeDelta != size) panel.sizeDelta = size;
             for (int i = flying.Count - 1; i >= 0; i--)
             {
                 var card = flying[i]; card.Fly += dt / .5f;
@@ -144,6 +140,17 @@ namespace CodingGame.Defense
                 if (t >= 1) { flying.RemoveAt(i); Recycle(card); }
             }
             Field();
+        }
+        // What Describe reads, as one number: a list's count, a number's value, a dict's keys and values.
+        static long Print(DefenseProgram.Val v)
+        {
+            long h = BitConverter.DoubleToInt64Bits(v.Number);
+            if (v.Kind == DefenseProgram.ValueKind.Dict)
+            {
+                var t = v.Table; h = t.Keys.Count;
+                for (int i = 0; i < t.Keys.Count; i++) h = h * 31 + BitConverter.DoubleToInt64Bits(t.Keys[i].Number) + (int)t.Keys[i].Kind * 7 + BitConverter.DoubleToInt64Bits(t.Values[i].Number) * 13 + (int)t.Values[i].Kind;
+            }
+            return h;
         }
         static string Describe(DefenseProgram.Val v)
         {
@@ -165,7 +172,8 @@ namespace CodingGame.Defense
         // A note as it happened: an append's card starts at the robot that appended, a pop's leaves for the robot that popped.
         void Play(DefenseTeamBoard.Note note)
         {
-            var row = rowViews.FirstOrDefault(r => Sim.Board.Variables.TryGetValue(r.Name, out var v) && v.Ref == note.List);
+            Row row = null;
+            foreach (var r in rowViews) if (Sim.Board.Variables.TryGetValue(r.Name, out var v) && v.Ref == note.List) { row = r; break; }
             if (row == null) return;
             if (note.Kind == "append")
             {
@@ -175,7 +183,8 @@ namespace CodingGame.Defense
             }
             else if (note.Kind == "pop")
             {
-                int at = row.Cards.FindIndex(c => DefenseProgram.Same(c.Item, note.Item));
+                int at = -1;
+                for (int i = 0; i < row.Cards.Count; i++) if (DefenseProgram.Same(row.Cards[i].Item, note.Item)) { at = i; break; }
                 if (at < 0) return;
                 var card = row.Cards[at]; row.Cards.RemoveAt(at);
                 card.Rect.SetParent(transform, true); card.Fly = 0;
@@ -193,7 +202,8 @@ namespace CodingGame.Defense
         // The cards as the list stands: any change the notes did not explain (a new wave, a list assigned anew) is redrawn as is.
         void Sync(Row row, List<DefenseProgram.Val> items, float dt)
         {
-            bool same = row.Cards.Count == items.Count && !row.Cards.Where((c, i) => !DefenseProgram.Same(c.Item, items[i])).Any();
+            bool same = row.Cards.Count == items.Count;
+            for (int i = 0; same && i < items.Count; i++) same = DefenseProgram.Same(row.Cards[i].Item, items[i]);
             if (!same)
             {
                 foreach (var card in row.Cards) Recycle(card);
@@ -205,7 +215,7 @@ namespace CodingGame.Defense
                 var card = row.Cards[i]; var goal = Slot(i, row.Cards.Count);
                 card.Rect.anchoredPosition = Vector2.Lerp(card.Rect.anchoredPosition, goal, 1 - Mathf.Exp(-dt * 10));
                 card.Rect.localScale = Vector3.one * Mathf.Lerp(card.Rect.localScale.x, 1, 1 - Mathf.Exp(-dt * 10));
-                card.Number.text = (i + 1).ToString();
+                if (card.Shown != i + 1) { card.Shown = i + 1; card.Number.text = (i + 1).ToString(); }
                 Dress(card);
             }
         }
@@ -230,27 +240,34 @@ namespace CodingGame.Defense
             card.Rect.SetParent(row.Content, false);
             card.Rect.anchorMin = card.Rect.anchorMax = card.Rect.pivot = new Vector2(0, 1);
             card.Rect.sizeDelta = new Vector2(CardWidth, CardHeight); card.Rect.localScale = Vector3.one * 1.15f;
-            card.Item = item; card.Fly = -1; SetAlpha(card, 1);
+            card.Item = item; card.Fly = -1; card.Dressed = -1; SetAlpha(card, 1);
             Dress(card);
             return card;
         }
         void Recycle(Card card) { if (!card.Rect) return; card.Rect.gameObject.SetActive(false); spare.Add(card); }
-        static void SetAlpha(Card card, float a) { foreach (var g in card.Rect.GetComponentsInChildren<Graphic>(true)) g.canvasRenderer.SetAlpha(a); }
+        static void SetAlpha(Card card, float a) { foreach (var g in card.Graphics ??= card.Rect.GetComponentsInChildren<Graphic>(true)) g.canvasRenderer.SetAlpha(a); }
         // An enemy's card: its kind's colour and short name; greyed with a cross once it is dead (it stays until popped).
         void Dress(Card card)
         {
             var item = card.Item;
             if (item.Kind == DefenseProgram.ValueKind.Enemy)
             {
-                var enemy = Sim.Enemies.FirstOrDefault(e => e.Id == item.Enemy && e.Active);
+                EnemyState enemy = null;
+                for (int i = 0; i < Sim.Enemies.Count; i++) if (Sim.Enemies[i].Id == item.Enemy && Sim.Enemies[i].Active) { enemy = Sim.Enemies[i]; break; }
                 if (enemy != null) kinds[item.Enemy] = enemy.Spec.type;
                 bool known = kinds.TryGetValue(item.Enemy, out var type);
+                int state = (enemy != null ? 1 : 0) | (known ? 2 : 0) | (int)type << 2;
+                if (card.Dressed == state) return;
+                card.Dressed = state;
                 card.Face.color = enemy == null ? new Color(.62f, .62f, .66f) : Tint(type);
                 card.Label.text = known ? Short(type) : "적";
                 card.Cross.enabled = enemy == null;
             }
             else
             {
+                int state = item.Kind == DefenseProgram.ValueKind.Robot && Sim.FindRobot(item.Enemy) == null ? 1 : 0;
+                if (card.Dressed == state) return;
+                card.Dressed = state;
                 card.Face.color = item.Kind == DefenseProgram.ValueKind.Robot ? UITheme.Sky : UITheme.PaperDeep;
                 card.Label.text = item.Kind == DefenseProgram.ValueKind.Robot ? "로봇" : Key(item);
                 card.Cross.enabled = item.Kind == DefenseProgram.ValueKind.Robot && Sim.FindRobot(item.Enemy) == null;
@@ -266,6 +283,7 @@ namespace CodingGame.Defense
         // On the field: numbered reticles on the enemies in board lists and a line from each robot to the job it popped.
         readonly List<LineRenderer> rings = new List<LineRenderer>(), lasers = new List<LineRenderer>();
         readonly List<TextMeshPro> numbers = new List<TextMeshPro>();
+        readonly List<int> numberShown = new List<int>(); // the reticle numbers as last written
         static Material lineMaterial;
         void Field()
         {
@@ -280,12 +298,13 @@ namespace CodingGame.Defense
                 var foot = DefenseViews.World(e.Position, .08f);
                 float pulse = 1 + .08f * Mathf.Sin(Time.unscaledTime * 6 + e.Id);
                 ring.transform.SetPositionAndRotation(foot, Quaternion.Euler(0, Time.unscaledTime * 60, 0)); ring.transform.localScale = Vector3.one * pulse;
-                label.text = (at + 1).ToString();
+                if (numberShown[used - 1] != at + 1) { numberShown[used - 1] = at + 1; label.text = (at + 1).ToString(); }
                 label.transform.SetPositionAndRotation(DefenseViews.World(e.Position, 2.6f), turn);
             }
             foreach (var bot in Sim.Robots)
             {
-                var job = bot.Job == 0 ? null : Sim.Enemies.FirstOrDefault(e => e.Id == bot.Job && e.Active);
+                EnemyState job = null;
+                if (bot.Job != 0) for (int i = 0; i < Sim.Enemies.Count; i++) if (Sim.Enemies[i].Id == bot.Job && Sim.Enemies[i].Active) { job = Sim.Enemies[i]; break; }
                 if (job == null) continue;
                 var beam = Laser(beams++);
                 var hit = DefenseSimulation.WeakPoint(job);
@@ -324,7 +343,7 @@ namespace CodingGame.Defense
                 var number = new GameObject("Job number", typeof(TextMeshPro)).GetComponent<TextMeshPro>(); number.transform.SetParent(transform, false);
                 if (UITheme.Display && UITheme.Label) { number.font = UITheme.Display; number.fontSharedMaterial = UITheme.Label; }
                 number.fontSize = 11; number.alignment = TextAlignmentOptions.Center; number.color = new Color(1, .86f, .2f); number.rectTransform.sizeDelta = new Vector2(3, 1.6f);
-                numbers.Add(number);
+                numbers.Add(number); numberShown.Add(0);
             }
             rings[i].gameObject.SetActive(true); numbers[i].gameObject.SetActive(true);
             return rings[i];
