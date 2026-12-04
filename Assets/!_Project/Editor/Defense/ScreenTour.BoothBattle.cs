@@ -35,15 +35,14 @@ namespace CodingGame.Defense.Editor
         static IEnumerator BoothBattle()
         {
             var m = RobotRole.Melee; var r = RobotRole.Ranged;
-            // Five warriors on both sides of a straight, the enemies in clumps (groups a tenth of a second apart: the road has
-            // one file, so a clump is enemies on top of each other), fast ones overtaking plain ones, each dying to one slash.
-            // With the full reach the first ring an enemy entered killed it and the warriors further down never swung. Now all
-            // five stand at or past the road point and swing once the nearest enemy is as near as that point (PointCode): an
-            // enemy gets that near first at the point, so a clump walks into all five rings at once.
-            yield return BoothFight("b01_melee5", 2, 5, .44f, -.9f,
+            // Five warriors on both sides of a straight, plain enemies only (the fast bikes in clumps overlapped, 12-05), sped
+            // up and a body length apart, each worth two and a half slashes. With the full reach the first ring an enemy entered
+            // killed it and the warriors further down never swung. Now all five stand at or past the road point and swing once
+            // the nearest enemy is as near as that point (PointCode): an enemy gets that near first at the point, so each walks
+            // into all five rings at once.
+            yield return BoothFight("b01_melee5", 2, 5, .5f, -2.5f,
                 new[] { (m, 0f, 1.8f, PointCode), (m, 0f, -1.8f, PointCode), (m, 1.8f, 1.8f, PointCode), (m, 1.8f, -1.8f, PointCode), (m, .9f, -3.4f, PointCode) },
-                Enumerable.Range(0, 4).Select(k => (EnemyType.Fast, 14, k * .1f, .9f))
-                    .Concat(Enumerable.Range(0, 3).Select(k => (EnemyType.Normal, 12, .45f + k * .1f, 1.1f))).ToArray());
+                new[] { (EnemyType.Normal, 30, 0f, .55f) }, speed: 2.6f);
             // Three shooters (the railgun) and two warriors on a column of tank enemies.
             yield return BoothFight("b02_tank_answer", 2, 6, .48f, .12f,
                 new[] { (m, -1f, .3f, SlashCode), (m, .4f, -.3f, SlashCode), (r, -2.4f, 2.6f, ShootCode), (r, 0f, -2.6f, ShootCode), (r, 2.2f, 2.6f, ShootCode) },
@@ -58,10 +57,10 @@ namespace CodingGame.Defense.Editor
 
         // One fight clip: stage-wave's map with its robots taken off, `team` placed round a road point (along the road and to its
         // left, in units), `enemies` as the wave (a count of 0: the campaign group's own) at `health` of their campaign health
-        // (negative: that share of a warrior's slash, so one slash kills),
+        // (negative: that many of a warrior's slashes), at `speed` units a second if given (the first plain enemy is 1-1's, 1.26),
         // the camera at `zoom` of home on the robots and the enemies coming at them. The core takes no damage: no defeat.
         static IEnumerator BoothFight(string clip, int stage, int wave, float zoom, float health, (RobotRole role, float along, float side, string code)[] team,
-            (EnemyType type, int count, float delay, float interval)[] enemies, float spot = 0)
+            (EnemyType type, int count, float delay, float interval)[] enemies, float spot = 0, float speed = 0)
         {
             var options = Sandbox.Copy(); options.baseDamage = false; options.deploymentLimit = false; options.drops = false;
             DevTest.PlayDefense(stage, wave, true, options);
@@ -91,6 +90,7 @@ namespace CodingGame.Defense.Editor
                 var like = kinds.First(g => g.Enemy.type == e.type); var spec = like.Enemy.Copy();
                 float scaled = sim.Setup.RulesConfig.Scale(spec, stage, sim.WaveIndex).health;
                 spec.health *= health > 0 ? health : -health * slash / scaled;
+                if (speed > 0) spec.speed = speed;
                 Debug.Log($"[ScreenTour] {clip}: {e.type} health {scaled * spec.health / like.Enemy.health:0.0} (slash {slash:0.0})");
                 return new SpawnGroup { Enemy = spec, DefinitionIndex = like.DefinitionIndex, Count = e.count > 0 ? e.count : like.Count, Delay = e.delay, Interval = e.interval };
             }).ToArray());
@@ -99,7 +99,7 @@ namespace CodingGame.Defense.Editor
             yield return Frame(Ground(centre), zoom);
             battle.StartBattle();
             // The wave at 3x until the first enemies reach the road point (Engage waits on robots, and a far shooter acts long
-            // before); with five warriors (b01) until three have swung, so the clip opens on the clumps being cut.
+            // before); with five warriors (b01) until three have swung, so the clip opens on the line being cut.
             DevTest.Speed(3);
             int Swung() => sim.Robots.Count(b => b.Spec.role == RobotRole.Melee && b.ActionsThisWave > 0);
             bool gauntlet = sim.Robots.Count(b => b.Spec.role == RobotRole.Melee) >= 5;
