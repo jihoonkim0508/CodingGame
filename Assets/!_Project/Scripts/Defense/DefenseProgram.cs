@@ -14,7 +14,7 @@ namespace CodingGame.Defense
     public sealed class DefenseProgram
     {
         enum Op { Statement, Condition, Jump, ForInit, ForTest, ForNext, Call, Return }
-        sealed class Instruction { public Op Op; public CodeBlock Block; public int Jump, Loop; }
+        sealed class Instruction { public Op Op; public CodeBlock Block; public int Jump, Loop; public string Error; } // Error: a call not linked (Jump -1)
         // A for-each keeps the items it was given (get_enemies(): front first; a list: as it stood when the loop began) and
         // walks them; reused, so no list per turn.
         sealed class LoopState { public double Count, Index; public readonly List<Val> Items = new List<Val>(); }
@@ -78,7 +78,7 @@ namespace CodingGame.Defense
         bool waitedReflecting;
         double wakeTime;
         public string Name { get; }
-        public string Source { get; }
+        public string Source { get; private set; }
         public string Fault { get; private set; }
         public int StepsLastTick { get; private set; }
         public bool IsEmpty => blocks.TrueForAll(b => b.Kind == BlockKind.Def); // the robot's own function has no line
@@ -111,17 +111,84 @@ namespace CodingGame.Defense
             // 적용된 코드는 수정되지 않으므로 아이템 수량도 한 번만 계산합니다.
             blockCounts = DefenseProgression.Used(blocks).GroupBy(kind => kind).ToDictionary(group => group.Key, group => group.Count());
             // The robot's own function from 0, then each def card's; a call jumps to its function's first instruction.
-            var entries = new Dictionary<string, int> { [Name] = 0 };
+            ownEntries[Name] = 0;
             EmitSuite(blocks.Where(b => b.Kind != BlockKind.Def).ToList(), null, null);
             Emit(Op.Return);
             foreach (var def in blocks.Where(b => b.Kind == BlockKind.Def))
             {
-                entries[PythonTreeCompiler.NormalizeIdentifier(def.Value)] = code.Count;
+                string function = PythonTreeCompiler.NormalizeIdentifier(def.Value);
+                ownEntries[function] = code.Count; Functions[function] = def;
                 EmitSuite(def.Body, null, null);
                 Emit(Op.Return);
             }
-            foreach (var call in code) if (call.Op == Op.Call) call.Jump = entries[PythonTreeCompiler.NormalizeIdentifier(call.Block.Value)];
-            foreach (var b in Flatten(blocks)) if (b.Kind != BlockKind.DeclareVariable && b.Arguments.Any(a => Flatten(new[] { a }).Any(x => x?.Kind == BlockKind.Pop))) pops.Add(b);
+            ownCode = code.Count; ownLoops = nextLoop;
+            Patch(new Dictionary<string, int>(ownEntries), new Dictionary<string, string>());
+            AddPops(blocks);
+        }
+        void AddPops(IEnumerable<CodeBlock> list)
+        {
+            foreach (var b in Flatten(list)) if (b.Kind != BlockKind.DeclareVariable && b.Arguments.Any(a => Flatten(new[] { a }).Any(x => x?.Kind == BlockKind.Pop))) pops.Add(b);
+        }
+        // This robot's def cards by name, which the other robots' code may call (DefenseSimulation.Link); its own function is private.
+        public readonly Dictionary<string, CodeBlock> Functions = new Dictionary<string, CodeBlock>();
+        readonly Dictionary<string, int> ownEntries = new Dictionary<string, int>();
+        // The other robots' functions this code calls (and those call), emitted after its own code from ownCode on.
+        int ownCode, ownLoops;
+        List<(string name, CodeBlock def, string error)> linked = new List<(string, CodeBlock, string)>();
+        // Links the calls to names this robot does not define: resolve gives the def card a name stands for, or the error a call
+        // to it faults with. The body runs as this robot (its shoot, its nearest enemy) with its own locals. Unchanged links
+        // keep the code as it is; changed ones re-emit the linked part, which restarts the function only if it stood in there.
+        internal void Link(Func<string, (CodeBlock def, string error)> resolve)
+        {
+            var wanted = new List<(string name, CodeBlock def, string error)>();
+            var seen = new HashSet<string>(ownEntries.Keys);
+            void Scan(IEnumerable<CodeBlock> list)
+            {
+                foreach (var call in Flatten(list).Where(b => b.Kind == BlockKind.Call).ToList())
+                {
+                    string name = Identifier(call);
+                    if (!seen.Add(name)) continue; // each function once: calls back and forth end here
+                    var (def, error) = resolve(name);
+                    wanted.Add((name, def, error));
+                    if (def != null) Scan(def.Body);
+                }
+            }
+            Scan(blocks);
+            if (wanted.SequenceEqual(linked)) return;
+            bool inside = pc >= ownCode || frames.Skip(1).Take(depth).Any(f => f.Return >= ownCode);
+            code.RemoveRange(ownCode, code.Count - ownCode); nextLoop = ownLoops;
+            var entries = new Dictionary<string, int>(ownEntries); var errors = new Dictionary<string, string>();
+            foreach (var (name, def, error) in wanted)
+            {
+                if (def == null) { errors[name] = error; continue; }
+                entries[name] = code.Count;
+                EmitSuite(def.Body, null, null);
+                Emit(Op.Return);
+                AddPops(def.Body);
+            }
+            Patch(entries, errors);
+            linked = wanted;
+            // ponytail: only dev mode edits mid-battle; a robot inside a function that moved starts its own function again.
+            if (inside && Running) { pc = 0; depth = 0; waitingAt = -1; variables.Clear(); loops.Clear(); }
+        }
+        // Another robot's def renamed (DefenseSimulation.RenameCalls): this code's calls follow it, in place, so a running robot
+        // keeps going; Link then points them at the renamed def. False when no call here had the old name.
+        internal bool RenameCalls(string previous, string current, PythonTreeCompiler.Shared shared)
+        {
+            var calls = Flatten(blocks).Where(b => b.Kind == BlockKind.Call && Identifier(b) == previous).ToList();
+            foreach (var call in calls) { call.Value = current; names.Remove(call); }
+            if (calls.Count == 0) return false;
+            try { Source = PythonTreeCompiler.Compile(Name, blocks, shared); } catch (FormatException) { }
+            return true;
+        }
+        void Patch(Dictionary<string, int> entries, Dictionary<string, string> errors)
+        {
+            foreach (var call in code.Where(c => c.Op == Op.Call))
+            {
+                string name = Identifier(call.Block);
+                if (entries.TryGetValue(name, out int entry)) { call.Jump = entry; call.Error = null; }
+                else { call.Jump = -1; call.Error = errors.TryGetValue(name, out var error) ? error : PythonTreeCompiler.MissingFunction(name); }
+            }
         }
         static IEnumerable<CodeBlock> Flatten(IEnumerable<CodeBlock> list) => list.Where(b => b != null).SelectMany(b => new[] { b }.Concat(Flatten(b.Arguments)).Concat(Flatten(b.Body)));
         // The team board's lines, once at a wave's start, into its variables (DefenseTeamBoard.Run): values that need no robot.
@@ -193,6 +260,7 @@ namespace CodingGame.Defense
                     {
                         case Op.Jump: pc = instruction.Jump; break;
                         case Op.Call:
+                            if (instruction.Jump < 0) throw new FormatException(instruction.Error);
                             if (depth + 1 >= MaxCallDepth) throw new FormatException("RecursionError: 함수가 함수를 " + MaxCallDepth + "번 넘게 겹쳐 불렀어요. 자기 자신을 끝없이 부르고 있지 않나요?");
                             if (++depth == frames.Count) frames.Add(new Frame());
                             frames[depth].Return = pc + 1; variables.Clear();

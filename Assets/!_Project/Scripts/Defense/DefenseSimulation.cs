@@ -234,13 +234,42 @@ namespace CodingGame.Defense
             {
                 // Ready from battle start, so a slow shooter can fire as soon as an enemy comes in range.
                 bot.Guard = bot.MaxGuard; bot.KnockedUntil = 0; bot.DownUntil = 0; bot.NextAction = Time;
-                if (bot.Program != null) bot.Program = Compiled(bot.Program.Name, bot.Program.CopyBlocks()) ?? bot.Program;
+                if (bot.Program != null) bot.Program = Compiled(bot.Id, bot.Program.Name, bot.Program.CopyBlocks()) ?? bot.Program;
             }
+            Link();
         }
         // A robot's code against the board as it is now; null when it no longer compiles (a board name it used is gone).
-        DefenseProgram Compiled(string name, IReadOnlyList<CodingGame.BlockCoding.CodeBlock> blocks)
+        DefenseProgram Compiled(int id, string name, IReadOnlyList<CodingGame.BlockCoding.CodeBlock> blocks)
         {
-            try { return new DefenseProgram(name, blocks, Board.Shared); } catch (FormatException) { return null; }
+            try { return new DefenseProgram(name, blocks, SharedFor(id)); } catch (FormatException) { return null; }
+        }
+        // Def cards are global, like a module's functions: a robot's code calls any other robot's, and the body runs as the
+        // caller. The robots' own functions stay private. Every function name is one robot's only (PythonTreeCompiler.Compile).
+        // Library: the attack preview's robot calls the live battle's other robots' (LibraryRobot, the robot it copies, left out).
+        public DefenseSimulation Library; public int LibraryRobot;
+        IEnumerable<DefenseProgram> Others(int id) => Robots.Where(r => r.Id != id).Select(r => r.Program)
+            .Concat(Library?.Robots.Where(r => r.Id != LibraryRobot).Select(r => r.Program) ?? Enumerable.Empty<DefenseProgram>()).Where(p => p != null);
+        // The board's names and the other robots' function names, for compiling (and the editor checking) robot id's code.
+        public PythonTreeCompiler.Shared SharedFor(int id) => PythonTreeCompiler.Shared.With(Board.Shared, Others(id).SelectMany(p => p.Functions.Keys), Others(id).Select(p => p.Name));
+        // Robot owner's def renamed (its code already applied under the new name): the other robots' calls follow it.
+        public void RenameCalls(int owner, string previous, string current)
+        {
+            foreach (var bot in Robots) if (bot.Id != owner) bot.Program?.RenameCalls(previous, current, SharedFor(bot.Id));
+            Link();
+        }
+        // Every robot's calls to other robots' functions, after code is applied, a robot leaves or a wave is restored.
+        void Link()
+        {
+            foreach (var bot in Robots)
+            {
+                if (bot.Program == null) continue;
+                var others = Others(bot.Id).ToList();
+                bot.Program.Link(name =>
+                {
+                    var def = others.FirstOrDefault(p => p.Functions.ContainsKey(name))?.Functions[name];
+                    return (def, def == null ? PythonTreeCompiler.MissingFunction(name) : null);
+                });
+            }
         }
         // The team board's lines (`jobs = []`): checked like a robot's code (syntax, then unlocks), then every robot's code is
         // compiled again against the new names (one that no longer compiles keeps running and faults on the missing name).
@@ -251,7 +280,8 @@ namespace CodingGame.Defense
             if (Setup.PlayerFlow) foreach (var kind in DefenseProgression.Used(blocks).Distinct())
                 if (Available(kind) < 1) throw new FormatException(DefenseProgression.Label(kind) + " 블록은 아직 해금되지 않았습니다.");
             Board.Apply(blocks);
-            foreach (var bot in Robots) if (bot.Program != null) bot.Program = Compiled(bot.Program.Name, bot.Program.CopyBlocks()) ?? bot.Program;
+            foreach (var bot in Robots) if (bot.Program != null) bot.Program = Compiled(bot.Id, bot.Program.Name, bot.Program.CopyBlocks()) ?? bot.Program;
+            Link();
         }
         SpawnGroup[] ScaledWave(int waveIndex)
         {
@@ -323,13 +353,23 @@ namespace CodingGame.Defense
             if (Phase != BattlePhase.Ready || Robots.Count > 0 || checkpoint.Stage != Setup.Stage || checkpoint.Wave != WaveIndex)
                 throw new ArgumentException("웨이브 재도전은 같은 웨이브의 빈 정비 단계에서만 할 수 있습니다.");
             if (checkpoint.Board != null) Board.Apply(checkpoint.Board);
+            var placed = new List<RobotState>();
             foreach (var saved in checkpoint.Robots)
             {
                 var bot = Place(saved.Spec, saved.DefinitionIndex, saved.Position, out var error);
                 if (bot == null) throw new ArgumentException("로봇을 다시 놓지 못했습니다: " + error);
                 bot.Level = saved.Level; bot.UpgradeCostPaid = saved.UpgradeCostPaid; bot.Guard = bot.MaxGuard;
-                if (saved.Code != null) ApplyProgram(bot.Id, saved.Name, saved.Code);
+                placed.Add(bot);
             }
+            // The code once every robot is back, each against the others' saved def cards (one may call a later one's), then linked.
+            for (int i = 0; i < placed.Count; i++)
+                if (checkpoint.Robots[i].Code is IReadOnlyList<CodingGame.BlockCoding.CodeBlock> code)
+                {
+                    var others = checkpoint.Robots.Where((other, j) => j != i && other.Code != null).ToList();
+                    Install(placed[i].Id, checkpoint.Robots[i].Name, code, PythonTreeCompiler.Shared.With(Board.Shared, others.SelectMany(other => other.Code)
+                        .Where(b => b.Kind == CodingGame.BlockCoding.BlockKind.Def).Select(b => PythonTreeCompiler.NormalizeIdentifier(b.Value)), others.Select(other => other.Name)));
+                }
+            Link();
             if (checkpoint.RobotStock != null) { RobotInventory.Clear(); foreach (var stock in checkpoint.RobotStock) RobotInventory[stock.Key] = stock.Value; }
             currentWave = checkpoint.Groups.Select(CopyGroup).ToArray(); groupCounts = new int[currentWave.Length]; groupChains = new Centipede[currentWave.Length];
             Coins = checkpoint.Coins; BaseHealth = checkpoint.BaseHealth; Kills = checkpoint.Kills;
@@ -426,6 +466,7 @@ namespace CodingGame.Defense
             // 인벤토리는 종류별 수량만 보관하므로 강화 비용을 환급하고 Lv.1 로봇으로 돌려줍니다.
             Coins = (int)Math.Min(int.MaxValue, (long)Coins + bot.UpgradeCostPaid);
             Detach(bot);
+            Link(); // calls to its functions fault now (or find another robot's)
             return true;
         }
         // Moving follows recall's rules: while preparing, from 1-2. The robot keeps its id, level, code and name; it is up.
@@ -483,10 +524,15 @@ namespace CodingGame.Defense
         }
         public void ApplyProgram(int id, string name, IReadOnlyList<CodingGame.BlockCoding.CodeBlock> blocks)
         {
+            Install(id, name, blocks, SharedFor(id));
+            Link();
+        }
+        void Install(int id, string name, IReadOnlyList<CodingGame.BlockCoding.CodeBlock> blocks, PythonTreeCompiler.Shared shared)
+        {
             var bot = FindRobot(id);
             if (bot == null || !CanEdit)
                 throw new FormatException("코드를 적용할 로봇이 없거나 전투가 종료되었습니다.");
-            var program = new DefenseProgram(name, blocks, Board.Shared);
+            var program = new DefenseProgram(name, blocks, shared);
             // 문법과 해금 검증이 모두 끝난 뒤 교체해야 실패 시 이전 코드가 유지됩니다.
             if (Setup.PlayerFlow) foreach (var kind in DefenseProgression.Used(blocks).Distinct())
                 if (Available(kind) < 1) throw new FormatException(DefenseProgression.Label(kind) + " 블록은 아직 해금되지 않았습니다.");
@@ -498,6 +544,7 @@ namespace CodingGame.Defense
             var bot = FindRobot(id);
             if (bot == null) return;
             bot.Program = null; bot.AutoExecute = true; bot.Action = bot.Spec.NativeAction;
+            Link();
         }
         // Every action runs on the robot's own numbers (bot.Damage, bot.Interval; melee and ranged share them but for range).
         // No distance: the shooter's inverse-distance bonus was dropped (design decision 2026-11-18).
