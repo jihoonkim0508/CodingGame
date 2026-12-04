@@ -583,7 +583,22 @@ namespace CodingGame.Defense
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
             if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); SlideHead(); }
             if (model && (downPose > 0 || slumped)) Droop();
+            if (model && (recoil > 0 || recoiled)) Kick();
             if (selected) TwinkleSelected();
+        }
+        // A gun's kick (원거리 발사 시안, 2026-12-04; DefenseShotLooks' plasma, volley and railgun shots): the model pushed back
+        // `distance` from its facing and eased home over RecoilSeconds of the battle clock. On top of whatever the animator gave
+        // the model this frame, as Droop's head is.
+        float recoil, recoilDistance; bool recoiled; Vector3 recoilBase, recoilSet;
+        const float RecoilSeconds = .16f;
+        public void Recoil(float distance) { recoilDistance = Mathf.Max(recoilDistance * recoil, distance); recoil = 1; }
+        void Kick()
+        {
+            if (model.localPosition != recoilSet) recoilBase = model.localPosition;
+            recoiled = recoil > 0;
+            var back = recoiled ? -(head ? head.forward : transform.forward) * (recoilDistance * recoil * recoil) : Vector3.zero;
+            if (model.parent) back = model.parent.InverseTransformVector(back);
+            model.localPosition = recoilBase + back; recoilSet = model.localPosition;
         }
         Vector3[] partScales;
         // Animation speed follows the battle clock: 0 while paused, 2-3 at 2x/3x.
@@ -715,6 +730,7 @@ namespace CodingGame.Defense
                 var at = hover.localPosition; at.y = hoverY + HoverHeight * Mathf.Sin(hoverTime * HoverHz * 2 * Mathf.PI); hover.localPosition = at;
             }
             beamTime -= delta; flash -= delta; headSlide = Mathf.Max(0, headSlide - delta / HeadSlideSeconds);
+            recoil = Mathf.Max(0, recoil - delta / RecoilSeconds);
             downPose = down ? Mathf.Min(1, downPose + delta / DownSeconds) : Mathf.Max(0, downPose - delta / UpSeconds);
             if (beamTime <= 0) beam.enabled = false;
         }
@@ -722,6 +738,7 @@ namespace CodingGame.Defense
         public void ClearVisuals()
         {
             beamTime = 0; beam.enabled = false;
+            recoil = 0; if (model && recoiled) Kick(); // home at once
             if (spinSeconds > 0) { head.rotation = spinFrom; spinSeconds = 0; }
             downPose = 0; // the wave is over: up at once
         }
