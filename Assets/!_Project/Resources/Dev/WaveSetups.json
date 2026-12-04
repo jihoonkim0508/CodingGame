@@ -486,14 +486,14 @@
                     "x": 5.900000095367432,
                     "y": -1.0,
                     "level": 2,
-                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6000000238418579,
                     "y": -1.600000023841858,
                     "level": 1,
-                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
@@ -535,14 +535,14 @@
                     "x": 5.900000095367432,
                     "y": -1.0,
                     "level": 2,
-                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 0.6000000238418579,
                     "y": -1.600000023841858,
                     "level": 2,
-                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
@@ -584,14 +584,14 @@
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
@@ -633,14 +633,14 @@
                     "x": 4.5,
                     "y": 4.5,
                     "level": 1,
-                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 1,
-                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
@@ -682,14 +682,14 @@
                     "x": 4.5,
                     "y": 4.5,
                     "level": 2,
-                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 2,
-                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
@@ -731,14 +731,14 @@
                     "x": 4.5,
                     "y": 4.5,
                     "level": 2,
-                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 2,
-                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",
@@ -780,14 +780,14 @@
                     "x": 4.5,
                     "y": 4.5,
                     "level": 2,
-                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_4():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Melee",
                     "x": 3.5,
                     "y": 9.5,
                     "level": 2,
-                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def robot_5():\n    while True:\n        enemy = get_nearest_enemy()\n        for e in get_enemies():\n            if e.type == Enemy.Reflector:\n                if e.distance(get_my_pos()) <= my_attack_range():\n                    enemy = e\n        if enemy.type == Enemy.Reflector:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 },
                 {
                     "role": "Tank",

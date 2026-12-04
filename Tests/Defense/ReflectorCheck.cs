@@ -21,6 +21,7 @@ static class ReflectorCheck
         "        shoot(e)\n" +
         "        break\n";
     const string Plain = "while True:\n    e = get_nearest_enemy()\n    shoot(e)\n";
+    const string OldMelee = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
     static SpawnGroup Reflectors(int count, float health, float speed) => new SpawnGroup {
         Enemy = new EnemySpec { type = EnemyType.Reflector, health = health, speed = speed, reflectOn = 2, reflectOff = 3 }, Count = count, Interval = .7f };
     static DefenseSimulation Make(params SpawnGroup[] wave) => new DefenseSimulation(new BattleSetup {
@@ -143,6 +144,20 @@ static class ReflectorCheck
         blunt.Start(); for (int i = 0; i < 60 * 70; i++) { blunt.Advance(1.0 / 60); bluntDowns += blunt.Events.Count(e => e.Kind == "robot-down"); blunt.Events.Clear(); }
         Assert(smart.Kills == 3 && smart.Leaks == 0 && smartDowns == 0, $"the snippet beats the reflectors untouched (kills {smart.Kills}, downs {smartDowns})");
         Assert(bluntDowns > 0, $"plain shoot(e) is knocked down ({bluntDowns} times)");
-        Console.WriteLine($"Reflector checks passed: {checks} (snippet robot down {smartDowns} times, {smart.Kills} kills; plain shoot robot down {bluntDowns} times, {blunt.Kills} kills)");
+        // Melee: a slash hits everything in range, so the hint holds back while any reflector is in range (a reflecting one, or one that starts before the strike lands).
+        int MeleeDowns(string code, out int kills)
+        {
+            var sim = Make(Reflectors(3, 141, 1.51f), new SpawnGroup { Enemy = new EnemySpec { type = EnemyType.Normal, health = 7, speed = 2.15f }, Count = 6, Delay = 20, Interval = 1.2f });
+            var bot = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 3.6f, damage = 7, interval = 1 }, (int)RobotRole.Melee, new Vector2(0, 2.5f), out var error);
+            Assert(bot != null, "melee placed: " + error);
+            sim.ApplyProgram(bot.Id, "robot", PythonTreeParser.Parse(code));
+            int downs = 0; sim.Start();
+            for (int i = 0; i < 60 * 70; i++) { sim.Advance(1.0 / 60); downs += sim.Events.Count(e => e.Kind == "robot-down"); sim.Events.Clear(); }
+            kills = sim.Kills; return downs;
+        }
+        int meleeDowns = MeleeDowns(LessonCodes.Melee33, out int meleeKills), oldDowns = MeleeDowns(OldMelee, out _);
+        Assert(meleeDowns == 0 && meleeKills == 6, $"the melee hint is never knocked down and still cuts the plain ones (downs {meleeDowns}, kills {meleeKills})");
+        Assert(oldDowns > 0, $"skipping only a reflecting nearest one is knocked down ({oldDowns} times)");
+        Console.WriteLine($"Reflector checks passed: {checks} (snippet robot down {smartDowns} times, {smart.Kills} kills; plain shoot robot down {bluntDowns} times, {blunt.Kills} kills; melee hint down {meleeDowns}, old melee hint down {oldDowns})");
     }
 }

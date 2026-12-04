@@ -21,7 +21,7 @@ namespace CodingGame.Defense.Editor
         // 3-2: a turn whose nearest enemy is no tank is skipped.
         public const string Code32 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
         // 3-3 (the reflector comes): the warrior skips a reflecting enemy.
-        public const string Melee33 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
+        public const string Melee33 = "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
         // 3-3: the two checks (reflecting, out of range) over every enemy, front first: a search loop (continue skips one, break ends the search
         // once one is shot, and it starts again from the front).
         public const string Code33 = "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(enemy)\n        break";

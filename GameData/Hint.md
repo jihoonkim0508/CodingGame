@@ -67,7 +67,11 @@ while True:
 ```python
 while True:
     enemy = get_nearest_enemy()
-    if enemy.reflecting:
+    for e in get_enemies():
+        if e.type == Enemy.Reflector:
+            if e.distance(get_my_pos()) <= my_attack_range():
+                enemy = e
+    if enemy.type == Enemy.Reflector:
         continue
     if enemy.distance(get_my_pos()) <= my_attack_range():
         slash()
@@ -87,7 +91,11 @@ while True:
 ```python
 while True:
     enemy = get_nearest_enemy()
-    if enemy.reflecting:
+    for e in get_enemies():
+        if e.type == Enemy.Reflector:
+            if e.distance(get_my_pos()) <= my_attack_range():
+                enemy = e
+    if enemy.type == Enemy.Reflector:
         continue
     if enemy.distance(get_my_pos()) <= my_attack_range():
         block()

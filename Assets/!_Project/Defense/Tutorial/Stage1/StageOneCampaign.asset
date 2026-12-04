@@ -348,9 +348,7 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 4
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -376,9 +374,7 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 4
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block()"
+      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        block()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -446,9 +442,7 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -476,9 +470,7 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -517,9 +509,7 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
@@ -542,9 +532,7 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
@@ -569,9 +557,7 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block()"
+      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        block()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
