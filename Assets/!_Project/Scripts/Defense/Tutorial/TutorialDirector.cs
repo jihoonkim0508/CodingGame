@@ -22,6 +22,9 @@ namespace CodingGame.Defense
         [SerializeField] TutorialSequence[] sequences = Array.Empty<TutorialSequence>();
         readonly TutorialWatcher watcher = new TutorialWatcher();
         readonly HashSet<string> launched = new HashSet<string>();
+        // A retried wave (DefenseBattle.RetryWave) starts over without its lessons: they count as launched in the new session.
+        bool skipRetried;
+        public void SkipRetriedWave() => skipRetried = true;
         readonly HashSet<TutorialSequence> rejected = new HashSet<TutorialSequence>();
         readonly HashSet<string> duplicateEntries = new HashSet<string>();
         readonly HashSet<string> visitedText = new HashSet<string>();
@@ -155,6 +158,9 @@ namespace CodingGame.Defense
             {
                 Finish(); session = battle.Simulation; launched.Clear(); rejected.Clear(); duplicateEntries.Clear(); visitedText.Clear(); completedStep.Clear();
                 signalWave = -1;
+                if (skipRetried && session != null)
+                    foreach (var s in sequences) if (s && s.stage == battle.Stage && s.wave == session.WaveIndex + 1) launched.Add(s.sequenceId);
+                skipRetried = false;
             }
             if (session == null) return;
             if (session.WaveIndex != signalWave)

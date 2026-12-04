@@ -343,20 +343,13 @@ namespace CodingGame.Defense
             ResetSession(setup);
         }
         // A lost wave starts over as it began (robots, code, levels, core health; the coins as they are), so a defeat costs one wave, not the
-        // stage. The new session replays the wave's tutorial sequence, so only one that just talks before the battle allows
-        // it (1-2, 1-4, 1-5); 1-1 and 1-3 would ask for placing and coding again.
-        bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
-        bool LessonRedoes(int wave)
-        {
-            if (!tutorial || !Simulation.Options.tutorial) return false;
-            var all = tutorial.Sequences; // asked every frame by the HUD's retry button
-            for (int i = 0; i < all.Count; i++) { var s = all[i]; if (s && s.enabled && s.stage == stage && s.wave == wave + 1 && !s.OnlyTalksBeforeBattle) return true; }
-            return false;
-        }
+        // stage. Every wave of every stage, lesson waves too (2026-12-05, '웨이브재시작은 시스템이야. 모든스테이지에 다 있어야해'):
+        // the wave's lesson is not played again (TutorialDirector.SkipRetriedWave; '재시작에 대한 튜토리얼을 해줄필요는 없어').
+        bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null;
         public bool CanRetryWave => Simulation != null && Simulation.Phase == BattlePhase.Defeat && CheckpointRetryable;
         // The same retry taken while the wave runs or is paused (2026-12-02): the HUD's 웨이브 재시작 (WaveController; the pause
-        // menu's 이 웨이브 다시하기 went on 2026-12-04, leaving this the one). It starts the wave over from where it began, the same
-        // lessons only, and only while the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
+        // menu's 이 웨이브 다시하기 went on 2026-12-04, leaving this the one). It starts the wave over from where it began, on every
+        // wave, and only while the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
         public bool CanRestartWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) && CheckpointRetryable && TutorialAllows("Battle.ContinueCampaign");
         // A won wave played again from its start, from its result (2026-12-04, '보상창 옆에 이 웨이브 다시하기 버튼도 있으면 좋을 거
         // 같아'; ResultView's button, beside the claim button in the card's bottom bar since the same day's '보상창 이렇게
@@ -365,11 +358,11 @@ namespace CodingGame.Defense
         // the next wave, so only an unclaimed result offers this). The result's reward is never claimed: the new session's stock
         // is the checkpoint's (what this wave began with, robots and blocks), and
         // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result
-        // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
+        // (1-2, 1-4, 1-5 point at the claim button).
         // Only when the core lost health in this wave (2026-12-04, '보상창에서 이 웨이브 다시하기는 코어가 깎였을때만 나오게
         // 해줘'): the core now below the checkpoint's, what the wave began with; a wave won with the core whole offers none.
         // Never on 1-1 (2026-12-04, '1-1에도 보상창 이 웨이브 다시하기 없애줘'), lessons on or off: with them off (a cleared
-        // stage 1 from the map, developer rights, F1's 튜토리얼 꺼짐) LessonRedoes and HasSequence no longer keep it away.
+        // stage 1 from the map, developer rights, F1's 튜토리얼 꺼짐) HasSequence no longer keeps it away.
         public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
             Simulation.Checkpoint.Stage == Simulation.Setup.Stage && Simulation.Checkpoint.Wave == Simulation.WaveIndex &&
             Simulation.BaseHealth < Simulation.Checkpoint.BaseHealth && !(Simulation.Setup.Stage == 1 && Simulation.WaveIndex == 0) &&
@@ -392,6 +385,7 @@ namespace CodingGame.Defense
             // The coins stay as they are now, not the wave start's (2026-12-04, '1-4W 에서 웨이브 다시 하기 하면은 코인이 이전 웨이브
             // 기준으로 되돌아감 이거 수정해야할꺼같음'): what this try earned is kept.
             restored.SetCoins(Simulation.Coins);
+            if (tutorial) tutorial.SkipRetriedWave();
             ResetSession(setup, restored);
             if (waveEdits.Keys.Any(k => k.stage == stage && k.wave == checkpoint.Wave)) Simulation.SetWaveGroups(stage, checkpoint.Wave, Simulation.Setup.Waves[checkpoint.Wave]);
             foreach (var bot in Simulation.Robots) SpawnRobotView(bot);
