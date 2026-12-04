@@ -54,7 +54,7 @@ namespace CodingGame.BlockCoding
         public static string MissingFunction(string name) => $"'{name}' 함수가 없어요. def 블록으로 먼저 만들거나 이름을 확인하세요.";
         public static string TakenName(string name) => $"'{name}' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.";
         public static string OtherMain(string name) => $"'{name}'은 다른 로봇의 함수라 부를 수 없어요.";
-        static readonly HashSet<string> Keywords = new HashSet<string>(
+        internal static readonly HashSet<string> Keywords = new HashSet<string>(
             ("False None True and as assert async await break class continue def del elif else except finally for from " +
              "global if import in is lambda nonlocal not or pass raise return try while with yield").Split(' '));
 

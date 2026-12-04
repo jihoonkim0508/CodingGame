@@ -224,6 +224,8 @@ static class ModeCheck
         Assert(SyntaxLine("enemy = get_nearest_enemy()\nwhlie True:\n    shoot(enemy)") == 2, "typo line");
         try { PythonTreeParser.Parse("whlie True:\n    slash()"); } catch (PythonSyntaxError e) { Assert(e.Text.StartsWith("1번째 줄: ") && e.Message.Contains("while"), "typo suggests while: " + e.Text); }
         Assert(SyntaxLine("while True:\n    slsh()") == 2, "a mistyped command");
+        // Every Python keyword (the compiler's list, one list since 2026-12-04) is no variable name, already in the parser.
+        try { PythonTreeParser.Parse("yield = 3"); Assert(false, "yield = 3 parsed"); } catch (PythonSyntaxError e) { Assert(e.Message.Contains("파이썬이 쓰는 말이라 변수 이름이 될 수 없어요"), "yield as a name: " + e.Message); }
         // A name that is no command's is a call to the player's function (2026-12-02): missing, it is the compiler's 오류.
         Assert(SyntaxLine("while True:\n    sl()") == 0 && (Why(PythonTreeParser.Parse("while True:\n    sl()")) ?? "").Contains("함수가 없어요"), "a call to a function that is not there");
         Assert(SyntaxLine("while True\n    slash()") == 1, "missing colon");

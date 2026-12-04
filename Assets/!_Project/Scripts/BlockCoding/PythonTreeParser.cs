@@ -93,8 +93,6 @@ namespace CodingGame.BlockCoding
             ["is_dead"] = (BlockKind.IsDead, ""), ["front"] = (BlockKind.Front, ""), ["top"] = (BlockKind.Top, ""), ["weak_point"] = (BlockKind.WeakPoint, ""),
             ["pop"] = (BlockKind.Pop, "0"), ["distance"] = (BlockKind.Distance, "x"), ["append"] = (BlockKind.Append, "x"),
         };
-        static readonly HashSet<string> Reserved = new HashSet<string> { "if", "elif", "else", "while", "for", "in", "break", "continue",
-            "pass", "True", "False", "and", "or", "not", "def", "return", "None", "is", "import", "class", "lambda", "with", "try" };
 
         sealed class Reader
         {
@@ -156,7 +154,7 @@ namespace CodingGame.BlockCoding
                     case "for":
                         Take();
                         string name = Peek();
-                        if (!IsName(name) || Reserved.Contains(name)) throw Error("for 다음에는 이름을 써요. 예: for i in range(3): 또는 for e in get_enemies():");
+                        if (!IsName(name) || PythonTreeCompiler.Keywords.Contains(name)) throw Error("for 다음에는 이름을 써요. 예: for i in range(3): 또는 for e in get_enemies():");
                         Take(); Expect("in", $"for {name} 다음에는 in을 써요. 예: for {name} in get_enemies():");
                         if (Peek() == "range" && Peek(1) == "(")
                         {
@@ -174,7 +172,7 @@ namespace CodingGame.BlockCoding
                         if (IsName(first) && Peek(1) == "=")
                         {
                             Take(); Take();
-                            if (Reserved.Contains(first)) throw Error($"'{first}'는 파이썬이 쓰는 말이라 변수 이름이 될 수 없어요.");
+                            if (PythonTreeCompiler.Keywords.Contains(first)) throw Error($"'{first}'는 파이썬이 쓰는 말이라 변수 이름이 될 수 없어요.");
                             block = new CodeBlock(BlockKind.DeclareVariable, first == PythonTreeCompiler.Hole ? "" : first, Expression());
                             break;
                         }
@@ -325,7 +323,7 @@ namespace CodingGame.BlockCoding
                     return Allow(new CodeBlock(kind, "0", arguments.ToArray()));
                 }
                 if (Calls.ContainsKey(token)) throw Error(token + " 다음에 괄호 ()가 필요해요.");
-                if (Reserved.Contains(token)) throw Error($"'{token}'는 이 자리에 쓸 수 없어요.");
+                if (PythonTreeCompiler.Keywords.Contains(token)) throw Error($"'{token}'는 이 자리에 쓸 수 없어요.");
                 var variable = new CodeBlock(BlockKind.Variable, token == PythonTreeCompiler.Hole ? "" : token);
                 if (Peek() != ".") return token == PythonTreeCompiler.Hole ? null : Allow(variable);
                 Take();
