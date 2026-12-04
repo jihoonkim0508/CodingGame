@@ -11,7 +11,8 @@ namespace CodingGame.Defense
     // The result's view (UI/Modules/ResultUI.prefab): the banner across the screen (its own canvas, over the whole HUD), and
     // the full-screen shade with the result card: title, the stage's stars, the rewarded blocks as they look in the editor,
     // the reward text, the debrief's tip under that window, the claim button and, on a defeat that can go back one
-    // wave, a small 스테이지 처음부터 under the card; beside the card a small window with the record, kills and leaks. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
+    // wave, a small 스테이지 처음부터 under the card; beside the card a small window with the record, kills and leaks, or on a
+    // won wave's result a small 이 웨이브 다시하기. (디버's corner beside the card is the GuideUI module.) It shows what its controller gives it and raises the buttons' clicks and each
     // earned star's landing; layout, colours, fonts and sprites are the prefab's. The banner, the panel's fade, the stars'
     // spin and the blocks' pop run by the time the result began (GameClock, so they wait behind the Esc menu); the card's
     // move under a tutorial line, its height (grown to its list) and the list's top and bottom room are offsets from the prefab.
@@ -23,6 +24,7 @@ namespace CodingGame.Defense
         [SerializeField] TMP_Text title, items, claimLabel;
         [SerializeField] ScrollRect scroll;
         [SerializeField] Button claim, restart;
+        [SerializeField, Tooltip("이 웨이브 다시하기 beside the card on a won wave's result; empty: a copy of the restart button, made at run time")] Button replay;
         [SerializeField, Tooltip("The tutorial's reward focus (Battle.RewardPanel): from the card's top to just under the reward text")] RectTransform focus;
         [SerializeField] TextMeshProUGUI banner;
         [SerializeField] CanvasGroup bannerGroup;
@@ -37,7 +39,7 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("The card grows to show its whole list, up to this height; past it the list scrolls")] float cardMaxHeight = 640;
         [SerializeField, Tooltip("The tutorial focus ends this far under the reward text")] float focusMargin = 24;
 
-        public event Action Claimed, Restarted;
+        public event Action Claimed, Restarted, Replayed;
         public event Action<int> StarRang; // the n-th earned star landed (1 to 3)
         public event Action CoinRang; // after the stars
         public bool Shown => panel && panel.activeInHierarchy;
@@ -73,6 +75,8 @@ namespace CodingGame.Defense
             ready = true;
             if (claim) claim.onClick.AddListener(() => Claimed?.Invoke());
             if (restart) restart.onClick.AddListener(() => Restarted?.Invoke());
+            if (!replay && restart) replay = MakeReplay();
+            if (replay) replay.onClick.AddListener(() => Replayed?.Invoke());
             if (card) { cardRest = card.anchoredPosition; cardHeight = card.sizeDelta.y; }
             if (items) margin = items.margin;
             if (scroll) scrollBottom = ((RectTransform)scroll.transform).offsetMin.y;
@@ -99,6 +103,27 @@ namespace CodingGame.Defense
             if (claimLabel) claimLabel.text = label;
             if (restart) restart.gameObject.SetActive(split);
         }
+        // 이 웨이브 다시하기 beside the card: on a won wave's result the battle can play again from the wave's start (the
+        // controller asks DefenseBattle.CanReplayWave); hidden on every other result.
+        public void ShowReplay(bool shown) { Ready(); if (replay) replay.gameObject.SetActive(shown); }
+        // The button made from the small 스테이지 처음부터 (its sprite, colours, font and press), so the two secondary buttons
+        // look alike; never both at once (one is a defeat's, the other a won wave's). It stands on the card's right, 16 out
+        // like the stats window (a stage clear's or a defeat's, never a wave reward's), level with the claim button: beside the
+        // reward window, as asked, outside the card, so the claim stays the card's one main button. It moves and fades with the card.
+        Button MakeReplay()
+        {
+            var made = Instantiate(restart, restart.transform.parent);
+            made.name = "ReplayWave";
+            made.onClick = new Button.ButtonClickedEvent(); // none of the restart's
+            made.gameObject.SetActive(false);
+            var rect = (RectTransform)made.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(1, 0); rect.pivot = new Vector2(0, .5f);
+            rect.anchoredPosition = new Vector2(ReplayGap, claim ? ((RectTransform)claim.transform).anchoredPosition.y : rect.sizeDelta.y);
+            var label = made.GetComponentInChildren<TMP_Text>(true);
+            if (label) label.text = "이 웨이브 다시하기";
+            return made;
+        }
+        const float ReplayGap = 16;
         // Never empty (a space instead): an empty text has no height at all (its margins do not count), and the reward pictures' room at its
         // top and the debrief at its bottom went with it (a reward of pictures only showed no debrief).
         public void ShowTexts(string heading, string text) { if (title) title.text = heading; if (items) items.text = string.IsNullOrEmpty(text) ? NoText : text; }

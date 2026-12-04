@@ -472,9 +472,19 @@ namespace CodingGame.Defense
         // it to EscMenuController.CanRetryWave). Both start it over from where it began, the same lessons only, and only while
         // the lesson under way lets the battle go on (TutorialAllows, as a lost wave's retry asks).
         public bool CanRestartWave => Simulation != null && (Simulation.Phase == BattlePhase.Running || Simulation.Phase == BattlePhase.Paused) && CheckpointRetryable && TutorialAllows("Battle.ContinueCampaign");
+        // A won wave played again from its start, from its result (2026-12-04, '보상창 옆에 이 웨이브 다시하기 버튼도 있으면 좋을 거
+        // 같아'; ResultView's button beside the card). The same checkpoint: Start() took it as this wave began and nothing
+        // replaces it before the next Start(), so on the result it is still this wave's (claiming leaves it too, but moves on to
+        // the next wave, so only an unclaimed result offers this). The result's reward is never claimed: the new session's stock
+        // is built from the waves before this one (PreviousStageRewards up to InitialWave), the robots' from the checkpoint, and
+        // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result
+        // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
+        public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
+            Simulation.Checkpoint.Stage == Simulation.Setup.Stage && Simulation.Checkpoint.Wave == Simulation.WaveIndex &&
+            CheckpointRetryable && !(tutorial && tutorial.HasSequence) && TutorialAllows("Battle.ContinueCampaign");
         public void RetryWave()
         {
-            if (!(CanRetryWave || CanRestartWave) || !TutorialAllows("Battle.ContinueCampaign")) return;
+            if (!(CanRetryWave || CanRestartWave || CanReplayWave) || !TutorialAllows("Battle.ContinueCampaign")) return;
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;
