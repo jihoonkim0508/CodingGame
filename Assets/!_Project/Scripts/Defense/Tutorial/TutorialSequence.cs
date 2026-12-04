@@ -19,7 +19,7 @@ namespace CodingGame.Defense
         public string[] focusKeys = Array.Empty<string>();
         [Tooltip("이 대화창이 떠 있는 동안 빛나게 할 대상(하이라이트). 화면을 어둡게 하지 않습니다. 지금은 Robot.Range.N(사거리 원)만.")]
         public string[] highlightKeys = Array.Empty<string>();
-        [Tooltip("이 개발 경험 단계부터 이 대사를 건너뜁니다(제목 뒤에 고른 단계, StageProgress.Experience). 1 변수·조건·반복을 앎, 2 기본 문법을 앎, 3 고인물(꼭 필요한 대사만), 4 언제나 보임.")]
+        [Tooltip("이 개발 경험 단계부터 이 대사를 건너뜁니다(제목 뒤에 고른 단계, StageProgress.Experience). 1 변수·조건·반복을 앎, 2 자료구조(리스트·큐·스택·트리)를 앎, 3 객체지향설계를 앎(꼭 필요한 대사만), 4 언제나 보임.")]
         [Range(1, 4)] public int hiddenFromLevel = 3;
         [Tooltip("'블록코딩 해봤어요'를 고르면 건너뜁니다(블록 끌어 놓기·끼우기·팔레트 탭처럼 블록코딩 자체의 설명).")]
         public bool blockHowTo;

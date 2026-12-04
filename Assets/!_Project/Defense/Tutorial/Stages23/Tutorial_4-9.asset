@@ -305,7 +305,7 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Line.1/2
       highlightKeys: []
-      hiddenFromLevel: 3
+      hiddenFromLevel: 2
       blockHowTo: 0
     targetKeys: []
     dim: 0
