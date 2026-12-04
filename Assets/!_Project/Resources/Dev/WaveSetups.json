@@ -170,7 +170,7 @@
         },
         {
             "id": "2-3",
-            "coins": 200,
+            "coins": 235,
             "board": "",
             "robots": [
                 {
@@ -198,7 +198,7 @@
         },
         {
             "id": "2-4",
-            "coins": 250,
+            "coins": 285,
             "board": "",
             "robots": [
                 {
@@ -233,7 +233,7 @@
         },
         {
             "id": "2-5",
-            "coins": 315,
+            "coins": 350,
             "board": "",
             "robots": [
                 {
@@ -268,7 +268,7 @@
         },
         {
             "id": "2-6",
-            "coins": 365,
+            "coins": 400,
             "board": "",
             "robots": [
                 {
@@ -310,7 +310,7 @@
         },
         {
             "id": "2-7",
-            "coins": 420,
+            "coins": 455,
             "board": "",
             "robots": [
                 {
@@ -744,7 +744,7 @@
         },
         {
             "id": "4-5",
-            "coins": 448,
+            "coins": 454,
             "board": "def shoot_centipede():\n    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.reflecting:\n            continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)\n",
             "robots": [
                 {

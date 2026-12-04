@@ -18,14 +18,16 @@ using CodingGame.Defense.Editor;
 //           the lesson it follows; a stage's first wave: the stage before's last; 2-1's shooter: none), the waves before it as
 //           taught (what ignoring the lesson costs)
 // A boss wave's cell adds b: how far along the road the boss got (its margin; the boss at the core is a loss).
+//   bare    a free wave that brings a robot to code (2-2, 2-4) with that robot left without code (its practice undone)
+// Stage 1's 1-4 and 1-5 are checked on their own (StageOne): every warrior the lessons gave is needed.
 // Checks: every 학습 wave clears on its taught code without a level-up (at most 1 through) and is clearly worse on the code
-// before it (3 more through, or lost; 2-5 and 4-3 open), every wave clears with level-ups (+level), and the taught code clears
+// before it (3 more through, or lost; 2-5 and 4-3 open), 2-2 needs its new shooter coded (3 more through bare, or lost), every wave clears with level-ups (+level), and the taught code clears
 // every stage without a level-up (the lesson runner never levels up: the bosses are its tight end, b near 80%).
 // Tuning: BALANCE_REPORT (the table, no checks), BALANCE_STAGE=n, BALANCE_DETAIL (damage by role), BALANCE_TRACE=S-W (falls and
 // leaks; BALANCE_SHOTS adds shots and holds).
 static class BalanceCheck
 {
-    sealed class Field { public Vector2 Min, Max; public Route[] Routes; public List<(RobotRole role, Vector2 at)> Robots = new(); }
+    sealed class Field { public Vector2 Min, Max; public Route[] Routes; public List<(RobotRole role, Vector2 at)> Robots = new(); public PlacementObstacle[] Floor = Array.Empty<PlacementObstacle>(), Obstacles = Array.Empty<PlacementObstacle>(); }
     static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
     static Vector2 P(string s) { var xy = s.Split(','); return new Vector2(F(xy[0]), F(xy[1])); }
 
@@ -62,6 +64,10 @@ static class BalanceCheck
                 Routes = Part("routes").Split('|').Select(r => new Route(r.Substring(r.IndexOf(':') + 1).Split(';').Select(P), F(r.Substring(0, r.IndexOf(':'))))).ToArray() };
             foreach (var robot in Part("robots").Split(';', StringSplitOptions.RemoveEmptyEntries))
                 field.Robots.Add((Enum.Parse<RobotRole>(robot.Substring(0, robot.IndexOf('@'))), P(robot.Substring(robot.IndexOf('@') + 1))));
+            // Stage 1's lines (1-4, 1-5) carry the map's floor tiles and props: the check stands robots anywhere a player could.
+            PlacementObstacle[] Boxes(string name) => !parts.Any(p => p.StartsWith(name + "=")) ? Array.Empty<PlacementObstacle>() : Part(name).Split(';', StringSplitOptions.RemoveEmptyEntries)
+                .Select(b => b.Split(',').Select(F).ToArray()).Select(b => new PlacementObstacle { Min = new Vector2(b[0], b[1]), Max = new Vector2(b[2], b[3]) }).ToArray();
+            field.Floor = Boxes("floor"); field.Obstacles = Boxes("obstacles");
             fields[(int.Parse(sw[0]), int.Parse(sw[1]))] = field;
         }
         var data = GameDataTables.Parse(File.ReadAllText(Path.Combine(root, "GameData/Award.md")), File.ReadAllText(Path.Combine(root, "GameData/Balance.md")), 1.2f, File.ReadAllText(Path.Combine(root, "GameData/Hint.md")));
@@ -87,11 +93,13 @@ static class BalanceCheck
         // (4, 3): the library lesson moves the shooters' code into shoot_centipede() and calls it, the same search: nothing to
         // feel in the battle (the user's 4-x exemption, 2026-12-04).
         var Unfelt = new HashSet<(int, int)> { (2, 5), (4, 3) };
+        var Practised = new HashSet<(int, int)> { (2, 2) };
 
         // One stage played through; a line per wave: leaks/enemies, the core, seconds. Stops at a defeat.
         // beforeAt: the wave fought on the code before it (the run ends after it); 0 for none. hints: every robot on its
-        // hint code (GameData/Hint.md) instead of the taught code.
-        List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase, float boss)> Play(int stage, bool levels, int beforeAt = 0, bool hints = false)
+        // hint code (GameData/Hint.md) instead of the taught code. bareAt: the wave whose new robots stand without code (a free
+        // wave's practice left undone; the run ends after it).
+        List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase, float boss)> Play(int stage, bool levels, int beforeAt = 0, bool hints = false, int bareAt = 0)
         {
             var result = new List<(int, int, int, int, double, BattlePhase, float)>();
             if (!fields.ContainsKey((stage, 1))) return result;
@@ -103,8 +111,9 @@ static class BalanceCheck
             {
                 // The field's robots: the ones gone are recalled, the new ones stood where the runner stood them.
                 foreach (var gone in sim.Robots.Where(r => !field.Robots.Any(f => f.role == r.Spec.role && Vector2.Distance(f.at, r.Position) < .05f)).ToArray()) sim.RemoveRobot(gone.Id);
-                foreach (var (role, at) in field.Robots.Where(f => !sim.Robots.Any(r => r.Spec.role == f.role && Vector2.Distance(f.at, r.Position) < .05f)))
-                    if (sim.Place(profiles[(int)role], (int)role, at, out string error) == null) throw new Exception($"Balance {stage}-{wave}: {role} at {at}: {error}");
+                var fresh = new HashSet<int>();
+                foreach (var (role, at) in field.Robots.Where(f => !sim.Robots.Any(r => r.Spec.role == f.role && Vector2.Distance(f.at, r.Position) < .05f)).ToArray())
+                    fresh.Add((sim.Place(profiles[(int)role], (int)role, at, out string error) ?? throw new Exception($"Balance {stage}-{wave}: {role} at {at}: {error}")).Id);
                 var plan = hints ? data.Hints[(stage, wave)] : LessonCodes.At(stage, wave);
                 // The code from before the latest lesson (a lesson wave: the wave before it; a free wave: the wave before the
                 // lesson it follows); a stage's first wave (2-1, 3-1, 4-1) against the stage before's last code.
@@ -121,7 +130,9 @@ static class BalanceCheck
                 {
                     string code = plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id));
                     // before 2-1's lesson the shooter has no code: the one a wave before left on it is taken off
-                    if (code != null || before) sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code ?? ""));
+                    bool bare = wave == bareAt && fresh.Contains(bot.Id);
+                    if (bare) code = null;
+                    if (code != null || before || bare) sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code ?? ""));
                 }
                 if (levels) for (bool bought = true; bought;)
                 {
@@ -149,25 +160,100 @@ static class BalanceCheck
                     Console.WriteLine($"    {stage}-{wave} {(levels ? "+level" : before ? "before" : "taught")} damage " + string.Join(" ", sim.Robots.GroupBy(r => r.Spec.role)
                         .Select(g => $"{g.Key} {g.Sum(r => r.DamageThisWave):0}/{g.Sum(r => r.KillsThisWave)}")) + $" coins {sim.Coins}");
                 result.Add((wave, sim.Leaks - leaks, total, sim.BaseHealth, sim.Time - from, sim.Phase, boss));
-                if (sim.Phase != BattlePhase.Reward || before) break;
+                if (sim.Phase != BattlePhase.Reward || before || wave == bareAt) break;
                 sim.ClaimRewards();
             }
             return result;
         }
+        StageOne(1, 4, 3, true); StageOne(1, 5, 4, false);
+        // Stage 1's free waves 1-4 and 1-5 on 1-3's loop (while True: slash() on every warrior): the warriors the lessons gave
+        // (three, four) hold the wave without a level-up where the runner stood them (1 through at most), and slash() without
+        // the loop is clearly worse; one warrior fewer does not hold it (3 through, or lost: a leaked minion loses 1-5's boss
+        // wave) wherever it stands (every pick of the road's best spots, the runner's among them), in 1-4 however the coins
+        // at that wave go on level-ups too. 1-5's 215 coins buy three warriors level 2 (25.2 a second against four level-1's
+        // 28 on worse spots): levelsToo off there, the table shows it (the user, 2026-12-05: '1-4 밸런스 안맞아. 로봇2개로 깨져.
+        // 1-5 일반병 밸런스도 너무 약해 4마리 다 쓰게해').
+        void StageOne(int stage, int wave, int robots, bool levelsToo)
+        {
+            if (Environment.GetEnvironmentVariable("BALANCE_STAGE") is string only && only != stage.ToString() || !fields.TryGetValue((stage, wave), out var field)) return;
+            var json = File.ReadAllText(Path.Combine(root, "Assets/!_Project/Resources/Dev/WaveSetups.json"));
+            var at = System.Text.RegularExpressions.Regex.Match(json, "\"id\": \"" + stage + "-" + wave + "\",\\s*\"coins\": (\\d+)");
+            int coins = at.Success ? int.Parse(at.Groups[1].Value) : 0; // the ideal play's coins at the wave (the wave table)
+            var warrior = profiles[(int)RobotRole.Melee];
+            (int leaks, int total, BattlePhase phase) Fight(IEnumerable<Vector2> spots, string code, int plan)
+            {
+                var sim = new DefenseSimulation(new BattleSetup { PlayerFlow = true, Stage = stage, InitialWave = wave - 1, BaseHealth = 12, RobotLimit = 6, RulesConfig = Rule(),
+                    Progression = new DefenseProgression { lessons = Lessons(), initialCoins = coins }, ActionProfiles = profiles, Min = field.Min, Max = field.Max,
+                    Routes = field.Routes, Floor = field.Floor, Obstacles = field.Obstacles, Waves = Waves(stage) });
+                foreach (var spot in spots)
+                {
+                    var bot = sim.Place(warrior, (int)RobotRole.Melee, spot, out string error) ?? throw new Exception($"Balance {stage}-{wave}: a warrior at {spot}: {error}");
+                    sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code));
+                }
+                // plan 1: the coins spread (the lowest level first), 2: on one warrior first
+                if (plan > 0) for (bool bought = true; bought;)
+                {
+                    bought = false;
+                    foreach (var bot in plan == 1 ? sim.Robots.OrderBy(r => r.Level).ThenBy(r => r.Id) : sim.Robots.OrderBy(r => r.Id))
+                        if (sim.UpgradeRobot(bot.Id)) { bought = true; break; }
+                }
+                int total = sim.RemainingEnemies;
+                sim.Start();
+                for (int i = 0; i < 60 * 600 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
+                return (sim.Leaks, total, sim.Phase);
+            }
+            bool Held((int leaks, int total, BattlePhase phase) r, int most) => r.phase == BattlePhase.Reward && r.leaks <= most;
+            string Cell((int leaks, int total, BattlePhase phase) r) => $"{r.leaks}/{r.total}{(r.phase == BattlePhase.Defeat ? " LOST" : r.phase == BattlePhase.Running ? " TIME" : "")}";
+            var runner = field.Robots.Where(r => r.role == RobotRole.Melee).Select(r => r.at).ToArray();
+            if (runner.Length != robots) throw new Exception($"Balance {stage}-{wave}: the runner stood {runner.Length} warriors, the lessons give {robots}");
+            var taught = Fight(runner, LessonCodes.At(stage, wave).Melee, 0);
+            var before = Fight(runner, LessonCodes.Code11, 0);
+            // The road's best spots for a warrior: where its ring covers the most road (every quarter unit), a unit apart.
+            var road = field.Routes[0].Points.Zip(field.Routes[0].Points.Skip(1), (a, b) => (a, b))
+                .SelectMany(g => Enumerable.Range(0, (int)(Vector2.Distance(g.a, g.b) * 4) + 1).Select(i => Vector2.Lerp(g.a, g.b, i / Math.Max(1, Vector2.Distance(g.a, g.b) * 4)))).ToArray();
+            var probe = new DefenseSimulation(new BattleSetup { Stage = stage, RulesConfig = Rule(), ActionProfiles = profiles, Min = field.Min, Max = field.Max,
+                Routes = field.Routes, Floor = field.Floor, Obstacles = field.Obstacles, Waves = Waves(stage) });
+            var grid = new List<Vector2>();
+            for (float x = field.Min.X; x <= field.Max.X; x += .5f) for (float y = field.Min.Y; y <= field.Max.Y; y += .5f)
+                if (probe.PlacementError(warrior, new Vector2(x, y)) == null) grid.Add(new Vector2(x, y));
+            var best = new List<Vector2>(runner);
+            foreach (var p in grid.OrderByDescending(p => road.Count(q => Vector2.Distance(p, q) <= warrior.range)))
+                if (best.Count < 12 + runner.Length && best.All(b => Vector2.Distance(b, p) >= 1)) best.Add(p);
+            IEnumerable<Vector2[]> Picks(int k, int from) => k == 0 ? new[] { Array.Empty<Vector2>() } :
+                Enumerable.Range(from, best.Count - from).SelectMany(i => Picks(k - 1, i + 1).Where(rest => rest.All(r => Vector2.Distance(r, best[i]) >= warrior.radius * 2 + .01f)).Select(rest => rest.Prepend(best[i]).ToArray()));
+            // One warrior fewer at its best: the picks without a level-up, and with the coins spread or on one warrior.
+            var fights = Picks(robots - 1, 0).SelectMany(pick => new[] { 0, 1, 2 }.Select(plan => (pick, plan, fight: Fight(pick, LessonCodes.At(stage, wave).Melee, plan)))).ToList();
+            (Vector2[] pick, int plan, (int leaks, int total, BattlePhase phase) fight) Best(bool levelled) => fights.Where(f => f.plan > 0 == levelled)
+                .OrderBy(f => f.fight.phase == BattlePhase.Defeat ? 1 : 0).ThenBy(f => f.fight.leaks).First();
+            var plain = Best(false); var levelledBest = Best(true);
+            string Fewer((Vector2[] pick, int plan, (int leaks, int total, BattlePhase phase) fight) f) => $"{Cell(f.fight)} (at {string.Join(" ", f.pick.Select(p => $"{p.X:0.0},{p.Y:0.0}"))}{(f.plan == 1 ? ", levels spread" : f.plan == 2 ? ", levels on one" : "")})";
+            Console.WriteLine($"Balance {stage}-{wave} ({robots} warriors, {coins} coins)   taught {Cell(taught)}   slash() without the loop {Cell(before)}   " +
+                $"{robots - 1} warriors at best {Fewer(plain)}, levelled {Fewer(levelledBest)}");
+            if (Environment.GetEnvironmentVariable("BALANCE_REPORT") != null) return;
+            if (!Held(taught, 1)) throw new Exception($"Balance: {stage}-{wave} is not held by its {robots} warriors on the taught loop without a level-up: {Cell(taught)}");
+            if (Held(before, taught.leaks + 2)) throw new Exception($"Balance: {stage}-{wave}'s loop is not felt: slash() without it {Cell(before)}, the loop {Cell(taught)}");
+            foreach (var f in levelsToo ? new[] { plain, levelledBest } : new[] { plain })
+                if (Held(f.fight, 2)) throw new Exception($"Balance: {stage}-{wave} is held by {robots - 1} warriors ({Fewer(f)}), the lessons give {robots}");
+        }
+
         for (int stage = 2; stage <= 4; stage++)
         {
             if (Environment.GetEnvironmentVariable("BALANCE_STAGE") is string only && only != stage.ToString()) continue; // tuning: one stage
             var taught = Play(stage, false); var levelled = Play(stage, true);
             var beforeRun = Enumerable.Range(1, LessonCodes.Waves(stage)).SelectMany(w => Play(stage, false, w).Where(r => r.wave == w)).ToList();
+            // A free wave that brings a robot to code (2-2's second shooter, 2-4's second warrior): that robot left without code.
+            var practice = Enumerable.Range(2, LessonCodes.Waves(stage) - 1).Where(w => !LessonCodes.Lesson(stage, w) && fields.ContainsKey((stage, w)) && fields.ContainsKey((stage, w - 1)) &&
+                fields[(stage, w)].Robots.Count > fields[(stage, w - 1)].Robots.Count && LessonCodes.At(stage, w).For(fields[(stage, w)].Robots.Last().role, 0) != null).ToList();
+            var bareRun = practice.SelectMany(w => Play(stage, false, 0, false, w).Where(r => r.wave == w)).ToList();
             if (taught.Count == 0) continue;
             string Cell(List<(int wave, int leaks, int total, int core, double seconds, BattlePhase phase, float boss)> run, int wave)
             {
                 var w = run.FirstOrDefault(r => r.wave == wave);
                 return w.wave == 0 ? "     -           " : $"{w.leaks,2}/{w.total,-2} core {w.core,2}{(w.phase == BattlePhase.Defeat ? " LOST" : w.phase == BattlePhase.Running ? " TIME" : "     ")}{(w.boss > 0 ? $" b{w.boss * 100,3:0}%" : "      ")}";
             }
-            Console.WriteLine($"Balance stage {stage}  (leaks/enemies, core left, b: how far the boss got)   taught                +level                code before");
+            Console.WriteLine($"Balance stage {stage}  (leaks/enemies, core left, b: how far the boss got)   taught                +level                code before           new robot without code");
             foreach (var w in taught.Select(t => t.wave).Union(levelled.Select(t => t.wave)).Union(beforeRun.Select(t => t.wave)).OrderBy(x => x))
-                Console.WriteLine($"  {stage}-{w,-2} {(lessonWaves.Contains((stage, w)) ? "학습" : "자유")} {taught.FirstOrDefault(t => t.wave == w).seconds,5:0}s   {Cell(taught, w)}   {Cell(levelled, w)}   {Cell(beforeRun, w)}");
+                Console.WriteLine($"  {stage}-{w,-2} {(lessonWaves.Contains((stage, w)) ? "학습" : "자유")} {taught.FirstOrDefault(t => t.wave == w).seconds,5:0}s   {Cell(taught, w)}   {Cell(levelled, w)}   {Cell(beforeRun, w)}   {Cell(bareRun, w)}");
             // The hint button's code: every robot on its own hint, no level-up, each wave cleared in turn.
             var hinted = Play(stage, false, 0, true);
             Console.WriteLine($"  hints (GameData/Hint.md): " + string.Join("  ", hinted.Select(h => $"{stage}-{h.wave} {h.leaks}/{h.total}{(h.phase == BattlePhase.Reward ? "" : " " + h.phase)}")));
@@ -187,7 +273,11 @@ static class BalanceCheck
             foreach (var (t, b) in taught.Where(t => lessonWaves.Contains((stage, t.wave)) && !Unfelt.Contains((stage, t.wave))).Select(t => (t, beforeRun.First(r => r.wave == t.wave))))
                 if (b.phase != BattlePhase.Defeat && b.leaks < t.leaks + 3)
                     throw new Exception($"Balance: {stage}-{t.wave}'s lesson is not felt: {b.leaks} through on the code before it, {t.leaks} on the taught code");
+            // Practised: 2-2 needs its second shooter coded (the user, 2026-12-05: '2-2 일반병 너무 늦게나와서 원거리가 일반병 다 잡는다').
+            foreach (var (t, b) in taught.Where(t => Practised.Contains((stage, t.wave))).Select(t => (t, bareRun.First(r => r.wave == t.wave))))
+                if (b.phase != BattlePhase.Defeat && b.leaks < t.leaks + 3)
+                    throw new Exception($"Balance: {stage}-{t.wave}'s new robot is not needed: {b.leaks} through without its code, {t.leaks} with it");
         }
-        Console.WriteLine("Balance checks passed: every lesson wave clears on its taught code without a level-up and clearly worse on the code before it, every stage clears with and without level-ups, every wave of stages 2 to 4 clears on its hint codes");
+        Console.WriteLine("Balance checks passed: 1-4 and 1-5 need every warrior the lessons gave, every lesson wave clears on its taught code without a level-up and clearly worse on the code before it, 2-2 needs its second shooter coded, every stage clears with and without level-ups, every wave of stages 2 to 4 clears on its hint codes");
     }
 }

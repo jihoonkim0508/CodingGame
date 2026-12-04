@@ -22,7 +22,6 @@ namespace CodingGame.Defense.Editor
         static string last;
         static double since, next;
         static bool practiced, practicedFour, practicedFive, bossVisualSeen, gapPressed, controlsTried;
-        static bool expertRushObserved;
         static double tankFrom = -1, tankTo = -1, rushFrom = -1;
         static int coreAtThirdWave, killsAtThirdWave, leaksAtThirdWave, killsAtFifthWave;
         // The boss pause check: 1 paused, 2 aura sampled, then held and resumed (0 again).
@@ -42,7 +41,7 @@ namespace CodingGame.Defense.Editor
         }
 
         // LESSON_LEVEL=3, 1b, 0b ...: the run plays the lessons cut down for that coding experience (the title's question; b:
-        // 블록코딩 해봤어요). 3 leaves the lessons out up to a line or two, so the waves are set up and fought as free waves.
+        // 블록코딩 해봤어요). 3 (튜토리얼 필요 없어요) turns the lessons off, so every wave is set up and fought as a free wave.
         const string Level = "CodingGame.BeginnerLessons.Level", LevelBlock = "CodingGame.BeginnerLessons.LevelBlock";
         static void ReadLevel()
         {
@@ -53,6 +52,9 @@ namespace CodingGame.Defense.Editor
         }
         static string shownWait; static int shownFrom;
         static bool Expert => SessionState.GetInt(Level, 0) >= 3;
+        // A level-3 run's session is a developer one (DevTest: its options win, as over a cleared stage's replay), so it starts
+        // with the lessons off; the game's own setup (DefenseBattle.MakeSetup, the title's choice) is checked to turn them off.
+        static bool experienceChecked;
 
         public static void PreviewCondition()
         {
@@ -100,11 +102,10 @@ namespace CodingGame.Defense.Editor
             File.WriteAllText(LogPath, "START beginner lessons 1-1 to 1-5 integration check\n");
             last = null; practiced = practicedFour = practicedFive = bossVisualSeen = false;
             coreAtThirdWave = -1; next = 0;
-            expertRushObserved = false;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", true);
-            ReadLevel();
-            DevTest.PlayDefense(1, 1, true, false);
+            ReadLevel(); experienceChecked = false;
+            DevTest.PlayDefense(1, 1, !Expert, false);
         }
 
         // Stages 2 to 4 (5 / 7 / 7 / 10 waves since 2026-12-01): every lesson's guided steps as a player takes them, every free
@@ -139,8 +140,8 @@ namespace CodingGame.Defense.Editor
             coreAtThirdWave = -1; next = 0;
             SessionState.SetBool(Running, true);
             SessionState.SetBool("CodingGame.BeginnerLessons.AllFive", false);
-            ReadLevel();
-            DevTest.PlayDefense(stage, 1, true, true);
+            ReadLevel(); experienceChecked = false;
+            DevTest.PlayDefense(stage, 1, !Expert, true);
         }
 
         public static void RunLastTwo()
@@ -248,8 +249,17 @@ namespace CodingGame.Defense.Editor
             if (now < next) return;
             next = now + .4;
             var battle = DevTest.Battle; var sim = DevTest.Sim; var director = battle.Tutorial;
-            if (!director.EditorSynced) return;
-            if (Expert && battle.Stage == 1 && sim.WaveIndex == 0 && director.Rushing) expertRushObserved = true;
+            if (!director.EditorSynced && sim.Options.tutorial) return; // lessons off: the director never takes the session
+            Require(!Expert || !sim.Options.tutorial && !director.IsActive, "튜토리얼 필요 없어요: a lesson came up at " + battle.Stage + "-" + (sim.WaveIndex + 1));
+            if (Expert && !experienceChecked)
+            {
+                experienceChecked = true;
+                const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+                var campaign = typeof(DefenseBattle).GetField("campaign", hidden).GetValue(battle);
+                var setup = (BattleSetup)typeof(DefenseBattle).GetMethod("MakeSetup", hidden).Invoke(battle, new[] { campaign, (object)battle.Stage });
+                Require(StageMap.StageProgress.Experience == 3 && !setup.TestOptions.tutorial, "튜토리얼 필요 없어요: the game's setup keeps the lessons on (experience " + StageMap.StageProgress.Experience + ")");
+                File.AppendAllText(LogPath, "EXPERIENCE 3: the game's setup has the lessons off\n");
+            }
             if (SessionState.GetBool(Record, false) && sim.Checkpoint != null) recorded[sim.Checkpoint.Stage + "-" + (sim.Checkpoint.Wave + 1)] = WaveSetup.From(sim.Checkpoint);
             if (sim.Phase == BattlePhase.Running && !director.DialogueView.IsVisible)
                 foreach (var robot in sim.Robots.ToArray())
@@ -268,7 +278,6 @@ namespace CodingGame.Defense.Editor
                 // A wave whose lesson does not claim its reward: the checker does.
                 if (sim.Phase == BattlePhase.Reward && !director.IsActive)
                 {
-                    if (Expert && battle.Stage == 1 && sim.WaveIndex == 0) Require(expertRushObserved, "The tank did not speed up in level-3 1-1");
                     Log($"CLEAR wave={battle.Stage}-{sim.WaveIndex + 1} core={sim.BaseHealth} kills={sim.Kills} leaks={sim.Leaks}" + Tanks(sim));
                     battle.ClaimRewards(); return;
                 }
@@ -716,16 +725,23 @@ namespace CodingGame.Defense.Editor
                 try { sim.ApplyProgram(bot.Id, name, PythonTreeParser.Parse(code)); }
                 catch (FormatException error) { throw new InvalidOperationException(wave + ": the taught code does not apply to the " + bot.Spec.role + " robot: " + error.Message); }
             }
-            // The field as it is fought on, for Tests/Defense/BalanceCheck (BalanceField.txt holds these lines): the road and
-            // where each robot stands.
-            string N(float v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
-            Log("FIELD " + wave + " bounds=" + N(sim.Setup.Min.X) + "," + N(sim.Setup.Min.Y) + ";" + N(sim.Setup.Max.X) + "," + N(sim.Setup.Max.Y) +
-                " routes=" + string.Join("|", sim.Setup.Routes.Select(r => N(r.HalfWidth) + ":" + string.Join(";", r.Points.Select(p => N(p.X) + "," + N(p.Y))))) +
-                " robots=" + string.Join(";", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + "@" + N(r.Position.X) + "," + N(r.Position.Y))));
+            LogField(sim, wave);
             battle.StartBattle();
             Require(sim.Phase == BattlePhase.Running, wave + " did not start: " + sim.StartError());
             Log((naive ? "NAIVE " : "START ") + wave + " core=" + sim.BaseHealth + " kills=" + sim.Kills + " leaks=" + sim.Leaks + " coins=" + sim.Coins + " robots=" +
                 string.Join(",", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + (r.Program == null || r.Program.IsEmpty ? ":-" : ""))));
+        }
+
+        // The field as it is fought on, for Tests/Defense/BalanceCheck (BalanceField.txt holds these lines): the road and
+        // where each robot stands; Stage 1's lines (1-4, 1-5) add the map's floor and props, where a robot may stand.
+        static void LogField(DefenseSimulation sim, string wave)
+        {
+            string N(float v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+            string Boxes(PlacementObstacle[] boxes) => string.Join(";", boxes.Select(f => N(f.Min.X) + "," + N(f.Min.Y) + "," + N(f.Max.X) + "," + N(f.Max.Y)));
+            Log("FIELD " + wave + " bounds=" + N(sim.Setup.Min.X) + "," + N(sim.Setup.Min.Y) + ";" + N(sim.Setup.Max.X) + "," + N(sim.Setup.Max.Y) +
+                " routes=" + string.Join("|", sim.Setup.Routes.Select(r => N(r.HalfWidth) + ":" + string.Join(";", r.Points.Select(p => N(p.X) + "," + N(p.Y))))) +
+                " robots=" + string.Join(";", TutorialWatcher.OrderedRobots(sim).Select(r => r.Spec.role + "@" + N(r.Position.X) + "," + N(r.Position.Y))) +
+                (sim.Setup.Stage == 1 ? " floor=" + Boxes(sim.Setup.Floor) + " obstacles=" + Boxes(sim.Setup.Obstacles) : ""));
         }
 
         // Stage 2's first warrior and shooter stand inside the road's U-bend by the keyboard, the warrior above the shooter
@@ -769,7 +785,7 @@ namespace CodingGame.Defense.Editor
             Require(battle.CodeEditor.Panel.IsApplied, "1-4 warrior code was not applied: " +
                 Field<TMP_Text>(battle.CodeEditor.Panel, "status").text);
             battle.CodeEditor.Close();
-            battle.StartBattle();
+            LogField(sim, "1-4"); battle.StartBattle();
             Require(sim.Phase == BattlePhase.Running, "1-4 battle did not start");
             Log("PASS 1-4: free play starts without new code, the middle and the new warrior loop slash()");
         }
@@ -820,7 +836,7 @@ namespace CodingGame.Defense.Editor
             battle.CodeEditor.Close();
             Require(sim.Robots.Count(r => r.Spec.role == RobotRole.Melee && r.Program != null && !r.Program.IsEmpty) == 4, "1-5 starts with four coded warriors");
             Require(sim.Available(BlockKind.DeclareVariable) == 0 && sim.Available(BlockKind.If) == 0, "Variables and conditions open in Stage 2, not 1-5");
-            battle.StartBattle();
+            LogField(sim, "1-5"); battle.StartBattle();
             Require(battle.Simulation.Phase == BattlePhase.Running, "1-5 battle did not start");
         }
 
