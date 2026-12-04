@@ -130,7 +130,7 @@ static class ProgramCheck
         // Equal to the robot's own range: true, so the attack runs. One above: false.
         CodeBlock InRange(string op)=>new CodeBlock(BlockKind.If,"0",new CodeBlock(BlockKind.Comparison,op,new CodeBlock(BlockKind.MyAttackRange),N(rangeBot.Range.ToString(System.Globalization.CultureInfo.InvariantCulture))));
         var inRange=InRange("==");inRange.Body.Add(new CodeBlock(BlockKind.Slash));
-        rangeSim.ApplyProgram(rangeBot.Id,"range",new[]{inRange,new CodeBlock(BlockKind.Wait,"0",N("100"))});rangeSim.Start();Tick(rangeSim,10);
+        rangeSim.ApplyProgram(rangeBot.Id,"in_range",new[]{inRange,new CodeBlock(BlockKind.Wait,"0",N("100"))});rangeSim.Start();Tick(rangeSim,10);
         Assert(rangeBot.Executions==1&&rangeBot.Program.Fault==null&&rangeBot.Program.Source.Contains("my_attack_range() == ")&&rangeSim.Enemies.Single().Health<10000,"my_attack_range() reads the robot's range");
         // != is the opposite: equal to its range, so the attack is skipped.
         var notSim=Make();var notBot=Bot(notSim);var notInRange=InRange("!=");notInRange.Body.Add(new CodeBlock(BlockKind.Slash));

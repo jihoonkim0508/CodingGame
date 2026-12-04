@@ -75,6 +75,8 @@ namespace CodingGame.BlockCoding
         static readonly string[] Words = { "if", "elif", "else", "while", "for", "break", "continue", "pass", "True", "False", "range",
             "shoot", "wait", "slash", "block", "boom", "get_nearest_enemy", "get_pos_x", "get_pos_y", "get_my_pos",
             "my_attack_range", "Enemy", "get_enemies", "get_robots", "break_shield", "len", "Robot", "and", "or", "not", "in" };
+        // A name the game already knows (a command, len, range, Enemy): no function may take it (PythonTreeCompiler.Compile).
+        public static bool Known(string name) => Calls.ContainsKey(name) || Words.Contains(name);
         internal static readonly Dictionary<string, BlockKind> Calls = new Dictionary<string, BlockKind>
         {
             ["get_nearest_enemy"] = BlockKind.NearestEnemy, ["get_pos_x"] = BlockKind.PositionX, ["get_pos_y"] = BlockKind.PositionY,

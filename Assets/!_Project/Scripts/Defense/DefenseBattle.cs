@@ -670,7 +670,7 @@ namespace CodingGame.Defense
                 // ponytail: the level is set, not bought, so recalling it refunds nothing (UpgradeCostPaid 0); fine for a dev jump.
                 bot.Level = Math.Max(1, Math.Min(r.level, bot.LevelCap)); bot.Guard = bot.MaxGuard;
                 if (!string.IsNullOrWhiteSpace(r.code))
-                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? "robot_" + bot.Id, blocks); }
+                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? DefenseCodeEditor.DefaultName(sim, bot.Id), blocks); }
                     catch (FormatException error2) { problems.Add($"{r.role} 코드: {error2.Message}"); }
                 SpawnRobotView(bot);
             }

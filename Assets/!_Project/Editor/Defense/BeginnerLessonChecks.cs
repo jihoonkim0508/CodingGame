@@ -765,7 +765,7 @@ namespace CodingGame.Defense.Editor
             battle.ChooseRobot(warrior); PlaceBest(battle, warrior);
             var fourth = sim.Robots.OrderBy(r => r.Id).Last();
             battle.SelectRobot(fourth.Id); battle.DevelopSelected();
-            battle.CodeEditor.Panel.LoadProgram("loop_practice", PythonTreeParser.Parse("while True:\n    slash()"));
+            battle.CodeEditor.Panel.LoadProgram("loop_practice_2", PythonTreeParser.Parse("while True:\n    slash()"));
             Require(battle.CodeEditor.Panel.IsApplied, "1-5 fourth warrior code was not applied: " + Field<TMP_Text>(battle.CodeEditor.Panel, "status").text);
             battle.CodeEditor.Close();
             Require(sim.Robots.Count(r => r.Spec.role == RobotRole.Melee && r.Program != null && !r.Program.IsEmpty) == 4, "1-5 starts with four coded warriors");
