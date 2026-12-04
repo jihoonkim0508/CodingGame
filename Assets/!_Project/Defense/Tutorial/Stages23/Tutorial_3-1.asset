@@ -303,7 +303,7 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Line.1/2
       highlightKeys: []
-      hiddenFromLevel: 2
+      hiddenFromLevel: 1
       blockHowTo: 0
     targetKeys: []
     dim: 0
@@ -358,7 +358,7 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Line.1/2
       highlightKeys: []
-      hiddenFromLevel: 2
+      hiddenFromLevel: 1
       blockHowTo: 0
     targetKeys: []
     dim: 0
@@ -810,7 +810,7 @@ MonoBehaviour:
       focusKeys:
       - Editor.Code.Body.1/2/1
       highlightKeys: []
-      hiddenFromLevel: 2
+      hiddenFromLevel: 1
       blockHowTo: 0
     targetKeys: []
     dim: 0
