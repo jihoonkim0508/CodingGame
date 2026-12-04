@@ -354,7 +354,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>\u20181x\u2019</b>\uB294 \uBC30\uC18D \uBC84\uD2BC\uC774\uC57C. \uB204\uB97C
+      text: "<b>\u2018x1\u2019</b>\uC740 \uBC30\uC18D \uBC84\uD2BC\uC774\uC57C. \uB204\uB97C
         \uB54C\uB9C8\uB2E4\n2\uBC30\uC18D, 3\uBC30\uC18D, \uB2E4\uC2DC 1\uBC30\uC18D!
         \uB2E8\uCD95\uD0A4\uB294 <b>F</b>\uC57C."
       focusKeys:

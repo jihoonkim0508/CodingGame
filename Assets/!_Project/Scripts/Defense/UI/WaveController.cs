@@ -44,9 +44,10 @@ namespace CodingGame.Defense
             bool fighting = sim.Phase == BattlePhase.Running || sim.Phase == BattlePhase.Paused;
             view.ShowControls(fighting, fighting, fighting && battle.SpeedUnlocked, sim.Phase == BattlePhase.Paused ? "계속" : "일시정지");
             view.ShowRestart(battle.CanRestartWave);
-            // The tutorial's rush (1-1's tank) shows its own pace, 1x to 5x.
+            // The tutorial's rush (1-1's tank) shows its own pace, x1 to x5.
             int speed = fighting && battle.Tutorial && battle.Tutorial.Rushing ? Mathf.RoundToInt(battle.Tutorial.BattlePace) : Mathf.RoundToInt(battle.BattleSpeed);
-            if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed(speed + "x"); }
+            // x1, x2, x3 (x5 with developer rights): the x first (2026-12-05, '배속은 x1 x2 x3 이렇게 해줘'; was 1x).
+            if (speed != shownSpeed) { shownSpeed = speed; view.ShowSpeed("x" + speed); }
             RefreshCards(sim, fighting);
             bool clear = goal && goal.isActiveAndEnabled;
             // Both stay up under the header (the user, 2026-12-01) unless the goal bar reaches over them: while it shows, always

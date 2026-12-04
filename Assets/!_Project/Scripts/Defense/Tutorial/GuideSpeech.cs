@@ -28,8 +28,8 @@ namespace CodingGame.Defense
         static readonly (string word, string said)[] Names = {
             ("slash", "슬래시"), ("enemy", "에너미"), ("variable", "베리어블"), ("elif", "엘리프"), ("else", "엘스"), ("if", "이프"),
             ("for", "포"), ("while", "와일"), ("range", "레인지"), ("True", "트루"), ("False", "폴스"), ("Python", "파이썬"),
-            ("1x", "원 엑스"), ("2x", "투 엑스"), ("3x", "쓰리 엑스"), ("def", "데프"),
-        };
+            ("x1", "엑스 원"), ("x2", "엑스 투"), ("x3", "엑스 쓰리"), ("def", "데프"),
+        }; // the speed button's x1..x3 (2026-12-05, '배속은 x1 x2 x3 이렇게 해줘'; was 1x, 원 엑스)
         // Rich-text tags only (<b>, </color>, ...), so a comparison like <= survives to be read out.
         static readonly Regex Tags = new Regex("</?[A-Za-z][^>]*>"), Quotes = new Regex("[`‘’'\"“”]"), Spaces = new Regex(@"\s+");
         static readonly Regex[] NamePatterns = Names.Select(n => new Regex($@"(?<![A-Za-z0-9_]){Regex.Escape(n.word)}(?![A-Za-z0-9_])")).ToArray();
