@@ -228,10 +228,11 @@ static class TeamCheck
         sim.ApplyBoard(PythonTreeParser.Parse(LessonCodes.Board45));
         var spec = new RobotSpec { role = RobotRole.Ranged, range = 7, damage = 7, interval = 1.6f, projectileSpeed = 1000 };
         // The shooters A, B, C on 4-5's plan (4-3's code, the jobs, 3-5's search), along the road.
+        // The tank stands on the road (its whole body inside it), as the placement rule wants.
         var plan = LessonCodes.At(4, 5);
         var b = new[] { -6f, 2f, 10f }.Select((x, n) => Robot(sim, RobotRole.Ranged, new Vector2(x, 3), plan.For(RobotRole.Ranged, n), spec)).ToArray()[1];
         Assert(b.Program.Source.Contains("jobs.pop(0)"), "B runs the jobs code");
-        var tank = Robot(sim, RobotRole.Tank, new Vector2(-12, 3), LessonCodes.Tank45, new RobotSpec { role = RobotRole.Tank, range = 2.6f, damage = 2, interval = 2.5f, blockRadius = .5f });
+        var tank = Robot(sim, RobotRole.Tank, new Vector2(-12, 0), LessonCodes.Tank45, new RobotSpec { role = RobotRole.Tank, range = 2.6f, damage = 2, interval = 2.5f, blockRadius = .5f });
         sim.Start();
         for (int i = 0; i < 60 * 120 && sim.Phase == BattlePhase.Running; i++) sim.Advance(1.0 / 60);
         Assert(sim.Robots.All(r => r.Program.Fault == null), "the codes run: " + string.Join(" ", sim.Robots.Select(r => r.Program.Fault)));
