@@ -132,6 +132,7 @@ namespace CodingGame.BlockCoding
         public event Action<BlockKind, RectTransform, RectTransform> BlockDropped;
         // A palette block clicked, before it is added: the host may choose where it goes (a tutorial step's demo place).
         public Action<CommandBlockView> PaletteClicking { get; set; }
+        internal Func<CommandBlockView, PointerEventData, CommandDropZone> GuidedDropZone { get; set; }
         // "block-pick" when a drag takes a block, "block-delete" when blocks leave the program; the host plays a sound.
         public event Action<string> Feedback;
         // A placed block copied with the right-click menu (a tutorial step waits on it, 2-5).
@@ -692,6 +693,7 @@ namespace CodingGame.BlockCoding
             bool moved = UpdateBodyPreview(e);
             snapTarget = null;
             zones.RemoveWhere(zone => !zone);
+            var guided = GuidedDropZone?.Invoke(Dragged, e);
             CommandDropZone target = null;
             bool targetIsSocket = false;
             float targetOverlap = -1;
@@ -700,6 +702,7 @@ namespace CodingGame.BlockCoding
             {
                 if (!zone.gameObject.activeInHierarchy || (zone.ParentBlock && zone.ParentBlock.IsPalette) || Lifted(zone.Rect)) continue;
                 if(zone.ParentBlock && zone.ParentBlock.Body==zone && !zone.ParentBlock.BodyExpanded)continue;
+                if (zone == guided && zone.Preview(Dragged, e)) { target = zone; break; }
                 bool socket = !zone.FreePlacement && zone.Slot != BlockSlotKind.Statement;
                 var bounds = DraggedBounds(zone.Rect);
                 var area = zone.Rect.rect;

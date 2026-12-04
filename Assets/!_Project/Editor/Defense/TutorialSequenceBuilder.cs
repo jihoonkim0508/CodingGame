@@ -52,6 +52,7 @@ namespace CodingGame.Defense.Editor
         const string Script = "Docs/flow_stage1/tutorial_stage1_대본.md";
         const string Start = TutorialKeys.Start, Develop = TutorialKeys.Develop, Drop = TutorialKeys.DropZone, Palette = TutorialKeys.Palette,
             Hint = TutorialKeys.Hint, Close = TutorialKeys.Close, Route = TutorialKeys.Route, Core = TutorialKeys.CoreHealth, Preview = TutorialKeys.Preview;
+        const float PreviewHoldSeconds = 3;
         static readonly string Unit0 = TutorialKeys.Unit(0), Range0 = TutorialKeys.Range(0), Range1 = TutorialKeys.Range(1);
         // Stage 3 on, a lesson teaches the first shooter the player has, whatever was placed first (a stage begun from the map
         // or carried on from the one before): Robot.Unit.(RoleUnit + Ranged), the step's robot the same index.
@@ -137,7 +138,7 @@ namespace CodingGame.Defense.Editor
             // The line is about when the function is called (the preview calls it again whenever it ends).
             L("1-1.D06", Focus("Editor.Code.Line.1", Preview)),
             L("1-1.D08", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
-                s => { s.Preview = true; s.RestartPreview = true; s.Hold = 3; }, Focus(Preview)))),
+                s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
             // "베었다!" over the preview: it plays the swing again (slash() runs once per demo and stood still for this line).
             L("1-1.D09", With(Ed, With(s => { s.Preview = true; s.RestartPreview = true; }, Focus(Preview)))),
             // Before the first workspace closes: the bottom line is where the code's problems show (debugging).
@@ -247,7 +248,7 @@ namespace CodingGame.Defense.Editor
             L("2-1.B06", With(EditSignal(TutorialSignals.SlotFilled, "Editor.Code.Arg.1/2.0", "Editor.Palette.Variable", "Editor.Palette.Variable", "Editor.Code.Arg.1/2.0"),
                 s => s.AutoSlot = "Editor.Code.Arg.1/2.0")),
             L("2-1.B07", EditSignal(TutorialSignals.ProgramMatches, Code21, "Editor.Code.Name.1/2.0", "Editor.Code.Name.1/2.0")),
-            L("2-1.C02", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 2; }, Focus(Preview)))),
+            L("2-1.C02", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
             L("2-1.C02a", CloseClick),
             // 1-5's clear brought a warrior (GameData/Award.md): the lesson stands it by the road after the shooter (2-1's balance
             // assumes that spot, and installation order keeps the shooter Unit 0 and the warrior the newest for 2-3), then the
@@ -277,7 +278,7 @@ namespace CodingGame.Defense.Editor
             L("2-3.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
             // Held past the first swing until the enemy has walked through while the warrior rests.
             L("2-3.A05", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
-                s => { s.BaselineExample = true; s.Preview = true; s.RestartPreview = true; s.Hold = 6; }, Focus(Preview)))),
+                s => { s.BaselineExample = true; s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
             L("2-3.B01", With(Ed, Focus(Preview))),
             L("2-3.B02", With(Ed, s => s.DistanceExample = true, Focus("Editor.Code.Line.1/1"))),
             L("2-3.B04"), L("2-3.B05"),
@@ -296,7 +297,7 @@ namespace CodingGame.Defense.Editor
             L("2-3.C10", With(Ed, Focus("Editor.Code.Arg.1/2.0"))),
             L("2-3.D02", With(EditSignal(TutorialSignals.ProgramMatches, Code23, "Editor.Palette.Slash", "Editor.Palette.Slash", "Editor.Code.Body.1/2"),
                 s => { s.AutoSlot = "Editor.Code.Body.1/2"; s.Demo = "Editor.Palette.Slash>Editor.Code.Body.1/2"; })),
-            L("2-3.D06", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 3; }, Focus(Preview)))),
+            L("2-3.D06", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
             L("2-3.D07", With(Ed, Focus("Editor.Code.Body.1/2"))),
             L("2-3.D07a", CloseClick),
             L("2-3.E02", Signal(TutorialSignals.BattleStarted, new[] { Start }, s => s.Top = true)),
@@ -359,7 +360,7 @@ namespace CodingGame.Defense.Editor
             L("2-5.D01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/1:Shot", "Editor.Palette.Shot", "Editor.Palette.Shot", "Editor.Code.Body.1/2"),
                 s => { s.AutoSlot = "Editor.Code.Body.1/2"; s.Demo = "Editor.Palette.Shot>Editor.Code.Body.1/2"; })),
             L("2-5.D02", EnemyIn("1/2/1.0")),
-            L("2-5.D03", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
+            L("2-5.D03", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
             L("2-5.D04", With(Ed, Focus("Editor.Code.Line.1/2"))),
         }.Concat(FreeBattle("2-5", Code25)).ToList();
 
@@ -370,9 +371,8 @@ namespace CodingGame.Defense.Editor
             L("3-1.A02"), L("3-1.A02a", s => s.PlaceShooter = true),
             L("3-1.A03", Click(Shooter, s => s.Pointer = Shooter)),
             L("3-1.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
-            // No line of its own for the demo: B01's '봤지?' waits on the preview until the second fast one has walked past.
             L("3-1.B01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
-                s => { s.Example = "3-1"; s.RestartPreview = true; s.Preview = true; s.Hold = 11; }, Focus("Editor.Code.Line.1/2", Preview)))),
+                s => { s.Example = "3-1"; s.RestartPreview = true; s.Preview = true; s.Hold = PreviewHoldSeconds; }, Focus("Editor.Code.Line.1/2", Preview)))),
             L("3-1.B02", With(Ed, Focus("Editor.Code.Line.1/2"))), L("3-1.B03", With(Ed, Focus("Editor.Code.Line.1/2"))),
             L("3-1.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/1:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.Before.1/2/1"),
                 s => s.Demo = "Editor.Palette.If>Editor.Code.Before.1/2/1")),
@@ -389,7 +389,7 @@ namespace CodingGame.Defense.Editor
                 Focus("Editor.Code.Arg.1/2/1.0.0", "Editor.Code.Arg.1/2/1.0.1")))),
             L("3-1.C04", With(EditSignal(TutorialSignals.ProgramMatches, Code31, "Editor.Palette.Break", "Editor.Palette.Break", "Editor.Code.Body.1/2/1"),
                 s => { s.AutoSlot = "Editor.Code.Body.1/2/1"; s.Demo = "Editor.Palette.Break>Editor.Code.Body.1/2/1"; })),
-            L("3-1.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
+            L("3-1.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
             L("3-1.D02", With(Ed, Focus("Editor.Code.Body.1/2/1"))),
             // The second shooter gets this code by copy and paste (the user, 2026-11-19: the right-click 복사 where a second robot
             // needs the first one's code). The right-click on the top line, while True, copies the loop with every line in it.
@@ -432,7 +432,7 @@ namespace CodingGame.Defense.Editor
                 s => { s.AutoSlot = "Editor.Code.Arg.1/2.0.1"; s.Demo = "Editor.Palette.EnemyTypeName>Editor.Code.Arg.1/2.0.1"; })),
             L("3-2.C05", With(EditSignal(TutorialSignals.ProgramMatches, Code32, "Editor.Palette.Continue", "Editor.Palette.Continue", "Editor.Code.Body.1/2"),
                 s => { s.AutoSlot = "Editor.Code.Body.1/2"; s.Demo = "Editor.Palette.Continue>Editor.Code.Body.1/2"; })),
-            L("3-2.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = 10; }, Focus(Preview)))),
+            L("3-2.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
             L("3-2.D02", With(Ed, Focus("Editor.Code.Line.1/2"))),
             L("3-2.F01", With(Ed, Focus("Editor.Code.Head.1"))),
         }.Concat(FreeBattle("3-2", Code32)));

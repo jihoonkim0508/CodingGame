@@ -57,6 +57,7 @@ namespace CodingGame.Defense
                 foreach (var ends in (TutorialDemo ?? "").Split('|').Select(pair => pair.Split('>')).Where(ends => ends.Length == 2))
                     if (TutorialPaletteItem(ends[0].Trim()) == source.Rect) { SelectTutorialSlot(ends[1].Trim()); return; }
             };
+            panel.GuidedDropZone = GuidedBodyDropZone;
             view.CloseClicked += () => Close();
             view.ClearClicked += RestoreAutomatic;
             view.HintClicked += ToggleHint;
@@ -382,12 +383,7 @@ namespace CodingGame.Defense
                 case "Before": var b = block.Rect.rect; return Corners(block.Rect, new Rect(b.xMin, b.center.y, b.width, b.height / 2), corners);
                 case "Body":
                     if (!block.Body) return false;
-                    if (block.Body.Blocks.Count > 0) return Corners(block.Body.Rect, null, corners);
-                    // An empty body: the place its first line goes, at the size of the block the step's demo drops there (one
-                    // line otherwise: the closed body is an 8 px strip, and a box that thin hung under the header like a broken slot).
-                    var bodyRect = block.Body.Rect.rect;
-                    var fit = Incoming(key) ?? new Vector2(bodyRect.width - CommandDropZone.Inset.x, 46);
-                    return Corners(block.Body.Rect, new Rect(bodyRect.xMin + CommandDropZone.Inset.x, bodyRect.yMax - CommandDropZone.Inset.y - fit.y, fit.x, fit.y), corners);
+                    return Corners(block.Body.Rect, block.Body.Blocks.Count == 0 ? EmptyBodyGuide(block.Body, key) : (Rect?)null, corners);
                 case "Arg":
                     CommandDropZone slot = null;
                     for (int i = 2; i < parts.Length; i++)
@@ -402,15 +398,42 @@ namespace CodingGame.Defense
         }
         // The tutorial step's drag demo ("Editor.Palette.X>destination|…", TutorialStep.dragDemo), set by the director.
         public string TutorialDemo { get; set; }
+        Rect EmptyBodyGuide(CommandDropZone body, string key)
+        {
+            var area = body.Rect.rect;
+            var size = Incoming(key) ?? new Vector2(area.width - CommandDropZone.Inset.x, 46);
+            return new Rect(area.xMin + CommandDropZone.Inset.x, area.yMax - CommandDropZone.Inset.y - size.y, size.x, size.y);
+        }
+
+        // The block-sized guide can extend past an empty loop's actual body (4-3 C05). A drop inside it belongs to that body.
+        CommandDropZone GuidedBodyDropZone(CommandBlockView source, PointerEventData pointer)
+        {
+            if (!source || !battle.InTutorial || string.IsNullOrEmpty(TutorialDemo)) return null;
+            var camera = pointer.pressEventCamera;
+            foreach (var pair in TutorialInputBridge.Options(TutorialDemo))
+            {
+                var ends = TutorialInputBridge.Options(pair, '>');
+                if (ends.Length != 2 || !ends[1].StartsWith(TutorialKeys.CodePrefix + "Body.", StringComparison.Ordinal) ||
+                    !PaletteKind(ends[0], out var kind) || source.BaseKind != kind) continue;
+                var body = TutorialSlot(ends[1]);
+                if (!body || body.Blocks.Count != 0) continue;
+                var codeArea = panel.CodeArea;
+                if (!codeArea || !RectTransformUtility.RectangleContainsScreenPoint(codeArea, pointer.position, camera)) return null;
+                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(body.Rect, pointer.position, camera, out var point) &&
+                    EmptyBodyGuide(body, ends[1]).Contains(point)) return body;
+            }
+            return null;
+        }
+
         // Match the size of the placed copy, which resets the palette block's scale. Keep the last measurement when a tab hides it.
         readonly Dictionary<string, Vector2> incomingSeen = new Dictionary<string, Vector2>();
         Vector2? Incoming(string destination)
         {
-            foreach (var pair in (TutorialDemo ?? "").Split('|'))
+            foreach (var pair in TutorialInputBridge.Options(TutorialDemo ?? ""))
             {
-                var ends = pair.Split('>');
-                if (ends.Length != 2 || ends[1].Trim() != destination) continue;
-                string source = ends[0].Trim();
+                var ends = TutorialInputBridge.Options(pair, '>');
+                if (ends.Length != 2 || ends[1] != destination) continue;
+                string source = ends[0];
                 if (TutorialPaletteItem(source) is RectTransform item)
                 {
                     var view = item.GetComponent<CommandBlockView>();

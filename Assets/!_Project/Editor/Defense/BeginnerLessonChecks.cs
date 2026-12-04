@@ -571,6 +571,17 @@ namespace CodingGame.Defense.Editor
                 if (!block) { Select(panel, Slot(editor, step.autoSelectSlot)); Add(panel, PaletteKind(step.pointerKey)); return; }
                 if (block.BaseKind == BlockKind.Comparison) block.SelectOption(Array.IndexOf(PythonTreeCompiler.Comparisons, pair[1]));
                 else if (block.BaseKind == BlockKind.EnemyTypeName) block.SelectOption(Array.IndexOf(PythonTreeCompiler.EnemyTypes, pair[1]));
+                else if (step.stepId == "4-2.C05a")
+                {
+                    var front = Slot(editor, "Editor.Code.Arg.1/1/1.0").Blocks[0];
+                    var type = Slot(editor, "Editor.Code.Arg.1/1/2.0.0").Blocks[0];
+                    // Typing the new name passes through a name that no other block uses yet.
+                    block.SetText("t");
+                    block.SetText(pair[1]);
+                    Require(front.Kind == BlockKind.Front && front.VariableName == "enemy" &&
+                        type.Kind == BlockKind.EnemyTypeOf && type.VariableName == "enemy",
+                        $"4-2.C05a changed the loop variable references: {front.VariableName}.front(), {type.VariableName}.type");
+                }
                 else block.SetText(pair[1]);
                 return;
             }
