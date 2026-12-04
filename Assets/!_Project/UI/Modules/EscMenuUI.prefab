@@ -70,8 +70,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -36, y: -6}
+  m_AnchoredPosition: {x: 0, y: 6.5}
+  m_SizeDelta: {x: -36, y: -21}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7108738347878125933
 CanvasRenderer:
@@ -394,8 +394,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -36, y: -6}
+  m_AnchoredPosition: {x: 0, y: 4.8}
+  m_SizeDelta: {x: -36, y: -15.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6501963177932645064
 CanvasRenderer:
@@ -668,8 +668,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -36, y: -6}
+  m_AnchoredPosition: {x: 0, y: 4.8}
+  m_SizeDelta: {x: -36, y: -15.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7559875473322574701
 CanvasRenderer:
@@ -2472,8 +2472,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -36, y: -6}
+  m_AnchoredPosition: {x: 0, y: 4.8}
+  m_SizeDelta: {x: -36, y: -15.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3761251306620525050
 CanvasRenderer:
@@ -2684,8 +2684,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -36, y: -6}
+  m_AnchoredPosition: {x: 0, y: 6.5}
+  m_SizeDelta: {x: -36, y: -21}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8265970143762659366
 CanvasRenderer:
@@ -2821,8 +2821,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -36, y: -6}
+  m_AnchoredPosition: {x: 0, y: 6.5}
+  m_SizeDelta: {x: -36, y: -21}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1593832429603435578
 CanvasRenderer:
