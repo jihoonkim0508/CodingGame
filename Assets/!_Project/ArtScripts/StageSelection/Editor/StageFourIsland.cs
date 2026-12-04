@@ -37,7 +37,7 @@ namespace CodingGame.Art.StageSelection.Editor
             island.transform.SetSiblingIndex(views[2].transform.GetSiblingIndex()+1);
             for(int i=0;i<4;i++)views[i].transform.localPosition=Positions[i];
 
-            // The walkways as StageSelectionScene.Build lays them, one more for 3→4.
+            // The walkways as the Stage scene lays them, one more for 3→4.
             var bridges=world.transform.Find("Connecting Circuit Walkways");
             if(!bridges.Find("Bridge 3 to 4"))
             {

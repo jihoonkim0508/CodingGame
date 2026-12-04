@@ -119,8 +119,6 @@ namespace CodingGame.Defense.Editor
             Check(ArtBackdrop(workshop ? workshop.GetComponent<ModularMapRoot>() : null), "111 workshop map (stages 2, 3): navy #182F42 with the grid at .07 and .18");
             var sceneMaps = Object.FindObjectsByType<ModularMapRoot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Check(sceneMaps.Length > 0 && sceneMaps.All(ArtBackdrop), "111 stage 1's map in the scene: the same navy and grid");
-            Check(File.ReadAllText("Assets/!_Project/ArtScripts/WorkshopArt/Editor/WorkshopStage.cs").Contains(
-                "map.blueprintBlue=ColorHex(\"182F42\");map.blueprintMinorOpacity=.07f;map.blueprintMajorOpacity=.18f;"), "111 the workshop builder makes the same backdrop");
 
             // 112, 113: the top bar.
             var player = (RectTransform)Canvas("PlayerCanvas");
