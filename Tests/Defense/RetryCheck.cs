@@ -53,17 +53,25 @@ static class RetryCheck
         Console.WriteLine($"Retry checks passed: {checks}");
     }
 
-    // A robot whose def another robot's code calls is recalled before the wave: the caller's code no longer compiles against
-    // the robots left, but it ran in the wave (the call faulting), so the retry keeps it instead of failing.
+    // A library def a robot's code calls is taken out of the library before the wave: the caller's code no longer compiles
+    // against the library, but it ran in the wave (the call faulting), so the retry keeps it instead of failing. A library
+    // def that stays is restored with the library, and the robot's call to it runs again.
     static void CheckRecalledFunction()
     {
         BattleSetup Free() { var s = Setup(); s.PlayerFlow = false; return s; }
         var sim = new DefenseSimulation(Free());
-        var helper = sim.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-8, 3), out _);
         var caller = sim.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-4, 3), out _);
-        sim.ApplyProgram(helper.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    slash()\n\ndef helper():\n    slash()\n", out _));
-        sim.ApplyProgram(caller.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    helper()\n", out _));
-        Assert(sim.RemoveRobot(helper.Id), "the robot with the def recalled");
+        sim.ApplyBoard(DefenseTeamBoard.Parse("def helper():\n    slash()\n"));
+        sim.ApplyProgram(caller.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    helper()\n", out _));
+        sim.Start();
+        var kept = new DefenseSimulation(Free());
+        kept.Restore(sim.Checkpoint);
+        Assert(kept.Board.Functions.ContainsKey("helper") && kept.Robots.Single().Program?.Source == caller.Program.Source, "the library and its caller come back on retry");
+        sim = new DefenseSimulation(Free());
+        caller = sim.Place(Spec(RobotRole.Melee), (int)RobotRole.Melee, new Vector2(-4, 3), out _);
+        sim.ApplyBoard(DefenseTeamBoard.Parse("def helper():\n    slash()\n"));
+        sim.ApplyProgram(caller.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    helper()\n", out _));
+        sim.ApplyBoard(Array.Empty<CodeBlock>());
         sim.Start();
         var retry = new DefenseSimulation(Free());
         retry.Restore(sim.Checkpoint);
@@ -102,7 +110,7 @@ static class RetryCheck
             foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
                 while (sim.RobotAvailable(role) > 0 && PlaceOne(sim, role)) { }
             var plan = CodingGame.Defense.Editor.LessonCodes.At(stage, wave + 1);
-            if (plan.Board != null) sim.ApplyBoard(PythonTreeParser.Parse(plan.Board));
+            if (plan.Board != null) sim.ApplyBoard(DefenseTeamBoard.Parse(plan.Board));
             foreach (var bot in sim.Robots.ToArray())
                 if (plan.For(bot.Spec.role, sim.Robots.Count(r => r.Spec.role == bot.Spec.role && r.Id < bot.Id)) is string code)
                     sim.ApplyProgram(bot.Id, "code_" + bot.Id, PythonTreeParser.Parse(code));

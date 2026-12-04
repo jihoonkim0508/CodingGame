@@ -28,6 +28,7 @@
     <Compile Include="TreeCheck.cs" />
     <Compile Include="TeamCheck.cs" />
     <Compile Include="FunctionCheck.cs" />
+    <Compile Include="LibraryCheck.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/Defense/DefenseTeamBoard.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/PythonTreeParser.cs" />
     <Compile Include="AllocCheck.cs" />

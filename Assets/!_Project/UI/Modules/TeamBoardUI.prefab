@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD300 \uBCF4\uB4DC"
+  m_text: "\uB77C\uC774\uBE0C\uB7EC\uB9AC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fc4b2dd9f508dd44b87f9c37fb4a065e, type: 2}
   m_sharedMaterial: {fileID: -6237239869196892835, guid: fc4b2dd9f508dd44b87f9c37fb4a065e, type: 2}
@@ -282,8 +282,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uD3B8\uC9D1\uC744 \uB20C\uB7EC jobs = [] \uCC98\uB7FC\n\uBAA8\uB4E0 \uB85C\uBD07\uC774
-    \uD568\uAED8 \uC4F8 \uBCC0\uC218\uB97C \uB9CC\uB4E4\uC5B4\uC694."
+  m_text: "\uD3B8\uC9D1\uC744 \uB20C\uB7EC def \uD568\uC218\uB97C \uB9CC\uB4E4\uBA74\n\uBAA8\uB4E0 \uB85C\uBD07\uC774 \uBD88\uB7EC \uC4F8 \uC218 \uC788\uC5B4\uC694."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
   m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
@@ -598,7 +597,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1419163871038441844
 RectTransform:
   m_ObjectHideFlags: 0
@@ -615,8 +614,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 122, y: -20}
-  m_SizeDelta: {x: 200, y: 22}
+  m_AnchoredPosition: {x: 194, y: -20}
+  m_SizeDelta: {x: 100, y: 22}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &5497229311717308601
 CanvasRenderer:
@@ -646,7 +645,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBAA8\uB4E0 \uB85C\uBD07\uC774 \uD568\uAED8 \uC4F0\uB294 \uBCC0\uC218"
+  m_text: "\uD568\uAED8 \uC4F0\uB294 \uD568\uC218"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b77427e45759d2c48a863b20c0640777, type: 2}
   m_sharedMaterial: {fileID: 4890587942534036193, guid: b77427e45759d2c48a863b20c0640777, type: 2}
@@ -673,8 +672,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15
-  m_fontSizeBase: 15
+  m_fontSize: 14
+  m_fontSizeBase: 14
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

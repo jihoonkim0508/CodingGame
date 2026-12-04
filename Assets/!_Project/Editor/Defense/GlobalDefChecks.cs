@@ -10,9 +10,9 @@ using Point = System.Numerics.Vector2;
 
 namespace CodingGame.Defense.Editor
 {
-    // Def cards shared by every robot (2026-12-04), in the real editor: robot B calls robot A's def with no error, another
-    // robot's own function and a taken name are refused (the robot keeps its code), and renaming A's def in its header takes
-    // B's call along. Pictures go to Report/.
+    // The library (2026-12-04, the team board renamed), in the real editor: a def written there once is called by two robots
+    // with no error, a robot's own def is not callable by another robot, taken names are refused (the code is kept), and
+    // renaming the library's def takes the robots' calls along. Pictures go to Report/. (The class keeps its old name.)
     // Batchmode: -executeMethod CodingGame.Defense.Editor.GlobalDefChecks.Run (no -quit).
     [InitializeOnLoad]
     public static class GlobalDefChecks
@@ -20,7 +20,7 @@ namespace CodingGame.Defense.Editor
         const string Running = "CodingGame.GlobalDefs.Check", LogPath = "TestResults/Editor/global-defs.log";
         static readonly System.Collections.Generic.Stack<IEnumerator> run = new System.Collections.Generic.Stack<IEnumerator>();
         static GlobalDefChecks() { EditorApplication.update += Tick; }
-        [MenuItem("Tools/Develop/Verify Global Functions (def 공유)")]
+        [MenuItem("Tools/Develop/Verify Library (라이브러리)")]
         public static void Run()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(LogPath));
@@ -38,7 +38,7 @@ namespace CodingGame.Defense.Editor
                 if (run.Count == 0) run.Push(Steps());
                 var top = run.Peek();
                 if (top.MoveNext()) { if (top.Current is IEnumerator inner) run.Push(inner); }
-                else { run.Pop(); if (run.Count == 0) End("PASS global defs: call across robots, own functions private, taken names refused, rename follows"); }
+                else { run.Pop(); if (run.Count == 0) End("PASS library: two robots call its def, robot defs private, taken names refused, rename follows"); }
             }
             catch (Exception error) { End("FAIL " + error); }
         }
@@ -83,56 +83,73 @@ namespace CodingGame.Defense.Editor
             battle = DevTest.Battle; sim = battle.Simulation; editor = battle.CodeEditor; panel = editor.Panel;
             battle.EditorGrantAll();
             int a = Place(RobotRole.Ranged, 0), b = Place(RobotRole.Ranged, 8);
-            string A = "robot_" + a, B = "robot_" + b, calls = "def " + B + "():\n    while True:\n        helper()\n";
+            string A = "robot_" + a, B = "robot_" + b;
+            string Calls(string own, string function = "helper") => "def " + own + "():\n    while True:\n        " + function + "()\n";
+            const string Helper = "def helper():\n    e = get_nearest_enemy()\n    shoot(e)\n";
+            // The library: helper written once (headless: the defs only).
+            yield return OpenLibrary();
+            Require(!panel.PythonText.Contains("def library"), "the library opens headless: " + panel.PythonText);
+            yield return Type(Helper);
+            Require(panel.IsApplied && sim.Board.Functions.ContainsKey("helper"), "the library has helper: " + Status + " | " + panel.PythonText);
+            yield return Shot("2026-12-04_라이브러리 편집 - helper 함수");
 
+            // Both robots call it in one line: no error, applied.
+            foreach (var (id, own) in new[] { (a, A), (b, B) })
+            {
+                yield return Open(id);
+                yield return Type(Calls(own));
+                Require(panel.IsApplied && panel.SyntaxError == null && panel.Squiggles.Count == 0 && Code(id) == Calls(own), own + "'s call to the library's helper is applied: " + Status);
+            }
+            yield return Shot("2026-12-04_라이브러리 - 로봇 코드에서 helper 부르기");
+
+            // A robot's own def is its own: B calling A's is an error that points to the library.
             yield return Open(a);
-            yield return Type("def " + A + "():\n    wait(1)\n\ndef helper():\n    e = get_nearest_enemy()\n    shoot(e)\n");
-            Require(sim.FindRobot(a).Program?.Functions.ContainsKey("helper") == true, "A has the helper def: " + Status + " | " + panel.PythonText);
-
-            // B calls A's helper: no error, applied.
+            yield return Type("def " + A + "():\n    mine()\n\ndef mine():\n    wait(1)\n");
+            Require(panel.IsApplied && sim.FindRobot(a).Program.Functions.ContainsKey("mine"), "A has its own mine");
             yield return Open(b);
-            yield return Type(calls);
-            Require(panel.IsApplied && panel.SyntaxError == null && panel.Squiggles.Count == 0 && Code(b) == calls, "B's call to A's helper is no error and is applied: " + Status);
-            yield return Shot("def 공유 - 다른 로봇 함수 부르기");
+            yield return Type("def " + B + "():\n    mine()\n");
+            Require(!panel.IsApplied && Status.Contains("다른 로봇의 함수") && Status.Contains("라이브러리"), "calling A's def is an error: " + Status);
+            yield return Shot("2026-12-04_라이브러리 - 다른 로봇 함수 부르기 오류");
+            yield return Type(Calls(B));
+            Require(panel.IsApplied && Code(b) == Calls(B), "B back to its call");
 
-            // A robot's own function is its own: B calling A's is an error.
-            yield return Type("def " + B + "():\n    " + A + "()\n");
-            Require(!panel.IsApplied && Status.Contains("다른 로봇의 함수"), "calling another robot's own function is an error: " + Status);
-            yield return Type(calls);
-            Require(panel.IsApplied && Code(b) == calls, "B back to its call");
-
-            // A taken name (a second helper, or A's own function's name) is not saved: B keeps its code.
+            // Taken names are not saved: a def named like the library's, A's own function's name, a command's.
             yield return Type("def " + B + "():\n    helper()\n\ndef helper():\n    wait(1)\n");
-            Require(panel.SyntaxError != null && panel.SyntaxError.Line == 4 && panel.SyntaxError.Message.Contains("이미 있어요") && Code(b) == calls, "a second helper is refused: " + panel.SyntaxError?.Text);
+            Require(panel.SyntaxError != null && panel.SyntaxError.Line == 4 && panel.SyntaxError.Message.Contains("라이브러리에 있는 함수 이름") && Code(b) == Calls(B),
+                "a def named like the library's is refused: " + panel.SyntaxError?.Text);
+            yield return Shot("2026-12-04_라이브러리 - 이름 겹침 오류");
             yield return Type("def " + A + "():\n    while True:\n        helper()\n");
             Require(panel.SyntaxError != null && panel.SyntaxError.Line == 1 && panel.SyntaxError.Message.Contains("이미 있어요") && sim.FindRobot(b).Program.Name == B, "A's own name is refused for B: " + panel.SyntaxError?.Text);
-            yield return Type(calls);
+            yield return Type(Calls(B) + "\ndef shoot():\n    wait(1)\n");
+            Require(!panel.IsApplied && Status.Contains("'shoot'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요") && Code(b) == Calls(B), "a def named shoot is refused: " + Status);
+            yield return Type(Calls(B));
             Require(panel.SyntaxError == null && panel.IsApplied, "B back to its call");
 
-            // A's own function's name put into B (not typed as a rename): refused all the same, B keeps its code.
-            panel.LoadProgram(A, PythonTreeParser.Parse("while True:\n    helper()\n"));
-            yield return Wait(.4);
-            Require(!panel.IsApplied && Status.Contains("이미 있어요") && sim.FindRobot(b).Program.Name == B && Code(b) == calls, "A's own name loaded into B is refused: " + Status);
-            yield return Shot("파이썬 이름 겹침 - 다른 로봇 본함수 이름");
-            panel.LoadProgram(B, sim.FindRobot(b).Program.CopyBlocks()); panel.SetMode(CodingMode.Python);
-            yield return Wait(.4);
-            Require(panel.IsApplied && Code(b) == calls, "B back on its own code: " + Status);
-            // A def named like a command: refused, B keeps its code.
-            yield return Type(calls + "\ndef shoot():\n    wait(1)\n");
-            Require(!panel.IsApplied && Status.Contains("'shoot'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요") && Code(b) == calls, "a def named shoot is refused: " + Status);
-            yield return Shot("파이썬 이름 겹침 - 명령 이름");
-            yield return Type(calls);
-            Require(panel.SyntaxError == null && panel.IsApplied, "B back to its call");
+            // The library may not take a robot's function name.
+            yield return OpenLibrary();
+            yield return Type(Helper + "\ndef mine():\n    wait(1)\n");
+            Require(panel.SyntaxError != null && panel.SyntaxError.Message.Contains("로봇 코드에 있는 함수 이름") && !sim.Board.Functions.ContainsKey("mine"), "the library's mine is refused: " + panel.SyntaxError?.Text);
+            yield return Type(Helper);
+            Require(panel.SyntaxError == null && panel.IsApplied, "the library back to helper");
 
-            // Renaming A's helper in its header: B's call follows, in B's code and in B's editor.
-            yield return Open(a);
-            yield return Type("def " + A + "():\n    wait(1)\n\ndef fire():\n    e = get_nearest_enemy()\n    shoot(e)\n");
-            Require(panel.IsApplied && sim.FindRobot(a).Program.Functions.ContainsKey("fire"), "A's helper renamed fire");
-            string renamed = calls.Replace("helper()", "fire()");
-            Require(Code(b) == renamed, "B's applied code calls fire():\n" + Code(b));
+            // Renaming the library's helper: B's call follows, in B's code and in B's editor.
+            yield return Type(Helper.Replace("def helper", "def fire"));
+            Require(panel.IsApplied && sim.Board.Functions.ContainsKey("fire"), "the library's helper renamed fire: " + Status);
+            Require(Code(b) == Calls(B, "fire"), "B's applied code calls fire():\n" + Code(b));
             yield return Open(b);
-            Require(panel.PythonText == renamed && panel.IsApplied && panel.Squiggles.Count == 0, "B's editor shows fire() with no error:\n" + panel.PythonText);
-            yield return Shot("def 공유 - 이름 바꾸면 다른 로봇 호출도 바뀜");
+            Require(panel.PythonText == Calls(B, "fire") && panel.IsApplied && panel.Squiggles.Count == 0, "B's editor shows fire() with no error:\n" + panel.PythonText);
+
+            // The library's panel on the battle screen: its function row.
+            editor.Close(false);
+            yield return Wait(.6);
+            yield return Shot("2026-12-04_라이브러리 패널");
+        }
+        static IEnumerator OpenLibrary()
+        {
+            editor.Close(false); editor.OpenBoard();
+            if (!editor.EditingBoard) throw new Exception("the library did not open");
+            panel.SetMode(CodingMode.Python);
+            yield return Wait(.4);
         }
 
         static IEnumerator Shot(string name)

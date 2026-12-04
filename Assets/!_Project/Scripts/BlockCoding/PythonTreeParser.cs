@@ -69,6 +69,17 @@ namespace CodingGame.BlockCoding
             // The robot's own lines first, as the block tabs hold them.
             return blocks.Where(b => b.Kind != BlockKind.Def).Concat(blocks.Where(b => b.Kind == BlockKind.Def)).ToList();
         }
+        // The library's text (PythonTreeCompiler.PrintLibrary): def cards only, every def at the margin a card, none of them the
+        // program's own. Read under a header of its own, with the line numbers moved back to the text's.
+        public static List<CodeBlock> ParseLibrary(string text, Func<BlockKind, bool> available = null, IDictionary<CodeBlock, int> lines = null)
+        {
+            var numbered = lines == null ? null : new Dictionary<CodeBlock, int>();
+            List<CodeBlock> blocks;
+            try { blocks = Parse("def library():\n" + (text ?? ""), out _, available, numbered); }
+            catch (PythonSyntaxError error) { throw new PythonSyntaxError(Math.Max(1, error.Line - 1), error.Message); }
+            if (numbered != null) foreach (var pair in numbered) lines[pair.Key] = pair.Value - 1;
+            return blocks;
+        }
         static readonly Regex Header = new Regex(@"^def\s+([^\W\d]\w*)\s*\(\s*\)\s*:$");
 
         // Words the player may have meant, for "did you mean" on a typo (whlie).
@@ -340,7 +351,7 @@ namespace CodingGame.BlockCoding
                 else
                 {
                     Expect("(", $"{member} 다음에 괄호 ()가 필요해요.");
-                    if (shape.brackets == "0") Expect("0", "pop의 괄호 안에는 0을 써요. 예: jobs.pop(0)");
+                    if (shape.brackets == "0") Expect("0", "pop의 괄호 안에는 0을 써요. 예: targets.pop(0)");
                     if (shape.brackets == "x") made.Arguments.Add(Expression());
                     Expect(")", shape.brackets == "" ? $"{member}()의 괄호 안은 비워 둬요." : $"{member}( 의 괄호를 ) 로 닫아 주세요.");
                 }

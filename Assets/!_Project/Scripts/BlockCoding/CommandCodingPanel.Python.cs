@@ -81,7 +81,7 @@ namespace CodingGame.BlockCoding
         void ShowCommitText()
         {
             var lines = new Dictionary<CodeBlock, int>();
-            string text = PythonTreeCompiler.PrintProgram(functionName.text, History.commit, lines);
+            string text = BoardMode ? PythonTreeCompiler.PrintLibrary(History.commit, lines) : PythonTreeCompiler.PrintProgram(functionName.text, History.commit, lines);
             pythonLines = lines;
             ShowPython(text, 0);
             SyntaxError = null;
@@ -151,15 +151,15 @@ namespace CodingGame.BlockCoding
             autoClosed.RemoveAll(i => i < 0 || i >= now.Length || !CodeTyping.IsCloser(now[i]));
         }
         // Reads the text into blocks: committed when it parses (and differs), else the red underline on the bad line.
-        // Function names in the text: one function per name across every robot (a taken one is not saved, as a def without a
+        // Function names in the text: none the library or another robot's own function has (a taken one is not saved, as a def without a
         // name); a def renamed here (the same card, by order) takes its calls along, in this text and in the other robots' code.
         void FollowNames(List<CodeBlock> parsed, string function, Dictionary<CodeBlock, int> lines)
         {
             var defs = parsed.Where(b => b.Kind == BlockKind.Def).ToList();
-            if (function != null && function != functionName.text && Taken(function)) throw new PythonSyntaxError(1, PythonTreeCompiler.TakenName(function));
+            if (function != null && function != functionName.text && Taken(function)) throw new PythonSyntaxError(1, TakenMessage(function));
             var seen = new HashSet<string> { function ?? functionName.text };
             foreach (var def in defs)
-                if (!seen.Add(def.Value) || Taken(def.Value)) throw new PythonSyntaxError(lines.TryGetValue(def, out int line) ? line : 1, PythonTreeCompiler.TakenName(def.Value));
+                if (!seen.Add(def.Value) || Taken(def.Value)) throw new PythonSyntaxError(lines.TryGetValue(def, out int line) ? line : 1, Taken(def.Value) ? TakenMessage(def.Value) : PythonTreeCompiler.TakenName(def.Value));
             var before = History.commit.Where(b => b.Kind == BlockKind.Def).ToList();
             var renames = new List<(string previous, string current, bool def)>();
             if (function != null && function != functionName.text && functionName.text.Length > 0) renames.Add((functionName.text, function, false));
@@ -196,10 +196,12 @@ namespace CodingGame.BlockCoding
             var lines = new Dictionary<CodeBlock, int>();
             try
             {
-                var parsed = PythonTreeParser.Parse(pythonInput.text, out string function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
-                if (!BoardMode) FollowNames(parsed, function, lines);
+                string function = null;
+                var parsed = BoardMode ? PythonTreeParser.ParseLibrary(pythonInput.text, kind => IsAvailable?.Invoke(kind) ?? true, lines)
+                    : PythonTreeParser.Parse(pythonInput.text, out function, kind => IsAvailable?.Invoke(kind) ?? true, lines);
+                FollowNames(parsed, function, lines); // the library's too: a def renamed there takes every robot's calls along
                 SyntaxError = null; pythonLines = lines;
-                // The def line renames the def block (not the team board's fixed team_board); a text without it keeps the name.
+                // The def line renames the def block (not the library's fixed library); a text without it keeps the name.
                 if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); RefreshFunctionNameSize(); }
                 // A function typed here has no card place of its own: it keeps the one its card had in the block tabs.
                 foreach (var def in parsed.Where(b => b.Kind == BlockKind.Def))

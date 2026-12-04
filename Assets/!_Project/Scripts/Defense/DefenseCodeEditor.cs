@@ -93,22 +93,23 @@ namespace CodingGame.Defense
             for (int n = 2; shared.Taken(name); n++) name = "robot_" + id + "_" + n;
             return name;
         }
-        // The team board in the same editor: its def row reads team_board (fixed), and its code compiles as the board's lines.
+        // The library (the team board) in the same editor: its row reads 라이브러리 (fixed, no def), and its code compiles as
+        // the library's def cards.
         public void OpenBoard()
         {
             var sim = battle.Simulation;
-            if (!isActiveAndEnabled || !view || sim == null || !sim.CanEdit || EditingBoard) return;
-            Close(false); editingSession = sim; editingId = DefenseSimulation.BoardId;
+            if (!isActiveAndEnabled || !view || sim == null || !sim.CanEdit || !sim.LibraryUnlocked || EditingBoard) return;
+            Close(false); editingSession = sim; editingId = DefenseSimulation.BoardId; renamed.Clear();
             if (draftSession != sim) { drafts.Clear(); draftSession = sim; }
-            view.SetTitle("팀 보드 · 모든 로봇이 함께 쓰는 변수");
+            view.SetTitle("라이브러리");
             view.Show(true); UISound.Play("open"); view.ShowStats(false);
             panel.BoardMode = true;
             if (drafts.TryGetValue(DefenseSimulation.BoardId, out var history)) panel.LoadHistory(history);
-            else panel.LoadProgram("team_board", sim.Board.Blocks);
+            else panel.LoadProgram("라이브러리", sim.Board.Blocks);
             panel.SetNameEditable(false);
             panel.ShowCategory(0); panel.RefreshPalette();
-            view.ShowHintPopup(false); ShowHint(); // the board's own hint
-            panel.ShowMessage("팀 보드 · 웨이브가 시작할 때 한 번 실행 · 여기 만든 변수(jobs = [])는 모든 로봇의 코드에서 같은 것이에요");
+            view.ShowHintPopup(false); ShowHint(); // the library's own hint
+            panel.ShowMessage("여기 만든 함수는 모든 로봇이 불러 쓸 수 있어요");
         }
         readonly List<(string previous, string current)> renamed = new List<(string, string)>();
         static void Rename(CommandCodingPanel.EditHistory history, string previous, string current)
@@ -128,20 +129,21 @@ namespace CodingGame.Defense
             if (editingId == DefenseSimulation.BoardId)
             {
                 editingSession.ApplyBoard(blocks);
+                // A library def renamed: once its new name is applied, every robot's calls (their code and drafts) follow it.
+                foreach (var (previous, current) in renamed)
+                {
+                    editingSession.RenameCalls(editingId, previous, current);
+                    foreach (var draft in drafts.Where(d => d.Key != editingId)) Rename(draft.Value, previous, current);
+                }
+                renamed.Clear();
                 panel.RefreshPalette();
-                return blocks.Count == 0 ? "팀 보드 비어 있음" : "팀 보드 적용됨 · 다음 웨이브 시작에 실행";
+                return blocks.Count == 0 ? "라이브러리 비어 있음" : "라이브러리 적용됨";
             }
             // Emptying the robot does not depend on the name field: under a name Python rejects the last code kept running
             // while the editor said the robot does nothing.
             if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = DefaultName(editingSession, editingId); }
             editingSession.ApplyProgram(editingId, name, blocks);
-            // A def renamed: once its new name is applied, the other robots' calls (their code and their drafts) follow it.
-            foreach (var (previous, current) in renamed)
-            {
-                editingSession.RenameCalls(editingId, previous, current);
-                foreach (var draft in drafts.Where(d => d.Key != editingId)) Rename(draft.Value, previous, current);
-            }
-            renamed.Clear();
+            renamed.Clear(); // a robot's def cards are its own: no other robot calls them
             panel.RefreshPalette();
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
             return ""; // no "코드 없음 · 행동하지 않음" line under an empty robot (2026-12-03)
@@ -203,7 +205,7 @@ namespace CodingGame.Defense
             if (code.Length == 0) view.ShowHintPopup(false);
             var mode = panel ? panel.Mode : CodingMode.Block;
             var sprite = code.Length > 0 && mode != CodingMode.Python ? Resources.Load<Sprite>(HintPicture(code, mode)) : null;
-            view.SetHint(code, sprite, EditingBoard ? "예제 힌트 · 팀 보드" : IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
+            view.SetHint(code, sprite, EditingBoard ? "예제 힌트 · 라이브러리" : IsOpen && HasCurrentSession ? "예제 힌트 · " + battle.RobotName(editingId) : "예제 힌트");
         }
         // Empties a robot's code; through the editor when it is open on that robot.
         public void ClearRobotProgram(int id)
@@ -230,7 +232,7 @@ namespace CodingGame.Defense
         // The code a lesson starts its robot on (TutorialStep.prepareExample, the wave's id), as Python: what the waves before
         // it left the robot with, so the lesson's one new piece is all the player adds. 2-5: the loop finds an enemy (the
         // player builds `while not enemy.is_dead():` and the shot under it); 3-1: 2-5's answer, which never lets a living enemy
-        // go; 3-3: 3-1's answer; 3-5: nothing (the for is built from the first line).
+        // go; 3-2: 3-1's answer; 3-3: nothing (the for is built from the first line).
         const string Find = "while True:\n    enemy = get_nearest_enemy()\n", UntilDead = Find + "    while not enemy.is_dead():\n";
         public static string ExampleCode(string id)
         {
@@ -238,32 +240,39 @@ namespace CodingGame.Defense
             {
                 case "2-5": return Find;
                 case "3-1": return UntilDead + "        shoot(enemy)\n";
-                case "3-3": return UntilDead + "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)\n";
-                case "3-5": return "";
-                // 3-5b: the whole answer, put in once the player has built the for line.
-                case "3-5b": return "while True:\n    for enemy in get_enemies():\n" + Checks("enemy") + "        shoot(enemy)\n        break\n";
+                case "3-2": return UntilDead + "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)\n";
+                case "3-3": return "";
+                // 3-3b: the whole answer, put in once the player has built the for line.
+                case "3-3b": return "while True:\n    for enemy in get_enemies():\n" + Checks("enemy") + "        shoot(enemy)\n        break\n";
                 // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).
-                // 4-1: the first shooter's answer with its target line left out (ExampleHole); 4-3: 4-1's answer; 4-5t, 4-5r:
-                // the tank's and the second shooter's code with the line the player builds left out; 4-7: the third shooter's
-                // start (the nearest enemy shot); 4-7b: the whole tree answer, put in once the player has built the loop's line.
-                case "4-1": case "4-3": return "while True:\n    for enemy in get_enemies():\n        target = enemy.front()\n" + Checks("target") + "        shoot(target)\n        break\n";
-                case "4-5t": return "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Healer:\n            continue\n        if enemy not in seen:\n            seen.append(enemy)\n            jobs.append(enemy)\n";
-                case "4-5r": return "while True:\n    if len(jobs) > 0:\n        target = jobs.pop(0)\n        while not target.is_dead():\n            shoot(target)\n";
-                case "4-7": return Nearest + "    shoot(target)\n";
-                case "4-7b": return Nearest + "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)\n";
+                // 4-1: the first shooter's answer with its target line left out (ExampleHole); 4-2: 4-1's answer; 4-3l: the
+                // library with 4-2's search as shoot_centipede(); 4-3c, 4-4c: a shooter's loop emptied for the call the player
+                // builds (ExampleBlocks); 4-4: the third shooter's start (the nearest enemy shot); 4-4b: the whole tree answer,
+                // put in once the player has built the loop's line; 4-4l: the library with that answer as shoot_leaf() too.
+                case "4-1": case "4-2": return "while True:\n" + Centipede;
+                case "4-3l": return "def shoot_centipede():\n" + Stacked;
+                case "4-3c": case "4-4c": return "while True:\n";
+                case "4-4": return Nearest + "    shoot(target)\n";
+                case "4-4b": return Nearest + Descend;
+                case "4-4l": return "def shoot_centipede():\n" + Stacked + "\ndef shoot_leaf():\n    target = get_nearest_enemy()\n" + Descend;
                 default: return null;
             }
         }
         static string Checks(string name) => $"        if {name}.reflecting:\n            continue\n        if {name}.distance(get_my_pos()) > my_attack_range():\n            continue\n";
         const string Nearest = "while True:\n    target = get_nearest_enemy()\n";
+        const string Descend = "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)\n";
+        static readonly string Centipede = "    for enemy in get_enemies():\n        target = enemy.front()\n" + Checks("target") + "        shoot(target)\n        break\n";
+        // 4-2's answer's search: a stack centipede's top instead of its front.
+        static readonly string Stacked = "    for enemy in get_enemies():\n        target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n" + Checks("target") + "        shoot(target)\n        break\n";
         // The line a lesson's player builds, left out of its prepared code ("1/1/1" is the first line inside the first line
-        // inside line 1): 4-1's target on the first shooter, 4-5's append on the tank and pop(0) on the second shooter.
-        static string ExampleHole(string id) => id == "4-5t" ? "1/1/2/2" : id == "4-5r" || id == "4-1" ? "1/1/1" : null;
+        // inside line 1): 4-1's target on the first shooter.
+        static string ExampleHole(string id) => id == "4-1" ? "1/1/1" : null;
         public static CodeBlock[] ExampleBlocks(string id)
         {
             string code = ExampleCode(id);
             if (code == null) return null;
-            var blocks = PythonTreeParser.Parse(code).ToArray();
+            if (id == "4-3c" || id == "4-4c") return new[] { Loop() }; // an empty while True, which the parser would not take
+            var blocks = (id.EndsWith("l") ? DefenseTeamBoard.Parse(code) : PythonTreeParser.Parse(code)).ToArray();
             string hole = ExampleHole(id);
             if (hole == null) return blocks;
             IList<CodeBlock> lines = blocks; var path = hole.Split('/').Select(int.Parse).ToArray();

@@ -13,7 +13,7 @@ namespace CodingGame.Defense
         [SerializeField] GameObject cover;
         [SerializeField] Button click;
         [SerializeField] TMP_Text text;
-        [SerializeField, TextArea(4, 12), Tooltip("{0}: the stage, {1}: its last wave (4-8)")] string message =
+        [SerializeField, TextArea(4, 12), Tooltip("{0}: the stage, {1}: its last wave (4-5)")] string message =
             "<size=45%>PROTOTYPE END</size>\n프로토타입은 여기까지 개발되었어요!\n\n<size=45%>스테이지 {0} · {1}까지가 지금 개발된 프로토타입이에요.\n다음 스테이지는 개발 중입니다.\n\n\n화면을 누르면 스테이지 맵으로 돌아가요</size>";
 
         public event Action Clicked;

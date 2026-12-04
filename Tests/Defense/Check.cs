@@ -159,6 +159,7 @@ static class Check
         ReflectorCheck.Run();
         TeamCheck.Run();
         FunctionCheck.Run();
+        LibraryCheck.Run();
         StageProgressCheck.Run();
     }
 }

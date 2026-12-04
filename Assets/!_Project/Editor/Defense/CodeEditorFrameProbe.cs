@@ -84,7 +84,7 @@ namespace CodingGame.Defense.Editor
                 DontDestroyOnLoad(gameObject);
                 battle = DevTest.Battle; sim = battle.Simulation; editor = battle.CodeEditor; panel = editor.Panel;
                 battle.EditorGrantAll();
-                var plan = LessonCodes.At(4, 3);
+                var plan = LessonCodes.At(4, 2);
                 var placed = new Dictionary<RobotRole, int>();
                 foreach (var role in new[] { RobotRole.Ranged, RobotRole.Ranged, RobotRole.Ranged, RobotRole.Melee, RobotRole.Tank })
                 {
@@ -179,7 +179,7 @@ namespace CodingGame.Defense.Editor
                         if (!editor.IsOpen) throw new Exception("the editor did not open");
                         panel.SetMode(CodingMode.Block);
                         // With two of the player's function cards beside the robot's (2026-12-02).
-                        panel.LoadProgram("robot_1", PythonTreeParser.Parse(LessonCodes.Code43).Concat(
+                        panel.LoadProgram("robot_1", PythonTreeParser.Parse(LessonCodes.Code42).Concat(
                             PythonTreeParser.Parse("def robot_1():\n\ndef func_1():\n    slash()\n\ndef func_2():\n    slash()\n    slash()\n")).ToArray());
                         if (panel.Program.Functions().Count() != 2) throw new Exception("the two function cards did not load");
                         rebuilds = panel.Program.gameObject.AddComponent<RebuildCount>();
@@ -188,7 +188,7 @@ namespace CodingGame.Defense.Editor
                         long bytes = GC.GetAllocatedBytesForCurrentThread();
                         var watch = System.Diagnostics.Stopwatch.StartNew();
                         for (int i = 0; i < 20; i++) LayoutRebuilder.ForceRebuildLayoutImmediate(panel.Program.Rect);
-                        notes.AppendLine("편집기 코드: 4-3 (" + panel.Program.AllBlocks().Count() + "블록, 줄 " + LessonCodes.Code43.Split('\n').Length + ") · 프로그램 레이아웃 1회 " +
+                        notes.AppendLine("편집기 코드: 4-2 (" + panel.Program.AllBlocks().Count() + "블록, 줄 " + LessonCodes.Code42.Split('\n').Length + ") · 프로그램 레이아웃 1회 " +
                             $"{watch.Elapsed.TotalMilliseconds / 20:0.00}ms, GC {(GC.GetAllocatedBytesForCurrentThread() - bytes) / 20}B");
                         break;
                     case State.OpenIdle:

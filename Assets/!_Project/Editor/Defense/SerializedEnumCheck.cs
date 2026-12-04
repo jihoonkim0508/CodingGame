@@ -89,9 +89,9 @@ namespace CodingGame.Defense.Editor
             var help = Object.FindObjectsByType<DefenseBlockHelp>(FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
             var entries = new SerializedObject(help).FindProperty("entries");
             var helped = new List<BlockKind>();
-            // Each 도감 example must read in the Python tab and compile: as a robot's code beside a team board with jobs and
-            // priority, or as the board itself when it starts `# 팀 보드`.
-            PythonTreeCompiler.CompileBoard(PythonTreeParser.Parse("jobs = []\npriority = {Enemy.Healer: 0, Enemy.Normal: 1}"), out var board);
+            // Each 도감 example must read in the Python tab and compile as a robot's code, or as the library itself when it
+            // starts `# 라이브러리`.
+            PythonTreeCompiler.Shared board = null;
             for (int i = 0; i < entries.arraySize; i++)
             {
                 var entry = entries.GetArrayElementAtIndex(i);
@@ -106,7 +106,7 @@ namespace CodingGame.Defense.Editor
                 try
                 {
                     var blocks = PythonTreeParser.Parse(example);
-                    if (example.StartsWith("# 팀 보드", StringComparison.Ordinal)) PythonTreeCompiler.CompileBoard(blocks, out _);
+                    if (example.StartsWith("# 라이브러리", StringComparison.Ordinal)) PythonTreeCompiler.CompileBoard(blocks, out _);
                     else PythonTreeCompiler.Compile("example", blocks, board);
                     log.AppendLine($"help {kind} example compiles ({example.Split('\n').Length} lines)");
                 }

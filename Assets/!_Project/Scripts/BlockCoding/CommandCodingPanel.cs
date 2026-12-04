@@ -54,9 +54,12 @@ namespace CodingGame.BlockCoding
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
         // A def card renamed (old, new), its calls here already following: the battle's editor takes the other robots' along.
         public Action<string, string> FunctionRenamed { get; set; }
-        // Another robot's function has the name (every function name is one robot's only).
-        bool Taken(string name) => !BoardMode && Shared?.Invoke()?.Taken(name) == true;
-        // The team board's own lines are edited here too: then the code compiles as the board (`name = value` only).
+        // A name this code's functions may not take: in a robot's code the library's and the other robots' own functions; in the
+        // library (BoardMode, whose Shared lists every robot's) any robot's function.
+        bool Taken(string name) => Shared?.Invoke() is PythonTreeCompiler.Shared shared &&
+            (BoardMode ? shared.PrivateNames.Contains(name) || shared.MainNames.Contains(name) : shared.Taken(name));
+        internal string TakenMessage(string name) => PythonTreeCompiler.TakenBy(name, Shared?.Invoke(), BoardMode);
+        // The library's (the team board's) own def cards and lines are edited here too: then the code compiles as the library.
         public bool BoardMode { get; set; }
         List<CommandBlockView> dragging = new List<CommandBlockView>();
         readonly List<CommandBlockView> ghosts = new List<CommandBlockView>();
@@ -333,16 +336,20 @@ namespace CodingGame.BlockCoding
             return chains;
         }
         public void ShowMessage(string text) => status.text = text;
-        // The team board's def row reads team_board and cannot be renamed.
-        public void SetNameEditable(bool editable) { Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable; }
+        // The library's row is its title alone (라이브러리, fixed): no "def" or "():" around it, and its text has no header.
+        public void SetNameEditable(bool editable)
+        {
+            Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable;
+            if (titleBar) foreach (var word in titleBar.GetComponentsInChildren<TMP_Text>(true)) if (!word.transform.IsChildOf(functionName.transform)) word.gameObject.SetActive(editable);
+            RefreshFunctionNameSize();
+        }
         internal void FillNewLoop(CommandBlockView block)
         {
-            // A new function card takes the first free name: func_1, func_2 ... (free across every robot's functions too)
+            // A new function card takes the first free name: func_1, func_2 ... (free of the names it may not take, Taken)
             if (block.Kind == BlockKind.Def)
             {
-                var taken = program.Functions().Select(card => card.VariableName).Append(functionName.text)
-                    .Concat(Shared?.Invoke()?.FunctionNames ?? Enumerable.Empty<string>()).ToList();
-                int number = 1; while (taken.Contains("func_" + number)) number++;
+                var taken = program.Functions().Select(card => card.VariableName).Append(functionName.text).ToList();
+                int number = 1; while (taken.Contains("func_" + number) || Taken("func_" + number)) number++;
                 block.SetName("func_" + number);
             }
             // range(10), or a for-each's get_enemies(): the loop comes with the one value it is made for.
@@ -502,7 +509,7 @@ namespace CodingGame.BlockCoding
         List<CodeBlock> CompilePreview(out string source)
         {
             var blocks = program.Read();
-            source = BoardMode ? PythonTreeCompiler.CompileBoard(blocks, out _) : PythonTreeCompiler.Compile(functionName.text, blocks, Shared?.Invoke());
+            source = BoardMode ? PythonTreeCompiler.CompileBoard(blocks, out _, Shared?.Invoke()) : PythonTreeCompiler.Compile(functionName.text, blocks, Shared?.Invoke());
             pythonPreview.text = source;
             return blocks;
         }
@@ -990,8 +997,8 @@ namespace CodingGame.BlockCoding
         void Diagnose()
         {
             problems.Clear();
-            // With the team board's names, as the code is applied: jobs in a robot's code was marked as never declared.
-            try { PythonTreeCompiler.Compile(functionName.text, History.commit, BoardMode ? null : Shared?.Invoke()); }
+            // With the library's names, as the code is applied: jobs in a robot's code was marked as never declared.
+            try { if (BoardMode) PythonTreeCompiler.CompileBoard(History.commit, out _, Shared?.Invoke()); else PythonTreeCompiler.Compile(functionName.text, History.commit, Shared?.Invoke()); }
             catch (CodeError error) { problems.Add((error.Statement, error.Message, true)); }
             catch (FormatException) { } // the function name: the status line says it
             // 에러 shows beside an 오류 on another line (it reads the lines, not the compiled code); on the same line red wins.
@@ -1090,7 +1097,8 @@ namespace CodingGame.BlockCoding
                 // The hidden blocks hold the commit, so the robot and the stock follow the code being typed.
                 if (program.LooseRoots().Any()) LoadSilently(History.commit);
                 // A rename in a block tab leaves the commit as it was: the kept text's def line takes the new name.
-                if (kept) ShowPython(System.Text.RegularExpressions.Regex.Replace(History.pythonRecord, @"^def\s+\w+", _ => "def " + functionName.text), History.pythonCaret);
+                if (kept && BoardMode) ShowPython(History.pythonRecord, History.pythonCaret);
+                else if (kept) ShowPython(System.Text.RegularExpressions.Regex.Replace(History.pythonRecord, @"^def\s+\w+", _ => "def " + functionName.text), History.pythonCaret);
                 else ShowCommitText();
                 Changed();
                 ReadPython(); // its underline and status line

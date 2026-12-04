@@ -33,7 +33,7 @@ namespace CodingGame.BlockCoding
 
         // The robot's def header on the first line (CodeTyping.Header): the caret and the selection stay off "def" and "():", and a
         // key's edit that would change more than the name is taken back, so select all, cut, paste and Backspace never take or
-        // replace it. NameLocked: the name is fixed too (the team board).
+        // replace it. NameLocked: the library, whose text has no header (CodeTyping.Header).
         public bool NameLocked;
         // True while a paste (or an IME's last syllable on leaving) goes in, letter by letter through onValidateInput.
         public bool Pasting { get; private set; }

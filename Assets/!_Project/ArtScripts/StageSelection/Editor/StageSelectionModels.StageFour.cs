@@ -7,7 +7,7 @@ namespace CodingGame.Art.StageSelection.Editor
     // titled StageProgress.Title(4) (5 서버실) and puts it in Stage.unity as island 4.
     public static partial class StageSelectionModels
     {
-        public static readonly string[] StageFourTitles={"큐 물류 센터","스택 크레인 타워","팀 보드 작전실","트리 분류 센터","서버실"};
+        public static readonly string[] StageFourTitles={"큐 물류 센터","스택 크레인 타워","라이브러리 작전실","트리 분류 센터","서버실"};
         public static string StageFourName(int option)=>"StageFourOption"+option;
         public static void BuildStageFour(int option)
         {

@@ -290,23 +290,9 @@ namespace CodingGame.Defense.Editor
                 "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n        continue\n    shoot(enemy)");
             // (The 도감's live text is BlockHelpUI.prefab, edited with Tools > Develop > blockDict; Help keeps an entry it finds,
             // so these texts only seed a missing one.)
-            // The team (stage 4): lists (the pop(0) entry points back to the queue centipede's front). The dict, robots as
-            // objects, weak_point(), and and elif have no entry: no wave hands them out (2026-12-01).
-            Help(BlockKind.EmptyList, BlockKind.GetEnemies, "[] · 빈 리스트",
-                "값을 차례로 담는 리스트를 새로 만듭니다. 팀 보드에 jobs = []처럼 두면 모든 로봇이 같은 리스트 하나를 함께 씁니다: 한 로봇이 넣은 것을 다른 로봇이 꺼내요.\n" +
-                "팀 보드는 웨이브가 시작할 때마다 한 번 실행되어, 매 웨이브 새 빈 리스트로 시작합니다.", "# 팀 보드\njobs = []");
-            Help(BlockKind.Append, BlockKind.EmptyList, "list.append(v) · 리스트에 넣기",
-                "리스트의 맨 뒤에 값을 넣습니다. 쓰러진 적도 누군가 꺼낼 때까지 리스트에 남아 있으니(팀 보드 카드에 ✕) 꺼낸 뒤 is_dead()로 확인하세요.",
-                "for e in get_enemies():\n    if e.type == Enemy.Healer:\n        jobs.append(e)");
-            Help(BlockKind.Pop, BlockKind.Append, "list.pop(0) · 맨 앞 꺼내기",
-                "리스트의 맨 앞(가장 먼저 넣은) 값을 꺼내 돌려줍니다. 큐 지네에서 본 큐처럼 먼저 넣은 것이 먼저 나와요(FIFO). 꺼낸 값은 리스트에서 빠지니 다른 로봇이 같은 일을 다시 꺼내지 않아요.\n" +
-                "빈 리스트에서 꺼내면 오류가 나니 if len(jobs) > 0:으로 먼저 확인하세요. 변수 뒤에 점을 찍고 pop(0)을 고르세요.",
-                "if len(jobs) > 0:\n    target = jobs.pop(0)\n    while not target.is_dead():\n        shoot(target)");
-            Help(BlockKind.Len, BlockKind.Pop, "len(x) · 개수", "리스트에 든 값의 개수입니다. 빈 리스트는 0이에요.", "if len(jobs) > 0:\n    target = jobs.pop(0)\n    shoot(target)");
-            Help(BlockKind.In, BlockKind.Or, "v in list · 들어 있나",
-                "값이 리스트에 들어 있으면 참입니다. 가운데 칸에서 not in을 고르면 반대로, 들어 있지 않을 때 참이에요. 같은 적을 두 번 넣지 않을 때 씁니다.",
-                "enemy = get_nearest_enemy()\nif enemy not in jobs:\n    jobs.append(enemy)");
-            Help(BlockKind.Not, BlockKind.In, "not 조건 · 반대로", "조건의 참과 거짓을 뒤집습니다. not target.is_dead()는 '아직 살아 있으면'이에요.",
+            // The lists ([], append, pop(0), len, in) and the number have no entry: no wave hands them out since the list lesson
+            // left with the team board (2026-12-04). The dict, robots as objects, weak_point(), and and elif have none either (2026-12-01).
+            Help(BlockKind.Not, BlockKind.Or, "not 조건 · 반대로", "조건의 참과 거짓을 뒤집습니다. not target.is_dead()는 '아직 살아 있으면'이에요.",
                 "target = get_nearest_enemy()\nwhile not target.is_dead():\n    shoot(target)");
             helpSo.ApplyModifiedPropertiesWithoutUndo();
             // The inventory lists one row per item kind (DefenseInventoryUI checks the count): a row for each new kind, as a copy of
