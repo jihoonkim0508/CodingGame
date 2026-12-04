@@ -55,5 +55,6 @@
     <Compile Include="../../Assets/!_Project/Scripts/Defense/Tutorial/TutorialWatcher.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/BlockProgram.cs" />
     <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/PythonTreeCompiler.cs" />
+    <Compile Include="../../Assets/!_Project/Scripts/BlockCoding/CodeTyping.cs" />
   </ItemGroup>
 </Project>

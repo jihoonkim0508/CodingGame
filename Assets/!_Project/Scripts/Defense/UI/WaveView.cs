@@ -22,8 +22,9 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("The row of pause, speed and 웨이브 재시작: shown while a wave is fought")] RectTransform combat;
         [SerializeField] Button pause, speed;
         // 웨이브 재시작 in the row, right of speed (2026-12-04, '우측 하단에 있는 버튼을 위로 올려줘': it was alone at the bottom
-        // right). The row keeps its right end (left of the header's i) and is as wide as its buttons: without 웨이브 재시작 it
-        // narrows by its slot, pause and speed moving over to the right end, so no hole is left.
+        // right; again on 2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘', after main had put it back there). The
+        // row keeps its right end, 24 in from the screen's right edge as the left column is from the left, and is as wide as its
+        // buttons: without 웨이브 재시작 it narrows by its slot, pause and speed moving over to the right end, so no hole is left.
         [SerializeField, Tooltip("웨이브 재시작, the row's last button: shown while a wave is fought and can be started over")] Button restart;
         [SerializeField] TMP_Text pauseLabel, speedLabel;
         [SerializeField] TextMeshProUGUI call;

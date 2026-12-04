@@ -207,7 +207,7 @@ public static class RenderAuditCheck
         var outlined = Enumerable.Range(0, battle.RobotDefinitions.Count).Where(i => battle.RobotDefinition(i).prefab.GetComponentsInChildren<Renderer>(true).Any(Outlined)).ToArray();
         if (outlined.Length == 0) return "no robot is drawn with the Character Surface outline";
         int index = outlined[0]; var spec = battle.RobotDefinition(index).stats;
-        sim.GrantRobot(spec.role, 1);
+        sim.AddRobots(spec.role, 1);
         RobotState robot = null;
         for (float x = sim.Setup.Min.X + 1; robot == null && x < sim.Setup.Max.X - 1; x++)
             for (float y = sim.Setup.Min.Y + 1; robot == null && y < sim.Setup.Max.Y - 1; y++)

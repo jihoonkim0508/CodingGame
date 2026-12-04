@@ -24,9 +24,10 @@ public static class TutorialAuditCheck
     const string T1 = "T1 highlighted-only area takes no pointer", Lit = "T1-guard highlighted area stays lit and framed",
         Target = "T1-guard target area takes the pointer", Both = "T1-guard focus that is also a target takes the pointer",
         Survey = "T1-guard no action step needs a focus-only area",
-        Click = "Click palette click lands at the step's demo place", Prep = "Prep lesson preparation supplies its own blocks";
+        Click = "Click palette click lands at the step's demo place", Prep = "Prep lesson preparation supplies its own blocks",
+        StartGuide = "C05 start guide matches the placed slash() block";
     // Every check, so one the run never reached still counts as failed.
-    static readonly string[] Names = { T1, Lit, Target, Both, Survey, Click, Prep };
+    static readonly string[] Names = { T1, Lit, Target, Both, Survey, Click, Prep, StartGuide };
     const string SlashLine = "Editor.Code.Line.1", PaletteSlash = "Editor.Palette.Slash";
 
     public static async Task<string> Main()
@@ -101,6 +102,14 @@ public static class TutorialAuditCheck
         Require(editor.IsOpen, "the code editor did not open");
         var lesson = director.Sequences.Single(s => s && s.sequenceId == "1-1");
         director.EditorRun(lesson, Array.FindIndex(lesson.steps, s => s.stepId == "C05"));
+        var corners = new Vector3[4];
+        Vector2 GuideSize()
+        {
+            Require(editor.TryGetTutorialCorners("Editor.Code.Start", corners), "the C05 start guide is missing");
+            var workspace = panel.Program.Rect;
+            return workspace.InverseTransformPoint(corners[2]) - workspace.InverseTransformPoint(corners[0]);
+        }
+        var entrySize = GuideSize();
         // Layout, the canvases' draw order (a raycast skips a graphic not drawn yet) and the bridge's LateUpdate.
         for (int i = 0; i < 3; i++) yield return null;
         Require(At() == "C05", "the lesson is at " + At() + ", not C05");
@@ -110,6 +119,7 @@ public static class TutorialAuditCheck
         Require(paletteSlash, "the palette shows no slash() block at C05");
         var hit = Pointer(bridge, PaletteSlash);
         Check(Target, On(hit, paletteSlash), "at 1-1 C05 the pointer on the palette's slash() block landed on " + Name(hit));
+        var guideSize = GuideSize();
 
         // The player's own way on: a click on the palette block adds it, the lesson sees the code and goes to C09.
         panel.AddFromPalette(paletteSlash.GetComponent<CommandBlockView>());
@@ -120,6 +130,9 @@ public static class TutorialAuditCheck
         // C09 (a line only: no targets; focus: the slash() line).
         var line = editor.Line("1");
         Require(line, "the code has no first line at C09");
+        var blockSize = line.Rect.rect.size;
+        Check(StartGuide, Vector2.Distance(entrySize, blockSize) < 1f && Vector2.Distance(guideSize, blockSize) < 1f,
+            $"on entry {entrySize}, after layout {guideSize}, placed block {blockSize}");
         Require(bridge.TryGetArea(SlashLine, out var area), SlashLine + " is not on screen at C09");
         var spotlight = Field<TutorialSpotlight>(bridge, "spotlight");
         bool lit = Field<List<Rect>>(spotlight, "holes").Exists(r => r.Contains(area.center)), framed = Field<List<Rect>>(spotlight, "outlines").Exists(r => r.Contains(area.center));

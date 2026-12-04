@@ -36,10 +36,11 @@ namespace CodingGame.Defense
     // Designs to choose from (2026-12-04, '보스 피 깎이는 애니메이션은 괜찮은데 UI 디자인이 별로야. 여러 디자인 시안 스샷 찍어서
     // 뽑아줘'): the plate's frame, portrait, text, bar and colours; every one shows the same things (the portrait, BOSS, the
     // name, the health in numbers, the bar with the chunk and the damage) and takes every Look and the low pulse as they are.
-    // ScreenTour.BossHpDesigns takes stills of each.
+    // ScreenTour.BossHpDesigns takes stills of each. The game uses Navy (시안1, the user's pick, 2026-12-04, '시안 1이랑 사진으로
+    // 준 UI 배치 확인해서 수정해줘').
     //   Current: all of the above, as 12-03.
     //   Navy (남색 HUD): the HUD's own navy panel, rounded, a thin pale-blue rim, no glow; a round portrait in a coral ring
-    //     inside it; a small coral BOSS chip; a rounded bar with three quarter marks.
+    //     inside it; a small coral BOSS chip; a rounded bar with three quarter marks. 640x76, its top 168 as Current's.
     //   Paper (종이 카드): the cream sticker card of the game's windows; the portrait a tilted sticker hanging off its left;
     //     BOSS a coral tape on its top edge; the name and the count in ink; an ink bar split in ten by cream lines.
     //   Editor (코드 창): a dark code editor window: a title bar with three dots, boss.py and a BOSS chip; the name as a line
@@ -56,8 +57,10 @@ namespace CodingGame.Defense
         // Current until the user picks one of the filmed looks; a plate up when it changes takes it at once.
         public static BossHpLook Look = BossHpLook.Current;
         public static readonly string[] DesignNames = { "현재", "남색 HUD", "종이 카드", "코드 창", "블록 칸", "떠 있는 바" };
-        // Current until the user picks one of the designs; a plate made already is made again in it at once (2026-12-04).
-        public static BossHpDesign Design = BossHpDesign.Current;
+        // The game's design: 남색 HUD, the user's pick (2026-12-04, '시안 1이랑 사진으로 준 UI 배치 확인해서 수정해줘'; was Current).
+        // The others stay selectable here (ScreenTour.BossHpDesigns films each); a plate made already is made again in a new
+        // one at once (2026-12-04).
+        public static BossHpDesign Design = BossHpDesign.Navy;
         // For ScreenTour.BossHpLooks: the plate's holder (what it films) and how long the plate has been up (-1 when it is not).
         public static RectTransform Holder => current ? current.holder : null;
         public static float UpFor => current && current.phase == Phase.Up ? current.since : -1;
@@ -312,9 +315,9 @@ namespace CodingGame.Defense
         }
 
         // ---- The other designs (2026-12-04, '보스 피 깎이는 애니메이션은 괜찮은데 UI 디자인이 별로야. 여러 디자인 시안 스샷 찍어서 뽑아줘') ----
-        // Each sets the holder's size (WaveController keeps the buttons beside it below it) and places its parts in it from
-        // its top left (x right, y down, canvas units); the bar, the texts, the flash and the portrait straight under the root,
-        // in the order they draw. The name is the entrance warning's, as Current's.
+        // Each sets the holder's size (WaveController.BelowBoss lines the button row up with it, or keeps the row below it) and
+        // places its parts in it from its top left (x right, y down, canvas units); the bar, the texts, the flash and the
+        // portrait straight under the root, in the order they draw. The name is the entrance warning's, as Current's.
         const string BossName = "거대한 오류 코드";
         static readonly Color ClearRed = new Color(1, .1f, .18f, 0); // a low glow's colour when not low: LowGlowColor, unseen
 

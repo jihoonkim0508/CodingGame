@@ -449,18 +449,8 @@ namespace CodingGame.Defense
         }
         // The map's floor and road cells as squares on the ground (x-z, as MapTiles), for the boss's shot to fill the screen
         // with the map rather than the grid round it (2026-12-03).
-        static List<UnityEngine.Rect> ShotFloor(CodingGame.Art.MapPainter.ModularMapRoot map)
-        {
-            var cells = new List<UnityEngine.Rect>();
-            if (!map) return cells;
-            foreach (var cell in map.floorCells.Concat(map.roadCells))
-            {
-                Vector3 a = map.transform.TransformPoint(new Vector3((cell.x - .5f) * map.cellSize, 0, (cell.z - .5f) * map.cellSize));
-                Vector3 b = map.transform.TransformPoint(new Vector3((cell.x + .5f) * map.cellSize, 0, (cell.z + .5f) * map.cellSize));
-                cells.Add(UnityEngine.Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z)));
-            }
-            return cells;
-        }
+        static List<UnityEngine.Rect> ShotFloor(CodingGame.Art.MapPainter.ModularMapRoot map) =>
+            MapTiles(map).Select(t => UnityEngine.Rect.MinMaxRect(t.Min.X, t.Min.Y, t.Max.X, t.Max.Y)).ToList();
         public void Restart()
         {
             if (!TutorialAllows("Battle.Restart") && !(Simulation != null && Simulation.Phase == BattlePhase.Defeat && TutorialAllows("Battle.ContinueCampaign"))) return;
@@ -468,7 +458,7 @@ namespace CodingGame.Defense
             setup.PreviousStageRewards = FromStageMap;
             ResetSession(setup);
         }
-        // A lost wave starts over as it began (robots, code, levels, coins, core health), so a defeat costs one wave, not the
+        // A lost wave starts over as it began (robots, code, levels, core health; the coins as they are), so a defeat costs one wave, not the
         // stage. The new session replays the wave's tutorial sequence, so only one that just talks before the battle allows
         // it (1-2, 1-4, 1-5); 1-1 and 1-3 would ask for placing and coding again.
         bool CheckpointRetryable => Simulation != null && Simulation.Checkpoint != null && !LessonRedoes(Simulation.Checkpoint.Wave);
@@ -483,7 +473,7 @@ namespace CodingGame.Defense
         // 바꿔줘'). The same checkpoint: Start() took it as this wave began and nothing replaces it before the next Start(), so
         // on the result it is still this wave's (claiming leaves it too, but moves on to
         // the next wave, so only an unclaimed result offers this). The result's reward is never claimed: the new session's stock
-        // is built from the waves before this one (PreviousStageRewards up to InitialWave), the robots' from the checkpoint, and
+        // is the checkpoint's (what this wave began with, robots and blocks), and
         // PendingDrops/PendingRobots go with the old session; winning again earns them again. Not while a lesson runs the result
         // (1-2, 1-4, 1-5 point at the claim button) or would be played again by the retry (1-1, 1-3: CheckpointRetryable).
         public bool CanReplayWave => Simulation != null && Simulation.Phase == BattlePhase.Reward && Simulation.Checkpoint != null &&
@@ -495,22 +485,25 @@ namespace CodingGame.Defense
             var checkpoint = Simulation.Checkpoint;
             var setup = MakeSetup(campaign, stage);
             setup.InitialWave = checkpoint.Wave; setup.PreviousStageRewards = true;
-            ResetSession(setup);
-            try
-            {
-                Simulation.Restore(checkpoint);
-                if (waveEdits.Keys.Any(k => k.stage == stage && k.wave == checkpoint.Wave)) Simulation.SetWaveGroups(stage, checkpoint.Wave, Simulation.Setup.Waves[checkpoint.Wave]);
-            }
+            // Restored before the session is swapped (Restore no longer runs short of stock): a checkpoint that still cannot be
+            // restored leaves the battle as it was, never a half-restored wave or the stage from its start.
+            var restored = new DefenseSimulation(setup);
+            try { restored.Restore(checkpoint); }
             catch (Exception error) when (error is ArgumentException || error is FormatException)
             {
                 Trace("retry-failed " + error.Message);
-                Restart(); Tell("웨이브를 되돌리지 못해 스테이지를 처음부터 시작합니다."); return;
+                Tell("웨이브를 되돌리지 못했습니다."); return;
             }
+            // The coins stay as they are now, not the wave start's (2026-12-04, '1-4W 에서 웨이브 다시 하기 하면은 코인이 이전 웨이브
+            // 기준으로 되돌아감 이거 수정해야할꺼같음'): what this try earned is kept.
+            restored.SetCoins(Simulation.Coins);
+            ResetSession(setup, restored);
+            if (waveEdits.Keys.Any(k => k.stage == stage && k.wave == checkpoint.Wave)) Simulation.SetWaveGroups(stage, checkpoint.Wave, Simulation.Setup.Waves[checkpoint.Wave]);
             foreach (var bot in Simulation.Robots) SpawnRobotView(bot);
             Tell($"WAVE {checkpoint.Wave + 1} 다시 도전 · 배치와 코드를 고친 뒤 전투를 시작하세요.");
             SyncViews(0); RefreshHUD();
         }
-        void ResetSession(BattleSetup setup)
+        void ResetSession(BattleSetup setup, DefenseSimulation restored = null)
         {
             setup.Validate();
             inventoryUI.Close();
@@ -523,7 +516,7 @@ namespace CodingGame.Defense
             ClearDrops();
             projectileViews.Clear();
             hitEffects.Clear();
-            Simulation = new DefenseSimulation(setup);
+            Simulation = restored ?? new DefenseSimulation(setup);
             bossEntranceStarted = bossCameraRestored = false;
             bossEntranceUntil = bossCameraRestoreAt = 0;
             selectionCamera.Restore();
@@ -674,13 +667,13 @@ namespace CodingGame.Defense
             {
                 int index = Enum.TryParse(r.role, out RobotRole role) ? Array.FindIndex(robots, d => d.stats.role == role) : -1;
                 if (index < 0) { problems.Add("없는 로봇 " + r.role); continue; }
-                if (sim.RobotAvailable(role) < 1) sim.GrantRobot(role, 1);
+                if (sim.RobotAvailable(role) < 1) sim.AddRobots(role, 1);
                 var bot = sim.Place(robots[index].stats, index, new Point(r.x, r.y), out var error);
                 if (bot == null) { problems.Add($"{r.role} ({r.x}, {r.y}): {error}"); continue; }
                 // ponytail: the level is set, not bought, so recalling it refunds nothing (UpgradeCostPaid 0); fine for a dev jump.
                 bot.Level = Math.Max(1, Math.Min(r.level, bot.LevelCap)); bot.Guard = bot.MaxGuard;
                 if (!string.IsNullOrWhiteSpace(r.code))
-                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? "robot_" + bot.Id, blocks); }
+                    try { var blocks = CodingGame.BlockCoding.PythonTreeParser.Parse(r.code, out string name); sim.ApplyProgram(bot.Id, name ?? DefenseCodeEditor.DefaultName(sim, bot.Id), blocks); }
                     catch (FormatException error2) { problems.Add($"{r.role} 코드: {error2.Message}"); }
                 SpawnRobotView(bot);
             }
@@ -730,13 +723,6 @@ namespace CodingGame.Defense
             if (!TutorialAllows("Battle.ClaimRewards") && !(Simulation.Phase == BattlePhase.Reward && TutorialAllows("Battle.ContinueCampaign"))) return;
             if (Simulation.Phase == BattlePhase.Reward) Trace($"wave-end kills={Simulation.Kills} leaks={Simulation.Leaks} rewards={Simulation.PendingDrops.Count}");
             if (!Simulation.ClaimRewards()) return;
-            // The stage is won here, so it counts here: the Esc menu's buttons leave the result screen without ContinueCampaign.
-            if (Simulation.Phase == BattlePhase.Victory && FromStageMap)
-            {
-                BestStarsBefore = StageMap.StageProgress.BestStars(stage);
-                StageMap.StageProgress.RecordStars(stage, Simulation.StageStars);
-                StageMap.StageProgress.MarkCleared(stage);
-            }
             UISound.Play("reward"); UISound.Play("coin", .7f);
             selected = 0; rangeRing.Hide(); ClearCombatVisuals();
             ClearDrops(); Tell(Simulation.Phase == BattlePhase.Victory ? Simulation.CanAdvanceStage ?
@@ -745,6 +731,15 @@ namespace CodingGame.Defense
             Trace(InventoryLine());
             ReportTutorialAction("Battle.ClaimRewards", "TargetClicked", "RewardsClaimed");
             ReportTutorialAction("Battle.ContinueCampaign", "TargetClicked", "RewardsClaimed");
+        }
+        // The stage counts as won once its last wave ends (the reward card): the Esc menu can leave before the claim.
+        // The stars are StageStars' (the claim leaves the core as it is).
+        void RecordStageClear()
+        {
+            if (!FromStageMap || Simulation.Phase != BattlePhase.Reward || Simulation.WaveIndex + 1 != Simulation.Setup.Waves.Length) return;
+            BestStarsBefore = StageMap.StageProgress.BestStars(stage);
+            StageMap.StageProgress.RecordStars(stage, DefenseSimulation.Stars(Simulation.BaseHealth, Simulation.Setup.BaseHealth, Simulation.Setup.RulesConfig));
+            StageMap.StageProgress.MarkCleared(stage);
         }
         // The stage's best stars before this clear: the result screen's "새 기록!" compares with it (the new record is written by then).
         public int BestStarsBefore { get; private set; }
@@ -824,7 +819,7 @@ namespace CodingGame.Defense
         {
             if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
             int count = 0;
-            foreach (var kind in DefenseProgression.ItemKinds) if (Simulation.Available(kind) == 0) { Simulation.GrantBlock(kind, 1); count++; }
+            foreach (var kind in DefenseProgression.ItemKinds) if (Simulation.Available(kind) == 0) { Simulation.AddBlocks(kind, 1); count++; }
             RefreshHUD();
             return Notice(count == 0 ? "블록이 모두 해금되어 있습니다." : $"블록 {count}종 해금");
         }
@@ -836,7 +831,7 @@ namespace CodingGame.Defense
             var role = robots[index].stats.role;
             Simulation.RobotInventory.TryGetValue(role, out int have);
             if (have >= DeveloperRobotMax) return Notice($"{robots[index].displayName}: 최대 {DeveloperRobotMax}대");
-            Simulation.GrantRobot(role, 1); RefreshHUD();
+            Simulation.AddRobots(role, 1); RefreshHUD();
             return Notice($"{robots[index].displayName} 지급 · 보유 {have + 1}대");
         }
         public void ToggleSpeed()
@@ -1186,6 +1181,7 @@ namespace CodingGame.Defense
                 if (evt.Kind == "reflect" && robotViews.TryGetValue(evt.Target, out var hitBack))
                 { hitBack.Flash(); if (enemyViews.TryGetValue(evt.Source, out var mirror)) mirror.HitBack(hitBack.transform.position); }
                 if (evt.Kind == "drop") dropViews.Add(TakeDrop(DefenseViews.World(evt.Position, .35f)));
+                if (evt.Kind == "wave-completed") RecordStageClear();
             }
             Simulation.Events.Clear();
             sounds.Follow(Simulation);

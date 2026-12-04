@@ -32,7 +32,8 @@ namespace CodingGame.Defense.Editor
     {
         const string BossHpFolder = "시안/2026-12-04/보스 체력/frames";
         const int HpFps = 20;
-        // The frame round the plate's holder (680 x 80 canvas units): the goal bar above, the falling numbers and pieces below.
+        // The frame round the plate's holder (640 x 76 canvas units in 남색 HUD, the game's design since 2026-12-04; 680 x 80 in
+        // Current): the goal bar above, the falling numbers and pieces below.
         const float HpCropSide = 80, HpCropTop = 80, HpCropBottom = 110;
         // The hits are in 1-5's boss's health (183.68: '/ 184'), scaled to another boss's.
         const float HpBossHealth = 183.68f;

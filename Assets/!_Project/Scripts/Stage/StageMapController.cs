@@ -141,7 +141,7 @@ namespace CodingGame.StageMap
         void DeveloperReset()
         {
             if (entering || unlocking) return;
-            StageProgress.ResetAll(nodes.Length);
+            StageProgress.ResetAll();
             RefreshNodes();
         }
 

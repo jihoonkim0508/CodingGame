@@ -109,21 +109,17 @@ namespace CodingGame.Defense
         public bool OnlyTalksBeforeBattle => steps.TakeWhile(s => string.IsNullOrEmpty(s.trigger)).All(s => s.kind == TutorialStepKind.Dialogue);
 
         // The lesson for the player's coding experience: lines the level or the block-coding answer hides are left out, a step
-        // with none left goes (dropped, in order: the director still stands the robots they would have), and with block coding
-        // known no drag demo plays. This sequence itself when nothing changes, else a copy the caller destroys.
+        // with none left goes (dropped, in order: the director still stands the robots they would have). With block coding known
+        // the director plays no drag demo. This sequence itself when nothing changes, else a copy the caller destroys.
         public TutorialSequence ForExperience(int level, bool blockCoding, out TutorialStep[] dropped)
         {
             dropped = steps.Where(s => s.texts.All(t => t.Hidden(level, blockCoding))).ToArray();
-            if (dropped.Length == 0 && !steps.Any(s => s.texts.Any(t => t.Hidden(level, blockCoding)) || blockCoding && !string.IsNullOrEmpty(s.dragDemo)))
+            if (dropped.Length == 0 && !steps.Any(s => s.texts.Any(t => t.Hidden(level, blockCoding))))
                 return this;
             var copy = Instantiate(this);
             copy.name = name;
             copy.steps = copy.steps.Where(s => !s.texts.All(t => t.Hidden(level, blockCoding))).ToArray();
-            foreach (var step in copy.steps)
-            {
-                step.texts = step.texts.Where(t => !t.Hidden(level, blockCoding)).ToArray();
-                if (blockCoding) step.dragDemo = null;
-            }
+            foreach (var step in copy.steps) step.texts = step.texts.Where(t => !t.Hidden(level, blockCoding)).ToArray();
             return copy;
         }
     }

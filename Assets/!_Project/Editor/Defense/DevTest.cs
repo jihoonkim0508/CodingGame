@@ -180,7 +180,7 @@ namespace CodingGame.Defense.Editor
         {
             var sim = b.Simulation; int index = Enumerable.Range(0, sim.Setup.ActionProfiles.Length).First(i => b.DefinitionRole(i) == role);
             var spec = b.RobotDefinition(index).stats;
-            if (sim.RobotAvailable(role) < 1) sim.GrantRobot(role, 1);
+            if (sim.RobotAvailable(role) < 1) sim.AddRobots(role, 1);
             var cells = new List<Point>();
             for (float x = sim.Setup.Min.X + .5f; x < sim.Setup.Max.X; x += 1)
                 for (float y = sim.Setup.Min.Y + .5f; y < sim.Setup.Max.Y; y += 1)

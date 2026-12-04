@@ -15,11 +15,12 @@ namespace CodingGame.BlockCoding
         public readonly CodeBlock Statement;
         public CodeError(string message, CodeBlock statement) : base(message) { Statement = statement; }
     }
-    /// <summary>A function name another function (this robot's or another robot's) already has: the editor keeps the last
-    /// code instead of applying it, as with a def without a name.</summary>
+    /// <summary>A function name another function (this robot's or another robot's, its own function's too) or a command
+    /// (shoot, len, range) already has: the editor keeps the last code instead of applying it, as with a def without a name.</summary>
     public sealed class NameTakenError : CodeError
     {
-        public NameTakenError(string name, CodeBlock statement) : base(PythonTreeCompiler.TakenName(name), statement) { }
+        public NameTakenError(string name, CodeBlock statement) : base(PythonTreeParser.Known(name) ?
+            PythonTreeCompiler.CommandName(name) : PythonTreeCompiler.TakenName(name), statement) { }
     }
 
     /// <summary>Entry-style nested blocks. This does not execute Python or modify Unity objects.</summary>
@@ -53,8 +54,9 @@ namespace CodingGame.BlockCoding
         }
         public static string MissingFunction(string name) => $"'{name}' 함수가 없어요. def 블록으로 먼저 만들거나 이름을 확인하세요.";
         public static string TakenName(string name) => $"'{name}' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.";
+        public static string CommandName(string name) => $"'{name}'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요.";
         public static string OtherMain(string name) => $"'{name}'은 다른 로봇의 함수라 부를 수 없어요.";
-        static readonly HashSet<string> Keywords = new HashSet<string>(
+        internal static readonly HashSet<string> Keywords = new HashSet<string>(
             ("False None True and as assert async await break class continue def del elif else except finally for from " +
              "global if import in is lambda nonlocal not or pass raise return try while with yield").Split(' '));
 
@@ -182,18 +184,18 @@ namespace CodingGame.BlockCoding
             string own = NormalizeIdentifier(functionName);
             // The player's functions: the top-level def blocks, written after the robot's own function. Each has its own names
             // (Python's locals; the team board's are everyone's), so a call neither gives nor takes a variable.
+            // Every function name is one only: no command's (shoot, len, range), no other robot's, own function's included.
+            if (PythonTreeParser.Known(own) || shared != null && shared.Taken(own)) throw new NameTakenError(own, null);
             var mine = new HashSet<string> { own };
             var defs = blocks.Where(b => b.Kind == BlockKind.Def).ToList();
             foreach (var def in defs)
                 try
                 {
                     string name = NormalizeIdentifier(def.Value);
-                    if (PythonTreeParser.Calls.ContainsKey(name)) throw new FormatException($"'{name}'는 이미 있는 명령 이름이에요. 함수 이름을 바꿔 주세요.");
-                    if (!mine.Add(name) || shared != null && shared.Taken(name)) throw new NameTakenError(name, def);
+                    if (PythonTreeParser.Known(name) || !mine.Add(name) || shared != null && shared.Taken(name)) throw new NameTakenError(name, def);
                 }
                 catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, def); }
             // The robot's own function and def cards, and the other robots' def cards (not their own functions).
-            if (shared != null && shared.Functions.Contains(own)) throw new NameTakenError(own, null);
             var functions = new HashSet<string>(mine);
             if (shared != null)
             {

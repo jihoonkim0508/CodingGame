@@ -85,15 +85,13 @@ namespace CodingGame.Defense
         public bool Invoke(int robotId) { if (!CanInvoke(robotId) || !FindRobot(robotId).Program.Invoke()) return false; return true; }
         public long Ticks { get; private set; }
         // The robot's function runs as `for i in range(5): f()` per wave; once loops unlock it runs once, so the player writes the loop.
-        public void GrantRobot(RobotRole role, int count) { AddRobots(role, count); }
-        public void GrantBlock(BlockKind kind, int count) { AddBlocks(kind, count); }
-        void AddRobots(RobotRole role, int count)
+        public void AddRobots(RobotRole role, int count)
         {
             if (!Enum.IsDefined(typeof(RobotRole), role) || count < 1) throw new ArgumentException("아이템 종류와 양수 수량을 확인하세요.");
             AddStock(RobotInventory, role, count);
             Emit("robot-granted",0,(int)role,Vector2.Zero,count);
         }
-        void AddBlocks(BlockKind kind, int count)
+        public void AddBlocks(BlockKind kind, int count)
         {
             if (!DefenseProgression.Consumes(kind) || count < 1) throw new ArgumentException("아이템 종류와 양수 수량을 확인하세요.");
             kind = DefenseProgression.Canonical(kind); AddStock(Inventory, kind, count);
@@ -314,9 +312,10 @@ namespace CodingGame.Defense
         WaveCheckpoint Capture() => new WaveCheckpoint {
             Stage = Setup.Stage, Wave = WaveIndex, Coins = Coins, BaseHealth = BaseHealth, Kills = Kills, Leaks = Leaks,
             RobotStock = new Dictionary<RobotRole, int>(RobotInventory),
+            BlockStock = new Dictionary<BlockKind, int>(Inventory),
             Groups = currentWave.Select(CopyGroup).ToArray(), Board = Board.Blocks.Select(DefenseProgram.Clone).ToArray(),
             Robots = Robots.Select(r => new RobotSnapshot { Spec = r.Spec.Copy(), DefinitionIndex = r.DefinitionIndex, Position = r.Position,
-                Level = r.Level, UpgradeCostPaid = r.UpgradeCostPaid, Name = r.Program?.Name, Code = r.Program?.CopyBlocks() }).ToArray() };
+                Level = r.Level, UpgradeCostPaid = r.UpgradeCostPaid, Name = r.Program?.Name, Code = r.Program?.CopyBlocks(), Shared = r.Program?.Shared }).ToArray() };
         static SpawnGroup CopyGroup(SpawnGroup g) => new SpawnGroup { Enemy = g.Enemy.Copy(), DefinitionIndex = g.DefinitionIndex, RouteIndex = g.RouteIndex,
             Count = g.Count, Delay = g.Delay, Interval = g.Interval, Boss = g.Boss };
         // The attack preview's enemies: the wave's own (type, this wave's scaled and overridden numbers, damage), one from each
@@ -352,6 +351,14 @@ namespace CodingGame.Defense
         {
             if (Phase != BattlePhase.Ready || Robots.Count > 0 || checkpoint.Stage != Setup.Stage || checkpoint.Wave != WaveIndex)
                 throw new ArgumentException("웨이브 재도전은 같은 웨이브의 빈 정비 단계에서만 할 수 있습니다.");
+            // The stock the wave began with, not the one recomputed from the lessons (drops, developer grants): the robots
+            // placed then come back on top of it, so placing them again cannot run short and ends at the checkpoint's stock.
+            if (checkpoint.BlockStock != null) { Inventory.Clear(); foreach (var stock in checkpoint.BlockStock) Inventory[stock.Key] = stock.Value; }
+            if (checkpoint.RobotStock != null)
+            {
+                RobotInventory.Clear(); foreach (var stock in checkpoint.RobotStock) RobotInventory[stock.Key] = stock.Value;
+                foreach (var saved in checkpoint.Robots) AddStock(RobotInventory, saved.Spec.role, 1);
+            }
             if (checkpoint.Board != null) Board.Apply(checkpoint.Board);
             var placed = new List<RobotState>();
             foreach (var saved in checkpoint.Robots)
@@ -362,12 +369,16 @@ namespace CodingGame.Defense
                 placed.Add(bot);
             }
             // The code once every robot is back, each against the others' saved def cards (one may call a later one's), then linked.
+            // Code that no longer compiles so (a robot whose def it calls was recalled, a board name gone) kept running in the
+            // wave: it compiles again against the names it last compiled with, and a missing call faults as it did there.
             for (int i = 0; i < placed.Count; i++)
                 if (checkpoint.Robots[i].Code is IReadOnlyList<CodingGame.BlockCoding.CodeBlock> code)
                 {
                     var others = checkpoint.Robots.Where((other, j) => j != i && other.Code != null).ToList();
-                    Install(placed[i].Id, checkpoint.Robots[i].Name, code, PythonTreeCompiler.Shared.With(Board.Shared, others.SelectMany(other => other.Code)
-                        .Where(b => b.Kind == CodingGame.BlockCoding.BlockKind.Def).Select(b => PythonTreeCompiler.NormalizeIdentifier(b.Value)), others.Select(other => other.Name)));
+                    var shared = PythonTreeCompiler.Shared.With(Board.Shared, others.SelectMany(other => other.Code)
+                        .Where(b => b.Kind == CodingGame.BlockCoding.BlockKind.Def).Select(b => PythonTreeCompiler.NormalizeIdentifier(b.Value)), others.Select(other => other.Name));
+                    try { Install(placed[i].Id, checkpoint.Robots[i].Name, code, shared); }
+                    catch (FormatException) when (checkpoint.Robots[i].Shared != null) { Install(placed[i].Id, checkpoint.Robots[i].Name, code, checkpoint.Robots[i].Shared); }
                 }
             Link();
             if (checkpoint.RobotStock != null) { RobotInventory.Clear(); foreach (var stock in checkpoint.RobotStock) RobotInventory[stock.Key] = stock.Value; }
@@ -551,7 +562,7 @@ namespace CodingGame.Defense
         public ActionResult RequestAction(int robotId, RobotAction action, int targetId = 0)
         {
             var bot = FindRobot(robotId);
-            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow || action == RobotAction.Slow) return ActionResult.Unavailable;
+            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow) return ActionResult.Unavailable;
             bool breaking = action == RobotAction.BreakShield; // its own cooldown, so it can go right before a shot
             if (bot.Down(Time) || Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
             var profile = bot.Spec;
