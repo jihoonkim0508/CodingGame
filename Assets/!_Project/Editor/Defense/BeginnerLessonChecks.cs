@@ -118,7 +118,7 @@ namespace CodingGame.Defense.Editor
         const string Naive = "CodingGame.BeginnerLessons.Naive";
         public static void RunStageTwoNaive() { RunStage(2); SessionState.SetBool(Naive, true); }
         public static void RunStageThreeNaive() { RunStage(3); SessionState.SetBool(Naive, true); }
-        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-10")]
+        [MenuItem("Tools/Develop/Verify Stage 4 Lessons 4-1 to 4-8")]
         public static void RunStageFour() => RunStage(4);
         public static void RunStageFourNaive() { RunStage(4); SessionState.SetBool(Naive, true); }
         // One wave on the code before it, the waves before it as taught (NAIVE_AT=S-W, e.g. 3-5): a later lesson's cost
@@ -610,7 +610,7 @@ namespace CodingGame.Defense.Editor
             [nameof(BlockKind.IsDead)] = "is_dead()", [nameof(BlockKind.Distance)] = "distance(", [nameof(BlockKind.EnemyTypeOf)] = "type",
             [nameof(BlockKind.Reflecting)] = "reflecting", [nameof(BlockKind.Front)] = "front()", [nameof(BlockKind.Top)] = "top()",
             [nameof(BlockKind.Left)] = "left", [nameof(BlockKind.Right)] = "right", [nameof(BlockKind.WeakPoint)] = "weak_point()",
-            [nameof(BlockKind.Pop)] = "pop(0)", [nameof(BlockKind.Shield)] = "shield" };
+            [nameof(BlockKind.Pop)] = "pop(0)" };
         // The name a member step's variable takes: the dotted one the step before named (EnemyIn's DraftValueMatches), else enemy.
         static string Dotted(TutorialDirector director, TutorialStep step)
         {
@@ -671,9 +671,9 @@ namespace CodingGame.Defense.Editor
 
         // The battle with the code the lessons taught so far on every robot (LessonCodes.At, a shooter's by its place among
         // the shooters). A lesson that guided a shooter's code must have left its answer on that robot by itself: Unit 0 in
-        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 and 4-3, B 4-5, C 4-7 and 4-9).
+        // Stage 2, the first shooter in Stage 3, in Stage 4 the shooter it taught (A 4-1 and 4-3, B 4-5, C 4-7).
         static readonly System.Collections.Generic.Dictionary<string, int> ShooterLessons = new System.Collections.Generic.Dictionary<string, int> {
-            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-3"] = 0, ["3-5"] = 0, ["4-1"] = 0, ["4-3"] = 0, ["4-5"] = 1, ["4-7"] = 2, ["4-9"] = 2 };
+            ["2-1"] = 0, ["2-5"] = 0, ["3-1"] = 0, ["3-3"] = 0, ["3-5"] = 0, ["4-1"] = 0, ["4-3"] = 0, ["4-5"] = 1, ["4-7"] = 2 };
         static void StartWave(DefenseBattle battle)
         {
             var sim = battle.Simulation; string wave = battle.Stage + "-" + (sim.WaveIndex + 1);

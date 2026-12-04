@@ -30,7 +30,7 @@ static class TeamCheck
         "        e = get_nearest_enemy()\n" +
         "        shoot(e.weak_point())\n";
     public const string Priority =
-        "priority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n" +
+        "priority = {Enemy.Healer: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n" +
         "best = get_nearest_enemy()\n" +
         "for e in get_enemies():\n" +
         "    if priority[e.type] < priority[best.type]:\n" +
@@ -157,7 +157,7 @@ static class TeamCheck
     static void WeakPoints()
     {
         const string Code = "e = get_nearest_enemy()\nw = e.weak_point()\nshoot(w)\n";
-        foreach (var type in new[] { EnemyType.Normal, EnemyType.Healer, EnemyType.Reflector, EnemyType.Shielder, EnemyType.Fast, EnemyType.Tank })
+        foreach (var type in new[] { EnemyType.Normal, EnemyType.Healer, EnemyType.Reflector, EnemyType.Fast, EnemyType.Tank })
         {
             var sim = Make(Group(type, 1)); var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3), Code); sim.Start(); Seconds(sim, .6);
             var e = sim.Enemies.Single();
@@ -210,11 +210,11 @@ static class TeamCheck
         var healer = sim.Enemies.Single(e => e.Spec.type == EnemyType.Healer); var normal = sim.Enemies.Single(e => e.Spec.type == EnemyType.Normal);
         Assert(bot.Program.Fault == null && healer.Health < 1000 && normal.Health == 1000 && bot.Program.CompletedRuns == 1, "priority[e.type] min-search shoots the healer once");
         // With the dict on the team board and the search in while True, it keeps to the rule.
-        var team = Make(Group(EnemyType.Normal, 2, interval: .001f), Group(EnemyType.Shielder, 1));
-        team.ApplyBoard(PythonTreeParser.Parse("priority = {Enemy.Healer: 0, Enemy.Shielder: 1, Enemy.Normal: 2}\n"));
+        var team = Make(Group(EnemyType.Normal, 2, interval: .001f), Group(EnemyType.Fast, 1));
+        team.ApplyBoard(PythonTreeParser.Parse("priority = {Enemy.Healer: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n"));
         Robot(team, RobotRole.Ranged, new Vector2(0, 3), "while True:\n" + Python(Priority.Substring(Priority.IndexOf('\n') + 1)));
         team.Start(); Seconds(team, 1);
-        Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Shielder).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
+        Assert(team.Enemies.Single(e => e.Spec.type == EnemyType.Fast).Health < 1000 && team.Enemies.Where(e => e.Spec.type == EnemyType.Normal).All(e => e.Health == 1000), "the board's priority dict steers every turn");
     }
 
     // 4-5's codes on the team board: the tank (looking out) writes each healer into jobs once (seen), the second shooter (B)

@@ -27,8 +27,8 @@ namespace CodingGame.BlockCoding
         public CommandCodingPanel Panel { get; private set; }
         public CommandDropZone Owner { get; private set; }
         public bool IsPalette { get; private set; }
-        static readonly string[] Methods = { "distance(", "hp", "is_dead()", "type", "shield", "front()", "top()", "size", "reflecting", "left", "right", "weak_point()", "role", "pop(0)" };
-        static readonly BlockKind[] MemberKinds = { BlockKind.Distance, BlockKind.Hp, BlockKind.IsDead, BlockKind.EnemyTypeOf, BlockKind.Shield, BlockKind.Front, BlockKind.Top, BlockKind.Size, BlockKind.Reflecting, BlockKind.Left, BlockKind.Right,
+        static readonly string[] Methods = { "distance(", "hp", "is_dead()", "type", "front()", "top()", "size", "reflecting", "left", "right", "weak_point()", "role", "pop(0)" };
+        static readonly BlockKind[] MemberKinds = { BlockKind.Distance, BlockKind.Hp, BlockKind.IsDead, BlockKind.EnemyTypeOf, BlockKind.Front, BlockKind.Top, BlockKind.Size, BlockKind.Reflecting, BlockKind.Left, BlockKind.Right,
             BlockKind.WeakPoint, BlockKind.Role, BlockKind.Pop };
         // Which members a name's sort offers (PythonTreeCompiler.Sorts): an enemy's, a robot's hp and role, a list's pop(0).
         static bool Fits(BlockKind member, PythonTreeCompiler.Sort sort) => sort == PythonTreeCompiler.Sort.Any ||
@@ -332,7 +332,7 @@ namespace CodingGame.BlockCoding
             var options = new List<string> { "메서드 선택" };
             // is_dead() once it is handed out (an item, like the other blocks), type once Enemy.Tank is (nothing to compare it
             // with before), or when this block already is one.
-            // shield once it is handed out (2-4, with break_shield); front() and top() once they are (3-3's reward), size with front().
+            // front() and top() once they are handed out (3-3's reward), size with front().
             var sort = Panel ? Panel.SortOf(VariableName) : PythonTreeCompiler.Sort.None;
             bool Offered(int i) => Methods[i] == chosen || Fits(MemberKinds[i], sort) && (MemberKinds[i] == BlockKind.Distance || MemberKinds[i] == BlockKind.Hp ||
                 (Panel?.IsAvailable?.Invoke(MemberKinds[i] == BlockKind.EnemyTypeOf ? BlockKind.EnemyTypeName : MemberKinds[i] == BlockKind.Size ? BlockKind.Front : MemberKinds[i]) ?? true));

@@ -70,7 +70,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Number: case BlockKind.Variable: case BlockKind.NearestEnemy:
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.Distance: case BlockKind.Hp:
                 case BlockKind.MyAttackRange: case BlockKind.MyPos: case BlockKind.Arithmetic:
-                case BlockKind.EnemyTypeOf: case BlockKind.EnemyTypeName: case BlockKind.GetEnemies: case BlockKind.Shield:
+                case BlockKind.EnemyTypeOf: case BlockKind.EnemyTypeName: case BlockKind.GetEnemies:
                 case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.Left: case BlockKind.Right:
                 case BlockKind.EmptyList: case BlockKind.DictLiteral: case BlockKind.Pop: case BlockKind.Len: case BlockKind.Index:
                 case BlockKind.GetRobots: case BlockKind.Role: case BlockKind.RobotRoleName: case BlockKind.WeakPoint:
@@ -80,7 +80,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Else: case BlockKind.Break: case BlockKind.Continue:
                 case BlockKind.Slash: case BlockKind.Block: case BlockKind.Boom:
                 case BlockKind.Shot:
-                case BlockKind.ForEach: case BlockKind.BreakShield: case BlockKind.WhileCondition:
+                case BlockKind.ForEach: case BlockKind.WhileCondition:
                 case BlockKind.Append: case BlockKind.Def: case BlockKind.Call:
                     return BlockSlotKind.Statement;
                 default: throw new FormatException(BlockKinds.Retired(kind) ? "더 이상 쓰지 않는 블록입니다. 빼고 다시 짜 주세요." : "지원하지 않는 블록입니다.");
@@ -93,7 +93,7 @@ namespace CodingGame.BlockCoding
 
         // slash() takes no target: it cuts every enemy around the melee robot.
         public static bool HasEnemyArgument(BlockKind kind) => kind == BlockKind.Block ||
-            kind == BlockKind.Boom || kind == BlockKind.Shot || kind == BlockKind.Attack || kind == BlockKind.BreakShield;
+            kind == BlockKind.Boom || kind == BlockKind.Shot || kind == BlockKind.Attack;
 
         public static int ArgumentCount(BlockKind kind)
         {
@@ -102,7 +102,7 @@ namespace CodingGame.BlockCoding
             {
                 case BlockKind.For: case BlockKind.If: case BlockKind.Elif:
                 case BlockKind.Wait: case BlockKind.DeclareVariable: case BlockKind.Hp: case BlockKind.IsDead:
-                case BlockKind.EnemyTypeOf: case BlockKind.Shield: case BlockKind.ForEach:
+                case BlockKind.EnemyTypeOf: case BlockKind.ForEach:
                 case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.Reflecting: case BlockKind.Left: case BlockKind.Right: return 1; // the members (Hp ... Right): receiver
                 case BlockKind.WhileCondition: return 1;
                 case BlockKind.Pop: case BlockKind.Role: case BlockKind.WeakPoint: return 1; // members: their receiver
@@ -428,7 +428,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Number:
                     return NormalizeNumber(block.Value).Contains(".") ? ValueType.Float : ValueType.Integer;
                 case BlockKind.PositionX: case BlockKind.PositionY: case BlockKind.Distance: case BlockKind.Hp:
-                case BlockKind.MyAttackRange: case BlockKind.Shield: return ValueType.Float;
+                case BlockKind.MyAttackRange: return ValueType.Float;
                 case BlockKind.Size: case BlockKind.Len: return ValueType.Integer;
                 case BlockKind.Front: case BlockKind.Top: case BlockKind.Left: case BlockKind.Right: case BlockKind.WeakPoint: return ValueType.Enemy;
                 case BlockKind.GetEnemies: return ValueType.EnemyList;
@@ -467,7 +467,7 @@ namespace CodingGame.BlockCoding
         {
             BlockKind.Comparison => "비교 블록", BlockKind.Arithmetic => "계산 블록", BlockKind.DeclareVariable => "변수 = 값",
             BlockKind.Distance => "distance()", BlockKind.IsDead => "is_dead()", BlockKind.EnemyTypeOf => "type", BlockKind.Hp => "hp",
-            BlockKind.Shield => "shield", BlockKind.ForEach => "for ... in", BlockKind.BreakShield => "break_shield()",
+            BlockKind.ForEach => "for ... in",
             BlockKind.Front => "front()", BlockKind.Top => "top()", BlockKind.Size => "size", BlockKind.And => "and 블록", BlockKind.Reflecting => "reflecting",
             BlockKind.Left => "left", BlockKind.Right => "right", BlockKind.Or => "or", BlockKind.WhileCondition => "while 조건",
             BlockKind.DictLiteral => "{ } 사전", BlockKind.Append => "append()", BlockKind.Pop => "pop(0)", BlockKind.Len => "len()",
@@ -565,9 +565,6 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Hp:
                     Require(block.Arguments[0], variables, ValueType.Enemy, "hp는 Enemy 객체에서만 읽을 수 있습니다. 예: enemy.hp");
                     break;
-                case BlockKind.Shield:
-                    Require(block.Arguments[0], variables, ValueType.Enemy, "shield는 Enemy 객체에서만 읽을 수 있습니다. 예: enemy.shield");
-                    break;
                 case BlockKind.Front: case BlockKind.Top: case BlockKind.Size: case BlockKind.Left: case BlockKind.Right:
                     Require(block.Arguments[0], variables, ValueType.Enemy, Label(block.Kind) + "는 Enemy 객체에서만 쓸 수 있습니다. 예: e" + Member(block.Kind));
                     break;
@@ -645,7 +642,6 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Len: return "len(" + text(0) + ")";
                 case BlockKind.Distance: return Side(0, Atom) + ".distance(" + text(1) + ")";
                 case BlockKind.Hp: return Side(0, Atom) + ".hp";
-                case BlockKind.Shield: return Side(0, Atom) + ".shield";
                 case BlockKind.IsDead: return Side(0, Atom) + ".is_dead()";
                 case BlockKind.EnemyTypeOf: return Side(0, Atom) + ".type";
                 case BlockKind.Reflecting: return Side(0, Atom) + ".reflecting";
@@ -751,7 +747,7 @@ namespace CodingGame.BlockCoding
             BlockKind.Distance => "{적} 와(과) {위치} 사이 거리", BlockKind.Hp => "{적} 의 체력",
             BlockKind.IsDead => "{적} 이(가) 쓰러졌는가?", BlockKind.EnemyTypeOf => "{적} 의 종류",
             // The members stages 2-4 add (CommandBlockView.MemberKinds): the 자연어 tab's member picker shows these words.
-            BlockKind.Shield => "{적} 의 보호막", BlockKind.Front => "{적} 의 맨 앞 마디", BlockKind.Top => "{적} 의 맨 위 층", BlockKind.Size => "{적} 의 마디 수",
+            BlockKind.Front => "{적} 의 맨 앞 마디", BlockKind.Top => "{적} 의 맨 위 층", BlockKind.Size => "{적} 의 마디 수",
             BlockKind.Reflecting => "{적} 이(가) 반사 중인가?", BlockKind.Left => "{적} 의 왼쪽 가지", BlockKind.Right => "{적} 의 오른쪽 가지",
             BlockKind.WeakPoint => "{적} 의 약점", BlockKind.Role => "{로봇} 의 종류", BlockKind.Pop => "{리스트} 의 맨 앞 꺼내기",
             BlockKind.Def => "함수 {이름}():", BlockKind.Call => "{이름} 함수 부르기",
@@ -761,20 +757,21 @@ namespace CodingGame.BlockCoding
         public static string NaturalText(BlockKind kind) => Natural(kind) is string text ? Regex.Replace(text, @"\{([^}]*)\}", "〔$1〕") : null;
         public static readonly string[] NaturalComparisons = { "=", "≠", "<", ">", "≤", "≥" };
         // EnemyTypes in words, one for one (the 자연어 picker and the completion list index both arrays alike).
-        public static readonly string[] NaturalEnemyTypes = { "일반 적", "빠른 적", "탱커", "힐러", "보호막병", "큐 지네", "스택 지네", "반사병", "군단 트리" };
+        public static readonly string[] NaturalEnemyTypes = { "일반 적", "빠른 적", "탱커", "힐러", "큐 지네", "스택 지네", "반사병", "군단 트리" };
 
         public static readonly string[] Comparisons = { "==", "!=", "<", ">", "<=", ">=" };
         public static readonly string[] Operators = { "+", "-", "*", "/" };
-        // The game's enemy kinds (Defense.EnemyType) as the Python names after `Enemy.`.
-        public static readonly string[] EnemyTypes = { "Normal", "Fast", "Tank", "Healer", "Shielder", "Queue", "Stack", "Reflector", "Tree" };
+        // The game's enemy kinds (Defense.EnemyType) as the Python names after `Enemy.`; values map by name (the retired Shielder,
+        // EnemyType 4, is left out since 2026-12-04).
+        public static readonly string[] EnemyTypes = { "Normal", "Fast", "Tank", "Healer", "Queue", "Stack", "Reflector", "Tree" };
         // The robots (Defense.RobotRole's names; values map by name, not by index here) as the Python names after `Robot.`, and
         // the in block's two choices.
         public static readonly string[] RobotRoles = { "Melee", "Ranged", "Tank" };
         public static readonly string[] Membership = { "in", "not in" };
         static string Member(BlockKind kind) => kind == BlockKind.Front ? ".front()" : kind == BlockKind.Top ? ".top()" : kind == BlockKind.Left ? ".left" : kind == BlockKind.Right ? ".right" :
             kind == BlockKind.Pop ? ".pop(0)" : kind == BlockKind.Role ? ".role" : kind == BlockKind.WeakPoint ? ".weak_point()" : ".size";
-        // The Python name of an action that takes an enemy: shoot(enemy), break_shield(enemy), block(enemy) ...
-        internal static string Method(BlockKind kind) => kind == BlockKind.Shot || kind == BlockKind.Attack ? "shoot" : kind == BlockKind.BreakShield ? "break_shield" : kind.ToString().ToLowerInvariant();
+        // The Python name of an action that takes an enemy: shoot(enemy), block(enemy) ...
+        internal static string Method(BlockKind kind) => kind == BlockKind.Shot || kind == BlockKind.Attack ? "shoot" : kind.ToString().ToLowerInvariant();
         static readonly Regex Number = new Regex(@"\A[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)\z");
 
         public static string NormalizeNumber(string text)

@@ -13,7 +13,7 @@ static class RoleCheck
 {
     static int checks;
     static void Assert(bool ok, string name) { if (!ok) throw new Exception("RoleCheck: " + name); checks++; }
-    static readonly RobotAction[] AttackActions = { RobotAction.Attack, RobotAction.Slash, RobotAction.Boom, RobotAction.Block, RobotAction.BreakShield };
+    static readonly RobotAction[] AttackActions = { RobotAction.Attack, RobotAction.Slash, RobotAction.Boom, RobotAction.Block };
     static DefenseSimulation Make() => new DefenseSimulation(new BattleSetup {
         Progression = FixtureProgression.Create(), Min = new Vector2(-20, -10), Max = new Vector2(20, 10),
         ActionProfiles = Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => new RobotSpec { role = r }).ToArray(),
@@ -30,7 +30,8 @@ static class RoleCheck
             "three roles, Melee 0, Ranged 1, Tank 2 (renumbered when the utility left)");
         Assert(Enum.GetValues(typeof(RobotRole)).Cast<RobotRole>().Select(r => (int)r).SequenceEqual(new[] { 0, 1, 2 }), "roles 0.. in role order (the role-indexed tables)");
         Assert((int)RobotAction.Attack == 4 && (int)RobotAction.Slow == 5 && (int)RobotAction.BreakShield == 6 && (int)BlockKind.Slow == 23 && BlockKinds.Retired(BlockKind.Slow) &&
-            !DefenseProgression.ItemKinds.Contains(BlockKind.Slow), "actions and blocks keep their ints, slow (5, 23) retired");
+            BlockKinds.Retired(BlockKind.Shield) && BlockKinds.Retired(BlockKind.BreakShield) && !DefenseProgression.ItemKinds.Contains(BlockKind.BreakShield) &&
+            !DefenseProgression.ItemKinds.Contains(BlockKind.Slow), "actions and blocks keep their ints, slow (5, 23), shield and break_shield retired");
         Assert(Rules.NativeAction(RobotRole.Melee) == RobotAction.Slash && Rules.NativeAction(RobotRole.Ranged) == RobotAction.Attack &&
             Rules.NativeAction(RobotRole.Tank) == RobotAction.Block, "native actions");
 

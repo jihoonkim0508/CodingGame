@@ -158,9 +158,8 @@ namespace CodingGame.Defense
             }
         }
         static string Number(DefenseProgram.Val v) => v.Kind == DefenseProgram.ValueKind.Number ? v.Number.ToString("0.##") : Key(v);
-        static string Key(DefenseProgram.Val v) => v.Kind == DefenseProgram.ValueKind.Kind ? "Enemy." + Name(PythonTreeCompiler.EnemyTypes, v.Number) :
+        static string Key(DefenseProgram.Val v) => v.Kind == DefenseProgram.ValueKind.Kind ? "Enemy." + (System.Enum.IsDefined(typeof(EnemyType), (int)v.Number) ? ((EnemyType)(int)v.Number).ToString() : "?") :
             v.Kind == DefenseProgram.ValueKind.Role ? "Robot." + DefenseProgram.RoleShown(v.Number) : v.Number.ToString("0.##");
-        static string Name(string[] names, double i) => i >= 0 && i < names.Length ? names[(int)i] : "?";
 
         // A note as it happened: an append's card starts at the robot that appended, a pop's leaves for the robot that popped.
         void Play(DefenseTeamBoard.Note note)
@@ -256,10 +255,10 @@ namespace CodingGame.Defense
                 card.Cross.enabled = item.Kind == DefenseProgram.ValueKind.Robot && Sim.FindRobot(item.Enemy) == null;
             }
         }
-        static string Short(EnemyType type) => type switch { EnemyType.Healer => "힐러", EnemyType.Shielder => "보호막", EnemyType.Fast => "빠른", EnemyType.Tank => "탱커",
+        static string Short(EnemyType type) => type switch { EnemyType.Healer => "힐러", EnemyType.Fast => "빠른", EnemyType.Tank => "탱커",
             EnemyType.Queue => "큐", EnemyType.Stack => "스택", EnemyType.Reflector => "반사", EnemyType.Tree => "트리", _ => "일반" };
         // The colours the field gives them (DefenseActorView's tints), so a card and its enemy match at a glance.
-        public static Color Tint(EnemyType type) => type switch { EnemyType.Healer => new Color(.35f, .95f, .45f), EnemyType.Shielder => new Color(.45f, .65f, 1),
+        public static Color Tint(EnemyType type) => type switch { EnemyType.Healer => new Color(.35f, .95f, .45f),
             EnemyType.Queue => new Color(1, .65f, .3f), EnemyType.Stack => new Color(.78f, .55f, 1), EnemyType.Reflector => new Color(.6f, .75f, .95f),
             EnemyType.Tree => new Color(.55f, .85f, .5f), EnemyType.Fast => new Color(1, .85f, .4f), EnemyType.Tank => new Color(.95f, .55f, .5f), _ => new Color(.95f, .9f, .8f) };
 

@@ -8,9 +8,11 @@ namespace CodingGame.Defense
     // Three robots: Melee and Ranged (the same but for range) and Tank (holds the road, bashes with block()). The utility robot
     // (slow) left the game 2026-12-01 and the ints were renumbered: assets store them, so a new role is appended.
     public enum RobotRole { Melee, Ranged, Tank }
-    // Buff and Slow stay only for their ints (the buff left the game 2026-11-26, the slow 2026-12-01: nothing parses, compiles or runs them).
+    // Buff, Slow and BreakShield stay only for their ints (the buff left the game 2026-11-26, the slow 2026-12-01, break_shield
+    // with the shielder 2026-12-04: nothing parses, compiles or runs them).
     public enum RobotAction { Buff, Slash, Block, Boom, Attack, Slow, BreakShield }
     // EnemyDefinition assets store the int: append only (Reflector 7, Tree 8: the tree branch had Tree at 7, its asset was rewritten).
+    // Shielder (4) stays only for its int: the shielder left the game 2026-12-04 (no asset, wave or Python name uses it).
     public enum EnemyType { Normal, Fast, Tank, Healer, Shielder, Queue, Stack, Reflector, Tree }
     public enum BattlePhase { Ready, Running, Paused, Victory, Defeat, Reward }
     public enum ActionResult { Executed, CoolingDown, NoTarget, Unavailable }
@@ -30,8 +32,6 @@ namespace CodingGame.Defense
         public int holds = 3;
         // Slash: the sword passes the front (and the damage lands) this share of the interval after the swing starts.
         public double strikeShare = .4; // double: the strike time is computed in double
-        // break_shield(enemy) (the shooter's second action): its own cooldown, apart from the shot's, and a little damage.
-        public float shieldBreakInterval = 3, shieldBreakDamage = 2;
         public RobotSpec Copy() => (RobotSpec)MemberwiseClone();
         public RobotAction NativeAction => Rules.NativeAction(role);
         public void Validate()
@@ -39,7 +39,6 @@ namespace CodingGame.Defense
             if (!Enum.IsDefined(typeof(RobotRole), role) || !Rules.Positive(range) || !Rules.Nonnegative(damage) ||
                 !Rules.Positive(interval) || !Rules.Positive(radius) || !Rules.Positive(effectRadius) || !Rules.Positive(projectileSpeed) ||
                 !Rules.Positive(duration) || !(strikeShare >= 0 && strikeShare <= 1) ||
-                !Rules.Positive(shieldBreakInterval) || !Rules.Nonnegative(shieldBreakDamage) ||
                 !Rules.Positive(blockRadius) || !Rules.Positive(guard) || !Rules.Positive(knockback) || holds < 1 ||
                 !Rules.Nonnegative(guardPerLevel) || !Rules.Nonnegative(knockbackPerLevel))
                 throw new ArgumentException("로봇 수치가 올바르지 않습니다: " + role);
@@ -55,7 +54,7 @@ namespace CodingGame.Defense
         // How hard it presses on a tank's guard: the guard drains by the summed weight of the ones it holds a second.
         public float weight = 1;
         // Healer: heals the other active enemies within abilityRadius by abilityAmount every abilityInterval seconds (up to
-        // their health). Shielder: gives them a shield of abilityAmount that takes damage before health. Others: unused.
+        // their health). Others: unused.
         public float abilityInterval = 2.5f, abilityRadius = 3, abilityAmount = 10;
         // Queue/Stack centipede: a spawn group is one centipede, each enemy of it a segment. A stack pushes a new segment onto
         // its end every abilityInterval seconds while it has fewer than segmentCap.
@@ -83,7 +82,7 @@ namespace CodingGame.Defense
             enemies.OrderBy(e => Vector2.DistanceSquared(e.Position, from)).ThenBy(e => e.Id).FirstOrDefault();
         public static string RoleName(RobotRole role) => role == RobotRole.Melee ? "근접 로봇" : role == RobotRole.Ranged ? "원거리 로봇" : "탱커 로봇";
         public static readonly int RoleCount = Enum.GetValues(typeof(RobotRole)).Length;
-        // The action a robot does with no code (and the debrief calls its own): slash, shoot, the shield bash.
+        // The action a robot does with no code (and the debrief calls its own): slash, shoot, the tank's bash.
         public static RobotAction NativeAction(RobotRole role) => role == RobotRole.Melee ? RobotAction.Slash : role == RobotRole.Ranged ? RobotAction.Attack : RobotAction.Block;
         public static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
         {
@@ -228,7 +227,7 @@ namespace CodingGame.Defense
         // Knocked down by a hit a reflector sent back (DefenseSimulation.KnockDown) until then: it does nothing meanwhile.
         public double DownUntil;
         public bool Down(double time) => time < DownUntil;
-        public double NextAction, NextShieldBreak; // break_shield() cools down on its own
+        public double NextAction;
         public bool AutoExecute;
         // The tank's guard (Spec.guard when full) and when its knock-back ends; it holds the road while not knocked back.
         public float Guard;
@@ -261,8 +260,8 @@ namespace CodingGame.Defense
         public bool Boss;
         public Vector2 Position;
         public EnemySpec Spec;
-        public float Health, Shield;
-        public double NextAbility, LastAbility = double.NegativeInfinity; // Healer/Shielder pulses
+        public float Health;
+        public double NextAbility, LastAbility = double.NegativeInfinity; // healer pulses
         public bool Active = true;
         public Centipede Chain; // a Queue/Stack segment's centipede, else null
         public double SpawnedAt;

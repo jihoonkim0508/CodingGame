@@ -521,7 +521,7 @@ namespace CodingGame.Defense
             foreach (var e in Enemies) if (e.BlockedBy == bot.Id) e.BlockedBy = 0;
         }
         // A hit a reflector sent back knocks the robot that made it down for KnockdownSeconds (the editor's robotDamage
-        // switches it off): it attacks, breaks shields, bashes and holds the road no more until it is up, and its code waits
+        // switches it off): it attacks, bashes and holds the road no more until it is up, and its code waits
         // at its next action as in a cooldown (RequestAction, CoolingDown). A wave's end, a retry or a move stands it up.
         public const double KnockdownSeconds = 5;
         public bool KnockDown(int id, int source = 0)
@@ -562,9 +562,8 @@ namespace CodingGame.Defense
         public ActionResult RequestAction(int robotId, RobotAction action, int targetId = 0)
         {
             var bot = FindRobot(robotId);
-            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow) return ActionResult.Unavailable;
-            bool breaking = action == RobotAction.BreakShield; // its own cooldown, so it can go right before a shot
-            if (bot.Down(Time) || Time + .000001 < (breaking ? bot.NextShieldBreak : bot.NextAction)) return bot.LastResult = ActionResult.CoolingDown;
+            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow || action == RobotAction.BreakShield) return ActionResult.Unavailable;
+            if (bot.Down(Time) || Time + .000001 < bot.NextAction) return bot.LastResult = ActionResult.CoolingDown;
             var profile = bot.Spec;
             var targets = Enemies.Where(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range).ToList();
             var target = targetId == 0 ? Rules.Nearest(targets, bot.Position) : targets.FirstOrDefault(e => e.Id == targetId);
@@ -574,37 +573,26 @@ namespace CodingGame.Defense
                 case RobotAction.Block: Stun(bot, profile, targets, target); break;
                 case RobotAction.Boom: Launch(bot, profile, target); break;
                 case RobotAction.Slash: Slash(bot, target, targets); break;
-                case RobotAction.BreakShield: BreakShield(bot, target); break;
                 default: Shoot(bot, profile, target); break;
             }
-            if (breaking) bot.NextShieldBreak = Time + bot.Spec.shieldBreakInterval; else bot.NextAction = Time + bot.Interval;
+            bot.NextAction = Time + bot.Interval;
             bot.Executions++;
             bool whiff = action == RobotAction.Slash && !Enemies.Any(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range);
             if (!whiff) bot.ActionsThisWave++;
             return bot.LastResult = ActionResult.Executed;
         }
-        // break_shield(): the shield is gone at once, then a little damage to health (a laser like the shot's, no flight).
-        void BreakShield(RobotState bot, EnemyState target)
-        {
-            if (!target.Reflecting) target.Shield = 0;
-            Emit("shield-break", bot.Id, target.Id, target.Position);
-            Hit(target, bot.Spec.shieldBreakDamage * bot.DamageMultiplier, bot.Id);
-        }
-        // Healer and Shielder pulse on their own clock on every other active enemy within their radius; a shield does not
-        // stack, a new one tops it up to the amount.
+        // A healer pulses on its own clock on every other active enemy within its radius.
         void Pulse(EnemyState e)
         {
-            bool heal = e.Spec.type == EnemyType.Healer;
-            if (!heal && e.Spec.type != EnemyType.Shielder || Time + .000001 < e.NextAbility) return;
+            if (e.Spec.type != EnemyType.Healer || Time + .000001 < e.NextAbility) return;
             e.NextAbility = Time + e.Spec.abilityInterval; e.LastAbility = Time;
             float r2 = e.Spec.abilityRadius * e.Spec.abilityRadius;
             foreach (var other in Enemies)
             {
                 if (other == e || !other.Active || Vector2.DistanceSquared(other.Position, e.Position) > r2) continue;
-                if (heal) other.Health = Math.Min(other.Spec.health, other.Health + e.Spec.abilityAmount);
-                else other.Shield = Math.Max(other.Shield, e.Spec.abilityAmount);
+                other.Health = Math.Min(other.Spec.health, other.Health + e.Spec.abilityAmount);
             }
-            Emit(heal ? "heal" : "shield", e.Id, 0, e.Position, e.Spec.abilityAmount, e.Spec.abilityRadius);
+            Emit("heal", e.Id, 0, e.Position, e.Spec.abilityAmount, e.Spec.abilityRadius);
         }
         // How far an enemy still has to walk to the core: get_enemies() lists the nearest to the core (the front) first.
         public float RemainingPath(EnemyState e)
@@ -613,15 +601,10 @@ namespace CodingGame.Defense
             for (int i = e.NextPoint; i < path.Length; i++) { distance += Vector2.Distance(at, path[i]); at = path[i]; }
             return distance;
         }
-        // block(): every enemy in range stunned, the target hit. The tank's is a shield bash that also knocks their shields off
-        // (a shielder's pulse would otherwise keep the line it holds alive for ever, 2-4).
+        // block(): every enemy in range stunned, the target hit.
         void Stun(RobotState bot, RobotSpec profile, List<EnemyState> targets, EnemyState target)
         {
-            foreach (var e in targets)
-            {
-                var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration);
-                if (bot.Spec.role == RobotRole.Tank && e.Shield > 0 && !e.Reflecting) { e.Shield = 0; Emit("shield-break", bot.Id, e.Id, e.Position); }
-            }
+            foreach (var e in targets) { var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration); }
             Hit(target, bot.Damage, bot.Id, meleeSource: bot);
             Emit("stun", bot.Id, target.Id, bot.Position, 0, bot.Range);
         }
@@ -701,7 +684,6 @@ namespace CodingGame.Defense
                 return;
             }
             if (!Options.attackDamage) { Emit("damage-suppressed", source, e.Id, e.Position, damage); damage = 0; }
-            float absorbed = Math.Min(e.Shield, damage); e.Shield -= absorbed; damage -= absorbed; // a shield takes damage first
             float applied = Math.Min(e.Health, damage);
             e.Health = Math.Max(0, e.Health - damage);
             var attacker = FindRobot(source);

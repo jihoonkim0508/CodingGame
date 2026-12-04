@@ -71,9 +71,8 @@ static class TankCheck
         var heavy = new DefenseSimulation(Setup(1, EnemyType.Tank)); var wall = Place(heavy, new Vector2(0, 0));
         heavy.Start(); Advance(heavy, 6); before = wall.Guard; Advance(heavy, .4);
         Assert(heavy.Enemies.Single().BlockedBy == wall.Id && Math.Abs(before - wall.Guard - 1) < .05f, $"a tank-type enemy wears 2.5 a second ({(before - wall.Guard) / .4f:0.00})");
-        heavy.Enemies.Single().Shield = 12;
-        Assert(heavy.RequestAction(wall.Id, RobotAction.Block) == ActionResult.Executed && heavy.Enemies.Single().Stunned(heavy.Time) && heavy.Enemies.Single().Shield == 0,
-            "block() bashes the held enemy: stunned, its shield knocked off");
+        Assert(heavy.RequestAction(wall.Id, RobotAction.Block) == ActionResult.Executed && heavy.Enemies.Single().Stunned(heavy.Time),
+            "block() bashes the held enemy: stunned");
         before = wall.Guard; Advance(heavy, 1);
         Assert(Math.Abs(wall.Guard - before) < 1e-4f, "a stunned enemy neither wears the guard nor lets it recover");
 

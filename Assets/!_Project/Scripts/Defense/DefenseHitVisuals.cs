@@ -60,7 +60,7 @@ namespace CodingGame.Defense
         public IEnumerable<ParticleSystem> Warm(Transform parent, Vector3 at, int copies, bool monsters)
         {
             var kinds = new List<ParticleSystem> { prefab, slashPrefab, shotPrefab, shotFlarePrefab, shotImpactPrefab, deathPrefab };
-            if (monsters) foreach (var named in new[] { "HealPulse", "ShieldCast", "BlockedSpark" })
+            if (monsters) foreach (var named in new[] { "HealPulse", "BlockedSpark" })
                 { var cast = DefenseActorView.Effect(named); if (cast) kinds.Add(cast.GetComponent<ParticleSystem>()); }
             foreach (var kind in kinds)
                 for (int i = 0; kind && i < copies; i++)
@@ -103,8 +103,8 @@ namespace CodingGame.Defense
             if (Options.ranges && area && evt.Radius > 0 && evt.Kind != "slash")
             {
                 areaRing = area;
-                // Green for a Healer's heal, blue for a Shielder's shield, red for a tank's guard breaking, orange for the rest.
-                areaRing.Show(position, evt.Radius, evt.Kind == "heal" ? new Color(.4f, 1, .5f) : evt.Kind == "shield" ? new Color(.4f, .7f, 1) :
+                // Green for a Healer's heal, red for a tank's guard breaking, orange for the rest.
+                areaRing.Show(position, evt.Radius, evt.Kind == "heal" ? new Color(.4f, 1, .5f) :
                     evt.Kind == "guard-break" ? DefenseHealthBars.KnockedColor : new Color(1, .65f, .25f));
                 areaSeconds = evt.Kind == "guard-break" ? .6f : .25f;
                 if (evt.Kind == "guard-break" && source) source.Flash();
@@ -116,9 +116,9 @@ namespace CodingGame.Defense
             // where they meet a model, so inside its body they hardly showed.
             var front = rotation * Vector3.back * InFront;
             if (evt.Kind == "killed") { if (deathPrefab) Play(active, deathPrefab, offset + DefenseViews.World(evt.Position, .45f) + front, rotation, parent); return; }
-            // The 2-4 / 3-4 monsters' events (Resources/Effects/Monsters): a heal or shield cast round the caster, the spark of a
+            // The 2-4 / 3-4 monsters' events (Resources/Effects/Monsters): a heal cast round the caster, the spark of a
             // hit on a centipede segment or book that is not the open end.
-            var named = evt.Kind == "heal" ? "HealPulse" : evt.Kind == "shield" ? "ShieldCast" : evt.Kind == "blocked" ? "BlockedSpark" : null;
+            var named = evt.Kind == "heal" ? "HealPulse" : evt.Kind == "blocked" ? "BlockedSpark" : null;
             var monsterEffect = named == null ? null : DefenseActorView.Effect(named);
             if (monsterEffect) { Play(active, monsterEffect.GetComponent<ParticleSystem>(), offset + DefenseViews.World(evt.Position, named == "BlockedSpark" ? .35f : .05f), Quaternion.identity, parent); return; }
             if ((evt.Kind != "hit" && evt.Kind != "projectile-hit") || evt.Amount <= 0) return;

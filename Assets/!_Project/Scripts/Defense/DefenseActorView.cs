@@ -67,8 +67,7 @@ namespace CodingGame.Defense
         [SerializeField, Tooltip("레이저가 나가는 곳(사격형: 포신 끝). 비우면 머리 위치")] Transform muzzle;
         [SerializeField, Tooltip("떠서 나는 몸(이속형: 모델과 발 불꽃, Tools/Develop/Runner Thrusters). 비우면 뜨지 않음")] Transform hover;
         [SerializeField] ParticleSystem[] thrusters = Array.Empty<ParticleSystem>();
-        // The 2-4 / 3-4 monsters (SupportMonsterArt): the part that swells on each heal/shield cast (healer's cross, shielder's
-        // dome); a centipede's head/body/tail models or a pile's walking base and its layer colours, one shown per segment;
+        // The 2-4 / 3-4 monsters (SupportMonsterArt): the part that swells on each heal cast (healer's cross); a centipede's head/body/tail models or a pile's walking base and its layer colours, one shown per segment;
         // how high a pile's layers above the base sit; the Resources/Effects/Monsters effect played where a segment ends.
         [SerializeField] Transform pulsePart;
         [SerializeField] GameObject[] parts = Array.Empty<GameObject>();
@@ -324,7 +323,6 @@ namespace CodingGame.Defense
             position += Vector3.up * lift;
             if (enemy.Node != null) baseColor = DefenseTreeView.Tint(enemy, time);
             if (enemy.Spec.type == EnemyType.Healer) ShowBeacon((float)time, viewRotation);
-            ShowBubble(enemy.Shield > 0);
             bool open = enemy.Chain != null && enemy.Chain.Hittable == enemy;
             ShowsHealth = enemy.Chain == null || !enemy.Chain.Stack || open; // a pile shows one bar, its top layer's
             // The arrow and count over the open end: a pile's only, none over the queue train (the user asked it gone, 2026-12-03).
@@ -455,7 +453,7 @@ namespace CodingGame.Defense
                 fallen = 0; fallFrom = transform.rotation; fallAt = transform.position; fallScale = transform.localScale;
                 fallAxis = Vector3.ProjectOnPlane(viewRotation * Vector3.forward, Vector3.up).normalized;
                 healthBar?.Hide(); if (tauntMark) tauntMark.gameObject.SetActive(false); if (animator) animator.speed = 0;
-                if (bubble) bubble.SetActive(false); if (marker) marker.SetActive(false); if (mirror) mirror.SetActive(false);
+                if (marker) marker.SetActive(false); if (mirror) mirror.SetActive(false);
             }
             fallen += delta;
             float k = Mathf.Clamp01(fallen / FallSeconds), tip = 1 - (1 - k) * (1 - k) * (1 - k);
@@ -467,11 +465,11 @@ namespace CodingGame.Defense
         void EndFall() { if (fallen < 0) return; transform.localScale = fallScale; transform.rotation = fallFrom; fallen = -1; }
         // The segment's end: a pop where it was (its view goes with it).
         public void Die() { if (!string.IsNullOrEmpty(deathEffect)) Burst(deathEffect, body.bounds.center); }
-        GameObject bubble, marker;
+        GameObject marker;
         TMPro.TextMeshPro segmentCount;
         // The Reflector (3-3): while reflecting, the 육각 거북봇 (ReflectorTurtleModel) curls up under its spiked shield (its
         // controller's Reflecting: Curl, Curled, then Uncurl back to the walk; the Shield bone grows the shield with the curl);
-        // a look without that shield (the 4-10 boss) shows the mirror shimmer round its model (SupportMonsterArt's ReflectShimmer).
+        // a look without that shield (the 4-8 boss) shows the mirror shimmer round its model (SupportMonsterArt's ReflectShimmer).
         // The seconds to its next flip over its bar.
         GameObject mirror; TMPro.TextMeshPro phaseTimer;
         SkinnedMeshRenderer shield; // off in the prefab, so the next-wave card's photo leaves it out
@@ -504,24 +502,6 @@ namespace CodingGame.Defense
             label.fontSize = 5; label.alignment = TMPro.TextAlignmentOptions.Center; label.color = new Color(1, .93f, .45f);
             label.rectTransform.sizeDelta = new Vector2(4, 1.5f);
             return label;
-        }
-        void ShowBubble(bool shown)
-        {
-            if (!shown)
-            {
-                // Broken (break_shield, or used up by damage): it shatters.
-                if (bubble && bubble.activeSelf) { bubble.SetActive(false); Burst("ShieldShatter", bubble.transform.position); }
-                return;
-            }
-            if (!bubble)
-            {
-                bubble = Instantiate(Effect("ShieldBubble"), transform);
-                // Round the model as it stands (its renderer's bounds), a little larger than it.
-                var bounds = body.bounds;
-                bubble.transform.position = bounds.center;
-                bubble.transform.localScale = Vector3.one * (2.3f * Mathf.Max(bounds.extents.x, bounds.extents.y, bounds.extents.z) / Mathf.Max(.01f, transform.lossyScale.x));
-            }
-            bubble.SetActive(true);
         }
         // The one segment that takes damage: a yellow arrow bobbing over it, a glowing ring at its feet, the segment count over
         // the arrow, and the segment a little bigger.
@@ -771,12 +751,11 @@ namespace CodingGame.Defense
             tankState = 0; if (lens) lens.enabled = false;
             healthBar?.Hide(); guardBar?.Hide(); statusTag?.Show(null, default, default); // a new robot's bars start without a trail
             if (animator) { animator.Rebind(); animator.Update(0); }
-            // An enemy's view (the battle's pool): the next one is unborn, without the last one's shield, marker, mirror or tint.
+            // An enemy's view (the battle's pool): the next one is unborn, without the last one's marker, mirror or tint.
             bornAt = -1; landed = false; popScale = 1; shape = Vector3.one; sinceCast = float.PositiveInfinity; flash = 0; walkRate = 1;
             part = -1; ShowsHealth = true; car = -1; route = null; headSlide = 0; wasFront = false;
             shownTint = new Color(-1, -1, -1, -1);
             if (train) { train.ResetQueue(); train.transform.localScale = trainScale; for (int i = 0; i < faceRest.Length; i++) train.faces[i].transform.localPosition = faceRest[i]; }
-            if (bubble) bubble.SetActive(false);
             if (marker) { marker.SetActive(false); segmentCount.enabled = false; }
             if (mirror) mirror.SetActive(false);
         }

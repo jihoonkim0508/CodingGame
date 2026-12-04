@@ -14,7 +14,7 @@ namespace CodingGame.Defense.Editor
     // instance holds the palette): the calculation `( ) + ( )` in 값 from the comparison (its picker gets + - * / at run time),
     // and the enemy kind `Enemy. [Tank]` in 값 from the comparison's picker alone (Normal / Fast / Tank at run time).
     // Blocks already in the palette are left alone. is_dead() has no block of its own: it is typed after `enemy.`.
-    // Also the for-each `for [e] in [get_enemies()]:`, get_enemies() and break_shield( ) with their block-help entries, and for
+    // Also the for-each `for [e] in [get_enemies()]:` and get_enemies() with their block-help entries, and for
     // the tree legion `while [ ]:` (a copy of the if) and `[ ] or [ ]` (the comparison with an `or` label for its picker).
     public static class PaletteBlocks
     {
@@ -66,7 +66,7 @@ namespace CodingGame.Defense.Editor
                 label.GetComponent<TMP_Text>().text = "Enemy.";
                 view.transform.SetSiblingIndex(Find(BlockKind.NearestEnemy).transform.GetSiblingIndex() + 1);
             });
-            // get_enemies() from get_nearest_enemy(), break_shield( ) from shoot( ), and `for [e] in [ ]:` from the for with the
+            // get_enemies() from get_nearest_enemy(), and `for [e] in [ ]:` from the for with the
             // variable's name field of `name = ` (the list slot gets get_enemies() when the loop is placed: FillNewLoop).
             void Relabel(CommandBlockView view, string from, string to)
             {
@@ -74,7 +74,6 @@ namespace CodingGame.Defense.Editor
                     if (label.text == from) label.text = to;
             }
             Append(BlockKind.GetEnemies, BlockKind.NearestEnemy, 2, view => Relabel(view, "get_nearest_enemy()", "get_enemies()"));
-            Append(BlockKind.BreakShield, BlockKind.Shot, 1, view => Relabel(view, "shoot(", "break_shield("));
             Append(BlockKind.ForEach, BlockKind.For, 0, view =>
             {
                 var header = view.transform.Find("Header");
@@ -263,14 +262,7 @@ namespace CodingGame.Defense.Editor
                 "while True:\n    for e in get_enemies():\n        if e.reflecting:\n            continue\n        shoot(e)");
             Help(BlockKind.GetEnemies, BlockKind.NearestEnemy, "get_enemies() · 적 목록",
                 "길 위의 모든 적 목록입니다. 코어에 가까운 적이 앞에 옵니다. for e in 블록의 빈칸에 넣어 씁니다.", "for e in get_enemies():\n    shoot(e)");
-            Help(BlockKind.Shield, BlockKind.IsDead, "enemy.shield · 보호막",
-                "적의 보호막 양입니다(없으면 0). 보호막은 체력보다 먼저 피해를 받습니다. 보호막병이 주변 적에게 씌웁니다.\n변수 뒤에 점을 찍고 shield를 고르세요.",
-                "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)");
-            Help(BlockKind.BreakShield, BlockKind.Shot, "break_shield(enemy) · 보호막 깨기",
-                "넣은 적의 보호막을 바로 없애고 체력에도 약간의 피해를 줍니다. 원거리·근접·탱커 로봇 모두 같은 힘으로 써요.\n" +
-                "다른 공격과 따로 재사용 대기(3초)가 있어 바로 이어서 공격할 수 있어요.",
-                "enemy = get_nearest_enemy()\nif enemy.shield > 0:\n    break_shield(enemy)\nshoot(enemy)");
-            Help(BlockKind.Front, BlockKind.Shield, "enemy.front() · 큐의 맨 앞",
+            Help(BlockKind.Front, BlockKind.IsDead, "enemy.front() · 큐의 맨 앞",
                 "큐(Queue)는 먼저 들어온 것이 먼저 나갑니다(FIFO). 큐 지네는 맨 앞 마디만 피해를 받고, 그 마디가 쓰러지면 다음 마디가 맨 앞이 됩니다.\n" +
                 "e.front()는 e가 속한 지네의 맨 앞 마디를 돌려줍니다(지네가 아니면 e 자신). 변수 뒤에 점을 찍고 front()를 고르세요.",
                 "for e in get_enemies():\n    shoot(e.front())");

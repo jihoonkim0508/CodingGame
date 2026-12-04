@@ -339,14 +339,12 @@ namespace CodingGame.Defense
                             }
                             // 동기 실행: 실행된 명령은 공격 간격(재사용 대기)이 끝날 때까지 그 줄에서 기다린 뒤 다음으로 넘어갑니다
                             // (slash() 호출 → 공속만큼 기다림 → 반환). An executed action rests on its line until the robot can act
-                            // again (resting); break_shield() alone returns at once (its own 3 s cooldown would let the shield come
-                            // back before the shot it is made for, 4-7). A target out of range is a miss (NoTarget): the next
-                            // statement runs at once. Still cooling down (knocked down, or break_shield's cooldown): the robot waits at
-                            // the line and acts when it can; a target that starts reflecting meanwhile is given up like a miss, so code
+                            // again (resting). A target out of range is a miss (NoTarget): the next statement runs at once. Still
+                            // cooling down (knocked down): the robot waits at the line and acts when it can; a target that starts reflecting meanwhile is given up like a miss, so code
                             // that checked e.reflecting before the attack is not caught by the wait (a shot at it would come back).
                             bool reflecting = target != 0 && Active(sim, target).Reflecting;
                             var result = sim.RequestAction(robot.Id, action, target);
-                            if (result == ActionResult.Executed && action != RobotAction.BreakShield) { waitingAt = -1; resting = true; }
+                            if (result == ActionResult.Executed) { waitingAt = -1; resting = true; }
                             else if (result != ActionResult.CoolingDown || waitingAt == pc && reflecting && !waitedReflecting) { pc++; waitingAt = -1; }
                             else { waitingAt = pc; waitedReflecting = reflecting; }
                             return;
@@ -364,7 +362,6 @@ namespace CodingGame.Defense
                 case BlockKind.Block: return RobotAction.Block;
                 case BlockKind.Boom: return RobotAction.Boom;
                 case BlockKind.Attack: case BlockKind.Shot: return RobotAction.Attack;
-                case BlockKind.BreakShield: return RobotAction.BreakShield;
                 default: throw new FormatException("지원하지 않는 전투 명령입니다: " + kind);
             }
         }
@@ -396,7 +393,7 @@ namespace CodingGame.Defense
             foreach (var (_, id) in order) into.Add(Val.EnemyOf(id));
         }
         static int EnemyId(Val value) => value.Kind == ValueKind.Enemy ? value.Enemy : throw new FormatException("Enemy 객체가 필요합니다.");
-        static string Shown(Val v) => v.Kind == ValueKind.Kind ? "Enemy." + (v.Number >= 0 && v.Number < PythonTreeCompiler.EnemyTypes.Length ? PythonTreeCompiler.EnemyTypes[(int)v.Number] : "?") :
+        static string Shown(Val v) => v.Kind == ValueKind.Kind ? "Enemy." + (Enum.IsDefined(typeof(EnemyType), (int)v.Number) ? ((EnemyType)(int)v.Number).ToString() : "?") :
             v.Kind == ValueKind.Role ? "Robot." + RoleShown(v.Number) :
             v.Kind == ValueKind.Number ? v.Number.ToString(CultureInfo.InvariantCulture) : v.Kind.ToString();
         // A Role value holds the RobotRole's own int (1..3), not an index into PythonTreeCompiler.RobotRoles: the names map by name.
@@ -524,8 +521,6 @@ namespace CodingGame.Defense
                     break;
                 case BlockKind.Hp:
                     return Val.Of(Active(sim, EnemyId(Arg(0)))?.Health ?? 0); // a defeated enemy reads as 0 hp
-                case BlockKind.Shield:
-                    return Val.Of(Active(sim, EnemyId(Arg(0)))?.Shield ?? 0);
                 // A centipede's ends and length; any other enemy is a centipede of one (itself). A defeated one is no enemy.
                 case BlockKind.Front: case BlockKind.Top:
                     var segment = Active(sim, EnemyId(Arg(0)));
@@ -542,7 +537,8 @@ namespace CodingGame.Defense
                 case BlockKind.EnemyTypeOf:
                     return Val.KindOf((int?)Active(sim, EnemyId(Arg(0)))?.Spec.type ?? -1);
                 case BlockKind.EnemyTypeName:
-                    int named = Array.IndexOf(PythonTreeCompiler.EnemyTypes, block.Value);
+                    // By name, not by place in EnemyTypes: that list leaves out the retired Shielder (4).
+                    int named = PythonTreeCompiler.EnemyTypes.Contains(block.Value) ? (int)Enum.Parse(typeof(EnemyType), block.Value) : -1;
                     if (named < 0) throw new FormatException("알 수 없는 적 종류입니다: Enemy." + block.Value);
                     return Val.KindOf(named);
                 case BlockKind.Comparison:
