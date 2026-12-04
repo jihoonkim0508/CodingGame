@@ -791,8 +791,7 @@ namespace CodingGame.Defense.Editor
             Log("PASS 1-4: free play starts without new code, the middle and the new warrior loop slash()");
         }
 
-        // Every robot without code gets its own action in a loop, on a found enemy where the action needs one (block, attack,
-        // boom); the stock is not counted (test only, as the screen tour does).
+        // Every robot without code gets its own action in a loop, on a found enemy where the action needs one (shoot); the stock is not counted (test only, as the screen tour does).
         public static void Loops(DefenseSimulation sim)
         {
             var setup = sim.Setup; var options = setup.TestOptions;

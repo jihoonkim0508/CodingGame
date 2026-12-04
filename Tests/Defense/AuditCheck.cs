@@ -78,10 +78,10 @@ static class AuditCheck
         setup.Progression.initial = setup.Progression.initial.Append(new BlockStock { kind = BlockKind.While }).ToArray(); // the fixture has no while block
         var sim = new DefenseSimulation(setup);
         var bot = Place(sim, RobotRole.Melee, -9, 2);
-        sim.ApplyProgram(bot.Id, "forever", new[] { With(B(BlockKind.While), B(BlockKind.Wait, "0", B(BlockKind.Number, "0.1"))) });
+        sim.ApplyProgram(bot.Id, "forever", new[] { With(B(BlockKind.While), B(BlockKind.DeclareVariable, "x", B(BlockKind.Number, "1"))) });
         sim.Start(); Tick(sim, 60);
         Assert(bot.Program.Fault == null && bot.Program.Running, "setup: the loop keeps running");
-        Assert(bot.LoopTurnsThisWave >= 5, $"LoopTurnsThisWave {bot.LoopTurnsThisWave} after about 9 turns of while");
+        Assert(bot.LoopTurnsThisWave >= 5, $"LoopTurnsThisWave {bot.LoopTurnsThisWave} after a second of while");
     }
 
     public static void Run()

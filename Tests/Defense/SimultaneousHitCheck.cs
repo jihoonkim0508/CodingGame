@@ -19,7 +19,7 @@ static class SimultaneousHitCheck
     {
         var bot = sim.Place(new RobotSpec { role = role, range = 3, damage = 7, interval = 1.6f }, (int)role, new Vector2(x, 2), out var error);
         Assert(bot != null, "placed: " + error);
-        sim.ApplyProgram(bot.Id, "idle_" + bot.Id, new[] { new CodeBlock(BlockKind.Wait, "0", new CodeBlock(BlockKind.Number, "100")) });
+        sim.ApplyProgram(bot.Id, "idle_" + bot.Id, new[] { new CodeBlock(BlockKind.DeclareVariable, "x", new CodeBlock(BlockKind.Number, "100")) });
         return bot;
     }
     static EnemyState Spawned(DefenseSimulation sim)

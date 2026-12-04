@@ -106,38 +106,38 @@ namespace CodingGame.Defense.Editor
             // A robot's own def is global (2026-12-05): B calls A's mine with no error; B's own def of that name is refused; A
             // renaming mine takes B's call along.
             yield return Open(a);
-            yield return Type("def " + A + "():\n    mine()\n\ndef mine():\n    wait(1)\n");
+            yield return Type("def " + A + "():\n    mine()\n\ndef mine():\n    x = 1\n");
             Require(panel.IsApplied && sim.FindRobot(a).Program.Functions.ContainsKey("mine"), "A has its own mine");
             yield return Open(b);
             yield return Type("def " + B + "():\n    mine()\n");
             Require(panel.IsApplied && panel.SyntaxError == null && panel.Squiggles.Count == 0 && !Status.Contains("다른 로봇의 함수") && Code(b) == "def " + B + "():\n    mine()\n",
                 "B's call to A's def is applied: " + Status);
             yield return Shot("2026-12-05_로봇 def 전역 - 다른 로봇 함수 부르기");
-            yield return Type("def " + B + "():\n    mine()\n\ndef mine():\n    wait(2)\n");
+            yield return Type("def " + B + "():\n    mine()\n\ndef mine():\n    x = 2\n");
             Require(panel.SyntaxError != null && panel.SyntaxError.Line == 4 && panel.SyntaxError.Message.Contains("이미 있어요") && Code(b) == "def " + B + "():\n    mine()\n",
                 "B's own def named like A's is refused: " + panel.SyntaxError?.Text);
             yield return Open(a);
-            yield return Type("def " + A + "():\n    mine2()\n\ndef mine2():\n    wait(1)\n");
+            yield return Type("def " + A + "():\n    mine2()\n\ndef mine2():\n    x = 1\n");
             Require(panel.IsApplied && Code(b) == "def " + B + "():\n    mine2()\n", "A's def renamed: B's call follows:\n" + Code(b));
             yield return Open(b);
             yield return Type(Calls(B));
             Require(panel.IsApplied && Code(b) == Calls(B), "B back to its call");
 
             // Taken names are not saved: a def named like the library's, A's own function's name, a command's.
-            yield return Type("def " + B + "():\n    helper()\n\ndef helper():\n    wait(1)\n");
+            yield return Type("def " + B + "():\n    helper()\n\ndef helper():\n    x = 1\n");
             Require(panel.SyntaxError != null && panel.SyntaxError.Line == 4 && panel.SyntaxError.Message.Contains("라이브러리에 있는 함수 이름") && Code(b) == Calls(B),
                 "a def named like the library's is refused: " + panel.SyntaxError?.Text);
             yield return Shot("2026-12-04_라이브러리 - 이름 겹침 오류");
             yield return Type("def " + A + "():\n    while True:\n        helper()\n");
             Require(panel.SyntaxError != null && panel.SyntaxError.Line == 1 && panel.SyntaxError.Message.Contains("이미 있어요") && sim.FindRobot(b).Program.Name == B, "A's own name is refused for B: " + panel.SyntaxError?.Text);
-            yield return Type(Calls(B) + "\ndef shoot():\n    wait(1)\n");
+            yield return Type(Calls(B) + "\ndef shoot():\n    x = 1\n");
             Require(!panel.IsApplied && Status.Contains("'shoot'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요") && Code(b) == Calls(B), "a def named shoot is refused: " + Status);
             yield return Type(Calls(B));
             Require(panel.SyntaxError == null && panel.IsApplied, "B back to its call");
 
             // The library may not take a robot's function name.
             yield return OpenLibrary();
-            yield return Type(Helper + "\ndef mine2():\n    wait(1)\n"); // A's def, renamed above
+            yield return Type(Helper + "\ndef mine2():\n    x = 1\n"); // A's def, renamed above
             Require(panel.SyntaxError != null && panel.SyntaxError.Message.Contains("로봇 코드에 있는 함수 이름") && !sim.Board.Functions.ContainsKey("mine2"), "the library's mine2 is refused: " + panel.SyntaxError?.Text);
             yield return Type(Helper);
             Require(panel.SyntaxError == null && panel.IsApplied, "the library back to helper");

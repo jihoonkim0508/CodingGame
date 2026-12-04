@@ -30,11 +30,6 @@ enemy = Enemy()
 kinds = iter([])
 
 
-def wait(seconds):
-    events.append(("wait", seconds))
-    position[0] += 1
-
-
 scope = {
     "get_nearest_enemy": lambda: next(kinds, enemy),
     "Enemy": Enemy,
@@ -43,7 +38,6 @@ scope = {
     "get_my_pos": lambda: (position[0], 0),
     "my_attack_range": lambda: 5.0,
     "shoot": lambda target: events.append(("shoot", target)),
-    "wait": wait,
 }
 for name, source in programs.items():
     if name.startswith("tree_"):
@@ -51,15 +45,15 @@ for name, source in programs.items():
         exec(compile(source, "<nested blocks>", "exec"), scope)
 
 expected = {
-    "tree_loop": [("wait", 2), ("wait", 3)],
+    "tree_loop": [("shoot", enemy)] * 2,
     "tree_enemy": [("shoot", enemy)],
     "tree_range": [("shoot", enemy)],
-    "tree_while": [("wait", 0.25)],
-    "tree_nested_break": [("wait", 0.25)] * 2,
+    "tree_while": [("shoot", enemy)],
+    "tree_nested_break": [("shoot", enemy)] * 2,
     "tree_paths": [("shoot", enemy)],
     "tree_empty": [],
     "tree_empty_body": [],
-    "tree_chain": [("wait", 7)],
+    "tree_chain": [("shoot", enemy)],
     "tree_unicode": [("shoot", enemy)],
     "tree_hp": [("shoot", enemy)],
 }

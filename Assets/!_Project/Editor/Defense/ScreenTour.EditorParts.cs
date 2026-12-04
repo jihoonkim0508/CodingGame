@@ -49,7 +49,7 @@ namespace CodingGame.Defense.Editor
                 Debug.Log($"[ScreenTour] parts: editor open {editor.IsOpen}, canvas {canvas.name} {canvas.renderMode}");
 
                 string shown = "enemy = get_nearest_enemy()\nwhile True:\n    if enemy.is_dead():\n        enemy = get_nearest_enemy()\n" +
-                    "    if enemy.distance(get_my_pos()) <= my_attack_range():\n        shoot(enemy)\n    wait(0.5)\n";
+                    "    if enemy.distance(get_my_pos()) <= my_attack_range():\n        shoot(enemy)\n";
                 panel.LoadProgram("robot_" + shooter, PythonTreeParser.Parse(shown).ToArray());
                 yield return Seconds(1.5);
                 var tabs = panel.GetComponentsInChildren<Button>(true).Where(b => b.name.StartsWith("Tab")).ToList();
@@ -67,7 +67,7 @@ namespace CodingGame.Defense.Editor
 
                 // A red line (an empty slot) and a yellow one (the loop on an enemy found before it), each hovered.
                 panel.LoadProgram("robot_" + shooter, new[] { new CodeBlock(BlockKind.DeclareVariable, "enemy", new CodeBlock(BlockKind.NearestEnemy)),
-                    Lines(new CodeBlock(BlockKind.While), new CodeBlock(BlockKind.Boom, "0", new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
+                    Lines(new CodeBlock(BlockKind.While), new CodeBlock(BlockKind.DeclareVariable, "x", new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
                 yield return Seconds(1);
                 foreach (var (kind, name) in new[] { (BlockKind.Shot, "tip_error"), (BlockKind.While, "tip_warning") })
                 {
@@ -91,15 +91,15 @@ namespace CodingGame.Defense.Editor
                 panel.MoveCompletion(1);
                 yield return Seconds(.3);
                 yield return Pair("python_completion_second");
-                panel.TypePython(shown + "    wait(");
+                panel.TypePython(shown + "    shoot(");
                 yield return Seconds(3.2);
                 Debug.Log($"[ScreenTour] parts: hint {panel.HintText}");
                 yield return Pair("python_hint");
                 panel.CloseCompletion();
 
                 // Gutter marks: code that runs with 에러 (yellow), then an 오류 (red); the new problem's bubble fades first.
-                foreach (var (code, name) in new[] { ("enemy = get_nearest_enemy()\nwhile True:\n    boom(enemy)\n    shoot(enemy)\n", "python_gutter_running"),
-                    ("enemy = get_nearest_enemy()\nwhile True:\n    boom(enemy)\n    shoot(___)\n", "python_gutter_error") })
+                foreach (var (code, name) in new[] { ("enemy = get_nearest_enemy()\nwhile True:\n    x = enemy\n    shoot(enemy)\n", "python_gutter_running"),
+                    ("enemy = get_nearest_enemy()\nwhile True:\n    x = enemy\n    shoot(___)\n", "python_gutter_error") })
                 {
                     panel.TypePython(code); panel.ReadPython();
                     yield return Seconds(3.2);

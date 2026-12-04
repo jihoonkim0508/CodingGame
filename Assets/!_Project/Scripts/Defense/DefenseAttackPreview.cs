@@ -395,8 +395,6 @@ namespace CodingGame.Defense
             else if (bot == null) kind = 1;
             else if (program == null || program.IsEmpty) kind = 2;
             else if (program.Fault != null) { kind = 3; fault = program.Fault; }
-            // Explain a wasted command before "completed", or a one-run function hides why nothing happened.
-            else if (program.WaitRemaining(simulation.Time) > 0) { kind = 4; n = Tenths(program.WaitRemaining(simulation.Time)); }
             // The function has ended and, as in a wave, is not called again (the line stays empty then, below).
             else if (!program.Running) { kind = bot.LastResult == ActionResult.NoTarget ? 5 : 6; n = bot.Executions; }
             else if (bot.LastResult == ActionResult.CoolingDown) { kind = 7; n = Tenths(bot.NextAction - simulation.Time); }
@@ -410,7 +408,6 @@ namespace CodingGame.Defense
                 case 1: status.text = "시연 종료"; break;
                 case 2: status.text = "코드 없음 · 대기"; break;
                 case 3: status.text = fault; break;
-                case 4: status.text = $"wait() · {program.WaitRemaining(simulation.Time):0.0}초 기다리는 중"; break;
                 // An ended function says nothing (2026-12-05, '함수끝 문구안떠도돼'): the line is empty, no card is left.
                 case 5: case 6: status.text = ""; break;
                 case 7: status.text = $"재사용 대기 · {Math.Max(0, bot.NextAction - simulation.Time):0.0}초"; break;

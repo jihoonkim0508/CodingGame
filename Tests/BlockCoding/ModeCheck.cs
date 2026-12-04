@@ -19,7 +19,7 @@ static class ModeCheck
     {
         char Close(string at, char c) => CodeTyping.AutoClose(at.Replace("|", ""), at.IndexOf('|'), c);
         Assert(Close("shoot|", '(') == ')' && Close("x = |", '[') == ']' && Close("d = |", '{') == '}', "brackets bring their closer");
-        Assert(Close("wait(|)", '(') == ')' && Close("f(|, 1)", '[') == ']' && Close("a|\nb", '(') == ')', "a bracket closes before a closer, a comma, the line's end");
+        Assert(Close("shoot(|)", '(') == ')' && Close("f(|, 1)", '[') == ']' && Close("a|\nb", '(') == ')', "a bracket closes before a closer, a comma, the line's end");
         Assert(Close("f|x", '(') == '\0' && Close("|enemy", '[') == '\0', "no closer before a word");
         Assert(Close("x = |", '"') == '"' && Close("x = |", '\'') == '\'' && Close("f(|)", '"') == '"', "quotes bring their closer");
         Assert(Close("it|", '\'') == '\0' && Close("x = \"abc|", '"') == '\0' && Close("x = 'a|", '"') == '\0', "no quote pair after a word or inside a string");
@@ -31,8 +31,8 @@ static class ModeCheck
         bool Pair(string at) => CodeTyping.InEmptyPair(at.Replace("|", ""), at.IndexOf('|'));
         Assert(Pair("f(|)") && Pair("[|]") && Pair("x = '|'") && !Pair("f(|]") && !Pair("f(a|)") && !Pair("|()") && !Pair("(|"), "an empty pair round the caret");
         bool Tab(string at) => CodeTyping.TabsOut(at.Replace("|", ""), at.IndexOf('|'));
-        Assert(Tab("shoot(enemy|)") && Tab("x = [1|]") && Tab("s = \"a|\"") && Tab("a\nwait(1|)"), "Tab before a closer steps out");
-        Assert(!Tab("    |)") && !Tab("|)") && !Tab("wait(|1)") && !Tab("wait(1)|") && !Tab("a)\n|"), "Tab indents at the line's start, before other characters, at the end");
+        Assert(Tab("shoot(enemy|)") && Tab("x = [1|]") && Tab("s = \"a|\"") && Tab("a\nf(1|)"), "Tab before a closer steps out");
+        Assert(!Tab("    |)") && !Tab("|)") && !Tab("f(|1)") && !Tab("f(1)|") && !Tab("a)\n|"), "Tab indents at the line's start, before other characters, at the end");
         // The indent as one unit: stops every 4 columns and at the end of the blanks.
         int Snap(string at, int dir) => CodeTyping.Snap(at.Replace("|", ""), at.IndexOf('|'), dir);
         Assert(Snap("a\n  |  x", 1) == 6 && Snap("a\n  |  x", -1) == 2 && Snap("a\n  |  x", 0) == 2, "stops 0 and 4 in 4 blanks (a tie goes to the stop before)");
@@ -65,7 +65,7 @@ static class ModeCheck
             !CodeTyping.HeaderAccepts(robot, false, 9, '(') && !CodeTyping.HeaderAccepts(robot, false, 2, 'x') &&
             !CodeTyping.HeaderAccepts(robot, false, 11, 'x') && CodeTyping.HeaderAccepts(robot, false, 13, '(') && CodeTyping.HeaderAccepts(robot, true, 5, 'x'), "keys only change the name or the body; the library (nameLocked) has no header");
         Assert(CodeTyping.HeaderKept(robot, "def r():\n    slash()\n", false) && CodeTyping.HeaderKept(robot, "def ():\n    slash()\n", false) &&
-            CodeTyping.HeaderKept(robot, robot + "    wait(1)\n", false), "the name typed or deleted, the body edited");
+            CodeTyping.HeaderKept(robot, robot + "    x = 1\n", false), "the name typed or deleted, the body edited");
         Assert(!CodeTyping.HeaderKept(robot, "defrobot():\n    slash()\n", false) && !CodeTyping.HeaderKept(robot, "def robot()\n    slash()\n", false) &&
             !CodeTyping.HeaderKept(robot, "def robot():    slash()\n", false) && !CodeTyping.HeaderKept(robot, "def other():\n    shoot()\n", false) &&
             CodeTyping.HeaderKept(robot, "def robot2():\n    slash()\n", true), "def, (): and the line break stay; a whole code pasted over does not replace them (the library has no header)");
@@ -113,9 +113,8 @@ static class ModeCheck
         CodeBlock If(CodeBlock condition) => Body(B(BlockKind.If, condition), B(BlockKind.Slash));
         switch (kind)
         {
-            case BlockKind.Attack: case BlockKind.Shot: case BlockKind.Block: case BlockKind.Boom:
+            case BlockKind.Attack: case BlockKind.Shot:
                 return L(e, B(kind, V("e")));
-            case BlockKind.Wait: return L(B(BlockKind.Wait, N("0.5")));
             case BlockKind.While: return L(Body(B(BlockKind.While), B(BlockKind.Break)));
             case BlockKind.Break: case BlockKind.Continue: return L(Body(B(BlockKind.While), B(kind)));
             case BlockKind.WhileCondition: return L(Set("n", N("0")), Body(B(BlockKind.WhileCondition, Op(BlockKind.Comparison, "<", V("n"), N("3"))), Set("n", Op(BlockKind.Arithmetic, "+", V("n"), N("1")))));
@@ -123,7 +122,7 @@ static class ModeCheck
             case BlockKind.If: case BlockKind.True: return L(If(B(BlockKind.True)));
             case BlockKind.Elif: case BlockKind.False: return L(If(B(BlockKind.True)), Body(B(BlockKind.Elif, B(BlockKind.False)), B(BlockKind.Slash)));
             case BlockKind.Else: return L(If(B(BlockKind.True)), Body(B(BlockKind.Else), B(BlockKind.Slash)));
-            case BlockKind.Slash: return L(B(BlockKind.Slash));
+            case BlockKind.Slash: case BlockKind.Block: return L(B(kind));
             case BlockKind.NearestEnemy: case BlockKind.DeclareVariable: return L(e);
             case BlockKind.Variable: return L(e, Set("f", V("e")));
             case BlockKind.Number: return L(Set("n", N("-2.5")));
@@ -163,11 +162,11 @@ static class ModeCheck
             Body(B(BlockKind.While),
                 Body(B(BlockKind.If, B(BlockKind.IsDead, V("enemy"))), Set("enemy", B(BlockKind.NearestEnemy)), B(BlockKind.Continue)),
                 Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "<=", B(BlockKind.Distance, V("enemy"), B(BlockKind.MyPos)), V("r"))), B(BlockKind.Shot, V("enemy")), B(BlockKind.Slash)),
-                Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "==", B(BlockKind.EnemyTypeOf, V("enemy")), new CodeBlock(BlockKind.EnemyTypeName, "Tank"))), B(BlockKind.Block, V("enemy")), B(BlockKind.Boom, V("enemy"))),
+                Body(B(BlockKind.Elif, Op(BlockKind.Comparison, "==", B(BlockKind.EnemyTypeOf, V("enemy")), new CodeBlock(BlockKind.EnemyTypeName, "Tank"))), B(BlockKind.Block)),
                 Body(B(BlockKind.Else), B(BlockKind.Shot, V("enemy"))),
                 Body(B(BlockKind.For, N("3")), Body(B(BlockKind.If, Op(BlockKind.Comparison, ">", B(BlockKind.Hp, V("enemy")), N("10"))), B(BlockKind.Break)),
-                    B(BlockKind.Wait, N("0.5"))),
-                Body(B(BlockKind.If, B(BlockKind.True))), Body(B(BlockKind.If, B(BlockKind.False)), B(BlockKind.Wait, V("f")))),
+                    Set("w", N("0.5"))),
+                Body(B(BlockKind.If, B(BlockKind.True))), Body(B(BlockKind.If, B(BlockKind.False)), Set("w", V("f")))),
         };
         Assert(Why(all) == null, "fixture compiles: " + Why(all));
         var lines = new Dictionary<CodeBlock, int>();
@@ -229,7 +228,7 @@ static class ModeCheck
         var broken = new List<CodeBlock>[]
         {
             new List<CodeBlock> { Body(B(BlockKind.While), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) },
-            new List<CodeBlock> { Body(B(BlockKind.While), B(BlockKind.Wait, B(BlockKind.NearestEnemy))) },
+            new List<CodeBlock> { Body(B(BlockKind.While), Body(B(BlockKind.For, B(BlockKind.NearestEnemy)), B(BlockKind.Slash))) },
             new List<CodeBlock> { Body(B(BlockKind.Elif, B(BlockKind.True)), B(BlockKind.Slash)) },
             new List<CodeBlock> { Set("", N("3")), Body(B(BlockKind.If, Op(BlockKind.Comparison, "<", null, N("2")))) },
         };
@@ -292,6 +291,9 @@ static class ModeCheck
         // 에러: the stale enemy loop, warned on its line.
         var stale = PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)");
         Assert(CodeLint.Check(stale).Single().statement == stale[1], "stale enemy warned on the loop");
+        var offRole = PythonTreeParser.Parse("while True:\n    slash()\n    shoot(get_nearest_enemy())");
+        var marked = CodeLint.Check(offRole, k => k == BlockKind.Slash ? "off" : null);
+        Assert(marked.Count == 1 && marked[0].statement == offRole[0].Body[0] && marked[0].message == "off", "another robot's attack warned on its own line");
 
         // Completion and hint.
         var items = CodeCompletion.Candidates("while True:\n    enemy = get_n", 29, null, out int start);
@@ -307,8 +309,8 @@ static class ModeCheck
         Typing();
         items = CodeCompletion.Candidates("sh", 2, k => k != BlockKind.Shot, out _);
         Assert(items.Count == 0, "a locked block is not offered");
-        Assert(CodeCompletion.Hint("wait(", 5) == "wait(초)  〔초〕 초 기다리기", "wait( hint: " + CodeCompletion.Hint("wait(", 5));
-        Assert(CodeCompletion.Hint("wait(1)", 7) == null, "no hint after the call");
+        Assert(CodeCompletion.Hint("shoot(", 6) == "shoot(적)  〔적〕 에게 쏘기", "shoot( hint: " + CodeCompletion.Hint("shoot(", 6));
+        Assert(CodeCompletion.Hint("shoot(e)", 8) == null, "no hint after the call");
         // Dark+ colours, and nothing but colour tags (the caret is placed by the plain text).
         string painted = PythonTreeParser.Colorize("if enemy.hp <= 10:  # 약함\n    shoot(enemy)\nx = Enemy.Tank");
         Assert(painted.Contains("<color=#C586C0>if</color>") && painted.Contains("<color=#9CDCFE>enemy</color>") && painted.Contains("<color=#DCDCAA>shoot</color>") &&

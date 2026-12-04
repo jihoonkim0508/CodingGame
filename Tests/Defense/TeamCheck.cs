@@ -62,7 +62,7 @@ static class TeamCheck
         foreach (var code in new[] { "q = []", "x = get_enemies()\nn = len(x)", "x = get_enemies()\nx.append(1)", "x = get_enemies()\ny = x.pop(0)" })
             Assert(Fault(() => PythonTreeParser.Parse(code)) == PythonTreeCompiler.Unavailable(BlockKind.Len), "a list block is not available: " + code);
         var check = Make(Group(EnemyType.Normal, 3, interval: .001f)); var reader = Robot(check, RobotRole.Ranged, new Vector2(0, 3),
-            "x = get_enemies()\nfirst = x[0]\nif first in x:\n    shoot(first)\nfor e in x:\n    if e not in get_enemies():\n        wait(100)\n");
+            "x = get_enemies()\nfirst = x[0]\nif first in x:\n    shoot(first)\nfor e in x:\n    if e not in get_enemies():\n        x = 100\n");
         check.Start(); Seconds(check, 1.5);
         Assert(reader.Program.Fault == null && reader.Executions == 1, "x[0] is in get_enemies(), every e of it too: " + reader.Program.Fault);
     }
@@ -117,7 +117,7 @@ static class TeamCheck
         {
             var sim = Make(Group(EnemyType.Normal, 1));
             Robot(sim, RobotRole.Ranged, new Vector2(15, 8)); if (melee) Robot(sim, RobotRole.Melee, new Vector2(-1, 3));
-            var tank = Robot(sim, RobotRole.Tank, new Vector2(-15, 0), "for r in get_robots():\n    if r.role == Robot.Melee:\n        e = get_nearest_enemy()\n        block(e)\n");
+            var tank = Robot(sim, RobotRole.Tank, new Vector2(-15, 0), "for r in get_robots():\n    if r.role == Robot.Melee:\n        e = get_nearest_enemy()\n        block()\n");
             sim.Start(); Seconds(sim, .5);
             return tank.Executions > 0; // the tank's block() holds, it hurts nothing
         }

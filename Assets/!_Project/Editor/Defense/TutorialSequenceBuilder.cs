@@ -669,7 +669,7 @@ namespace CodingGame.Defense.Editor
             Topic(2, 6, "자유: 탱커 로봇 길막기", "탱커 로봇을 길 위에 세워 적을 몸으로 막고, 다른 로봇으로 처치하기");
             Topic(2, 7, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
             Topic(3, 1, "break: 사거리를 벗어나면 놓아주기", "빠른 적 등장 · 사거리 밖으로 나간 적은 break로 놓아주기 · 새 원거리 로봇엔 코드 복사");
-            Topic(3, 2, "continue와 enemy.type", "단단한 적 등장 · 원거리 로봇은 continue로 단단한 적만, 작은 적은 근접 로봇이 · 근접·탱커 로봇은 block(enemy)로 기절시키기");
+            Topic(3, 2, "continue와 enemy.type", "단단한 적 등장 · 원거리 로봇은 continue로 단단한 적만, 작은 적은 근접 로봇이 · 근접·탱커 로봇은 block()으로 기절시키기");
             Topic(3, 3, "for: 여러 적 중에서 찾기", "반사병 등장 · for enemy in get_enemies():로 앞에서부터 찾기 · 반사 중(enemy.reflecting)이거나 사거리 밖이면 continue, 쏘면 break");
             Topic(3, 4, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
             // Stage 4 (자료구조): queue, stack, the team board's shared queue, a tree.

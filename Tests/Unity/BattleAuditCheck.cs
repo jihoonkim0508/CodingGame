@@ -248,7 +248,7 @@ public static class BattleAuditCheck
     // swapped in place and the old code's state stayed.) The tank holds the road by its role (DefenseSimulation.TryBlock).
     static Task NewCodeStartsDemoClean(DefenseBattle battle)
     {
-        var preview = OpenPreview(battle, RobotRole.Tank, new CodeBlock(BlockKind.Block, "0", new CodeBlock(BlockKind.NearestEnemy)));
+        var preview = OpenPreview(battle, RobotRole.Tank, new CodeBlock(BlockKind.Block));
         var demo = preview.PreviewSimulation; var tank = demo.Robots[0];
         Play(preview, demo, 6, () => tank.Executions > 0 && demo.Enemies.Any(e => e.BlockedBy == tank.Id));
         Require(preview.PreviewSimulation == demo && tank.Executions > 0 && demo.Enemies.Any(e => e.BlockedBy == tank.Id),

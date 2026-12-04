@@ -1812,8 +1812,7 @@ MonoBehaviour:
       \uC870\uAC74\uC774 \uAC70\uC9D3\uC77C \uB54C \uC548\uCABD \uBA85\uB839\uC744
       \uC2E4\uD589\uD569\uB2C8\uB2E4.\n\uC785\uB825: \uC5C6\uC74C \xB7 \uC548\uCABD:
       \uC2E4\uD589\uD560 \uBA85\uB839"
-    example: "enemy = get_nearest_enemy()\nif enemy.reflecting:\n    wait(0.5)\nelse:\n   
-      shoot(enemy)"
+    example: "enemy = get_nearest_enemy()\nif enemy.reflecting:\n    pass\nelse:\n    shoot(enemy)"
   - kind: 17
     button: {fileID: 5516902909718955506}
     label: {fileID: 1416816326348904056}
@@ -1885,15 +1884,9 @@ MonoBehaviour:
   - kind: 20
     button: {fileID: 7339538819346143862}
     label: {fileID: 6213801905920367357}
-    title: "block(enemy) \xB7 \uB9C9\uAE30"
-    description: "\uC0AC\uAC70\uB9AC \uC548\uC758 \uC801\uC744 \uBAA8\uB450 \uC7A0\uAE50
-      \uAE30\uC808\uC2DC\uD0A4\uACE0, \uB123\uC740 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C
-      \uC90D\uB2C8\uB2E4. \uADFC\uC811\xB7\uC6D0\uAC70\uB9AC\xB7\uD0F1\uCEE4 \uB85C\uBD07\uC774
-      \uAC19\uC740 \uD798\uC73C\uB85C \uC368\uC694.\n\uD0F1\uCEE4 \uB85C\uBD07\uC774
-      \uC4F0\uBA74 \uBC29\uD328 \uCE58\uAE30\uAC00 \uB418\uC5B4 \uC801\uC758 \uBCF4\uD638\uB9C9\uB3C4
-      \uAE68\uACE0, \uBD99\uC7A1\uC740 \uC801\uC740 \uAE30\uC808\uD55C \uB3D9\uC548
-      \uAC00\uB4DC\uB97C \uAE4E\uC9C0 \uBABB\uD574\uC694."
-    example: "while True:\n    enemy = get_nearest_enemy()\n    block(enemy)"
+    title: "block() \xB7 \uB9C9\uAE30"
+    description: "\uC0AC\uAC70\uB9AC \uC548\uC758 \uC801\uC744 \uBAA8\uB450 \uC7A0\uAE50 \uAE30\uC808\uC2DC\uD0A4\uACE0, \uAC00\uC7A5 \uAC00\uAE4C\uC6B4 \uC801\uC5D0\uAC8C \uD53C\uD574\uB97C \uC90D\uB2C8\uB2E4. \uB300\uC0C1\uC740 \uB123\uC9C0 \uC54A\uC544\uC694. \uADFC\uC811 \uB85C\uBD07\uC758 \uAE30\uC220\uC774\uB77C \uB2E4\uB978 \uB85C\uBD07\uC774 \uC4F0\uBA74 \uD53C\uD574\uC640 \uAE30\uC808\uC774 1/10\uB9CC \uB4E4\uC5B4\uAC00\uC694.\n\uD0F1\uCEE4 \uB85C\uBD07\uC774 \uC4F0\uBA74 \uAE38\uC744 \uB9C9\uC544 \uC801\uC744 \uBD99\uC7A1\uC544\uC694."
+    example: "while True:\n    block()"
   - kind: 14
     button: {fileID: 6074150792653230848}
     label: {fileID: 3462197747450264221}
@@ -1999,7 +1992,7 @@ MonoBehaviour:
       \uB4A4\uC5D0 \uC810\uC744 \uCC0D\uACE0 type\uC744 \uACE0\uB974\uBA74 \uADF8
       \uC801\uC758 \uC885\uB958\uAC00 \uB098\uC640\uC694. \uBE44\uAD50 \uBE14\uB85D\uC758
       == \uB610\uB294 !=\uB85C \uBE44\uAD50\uD558\uC138\uC694."
-    example: "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Tank:\n    block(enemy)"
+    example: "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Tank:\n    block()"
   - kind: 40
     button: {fileID: 8375135191135808428}
     label: {fileID: 3652122160187761599}
@@ -2092,7 +2085,7 @@ MonoBehaviour:
       \uCC38\uC785\uB2C8\uB2E4. Enemy \uAC12(e.left\uCC98\uB7FC)\uC740 \uC788\uC73C\uBA74
       \uCC38, None\uC774\uBA74 \uAC70\uC9D3\uC785\uB2C8\uB2E4."
     example: "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Fast or enemy.type
-      == Enemy.Tank:\n    block(enemy)"
+      == Enemy.Tank:\n    block()"
 --- !u!1 &1936476070198824398
 GameObject:
   m_ObjectHideFlags: 0

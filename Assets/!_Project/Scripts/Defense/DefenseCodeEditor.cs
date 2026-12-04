@@ -42,6 +42,7 @@ namespace CodingGame.Defense
             panel.ApplyToTarget = Apply;
             panel.Shared = () => battle.Simulation?.SharedFor(editingId); // the board's names and the other robots' functions
             panel.FunctionRenamed = (previous, current) => renamed.Add((previous, current));
+            panel.ActionWarning = ActionWarning;
             panel.BlockDropped += OnBlockDropped;
             panel.BlockDropped += (kind, source, destination) => UISound.Play("block-drop");
             panel.Feedback += kind => UISound.Play(kind);
@@ -132,6 +133,18 @@ namespace CodingGame.Defense
             }
             renamed.Clear();
         }
+        // 에러 (Docs/코딩_모드_3탭.md): another robot's attack block runs on this one at DefenseBalanceRules.reducedStrength.
+        string ActionWarning(BlockKind kind)
+        {
+            var robot = HasCurrentSession ? editingSession.FindRobot(editingId) : null;
+            if (robot == null) return null;
+            foreach (var action in new[] { RobotAction.Slash, RobotAction.Block, RobotAction.Attack })
+                if (DefenseProgression.ActionBlock(action) == DefenseProgression.Canonical(kind) && !Rules.Native(robot.Spec.role, action))
+                    return ActionWarningText(kind, editingSession.Setup.RulesConfig.reducedStrength);
+            return null;
+        }
+        public static string ActionWarningText(BlockKind kind, float strength) =>
+            $"{PythonTreeCompiler.Label(kind)}은(는) 이 로봇의 공격이 아니라 피해가 1/{1 / strength:0.#}만 들어가요";
         string Apply(string name, IReadOnlyList<CodeBlock> blocks)
         {
             if (!IsOpen || !HasCurrentSession) throw new FormatException("로봇을 다시 선택하세요.");

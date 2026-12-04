@@ -6,7 +6,7 @@ if (battle == null || editor == null) return "Defense scene required";
 int checks = 0;
 void Check(bool condition, string message) { if (!condition) throw new System.Exception(message); checks++; }
 CodingGame.BlockCoding.CommandBlockView Palette(CodingGame.BlockCoding.BlockKind kind) => editor.Panel.Palette.First(p => p.view.BaseKind == kind).view;
-var draftKind = CodingGame.BlockCoding.BlockKind.Wait; // starts with an empty argument, so it stays a draft
+var draftKind = CodingGame.BlockCoding.BlockKind.Shot; // starts with an empty argument, so it stays a draft
 var shotKind = CodingGame.BlockCoding.BlockKind.Shot;
 // Attacks need an explicit target; get_nearest_enemy() stock is kept plentiful so only the attack stock is counted.
 CodingGame.BlockCoding.CodeBlock Aimed() => new CodingGame.BlockCoding.CodeBlock(shotKind, "0", new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy));
@@ -27,7 +27,6 @@ try
     battle.Simulation.AddRobots(CodingGame.Defense.RobotRole.Ranged, 1); battle.Simulation.AddRobots(CodingGame.Defense.RobotRole.Melee, 1);
     battle.Simulation.Inventory[shotKind] = 3; // exact stock: Stage 2 already starts with some attack blocks
     battle.Simulation.Inventory[CodingGame.BlockCoding.BlockKind.NearestEnemy] = 20;
-    if (CodingGame.Defense.DefenseProgression.Consumes(CodingGame.BlockCoding.BlockKind.Wait)) battle.Simulation.AddBlocks(CodingGame.BlockCoding.BlockKind.Wait, 2);
     Check(Place(4), "place first robot");
     int firstId = battle.SelectedId;
     battle.SelectRobot(firstId); battle.DevelopSelected();
@@ -39,7 +38,7 @@ try
     panel.Undo(); Check(panel.Program.Blocks.Count == 0, "undo incomplete insertion");
     panel.Redo(); Check(panel.Program.Blocks.Count == 1, "redo incomplete insertion");
     var position = new UnityEngine.Vector2(340, -210);
-    panel.Program.PlaceFree(Palette(CodingGame.BlockCoding.BlockKind.Wait), position);
+    panel.Program.PlaceFree(Palette(draftKind), position);
     Check(panel.Program.CaptureDraft().Count == 2, "disconnected groups captured");
     editor.Close(); editor.Open(battle.SelectedId);
     Check(panel.Program.CaptureDraft().Count == 2 && panel.Program.CaptureDraft()[1].position == position, "disconnected positions restored");
@@ -49,7 +48,7 @@ try
     Check(panel.Program.Blocks.Count == 2, "clear is reversible");
     panel.Redo(); Check(panel.Program.Blocks.Count == 0, "redo clear");
     var loop = new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.While);
-    loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Wait, "0", new CodingGame.BlockCoding.CodeBlock[] { null }));
+    loop.Body.Add(new CodingGame.BlockCoding.CodeBlock(draftKind, "0", new CodingGame.BlockCoding.CodeBlock[] { null }));
     battle.Simulation.AddBlocks(CodingGame.BlockCoding.BlockKind.While, 1);
     panel.LoadProgram("nested_draft", new[] { loop });
     editor.Close(); editor.Open(battle.SelectedId);

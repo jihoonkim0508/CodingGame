@@ -21,12 +21,12 @@ static class TreeCheck
 
     public static void Run(Dictionary<string, string> programs)
     {
-        var wait = B(BlockKind.Wait, N("0.25"));
         var nearest = B(BlockKind.NearestEnemy);
+        var shot = B(BlockKind.Attack, nearest);
         var trueBlock = B(BlockKind.True);
         var first = Body(B(BlockKind.If, Compare("<", V("i"), N("2"))), B(BlockKind.Continue));
         var second = Body(B(BlockKind.Elif, Compare("==", V("i"), N("4"))), B(BlockKind.Break));
-        var otherwise = Body(B(BlockKind.Else), B(BlockKind.Wait, V("i")));
+        var otherwise = Body(B(BlockKind.Else), shot);
         programs["tree_loop"] = PythonTreeCompiler.Compile("tree_loop", new[] {
             Body(B(BlockKind.For, N("6")), first, second, otherwise) });
         Assert(programs["tree_loop"].Contains("for i in range(6):\n        if i < 2:"), "Nested indentation.");
@@ -45,33 +45,33 @@ static class TreeCheck
                 B(BlockKind.Distance, V("enemy"), B(BlockKind.MyPos)), B(BlockKind.MyAttackRange))),
                 B(BlockKind.Attack, V("enemy"))) });
         Assert(programs["tree_range"].Contains("if enemy.distance(get_my_pos()) <= my_attack_range():"), "distance takes get_my_pos(); my_attack_range() is a number call.");
-        Reject(Set("enemy", nearest), B(BlockKind.Wait, B(BlockKind.Distance, V("enemy"), N("1"))));
+        Reject(Set("enemy", nearest), Set("d", B(BlockKind.Distance, V("enemy"), N("1"))));
         Assert(PythonTreeCompiler.ExpressionText(Compare("<=", V("enemy_distance"), B(BlockKind.MyAttackRange))) == "enemy_distance <= my_attack_range()" &&
             PythonTreeCompiler.ExpressionText(Compare("<=", V("enemy_distance"), null)) == "enemy_distance <= ", "Untyped expression text for loose condition blocks.");
         programs["tree_while"] = PythonTreeCompiler.Compile("tree_while", new[] {
-            Body(B(BlockKind.While), wait, B(BlockKind.Break)) });
+            Body(B(BlockKind.While), shot, B(BlockKind.Break)) });
         Assert(programs["tree_while"].Contains("while True:"), "While must be an unconditional loop.");
         Assert(PythonTreeCompiler.ArgumentCount(BlockKind.While) == 0, "While has no condition socket.");
         programs["tree_empty"] = PythonTreeCompiler.Compile("tree_empty", Array.Empty<CodeBlock>());
         programs["tree_empty_body"] = PythonTreeCompiler.Compile("tree_empty_body", new[] { B(BlockKind.If, trueBlock) });
         programs["tree_nested_break"] = PythonTreeCompiler.Compile("tree_nested_break", new[] {
-            Body(B(BlockKind.For, N("2")), Body(B(BlockKind.While), B(BlockKind.Break)), wait) });
+            Body(B(BlockKind.For, N("2")), Body(B(BlockKind.While), B(BlockKind.Break)), shot) });
         programs["tree_paths"] = PythonTreeCompiler.Compile("tree_paths", new[] {
             Body(B(BlockKind.If, trueBlock), Set("target", nearest)),
             Body(B(BlockKind.Else), Set("target", nearest)), B(BlockKind.Attack, V("target")) });
 
         // A chain has no fixed slot count, and attaching a branch preserves the original inputs.
-        var chain = new List<CodeBlock> { Body(B(BlockKind.If, B(BlockKind.False)), wait) };
+        var chain = new List<CodeBlock> { Body(B(BlockKind.If, B(BlockKind.False)), shot) };
         var originalCondition = chain[0].Arguments[0];
         for (int i = 0; i < 64; i++)
         {
-            var branch = Body(B(BlockKind.Elif, B(BlockKind.False)), wait);
+            var branch = Body(B(BlockKind.Elif, B(BlockKind.False)), shot);
             Assert(PythonTreeCompiler.CanInsert(chain, chain.Count, branch), "Arbitrary elif chain.");
             chain.Add(branch);
         }
-        chain.Add(Body(B(BlockKind.Else), B(BlockKind.Wait, N("7"))));
+        chain.Add(Body(B(BlockKind.Else), shot));
         Assert(ReferenceEquals(originalCondition, chain[0].Arguments[0]), "Condition lost while chaining.");
-        Assert(!PythonTreeCompiler.CanInsert(chain, 1, wait), "Must not detach following elif.");
+        Assert(!PythonTreeCompiler.CanInsert(chain, 1, shot), "Must not detach following elif.");
         Assert(!PythonTreeCompiler.CanInsert(chain, chain.Count, B(BlockKind.Else)), "Duplicate else accepted.");
         Assert(!PythonTreeCompiler.CanInsert(Array.Empty<CodeBlock>(), 0, second), "Orphan elif accepted.");
         programs["tree_chain"] = PythonTreeCompiler.Compile("tree_chain", chain);
@@ -87,13 +87,13 @@ static class TreeCheck
                 if (slot != output) Assert(PythonTreeCompiler.Accepts(slot, kind) == (alsoCondition && slot == BlockSlotKind.Condition), "Mismatched socket accepted: " + kind + " in " + slot);
         }
         foreach (string op in PythonTreeCompiler.Comparisons)
-            PythonTreeCompiler.Compile("compare", new[] { Body(B(BlockKind.If, Compare(op, N("1"), N("2"))), wait) });
+            PythonTreeCompiler.Compile("compare", new[] { Body(B(BlockKind.If, Compare(op, N("1"), N("2"))), shot) });
         Reject(B(BlockKind.If, N("1")));
         Reject(B(BlockKind.While, nearest));
-        Reject(B(BlockKind.Wait, trueBlock));
+        Reject(B(BlockKind.Attack, trueBlock));
         Reject(Set("flag", Compare("==", N("1"), N("1"))));
         Reject(B(BlockKind.If, Compare("==", trueBlock, N("1"))));
-        PythonTreeCompiler.Compile("not_equal", new[] { Body(B(BlockKind.If, Compare("!=", nearest, nearest)), wait) }); // like ==, any values
+        PythonTreeCompiler.Compile("not_equal", new[] { Body(B(BlockKind.If, Compare("!=", nearest, nearest)), shot) }); // like ==, any values
         Assert(PythonTreeCompiler.ExpressionText(Compare("!=", V("i"), N("4"))) == "i != 4", "!= reads as Python's not-equal.");
         Reject(B(BlockKind.If, Compare("<", nearest, N("2"))));
         Reject(B(BlockKind.For, N("1.5")));
@@ -104,11 +104,11 @@ static class TreeCheck
         Reject(B(BlockKind.Else));
         Reject(B(BlockKind.If, trueBlock), B(BlockKind.Else), B(BlockKind.Elif, trueBlock));
         Reject(N("1"));
-        Reject(B(BlockKind.Wait));
-        Reject(Body(wait, wait));
-        wait.Body.Clear();
+        Reject(B(BlockKind.Attack));
+        Reject(Body(shot, shot));
+        shot.Body.Clear();
         Reject(B(BlockKind.Attack, N("3")));
-        Reject(B(BlockKind.Wait, nearest));
+        Reject(B(BlockKind.For, nearest));
         Reject(Set("enemy", N("1")), B(BlockKind.Attack, V("enemy")));
         Reject(B(BlockKind.Attack, V("target")), Set("target", nearest));
         Reject(Set("self", V("self")));
@@ -122,9 +122,9 @@ static class TreeCheck
 
         foreach (var pair in new[] { ("00012", "12"), ("-.5", "-0.5"), ("2.0", "2.0"), ("2.", "2."), ("+0", "0") })
             Assert(PythonTreeCompiler.NormalizeNumber(pair.Item1) == pair.Item2, "Dot-based numeric normalization.");
-        foreach (string invalid in new[] { "0f", "1e3", "2F", "", ".", "1.2.3", "NaN" }) Reject(B(BlockKind.Wait, N(invalid)));
+        foreach (string invalid in new[] { "0f", "1e3", "2F", "", ".", "1.2.3", "NaN" }) Reject(Set("x", N(invalid)));
         Reject(B(BlockKind.While, trueBlock));
-        PythonTreeCompiler.Compile("integer_range", new[] { Body(B(BlockKind.For, N("002")), wait) });
+        PythonTreeCompiler.Compile("integer_range", new[] { Body(B(BlockKind.For, N("002")), shot) });
         foreach (string invalid in new[] { "", "1abc", "for", "a b", "a\nb", "x.y", "x()", "a-b" })
         {
             bool rejected = false;

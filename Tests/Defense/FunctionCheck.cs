@@ -45,7 +45,7 @@ static class FunctionCheck
     {
         const string Slashes = "\ndef helper():\n    slash()\n";
         var sim = Make();
-        var a = Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n" + Slashes);
+        var a = Bot(sim, -9, "robot_1", "def robot_1():\n    x = 1000\n" + Slashes);
         var b = Bot(sim, -7, "robot_2", "def robot_2():\n    while True:\n        helper()\n");
         Assert(sim.SharedFor(b.Id).FunctionNames.SequenceEqual(new[] { "helper" }) && !sim.SharedFor(a.Id).FunctionNames.Any(), "B's editor knows A's helper, not the robots' own functions");
         Assert(PythonTreeCompiler.Compile("robot_2", PythonTreeParser.Parse("def robot_2():\n    helper()\n", out _), sim.SharedFor(b.Id)) != null, "B's live check passes a call to A's def");
@@ -54,7 +54,7 @@ static class FunctionCheck
         Assert(b.Executions > 0 && a.Executions == 0 && b.Program.Fault == null, "B's call to A's helper slashes as B: " + b.Executions + " " + a.Executions + " " + b.Program.Fault);
         // A's helper changed: B runs the new body, without new code of its own.
         var program = b.Program;
-        sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    wait(1000)\n\ndef helper():\n    wait(1000)\n", out _));
+        sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    x = 1000\n\ndef helper():\n    x = 1000\n", out _));
         for (int i = 0; i < 3; i++) sim.Advance(1.0 / 60);
         int before = b.Executions;
         for (int i = 0; i < 30; i++) sim.Advance(1.0 / 60);
@@ -66,7 +66,7 @@ static class FunctionCheck
 
         // A recalled while B runs its call: the call faults like any code error.
         sim = Make();
-        a = Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n" + Slashes);
+        a = Bot(sim, -9, "robot_1", "def robot_1():\n    x = 1000\n" + Slashes);
         b = Bot(sim, -7, "robot_2", "def robot_2():\n    while True:\n        helper()\n");
         sim.Start();
         for (int i = 0; i < 30; i++) sim.Advance(1.0 / 60);
@@ -76,16 +76,16 @@ static class FunctionCheck
 
         // Every function name is one robot's only: a second helper, or a def named like another robot's function, is refused.
         sim = Make();
-        Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n" + Slashes);
+        Bot(sim, -9, "robot_1", "def robot_1():\n    x = 1000\n" + Slashes);
         var c = Bot(sim, -7, "robot_2", null);
-        foreach (var taken in new[] { "def robot_2():\n    wait(1000)\n" + Slashes, "def robot_2():\n    wait(1000)\n\ndef robot_1():\n    slash()\n" })
+        foreach (var taken in new[] { "def robot_2():\n    x = 1000\n" + Slashes, "def robot_2():\n    x = 1000\n\ndef robot_1():\n    slash()\n" })
             try { sim.ApplyProgram(c.Id, "robot_2", PythonTreeParser.Parse(taken, out _)); Assert(false, "a taken name applied"); }
             catch (NameTakenError error) { Assert(error.Message.Contains("이미 있어요") && c.Program == null, "a taken name is refused: " + error.Message); }
         // Another robot's own function is not callable.
         try { sim.ApplyProgram(c.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    robot_1()\n", out _)); Assert(false, "another robot's own function called"); }
         catch (CodeError error) { Assert(error.Message == PythonTreeCompiler.OtherMain("robot_1") && !error.Message.Contains("다른 로봇의 함수") && error.Statement?.Kind == BlockKind.Call, "calling another robot's own function: " + error.Message); }
         // Another robot's own function's name, as this robot's own (not only on a rename): refused, the last code kept.
-        sim.ApplyProgram(c.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    wait(1)\n", out _));
+        sim.ApplyProgram(c.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    x = 1\n", out _));
         var kept = c.Program;
         try { sim.ApplyProgram(c.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    slash()\n", out _)); Assert(false, "another robot's own name applied"); }
         catch (NameTakenError error) { Assert(error.Message.Contains("이미 있어요") && c.Program == kept, "two robots' own functions of one name: " + error.Message); }
@@ -107,13 +107,13 @@ static class FunctionCheck
 
         // The helper runs as its caller: A's position, A's slash, though B owns it.
         sim = Make();
-        var owner = Bot(sim, -7, "robot_2", "def robot_2():\n    wait(1000)\n\ndef left_slash():\n    if get_pos_x() < -8:\n        slash()\n");
+        var owner = Bot(sim, -7, "robot_2", "def robot_2():\n    x = 1000\n\ndef left_slash():\n    if get_pos_x() < -8:\n        slash()\n");
         a = Bot(sim, -9, "robot_1", "def robot_1():\n    while True:\n        left_slash()\n");
         sim.Start();
         for (int i = 0; i < 30; i++) sim.Advance(1.0 / 60);
         Assert(a.Executions > 0 && owner.Executions == 0, "the helper reads the caller's x and slashes as the caller: " + a.Executions + " " + owner.Executions);
         // B's helper renamed: A's calls follow, A keeps running, and the renamed helper still runs.
-        sim.ApplyProgram(owner.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    wait(1000)\n\ndef cut():\n    if get_pos_x() < -8:\n        slash()\n", out _));
+        sim.ApplyProgram(owner.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    x = 1000\n\ndef cut():\n    if get_pos_x() < -8:\n        slash()\n", out _));
         sim.RenameCalls(owner.Id, "left_slash", "cut");
         program = a.Program; before = a.Executions;
         for (int i = 0; i < 30; i++) sim.Advance(1.0 / 60);
@@ -122,9 +122,9 @@ static class FunctionCheck
 
         // A checkpoint restores B (calling) before A (defining): linked once every robot is back.
         sim = Make();
-        a = Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n" + Slashes);
+        a = Bot(sim, -9, "robot_1", "def robot_1():\n    x = 1000\n" + Slashes);
         b = Bot(sim, -7, "robot_2", "def robot_2():\n    while True:\n        helper()\n");
-        sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    wait(1000)\n" + Slashes, out _));
+        sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    x = 1000\n" + Slashes, out _));
         sim.Robots.Reverse(); // B first in the checkpoint
         sim.Start();
         var again = Make();
@@ -136,9 +136,9 @@ static class FunctionCheck
 
         // Calls back and forth across robots link once each; the call depth limit still ends them.
         sim = Make();
-        a = Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n\ndef ping():\n    wait(0)\n");
+        a = Bot(sim, -9, "robot_1", "def robot_1():\n    x = 1000\n\ndef ping():\n    x = 0\n");
         b = Bot(sim, -7, "robot_2", "def robot_2():\n    ping()\n\ndef pong():\n    ping()\n");
-        sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    wait(1000)\n\ndef ping():\n    pong()\n", out _));
+        sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    x = 1000\n\ndef ping():\n    pong()\n", out _));
         sim.Start();
         for (int i = 0; i < 3; i++) sim.Advance(1.0 / 60);
         Assert((b.Program.Fault ?? "").Contains("RecursionError"), "mutual calls across robots stop at the depth limit: " + b.Program.Fault);
@@ -147,21 +147,21 @@ static class FunctionCheck
     public static void Run()
     {
         // A call runs the callee and comes back to the line after it.
-        string called = "def robot_1():\n    helper()\n    wait(100)\n" + Helper + "    slash()\n";
+        string called = "def robot_1():\n    helper()\n    x = 100\n" + Helper + "    slash()\n";
         var robot = Play(called, 30);
         Assert(robot.Executions == 1 && robot.Program.Fault == null, "a call runs the callee once: " + robot.Executions + " " + robot.Program.Fault);
         Assert(robot.Program.Source == called, "the source shows every function, the robot's own first:\n" + robot.Program.Source);
-        robot = Play("def robot_1():\n    wait(100)\n" + Helper + "    slash()\n", 30);
+        robot = Play("def robot_1():\n    x = 100\n" + Helper + "    slash()\n", 30);
         Assert(robot.Executions == 0 && robot.Program.Fault == null, "a function never called does nothing");
         robot = Play("def robot_1():\n" + Helper + "    slash()\n", 30);
         Assert(robot.Executions == 0 && robot.Program.IsEmpty, "a robot with only a helper has no code of its own");
 
         // Variables are the call's own, as in Python.
-        robot = Play("def robot_1():\n    x = 1\n    helper()\n    if x == 1:\n        slash()\n    wait(100)\n" + Helper + "    x = 2\n", 30);
+        robot = Play("def robot_1():\n    x = 1\n    helper()\n    if x == 1:\n        slash()\n    x = 100\n" + Helper + "    x = 2\n", 30);
         Assert(robot.Executions == 1 && robot.Program.Fault == null, "the callee's x = 2 leaves the caller's x: " + robot.Executions + " " + robot.Program.Fault);
         Assert((Why("def robot_1():\n    helper()\n    if y == 1:\n        slash()\n" + Helper + "    y = 1\n") ?? "").Contains("선언"), "a name set in the callee is not the caller's");
         Assert((Why("def robot_1():\n    x = 1\n    helper()\n" + Helper + "    if x == 1:\n        slash()\n") ?? "").Contains("선언"), "the callee does not see the caller's names");
-        robot = Play("def robot_1():\n    for i in range(2):\n        helper()\n    wait(100)\n" + Helper + "    for i in range(2):\n        slash()\n", 120);
+        robot = Play("def robot_1():\n    for i in range(2):\n        helper()\n    x = 100\n" + Helper + "    for i in range(2):\n        slash()\n", 120);
         Assert(robot.Executions == 4 && robot.Program.Fault == null, "the callee's loop and its i are its own: " + robot.Executions);
 
         // A call to a function that is not there: an error on that line.
@@ -175,7 +175,7 @@ static class FunctionCheck
         Assert(PythonTreeCompiler.PrintProgram("robot_1", PythonTreeParser.Parse("def robot_1():\n" + Helper + "    pass\n", out _)) == "def robot_1():\n    \n\ndef helper():\n    pass\n", "empty functions print");
         var numbered = new System.Collections.Generic.Dictionary<CodeBlock, int>(); var cards = PythonTreeParser.Parse(called, out _, null, numbered);
         Assert(numbered[cards[0]] == 2 && numbered[cards[2]] == 5 && numbered[cards[2].Body[0]] == 6, "line numbers count the def lines and the blank line");
-        try { PythonTreeParser.Parse("def robot_1():\n    slash()\nwait(1)\n", out _); Assert(false, "a line outside every def parsed"); }
+        try { PythonTreeParser.Parse("def robot_1():\n    slash()\nx = 1\n", out _); Assert(false, "a line outside every def parsed"); }
         catch (PythonSyntaxError error) { Assert(error.Line == 3 && error.Message.Contains("def 밖"), "a line outside every def: " + error.Text); }
         try { PythonTreeParser.Parse("def robot_1():\n    slsh()\n", out _); Assert(false, "a mistyped command parsed as a call"); }
         catch (PythonSyntaxError error) { Assert(error.Message.Contains("slash"), "a mistyped command still asks: " + error.Text); }
@@ -200,7 +200,7 @@ static class FunctionCheck
         var blocks = PythonTreeParser.Parse(called, out _);
         blocks[2].Arguments.Add(new CodeBlock(BlockKind.Number, "420")); blocks[2].Arguments.Add(new CodeBlock(BlockKind.Number, "-180"));
         Assert(PythonTreeCompiler.Compile("robot_1", blocks) == called, "a card's place does not change the code");
-        Assert(DefenseProgression.Used(blocks).SequenceEqual(new[] { BlockKind.Wait, BlockKind.Number, BlockKind.Slash }), "def, call and a card's place take nothing from the inventory");
+        Assert(DefenseProgression.Used(blocks).SequenceEqual(new[] { BlockKind.DeclareVariable, BlockKind.Number, BlockKind.Slash }), "def, call and a card's place take nothing from the inventory");
         var sim = Make();
         var saved = sim.Place(new RobotSpec { role = RobotRole.Melee, range = 6, damage = 20, interval = .1f }, (int)RobotRole.Melee, new Vector2(-9, 2), out _);
         sim.ApplyProgram(saved.Id, "robot_1", blocks); sim.Start();
@@ -213,8 +213,8 @@ static class FunctionCheck
             "a wave table row carries the robot and its functions: " + row.code);
 
         // A lesson's answer is compared with the robot's own function.
-        robot = Play("def robot_1():\n    slash()\n" + Helper + "    wait(1)\n", 1);
-        Assert(TutorialWatcher.Matches(robot.Program, "slash()") && !TutorialWatcher.Matches(robot.Program, "wait(1)"), "lesson matching reads the robot's own function only");
+        robot = Play("def robot_1():\n    slash()\n" + Helper + "    x = 1\n", 1);
+        Assert(TutorialWatcher.Matches(robot.Program, "slash()") && !TutorialWatcher.Matches(robot.Program, "x = 1"), "lesson matching reads the robot's own function only");
         Global();
         Console.WriteLine($"Function checks passed: {checks}");
     }

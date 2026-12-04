@@ -71,15 +71,6 @@ static class CentipedeCheck
         Seconds(sim, 6);
         Assert(segs.All(s => !s.Active) && sim.Leaks == 0 && chain.Segments.Count == 0, "the snippet clears the queue");
 
-        // Area attacks also hit only the open end: a blast over the whole queue.
-        sim = Make(C(EnemyType.Queue, 5, health: 100));
-        sim.Start(); Seconds(sim, 4.5);
-        segs = sim.Enemies.ToList();
-        var boom = new CodeBlock(BlockKind.While); boom.Body.Add(new CodeBlock(BlockKind.Boom, "0", new CodeBlock(BlockKind.NearestEnemy)));
-        Robot(sim, new[] { boom }, new Vector2(0, 2), RobotRole.Ranged, 5);
-        Seconds(sim, .5);
-        Assert(segs[0].Health < 100 && segs.Skip(1).All(Untouched), "boom's blast damages only the queue's front");
-
         // e.size: shots only while the queue has five segments. shoot() returns after its cooldown (synchronous actions,
         // 2026-12-04), so the if is read again with the front gone: one dies, then no more.
         sim = Make(C(EnemyType.Queue, 5));

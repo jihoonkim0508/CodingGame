@@ -91,7 +91,7 @@ namespace CodingGame.BlockCoding
 
         // Words the player may have meant, for "did you mean" on a typo (whlie).
         static readonly string[] Words = { "if", "elif", "else", "while", "for", "break", "continue", "pass", "True", "False", "range",
-            "shoot", "wait", "slash", "block", "boom", "get_nearest_enemy", "get_pos_x", "get_pos_y", "get_my_pos",
+            "shoot", "slash", "block", "get_nearest_enemy", "get_pos_x", "get_pos_y", "get_my_pos",
             "my_attack_range", "Enemy", "get_enemies", "get_robots", "Robot", "and", "or", "not", "in" };
         // A name the game already knows (a command, len, range, Enemy): no function may take it (PythonTreeCompiler.Compile).
         public static bool Known(string name) => Calls.ContainsKey(name) || Words.Contains(name);
@@ -99,8 +99,7 @@ namespace CodingGame.BlockCoding
         {
             ["get_nearest_enemy"] = BlockKind.NearestEnemy, ["get_pos_x"] = BlockKind.PositionX, ["get_pos_y"] = BlockKind.PositionY,
             ["get_my_pos"] = BlockKind.MyPos, ["my_attack_range"] = BlockKind.MyAttackRange,
-            ["shoot"] = BlockKind.Shot, ["wait"] = BlockKind.Wait, ["slash"] = BlockKind.Slash,
-            ["block"] = BlockKind.Block, ["boom"] = BlockKind.Boom,
+            ["shoot"] = BlockKind.Shot, ["slash"] = BlockKind.Slash, ["block"] = BlockKind.Block,
             ["get_enemies"] = BlockKind.GetEnemies, ["get_robots"] = BlockKind.GetRobots,
             ["len"] = BlockKind.Len,
         };
@@ -337,7 +336,6 @@ namespace CodingGame.BlockCoding
                     if (Peek() != ")")
                         while (true) { arguments.Add(Expression()); if (Peek() != ",") break; Take(); }
                     Expect(")", token + "( 의 괄호를 ) 로 닫아 주세요.");
-                    if (kind == BlockKind.Block && arguments.Count == 0) arguments.Add(new CodeBlock(BlockKind.NearestEnemy)); // block(): the tank's hold needs no target
                     int count = PythonTreeCompiler.ArgumentCount(kind);
                     if (arguments.Count != count) throw Error(count == 0 ? token + "()의 괄호 안은 비워 둬요." : $"{token}()의 괄호 안에는 값 {count}개가 들어가요.");
                     if (arguments.Any(a => a != null && PythonTreeCompiler.OutputSlot(a.Kind) == BlockSlotKind.Statement))

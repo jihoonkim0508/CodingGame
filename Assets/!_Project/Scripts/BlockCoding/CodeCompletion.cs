@@ -17,8 +17,8 @@ namespace CodingGame.BlockCoding
         // (inserted text, block it needs, Korean words when the block has none)
         static readonly (string text, BlockKind kind, string label)[] Words =
         {
-            ("get_nearest_enemy()", BlockKind.NearestEnemy, null), ("shoot(", BlockKind.Shot, null), ("wait(", BlockKind.Wait, null),
-            ("slash()", BlockKind.Slash, null), ("block(", BlockKind.Block, null), ("boom(", BlockKind.Boom, null),
+            ("get_nearest_enemy()", BlockKind.NearestEnemy, null), ("shoot(", BlockKind.Shot, null),
+            ("slash()", BlockKind.Slash, null), ("block()", BlockKind.Block, null),
             ("get_my_pos()", BlockKind.MyPos, null), ("get_pos_x()", BlockKind.PositionX, null), ("get_pos_y()", BlockKind.PositionY, null),
             ("my_attack_range()", BlockKind.MyAttackRange, null),
             ("if ", BlockKind.If, null), ("elif ", BlockKind.Elif, null), ("else:", BlockKind.Else, null),
@@ -69,11 +69,10 @@ namespace CodingGame.BlockCoding
 
         static readonly Dictionary<string, (string signature, BlockKind kind)> Signatures = new Dictionary<string, (string, BlockKind)>
         {
-            ["wait"] = ("wait(초)", BlockKind.Wait), ["shoot"] = ("shoot(적)", BlockKind.Shot), ["block"] = ("block(적)", BlockKind.Block),
-            ["boom"] = ("boom(적)", BlockKind.Boom), ["range"] = ("range(n)", BlockKind.For),
+            ["shoot"] = ("shoot(적)", BlockKind.Shot), ["range"] = ("range(n)", BlockKind.For),
             ["distance"] = ("distance(위치)", BlockKind.Distance),
         };
-        // The hint for the call whose brackets the caret is in, e.g. "wait(초)  〔초〕 초 기다리기"; null outside one.
+        // The hint for the call whose brackets the caret is in, e.g. "shoot(적)  〔적〕 에게 쏘기"; null outside one.
         public static string Hint(string text, int caret)
         {
             text ??= ""; caret = Math.Max(0, Math.Min(caret, text.Length));

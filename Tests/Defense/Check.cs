@@ -58,24 +58,14 @@ static class Check
         Assert(enemy.BlockedBy == 0 && enemy.Position == stopped, "robot removal preserves independent stun");
         Assert(enemy.Speed(blockSim.Time) == enemy.Spec.speed * .5f, "slow remains after blocker removal");
 
-        var blastSim = new DefenseSimulation(Setup(health: 20, count: 3));
-        var bomb = Place(blastSim, RobotRole.Ranged, -8, 3); bomb.AutoExecute = false;
-        blastSim.Start(); Advance(blastSim, .3);
-        Assert(blastSim.RequestAction(bomb.Id, RobotAction.Boom) == ActionResult.Executed, "bomb action succeeds");
-        Assert(blastSim.Projectiles.Count == 1 && blastSim.Enemies.All(e => e.Health == 20), "bomb launch has travel time and no immediate damage");
-        Assert(blastSim.RequestAction(bomb.Id, RobotAction.Boom) == ActionResult.CoolingDown, "repeated calls cannot bypass interval");
-        var aim = blastSim.Projectiles[0].Destination;
-        blastSim.TogglePause();time=blastSim.Time;blastSim.Advance(5);
-        Assert(blastSim.Time==time&&blastSim.Projectiles.Count==1,"pause freezes projectile flight");blastSim.TogglePause();
-        Advance(blastSim, 1);
-        Assert(blastSim.Projectiles.Count==0&&blastSim.Enemies.Count==3&&blastSim.Enemies.All(e=>e.Health==15),"one damage application per target at impact");
-        Assert(blastSim.Events.Single(e=>e.Kind=="blast").Position==aim,"impact uses launch position rather than tracking target");
-        foreach(var speed in new[]{1.5f,2.8f,1.15f})
-        {
-            var dodge=new DefenseSimulation(Setup(speed:speed));var thrower=Place(dodge,RobotRole.Ranged,-8,3);thrower.AutoExecute=false;
-            dodge.Start();Advance(dodge,.2);dodge.RequestAction(thrower.Id,RobotAction.Boom);Advance(dodge,1);
-            Assert(dodge.Enemies[0].Health==(speed==2.8f?100:95),"speed determines whether enemy leaves blast radius: "+speed);
-        }
+        var shotSim = new DefenseSimulation(Setup(health: 20));
+        var gunner = Place(shotSim, RobotRole.Ranged, -8, 3); gunner.AutoExecute = false;
+        shotSim.Start(); Advance(shotSim, .3);
+        Assert(shotSim.RequestAction(gunner.Id, RobotAction.Attack) == ActionResult.Executed && shotSim.Projectiles.Count == 1, "shot action succeeds");
+        Assert(shotSim.RequestAction(gunner.Id, RobotAction.Attack) == ActionResult.CoolingDown, "repeated calls cannot bypass interval");
+        Assert(shotSim.RequestAction(gunner.Id, RobotAction.Boom) == ActionResult.Unavailable, "boom() left the game: its action does nothing");
+        shotSim.TogglePause();time=shotSim.Time;shotSim.Advance(5);
+        Assert(shotSim.Time==time&&shotSim.Projectiles.Count==1,"pause freezes projectile flight");shotSim.TogglePause();
         foreach(var role in new[]{RobotRole.Ranged,RobotRole.Melee})
         {
             var direct=new DefenseSimulation(Setup(speed:8));var attacker=Place(direct,role,-8,3);attacker.AutoExecute=false;
@@ -85,9 +75,9 @@ static class Check
             Advance(direct,1);
             Assert(direct.Projectiles.Count==0&&Math.Abs(direct.Enemies[0].Health-expected)<.001f,"direct action still hits a fast target that moved on: "+role);
         }
-        var lobbed=new DefenseSimulation(Setup());var lobber=Place(lobbed,RobotRole.Melee,-8,3);lobber.AutoExecute=false;
-        lobbed.Start();Advance(lobbed,.2);lobbed.RequestAction(lobber.Id,RobotAction.Boom);lobbed.RemoveRobot(lobber.Id);Advance(lobbed,1);
-        Assert(lobbed.Enemies[0].Health==95,"a bomb in flight keeps its damage after its robot is removed");
+        var lobbed=new DefenseSimulation(Setup());var lobber=Place(lobbed,RobotRole.Ranged,-8,3);lobber.AutoExecute=false;
+        lobbed.Start();Advance(lobbed,.2);lobbed.RequestAction(lobber.Id,RobotAction.Attack);lobbed.RemoveRobot(lobber.Id);Advance(lobbed,1);
+        Assert(lobbed.Enemies[0].Health==100-lobber.Damage,"a shot in flight keeps its damage after its robot is removed");
 
         var win = new DefenseSimulation(Setup(health: 1));
         var winner = Place(win, RobotRole.Ranged, -8, 2); win.Start(); Advance(win, 1);

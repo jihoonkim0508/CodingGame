@@ -92,9 +92,9 @@ namespace CodingGame.Defense.Editor
             var raycaster = panel.GetComponentInParent<GraphicRaycaster>(true); var camera = raycaster.eventCamera;
 
             // A program from before functions.
-            panel.LoadProgram("robot_1", PythonTreeParser.Parse("wait(1)\n").ToArray());
+            panel.LoadProgram("robot_1", PythonTreeParser.Parse("x = 1\n").ToArray());
             yield return Wait(.3);
-            Require(Cards().Length == 0 && Code() == "def robot_1():\n    wait(1)\n", "a program without functions loads as before");
+            Require(Cards().Length == 0 && Code() == "def robot_1():\n    x = 1\n", "a program without functions loads as before");
 
             // The palette: def and the call under 제어, in both block tabs.
             var def = Palette(BlockKind.Def); var call = Palette(BlockKind.Call);
@@ -132,7 +132,7 @@ namespace CodingGame.Defense.Editor
             Require(call.view.VariableName == "func_2", "the palette's call block reads the newest function: " + call.view.VariableName);
             Require(panel.Program.Insert(call.view, 0), "a clicked call joins the robot's own code");
             yield return Wait(.3);
-            string text = "def robot_1():\n    wait(1)\n    func_2()\n\ndef func_1():\n    slash()\n\ndef func_2():\n    slash()\n    slash()\n";
+            string text = "def robot_1():\n    x = 1\n    func_2()\n\ndef func_1():\n    slash()\n\ndef func_2():\n    slash()\n    slash()\n";
             Require(Code() == text, "the blocks read as three functions:\n" + Code());
             Require(panel.AppliedSource == text && sim.FindRobot(robot).Program.Source == text, "the robot has the three functions");
             string places = Places();

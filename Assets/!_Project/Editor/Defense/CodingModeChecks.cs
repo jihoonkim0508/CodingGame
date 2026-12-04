@@ -104,7 +104,7 @@ namespace CodingGame.Defense.Editor
             string start = "enemy = get_nearest_enemy()\nwhile True:\n    shoot(enemy)\n";
             panel.LoadProgram("robot_1", PythonTreeParser.Parse(start).ToArray());
             panel.Program.PlaceFree(Palette(BlockKind.Slash), new Vector2(380, -330));
-            panel.Program.PlaceFree(Palette(BlockKind.Wait), new Vector2(380, -440));
+            panel.Program.PlaceFree(Palette(BlockKind.Shot), new Vector2(380, -440));
             yield return Wait(.3);
             Require(panel.Program.LooseRoots().Count() == 2, "1: two loose chains in the 블록 tab");
             int five = panel.History.CommitNumber;
@@ -127,7 +127,7 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Python);
             yield return Wait(.2);
             Require(panel.PythonText == typo, "4: the Python tab keeps the text with the typo");
-            string fixedText = start + "    wait(1)\n";
+            string fixedText = start + "    x = 1\n";
             panel.TypePython(Def(fixedText)); panel.ReadPython();
             Require(panel.SyntaxError == null && panel.History.CommitNumber == five + 1, "5: fixed, it commits (" + five + " → " + panel.History.CommitNumber + ")");
             Require(RobotCode(shooter) == fixedText, "5: the robot runs the typed code");
@@ -144,7 +144,7 @@ namespace CodingGame.Defense.Editor
             panel.FunctionName = "robot_1";
             panel.SetMode(CodingMode.Python); yield return Wait(.2);
             Require(panel.PythonText == Def(fixedText), "renamed in the 블록 tab, the def line reads robot_1");
-            panel.TypePython(Def(fixedText) + "wait(1)\n"); panel.ReadPython();
+            panel.TypePython(Def(fixedText) + "x = 1\n"); panel.ReadPython();
             Require(panel.SyntaxError != null && panel.SyntaxError.Line == 6, "a line outside def is a syntax error on its line (" + panel.SyntaxError?.Text + ")");
             panel.TypePython(fixedText); panel.ReadPython();
             Require(panel.SyntaxError == null && panel.FunctionName == "robot_1" && Chain() == fixedText, "a code without the def line reads, the name kept");
@@ -154,9 +154,9 @@ namespace CodingGame.Defense.Editor
             string every = "enemy = get_nearest_enemy()\nx = get_pos_x()\ny = get_pos_y()\nr = my_attack_range()\nd = (x + 2) * (y - 1)\nwhile True:\n" +
                 "    if enemy.is_dead():\n        enemy = get_nearest_enemy()\n        continue\n" +
                 "    elif enemy.distance(get_my_pos()) <= r:\n        shoot(enemy)\n        slash()\n" +
-                "    elif enemy.type == Enemy.Tank:\n        block(enemy)\n        boom(enemy)\n" +
-                "    else:\n        wait(1)\n" +
-                "    for i in range(3):\n        if enemy.hp > 10:\n            break\n        wait(0.5)\n    if True:\n        pass\n    if False:\n        wait(1.5)\n";
+                "    elif enemy.type == Enemy.Tank:\n        block()\n" +
+                "    else:\n        x = 1\n" +
+                "    for i in range(3):\n        if enemy.hp > 10:\n            break\n        slash()\n    if True:\n        pass\n    if False:\n        x = 1.5\n";
             panel.LoadProgram("robot_1", PythonTreeParser.Parse(every).ToArray());
             yield return Wait(.3);
             Require(Chain() == every, "every block kind loads as blocks");
@@ -173,7 +173,7 @@ namespace CodingGame.Defense.Editor
 
             // Screens of the three tabs on a readable program.
             string shown = "enemy = get_nearest_enemy()\nwhile True:\n    if enemy.is_dead():\n        enemy = get_nearest_enemy()\n" +
-                "    if enemy.distance(get_my_pos()) <= my_attack_range():\n        shoot(enemy)\n    wait(0.5)\n";
+                "    if enemy.distance(get_my_pos()) <= my_attack_range():\n        shoot(enemy)\n";
             panel.LoadProgram("robot_1", PythonTreeParser.Parse(shown).ToArray());
             panel.SetMode(CodingMode.Natural); yield return Wait(.5);
             yield return Shot("2026-11-25_자연어 탭");
@@ -220,8 +220,8 @@ namespace CodingGame.Defense.Editor
             Require(panel.CompletionItems.Count > 0 && panel.CompletionItems[0].Text == "get_nearest_enemy()", "get_n offers get_nearest_enemy() first");
             panel.AcceptCompletion();
             Require(panel.PythonText == Def(shown) + "    e = get_nearest_enemy()", "Tab puts it in");
-            panel.TypePython(Def(shown) + "    wait(");
-            Require(panel.HintText != null && panel.HintText.StartsWith("wait(초)"), "wait( shows its hint: " + panel.HintText);
+            panel.TypePython(Def(shown) + "    shoot(");
+            Require(panel.HintText != null && panel.HintText.StartsWith("shoot(적)"), "shoot( shows its hint: " + panel.HintText);
             panel.CloseCompletion();
 
             // 에러 and 오류: the enemy found once before the loop, an empty slot.
@@ -245,7 +245,7 @@ namespace CodingGame.Defense.Editor
             Require(red && red.ProblemIsError && red.Kind == BlockKind.Shot, "red border on the shoot line");
 
             // Border screen: a red line (empty slot) and a yellow one (the loop on an enemy found before it).
-            panel.LoadProgram("robot_1", new[] { new CodeBlock(BlockKind.DeclareVariable, "enemy", B(BlockKind.NearestEnemy)), Body(B(BlockKind.While), B(BlockKind.Boom, new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
+            panel.LoadProgram("robot_1", new[] { new CodeBlock(BlockKind.DeclareVariable, "enemy", B(BlockKind.NearestEnemy)), Body(B(BlockKind.While), new CodeBlock(BlockKind.DeclareVariable, "x", new CodeBlock(BlockKind.Variable, "enemy")), new CodeBlock(BlockKind.Shot, "0", new CodeBlock[] { null })) });
             yield return Wait(.4);
             var lines = panel.Program.AllBlocks().Where(b => b.Problem != null).ToList();
             Require(lines.Any(b => b.ProblemIsError && b.Kind == BlockKind.Shot) && lines.Any(b => !b.ProblemIsError && b.Kind == BlockKind.While), "red on shoot(___) and yellow on the loop together");
@@ -264,7 +264,7 @@ namespace CodingGame.Defense.Editor
             stale.OnPointerExit(null);
             Require(panel.TipText == null, "the message goes when the pointer leaves");
             panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Shot).Arguments[0].Insert(panel.VariableTemplate, 0);
-            panel.Program.AllBlocks().Last(b => b.Kind == BlockKind.Variable).SetText("enemy"); // the first is boom(enemy)'s
+            panel.Program.AllBlocks().Last(b => b.Kind == BlockKind.Variable).SetText("enemy"); // the first is x = enemy's
             yield return Wait(.3);
             Require(stale.Problem != null && !stale.ProblemIsError && panel.IsApplied && !panel.Program.AllBlocks().Any(b => b.ProblemIsError && b.Problem != null),
                 "the slot filled: red gone, yellow stays on the loop, the robot runs");
@@ -303,14 +303,14 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block);
 
             // Bubble layout: padding round centred text, as wide as the text up to the workspace, then more lines.
-            panel.LoadProgram("robot_1", PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    wait(___)\n    shoot(enemy)\n").ToArray());
+            panel.LoadProgram("robot_1", PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    x = ___\n    shoot(enemy)\n").ToArray());
             yield return Wait(.3);
             panel.ReshowProblem(panel.Program.AllBlocks().First(b => b.Problem != null && b.ProblemIsError));
             yield return Wait(.8);
             BubbleFits("short 오류 in the 블록 tab", 1, true);
             yield return Shot("2026-11-25_오류 말풍선 짧은 글");
             panel.SetMode(CodingMode.Natural);
-            panel.LoadProgram("robot_1", PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(___)\n    wait(1)\n").ToArray());
+            panel.LoadProgram("robot_1", PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile True:\n    shoot(___)\n    x = 1\n").ToArray());
             yield return Wait(.4);
             panel.ReshowProblem(panel.Program.AllBlocks().First(b => b.Problem != null && b.ProblemIsError));
             yield return Wait(.8);
@@ -323,6 +323,30 @@ namespace CodingGame.Defense.Editor
             yield return Wait(.8);
             BubbleFits("에러 in the 파이썬 tab", 0, false);
             yield return Shot("2026-11-25_에러 말풍선 파이썬 탭");
+            panel.SetMode(CodingMode.Block);
+
+            // Another robot's attack (2026-12-05): slash() on this shooter runs at a tenth of the damage, an 에러 (yellow !) in
+            // every tab, and the robot still runs it.
+            string offRole = DefenseCodeEditor.ActionWarningText(BlockKind.Slash, .1f);
+            panel.LoadProgram("robot_1", PythonTreeParser.Parse("while True:\n    slash()\n").ToArray());
+            yield return Wait(.4);
+            var slashLine = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Slash);
+            Require(offRole == "slash()은(는) 이 로봇의 공격이 아니라 피해가 1/10만 들어가요" && slashLine.Problem == offRole && !slashLine.ProblemIsError &&
+                slashLine.ProblemBadge && panel.IsApplied, "a shooter's slash(): yellow ! with the 1/10 message, still runs (" + slashLine.Problem + ")");
+            Require(panel.StatusLine.GetComponent<TMP_Text>().text.Contains("오류 0 · 에러 1"), "off-role status counts: " + panel.StatusLine.GetComponent<TMP_Text>().text);
+            Directory.CreateDirectory("Report/2026-12-05");
+            slashLine.GetComponentsInChildren<Button>().First(b => b.name == "Badge").onClick.Invoke();
+            yield return Wait(.3);
+            yield return Shot("2026-12-05/원거리 로봇 slash() 블록 탭 노란 느낌표");
+            panel.SetMode(CodingMode.Python); yield return Wait(.3);
+            Require(panel.Squiggles.Any(s => s.line == 3 && s.color == CommandCodingPanel.WarningLine) && panel.GutterMarks.Count == 1, "a shooter's slash(): yellow line and ! in the 파이썬 tab");
+            panel.GutterMarks[0].onClick.Invoke();
+            Require(panel.BubbleText != null && panel.BubbleText.Contains(offRole), "the 파이썬 tab's ! shows the 1/10 message: " + panel.BubbleText);
+            yield return Wait(.3);
+            yield return Shot("2026-12-05/원거리 로봇 slash() 파이썬 탭 노란 느낌표");
+            panel.SetMode(CodingMode.Natural); yield return Wait(.3);
+            slashLine = panel.Program.AllBlocks().First(b => b.Kind == BlockKind.Slash);
+            Require(slashLine.Problem == offRole && !slashLine.ProblemIsError && slashLine.ProblemBadge, "a shooter's slash(): yellow ! in the 자연어 tab");
             panel.SetMode(CodingMode.Block);
 
             // Typed code runs like the same code built from blocks.
@@ -506,7 +530,7 @@ namespace CodingGame.Defense.Editor
         static IEnumerator MainDef1203()
         {
             panel.SetMode(CodingMode.Python); // a def is a function card only through the Python tab's reader (FunctionCardChecks)
-            panel.TypePython("def robot_1():\n    func_1()\n    wait(1)\n\ndef func_1():\n    slash()\n"); panel.ReadPython();
+            panel.TypePython("def robot_1():\n    func_1()\n    x = 1\n\ndef func_1():\n    slash()\n"); panel.ReadPython();
             yield return Wait(.3);
             panel.SetMode(CodingMode.Block);
             yield return Wait(.5);
@@ -568,7 +592,7 @@ namespace CodingGame.Defense.Editor
             panel.SetMode(CodingMode.Block); yield return Wait(.3);
 
             // A line dragged from the list onto the very top of the code: the preview shows there, the code moves down.
-            panel.LoadProgram("robot_1", PythonTreeParser.Parse("wait(1)\nwait(2)\n").ToArray());
+            panel.LoadProgram("robot_1", PythonTreeParser.Parse("x = 1\ny = 2\n").ToArray());
             yield return Wait(.4);
             var raycaster = panel.GetComponentInParent<GraphicRaycaster>(true); var camera = raycaster.eventCamera;
             var source = panel.Palette.First(p => p.view.BaseKind == BlockKind.Slash).view;
@@ -662,28 +686,28 @@ namespace CodingGame.Defense.Editor
             Require(At(first) && !panel.CompletionOpen, "Enter on the list puts " + first + " in: " + Typed());
 
             // A bracket brings its closer; typing the closer steps over it.
-            panel.TypePython(head + "wait"); panel.CloseCompletion(); frame.Invoke(panel, null);
+            panel.TypePython(head + "func"); panel.CloseCompletion(); frame.Invoke(panel, null);
             Press('(');
-            Require(At("wait()", 1), "( brings ) after the caret: " + Typed() + " caret " + input.caretPosition);
+            Require(At("func()", 1), "( brings ) after the caret: " + Typed() + " caret " + input.caretPosition);
             yield return Wait(.3);
             yield return Shot("2026-12-02_파이썬 탭 괄호 자동 닫기");
-            Press('1'); Require(At("wait(1)", 1), "typed inside the pair: " + Typed());
-            Press(')'); Require(At("wait(1)"), "typing ) steps over the closer: " + Typed() + " caret " + input.caretPosition);
-            Press(')'); Require(At("wait(1))"), "a ) the editor did not put there is typed: " + Typed());
-            Press('\0', KeyCode.Backspace); Require(At("wait(1)"), "Backspace: " + Typed());
+            Press('1'); Require(At("func(1)", 1), "typed inside the pair: " + Typed());
+            Press(')'); Require(At("func(1)"), "typing ) steps over the closer: " + Typed() + " caret " + input.caretPosition);
+            Press(')'); Require(At("func(1))"), "a ) the editor did not put there is typed: " + Typed());
+            Press('\0', KeyCode.Backspace); Require(At("func(1)"), "Backspace: " + Typed());
 
             // 2026-12-05: Backspace on the indent before slash() left the caret at the word's start and opened the list there
             // ('들여쓰기 지웠는데 자동완성이 뜸'); a deletion opens nothing, mid-word or at a word's start.
-            panel.TypePython(head + "wait(1)\n    slash()"); panel.CloseCompletion(); frame.Invoke(panel, null);
+            panel.TypePython(head + "func(1)\n    slash()"); panel.CloseCompletion(); frame.Invoke(panel, null);
             Caret(input.text.LastIndexOf("slash"));
             Press('\0', KeyCode.Backspace);
-            Require(At("wait(1)\nslash()", "slash()".Length) && !panel.CompletionOpen, "Backspace on the indent before slash(): the indent goes, no list at the word's start: " + Typed());
+            Require(At("func(1)\nslash()", "slash()".Length) && !panel.CompletionOpen, "Backspace on the indent before slash(): the indent goes, no list at the word's start: " + Typed());
             yield return Wait(.3);
             Directory.CreateDirectory("Report/2026-12-05");
             yield return Shot("2026-12-05/2026-12-05_파이썬 단어 앞 자동완성 없음");
             Caret(input.text.LastIndexOf("slash") + 3);
-            Press('\0', KeyCode.Backspace); Require(At("wait(1)\nslsh()", "sh()".Length) && !panel.CompletionOpen, "Backspace mid-word opens no list: " + Typed());
-            Press('\0', KeyCode.Delete); Require(At("wait(1)\nslh()", "h()".Length) && !panel.CompletionOpen, "Delete mid-word opens no list: " + Typed());
+            Press('\0', KeyCode.Backspace); Require(At("func(1)\nslsh()", "sh()".Length) && !panel.CompletionOpen, "Backspace mid-word opens no list: " + Typed());
+            Press('\0', KeyCode.Delete); Require(At("func(1)\nslh()", "h()".Length) && !panel.CompletionOpen, "Delete mid-word opens no list: " + Typed());
             // Ctrl+Backspace / Ctrl+Delete: a word at a time (the field itself takes one letter).
             panel.TypePython(head + "shoot(enemy)"); panel.CloseCompletion(); frame.Invoke(panel, null);
             Caret(input.text.Length - 1);
@@ -693,27 +717,27 @@ namespace CodingGame.Defense.Editor
             Hold(UnityEngine.InputSystem.Key.LeftCtrl); Press('\0', KeyCode.Delete); Hold();
             Require(At("()", 2) && !panel.CompletionOpen, "Ctrl+Delete takes the word after the caret: " + Typed());
             Require(!UnityEngine.Rendering.DebugManager.instance.enableRuntimeUI, "the Rendering Debugger's Ctrl+Backspace (Display Stats) is off");
-            panel.TypePython(head + "wait(1)"); panel.CloseCompletion(); frame.Invoke(panel, null); Caret(input.text.Length);
+            panel.TypePython(head + "func(1)"); panel.CloseCompletion(); frame.Invoke(panel, null); Caret(input.text.Length);
 
             // Enter: the UI's Submit action (the same key) leaves the page focused; the key's own character is the new line.
             UnityEngine.EventSystems.ExecuteEvents.Execute(input.gameObject, new UnityEngine.EventSystems.BaseEventData(UnityEngine.EventSystems.EventSystem.current), UnityEngine.EventSystems.ExecuteEvents.submitHandler);
             yield return Wait(.2);
             Require(input.isFocused, "the Submit action does not end the typing");
             Hold(UnityEngine.InputSystem.Key.Enter); Press('\n'); Hold();
-            Require(At("wait(1)\n    "), "Enter: a new line with the line's indent: " + Typed());
+            Require(At("func(1)\n    "), "Enter: a new line with the line's indent: " + Typed());
 
             // Quotes pair too; Tab steps out of the pair, and indents on a blank line; Backspace in an empty pair takes both.
-            Press('"'); Require(At("wait(1)\n    \"\"", 1), "\" brings its closer: " + Typed());
+            Press('"'); Require(At("func(1)\n    \"\"", 1), "\" brings its closer: " + Typed());
             Press('z');
             Hold(UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
-            Require(At("wait(1)\n    \"z\""), "Tab before the closing quote steps over it: " + Typed() + " caret " + input.caretPosition);
+            Require(At("func(1)\n    \"z\""), "Tab before the closing quote steps over it: " + Typed() + " caret " + input.caretPosition);
             yield return Wait(.3);
             yield return Shot("2026-12-02_파이썬 탭 Tab으로 따옴표 밖으로");
-            Press('['); Require(At("wait(1)\n    \"z\"[]", 1), "[ brings ]: " + Typed());
-            Press('\0', KeyCode.Backspace); Require(At("wait(1)\n    \"z\""), "Backspace in the empty pair takes both: " + Typed());
+            Press('['); Require(At("func(1)\n    \"z\"[]", 1), "[ brings ]: " + Typed());
+            Press('\0', KeyCode.Backspace); Require(At("func(1)\n    \"z\""), "Backspace in the empty pair takes both: " + Typed());
             Hold(UnityEngine.InputSystem.Key.Enter); Press('\n'); Hold();
             Hold(UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
-            Require(At("wait(1)\n    \"z\"\n        "), "Tab on a blank line still indents: " + Typed());
+            Require(At("func(1)\n    \"z\"\n        "), "Tab on a blank line still indents: " + Typed());
 
             // Undo and redo, a step per run of typing.
             string full = input.text;
@@ -754,7 +778,7 @@ namespace CodingGame.Defense.Editor
             {
                 // The screenshot's: a line and the next one's indent. Then without and with a line break, a line break first, and lines
                 // with brackets and quotes inside.
-                foreach (string copied in new[] { "slash()\n    ", "slash()", "slash()\n", "\n    slash()", "shoot(get_nearest_enemy())\n    wait(1)\n    s = \"a\" + '(b)'\n    " })
+                foreach (string copied in new[] { "slash()\n    ", "slash()", "slash()\n", "\n    slash()", "shoot(get_nearest_enemy())\n    func(1)\n    s = \"a\" + '(b)'\n    " })
                 {
                     panel.TypePython(head); panel.CloseCompletion(); frame.Invoke(panel, null);
                     GUIUtility.systemCopyBuffer = copied;
@@ -777,7 +801,7 @@ namespace CodingGame.Defense.Editor
 
             // 2026-12-02 (2): the page edits as in VS Code. Lines of 8, 4 and 6 blanks: the indent is one unit for the caret, the mouse and
             // Backspace/Delete; Shift+Tab takes one indent off; a click only places the caret and a double click is two clicks close by.
-            const string code = "def robot_1():\n        shoot()\n    wait(1)\n      x = 1\n";
+            const string code = "def robot_1():\n        shoot()\n    func(1)\n      x = 1\n";
             int shoot = code.IndexOf("shoot"), line2 = shoot - 8, six = code.IndexOf("x = 1"), line4 = six - 6;
             var rootCanvas = panel.GetComponentInParent<Canvas>().rootCanvas;
             var raycaster = rootCanvas.GetComponent<UnityEngine.UI.GraphicRaycaster>();
@@ -843,7 +867,7 @@ namespace CodingGame.Defense.Editor
             Put(shoot); input.selectionFocusPosition = six + 2; Late();
             yield return Wait(.1);
             Hold(UnityEngine.InputSystem.Key.LeftShift, UnityEngine.InputSystem.Key.Tab); Press('\t'); Hold();
-            Require(input.text == "def robot_1():\n    shoot()\nwait(1)\n    x = 1\n" && Chosen().StartsWith("shoot()") && Chosen().EndsWith("x "),
+            Require(input.text == "def robot_1():\n    shoot()\nfunc(1)\n    x = 1\n" && Chosen().StartsWith("shoot()") && Chosen().EndsWith("x "),
                 "Shift+Tab over a selection: every line one indent, the selection with its letters: " + Where());
             yield return Wait(.1);
 
@@ -897,7 +921,7 @@ namespace CodingGame.Defense.Editor
             Require(input.text == pastedBefore.Insert(pastedAt, block), "and with Ctrl still down as it is pasted: " + Closers() + " of " + 32 * 8);
             input.caretPosition = input.text.Length; input.textComponent.ForceMeshUpdate(); yield return Wait(.3);
             yield return Shot("2026-12-04/파이썬 편집기 - slash 반복 붙여넣기");
-            panel.TypePython(head + "slash()\n    slash()\n    wait(1)"); frame.Invoke(panel, null);
+            panel.TypePython(head + "slash()\n    slash()\n    x = 1"); frame.Invoke(panel, null);
             string body = input.text.Substring(input.text.IndexOf('\n'));
             Caret(0); Require(input.caretPosition == 4, "the caret cannot go into def: " + Where());
             Press('\0', KeyCode.Backspace); Press('x'); Press('(');

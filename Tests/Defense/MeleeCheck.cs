@@ -32,8 +32,8 @@ static class MeleeCheck
             new SpawnGroup { Enemy = new EnemySpec { health = 10000, speed = 1 }, Count = 1, Interval = 1, RouteIndex = 0 },
             new SpawnGroup { Enemy = new EnemySpec { health = 10000, speed = 1 }, Count = 1, Interval = 1, RouteIndex = 1 });
         var bot = Warrior(sim, 0, 2f);
-        sim.ApplyProgram(bot.Id, "once", new[] { new CodeBlock(BlockKind.Wait, "0", N("8.5")), Slash(), new CodeBlock(BlockKind.Wait, "0", N("100")) });
-        sim.Start(); Tick(sim, 9);
+        sim.ApplyProgram(bot.Id, "idle", new[] { new CodeBlock(BlockKind.DeclareVariable, "x", N("100")) });
+        sim.Start(); Tick(sim, 8.5); sim.RequestAction(bot.Id, RobotAction.Slash); Tick(sim, .5);
         Assert(bot.Executions == 1 && sim.Enemies.Count(e => e.Health < 10000) == 2, $"one slash() hits every enemy in range all the way around the robot: exec={bot.Executions} hurt={sim.Enemies.Count(e => e.Health < 10000)} pos={string.Join(",", sim.Enemies.Select(e => e.Position.X.ToString("0.0")))}");
 
         // Enemies far away: both swings go at once into the air, and Play with an enemy near lands them.
@@ -78,7 +78,7 @@ static class MeleeCheck
         sim = Make(new[] { line, back }, new SpawnGroup { Enemy = new EnemySpec { health = 10000, speed = 4 }, Count = 2, Interval = 1.15f },
             new SpawnGroup { Enemy = new EnemySpec { health = 10000, speed = 4 }, Count = 1, Delay = .5f, Interval = 1, RouteIndex = 1 });
         bot = Warrior(sim, 0, 2f);
-        sim.ApplyProgram(bot.Id, "idle", new[] { new CodeBlock(BlockKind.Wait, "0", N("100")) });
+        sim.ApplyProgram(bot.Id, "idle", new[] { new CodeBlock(BlockKind.DeclareVariable, "x", N("100")) });
         sim.Start();
         while (sim.Enemies.Count < 3 || sim.Enemies[0].Position.X < 2) sim.Advance(1.0 / 60);
         EnemyState leaving = sim.Enemies[0], staying = sim.Enemies[1], coming = sim.Enemies[2];

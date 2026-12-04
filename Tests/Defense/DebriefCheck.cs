@@ -86,7 +86,7 @@ static class DebriefCheck
         var live = Sim(1000, 1);
         var runner = Bot(live, RobotRole.Melee, -8, 2, Slash());
         var sandbox = Bot(live, RobotRole.Ranged, -6, -2);
-        var broken = Bot(live, RobotRole.Ranged, -4, -2, new CodeBlock(BlockKind.Wait, "0", new CodeBlock(BlockKind.Number, "-1")));
+        var broken = Bot(live, RobotRole.Ranged, -4, -2, new CodeBlock(BlockKind.DeclareVariable, "x", new CodeBlock(BlockKind.Arithmetic, "/", new CodeBlock(BlockKind.Number, "1"), new CodeBlock(BlockKind.Number, "0"))));
         Assert(Tag(live, runner) == "" && Tag(live, sandbox) == "", "no tag while preparing, none for a sandbox robot without code");
         live.Start();
         Assert(Tag(live, runner) == "" && runner.Program.Running, "a running function has no tag");

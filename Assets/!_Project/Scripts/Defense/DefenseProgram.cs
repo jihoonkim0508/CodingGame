@@ -76,7 +76,6 @@ namespace CodingGame.Defense
         // An executed action holds the code on its line until the robot can act again, then goes on (synchronous: slash()
         // returns after its cooldown, so a condition after it is read fresh, not while the robot cannot swing).
         bool resting;
-        double wakeTime;
         public string Name { get; }
         public string Source { get; private set; }
         public string Fault { get; private set; }
@@ -85,7 +84,6 @@ namespace CodingGame.Defense
         public int CompletedRuns { get; private set; }
         public bool Running { get; private set; }
         public int BlockCount(BlockKind kind) => blockCounts.TryGetValue(DefenseProgression.Canonical(kind), out int count) ? count : 0;
-        public double WaitRemaining(double time) => Math.Max(0, wakeTime - time);
         // The block the function stands at (a statement, a condition, a loop's header), or on a loop's step the statement just
         // run before it, for the code hologram.
         public CodeBlock CurrentBlock => Running && pc < code.Count ? code[pc].Block ?? (pc > 0 ? code[pc - 1].Block : null) : null;
@@ -235,7 +233,7 @@ namespace CodingGame.Defense
         public void Tick(DefenseSimulation sim, RobotState robot)
         {
             StepsLastTick = 0;
-            if (!Running || Fault != null || sim.Phase != BattlePhase.Running || sim.Time + 1e-9 < wakeTime) return;
+            if (!Running || Fault != null || sim.Phase != BattlePhase.Running) return;
             // pc stays on the action while resting, so the code hologram (CurrentBlock) keeps it lit through the cooldown.
             if (resting) { if (sim.Time + .000001 < robot.NextAction) return; resting = false; pc++; } // RequestAction's own margin
             try
@@ -291,15 +289,9 @@ namespace CodingGame.Defense
                                 Assign(sim, Identifier(block), Value(block.Arguments[0], sim, robot));
                                 pc++; break;
                             }
-                            if (block.Kind == BlockKind.Wait)
-                            {
-                                double seconds = Number(Value(block.Arguments[0], sim, robot));
-                                if (seconds < 0) throw new FormatException("wait 시간은 0 이상이어야 합니다.");
-                                wakeTime = sim.Time + seconds; pc++; return;
-                            }
                             var action = Action(block.Kind); robot.Action = action;
                             int target = 0;
-                            if (PythonTreeCompiler.HasEnemyArgument(block.Kind) && !(block.Kind == BlockKind.Block && robot.Spec.role == RobotRole.Tank)) // a tank's block() holds, whatever is in range
+                            if (PythonTreeCompiler.HasEnemyArgument(block.Kind)) // slash() and block() take the nearest in range (RequestAction)
                             {
                                 var enemy = Value(block.Arguments[0], sim, robot);
                                 if (enemy.Kind != ValueKind.Enemy) throw new FormatException("공격 대상에는 Enemy 객체가 필요합니다.");
@@ -331,7 +323,6 @@ namespace CodingGame.Defense
             {
                 case BlockKind.Slash: return RobotAction.Slash;
                 case BlockKind.Block: return RobotAction.Block;
-                case BlockKind.Boom: return RobotAction.Boom;
                 case BlockKind.Attack: case BlockKind.Shot: return RobotAction.Attack;
                 default: throw new FormatException("지원하지 않는 전투 명령입니다: " + kind);
             }
