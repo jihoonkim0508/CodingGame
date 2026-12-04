@@ -40,15 +40,15 @@ namespace CodingGame.Defense.Editor
             // killed it and the warriors further down never swung. Now all five stand at or past the road point and swing once
             // the nearest enemy is as near as that point (PointCode): an enemy gets that near first at the point, so each walks
             // into all five rings at once.
-            yield return BoothFight("b01_melee5", 2, 5, .5f, -2.5f,
+            yield return BoothFight("b01_melee5", 2, 5, .8f, -2.5f,
                 new[] { (m, 0f, 1.8f, PointCode), (m, 0f, -1.8f, PointCode), (m, 1.8f, 1.8f, PointCode), (m, 1.8f, -1.8f, PointCode), (m, .9f, -3.4f, PointCode) },
                 new[] { (EnemyType.Normal, 30, 0f, .55f) }, speed: 2.6f);
             // Three shooters (the railgun) and two warriors on a column of tank enemies.
-            yield return BoothFight("b02_tank_answer", 2, 6, .48f, .12f,
+            yield return BoothFight("b02_tank_answer", 2, 6, .8f, .12f,
                 new[] { (m, -1f, .3f, SlashCode), (m, .4f, -.3f, SlashCode), (r, -2.4f, 2.6f, ShootCode), (r, 0f, -2.6f, ShootCode), (r, 2.2f, 2.6f, ShootCode) },
                 new[] { (EnemyType.Tank, 12, 0f, 1.5f) });
             // The tank holding the road, two warriors by it, three shooters behind, on the four data-structure monsters.
-            yield return BoothFight("b03_ds_monsters", 4, 5, .56f, .8f,
+            yield return BoothFight("b03_ds_monsters", 4, 5, .85f, .8f,
                 new[] { (RobotRole.Tank, 1.5f, 0f, BlockCode), (m, -.4f, .3f, SlashCode), (m, -.4f, -.3f, SlashCode),
                     (r, -2.2f, 2.8f, ShootCode), (r, .6f, -2.8f, LeafCode), (r, 2.6f, 2.8f, LeafCode) },
                 new[] { (EnemyType.Queue, 6, 0f, .6f), (EnemyType.Stack, 5, 1f, .6f), (EnemyType.Tree, 0, 2f, 1f), (EnemyType.Reflector, 2, 2.5f, 1.5f) },
