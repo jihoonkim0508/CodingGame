@@ -609,8 +609,7 @@ namespace CodingGame.Defense.Editor
         static readonly System.Collections.Generic.Dictionary<string, string> Members = new System.Collections.Generic.Dictionary<string, string> {
             [nameof(BlockKind.IsDead)] = "is_dead()", [nameof(BlockKind.Distance)] = "distance(", [nameof(BlockKind.EnemyTypeOf)] = "type",
             [nameof(BlockKind.Reflecting)] = "reflecting", [nameof(BlockKind.Front)] = "front()", [nameof(BlockKind.Top)] = "top()",
-            [nameof(BlockKind.Left)] = "left", [nameof(BlockKind.Right)] = "right", [nameof(BlockKind.WeakPoint)] = "weak_point()",
-            [nameof(BlockKind.Pop)] = "pop(0)" };
+            [nameof(BlockKind.Left)] = "left", [nameof(BlockKind.Right)] = "right", [nameof(BlockKind.WeakPoint)] = "weak_point()" };
         // The name a member step's variable takes: the dotted one the step before named (EnemyIn's DraftValueMatches), else enemy.
         static string Dotted(TutorialDirector director, TutorialStep step)
         {

@@ -54,10 +54,9 @@ namespace CodingGame.BlockCoding
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
         // A def card renamed (old, new), its calls here already following: the battle's editor takes the other robots' along.
         public Action<string, string> FunctionRenamed { get; set; }
-        // A name this code's functions may not take: in a robot's code the library's and the other robots' own functions; in the
+        // A name this code's functions may not take: in a robot's code the library's and the other robots' functions; in the
         // library (BoardMode, whose Shared lists every robot's) any robot's function.
-        bool Taken(string name) => Shared?.Invoke() is PythonTreeCompiler.Shared shared &&
-            (BoardMode ? shared.PrivateNames.Contains(name) || shared.MainNames.Contains(name) : shared.Taken(name));
+        bool Taken(string name) => Shared?.Invoke() is PythonTreeCompiler.Shared shared && (BoardMode ? shared.Robots(name) : shared.Taken(name));
         internal string TakenMessage(string name) => PythonTreeCompiler.TakenBy(name, Shared?.Invoke(), BoardMode);
         // The library's (the team board's) own def cards and lines are edited here too: then the code compiles as the library.
         public bool BoardMode { get; set; }
@@ -543,7 +542,7 @@ namespace CodingGame.BlockCoding
             if (data.Kind == BlockKind.Attack) data = new CodeBlock(BlockKind.Shot, data.Value, data.Arguments.ToArray());
             // is_dead() and type are a variable's members only (typed after `enemy.`), like distance( and hp.
             bool member = data.Kind is BlockKind.IsDead or BlockKind.EnemyTypeOf or BlockKind.Front or BlockKind.Top or BlockKind.Size or BlockKind.Reflecting or BlockKind.Left or BlockKind.Right or
-                BlockKind.WeakPoint or BlockKind.Role or BlockKind.Pop;
+                BlockKind.WeakPoint or BlockKind.Role;
             if (member && data.Arguments.FirstOrDefault()?.Kind != BlockKind.Variable)
                 throw new FormatException(PythonTreeCompiler.Label(data.Kind) + "는 변수 뒤에 점을 찍어 씁니다. 예: enemy." + PythonTreeCompiler.Label(data.Kind));
             bool variable = member || data.Kind == BlockKind.Variable || data.Kind == BlockKind.Distance || data.Kind == BlockKind.Hp;

@@ -123,19 +123,22 @@ namespace CodingGame.Defense
             if (history.pythonRecord != null)
                 history.pythonRecord = System.Text.RegularExpressions.Regex.Replace(history.pythonRecord, @"(?<![\w.])" + System.Text.RegularExpressions.Regex.Escape(previous) + @"(?=\(\))", current);
         }
+        void FollowRenames()
+        {
+            foreach (var (previous, current) in renamed)
+            {
+                editingSession.RenameCalls(editingId, previous, current);
+                foreach (var draft in drafts.Where(d => d.Key != editingId)) Rename(draft.Value, previous, current);
+            }
+            renamed.Clear();
+        }
         string Apply(string name, IReadOnlyList<CodeBlock> blocks)
         {
             if (!IsOpen || !HasCurrentSession) throw new FormatException("로봇을 다시 선택하세요.");
             if (editingId == DefenseSimulation.BoardId)
             {
                 editingSession.ApplyBoard(blocks);
-                // A library def renamed: once its new name is applied, every robot's calls (their code and drafts) follow it.
-                foreach (var (previous, current) in renamed)
-                {
-                    editingSession.RenameCalls(editingId, previous, current);
-                    foreach (var draft in drafts.Where(d => d.Key != editingId)) Rename(draft.Value, previous, current);
-                }
-                renamed.Clear();
+                FollowRenames(); // a library def renamed: every robot's calls follow it
                 panel.RefreshPalette();
                 return blocks.Count == 0 ? "라이브러리 비어 있음" : "라이브러리 적용됨";
             }
@@ -143,7 +146,8 @@ namespace CodingGame.Defense
             // while the editor said the robot does nothing.
             if (blocks.Count == 0) try { PythonTreeCompiler.NormalizeIdentifier(name); } catch (FormatException) { name = DefaultName(editingSession, editingId); }
             editingSession.ApplyProgram(editingId, name, blocks);
-            renamed.Clear(); // a robot's def cards are its own: no other robot calls them
+            // A def renamed: once its new name is applied, the other robots' calls (their code and their drafts) follow it.
+            FollowRenames();
             panel.RefreshPalette();
             battle.NotifyCodeApplied(editingId, blocks.Count == 0);
             return ""; // no "코드 없음 · 행동하지 않음" line under an empty robot (2026-12-03)

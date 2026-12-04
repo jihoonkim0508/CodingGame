@@ -19,8 +19,10 @@ namespace CodingGame.Defense
         {
             if (!battle) return; // UI.unity's copy, for editing
             if (!view || view.RobotButtons.Length != Rules.RoleCount || view.RobotLabels.Length != Rules.RoleCount ||
-                Array.Exists(view.RobotButtons, b => !b) || Array.Exists(view.RobotLabels, t => !t) || view.BlockSlots.Length != DefenseProgression.ItemKinds.Length || Array.Exists(view.BlockSlots, s => !s.label))
+                Array.Exists(view.RobotButtons, b => !b) || Array.Exists(view.RobotLabels, t => !t) || Array.FindAll(view.BlockSlots, s => !DefenseProgression.Retired(s.kind)).Length != DefenseProgression.ItemKinds.Length || Array.Exists(view.BlockSlots, s => !s.label))
                 throw new InvalidOperationException("인벤토리 Inspector 참조를 연결하세요.");
+            // The rows of retired blocks (the lists, 2026-12-05) stay in the prefab, hidden.
+            foreach (var slot in view.BlockSlots) if (DefenseProgression.Retired(slot.kind)) slot.label.transform.parent.gameObject.SetActive(false);
             view.CloseClicked += Close;
             view.RobotChosen += index => { battle.ChooseRobot(index); Close(); };
             Close();

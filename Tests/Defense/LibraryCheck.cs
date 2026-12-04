@@ -5,7 +5,8 @@ using CodingGame.BlockCoding;
 using CodingGame.Defense;
 
 // The library (2026-12-04; the team board, renamed for the player): a def written there once is called by any robot's code
-// in one line and runs as the robot that called it. A robot's own def cards are its own; names never clash.
+// in one line and runs as the robot that called it. A robot's own def cards are every robot's too (2026-12-05): the library
+// is a place to collect functions. Names never clash.
 static class LibraryCheck
 {
     static int checks;
@@ -71,22 +72,18 @@ static class LibraryCheck
         sim.Start(); Run(sim, 3);
         Assert((a.Program.Fault ?? "").Contains("RecursionError"), "library functions calling each other stop at the depth limit: " + a.Program.Fault);
 
-        // A robot's own def is its own: another robot's call is refused with the way to share it, and two robots may each
-        // have a def of one name, each running its own.
+        // A robot's own def is global too (2026-12-05): another robot calls it with no error and it runs as the caller; two
+        // robots may not each have a def of one name. The library is only a place to collect functions.
         sim = Make();
         a = Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n\ndef mine():\n    slash()\n");
         b = Bot(sim, -10, "robot_2", null);
-        Assert(!sim.SharedFor(b.Id).FunctionNames.Contains("mine"), "another robot's def is not offered");
-        try { sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n", out _)); Assert(false, "another robot's def called"); }
-        catch (CodeError error)
-        {
-            Assert(error.Message == "'mine'은 다른 로봇의 함수라 부를 수 없어요. 함께 쓰려면 라이브러리에 만드세요." && error.Statement?.Kind == BlockKind.Call && b.Program == null,
-                "calling another robot's def: " + error.Message);
-        }
-        sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n\ndef mine():\n    wait(1000)\n", out _));
-        sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    mine()\n    wait(1000)\n\ndef mine():\n    slash()\n", out _));
+        Assert(sim.SharedFor(b.Id).FunctionNames.Contains("mine") && !sim.SharedFor(b.Id).LibraryNames.Contains("mine"), "another robot's def is offered, not as the library's");
+        sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n    wait(1000)\n", out _));
+        Assert(b.Program != null && b.Program.Fault == null, "B's call to A's def is applied");
+        string twice = Error(() => sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n\ndef mine():\n    wait(1000)\n", out _)));
+        Assert(twice == PythonTreeCompiler.TakenName("mine") && b.Program.Source.StartsWith("def robot_2():\n    mine()\n    wait(1000)"), "a second robot's def of one name is refused: " + twice);
         sim.Start(); Run(sim, 30);
-        Assert(a.Executions == 1 && b.Executions == 0 && a.Program.Fault == null && b.Program.Fault == null, $"each robot runs its own mine: {a.Executions} {b.Executions}");
+        Assert(a.Executions == 0 && b.Executions == 1 && b.Program.Fault == null, $"A's mine slashes as B: {a.Executions} {b.Executions}");
 
         // Name clashes are compile errors, the last code (or library) kept.
         sim = Make();

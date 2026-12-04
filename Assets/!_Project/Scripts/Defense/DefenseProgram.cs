@@ -56,9 +56,6 @@ namespace CodingGame.Defense
                 default: return ReferenceEquals(a.Ref, b.Ref);
             }
         }
-        // Statements whose argument pops: evaluated once, not again every tick the action waits on its cooldown.
-        readonly HashSet<CodeBlock> pops = new HashSet<CodeBlock>();
-        Val waitingTarget;
         readonly List<CodeBlock> blocks;
         readonly Dictionary<BlockKind, int> blockCounts;
         readonly List<Instruction> code = new List<Instruction>();
@@ -101,10 +98,6 @@ namespace CodingGame.Defense
             EndInvocation(); Running = true; return true;
         }
         public const int InstructionBudget = 64;
-        // How long a list may get: an append does not end the tick, so a loop that appends without `if e not in jobs:` would
-        // grow it by ~20 items a tick until memory ran out. No lesson needs more than
-        // the enemies on the road.
-        public const int MaxListItems = 100;
 
         // The names the code last compiled against: a wave retry compiles it again with them when the robots around it changed.
         internal PythonTreeCompiler.Shared Shared { get; private set; }
@@ -128,16 +121,11 @@ namespace CodingGame.Defense
             }
             ownCode = code.Count; ownLoops = nextLoop;
             Patch(new Dictionary<string, int>(ownEntries), new Dictionary<string, string>());
-            AddPops(blocks);
         }
-        void AddPops(IEnumerable<CodeBlock> list)
-        {
-            foreach (var b in Flatten(list)) if (b.Kind != BlockKind.DeclareVariable && b.Arguments.Any(a => Flatten(new[] { a }).Any(x => x?.Kind == BlockKind.Pop))) pops.Add(b);
-        }
-        // This robot's def cards by name (its own: another robot's call to one is refused, DefenseSimulation.Link).
+        // This robot's def cards by name, which the other robots' code may call too (DefenseSimulation.Link); its own function is private.
         public readonly Dictionary<string, CodeBlock> Functions = new Dictionary<string, CodeBlock>();
         readonly Dictionary<string, int> ownEntries = new Dictionary<string, int>();
-        // The library's functions this code calls (and those call), emitted after its own code from ownCode on.
+        // The library's and other robots' functions this code calls (and those call), emitted after its own code from ownCode on.
         int ownCode, ownLoops;
         List<(string name, CodeBlock def, string error)> linked = new List<(string, CodeBlock, string)>();
         // Links the calls to names this robot does not define: resolve gives the def card a name stands for, or the error a call
@@ -169,14 +157,13 @@ namespace CodingGame.Defense
                 entries[name] = code.Count;
                 EmitSuite(def.Body, null, null);
                 Emit(Op.Return);
-                AddPops(def.Body);
             }
             Patch(entries, errors);
             linked = wanted;
             // ponytail: only dev mode edits mid-battle; a robot inside a function that moved starts its own function again.
             if (inside && Running) { pc = 0; depth = 0; waitingAt = -1; resting = false; variables.Clear(); loops.Clear(); }
         }
-        // A library def renamed (DefenseSimulation.RenameCalls): this code's calls follow it, in place, so a running robot
+        // A library def or another robot's renamed (DefenseSimulation.RenameCalls): this code's calls follow it, in place, so a running robot
         // keeps going; Link then points them at the renamed def. False when no call here had the old name.
         internal bool RenameCalls(string previous, string current, PythonTreeCompiler.Shared shared)
         {
@@ -304,15 +291,6 @@ namespace CodingGame.Defense
                                 Assign(sim, Identifier(block), Value(block.Arguments[0], sim, robot));
                                 pc++; break;
                             }
-                            if (block.Kind == BlockKind.Append)
-                            {
-                                var into = Value(block.Arguments[0], sim, robot); var items = ItemsOf(into);
-                                var item = Value(block.Arguments[1], sim, robot);
-                                if (item.Kind == ValueKind.List || item.Kind == ValueKind.Dict) throw new FormatException("리스트 안에 리스트나 사전은 넣을 수 없어요.");
-                                if (items.Count >= MaxListItems) throw new FormatException(Receiver(block) + "에는 " + MaxListItems + "개까지만 넣을 수 있어요. 같은 적을 계속 다시 넣고 있지 않나요? 넣기 전에 if e not in " + Receiver(block) + ":으로 확인하세요.");
-                                items.Add(item);
-                                pc++; break;
-                            }
                             if (block.Kind == BlockKind.Wait)
                             {
                                 double seconds = Number(Value(block.Arguments[0], sim, robot));
@@ -323,8 +301,7 @@ namespace CodingGame.Defense
                             int target = 0;
                             if (PythonTreeCompiler.HasEnemyArgument(block.Kind))
                             {
-                                var enemy = waitingAt == pc && pops.Contains(block) ? waitingTarget : Value(block.Arguments[0], sim, robot);
-                                waitingTarget = enemy;
+                                var enemy = Value(block.Arguments[0], sim, robot);
                                 if (enemy.Kind != ValueKind.Enemy) throw new FormatException("공격 대상에는 Enemy 객체가 필요합니다.");
                                 target = enemy.Enemy;
                                 // 지정한 적이 사라져도 다른 적으로 자동 교체하지 않습니다.
@@ -362,7 +339,7 @@ namespace CodingGame.Defense
         // Every name is this call's own (Python's locals).
         void Assign(DefenseSimulation sim, string name, Val value) => variables[name] = value;
         bool Declared(DefenseSimulation sim, string name) => variables.ContainsKey(name);
-        static List<Val> ItemsOf(Val value) => value.Items ?? throw new FormatException("리스트가 필요해요. 예: targets = [] 다음에 targets.append(e)");
+        static List<Val> ItemsOf(Val value) => value.Items ?? throw new FormatException("리스트가 필요해요. 예: for e in get_enemies():");
         string Identifier(CodeBlock block)
         {
             if (!names.TryGetValue(block, out var name)) names[block] = name = PythonTreeCompiler.NormalizeIdentifier(block.Value);
@@ -414,7 +391,6 @@ namespace CodingGame.Defense
                     if (!variables.TryGetValue(Identifier(block), out var variable))
                         throw new FormatException("선언되지 않은 변수입니다: " + Identifier(block));
                     return variable;
-                case BlockKind.EmptyList: return Val.ListOf(new List<Val>());
                 case BlockKind.GetEnemies: { var all = new List<Val>(); ListEnemies(sim, all); return Val.ListOf(all); }
                 case BlockKind.GetRobots: { var all = new List<Val>(); foreach (var each in sim.Robots) all.Add(Val.RobotOf(each.Id)); return Val.ListOf(all); }
                 case BlockKind.DictLiteral:
@@ -427,18 +403,6 @@ namespace CodingGame.Defense
                         if (at >= 0) table.Values[at] = Arg(i + 1); else { table.Keys.Add(key); table.Values.Add(Arg(i + 1)); }
                     }
                     return Val.DictOf(table);
-                }
-                case BlockKind.Pop:
-                {
-                    var source = Arg(0); var items = ItemsOf(source);
-                    if (items.Count == 0) throw new FormatException("빈 리스트에서는 pop(0)을 할 수 없어요 (IndexError). 먼저 if len(" + Receiver(block) + ") > 0:으로 확인하세요.");
-                    var item = items[0]; items.RemoveAt(0);
-                    return item;
-                }
-                case BlockKind.Len:
-                {
-                    var of = Arg(0);
-                    return Val.Of(of.Items?.Count ?? of.Table?.Keys.Count ?? throw new FormatException("len()에는 리스트나 사전이 필요해요."));
                 }
                 case BlockKind.In:
                 {

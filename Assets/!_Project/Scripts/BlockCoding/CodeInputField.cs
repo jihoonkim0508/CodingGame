@@ -14,6 +14,11 @@ namespace CodingGame.BlockCoding
     {
         public override void OnSubmit(BaseEventData eventData) { }
 
+        // Left Ctrl+Backspace is also the URP Rendering Debugger's toggle (its first panel: Display Stats), live in the Editor
+        // and in Development builds (2026-12-05: '에디터에서 하면 display stats라는게 뜨네'): off, so the key is the page's word delete.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void NoRenderingDebugger() => UnityEngine.Rendering.DebugManager.instance.enableRuntimeUI = false;
+
         // The field's own last click time: TMP times a double click from it alone.
         static readonly FieldInfo TmpClickTime = typeof(TMP_InputField).GetField("m_PointerDownClickStartTime", BindingFlags.NonPublic | BindingFlags.Instance);
         const float DoubleClickTime = .5f, DoubleClickPixels = 6;
@@ -120,7 +125,8 @@ namespace CodingGame.BlockCoding
             KeepHeader(); Remember();
         }
 
-        // Backspace or Delete that took one blank inside the leading blanks takes the whole indent.
+        // Backspace or Delete that took one blank inside the leading blanks takes the whole indent; with Ctrl held, the word
+        // (TMP has no Ctrl+Backspace or Ctrl+Delete of its own: it took one character).
         void Edited(string now)
         {
             if (editing) return;
@@ -128,7 +134,9 @@ namespace CodingGame.BlockCoding
             if (known != null && knownAnchor == knownFocus && now.Length == known.Length - 1)
             {
                 bool backspace = at > 0 && caret == at - 1 && known.Remove(at - 1, 1) == now, delete = at < known.Length && caret == at && known.Remove(at, 1) == now;
-                if ((backspace || delete) && CodeTyping.IndentDelete(known, at, backspace, out string result, out int to))
+                var keys = UnityEngine.InputSystem.Keyboard.current;
+                bool word = keys != null && keys.ctrlKey.isPressed && !keys.altKey.isPressed;
+                if ((backspace || delete) && (word ? CodeTyping.WordDelete(known, at, backspace, out string result, out int to) : CodeTyping.IndentDelete(known, at, backspace, out result, out to)))
                 {
                     editing = true;
                     text = result;

@@ -27,13 +27,13 @@ namespace CodingGame.BlockCoding
         public CommandCodingPanel Panel { get; private set; }
         public CommandDropZone Owner { get; private set; }
         public bool IsPalette { get; private set; }
-        static readonly string[] Methods = { "distance(", "hp", "is_dead()", "type", "front()", "top()", "size", "reflecting", "left", "right", "weak_point()", "role", "pop(0)" };
+        static readonly string[] Methods = { "distance(", "hp", "is_dead()", "type", "front()", "top()", "size", "reflecting", "left", "right", "weak_point()", "role" }; // pop(0) left with the list blocks (2026-12-05)
         static readonly BlockKind[] MemberKinds = { BlockKind.Distance, BlockKind.Hp, BlockKind.IsDead, BlockKind.EnemyTypeOf, BlockKind.Front, BlockKind.Top, BlockKind.Size, BlockKind.Reflecting, BlockKind.Left, BlockKind.Right,
-            BlockKind.WeakPoint, BlockKind.Role, BlockKind.Pop };
-        // Which members a name's sort offers (PythonTreeCompiler.Sorts): an enemy's, a robot's hp and role, a list's pop(0).
+            BlockKind.WeakPoint, BlockKind.Role };
+        // Which members a name's sort offers (PythonTreeCompiler.Sorts): an enemy's, a robot's hp and role.
         static bool Fits(BlockKind member, PythonTreeCompiler.Sort sort) => sort == PythonTreeCompiler.Sort.Any ||
             (member == BlockKind.Hp ? sort == PythonTreeCompiler.Sort.Enemy || sort == PythonTreeCompiler.Sort.Robot :
-             member == BlockKind.Role ? sort == PythonTreeCompiler.Sort.Robot : member == BlockKind.Pop ? sort == PythonTreeCompiler.Sort.List : sort == PythonTreeCompiler.Sort.Enemy);
+             member == BlockKind.Role ? sort == PythonTreeCompiler.Sort.Robot : sort == PythonTreeCompiler.Sort.Enemy);
         // A picker's choices by kind: the comparison's and calculation's signs, the kinds after `Enemy.` and `Robot.`, in / not in.
         static string[] Choices(BlockKind kind) => kind == BlockKind.Arithmetic ? PythonTreeCompiler.Operators : kind == BlockKind.Comparison ? PythonTreeCompiler.Comparisons :
             kind == BlockKind.EnemyTypeName ? PythonTreeCompiler.EnemyTypes : kind == BlockKind.RobotRoleName ? PythonTreeCompiler.RobotRoles :
