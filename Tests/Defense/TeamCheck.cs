@@ -16,7 +16,7 @@ static class TeamCheck
     static int checks;
     static void Assert(bool ok, string name) { if (!ok) throw new Exception("TeamCheck: " + name); checks++; }
     public const string Priority =
-        "priority = {Enemy.Healer: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n" +
+        "priority = {Enemy.Tank: 0, Enemy.Fast: 1, Enemy.Normal: 2}\n" +
         "best = get_nearest_enemy()\n" +
         "for e in get_enemies():\n" +
         "    if priority[e.type] < priority[best.type]:\n" +
@@ -68,12 +68,12 @@ static class TeamCheck
     }
     static void Dicts()
     {
-        var sim = Make(Group(EnemyType.Healer, 1), Group(EnemyType.Normal, 1, delay: .2f));
+        var sim = Make(Group(EnemyType.Tank, 1), Group(EnemyType.Normal, 1, delay: .2f));
         var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3),
-            "p = {Enemy.Healer: 0, Enemy.Normal: 2}\nfor e in get_enemies():\n    if p[e.type] == 0:\n        shoot(e)\nx = p[Enemy.Tank]\n");
+            "p = {Enemy.Tank: 0, Enemy.Normal: 2}\nfor e in get_enemies():\n    if p[e.type] == 0:\n        shoot(e)\nx = p[Enemy.Fast]\n");
         sim.Start(); Seconds(sim, 2); // the shot returns after its 1.6 s cooldown
-        var healer = sim.Enemies.Single(e => e.Spec.type == EnemyType.Healer);
-        Assert(healer.Health < 1000, "d[k] reads the value for the key");
+        var tank = sim.Enemies.Single(e => e.Spec.type == EnemyType.Tank);
+        Assert(tank.Health < 1000, "d[k] reads the value for the key");
         Assert(bot.Program.Fault != null && bot.Program.Fault.Contains("KeyError"), "a key the dict lacks faults (KeyError): " + bot.Program.Fault);
     }
     // e.weak_point(): queue front, stack top, a tree's leftmost living leaf, any other enemy itself.
@@ -127,11 +127,11 @@ static class TeamCheck
     // The second snippet as written: one pass that shoots the most urgent kind's weak point, the nearer normal aside.
     static void PrioritySnippet()
     {
-        var sim = Make(Group(EnemyType.Healer, 1), Group(EnemyType.Normal, 1, delay: 0));
+        var sim = Make(Group(EnemyType.Tank, 1), Group(EnemyType.Normal, 1, delay: 0));
         var bot = Robot(sim, RobotRole.Ranged, new Vector2(0, 3), Priority);
         sim.Start(); Seconds(sim, 1.8); // the run ends as the shot's 1.6 s cooldown does
-        var healer = sim.Enemies.Single(e => e.Spec.type == EnemyType.Healer); var normal = sim.Enemies.Single(e => e.Spec.type == EnemyType.Normal);
-        Assert(bot.Program.Fault == null && healer.Health < 1000 && normal.Health == 1000 && bot.Program.CompletedRuns == 1, "priority[e.type] min-search shoots the healer once");
+        var tank = sim.Enemies.Single(e => e.Spec.type == EnemyType.Tank); var normal = sim.Enemies.Single(e => e.Spec.type == EnemyType.Normal);
+        Assert(bot.Program.Fault == null && tank.Health < 1000 && normal.Health == 1000 && bot.Program.CompletedRuns == 1, "priority[e.type] min-search shoots the tank once");
     }
 
     // An asset's `stats:` block (Assets/!_Project/Defense/Data/<name>.asset) into the spec's fields of the same names.

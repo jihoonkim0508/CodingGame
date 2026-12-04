@@ -108,7 +108,7 @@ static class ModeCheck
     static List<CodeBlock> Minimal(BlockKind kind)
     {
         var e = Set("e", B(BlockKind.NearestEnemy));
-        var priority = Set("d", new CodeBlock(BlockKind.DictLiteral, "0", new CodeBlock(BlockKind.EnemyTypeName, "Healer"), N("0"), null, null, null, null));
+        var priority = Set("d", new CodeBlock(BlockKind.DictLiteral, "0", new CodeBlock(BlockKind.EnemyTypeName, "Tank"), N("0"), null, null, null, null));
         List<CodeBlock> L(params CodeBlock[] blocks) => blocks.ToList();
         CodeBlock If(CodeBlock condition) => Body(B(BlockKind.If, condition), B(BlockKind.Slash));
         switch (kind)
@@ -268,7 +268,7 @@ static class ModeCheck
         foreach (var kind in new[] { BlockKind.EmptyList, BlockKind.Append, BlockKind.Pop, BlockKind.Len })
             Assert(BlockKinds.Retired(kind) && Why(new List<CodeBlock> { Set("x", B(BlockKind.NearestEnemy)) }.Concat(kind == BlockKind.Append ? new[] { B(kind, V("x"), N("1")) } :
                 new[] { Set("y", kind == BlockKind.EmptyList ? B(kind) : B(kind, V("x"))) }).ToList()) == PythonTreeCompiler.Unavailable(kind), kind + " is retired and does not compile");
-        Assert(SyntaxLine("d = {Enemy.Tank: 1, Enemy.Fast: 2, Enemy.Normal: 3, Enemy.Healer: 4}") == 1, "three pairs at most");
+        Assert(SyntaxLine("d = {Enemy.Tank: 1, Enemy.Fast: 2, Enemy.Normal: 3, Enemy.Reflector: 4}") == 1, "three pairs at most");
         Assert(SyntaxLine("if 1 < 2 < 3:\n    slash()") == 1, "one comparison at a time");
         Assert(SyntaxLine("get_nearest_enemy()") == 1, "a value alone is no line");
         Assert(SyntaxLine("x = 3\nif x = 3:\n    slash()") == 2, "= in a condition");

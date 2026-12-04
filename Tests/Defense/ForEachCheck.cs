@@ -17,7 +17,7 @@ static class ForEachCheck
         "while True:\n" +
         "    target = get_nearest_enemy()\n" +
         "    for e in get_enemies():\n" +
-        "        if e.type == Enemy.Healer:\n" +
+        "        if e.type == Enemy.Tank:\n" +
         "            target = e\n" +
         "            break\n" +
         "    shoot(target)\n";
@@ -50,18 +50,18 @@ static class ForEachCheck
         Assert(Rejects("for e in get_enemies():\n    x = 1\nshoot(e)"), "the loop variable is not definite after the loop");
         Assert(Rejects("for e in get_nearest_enemy():\n    shoot(e)"), "for-each takes get_enemies() only");
 
-        // A normal enemy in front (the shooter's nearest), two healers behind it: the code picks the front healer and breaks
-        // there (without the break the last one, the back healer, would be the target).
-        var sim = Make(G(EnemyType.Normal, 0), G(EnemyType.Healer, 1.5f), G(EnemyType.Healer, 3));
+        // A normal enemy in front (the shooter's nearest), two tanks behind it: the code picks the front tank and breaks
+        // there (without the break the last one, the back tank, would be the target). Enemy.Healer left the language 2026-12-05.
+        var sim = Make(G(EnemyType.Normal, 0), G(EnemyType.Tank, 1.5f), G(EnemyType.Tank, 3));
         var bot = Shooter(sim, PickHealer);
         sim.Start(); Seconds(sim, 3.2);
         var normal = sim.Enemies[0]; var front = sim.Enemies[1]; var back = sim.Enemies[2];
-        Assert(front.Spec.type == EnemyType.Healer && back.Spec.type == EnemyType.Healer && sim.RemainingPath(front) < sim.RemainingPath(back), "healers spawned in order");
+        Assert(front.Spec.type == EnemyType.Tank && back.Spec.type == EnemyType.Tank && sim.RemainingPath(front) < sim.RemainingPath(back), "tanks spawned in order");
         sim.Events.Clear(); Seconds(sim, 1.1);
         var shots = sim.Events.Where(e => e.Kind == "shot").Select(e => e.Target).ToList();
         Assert(bot.Program.Fault == null && shots.Count > 0, "the loop runs and shoots: " + bot.Program.Fault);
-        Assert(Rules.Nearest(sim.Enemies.Where(e => e.Active), bot.Position) == normal, "the healer is not the nearest enemy");
-        Assert(shots.All(t => t == front.Id), "the shot goes at the front healer, so break left the loop on it");
+        Assert(Rules.Nearest(sim.Enemies.Where(e => e.Active), bot.Position) == normal, "the tank is not the nearest enemy");
+        Assert(shots.All(t => t == front.Id), "the shot goes at the front tank, so break left the loop on it");
 
         // Healer: heals the others in its radius up to their health, not itself.
         sim = Make(G(EnemyType.Normal, 0, 100), G(EnemyType.Healer, 1, 100));

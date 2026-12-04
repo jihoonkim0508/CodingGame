@@ -40,7 +40,7 @@ namespace CodingGame.Defense
             public List<Val> Items => Ref as List<Val>;
             public Dict Table => Ref as Dict;
         }
-        // Keys in the order written ({Enemy.Healer: 0, ...}), for the board's table; a handful of entries, so a list.
+        // Keys in the order written ({Enemy.Tank: 0, ...}), for the board's table; a handful of entries, so a list.
         public sealed class Dict { public readonly List<Val> Keys = new List<Val>(), Values = new List<Val>(); }
         // Python's == on two values: an enemy or robot is itself, a kind or role its number, a list or dict the same object.
         public static bool Same(Val a, Val b)
@@ -481,7 +481,7 @@ namespace CodingGame.Defense
                 case BlockKind.EnemyTypeOf:
                     return Val.KindOf((int?)Active(sim, EnemyId(Arg(0)))?.Spec.type ?? -1);
                 case BlockKind.EnemyTypeName:
-                    // By name, not by place in EnemyTypes: that list leaves out the retired Shielder (4).
+                    // By name, not by place in EnemyTypes: that list leaves out the retired Shielder (4) and Healer (3).
                     int named = PythonTreeCompiler.EnemyTypes.Contains(block.Value) ? (int)Enum.Parse(typeof(EnemyType), block.Value) : -1;
                     if (named < 0) throw new FormatException("알 수 없는 적 종류입니다: Enemy." + block.Value);
                     return Val.KindOf(named);

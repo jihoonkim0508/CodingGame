@@ -71,7 +71,7 @@ static class RangedFocusCheck
 
     public static void RunAll()
     {
-        Assert(PythonTreeCompiler.EnemyTypes.SequenceEqual(Enum.GetNames(typeof(EnemyType)).Where(n => n != nameof(EnemyType.Shielder))), "Enemy.<name> lists the game's enemy kinds in their order, not the retired Shielder");
+        Assert(PythonTreeCompiler.EnemyTypes.SequenceEqual(Enum.GetNames(typeof(EnemyType)).Where(n => n != nameof(EnemyType.Shielder) && n != nameof(EnemyType.Healer))), "Enemy.<name> lists the game's enemy kinds in their order, not the retired Shielder or Healer (2026-12-05)");
 
         var focus = PythonTreeParser.Parse(Focus);
         Assert(PythonTreeCompiler.Compile("robot", focus) == "def robot():\n" + string.Concat(Focus.Split('\n').Where(l => l.Length > 0).Select(l => "    " + l + "\n")),

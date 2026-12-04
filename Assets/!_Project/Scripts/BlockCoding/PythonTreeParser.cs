@@ -297,7 +297,7 @@ namespace CodingGame.BlockCoding
                     {
                         if (dict.Arguments.Count == 2 * PythonTreeCompiler.DictPairs) throw Error($"사전 블록에는 {PythonTreeCompiler.DictPairs}쌍까지 넣을 수 있어요.");
                         dict.Arguments.Add(Expression());
-                        Expect(":", "사전의 키 다음에는 콜론(:)을 써요. 예: {Enemy.Healer: 0}");
+                        Expect(":", "사전의 키 다음에는 콜론(:)을 써요. 예: {Enemy.Tank: 0}");
                         dict.Arguments.Add(Expression());
                         if (Peek() != ",") break;
                         Take();

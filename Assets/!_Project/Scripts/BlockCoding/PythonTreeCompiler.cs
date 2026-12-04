@@ -539,9 +539,9 @@ namespace CodingGame.BlockCoding
                     for (int i = 0; i + 1 < block.Arguments.Count; i += 2)
                     {
                         if (block.Arguments[i] == null && block.Arguments[i + 1] == null) continue;
-                        if (block.Arguments[i] == null || block.Arguments[i + 1] == null) throw new FormatException("{ } 사전: 키와 값을 짝으로 채워 주세요. 예: {Enemy.Healer: 0}");
-                        Require(block.Arguments[i], variables, ValueType.EnemyType | ValueType.RobotRole | ValueType.Integer, "{ } 사전의 키는 Enemy.Healer 같은 종류나 정수예요.");
-                        Require(block.Arguments[i + 1], variables, Numeric, "{ } 사전의 값은 숫자예요. 예: {Enemy.Healer: 0}");
+                        if (block.Arguments[i] == null || block.Arguments[i + 1] == null) throw new FormatException("{ } 사전: 키와 값을 짝으로 채워 주세요. 예: {Enemy.Tank: 0}");
+                        Require(block.Arguments[i], variables, ValueType.EnemyType | ValueType.RobotRole | ValueType.Integer, "{ } 사전의 키는 Enemy.Tank 같은 종류나 정수예요.");
+                        Require(block.Arguments[i + 1], variables, Numeric, "{ } 사전의 값은 숫자예요. 예: {Enemy.Tank: 0}");
                     }
                     break;
                 case BlockKind.In:
@@ -553,7 +553,7 @@ namespace CodingGame.BlockCoding
                 case BlockKind.Index:
                     Require(block.Arguments[0], variables, ValueType.Dict | Lists, "[ ]로는 사전의 값(priority[e.type])이나 리스트의 칸(targets[0])을 꺼내요.");
                     if ((TypeOf(block.Arguments[0], variables) & ValueType.Dict) != 0)
-                        Require(block.Arguments[1], variables, ValueType.EnemyType | ValueType.RobotRole | ValueType.Integer, "사전의 키는 Enemy.Healer 같은 종류나 정수예요. 예: priority[e.type]");
+                        Require(block.Arguments[1], variables, ValueType.EnemyType | ValueType.RobotRole | ValueType.Integer, "사전의 키는 Enemy.Tank 같은 종류나 정수예요. 예: priority[e.type]");
                     else Require(block.Arguments[1], variables, ValueType.Integer, "리스트의 칸 번호는 정수예요. 예: targets[0]");
                     break;
                 case BlockKind.Role:
@@ -776,13 +776,13 @@ namespace CodingGame.BlockCoding
         public static string NaturalText(BlockKind kind) => Natural(kind) is string text ? Regex.Replace(text, @"\{([^}]*)\}", "〔$1〕") : null;
         public static readonly string[] NaturalComparisons = { "=", "≠", "<", ">", "≤", "≥" };
         // EnemyTypes in words, one for one (the 자연어 picker and the completion list index both arrays alike).
-        public static readonly string[] NaturalEnemyTypes = { "일반 적", "빠른 적", "탱커", "힐러", "큐 지네", "스택 지네", "반사병", "군단 트리" };
+        public static readonly string[] NaturalEnemyTypes = { "일반 적", "빠른 적", "탱커", "큐 지네", "스택 지네", "반사병", "군단 트리" };
 
         public static readonly string[] Comparisons = { "==", "!=", "<", ">", "<=", ">=" };
         public static readonly string[] Operators = { "+", "-", "*", "/" };
         // The game's enemy kinds (Defense.EnemyType) as the Python names after `Enemy.`; values map by name (the retired Shielder,
-        // EnemyType 4, is left out since 2026-12-04).
-        public static readonly string[] EnemyTypes = { "Normal", "Fast", "Tank", "Healer", "Queue", "Stack", "Reflector", "Tree" };
+        // EnemyType 4, is left out since 2026-12-04, Healer, 3, since 2026-12-05: 'Enemy.Healer없애').
+        public static readonly string[] EnemyTypes = { "Normal", "Fast", "Tank", "Queue", "Stack", "Reflector", "Tree" };
         // The robots (Defense.RobotRole's names; values map by name, not by index here) as the Python names after `Robot.`, and
         // the in block's two choices.
         public static readonly string[] RobotRoles = { "Melee", "Ranged", "Tank" };
