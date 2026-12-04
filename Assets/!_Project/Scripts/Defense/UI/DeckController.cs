@@ -108,7 +108,7 @@ namespace CodingGame.Defense
             if (!open) return;
             // Above the robot's head and below its feet, measured on screen (the robot models are 2.5 tall).
             view.PlaceActions(battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, 0)), battleCamera.WorldToScreenPoint(DefenseViews.World(selected.Position, DefenseBattle.RobotHeight)));
-            view.ShowActionState(sim.UpgradeError(selected.Id) == null, sim.RecallUnlocked,
+            view.ShowActionState(sim.UpgradeError(selected.Id) == null,
                 !sim.UpgradeUnlocked ? "레벨업\n1-2 해금" : selected.IsMaxLevel ? "최고 레벨" : $"레벨업\n{sim.UpgradeCostFor(selected)} 코인");
         }
         // The menu's robot glows (DefenseActorView.ShowSelected; 2026-12-03, the user: "로봇 선택했을 때 로봇 지금 선택된거

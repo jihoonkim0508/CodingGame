@@ -78,11 +78,10 @@ namespace CodingGame.Defense
             var low = (RectTransform)move.transform; low.anchoredPosition = new Vector2(((RectTransform)upgrade.transform).anchoredPosition.x, -below - low.rect.height / 2);
             low = (RectTransform)recall.transform; low.anchoredPosition = new Vector2(((RectTransform)develop.transform).anchoredPosition.x, -below - low.rect.height / 2);
         }
-        public void ShowActionState(bool upgradeOn, bool recallOn, string upgradeText)
+        // 이동 and 회수 stay as the prefab has them (on): both work whenever the menu shows (preparing, from 1-1).
+        public void ShowActionState(bool upgradeOn, string upgradeText)
         {
             if (upgrade) upgrade.interactable = upgradeOn;
-            if (recall) recall.interactable = recallOn;
-            if (move) move.interactable = recallOn;
             if (upgradeLabel) upgradeLabel.text = upgradeText;
         }
 

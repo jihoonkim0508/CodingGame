@@ -4,7 +4,7 @@ using System.Numerics;
 using CodingGame.BlockCoding;
 using CodingGame.Defense;
 
-// 이동: a placed robot moves to a spot that fits, as it is (id, level, code), under recall's gate; the play log replays it.
+// 이동: a placed robot moves to a spot that fits, as it is (id, level, code), while preparing like recall; the play log replays it.
 static class MoveCheck
 {
     static void Assert(bool value, string message) { if (!value) throw new Exception(message); }
@@ -42,10 +42,11 @@ static class MoveCheck
         play.Start();
         Assert(!play.MoveRobot(bot.Id, new Vector2(-6, 6), out error) && error == "로봇 이동은 웨이브 준비 중에만 가능합니다.", "no move during a wave");
 
-        // Recall's gate: Stage 1's first waves keep both locked.
+        // Stage 1's first wave (1-1): moving works there too, like recall (2026-12-04).
         var first = new DefenseSimulation(Setup(1));
         var lesson = first.Place(Spec(RobotRole.Ranged), (int)RobotRole.Ranged, new Vector2(0, 4), out _);
-        Assert(!first.RecallUnlocked && !first.MoveRobot(lesson.Id, new Vector2(-8, 6), out error) && error == DefenseSimulation.MoveLocked, "locked while recall is");
+        Assert(lesson != null && first.WaveIndex == 0 && first.MoveRobot(lesson.Id, new Vector2(-8, 6), out error) && lesson.Position == new Vector2(-8, 6),
+            "1-1: a robot moves: " + error);
         Console.WriteLine("MoveCheck: passed");
     }
 }
