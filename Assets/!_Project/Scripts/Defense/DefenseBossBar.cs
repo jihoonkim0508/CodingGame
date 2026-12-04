@@ -753,7 +753,8 @@ namespace CodingGame.Defense
 
         float Noise(float seed) => Mathf.PerlinNoise(seed, shakeClock) * 2 - 1;
         static float BackOut(float k) { const float c = 1.70158f; k -= 1; return 1 + (c + 1) * k * k * k + c * k * k; }
-        static float EaseOut(float k) => 1 - (1 - k) * (1 - k) * (1 - k);
+        // A cubic ease out over 0..1, clamped (the boss warning's motion uses it too).
+        internal static float EaseOut(float k) { k = Mathf.Clamp01(k); return 1 - (1 - k) * (1 - k) * (1 - k); }
         static void Span(RectTransform part, float from, float to) { part.anchorMin = new Vector2(from, 0); part.anchorMax = new Vector2(Mathf.Max(from, to), 1); }
 
         static RectTransform Node(string name, Transform parent)

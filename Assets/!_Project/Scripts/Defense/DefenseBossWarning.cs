@@ -230,7 +230,7 @@ namespace CodingGame.Defense
             BandLayout to = Resting(look, rest, half), from = look == BossEntranceLook.BigThenTop ? Big(rest) : to;
             return t =>
             {
-                float slide = Ease(t / .3f);
+                float slide = DefenseBossBar.EaseOut(t / .3f);
                 top.rect.anchoredPosition = topRest + new Vector2(0, Mathf.Lerp(96, 0, slide)); bottom.rect.anchoredPosition = bottomRest + new Vector2(0, Mathf.Lerp(-96, 0, slide));
                 top.raw.uvRect = bottom.raw.uvRect = new Rect(t * 1.5f, 0, 1920f / 64, 96f / 64);
                 var at = look == BossEntranceLook.BigThenTop ? BandLayout.Lerp(from, to, Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - ShrinkAt) / ShrinkSeconds))) : to;
@@ -238,7 +238,7 @@ namespace CodingGame.Defense
                 band.sizeDelta = new Vector2(at.width, at.height);
                 title.rectTransform.anchoredPosition = at.title; title.rectTransform.localScale = Vector3.one * at.titleScale;
                 if (sub) { sub.anchoredPosition = at.sub; sub.localScale = Vector3.one * at.subScale; }
-                band.localScale = new Vector3(1, look == BossEntranceLook.SideTag ? 0 : Ease(t / .25f) * (1 - Ease((t - FoldAt) / FoldSeconds)), 1);
+                band.localScale = new Vector3(1, look == BossEntranceLook.SideTag ? 0 : DefenseBossBar.EaseOut(t / .25f) * (1 - DefenseBossBar.EaseOut((t - FoldAt) / FoldSeconds)), 1);
                 title.alpha = .55f + .45f * Mathf.Abs(Mathf.Cos(t * Mathf.PI * 2.5f));
             };
         }
@@ -268,7 +268,7 @@ namespace CodingGame.Defense
             sideEdge.anchoredPosition = new Vector2(-side * (SideWidth * .5f - 7), 0);
             return t =>
             {
-                float x = Mathf.Lerp(Mathf.Lerp(off, rest, Ease((t - SideIn) / SideInSeconds)), off, Ease((t - FoldAt) / FoldSeconds));
+                float x = Mathf.Lerp(Mathf.Lerp(off, rest, DefenseBossBar.EaseOut((t - SideIn) / SideInSeconds)), off, DefenseBossBar.EaseOut((t - FoldAt) / FoldSeconds));
                 float land = t - DefenseBossAura.LandAt, roar = t - DefenseBossAura.RoarAt;
                 float kick = land >= 0 && land < .3f ? .1f * Mathf.Sin(Mathf.PI * land / .3f) : 0;
                 float shake = roar >= 0 && roar < DefenseBossAura.RoarSeconds ? 8 * (1 - roar / DefenseBossAura.RoarSeconds) : 0;
@@ -279,8 +279,6 @@ namespace CodingGame.Defense
         }
 
         // ---- small builders ----
-
-        static float Ease(float x) { x = Mathf.Clamp01(x); return 1 - (1 - x) * (1 - x) * (1 - x); }
 
         RectTransform Box(string name, Color color, Vector2 position, Vector2 size, Transform parent = null)
         {
