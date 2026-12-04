@@ -291,7 +291,7 @@ namespace CodingGame.Defense
             {
                 var view = views[bot.Id];
                 view.SyncRobot(bot, simulation.Time, World(bot.Position), previewCamera.transform.rotation);
-                if (bot.Spec.role == RobotRole.Tank) view.ShowTank(simulation, bot, previewCamera);
+                if (bot.Spec.role == RobotRole.Tank) view.ShowTank(simulation, bot, previewCamera, arena.position); // it turned to the battle's spot
             }
             foreach (var e in simulation.Enemies)
             {
