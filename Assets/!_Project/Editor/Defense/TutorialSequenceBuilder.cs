@@ -449,11 +449,11 @@ namespace CodingGame.Defense.Editor
                 s => s.AutoSlot = "Editor.Code.Body.1")),
             L("3-3.B04", With(Ed, Focus("Editor.Code.Arg.1/1.0"))), L("3-3.B05", With(Ed, Focus("Editor.Code.Line.1/1"))),
             L("3-3.B06", EditSignal(TutorialSignals.DraftValueMatches, "1/1|enemy", "Editor.Code.Name.1/1", "Editor.Code.Name.1/1")),
-            // The rest, the two checks (reflecting, out of range) as the search's skips, the shot and the break that ends the search, is put in
-            // with the whole answer and told about line by line.
+            // The rest, a reflecting reflector skipped and every enemy in range shot (no break since 2026-12-05: the for goes through them
+            // all), is put in with the whole answer and told about line by line.
             L("3-3.C01", With(Ed, s => s.Example = "3-3b", Focus("Editor.Code.Body.1/1"))),
             L("3-3.C02", With(Ed, Focus("Editor.Code.Line.1/1/1"))), L("3-3.C03", With(Ed, Focus("Editor.Code.Line.1/1/2"))),
-            L("3-3.C04", With(Ed, Focus("Editor.Code.Line.1/1/3", "Editor.Code.Line.1/1/4"))),
+            L("3-3.C04", With(Ed, Focus("Editor.Code.Line.1/1/2/1"))),
             L("3-3.D01", With(Ed, Focus("Editor.Code.Line.1/1"))), L("3-3.D02", With(Ed, Focus("Editor.Code.Line.1/1"))),
         }.Concat(FreeBattle("3-3", Code33)));
 
@@ -464,8 +464,8 @@ namespace CodingGame.Defense.Editor
             L("4-1.A02"), L("4-1.A02a", s => s.PlaceShooter = true),
             L("4-1.A03", Click(Shooter, s => s.Pointer = Shooter)),
             L("4-1.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
-            L("4-1.B01", With(Ed, s => s.Example = "3-3b", Focus("Editor.Code.Line.1/1/3"))),
-            L("4-1.B02", With(Ed, Focus("Editor.Code.Line.1/1/3"))), L("4-1.B03", With(Ed, Focus("Editor.Code.Line.1/1/3"))),
+            L("4-1.B01", With(Ed, s => s.Example = "3-3b", Focus("Editor.Code.Line.1/1/2/1"))),
+            L("4-1.B02", With(Ed, Focus("Editor.Code.Line.1/1/2/1"))), L("4-1.B03", With(Ed, Focus("Editor.Code.Line.1/1/2/1"))),
             L("4-1.B04", With(Ed, s => s.Example = "4-1", Focus("Editor.Code.Line.1/1/1", "Editor.Code.Line.1/1/2", "Editor.Code.Line.1/1/3"))),
             L("4-1.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1/1:DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Palette.DeclareVariable", "Editor.Code.Before.1/1/1"),
                 s => s.Demo = "Editor.Palette.DeclareVariable>Editor.Code.Before.1/1/1")),

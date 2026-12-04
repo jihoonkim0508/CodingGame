@@ -246,7 +246,7 @@ MonoBehaviour:
         <b>\uB9C8\uB514\uB3C4 \uD558\uB098\uD558\uB098 \uC801</b>\uC774\uB77C, \uB4A4
         \uB9C8\uB514\uC5D0 \uC3DC \uAC74 \uB2E4 \uD295\uACA8!"
       focusKeys:
-      - Editor.Code.Line.1/1/3
+      - Editor.Code.Line.1/1/2/1
       highlightKeys: []
       hiddenFromLevel: 3
       blockHowTo: 0
@@ -301,7 +301,7 @@ MonoBehaviour:
         \uB098\uAC00\uB294 \uC904\uC774\uC57C.\n\uD050 \uC9C0\uB124\uB3C4 <b>\uB9E8
         \uC55E \uB9C8\uB514</b>\uBD80\uD130 \uD558\uB098\uC529 \uC4F0\uB7EC\uC838."
       focusKeys:
-      - Editor.Code.Line.1/1/3
+      - Editor.Code.Line.1/1/2/1
       highlightKeys: []
       hiddenFromLevel: 2
       blockHowTo: 0
@@ -356,7 +356,7 @@ MonoBehaviour:
         \uC904\uC758 <b>\uB9E8 \uC55E</b>\uC744 \uC54C\uB824 \uC918.\n\uC9C0\uB124\uAC00
         \uC544\uB2CC \uC801\uC740 \uC790\uAE30 \uC790\uC2E0\uC774\uC57C!"
       focusKeys:
-      - Editor.Code.Line.1/1/3
+      - Editor.Code.Line.1/1/2/1
       highlightKeys: []
       hiddenFromLevel: 3
       blockHowTo: 0

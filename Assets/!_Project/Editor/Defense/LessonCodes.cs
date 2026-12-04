@@ -18,13 +18,14 @@ namespace CodingGame.Defense.Editor
         public const string Code25 = "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n        shoot(enemy)";
         // 3-1: the way out of that loop for an enemy that left the range alive (the exit the loop's condition does not give).
         public const string Code31 = "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
-        // 3-2: a turn whose nearest enemy is no tank is skipped.
-        public const string Code32 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
+        // 3-2: a turn whose nearest enemy is no tank is skipped; the shot as in stage 2, no is_dead() loop to break out of
+        // (2026-12-05, '3-2에서도 break없어도 되는 코드네 이거도 빼').
+        public const string Code32 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    shoot(enemy)";
         // 3-3 (the reflector comes): the warrior skips a reflecting enemy.
         public const string Melee33 = "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
-        // 3-3: the two checks (reflecting, out of range) over every enemy, front first: a search loop (continue skips one, break ends the search
-        // once one is shot, and it starts again from the front).
-        public const string Code33 = "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(enemy)\n        break";
+        // 3-3: every enemy, front first: a reflector that is reflecting is skipped (continue), and every other one in range is shot;
+        // no break, the for goes through them all and the outer loop starts again from the front (2026-12-05, the user's code).
+        public const string Code33 = "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Reflector:\n            if enemy.reflecting:\n                continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)";
         // Stage 4, data structures: 4-1 the search aimed at a queue's front, 4-2 a stack's top (on shooter A, copied to the
         // others). 4-3 the library (2026-12-04): 4-2's search moves into one library function, shoot_centipede(), and every
         // shooter calls it in one line. 4-4 the tree: shooter C goes down to a leaf (Tree44, built in its own code), and that

@@ -632,9 +632,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uBC18\uC0AC \uC911\uC774\uBA74 <b>`continue`</b>. \uC774 \uC801\uC740
-        <b>\uAC74\uB108\uB6F0\uACE0</b>\n\uBB36\uC74C\uC758 <b>\uB2E4\uC74C \uC801</b>\uC744
-        \uAEBC\uB0B4 \uBD10."
+      text: "\uC801\uC774 <b>\uBC18\uC0AC\uBCD1</b>\uC774\uACE0 <b>\uBC18\uC0AC \uC911</b>\uC774\uBA74
+        <b>`continue`</b>.\n\uC774 \uC801\uC740 <b>\uAC74\uB108\uB6F0\uACE0</b> \uBB36\uC74C\uC758
+        <b>\uB2E4\uC74C \uC801</b>\uC744 \uAEBC\uB0B4 \uBD10."
       focusKeys:
       - Editor.Code.Line.1/1/1
       highlightKeys: []
@@ -687,9 +687,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC0AC\uAC70\uB9AC \uBC16\uC774\uC5B4\uB3C4 <b>`continue`</b>\uB85C
-        \uAC74\uB108\uB6F0\uC5B4.\n\uB450 \uAC80\uC0AC\uB97C \uD1B5\uACFC\uD55C \uC801\uB9CC
-        \uC544\uB798\uB85C \uB0B4\uB824\uC640."
+      text: "<b>\uC0AC\uAC70\uB9AC \uC548</b>\uC5D0 \uC788\uB294 \uC801\uC774\uBA74
+        <b>\uC3F4</b>!\n\uAC80\uC0AC\uB97C \uD1B5\uACFC\uD55C \uC801\uC740 <b>\uBAA8\uB450</b>
+        \uC3D8\uAC8C \uB3FC."
       focusKeys:
       - Editor.Code.Line.1/1/2
       highlightKeys: []
@@ -742,11 +742,10 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC3D8\uACE0 \uB098\uBA74 <b>`break`</b>! \uCC3E\uAE30\uB97C <b>\uB05D\uB0B4\uACE0</b>\n\uBC14\uAE65
+      text: "\uBB36\uC74C\uC744 <b>\uB05D\uAE4C\uC9C0</b> \uB2E4 \uC0B4\uD53C\uBA74\n\uBC14\uAE65
         \uBC18\uBCF5\uC774 \uB2E4\uC2DC <b>\uB9E8 \uC55E</b>\uBD80\uD130 \uCC3E\uC544."
       focusKeys:
-      - Editor.Code.Line.1/1/3
-      - Editor.Code.Line.1/1/4
+      - Editor.Code.Line.1/1/2/1
       highlightKeys: []
       hiddenFromLevel: 3
       blockHowTo: 0
@@ -852,9 +851,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>`continue`</b>\uB294 \uD558\uB098 \uAC74\uB108\uB6F0\uAE30, <b>`break`</b>\uB294
-        \uCC3E\uAE30 \uB05D!\n\uAC12 \uC5EC\uB7EC \uAC1C\uB97C \uD558\uB098\uC529
-        \uC0B4\uD53C\uB294 \uAC8C <b>\uC790\uB8CC\uAD6C\uC870</b>\uC758 \uCCAB\uAC78\uC74C\uC774\uC57C."
+      text: "<b>`continue`</b>\uB294 \uD558\uB098 \uAC74\uB108\uB6F0\uAE30!\n\uAC12
+        \uC5EC\uB7EC \uAC1C\uB97C \uD558\uB098\uC529 \uC0B4\uD53C\uB294 \uAC8C <b>\uC790\uB8CC\uAD6C\uC870</b>\uC758
+        \uCCAB\uAC78\uC74C\uC774\uC57C."
       focusKeys:
       - Editor.Code.Line.1/1
       highlightKeys: []
@@ -1043,9 +1042,9 @@ MonoBehaviour:
     expectedCode: 
     pointerKey: 
     autoSelectSlot: 
-    hintCode: "while True:\n    for enemy in get_enemies():\n        if enemy.reflecting:\n           
-      continue\n        if enemy.distance(get_my_pos()) > my_attack_range():\n           
-      continue\n        shoot(enemy)\n        break"
+    hintCode: "while True:\n    for enemy in get_enemies():\n        if enemy.type
+      == Enemy.Reflector:\n            if enemy.reflecting:\n                continue\n       
+      if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0

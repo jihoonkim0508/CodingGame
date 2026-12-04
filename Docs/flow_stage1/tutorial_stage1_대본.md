@@ -528,12 +528,12 @@ CodingGame 튜토리얼 대사 목록 (수정본)
 [3-3.B06] 디버 : 꺼낸 적을 담는 상자 이름이 <b>e</b>로 돼 있어.\n눌러서 <b>enemy</b>로 바꿔 줘!
 [3-3.C01] 디버 : for 안쪽은 <b>검사 두 개</b>로 채워 둘게.\n반사 중인지는 <b>enemy.reflecting</b>으로 알 수 있어!
 ▶ 정답 전체(3-3 정답)를 넣는다. for 안쪽 강조.
-[3-3.C02] 디버 : 반사 중이면 <b>continue</b>. 이 적은 <b>건너뛰고</b>\n묶음의 <b>다음 적</b>을 꺼내 봐.
-[3-3.C03] 디버 : 사거리 밖이어도 <b>continue</b>로 건너뛰어.\n두 검사를 통과한 적만 아래로 내려와.
-[3-3.C04] 디버 : 쏘고 나면 <b>break</b>! 찾기를 <b>끝내고</b>\n바깥 반복이 다시 <b>맨 앞</b>부터 찾아.
-▶ 정답: while True: / for enemy in get_enemies(): / if enemy.reflecting: / continue / if enemy.distance(get_my_pos()) > my_attack_range(): / continue / shoot(enemy) / break (8줄).
+[3-3.C02] 디버 : 적이 <b>반사병</b>이고 <b>반사 중</b>이면 <b>continue</b>.\n이 적은 <b>건너뛰고</b> 묶음의 <b>다음 적</b>을 꺼내 봐.
+[3-3.C03] 디버 : <b>사거리 안</b>에 있는 적이면 <b>쏴</b>!\n검사를 통과한 적은 <b>모두</b> 쏘게 돼.
+[3-3.C04] 디버 : 묶음을 <b>끝까지</b> 다 살피면\n바깥 반복이 다시 <b>맨 앞</b>부터 찾아.
+▶ 정답: while True: / for enemy in get_enemies(): / if enemy.type == Enemy.Reflector: / if enemy.reflecting: / continue / if enemy.distance(get_my_pos()) <= my_attack_range(): / shoot(enemy) (7줄, break 없음).
 [3-3.D01] 디버 : 완성! 반사병이 앞에 있어도 기다리지 않고,\n그 뒤에서 쏠 수 있는 적을 <b>찾아서</b> 쏴.
-[3-3.D02] {1} 디버 : <b>continue</b>는 하나 건너뛰기, <b>break</b>는 찾기 끝!\n값 여러 개를 하나씩 살피는 게 <b>자료구조</b>의 첫걸음이야.
+[3-3.D02] {1} 디버 : <b>continue</b>는 하나 건너뛰기!\n값 여러 개를 하나씩 살피는 게 <b>자료구조</b>의 첫걸음이야.
 [3-3.E00] 디버 : <b>X 버튼</b>을 눌러 줘.
 ▶ 편집기 오른쪽 위 닫기(Editor.Close)를 가리키고, 눌러 닫으면 완료.
 [3-3.E01] 디버 : 다른 원거리 로봇에도 <b>복사</b>해서 넣어 두면 좋아.\n준비되면 <b>‘전투 시작’</b>!

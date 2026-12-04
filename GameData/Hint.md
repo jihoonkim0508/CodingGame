@@ -136,10 +136,7 @@ while True:
     enemy = get_nearest_enemy()
     if enemy.type != Enemy.Tank:
         continue
-    while not enemy.is_dead():
-        if enemy.distance(get_my_pos()) > my_attack_range():
-            break
-        shoot(enemy)
+    shoot(enemy)
 ```
 
 ### 앞에서부터 찾아 쏘기
@@ -147,12 +144,11 @@ while True:
 ```python
 while True:
     for enemy in get_enemies():
-        if enemy.reflecting:
-            continue
-        if enemy.distance(get_my_pos()) > my_attack_range():
-            continue
-        shoot(enemy)
-        break
+        if enemy.type == Enemy.Reflector:
+            if enemy.reflecting:
+                continue
+        if enemy.distance(get_my_pos()) <= my_attack_range():
+            shoot(enemy)
 ```
 
 ### 큐 지네 쏘기

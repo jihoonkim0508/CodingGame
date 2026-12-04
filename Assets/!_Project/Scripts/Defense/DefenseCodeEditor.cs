@@ -249,7 +249,8 @@ namespace CodingGame.Defense
         // The code a lesson starts its robot on (TutorialStep.prepareExample, the wave's id), as Python: what the waves before
         // it left the robot with, so the lesson's one new piece is all the player adds. 2-5: the loop finds an enemy (the
         // player builds `while not enemy.is_dead():` and the shot under it); 3-1: 2-5's answer, which never lets a living enemy
-        // go; 3-2: 3-1's answer; 3-3: nothing (the for is built from the first line).
+        // go; 3-2: the nearest enemy shot, as in stage 2 (no is_dead() loop or break since 2026-12-05); 3-3: nothing (the for is
+        // built from the first line).
         const string Find = "while True:\n    enemy = get_nearest_enemy()\n", UntilDead = Find + "    while not enemy.is_dead():\n";
         public static string ExampleCode(string id)
         {
@@ -257,10 +258,12 @@ namespace CodingGame.Defense
             {
                 case "2-5": return Find;
                 case "3-1": return UntilDead + "        shoot(enemy)\n";
-                case "3-2": return UntilDead + "        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)\n";
+                case "3-2": return Find + "    shoot(enemy)\n";
                 case "3-3": return "";
                 // 3-3b: the whole answer, put in once the player has built the for line.
-                case "3-3b": return "while True:\n    for enemy in get_enemies():\n" + Checks("enemy") + "        shoot(enemy)\n        break\n";
+                // (2026-12-05, the user's code: a reflecting reflector skipped, every other enemy in range shot, no break.)
+                case "3-3b": return "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Reflector:\n            if enemy.reflecting:\n" +
+                    "                continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)\n";
                 // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).
                 // 4-1: the first shooter's answer with its target line left out (ExampleHole); 4-2: 4-1's answer; 4-3l: the
                 // library with 4-2's search as shoot_centipede(); 4-3c, 4-4c: a shooter's loop emptied for the call the player

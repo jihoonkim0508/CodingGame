@@ -718,9 +718,7 @@ MonoBehaviour:
     trigger: 
     skipIf: 
     expectedCode: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type
-      != Enemy.Tank:\n        continue\n    while not enemy.is_dead():\n        if
-      enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-      shoot(enemy)"
+      != Enemy.Tank:\n        continue\n    shoot(enemy)"
     pointerKey: Editor.Palette.Continue
     autoSelectSlot: Editor.Code.Body.1/2
     hintCode: 
@@ -1049,8 +1047,7 @@ MonoBehaviour:
     pointerKey: 
     autoSelectSlot: 
     hintCode: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type !=
-      Enemy.Tank:\n        continue\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos())
-      > my_attack_range():\n            break\n        shoot(enemy)"
+      Enemy.Tank:\n        continue\n    shoot(enemy)"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
