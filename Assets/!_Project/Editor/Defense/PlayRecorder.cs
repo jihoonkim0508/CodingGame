@@ -279,13 +279,18 @@ namespace CodingGame.Defense.Editor
         public static bool Frames => frameFolder != null;
         public static int FramesTaken { get { lock (frameTimes) return frameTimes.Count; } }
 
-        public static void StartFrames(string folder, int width = 960, int fps = 20)
+        // crop: only that part of the screen, in screen pixels from its bottom left (2026-12-04, ScreenTour.BossHpLooks: the boss's
+        // plate up close; `width` its own width keeps its pixels as they are); the height follows its aspect.
+        public static void StartFrames(string folder, int width = 960, int fps = 20, RectInt? crop = null)
         {
             if (!EditorApplication.isPlaying) throw new InvalidOperationException("Play 중에만 녹화할 수 있습니다.");
             if (Application.isBatchMode) throw new InvalidOperationException("프레임 녹화는 Game 뷰가 있는 Editor에서만 됩니다.");
             if (Recording) throw new InvalidOperationException("이미 녹화 중입니다: " + (frameFolder ?? output));
+            if (crop is RectInt part && (part.width < 2 || part.height < 2 || part.xMin < 0 || part.yMin < 0 || part.xMax > Screen.width || part.yMax > Screen.height))
+                throw new ArgumentException($"화면({Screen.width}x{Screen.height}) 밖의 영역입니다: {part}");
             width &= ~1;
-            int height = Mathf.RoundToInt(width * (float)Screen.height / Screen.width) & ~1;
+            var area = crop ?? new RectInt(0, 0, Screen.width, Screen.height);
+            int height = Mathf.RoundToInt(width * (float)area.height / area.width) & ~1;
             frameFolder = Path.GetFullPath(folder);
             Directory.CreateDirectory(frameFolder);
             foreach (var old in Directory.GetFiles(frameFolder, "*.png")) File.Delete(old);
@@ -307,8 +312,8 @@ namespace CodingGame.Defense.Editor
                 var pixels = new byte[data.Length]; data.CopyTo(pixels);
                 lock (frameTimes) frameTimes.Add((index, time));
                 frameQueue.Add((pixels, index));
-            });
-            Debug.Log($"[PlayRecorder] 프레임 녹화 시작 {width}x{height} {fps}fps → {frameFolder}");
+            }, crop);
+            Debug.Log($"[PlayRecorder] 프레임 녹화 시작 {width}x{height} {fps}fps{(crop is RectInt cut ? $" (화면 {cut.x},{cut.y}부터 {cut.width}x{cut.height})" : "")} → {frameFolder}");
         }
 
         // Rows flipped (the read-back runs top to bottom, an image array bottom to top, as in SavePng) and alpha left out, then
