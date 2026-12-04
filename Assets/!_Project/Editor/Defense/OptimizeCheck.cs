@@ -173,6 +173,20 @@ namespace CodingGame.Defense.Editor
                 if (sim.Phase != BattlePhase.Running) throw new Exception("웨이브가 시작되지 않음: " + battle.StatusMessage);
                 yield return Measure("전투 중");
 
+                // A new simulation builds the map's steam and dust again (DefenseBattleFx.BuildMap): their materials go with the old ones.
+                GameObject Motes() => GameObject.Find("Dust motes");
+                int afterTwo = 0, afterFour = 0;
+                for (int i = 1; i <= 4; i++)
+                {
+                    var old = Motes();
+                    DevTest.PlayDefense(4, 3, false, new DefenseTestOptions { tutorial = false, tutorialInput = false, deploymentLimit = false, inventoryLimit = false, unlockAll = true });
+                    for (int f = 0; f < 900 && (!Motes() || Motes() == old); f++) yield return null;
+                    yield return null; yield return null;
+                    if (i == 2) afterTwo = RuntimeMaterials(); else if (i == 4) afterFour = RuntimeMaterials();
+                }
+                Note($"시뮬레이션 다시 시작 4번 · 런타임 머티리얼 2번째 뒤 {afterTwo}, 4번째 뒤 {afterFour}");
+                if (afterFour > afterTwo) Fail($"시뮬레이션 다시 시작 뒤 런타임 머티리얼이 {afterFour - afterTwo}개 늘어남 (맵의 김·먼지 머티리얼이 남음)");
+
                 DevTest.PlayDefense(1, 1, true, false);
                 while (!(DevTest.Ready && DevTest.Battle && DevTest.Battle.Stage == 1 && DevTest.Battle.Tutorial && DevTest.Battle.Tutorial.EditorSynced && DevTest.Battle.Tutorial.EditorStep != null)) yield return null;
                 DevTest.JumpTutorial(1, 6);
@@ -193,6 +207,7 @@ namespace CodingGame.Defense.Editor
                 yield return Measure("스테이지 맵");
             }
 
+            static int RuntimeMaterials() => Resources.FindObjectsOfTypeAll<Material>().Count(m => !EditorUtility.IsPersistent(m));
             // Meshes made at runtime (no asset behind them) that are still alive.
             static int RuntimeMeshes() => Resources.FindObjectsOfTypeAll<Mesh>().Count(m => !EditorUtility.IsPersistent(m));
             static System.Numerics.Vector2 FreeSpot(DefenseSimulation sim, RobotSpec spec)

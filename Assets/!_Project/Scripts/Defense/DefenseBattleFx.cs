@@ -69,14 +69,15 @@ namespace CodingGame.Defense
             found.TryGetValue(name, out var material);
             return material;
         }
+        // owner: what destroys it (the map's own list for the steam and dust, which BuildMap makes again; else the Fx's end).
         // An instance of a found material in a colour; above 1 it blooms. alpha: the alpha-blended particle look (the
         // marker ring's) with the found material's texture, which reads on the cream road where added light washes out.
         readonly List<Object> made = new List<Object>();
-        Material Tinted(string name, Color color, bool alpha = false, Texture texture = null)
+        Material Tinted(string name, Color color, bool alpha = false, Texture texture = null, List<Object> owner = null)
         {
             var source = Find(name); var shell = alpha ? Find("FxMarkerRing") : source;
             if (!shell) return null;
-            var m = new Material(shell); made.Add(m);
+            var m = new Material(shell); (owner ?? made).Add(m);
             var tex = texture ? texture : source ? source.mainTexture : null;
             if (tex) m.mainTexture = tex;
             m.SetColor("_BaseColor", color);
@@ -355,7 +356,7 @@ namespace CodingGame.Defense
             var fade = ps.colorOverLifetime; fade.enabled = true;
             var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, .25f), new GradientAlphaKey(0, 1) });
             fade.color = g;
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Tinted("FxSmoke", Color.white);
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Tinted("FxSmoke", Color.white, owner: mapMade);
             ps.Play(); paced.Add(ps);
         }
         void Motes(DefenseSimulation sim)
@@ -374,7 +375,7 @@ namespace CodingGame.Defense
             var fade = ps.colorOverLifetime; fade.enabled = true;
             var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, .3f), new GradientAlphaKey(1, .7f), new GradientAlphaKey(0, 1) });
             fade.color = g;
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Tinted("FxGlow", new Color(1.6f, 1.6f, 1.6f, 1));
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Tinted("FxGlow", new Color(1.6f, 1.6f, 1.6f, 1), owner: mapMade);
             ps.Play(); paced.Add(ps); motes = ps;
         }
         // ---- Per frame.
