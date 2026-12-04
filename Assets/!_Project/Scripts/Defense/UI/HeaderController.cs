@@ -5,7 +5,7 @@ namespace CodingGame.Defense
     // The top bar's controller, on the HeaderUI module in Defense.unity (UI.unity holds one with no battle, for editing): the
     // stage and whether it is preparing, fighting or over, the wave of the stage's waves, the enemies left and the coins, each
     // string made only when its number changes (13차 132). The coin count bumps as a kill's coin lands in it
-    // (FeedbackController.CoinLanded). A long goal bar stretches to Width (TargetController).
+    // (FeedbackController.CoinLanded). The goal bar stretches to Width (TargetController).
     public sealed class HeaderController : MonoBehaviour
     {
         [SerializeField] HeaderView view;

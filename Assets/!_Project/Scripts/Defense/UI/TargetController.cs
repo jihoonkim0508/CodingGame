@@ -6,8 +6,9 @@ namespace CodingGame.Defense
     // The goal bar's controller, on the TargetUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Every wave shows its lesson's goal while preparing and fighting; a tutorial line at the top or centred hides it, so the
     // bar never covers the line. What sits under the bar's place keeps clear of it: other modules ask Drop how far their
-    // parts must move down (WaveController: the next-wave panel and the pause/speed buttons, each group as one). A goal too long for one line (4-1's) stretches to the header bar's width (HeaderUI) and
-    // wraps, the bar growing taller; what is kept below it moves down with it.
+    // parts must move down (WaveController: the next-wave panel and the pause/speed buttons, each group as one). Every goal
+    // stretches to the header bar's width (HeaderUI; 2026-12-04, '2번째로 고정시켜줘': short ones too), so both groups sit
+    // below it while it shows; a goal too long for one line (4-1's) wraps, the bar growing taller, and they move down with it.
     public sealed class TargetController : MonoBehaviour
     {
         [SerializeField] TargetView view;

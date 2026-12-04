@@ -10,13 +10,15 @@ namespace CodingGame.Defense
     // the screen less sideMargin a side) and wraps onto as many lines as it needs, up to maxLines, the bar growing down from
     // its top. Position, height, colours, font and sprite are the prefab's; the stretch, the bob and the glow are offsets from
     // them, and hiding puts them back.
+    // Always stretched (2026-12-04, '목표의 크기가 1번째 그림 처럼 바뀔떄가 있는데 2번째로 고정시켜줘'): the prefab's maxWidth is
+    // 0, so every goal, a short one too, gets the header bar's width; one that fits on one line keeps the prefab's height.
     public sealed class TargetView : MonoBehaviour
     {
         [SerializeField] RectTransform bar;
         [SerializeField] TMP_Text line;
         [SerializeField, Tooltip("Words in front of the goal")] string prefix = "목표 · ";
         [SerializeField, Tooltip("Narrowest the bar gets")] float minWidth = 360;
-        [SerializeField, Tooltip("Widest the bar gets for a goal on one line; a longer goal stretches the bar and wraps")] float maxWidth = 1100;
+        [SerializeField, Tooltip("Widest the bar gets for a goal on one line; a longer goal stretches the bar and wraps. 0: every goal stretches (the prefab's, 2026-12-04)")] float maxWidth = 0;
         [SerializeField, Tooltip("Most lines a stretched goal wraps onto (past them its text shrinks to its auto size's minimum)")] int maxLines = 4;
         [SerializeField, Tooltip("Room left at each side of the screen when there is no width to stretch to")] float sideMargin = 24;
         [SerializeField, Tooltip("Room added beside the line and its insets")] float padding = 32;
@@ -28,7 +30,7 @@ namespace CodingGame.Defense
         public bool Shown => bar && bar.gameObject.activeSelf;
         // True in the frame the bar's size changed (a new line, another screen size or another width to stretch to).
         public bool Refitted { get; private set; }
-        // Whether the goal is too long for one line within maxWidth (the bar stretched).
+        // Whether the goal is too long for one line within maxWidth (the bar stretched; always, with maxWidth 0).
         public bool Stretched { get; private set; }
 
         Image background; Vector2 home, rest, size; Vector3 scale; Color colour;
