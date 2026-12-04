@@ -497,7 +497,8 @@ namespace CodingGame.Defense
             text.rectTransform.SetParent(rect, false);
             text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one; text.rectTransform.offsetMin = new Vector2(0, 2); text.rectTransform.offsetMax = Vector2.zero;
             text.font = UITheme.Display ? UITheme.Display : items.font; text.fontSize = 14; text.color = UITheme.Ink; text.text = "NEW";
-            text.alignment = TextAlignmentOptions.Center; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
+            // Midline: NEW by its drawn shape, 1 over the pill's middle as its face is over its shadow (2026-12-04, '중앙 정렬시켜').
+            text.alignment = TextAlignmentOptions.Midline; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
             return rect;
         }
         // 시안2's section heading at `top` across `room`, two thin rules either side of its name; returns where its pictures start.

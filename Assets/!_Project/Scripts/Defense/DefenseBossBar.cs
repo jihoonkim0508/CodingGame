@@ -276,7 +276,7 @@ namespace CodingGame.Defense
             row.offsetMin = new Vector2(Inside, -RowTop - Row); row.offsetMax = new Vector2(-Right, -RowTop);
             var tag = Picture("BOSS", row, PlateSprite, UITheme.Coral, 0, 2).rectTransform;
             tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(0, .5f); tag.sizeDelta = new Vector2(TagWidth, 22); tag.anchoredPosition = Vector2.zero;
-            var tagText = Words("Text", tag, UITheme.Display, UITheme.Label, 16, Color.white, TextAlignmentOptions.Center);
+            var tagText = Words("Text", tag, UITheme.Display, UITheme.Label, 16, Color.white, TextAlignmentOptions.Midline);
             Stretch(tagText.rectTransform, 0); tagText.characterSpacing = 4; tagText.text = "BOSS";
             // The name as the entrance's warning calls it (DefenseBossWarning), at a fixed place after BOSS. Left to overflow its
             // box: Jalnan's line at 24 is taller than the row, and Ellipsis then drops a first line that does not fit whole, so
@@ -370,7 +370,7 @@ namespace CodingGame.Defense
             // The tape, a little turned, half over the card's top edge.
             var tape = Box("BOSS", root, 98, 7, 72, 30); tape.localRotation = Quaternion.Euler(0, 0, 5);
             Picture("Tape", tape, UITheme.Tab ? UITheme.Tab : Round(8), UITheme.Coral, 0);
-            var tapeText = Words("Text", tape, UITheme.Display, UITheme.Label, 16, Color.white, TextAlignmentOptions.Center);
+            var tapeText = Words("Text", tape, UITheme.Display, UITheme.Label, 16, Color.white, TextAlignmentOptions.Midline);
             Stretch(tapeText.rectTransform, 0); tapeText.rectTransform.anchoredPosition = new Vector2(0, 1.5f); tapeText.characterSpacing = 3; tapeText.text = "BOSS";
             flash = Piece("Flash", root, cardSprite, Color.clear, CardX, CardY, W - CardX, H - CardY);
             Stamp(CardX + (W - CardX) / 2, CardY + (H - CardY) / 2);
@@ -404,7 +404,7 @@ namespace CodingGame.Defense
             for (int i = 0; i < dots.Length; i++) Piece("Dot", window, Disc, dots[i], 12 + i * 16, 9.5f, 11, 11);
             Piece("Tab", window, Round(6), EditorBody, 62, 5, 92, 24);
             Piece("Tab foot", window, null, EditorBody, 62, 18, 92, 12);
-            Line("boss.py", window, code, null, 14, UITheme.Hex(0xDDE3F0), TextAlignmentOptions.Center, "boss.py", 62, 5, 92, 23);
+            Line("boss.py", window, code, null, 14, UITheme.Hex(0xDDE3F0), TextAlignmentOptions.Midline, "boss.py", 62, 5, 92, 23);
             Chip("BOSS", UITheme.Coral, code, 13, Color.white, W - 12 - 56, 6, 56, 18);
             // The two lines, numbered: the name as an assignment, then hp: the bar and the count.
             Line("Line 1", root, code, null, 13, EditorGutter, TextAlignmentOptions.MidlineRight, "1", 70, 36, 16, 24, 0);
@@ -473,7 +473,7 @@ namespace CodingGame.Defense
             MakeBar(RingX + 3, RingY + 3, RingW - 6, RingH - 6, Round(13.5f), FloatTrack);
             var stripes = Picture("Stripes", fillBar, StripeSprite, new Color(1, 1, 1, .13f), 0);
             stripes.type = Image.Type.Tiled; stripes.transform.SetSiblingIndex(0); // under the fill's shine
-            hpText = Line("Health", root, UITheme.Display, UITheme.Label, 20, Color.white, TextAlignmentOptions.Center, "", 96, RingY + 3, W - 96 - 8, RingH - 6);
+            hpText = Line("Health", root, UITheme.Display, UITheme.Label, 20, Color.white, TextAlignmentOptions.Midline, "", 96, RingY + 3, W - 96 - 8, RingH - 6);
             hpRect = hpText.rectTransform;
             flash = Piece("Flash", root, Round(16.5f), Color.clear, RingX, RingY, RingW, RingH);
             Stamp(W / 2 + 30, H / 2);
@@ -486,7 +486,7 @@ namespace CodingGame.Defense
             MakeIcon(back.transform); iconBox = 80;
             var badge = Piece("Badge", portrait, Round(9), UITheme.Ink, 16, 70, 56, 22);
             Picture("Face", badge.transform, Round(7.5f), UITheme.Sunny, 2);
-            var badgeText = Words("Text", badge.transform, UITheme.Display, null, 14, UITheme.Ink, TextAlignmentOptions.Center);
+            var badgeText = Words("Text", badge.transform, UITheme.Display, null, 14, UITheme.Ink, TextAlignmentOptions.Midline);
             Stretch(badgeText.rectTransform, 0); badgeText.characterSpacing = 2; badgeText.text = "BOSS";
         }
 
@@ -525,11 +525,13 @@ namespace CodingGame.Defense
             dropText = Words("Damage", over, UITheme.Display, UITheme.Label, DropSize, UITheme.Sunny, TextAlignmentOptions.Top);
             dropRect = dropText.rectTransform; dropRect.pivot = new Vector2(.5f, 1); dropRect.sizeDelta = new Vector2(160, 44);
         }
-        // A small rounded chip with a word in it, at (x, y, w, h) of the holder.
+        // A small rounded chip with a word in it, at (x, y, w, h) of the holder. The words in the plate's boxes (this chip, BOSS's
+        // tag, tape and badge, boss.py, the count inside 떠 있는 바's bar) sit by their drawn shape's middle (Midline;
+        // 2026-12-04, 'UI 에서 글자나 여백이 안 맞는 경우가 종종 있어 중앙 정렬시켜'; was Center, the font's line box).
         void Chip(string word, Color color, TMP_FontAsset font, float size, Color ink, float x, float y, float w, float h)
         {
             var chip = Piece(word, root, Round(Mathf.Min(6, h / 2 - 1.5f)), color, x, y, w, h);
-            var text = Words("Text", chip.transform, font, null, size, ink, TextAlignmentOptions.Center);
+            var text = Words("Text", chip.transform, font, null, size, ink, TextAlignmentOptions.Midline);
             Stretch(text.rectTransform, 0); text.characterSpacing = 3; text.text = word;
         }
         // 격파! over the plate, its middle at (x, y) of the holder.

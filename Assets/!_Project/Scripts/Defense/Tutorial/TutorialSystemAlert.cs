@@ -166,7 +166,8 @@ namespace CodingGame.Defense
             var text = message.rectTransform;
             text.anchorMin = text.anchorMax = text.pivot = new Vector2(.5f, .5f);
             text.sizeDelta = new Vector2(1000, 90); text.anchoredPosition = Vector2.zero;
-            message.textWrappingMode = TextWrappingModes.NoWrap; message.alignment = TextAlignmentOptions.Center;
+            // Midline: the line by its drawn shape, in the bar's middle (2026-12-04, 'UI 에서 글자나 여백이 안 맞는 경우가 종종 있어 중앙 정렬시켜').
+            message.textWrappingMode = TextWrappingModes.NoWrap; message.alignment = TextAlignmentOptions.Midline;
             message.fontSize = 42; message.fontStyle = UITheme.Display ? FontStyles.Normal : FontStyles.Bold; message.color = Color.white;
             message.enableAutoSizing = true; message.fontSizeMax = 42; message.fontSizeMin = 30; // longer lines stay inside the stripes
             message.fontSharedMaterial = glow;
