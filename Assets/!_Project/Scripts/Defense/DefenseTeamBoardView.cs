@@ -58,7 +58,7 @@ namespace CodingGame.Defense
             var edit = Box("Edit", panel, UITheme.Button, UITheme.Sky).gameObject.AddComponent<Button>();
             var editRect = (RectTransform)edit.transform; editRect.anchorMin = editRect.anchorMax = editRect.pivot = new Vector2(1, 1);
             editRect.anchoredPosition = new Vector2(-14, -12); editRect.sizeDelta = new Vector2(70, 34);
-            var editLabel = Text("Label", editRect, "편집", 18, UITheme.Ink, UITheme.Display); Stretch(editLabel.rectTransform); editLabel.alignment = TextAlignmentOptions.Center;
+            var editLabel = Text("Label", editRect, "편집", 18, UITheme.Ink, UITheme.Display); Stretch(editLabel.rectTransform); editLabel.alignment = TextAlignmentOptions.Midline; // as the prefab (2026-12-04, '중앙 정렬시켜')
             var rows = new GameObject("Rows", typeof(RectTransform)).GetComponent<RectTransform>(); rows.SetParent(panel, false);
             Place(rows, 14, 56, Width - 28, 10);
             var hint = Text("Hint", panel, "편집을 눌러 jobs = [] 처럼\n모든 로봇이 함께 쓸 변수를 만들어요.", 16, UITheme.Muted, UITheme.Bold); Place(hint.rectTransform, 18, 58, Width - 36, 50);

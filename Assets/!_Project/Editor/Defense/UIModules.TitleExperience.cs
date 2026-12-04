@@ -89,7 +89,8 @@ namespace CodingGame.Defense.Editor
                     var stripe = Box("Stripe", card, Vector2.zero, new Vector2(0, Stripe), typeof(Image));
                     stripe.anchorMin = new Vector2(0, 1); stripe.anchorMax = Vector2.one; stripe.pivot = new Vector2(.5f, 1);
                     var stripeImage = stripe.GetComponent<Image>(); stripeImage.color = UITheme.Hex(Stripes[i]); stripeImage.raycastTarget = false;
-                    Text(card, Levels[i], 30, 0xFFFFFF, TextAlignmentOptions.Center, new Vector2(22, 0), new Vector2(-22, -Stripe));
+                    // Midline: by the words' drawn shape, as the prefab (2026-12-04, 'UI 에서 글자나 여백이 안 맞는 경우가 종종 있어 중앙 정렬시켜').
+                    Text(card, Levels[i], 30, 0xFFFFFF, TextAlignmentOptions.Midline, new Vector2(22, 0), new Vector2(-22, -Stripe));
                     var edge = Box("Edge", card, Vector2.zero, Vector2.zero); Stretch(edge, Vector2.zero, Vector2.zero);
                     edges[i] = Frame(edge, 0x24425F, 2, 20, Color.clear);
                     // The check on the picked card's corner, over its edge.
@@ -116,7 +117,7 @@ namespace CodingGame.Defense.Editor
                 var start = Box("Start", panel, new Vector2(edgeX - 150, Row), new Vector2(300, 70), typeof(Button));
                 var startBody = Frame(start, 0xFFC531, 0, 16, UITheme.Hex(0xFFC531), true);
                 var bottom = start.gameObject.AddComponent<Shadow>(); bottom.effectColor = UITheme.Hex(0xC99412); bottom.effectDistance = new Vector2(0, -7);
-                Text(start, "시작하기", 28, Ink, TextAlignmentOptions.Center, Vector2.zero, Vector2.zero);
+                Text(start, "시작하기", 28, Ink, TextAlignmentOptions.Midline, Vector2.zero, Vector2.zero);
                 var startButton = start.GetComponent<Button>(); startButton.targetGraphic = startBody; startButton.colors = Tints; startButton.interactable = false;
 
                 var view = root.gameObject.AddComponent<TitleExperienceView>();
