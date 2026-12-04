@@ -36,23 +36,26 @@ namespace CodingGame.Defense.Editor
                 EditorUtility.SetDirty(definition);
             }
             // Enemies the same way; the cards show them as a RawImage, so the icon stays a plain texture.
-            Directory.CreateDirectory(EnemyFolder);
             var enemies = AssetDatabase.FindAssets("t:EnemyDefinition").Select(AssetDatabase.GUIDToAssetPath)
                 .Select(AssetDatabase.LoadAssetAtPath<EnemyDefinition>).Where(d => d && d.prefab).ToArray();
-            foreach (var enemy in enemies)
-            {
-                string path = $"{EnemyFolder}/{enemy.name}.png";
-                File.WriteAllBytes(path, Photograph(enemy.prefab.gameObject));
-                AssetDatabase.ImportAsset(path);
-                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                importer.alphaIsTransparency = true; importer.mipmapEnabled = true; importer.wrapMode = TextureWrapMode.Clamp;
-                importer.SaveAndReimport();
-                enemy.icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-                EditorUtility.SetDirty(enemy);
-            }
+            foreach (var enemy in enemies) EnemyIcon(enemy);
             BuildBossIcons();
             AssetDatabase.SaveAssets();
             Debug.Log($"[RobotIcons] {definitions.Length} robot icons → {Folder}, {enemies.Length} enemy icons → {EnemyFolder}");
+        }
+
+        // One enemy's next-wave card picture again (a new model on that enemy alone).
+        public static void EnemyIcon(EnemyDefinition enemy)
+        {
+            Directory.CreateDirectory(EnemyFolder);
+            string path = $"{EnemyFolder}/{enemy.name}.png";
+            File.WriteAllBytes(path, Photograph(enemy.prefab.gameObject));
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            importer.alphaIsTransparency = true; importer.mipmapEnabled = true; importer.wrapMode = TextureWrapMode.Clamp;
+            importer.SaveAndReimport();
+            enemy.icon = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            EditorUtility.SetDirty(enemy);
         }
 
         // The boss look (EnemyDefinition.bossPrefab, one picture a prefab, named after it) as each such enemy's bossIcon: the

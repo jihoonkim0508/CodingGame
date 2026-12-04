@@ -43,6 +43,8 @@ namespace CodingGame.Defense.Editor
             ["MonsterImp"] = new[] { C(246, 246, 246), C(174, 174, 174), C(108, 108, 108), C(33, 33, 33), C(62, 62, 68), C(255, 128, 0), C(255, 236, 170) },
             ["MonsterRaptor"] = new[] { C(246, 246, 246), C(174, 174, 174), C(108, 108, 108), C(33, 33, 33), C(64, 66, 74), C(240, 44, 52), C(255, 92, 80) },
             ["MonsterShieldBrute"] = new[] { C(246, 246, 246), C(174, 174, 174), C(108, 108, 108), C(33, 33, 33), C(66, 70, 80), C(255, 190, 0), C(255, 214, 92) },
+            // The Reflector's 육각 거북봇 (ReflectorTurtleModel; no gunmetal in it).
+            ["MonsterReflectTurtle"] = new[] { C(246, 246, 246), C(174, 174, 174), C(108, 108, 108), C(33, 33, 33), C(62, 62, 68), C(255, 150, 30), C(255, 236, 170) },
         };
         static Color32 C(byte r, byte g, byte b) => new Color32(r, g, b, 255);
         const int Cell = 8, Cols = 4; // the palette: 4 x 4 cells of 8 px, UVs on the cell centres
@@ -69,7 +71,7 @@ namespace CodingGame.Defense.Editor
 
         // <Model>_Palette.png from Palettes and <Model>.mat: the robots' toon shader (the monsters' Monster.mat: cel bands and its
         // own thin outline, no emission) over the palette, its rim light in the accent.
-        static Material Material(string model)
+        internal static Material Material(string model)
         {
             var colours = Palettes[model];
             var image = new Texture2D(Cell * Cols, Cell * Cols, TextureFormat.RGBA32, false);
