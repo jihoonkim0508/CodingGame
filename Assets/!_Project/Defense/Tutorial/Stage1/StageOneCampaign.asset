@@ -255,7 +255,9 @@ MonoBehaviour:
         \uB54C\uAE4C\uC9C0 \uC3D8\uAE30"
       robots: []
       blocks: []
-      rewards: []
+      rewards:
+      - kind: 20
+        count: 1
       rewardRobots:
       - role: 2
         count: 1
@@ -279,8 +281,6 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards:
-      - kind: 20
-        count: 1
       - kind: 31
         count: 1
       - kind: 18
