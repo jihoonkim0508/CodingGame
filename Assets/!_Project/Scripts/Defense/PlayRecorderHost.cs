@@ -20,7 +20,7 @@ namespace CodingGame.Defense
 
         public void Begin(int width, int height, int framesPerSecond, Action<NativeArray<byte>, int> frames)
         {
-            fps = framesPerSecond; sink = frames;
+            fps = framesPerSecond; sink = frames; crop = null;
             scaled = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             start = Time.realtimeSinceStartupAsDouble;
             StartCoroutine(Capture());
@@ -33,9 +33,10 @@ namespace CodingGame.Defense
         // Time.captureFramerate; a frame that took longer than that is let go at once and counted in Late.
         Action<NativeArray<byte>, int, float> frameSink;
         public int Late { get; private set; }
-        public void BeginFrames(int width, int height, int framesPerSecond, Action<NativeArray<byte>, int, float> frame)
+        // crop: only that part of the screen (screen pixels from its bottom left), scaled to width x height.
+        public void BeginFrames(int width, int height, int framesPerSecond, Action<NativeArray<byte>, int, float> frame, RectInt? crop = null)
         {
-            fps = framesPerSecond; frameSink = frame; written = 0; Late = 0;
+            fps = framesPerSecond; frameSink = frame; written = 0; Late = 0; this.crop = crop;
             scaled = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             start = Time.realtimeSinceStartupAsDouble;
             StartCoroutine(EveryFrame());
@@ -57,7 +58,8 @@ namespace CodingGame.Defense
                 released = Math.Max(due, now);
             }
         }
-        // The finished frame (overlay UI included) into `scaled`.
+        // The finished frame (overlay UI included) into `scaled`: all of it, or the crop.
+        RectInt? crop;
         void Grab()
         {
             if (!screen || screen.width != Screen.width || screen.height != Screen.height)
@@ -66,7 +68,16 @@ namespace CodingGame.Defense
                 screen = new RenderTexture(Screen.width, Screen.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             }
             ScreenCapture.CaptureScreenshotIntoRenderTexture(screen);
-            Graphics.Blit(screen, scaled);
+            if (crop is RectInt part)
+            {
+                // The captured screen lies upside down where UVs start at the top (D3D, Metal, Vulkan: its first row is the
+                // screen's top, as PlayRecorder's read-back flip has it), so there the crop's v counts down from the top.
+                float w = screen.width, h = screen.height;
+                var scale = new Vector2(part.width / w, part.height / h);
+                var offset = new Vector2(part.x / w, (SystemInfo.graphicsUVStartsAtTop ? h - part.yMax : part.yMin) / h);
+                Graphics.Blit(screen, scaled, scale, offset);
+            }
+            else Graphics.Blit(screen, scaled);
         }
 
         IEnumerator Capture()
