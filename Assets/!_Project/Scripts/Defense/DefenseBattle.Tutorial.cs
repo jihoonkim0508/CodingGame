@@ -27,13 +27,8 @@ namespace CodingGame.Defense
             if (index < 0 || sim == null || !sim.CanEdit || !another && sim.Robots.Count(r => r.Spec.role == role) >= count || sim.DeploymentError(role) != null) return;
             var groups = sim.Setup.Waves[sim.WaveIndex];
             var road = sim.Setup.Routes[groups.Length > 0 ? groups[0].RouteIndex : 0].Points;
-            float near = role == RobotRole.Tank ? 0 : 2, far = role == RobotRole.Tank ? 0 : 2.81f; // the tank on the road's middle
-            for (float along = 8; along < 20; along += .5f)
-                for (float off = near; off <= far + .001f; off += .2f)
-                    foreach (float side in new[] { 1f, -1f })
+            foreach (var spot in LessonSpots(role, road, sim.Robots.Count(r => r.Spec.role == role)))
                     {
-                        var (point, normal) = Along(road, along);
-                        var spot = point + normal * off * side;
                         if (sim.PlacementError(robots[index].stats, spot) != null) continue;
                         var bot = sim.Place(robots[index].stats, index, spot, out _);
                         SpawnRobotView(bot);
@@ -49,6 +44,34 @@ namespace CodingGame.Defense
                         return;
                     }
             throw new InvalidOperationException("수업 로봇을 세울 자리가 없습니다.");
+        }
+        // Stage 2's robots stand where the user stood them (2026-12-05, '2스 배치 이렇게해. 캐시랑 튜토 둘다'), the n-th of each
+        // role on its n-th spot, as its wave table (Resources/Dev/WaveSetups.json 2-x) has them; elsewhere, or when that spot is
+        // taken, the first free one by the road.
+        static readonly Dictionary<RobotRole, Point[]> StageTwoSpots = new()
+        {
+            [RobotRole.Ranged] = new[] { new Point(-3.571f, -.494f), new Point(.7f, 1.9f), new Point(-5.587f, -.217f) },
+            [RobotRole.Melee] = new[] { new Point(-4.84f, 2.89f), new Point(5.7f, -.1f) },
+            [RobotRole.Tank] = new[] { new Point(3.7f, .9f) },
+        };
+        // Stage 4's as the user stood them on its map (2026-12-05, '4스 배치 이렇게되게 만들어'), as its wave table has them (4-x).
+        static readonly Dictionary<RobotRole, Point[]> StageFourSpots = new()
+        {
+            [RobotRole.Ranged] = new[] { new Point(7.334f, 4.964f), new Point(13.577f, 9.212f), new Point(11.511f, 9.367f) },
+            [RobotRole.Melee] = new[] { new Point(7.91f, 9.367f), new Point(9.548f, 9.328f) },
+            [RobotRole.Tank] = new[] { new Point(9.574f, 11.789f) },
+        };
+        IEnumerable<Point> LessonSpots(RobotRole role, Point[] road, int nth)
+        {
+            if ((stage == 2 ? StageTwoSpots : stage == 4 ? StageFourSpots : null) is { } table && table.TryGetValue(role, out var spots) && nth < spots.Length) yield return spots[nth];
+            float near = role == RobotRole.Tank ? 0 : 2, far = role == RobotRole.Tank ? 0 : 2.81f; // the tank on the road's middle
+            for (float along = 8; along < 20; along += .5f)
+                for (float off = near; off <= far + .001f; off += .2f)
+                    foreach (float side in new[] { 1f, -1f })
+                    {
+                        var (point, normal) = Along(road, along);
+                        yield return point + normal * off * side;
+                    }
         }
         // The point at distance s along a polyline and the unit normal to its left there.
         static (Point point, Point normal) Along(Point[] points, float s)

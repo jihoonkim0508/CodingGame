@@ -136,22 +136,15 @@ namespace CodingGame.Defense
             // 2-3's distance lesson (the old 1-3's) on a straight road: one enemy at a time walks in from beyond the shooter's
             // range, so a shot fired on entry leaves it reloading while the enemy passes close, and a shot held until close fells it.
             bool approach = live.Setup.Stage == 2 && live.WaveIndex == 2;
-            // One normal enemy for the shooter and for the break wave (3-1's lesson): in a crowd
-            // the player could not tell which enemy the code picked (the user, 2026-11-19). It starts in the picture, as the
-            // crowd did (the shooter's range runs past the picture's edge, so one walking in from beyond it was shot out of
-            // sight). 2-5 and 3-2 (3-3 before 2026-12-04) keep theirs: they teach the next enemy and the enemy's kind.
+            // One normal enemy for the shooter: in a crowd the player could not tell which enemy the code picked (the user,
+            // 2026-11-19). It starts in the picture, as the crowd did (the shooter's range runs past the picture's edge, so one
+            // walking in from beyond it was shot out of sight). 2-5, 3-1 and 3-2 keep the crowd: they teach the next enemy and
+            // picking by kind (3-1's code shoots only the tank, 2026-12-05).
             int wave = live.WaveIndex + 1, at = live.Setup.Stage;
-            bool breakLesson = at == 3 && wave == 1;
-            bool single = breakLesson || selected.Spec.role == RobotRole.Ranged && !(at == 2 && wave == 5 || at == 3 && wave == 2);
-            // 3-1's is the wave's fast one, which outlives the range (what break is for); a normal one fell inside it.
-            var kind = at == 3 && wave == 1 ? EnemyType.Fast : EnemyType.Normal;
+            bool single = selected.Spec.role == RobotRole.Ranged && !(at == 2 && wave == 5 || at == 3 && wave <= 2);
             IReadOnlyList<SpawnGroup> groups = live.CurrentWave;
-            if (single && groups.Any(g => g.Enemy.type == kind)) groups = groups.Where(g => g.Enemy.type == kind).ToArray();
+            if (single && groups.Any(g => g.Enemy.type == EnemyType.Normal)) groups = groups.Where(g => g.Enemy.type == EnemyType.Normal).ToArray();
             var demo = DefenseSimulation.PreviewWave(groups, approach || single ? 1 : 3);
-            // The break lessons send a second one as the first is about to leave the range (8 along the road from the start, the
-            // robot 1.8 off it): code that keeps aiming at the first lets the second walk past, break lets the first go and
-            // shoots the second (the user, 2026-11-19: the preview did not show what break does).
-            if (breakLesson) { demo[0].Count = 2; demo[0].Interval = Math.Max(1, 2 + (float)Math.Sqrt(Math.Max(0, selected.Range * selected.Range - 1.8f * 1.8f)) - 1) / Math.Max(.1f, demo[0].Enemy.speed); }
             float approachStart = Math.Max(7, selected.Range + 1);
             // 2-3's warrior: the enemy timed so `while True: slash()` lets it through and the if fells it (see TimeMeleeDemo).
             if (approach && selected.Spec.role == RobotRole.Melee)

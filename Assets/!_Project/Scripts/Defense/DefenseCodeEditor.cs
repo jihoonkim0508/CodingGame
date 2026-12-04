@@ -249,20 +249,25 @@ namespace CodingGame.Defense
         }
         // The code a lesson starts its robot on (TutorialStep.prepareExample, the wave's id), as Python: what the waves before
         // it left the robot with, so the lesson's one new piece is all the player adds. 2-5: the loop finds an enemy (the
-        // player builds `while not enemy.is_dead():` and the shot under it); 3-1: 2-5's answer, which never lets a living enemy
-        // go; 3-2: the nearest enemy shot, as in stage 2 (no is_dead() loop or break since 2026-12-05); 3-3: nothing (the for is
-        // built from the first line).
-        const string Find = "while True:\n    enemy = get_nearest_enemy()\n", UntilDead = Find + "    while not enemy.is_dead():\n";
+        // player builds `while not enemy.is_dead():` and the shot under it); 3-1: the nearest enemy shot, as in stage 2 (no
+        // is_dead() loop in stage 3 since 2026-12-05). The answers put in whole (the lesson tells them line by line), kept in step
+        // with Editor/Defense/LessonCodes.cs: 3-2b once the player has built the for line, 3-3b the shooter's, 3-3m the warrior's.
+        const string Find = "while True:\n    enemy = get_nearest_enemy()\n";
         public static string ExampleCode(string id)
         {
             switch (id)
             {
                 case "2-5": return Find;
-                case "3-1": return UntilDead + "        shoot(enemy)\n";
-                case "3-2": return Find + "    shoot(enemy)\n";
-                case "3-3": return "";
-                // 3-3b: the whole answer, put in once the player has built the for line.
-                // (2026-12-05, the user's code: a reflecting reflector skipped, every other enemy in range shot, no break.)
+                case "3-1": return Find + "    shoot(enemy)\n";
+                // 3-2b: a tank in range searched for front first, shot, and the search ended (break).
+                case "3-2b": return "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Tank:\n            continue\n" +
+                    "        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)\n            break\n";
+                // 3-3m: the warrior's flag: no slash while a reflecting enemy is in range.
+                case "3-3m": return "while True:\n    safe = True\n    for e in get_enemies():\n        if e.reflecting:\n" +
+                    "            if e.distance(get_my_pos()) <= my_attack_range():\n                safe = False\n    enemy = get_nearest_enemy()\n" +
+                    "    if safe:\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n";
+                // 3-3b: the shooter's (2026-12-05, the user's code: a reflecting reflector skipped, every other enemy in range
+                // shot, no break).
                 case "3-3b": return "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Reflector:\n            if enemy.reflecting:\n" +
                     "                continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)\n";
                 // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).

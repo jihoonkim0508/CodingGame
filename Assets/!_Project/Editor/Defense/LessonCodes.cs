@@ -16,16 +16,18 @@ namespace CodingGame.Defense.Editor
         public const string Code23 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
         // 2-5: 2-1's shot inside `while not enemy.is_dead():` (the chosen enemy until it falls).
         public const string Code25 = "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n        shoot(enemy)";
-        // 3-1: the way out of that loop for an enemy that left the range alive (the exit the loop's condition does not give).
-        public const string Code31 = "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n        shoot(enemy)";
-        // 3-2: a turn whose nearest enemy is no tank is skipped; the shot as in stage 2, no is_dead() loop to break out of
-        // (2026-12-05, '3-2에서도 break없어도 되는 코드네 이거도 빼').
-        public const string Code32 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    shoot(enemy)";
-        // 3-3 (the reflector comes): the warrior skips a reflecting enemy.
+        // 3-1: a turn whose nearest enemy is no tank is skipped (2-1's shot, no is_dead() loop: the code finds its enemy anew every
+        // turn, so stage 3 has none, 2026-12-05 '3-1부분부터 isdead코드 뺴. 타게팅을 위한코드였네').
+        public const string Code31 = "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n        continue\n    shoot(enemy)";
+        // 3-2: the tank looked for among every enemy, front first, not only the nearest (3-1's code waits while a non-tank is the
+        // nearest); the first in range is shot and the search starts over from the front (break), so the front tank falls first.
+        public const string Code32 = "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Tank:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)\n            break";
+        // 3-3 (the reflector comes): the warrior holds its slash while a reflecting enemy is in its range, a True/False flag set by
+        // looking at every enemy (2026-12-05, 'True False 블록만들어서 flag 두는거 어떄? 근접코드에서').
+        public const string Melee33 = "while True:\n    safe = True\n    for e in get_enemies():\n        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                safe = False\n    enemy = get_nearest_enemy()\n    if safe:\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()";
         // 4-1 on (the queue centipede comes): a slash hits a queue only at its front, so the warrior swings when the front is in
         // range, not a segment behind it that would bounce it off ('4-1 근접코드 잘못된거같은데', 2026-12-05).
-        public const string Melee41 = "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
-        public const string Melee33 = "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()";
+        public const string Melee41 = "while True:\n    safe = True\n    for e in get_enemies():\n        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n                safe = False\n    enemy = get_nearest_enemy()\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()";
         // 3-3: every enemy, front first: a reflector that is reflecting is skipped (continue), and every other one in range is shot;
         // no break, the for goes through them all and the outer loop starts again from the front (2026-12-05, the user's code).
         public const string Code33 = "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Reflector:\n            if enemy.reflecting:\n                continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)";
@@ -72,6 +74,7 @@ namespace CodingGame.Defense.Editor
                 Melee = Melee41, Tank = CodeBlock, Board = wave < 3 ? null : wave == 3 ? Library43 : Library44 };
         }
         // Stages 3 and 4 have no free waves since 2026-12-04 (six robots, the cap, stand by then): every wave but the boss teaches.
+        // The sixth robot, the third shooter, comes with 2-7's clear (2026-12-05, '초반부터 너무 로봇 다주지 않도록').
         public static int Waves(int stage) => stage == 1 ? 5 : stage == 2 ? 7 : stage == 3 ? 4 : 5;
         public static bool Lesson(int stage, int wave) => wave < Waves(stage) && (stage > 2 || wave % 2 == 1);
     }

@@ -259,10 +259,9 @@ namespace CodingGame.BlockCoding
                 if (PythonTreeCompiler.IsLoop(ancestor.Kind)) return true;
             return false;
         }
-        // A plain variable goes in a condition slot too, to become `enemy.is_dead()` there (2-5 C02 then C03); until then the
-        // line does not compile.
-        bool Takes(CommandBlockView source) => PythonTreeCompiler.Accepts(slot, source.Kind) ||
-            slot == BlockSlotKind.Condition && source.Kind == BlockKind.Variable;
+        // A plain variable goes in a condition slot too (PythonTreeCompiler.Accepts): a flag (`if safe:`), or to become
+        // `enemy.is_dead()` there (2-5 C02 then C03).
+        bool Takes(CommandBlockView source) => PythonTreeCompiler.Accepts(slot, source.Kind);
         public bool Insert(CommandBlockView source, int index)
         {
             if (!source || source.Panel != Panel || index < 0 || index > blocks.Count) return false;

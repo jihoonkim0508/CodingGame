@@ -282,9 +282,11 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards:
-      - kind: 31
+      - kind: 32
         count: 1
-      - kind: 18
+      - kind: 33
+        count: 1
+      - kind: 17
         count: 1
       rewardRobots: []
       startCoins: -1
@@ -294,15 +296,12 @@ MonoBehaviour:
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-        shoot(enemy)"
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-        shoot(enemy)"
-      - "while True:\n    enemy = get_nearest_enemy()\n    while not enemy.is_dead():\n       
-        if enemy.distance(get_my_pos()) > my_attack_range():\n            break\n       
-        shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n       
+        continue\n    shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n       
+        continue\n    shoot(enemy)"
+      - "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n       
+        continue\n    shoot(enemy)"
     - stage: 3
       wave: 2
       topic: "continue\uC640 enemy.type"
@@ -315,9 +314,9 @@ MonoBehaviour:
       rewards:
       - kind: 40
         count: 1
-      - kind: 32
+      - kind: 12
         count: 1
-      - kind: 33
+      - kind: 13
         count: 1
       rewardRobots: []
       startCoins: -1
@@ -327,12 +326,15 @@ MonoBehaviour:
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
-      - "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n       
-        continue\n    shoot(enemy)"
-      - "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n       
-        continue\n    shoot(enemy)"
-      - "while True:\n    enemy = get_nearest_enemy()\n    if enemy.type != Enemy.Tank:\n       
-        continue\n    shoot(enemy)"
+      - "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Tank:\n           
+        continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n           
+        shoot(enemy)\n            break"
+      - "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Tank:\n           
+        continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n           
+        shoot(enemy)\n            break"
+      - "while True:\n    for enemy in get_enemies():\n        if enemy.type != Enemy.Tank:\n           
+        continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n           
+        shoot(enemy)\n            break"
     - stage: 3
       wave: 3
       topic: "for: \uC5EC\uB7EC \uC801 \uC911\uC5D0\uC11C \uCC3E\uAE30"
@@ -345,11 +347,10 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 4
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
-        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
-        my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        slash()"
+      hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
+        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
+        safe = False\n    enemy = get_nearest_enemy()\n    if safe:\n        if enemy.distance(get_my_pos())
+        <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -375,11 +376,10 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 4
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
-        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
-        my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block()"
+      hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
+        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
+        safe = False\n    enemy = get_nearest_enemy()\n    if safe:\n        if enemy.distance(get_my_pos())
+        <= my_attack_range():\n            block()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -400,9 +400,7 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards: []
-      rewardRobots:
-      - role: 1
-        count: 1
+      rewardRobots: []
       startCoins: -1
       coinsPerKill: 5
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
@@ -420,9 +418,13 @@ MonoBehaviour:
       robots: []
       blocks: []
       rewards:
-      - kind: 17
+      - kind: 31
         count: 1
-      rewardRobots: []
+      - kind: 18
+        count: 1
+      rewardRobots:
+      - role: 1
+        count: 1
       startCoins: -1
       coinsPerKill: 5
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
@@ -430,7 +432,6 @@ MonoBehaviour:
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
-      - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
       - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
       - "while True:\n    enemy = get_nearest_enemy()\n    shoot(enemy)"
     - stage: 4
@@ -447,11 +448,11 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
-        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
-        my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
-        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
+      hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
+        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
+        safe = False\n    enemy = get_nearest_enemy()\n    if enemy.type == Enemy.Queue:\n       
+        enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
+        <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -482,11 +483,11 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
-        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
-        my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
-        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
+      hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
+        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
+        safe = False\n    enemy = get_nearest_enemy()\n    if enemy.type == Enemy.Queue:\n       
+        enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
+        <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -528,11 +529,11 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
-        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
-        my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
-        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
+      hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
+        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
+        safe = False\n    enemy = get_nearest_enemy()\n    if enemy.type == Enemy.Queue:\n       
+        enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
+        <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy\n        if enemy.type == Enemy.Queue:\n            target
@@ -557,11 +558,11 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
-        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
-        my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
-        if enemy.distance(get_my_pos()) <= my_attack_range():\n        slash()"
+      hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
+        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
+        safe = False\n    enemy = get_nearest_enemy()\n    if enemy.type == Enemy.Queue:\n       
+        enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
+        <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy\n        if enemy.type == Enemy.Queue:\n            target
@@ -587,11 +588,11 @@ MonoBehaviour:
       rewardRobots: []
       startCoins: -1
       coinsPerKill: 3
-      hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    for e in get_enemies():\n       
-        if e.type == Enemy.Reflector:\n            if e.distance(get_my_pos()) <=
-        my_attack_range():\n                enemy = e\n    if enemy.type == Enemy.Reflector:\n       
-        continue\n    if enemy.type == Enemy.Queue:\n        enemy = enemy.front()\n   
-        if enemy.distance(get_my_pos()) <= my_attack_range():\n        block()"
+      hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
+        if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
+        safe = False\n    enemy = get_nearest_enemy()\n    if enemy.type == Enemy.Queue:\n       
+        enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
+        <= my_attack_range():\n            block()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy\n        if enemy.type == Enemy.Queue:\n            target
@@ -650,7 +651,7 @@ MonoBehaviour:
         count: 2
         delay: 1
         interval: 2
-        healthOverride: 12.6
+        healthOverride: 14.4
         speedOverride: 1.26
         leakDamageOverride: 0
         boss: 0
@@ -659,7 +660,7 @@ MonoBehaviour:
         count: 1
         delay: 5
         interval: 0.6
-        healthOverride: 12.6
+        healthOverride: 14.4
         speedOverride: 1.26
         leakDamageOverride: 0
         boss: 0
@@ -678,7 +679,7 @@ MonoBehaviour:
         count: 4
         delay: 0
         interval: 2
-        healthOverride: 24.49
+        healthOverride: 27.99
         speedOverride: 2
         leakDamageOverride: 0
         boss: 0
@@ -688,7 +689,7 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 1.2
-        healthOverride: 26.24
+        healthOverride: 29.99
         speedOverride: 2
         leakDamageOverride: 0
         boss: 0
@@ -698,7 +699,7 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 1.5
-        healthOverride: 76
+        healthOverride: 86.86
         speedOverride: 2.1
         leakDamageOverride: 0
         boss: 0
@@ -708,7 +709,7 @@ MonoBehaviour:
         count: 6
         delay: 0
         interval: 2.5
-        healthOverride: 80
+        healthOverride: 97
         speedOverride: 2.4
         leakDamageOverride: 0
         boss: 0
@@ -717,7 +718,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 250
+        healthOverride: 285.71
         speedOverride: 0.72
         leakDamageOverride: 12
         boss: 1
@@ -735,10 +736,10 @@ MonoBehaviour:
         boss: 0
       - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
         route: 0
-        count: 3
+        count: 4
         delay: 4
         interval: 3
-        healthOverride: 50
+        healthOverride: 85
         speedOverride: 1.5
         leakDamageOverride: 0
         boss: 0
@@ -748,7 +749,7 @@ MonoBehaviour:
         count: 12
         delay: 0
         interval: 0.7
-        healthOverride: 40
+        healthOverride: 50
         speedOverride: 2.2
         leakDamageOverride: 0
         boss: 0
@@ -773,7 +774,7 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
         route: 0
-        count: 8
+        count: 12
         delay: 0
         interval: 3.5
         healthOverride: 60
@@ -783,7 +784,7 @@ MonoBehaviour:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
         count: 2
-        delay: 29
+        delay: 45
         interval: 3.5
         healthOverride: 26.24
         speedOverride: 2.64
@@ -870,7 +871,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 640
+        healthOverride: 495
         speedOverride: 1.4
         leakDamageOverride: 12
         boss: 1
@@ -879,29 +880,10 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 10
-        delay: 0
-        interval: 0.9
-        healthOverride: 78
-        speedOverride: 2.37
-        leakDamageOverride: 0
-        boss: 0
-      - enemy: {fileID: 11400000, guid: a80369efe8c109740a6948b66a7c0830, type: 2}
-        route: 0
-        count: 1
-        delay: 4
-        interval: 3
-        healthOverride: 210
-        speedOverride: 2.84
-        leakDamageOverride: 0
-        boss: 0
-    - groups:
-      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
-        route: 0
         count: 3
         delay: 0
         interval: 7.7
-        healthOverride: 296
+        healthOverride: 320
         speedOverride: 0.49
         leakDamageOverride: 0
         boss: 0
@@ -910,7 +892,7 @@ MonoBehaviour:
         count: 11
         delay: 9.5
         interval: 1.8
-        healthOverride: 135
+        healthOverride: 157
         speedOverride: 1.71
         leakDamageOverride: 0
         boss: 0
@@ -919,8 +901,27 @@ MonoBehaviour:
         count: 4
         delay: 10.6
         interval: 0.9
-        healthOverride: 71
+        healthOverride: 81
         speedOverride: 1.88
+        leakDamageOverride: 0
+        boss: 0
+    - groups:
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 12
+        delay: 0
+        interval: 1
+        healthOverride: 90
+        speedOverride: 1.6
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
+        route: 0
+        count: 10
+        delay: 3
+        interval: 1.8
+        healthOverride: 160
+        speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -929,8 +930,17 @@ MonoBehaviour:
         count: 3
         delay: 0
         interval: 0.46
-        healthOverride: 141
+        healthOverride: 130
         speedOverride: 1.51
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: 0afa5a1ef1f944a40a896da3256d7713, type: 2}
+        route: 0
+        count: 2
+        delay: 8
+        interval: 3
+        healthOverride: 180
+        speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
@@ -938,7 +948,7 @@ MonoBehaviour:
         count: 9
         delay: 24
         interval: 0.89
-        healthOverride: 61
+        healthOverride: 66
         speedOverride: 2.15
         leakDamageOverride: 0
         boss: 0
@@ -984,7 +994,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 370
+        healthOverride: 715
         speedOverride: 1.22
         leakDamageOverride: 12
         boss: 1
@@ -993,29 +1003,29 @@ MonoBehaviour:
     - groups:
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 10
+        count: 14
         delay: 0
-        interval: 0.73
-        healthOverride: 30
-        speedOverride: 2.28
+        interval: 0.62
+        healthOverride: 33
+        speedOverride: 1.8
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e0ac7d559f929fb4db093e2e05ed0a26, type: 2}
         route: 0
-        count: 8
-        delay: 10
-        interval: 0.62
-        healthOverride: 35
+        count: 6
+        delay: 8
+        interval: 0.7
+        healthOverride: 33
         speedOverride: 1.63
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
         route: 0
-        count: 5
-        delay: 6
-        interval: 1.7
-        healthOverride: 209
-        speedOverride: 1.74
+        count: 4
+        delay: 9
+        interval: 1
+        healthOverride: 160
+        speedOverride: 2.1
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1035,6 +1045,15 @@ MonoBehaviour:
         interval: 0.6
         healthOverride: 32
         speedOverride: 1
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 4
+        delay: 10
+        interval: 1.5
+        healthOverride: 60
+        speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
       - enemy: {fileID: 11400000, guid: ecaaa56427f178e4a933a21961d99214, type: 2}
@@ -1098,7 +1117,7 @@ MonoBehaviour:
         count: 6
         delay: 4.5
         interval: 4.8
-        healthOverride: 100
+        healthOverride: 85
         speedOverride: 1.35
         leakDamageOverride: 0
         boss: 0
@@ -1107,8 +1126,17 @@ MonoBehaviour:
         count: 4
         delay: 0
         interval: 7.9
-        healthOverride: 44
+        healthOverride: 30
         speedOverride: 2.96
+        leakDamageOverride: 0
+        boss: 0
+      - enemy: {fileID: 11400000, guid: e6fe6b22773b3054f95e53347a1b3c47, type: 2}
+        route: 0
+        count: 4
+        delay: 30
+        interval: 2
+        healthOverride: 36
+        speedOverride: 2.1
         leakDamageOverride: 0
         boss: 0
     - groups:
@@ -1144,7 +1172,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 640
+        healthOverride: 960
         speedOverride: 0.8
         leakDamageOverride: 12
         boss: 1

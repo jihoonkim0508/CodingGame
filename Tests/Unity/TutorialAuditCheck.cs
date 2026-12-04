@@ -233,26 +233,26 @@ public static class TutorialAuditCheck
             "expected the existing call inside the loop and C06, saw " + At());
         director.EditorStop();
 
-        // Prep: 3-3's prepared code, once with the second shooter on 3-2's code (3-1's answer, a break) and once with it emptied. The lesson
-        // supplies its own code's blocks: what the preparation adds to the stock (owned, and free) is the same both times.
+        // Prep: 3-2's prepared answer (3-2b, with its break), once with the second shooter on 3-1's answer and once with it emptied. The
+        // lesson supplies its own code's blocks: what the preparation adds to the stock (owned, and free) is the same both times.
         var runs = new List<string>();
         foreach (bool holding in new[] { true, false })
         {
-            Open(battle, 3, 3, RobotRole.Ranged, true);
+            Open(battle, 3, 2, RobotRole.Ranged, true);
             var sim = battle.Simulation; var teacher = sim.Robots[0];
             int second = Place(battle, RobotRole.Ranged);
-            sim.ApplyProgram(second, "second", holding ? CodingGame.BlockCoding.PythonTreeParser.Parse(Code32).ToArray() : new CodeBlock[0]);
+            sim.ApplyProgram(second, "second", holding ? CodingGame.BlockCoding.PythonTreeParser.Parse(Code31).ToArray() : new CodeBlock[0]);
             battle.SelectRobot(teacher.Id); battle.DevelopSelected();
             yield return null;
             int owned = sim.Owned(BlockKind.Break), spare = sim.Available(BlockKind.Break);
-            editor.PrepareExample("3-2");
+            editor.PrepareExample("3-2b");
             runs.Add($"owned +{sim.Owned(BlockKind.Break) - owned} free {sim.Available(BlockKind.Break) - spare:+0;-0;0}");
         }
-        Check(Prep, runs[0] == runs[1], "3-3's preparation with the second shooter on 3-2's code: " + runs[0] + "; with it emptied: " + runs[1]);
+        Check(Prep, runs[0] == runs[1], "3-2's preparation with the second shooter on 3-1's code: " + runs[0] + "; with it emptied: " + runs[1]);
         editor.Close(false);
     }
 
-    const string Code32 = CodingGame.Defense.Editor.LessonCodes.Code31; // 3-2 is fought on 3-1's answer
+    const string Code31 = CodingGame.Defense.Editor.LessonCodes.Code31;
     static void Set(object target, string name, object value) => target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
     // A session at the lesson's wave, the tutorial off, one robot of the role standing and its editor open.
     static void Open(DefenseBattle battle, int stage, int wave, RobotRole role, bool stock)

@@ -143,9 +143,12 @@ namespace CodingGame.BlockCoding
         // ponytail: three pairs fixed in the block; a bigger table needs a block with more holes.
         public const int DictPairs = 3;
 
-        // e.left / e.right are Enemy values that may be None, so they also stand as a condition: `while n.left or n.right:`.
+        // e.left / e.right are Enemy values that may be None, so they also stand as a condition: `while n.left or n.right:`. A flag
+        // (2026-12-05, 'True False 블록만들어서 flag 두는거'): True/False go in a value hole (`safe = True`) and a variable in a
+        // condition (`if safe:`).
         public static bool Accepts(BlockSlotKind slot, BlockKind kind) => slot == OutputSlot(kind) ||
-            slot == BlockSlotKind.Condition && (kind == BlockKind.Left || kind == BlockKind.Right);
+            slot == BlockSlotKind.Condition && (kind == BlockKind.Left || kind == BlockKind.Right || kind == BlockKind.Variable) ||
+            slot == BlockSlotKind.Value && (kind == BlockKind.True || kind == BlockKind.False);
         // What the editor offers after `name.`: an enemy's members, a robot's (hp, role), a list's (pop(0)); a list's item any.
         public enum Sort { None, Enemy, Robot, List, Any }
         // Each name's sort as the code assigns it, in order (a name given two sorts keeps the last).

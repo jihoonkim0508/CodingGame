@@ -985,18 +985,42 @@ namespace CodingGame.Defense
         // down its road a step at a time until that would not touch the gate's models. Returns the way its road goes on from there.
         Vector3 ClearOfGate(EnemyState enemy, DefenseActorView view, DefenseBossAura aura, Vector3 ahead)
         {
-            var gate = errorGate ? errorGate.GetComponentsInChildren<MeshRenderer>() : null;
-            if (gate == null || gate.Length == 0) return ahead;
-            var box = gate[0].bounds; foreach (var r in gate) box.Encapsulate(r.bounds);
+            if (!(errorGate && StandingParts(errorGate, out var box))) return ahead;
             var road = Simulation.Setup.Routes[enemy.RouteIndex].Points;
-            for (int step = 0; step < 60 && Touches(box, DefenseViews.World(enemy.Position), ahead, aura.Footprint); step++)
+            for (int step = 0; step < 150 && Touches(box, DefenseViews.World(enemy.Position), ahead, aura.Footprint); step++)
             {
-                Simulation.PutAhead(enemy, .25f);
+                Simulation.PutAhead(enemy, .1f);
                 ahead = DefenseViews.World(road[Math.Min(enemy.NextPoint, road.Length - 1)]) - DefenseViews.World(enemy.Position); ahead.y = 0;
             }
             view.transform.position = DefenseViews.World(enemy.Position);
             if (ahead.sqrMagnitude > 1e-6f) view.transform.rotation = Quaternion.LookRotation(ahead);
             return ahead;
+        }
+        // The gate's posts, panels and lintel, not its floor plate: the open shell lies flat (.3 high) and may cover that 10 cm
+        // plate, so the boss lands just short of the posts (2026-12-05, '2스 보스배치가 문에서 너무 멀리 떨어져있어. 모델링
+        // 안겹칠정도로만 문에서 떨어트려': the whole gate's box, plate and all, held it a cell further off).
+        static bool StandingParts(Transform gate, out Bounds box)
+        {
+            box = default; bool any = false; float floor = gate.position.y + .1f;
+            foreach (var filter in gate.GetComponentsInChildren<MeshFilter>())
+            {
+                var mesh = filter.sharedMesh;
+                if (!mesh) continue;
+                if (!mesh.isReadable) // no vertices to read: the part whole
+                {
+                    var whole = filter.GetComponent<Renderer>().bounds;
+                    if (any) box.Encapsulate(whole); else { box = whole; any = true; }
+                    continue;
+                }
+                var toWorld = filter.transform.localToWorldMatrix;
+                foreach (var corner in mesh.vertices)
+                {
+                    var p = toWorld.MultiplyPoint3x4(corner);
+                    if (p.y < floor) continue;
+                    if (any) box.Encapsulate(p); else { box = new Bounds(p, Vector3.zero); any = true; }
+                }
+            }
+            return any;
         }
         // Whether the box (the gate) on the floor meets the rect round feet, in the frame of one facing ahead (x right, y front).
         static bool Touches(Bounds box, Vector3 feet, Vector3 ahead, Rect floor)

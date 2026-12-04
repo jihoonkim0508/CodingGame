@@ -25,9 +25,9 @@
 | 2-4  | 사거리 안에서 베기   | 가까운 적 쏘기     | 가까운 적 쏘기     | -             | -         | -          |
 | 2-5  | 사거리 안에서 베기   | 쓰러질 때까지 쏘기   | 쓰러질 때까지 쏘기   | -             | -         | -          |
 | 2-6  | 사거리 안에서 베기   | 가까운 적 쏘기     | 가까운 적 쏘기     | -             | 계속 막기       | -          |
-| 2-7  | 사거리 안에서 베기   | 가까운 적 쏘기     | 가까운 적 쏘기     | 가까운 적 쏘기     | 계속 막기       | -          |
-| 3-1  | 사거리 안에서 베기   | 사거리 벗어나면 놓기   | 사거리 벗어나면 놓기   | 사거리 벗어나면 놓기   | 계속 막기       | -          |
-| 3-2  | 사거리 안에서 막기   | 단단한 적만 쏘기     | 단단한 적만 쏘기     | 단단한 적만 쏘기     | 계속 막기       | -          |
+| 2-7  | 사거리 안에서 베기   | 가까운 적 쏘기     | 가까운 적 쏘기     | -            | 계속 막기       | -          |
+| 3-1  | 사거리 안에서 베기   | 단단한 적만 쏘기     | 단단한 적만 쏘기     | 단단한 적만 쏘기     | 계속 막기       | -          |
+| 3-2  | 사거리 안에서 막기   | 단단한 적 찾아 쏘기   | 단단한 적 찾아 쏘기   | 단단한 적 찾아 쏘기   | 계속 막기       | -          |
 | 3-3  | 반사병 빼고 베기    | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 계속 막기       | -          |
 | 3-4  | 반사병 빼고 막기    | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 앞에서부터 찾아 쏘기   | 계속 막기       | -          |
 | 4-1  | 지네 앞 마디 베기   | 큐 지네 쏘기       | 큐 지네 쏘기       | 큐 지네 쏘기       | 계속 막기       | -          |
@@ -66,49 +66,49 @@ while True:
 
 ```python
 while True:
-    enemy = get_nearest_enemy()
+    safe = True
     for e in get_enemies():
-        if e.type == Enemy.Reflector:
+        if e.reflecting:
             if e.distance(get_my_pos()) <= my_attack_range():
-                enemy = e
-    if enemy.type == Enemy.Reflector:
-        continue
-    if enemy.distance(get_my_pos()) <= my_attack_range():
-        slash()
+                safe = False
+    enemy = get_nearest_enemy()
+    if safe:
+        if enemy.distance(get_my_pos()) <= my_attack_range():
+            slash()
 ```
 
 ### 지네 앞 마디 베기
 
 ```python
 while True:
-    enemy = get_nearest_enemy()
+    safe = True
     for e in get_enemies():
-        if e.type == Enemy.Reflector:
+        if e.reflecting:
             if e.distance(get_my_pos()) <= my_attack_range():
-                enemy = e
-    if enemy.type == Enemy.Reflector:
-        continue
+                safe = False
+    enemy = get_nearest_enemy()
     if enemy.type == Enemy.Queue:
         enemy = enemy.front()
-    if enemy.distance(get_my_pos()) <= my_attack_range():
-        slash()
+    if safe:
+        if enemy.distance(get_my_pos()) <= my_attack_range():
+            slash()
 ```
 
 ### 지네 앞 마디 막기
 
 ```python
 while True:
-    enemy = get_nearest_enemy()
+    safe = True
     for e in get_enemies():
-        if e.type == Enemy.Reflector:
+        if e.reflecting:
             if e.distance(get_my_pos()) <= my_attack_range():
-                enemy = e
-    if enemy.type == Enemy.Reflector:
-        continue
+                safe = False
+    enemy = get_nearest_enemy()
     if enemy.type == Enemy.Queue:
         enemy = enemy.front()
-    if enemy.distance(get_my_pos()) <= my_attack_range():
-        block()
+    if safe:
+        if enemy.distance(get_my_pos()) <= my_attack_range():
+            block()
 ```
 
 ### 사거리 안에서 막기
@@ -124,15 +124,15 @@ while True:
 
 ```python
 while True:
-    enemy = get_nearest_enemy()
+    safe = True
     for e in get_enemies():
-        if e.type == Enemy.Reflector:
+        if e.reflecting:
             if e.distance(get_my_pos()) <= my_attack_range():
-                enemy = e
-    if enemy.type == Enemy.Reflector:
-        continue
-    if enemy.distance(get_my_pos()) <= my_attack_range():
-        block()
+                safe = False
+    enemy = get_nearest_enemy()
+    if safe:
+        if enemy.distance(get_my_pos()) <= my_attack_range():
+            block()
 ```
 
 ### 가까운 적 쏘기
@@ -152,17 +152,6 @@ while True:
         shoot(enemy)
 ```
 
-### 사거리 벗어나면 놓기
-
-```python
-while True:
-    enemy = get_nearest_enemy()
-    while not enemy.is_dead():
-        if enemy.distance(get_my_pos()) > my_attack_range():
-            break
-        shoot(enemy)
-```
-
 ### 단단한 적만 쏘기
 
 ```python
@@ -171,6 +160,18 @@ while True:
     if enemy.type != Enemy.Tank:
         continue
     shoot(enemy)
+```
+
+### 단단한 적 찾아 쏘기
+
+```python
+while True:
+    for enemy in get_enemies():
+        if enemy.type != Enemy.Tank:
+            continue
+        if enemy.distance(get_my_pos()) <= my_attack_range():
+            shoot(enemy)
+            break
 ```
 
 ### 앞에서부터 찾아 쏘기

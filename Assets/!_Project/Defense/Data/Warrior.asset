@@ -19,7 +19,7 @@ MonoBehaviour:
   stats:
     role: 0
     range: 3.6
-    damage: 7
+    damage: 8
     interval: 1
     radius: 0.7
     blockRadius: 1.1

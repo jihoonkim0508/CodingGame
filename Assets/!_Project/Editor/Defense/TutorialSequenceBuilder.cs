@@ -364,41 +364,40 @@ namespace CodingGame.Defense.Editor
             L("2-5.D04", With(Ed, Focus("Editor.Code.Line.1/2"))),
         }.Concat(FreeBattle("2-5", Code25)).ToList();
 
-        // 3-1 (the old 2-6, now a stage's first wave: the lesson stands a shooter by the road when none stands, as a stage
-        // started from the map has none): 2-5's inner loop keeps shooting its enemy after it ran out of range; break leaves
-        // the loop then, and the outer one finds the nearest again. Then a second shooter gets the code by copy and paste.
+        // 3-1 (a stage's first wave: the lesson stands a shooter by the road when none stands, as a stage started from the map
+        // has none): stage 2's shot (the nearest enemy, whatever it is) spends the strong shot on the slow ones; an if under
+        // enemy = get_nearest_enemy() continues while the nearest is no tank (2-7's reward: Enemy.Tank, continue). No is_dead()
+        // in stage 3 (2026-12-05, '3-1부분부터 isdead코드 뺴': the code finds its enemy anew every turn). Then the third
+        // shooter (2-7's reward too) gets the code by copy and paste.
         static List<S> ThreeOne() => OnShooter(new List<S> {
             L("3-1.A02"), L("3-1.A02a", s => s.PlaceShooter = true),
             L("3-1.A03", Click(Shooter, s => s.Pointer = Shooter)),
             L("3-1.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
             L("3-1.B01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(
                 s => { s.Example = "3-1"; s.RestartPreview = true; s.Preview = true; s.Hold = PreviewHoldSeconds; }, Focus("Editor.Code.Line.1/2", Preview)))),
-            L("3-1.B02", With(Ed, Focus("Editor.Code.Line.1/2"))), L("3-1.B03", With(Ed, Focus("Editor.Code.Line.1/2"))),
-            L("3-1.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2/1:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.Before.1/2/1"),
-                s => s.Demo = "Editor.Palette.If>Editor.Code.Before.1/2/1")),
-            L("3-1.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2/1.0|>", "Editor.Code.Option.1/2/1.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2/1.0"),
-                s => { s.AutoSlot = "Editor.Code.Arg.1/2/1.0"; s.Demo = "Editor.Palette.Comparison>Editor.Code.Arg.1/2/1.0"; })),
-            // `enemy.` and distance( from its picker, then get_my_pos() in its brackets and my_attack_range() on the right.
-            L("3-1.C03", EnemyIn("1/2/1.0.0", "enemy.")),
-            L("3-1.C03a", Member("1/2/1.0.0", nameof(BlockKind.Distance))),
-            L("3-1.C03b", Signal(TutorialSignals.ConditionBuilt, new[] { Drop, Palette }, With(s => {
-                s.Expected = "enemy.distance(get_my_pos()) > my_attack_range()"; s.AutoSlot = "Editor.Code.Arg.1/2/1.0.0";
-                // get_my_pos() first, then my_attack_range(): the arrow and the drag demo move on once the bracket is filled.
-                s.Pointer = "Editor.Palette.MyPos|Editor.Palette.MyAttackRange";
-                s.Demo = "Editor.Palette.MyPos>Editor.Code.Arg.1/2/1.0.0.0|Editor.Palette.MyAttackRange>Editor.Code.Arg.1/2/1.0.1"; },
-                Focus("Editor.Code.Arg.1/2/1.0.0", "Editor.Code.Arg.1/2/1.0.1")))),
-            L("3-1.C04", With(EditSignal(TutorialSignals.ProgramMatches, Code31, "Editor.Palette.Break", "Editor.Palette.Break", "Editor.Code.Body.1/2/1"),
-                s => { s.AutoSlot = "Editor.Code.Body.1/2/1"; s.Demo = "Editor.Palette.Break>Editor.Code.Body.1/2/1"; })),
+            L("3-1.B02", With(Ed, Focus("Editor.Code.Line.1/1"))), L("3-1.B03", With(Ed, Focus("Editor.Code.Line.1/2"))),
+            L("3-1.B04", With(Ed, Focus("Editor.Code.Line.1"))),
+            L("3-1.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.After.1/1"),
+                s => s.Demo = "Editor.Palette.If>Editor.Code.After.1/1")),
+            // The comparison put in the if and its sign turned to != (one line: the block, then its picker).
+            L("3-1.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0|!=", "Editor.Code.Option.1/2.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2.0"),
+                s => { s.AutoSlot = "Editor.Code.Arg.1/2.0"; s.Demo = "Editor.Palette.Comparison>Editor.Code.Arg.1/2.0"; })),
+            L("3-1.C03", EnemyIn("1/2.0.0", "enemy.")),
+            L("3-1.C03a", Member("1/2.0.0", nameof(BlockKind.EnemyTypeOf))),
+            L("3-1.C04", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0.1|Tank", "Editor.Code.Option.1/2.0.1|Editor.Palette.EnemyTypeName", "Editor.Palette.EnemyTypeName", "Editor.Code.Arg.1/2.0.1"),
+                s => { s.AutoSlot = "Editor.Code.Arg.1/2.0.1"; s.Demo = "Editor.Palette.EnemyTypeName>Editor.Code.Arg.1/2.0.1"; })),
+            L("3-1.C05", With(EditSignal(TutorialSignals.ProgramMatches, Code31, "Editor.Palette.Continue", "Editor.Palette.Continue", "Editor.Code.Body.1/2"),
+                s => { s.AutoSlot = "Editor.Code.Body.1/2"; s.Demo = "Editor.Palette.Continue>Editor.Code.Body.1/2"; })),
             L("3-1.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
-            L("3-1.D02", With(Ed, Focus("Editor.Code.Body.1/2/1"))),
-            // The second shooter gets this code by copy and paste (the user, 2026-11-19: the right-click 복사 where a second robot
+            L("3-1.D02", With(Ed, Focus("Editor.Code.Line.1/2"))),
+            // The third shooter gets this code by copy and paste (the user, 2026-11-19: the right-click 복사 where a second robot
             // needs the first one's code). The right-click on the top line, while True, copies the loop with every line in it.
             L("3-1.F01", With(Ed, Focus("Editor.Code.Line.1"))),
             // The arrow and the outline on while True's own row (Editor.Code.Head.1): round the whole loop they left the line no
             // place clear of the row to right-click.
             L("3-1.F02", Signal(TutorialSignals.CodeCopied, new[] { Drop }, With(s => { s.Pointer = "Editor.Code.Head.1"; s.Preview = true; }, Focus("Editor.Code.Head.1")))),
             L("3-1.F02a", CloseClick),
-            // 2-6's clear brought this shooter, and a stage starts with every robot in stock, so one is there however it began.
+            // 2-7's clear brought this shooter, and a stage starts with every robot in stock, so one is there however it began.
             L("3-1.F03", Click(TutorialKeys.RobotButton((int)RobotRole.Ranged), s => s.Dim = true)),
             // Beside the road, so no road lit (play test 2026-11-20: the lit road drew the click onto it, where only a tank may
             // stand) and no dim: the whole map shows, and the placement ring greys over the road.
@@ -411,50 +410,47 @@ namespace CodingGame.Defense.Editor
             L("3-1.F08", With(Ed, s => s.Robot = -1, Focus(Palette))),
         }.Concat(FreeBattle("3-1", Code31)));
 
-        // 3-2 (the old 2-8; block(), 3-1's reward, told first): 3-1's answer, then an if under enemy = get_nearest_enemy() that continues while the nearest enemy
-        // is no tank; a warrior stands by the road for the small ones (stood by the lesson when none does). The other shooters
-        // get the code from the player (a line says how): the old lesson pasted it onto the newest robot, which in a stage
-        // begun from the map can be any robot.
+        // 3-2: 3-1's code waits while a non-tank is the nearest, though a tank behind it is in range. `for enemy in
+        // get_enemies():` (3-1's reward) looks at every enemy, front first: a non-tank is skipped (continue), the first tank in
+        // range is shot and break ends the search, which the outer loop starts again from the front. The player builds the for
+        // line (its list slot comes filled with get_enemies(); its name, e, renamed enemy); the rest is put in with the whole
+        // answer and told about line by line.
         static List<S> ThreeTwo() => OnShooter(new List<S> {
-            L("3-2.A01"), L("3-2.A02", s => s.PlaceWarrior = true),
+            L("3-2.A01"), L("3-2.A02", s => s.PlaceShooter = true),
             L("3-2.A03", Click(Shooter, s => s.Pointer = Shooter)),
             L("3-2.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
-            L("3-2.B01", With(Ed, s => s.Example = "3-2", Focus("Editor.Code.Line.1/1"))),
-            L("3-2.B02", With(Ed, Focus("Editor.Code.Line.1/2"))), L("3-2.B03", With(Ed, Focus("Editor.Code.Line.1"))),
-            L("3-2.C01", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/2:If", "Editor.Palette.If", "Editor.Palette.If", "Editor.Code.After.1/1"),
-                s => s.Demo = "Editor.Palette.If>Editor.Code.After.1/1")),
-            // The comparison put in the if and its sign turned to != (one line: the block, then its picker).
-            L("3-2.C02", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0|!=", "Editor.Code.Option.1/2.0|Editor.Palette.Comparison", "Editor.Palette.Comparison", "Editor.Code.Arg.1/2.0"),
-                s => { s.AutoSlot = "Editor.Code.Arg.1/2.0"; s.Demo = "Editor.Palette.Comparison>Editor.Code.Arg.1/2.0"; })),
-            L("3-2.C03", EnemyIn("1/2.0.0", "enemy.")),
-            L("3-2.C03a", Member("1/2.0.0", nameof(BlockKind.EnemyTypeOf))),
-            L("3-2.C04", With(EditSignal(TutorialSignals.DraftValueMatches, "1/2.0.1|Tank", "Editor.Code.Option.1/2.0.1|Editor.Palette.EnemyTypeName", "Editor.Palette.EnemyTypeName", "Editor.Code.Arg.1/2.0.1"),
-                s => { s.AutoSlot = "Editor.Code.Arg.1/2.0.1"; s.Demo = "Editor.Palette.EnemyTypeName>Editor.Code.Arg.1/2.0.1"; })),
-            L("3-2.C05", With(EditSignal(TutorialSignals.ProgramMatches, Code32, "Editor.Palette.Continue", "Editor.Palette.Continue", "Editor.Code.Body.1/2"),
-                s => { s.AutoSlot = "Editor.Code.Body.1/2"; s.Demo = "Editor.Palette.Continue>Editor.Code.Body.1/2"; })),
+            L("3-2.B01", With(Ed, s => s.ClearProgram = true, Focus(Drop))),
+            L("3-2.B02", EditSignal(TutorialSignals.CodeLinePlaced, "1:While", "Editor.Palette.While", "Editor.Palette.While", "Editor.Code.Start")),
+            L("3-2.B03", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1:ForEach", "Editor.Palette.ForEach", "Editor.Palette.ForEach", "Editor.Code.Body.1"),
+                s => s.AutoSlot = "Editor.Code.Body.1")),
+            L("3-2.B04", With(Ed, Focus("Editor.Code.Arg.1/1.0"))), L("3-2.B05", With(Ed, Focus("Editor.Code.Line.1/1"))),
+            L("3-2.B06", EditSignal(TutorialSignals.DraftValueMatches, "1/1|enemy", "Editor.Code.Name.1/1", "Editor.Code.Name.1/1")),
+            L("3-2.C01", With(Ed, s => s.Example = "3-2b", Focus("Editor.Code.Body.1/1"))),
+            L("3-2.C02", With(Ed, Focus("Editor.Code.Line.1/1/1"))), L("3-2.C03", With(Ed, Focus("Editor.Code.Line.1/1/2"))),
+            L("3-2.C04", With(Ed, Focus("Editor.Code.Line.1/1/2/2"))),
             L("3-2.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
-            L("3-2.D02", With(Ed, Focus("Editor.Code.Line.1/2"))),
-            L("3-2.F01", With(Ed, Focus("Editor.Code.Head.1"))),
+            L("3-2.D02", With(Ed, Focus("Editor.Code.Line.1/1/2/2"))),
         }.Concat(FreeBattle("3-2", Code32)));
 
-        // 3-3 (the reflector, 3-2's reward, told first): the shooter's code built again from the first line, around `for enemy in get_enemies():` (the list slot
-        // comes filled with get_enemies(); the loop's name, e, is renamed enemy): a search over every enemy, front first.
+        // 3-3 (the reflector, first seen here): the shooter's search skips a reflecting reflector (3-2's reward: reflecting) and
+        // shoots every other enemy in range (no break: the user's code, 2026-12-05), put in whole and told about line by line.
+        // Then the first warrior, whose slash comes back off a reflecting enemy in its range, gets the flag (3-2's reward: True,
+        // False; 'True False 블록만들어서 flag 두는거 어떄? 근접코드에서'): safe stays True unless a reflecting enemy is in range,
+        // and it slashes only while safe (put in whole, told about line by line).
+        static readonly Action<S> OnWarrior = s => s.Robot = WarriorIndex;
         static List<S> ThreeThree() => OnShooter(new List<S> {
             L("3-3.A01"), L("3-3.A02", s => s.PlaceShooter = true),
             L("3-3.A03", Click(Shooter, s => s.Pointer = Shooter)),
             L("3-3.A04", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
-            L("3-3.B01", With(Ed, s => s.ClearProgram = true, Focus(Drop))),
-            L("3-3.B02", EditSignal(TutorialSignals.CodeLinePlaced, "1:While", "Editor.Palette.While", "Editor.Palette.While", "Editor.Code.Start")),
-            L("3-3.B03", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1:ForEach", "Editor.Palette.ForEach", "Editor.Palette.ForEach", "Editor.Code.Body.1"),
-                s => s.AutoSlot = "Editor.Code.Body.1")),
-            L("3-3.B04", With(Ed, Focus("Editor.Code.Arg.1/1.0"))), L("3-3.B05", With(Ed, Focus("Editor.Code.Line.1/1"))),
-            L("3-3.B06", EditSignal(TutorialSignals.DraftValueMatches, "1/1|enemy", "Editor.Code.Name.1/1", "Editor.Code.Name.1/1")),
-            // The rest, a reflecting reflector skipped and every enemy in range shot (no break since 2026-12-05: the for goes through them
-            // all), is put in with the whole answer and told about line by line.
-            L("3-3.C01", With(Ed, s => s.Example = "3-3b", Focus("Editor.Code.Body.1/1"))),
-            L("3-3.C02", With(Ed, Focus("Editor.Code.Line.1/1/1"))), L("3-3.C03", With(Ed, Focus("Editor.Code.Line.1/1/2"))),
-            L("3-3.C04", With(Ed, Focus("Editor.Code.Line.1/1/2/1"))),
-            L("3-3.D01", With(Ed, Focus("Editor.Code.Line.1/1"))), L("3-3.D02", With(Ed, Focus("Editor.Code.Line.1/1"))),
+            L("3-3.C01", With(Ed, s => s.Example = "3-3b", Focus("Editor.Code.Line.1/1/1"))),
+            L("3-3.C02", With(Ed, Focus("Editor.Code.Line.1/1/1/1"))), L("3-3.C03", With(Ed, Focus("Editor.Code.Line.1/1/2"))),
+            L("3-3.D01", Signal(TutorialSignals.PreviewHit, new[] { Preview }, With(s => { s.Preview = true; s.RestartPreview = true; s.Hold = PreviewHoldSeconds; }, Focus(Preview)))),
+            L("3-3.G01", Ed), L("3-3.G01a", CloseClick),
+            L("3-3.G02", Click(Warrior, With(OnWarrior, s => { s.Pointer = Warrior; s.PlaceWarrior = true; }))),
+            L("3-3.G03", Signal(TutorialSignals.EditorOpened, new[] { Develop }, With(OnWarrior, s => { s.Pointer = Develop; s.Preview = true; }))),
+            L("3-3.G04", With(Ed, OnWarrior, s => s.Example = "3-3m", Focus("Editor.Code.Line.1/1"))),
+            L("3-3.G05", With(Ed, OnWarrior, Focus("Editor.Code.Line.1/2"))), L("3-3.G06", With(Ed, OnWarrior, Focus("Editor.Code.Line.1/4"))),
+            L("3-3.G07", With(Ed, OnWarrior, Focus("Editor.Code.Line.1/1"))),
         }.Concat(FreeBattle("3-3", Code33)));
 
         // 4-1 (a stage's first wave: the lesson stands a shooter by the road when none stands): 3-3's search shoots any segment

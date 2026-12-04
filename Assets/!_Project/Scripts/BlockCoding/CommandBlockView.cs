@@ -383,7 +383,7 @@ namespace CodingGame.BlockCoding
             layout.minWidth = layout.preferredWidth = width;
             LayoutRebuilder.MarkLayoutForRebuild((RectTransform)field.transform);
         }
-        // A picker (<=, distance() as wide as its choice plus its arrow, like the typed fields.
+        // A picker (<=, distance() as wide as its choice, like the typed fields; no arrow since 2026-12-05 (a click opens it).
         static void FitDropdown(TMP_Dropdown list)
         {
             if (!list || !list.captionText || !list.TryGetComponent<LayoutElement>(out var layout)) return;

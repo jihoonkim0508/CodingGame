@@ -86,7 +86,7 @@ static class RangedFocusCheck
             "2-6's example (an inner loop that never leaves its enemy) is still warned");
         // 2-5's answer since 2026-12-01: the inner loop's own condition watches the target (it was warned as stale: the check
         // looked for is_dead() in the loop's body only), and 3-1's and 3-3's answers built on it.
-        foreach (var taught in new[] { CodingGame.Defense.Editor.LessonCodes.Code25, CodingGame.Defense.Editor.LessonCodes.Code31, CodingGame.Defense.Editor.LessonCodes.Code32 })
+        foreach (var taught in new[] { CodingGame.Defense.Editor.LessonCodes.Code25, CodingGame.Defense.Editor.LessonCodes.Code31, CodingGame.Defense.Editor.LessonCodes.Code33 })
             Assert(!PythonTreeCompiler.HasStaleEnemyLoop(PythonTreeParser.Parse(taught)), "a taught answer is warned as aiming at a gone target:\n" + taught);
         Assert(PythonTreeCompiler.HasStaleEnemyLoop(PythonTreeParser.Parse("enemy = get_nearest_enemy()\nwhile my_hp() > 0:\n    shoot(enemy)")),
             "a conditional loop that never looks at its target is still warned");
