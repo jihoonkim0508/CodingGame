@@ -20,7 +20,7 @@ namespace CodingGame.Defense
         float shownAt;
         Vector2? flyFrom;
         Rect target;
-        bool fromBelow;
+        bool fromBelow, beside;
         RectTransform ghostSource, ghost;
         CanvasGroup ghostGroup;
         Rect dragFrom, dragTo;
@@ -58,14 +58,14 @@ namespace CodingGame.Defense
         public bool IsDragVisible => ghost && ghost.gameObject.activeInHierarchy;
         // from: 디버's face, if on screen; a newly shown arrow flies out of it to the target (the guide points at what it means:
         // Docs/References/튜토리얼_포커스_조사.md 3-4).
-        public void Show(RectTransform from, Rect area, bool below = false)
+        public void Show(RectTransform from, Rect area, bool below = false, bool right = false)
         {
             if (!IsVisible)
             {
                 shownAt = GameClock.Now;
                 flyFrom = from ? (Vector2)((RectTransform)transform).InverseTransformPoint(from.TransformPoint(from.rect.center)) : (Vector2?)null;
             }
-            target = area; fromBelow = below; arrow.gameObject.SetActive(true); Place();
+            target = area; fromBelow = below; beside = right; arrow.gameObject.SetActive(true); Place();
         }
         public void Show(Rect area, bool below = false) => Show(null, area, below);
         public void Hide() { HideArrow(); HideDrag(); HidePath(); }
@@ -153,19 +153,21 @@ namespace CodingGame.Defense
         void LateUpdate() { if (IsVisible) Place(); if (ghost) Drag(); }
         // The arrow's spot over its target with the whole bob, spotlight-local like the areas (the dialogue keeps clear of it).
         Vector2 rest;
-        public Rect ArrowArea { get { float half = arrow.rect.height * .5f; return new Rect(rest.x - half, rest.y - half - bob, 2 * half, 2 * half + 2 * bob); } }
+        public Rect ArrowArea { get { float half = arrow.rect.height * .5f; return beside ? new Rect(rest.x - half - bob, rest.y - half, 2 * half + 2 * bob, 2 * half) :
+            new Rect(rest.x - half, rest.y - half - bob, 2 * half, 2 * half + 2 * bob); } }
         void Place()
         {
             float half = arrow.rect.height * .5f, bounce = Mathf.Abs(Mathf.Sin(GameClock.Now * bobSpeed)) * bob;
-            // Targets on the top edge (e.g. the editor's hint button) get the arrow underneath, pointing up.
-            bool above = !fromBelow && target.yMax + gap + half * 2 + bob <= ((RectTransform)transform).rect.yMax;
-            arrow.localEulerAngles = new Vector3(0, 0, above ? 0 : 180);
-            rest = new Vector2(target.center.x, above ? target.yMax + gap + half : target.yMin - gap - half);
-            var goal = rest + new Vector2(0, above ? bounce : -bounce);
+            // Targets on the top edge (e.g. the editor's hint button) get the arrow underneath, pointing up; beside: on the
+            // target's right, pointing left (the sprite points down).
+            bool above = !beside && !fromBelow && target.yMax + gap + half * 2 + bob <= ((RectTransform)transform).rect.yMax;
+            arrow.localEulerAngles = new Vector3(0, 0, beside ? -90 : above ? 0 : 180);
+            rest = beside ? new Vector2(target.xMax + gap + half, target.center.y) : new Vector2(target.center.x, above ? target.yMax + gap + half : target.yMin - gap - half);
+            var goal = rest + (beside ? new Vector2(bounce, 0) : new Vector2(0, above ? bounce : -bounce));
             float fly = Mathf.Clamp01((GameClock.Now - shownAt) / FlySeconds);
             arrow.anchoredPosition = flyFrom.HasValue && fly < 1 ? Vector2.Lerp(flyFrom.Value, goal, 1 - (1 - fly) * (1 - fly) * (1 - fly)) : goal;
             // The shadow falls down the screen whichever way the arrow points (it turns with the arrow).
-            pointerShadow.rectTransform.anchoredPosition = new Vector2(0, above ? -PointerShadow : PointerShadow);
+            pointerShadow.rectTransform.anchoredPosition = beside ? new Vector2(PointerShadow, 0) : new Vector2(0, above ? -PointerShadow : PointerShadow);
             // Pops in with a small overshoot (ease-out-back), so the eye catches it starting.
             float t = Mathf.Clamp01((GameClock.Now - shownAt) / PointerPop) - 1;
             arrow.localScale = Vector3.one * (1 + 2.70158f * t * t * t + 1.70158f * t * t);

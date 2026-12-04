@@ -252,9 +252,10 @@ namespace CodingGame.Defense
             Rect area = default; string chosen = null;
             bool show = viewedStep == progressStep && !completedStep.Contains(step.stepId) && !string.IsNullOrWhiteSpace(step.pointerKey) && !(Editor && Editor.HintOpen) && LivePointer(step) is string live &&
                 GameClock.Now - stepEntered >= step.pointerDelay && bridge.TryGetArea(live, out area, out chosen);
-            // Slots under or inside a code line are pointed at from below; from above the arrow would cover the line above. So are
-            // palette blocks: from above the arrow sat on the category tabs and read as pointing at a tab (play test).
-            if (show) pointer.Show(view ? view.Portrait : null, area, chosen.Contains(".After.") || chosen.Contains(".Arg.") || chosen.Contains(".Name.") || chosen.Contains(".Option.") || chosen.Contains(".Body") ||
+            // Slots under or inside a code line are pointed at from below; from above the arrow would cover the line above. Palette
+            // blocks from their right: from above the arrow sat on the category tabs (play test), from below it covered the next
+            // block (2-1 B01's while True read as def func_1(), 2026-12-04).
+            if (show) pointer.Show(view ? view.Portrait : null, area, chosen.Contains(".After.") || chosen.Contains(".Arg.") || chosen.Contains(".Name.") || chosen.Contains(".Option.") || chosen.Contains(".Body"),
                 chosen.StartsWith(TutorialKeys.PalettePrefix, StringComparison.Ordinal)); else pointer.HideArrow();
             UpdateDragDemo(step);
             UpdateRoutePath();
@@ -326,11 +327,12 @@ namespace CodingGame.Defense
                 demos.Where(ends => ends[0].Trim() == key).All(ends => Editor.DemoDone(ends[1].Trim())))).ToArray();
             return live.Length > 0 ? string.Join("|", live) : null;
         }
-        // The first "palette>slot" pair with both ends on screen and its slot still empty plays as a drag demo until the step is done.
+        // The first "palette>slot" pair with both ends on screen and its slot still empty plays as a drag demo until the step is done;
+        // with block coding known none plays, but the slot is still boxed at the block's size (2-1 B01's box ran past def's body).
         void UpdateDragDemo(TutorialStep step)
         {
             if (Editor) Editor.TutorialDemo = step.dragDemo;
-            if (viewedStep == progressStep && !completedStep.Contains(step.stepId) && !string.IsNullOrWhiteSpace(step.dragDemo) && Editor)
+            if (viewedStep == progressStep && !completedStep.Contains(step.stepId) && !string.IsNullOrWhiteSpace(step.dragDemo) && Editor && !StageMap.StageProgress.BlockCoding)
                 foreach (var pair in step.dragDemo.Split('|'))
                 {
                     var ends = pair.Split('>');
