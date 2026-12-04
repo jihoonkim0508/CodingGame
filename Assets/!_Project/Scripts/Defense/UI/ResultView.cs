@@ -191,7 +191,8 @@ namespace CodingGame.Defense
             Ready();
             if (!items) return;
             ApplyLook();
-            items.margin = new Vector4(margin.x, ListTop + 8, margin.z, 12);
+            // A reward with no picture (its name only) sits Pad from the window's top and bottom too in the looks after 시안0.
+            items.margin = Look == RewardLook.Current ? new Vector4(margin.x, ListTop + 8, margin.z, 12) : new Vector4(margin.x, Pad, margin.z, Pad);
             if (listHeight) listHeight.preferredHeight = -1;
             if (rewardBlocks) foreach (Transform child in rewardBlocks) child.gameObject.SetActive(false);
             popping.Clear();
@@ -505,8 +506,10 @@ namespace CodingGame.Defense
             return top + HeadHeight + HeadGap;
         }
         // The picture as bright as in the editor. A reward is a block not unlocked yet, so its palette item is drawn faded
-        // (CommandBlockView.SetFaded: shapes mixed towards the dark, texts and fields at .45 through their renderers); whatever
-        // of that, or of a robot card's tint, the copy carries goes.
+        // (CommandBlockView.SetFaded: shapes mixed towards the dark, texts and fields at .45 through their renderers). A copy
+        // should carry none of it (Fade, outOfStock and a renderer's colour are not serialized, so Instantiate starts them
+        // afresh): this only makes sure. What made the blocks look dark is the Dark edge on the near-black inset window; the
+        // tour logs the copies' alpha, tint and fade to show it.
         static void Brighten(RectTransform picture)
         {
             foreach (var graphic in picture.GetComponentsInChildren<Graphic>(true))
