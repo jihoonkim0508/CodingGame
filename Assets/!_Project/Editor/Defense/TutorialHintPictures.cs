@@ -196,6 +196,7 @@ namespace CodingGame.Defense.Editor
                     continue;
                 }
                 Snap(camera, target, crop, $"{BoothFolder}/step_{count:00}.png");
+                SnapAlpha(camera, target, crop, $"{BoothFolder}/alpha/step_{count:00}.png", program);
                 var rect = Picture(Bounds(new[] { statements[count - 1] }, camera), crop); var final = finals[count - 1];
                 json.Append(count == 1 ? "" : ",\n  ").Append($"{{\"line\":{Quote(lines[count - 1])}, \"rect\":[{rect.x},{rect.y},{rect.width},{rect.height}], \"final\":[{final.x},{final.y},{final.width},{final.height}]}}");
             }
@@ -242,6 +243,51 @@ namespace CodingGame.Defense.Editor
             var image = new Texture2D((int)crop.width, (int)crop.height, TextureFormat.RGB24, false);
             image.ReadPixels(crop, 0, 0); image.Apply();
             RenderTexture.active = prior;
+            File.WriteAllBytes(path, image.EncodeToPNG());
+            Object.DestroyImmediate(image);
+        }
+        // The same crop with only the blocks, cut out by their real alpha: everything else's graphics and the 3D world off. Alpha from
+        // shots over black and over white without post-processing (alpha = 1 - (white - black)); colour from the shot over black with
+        // the game's post-processing, less what it makes of the bare black (colour = (black - (1 - alpha) bare) / alpha).
+        static void SnapAlpha(Camera camera, RenderTexture target, Rect crop, string path, Transform program)
+        {
+            var blocks = program.GetComponentsInChildren<CommandBlockView>().Select(b => b.transform).ToList();
+            var hidden = Object.FindObjectsByType<UnityEngine.UI.Graphic>(FindObjectsSortMode.None).Where(g => g.enabled && !blocks.Any(b => g.transform.IsChildOf(b))).ToList();
+            foreach (var g in hidden) g.enabled = false;
+            var data = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera);
+            bool post = data.renderPostProcessing; var (flags, colour, layers) = (camera.clearFlags, camera.backgroundColor, camera.cullingMask);
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            // The canvas sits on the world's layer: moved to the UI layer for the shot, and only that layer drawn.
+            var canvases = program.GetComponentInParent<Canvas>().rootCanvas.GetComponentsInChildren<Canvas>(true).Select(c => (c, c.gameObject.layer)).ToList();
+            int ui = LayerMask.NameToLayer("UI");
+            foreach (var (c, _) in canvases) c.gameObject.layer = ui;
+            camera.cullingMask = 1 << ui;
+            Color32[] Shot(Color background)
+            {
+                camera.backgroundColor = background; camera.Render();
+                var prior = RenderTexture.active; RenderTexture.active = target;
+                var shot = new Texture2D((int)crop.width, (int)crop.height, TextureFormat.RGB24, false);
+                shot.ReadPixels(crop, 0, 0); shot.Apply(); RenderTexture.active = prior;
+                var pixels = shot.GetPixels32(); Object.DestroyImmediate(shot); return pixels;
+            }
+            Color32[] graded = Shot(Color.black);
+            camera.cullingMask = 0; Color32[] bare = Shot(Color.black); camera.cullingMask = 1 << ui;
+            data.renderPostProcessing = false;
+            Color32[] black = Shot(Color.black), white = Shot(Color.white);
+            data.renderPostProcessing = post; (camera.clearFlags, camera.backgroundColor, camera.cullingMask) = (flags, colour, layers);
+            foreach (var (c, layer) in canvases) c.gameObject.layer = layer;
+            foreach (var g in hidden) g.enabled = true;
+            var cut = new Color32[black.Length];
+            for (int i = 0; i < cut.Length; i++)
+            {
+                Color32 b = black[i], w = white[i], g = graded[i], o = bare[i];
+                int a = 255 - Mathf.Clamp(((w.r - b.r) + (w.g - b.g) + (w.b - b.b)) / 3, 0, 255);
+                byte Un(byte c, byte under) => a == 0 ? (byte)0 : (byte)Mathf.Clamp((c * 255 - (255 - a) * under + a / 2) / a, 0, 255);
+                cut[i] = new Color32(Un(g.r, o.r), Un(g.g, o.g), Un(g.b, o.b), (byte)a);
+            }
+            var image = new Texture2D((int)crop.width, (int)crop.height, TextureFormat.RGBA32, false);
+            image.SetPixels32(cut); image.Apply();
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllBytes(path, image.EncodeToPNG());
             Object.DestroyImmediate(image);
         }
