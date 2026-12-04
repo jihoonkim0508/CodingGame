@@ -396,14 +396,64 @@ namespace CodingGame.Defense.Editor
             var middle = RectTransformUtility.WorldToScreenPoint(root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera, (corners[0] + corners[2]) / 2);
             Require(editor.HintWindowContains(middle) && !editor.HintWindowContains(Vector2.zero) && editor.InHintWindow(popup.Find("Window/Frame").gameObject) &&
                 !editor.InHintWindow(Field<Button>(view, "hint").gameObject), "the open hint window is found under the pointer, and only there");
+            // Its grip (bottom-right) scales the whole window (2026-12-04, '이 창 크기 조정 가능하게 해줘 전체 사이즈가 크고 작게 최소
+            // 크기 최대 크기 정해주고'): part of the window, so a lesson lets it through and 디버 leaves a drag on it alone; dragged
+            // far past either bound, through the grip's own handler, it stops at HintScaleMax (or where the window just fits
+            // the canvas) and at HintScaleMin, the window on the canvas, its top-left corner kept while it shrinks; the scale is
+            // kept for the next opening. The player's kept scale is put back afterwards.
+            var grip = (RectTransform)popup.Find("ResizeGrip");
+            Require(grip && grip.gameObject.activeInHierarchy && grip.GetComponent<Graphic>().raycastTarget && grip.GetComponent<UnityEngine.EventSystems.IDragHandler>() != null,
+                "the hint window has its resize grip");
+            float keptScale = CodeEditorView.KeptHintScale;
+            var gripCamera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+            var gripRaycaster = root.GetComponent<GraphicRaycaster>();
+            Vector2 GripAt() { var c = new Vector3[4]; grip.GetWorldCorners(c); return RectTransformUtility.WorldToScreenPoint(gripCamera, (c[0] + c[2]) / 2); }
+            Vector3 WindowCorner(int i) { var c = new Vector3[4]; popup.GetWorldCorners(c); return c[i]; }
+            bool OnCanvas()
+            {
+                var c = new Vector3[4]; ((RectTransform)root.transform).GetWorldCorners(c);
+                Vector3 low = WindowCorner(0), high = WindowCorner(2);
+                return low.x >= c[0].x - .5f && low.y >= c[0].y - .5f && high.x <= c[2].x + .5f && high.y <= c[2].y + .5f;
+            }
+            void DragGrip(Vector2 by)
+            {
+                var from = GripAt();
+                var data = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left,
+                    position = from, pressPosition = from, pointerPressRaycast = new UnityEngine.EventSystems.RaycastResult { module = gripRaycaster, gameObject = grip.gameObject } };
+                UnityEngine.EventSystems.ExecuteEvents.Execute(grip.gameObject, data, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+                data.position = from + by;
+                UnityEngine.EventSystems.ExecuteEvents.Execute(grip.gameObject, data, UnityEngine.EventSystems.ExecuteEvents.dragHandler);
+                UnityEngine.EventSystems.ExecuteEvents.Execute(grip.gameObject, data, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+            }
+            Require(editor.HintWindowContains(GripAt()) && editor.InHintWindow(grip.gameObject), "the grip is part of the hint window (a lesson's spotlight lets it through, 디버 leaves it alone)");
+            DragGrip(new Vector2(4000, -4000));
+            float largest = view.HintWindowScale, fits = view.HintScaleFit;
+            Require(Mathf.Abs(largest - Mathf.Min(CodeEditorView.HintScaleMax, fits)) < .001f && OnCanvas() && Mathf.Abs(CodeEditorView.KeptHintScale - largest) < .001f,
+                $"dragged far out, the window stops at {largest:0.###} (HintScaleMax {CodeEditorView.HintScaleMax}, fits to {fits:0.###}), on the canvas, and that is kept");
+            yield return Wait(.2);
+            yield return Shot("2026-12-04_힌트 창 크기 최대");
+            var topLeft = WindowCorner(1);
+            DragGrip(new Vector2(-4000, 4000));
+            float smallest = view.HintWindowScale;
+            Require(Mathf.Abs(smallest - CodeEditorView.HintScaleMin) < .001f && OnCanvas() && (WindowCorner(1) - topLeft).magnitude < 1 &&
+                Mathf.Abs(CodeEditorView.KeptHintScale - smallest) < .001f,
+                $"dragged far in, the window stops at {smallest:0.###} (HintScaleMin {CodeEditorView.HintScaleMin}), its top-left corner kept {(WindowCorner(1) - topLeft).magnitude:0.#} away, and that is kept");
+            yield return Wait(.2);
+            yield return Shot("2026-12-04_힌트 창 크기 최소");
+            view.ScaleHint(100);
+            Require(Mathf.Abs(view.HintWindowScale - Mathf.Min(CodeEditorView.HintScaleMax, view.HintScaleFit)) < .001f && OnCanvas(), "ScaleHint past the largest stops there too");
+            view.ScaleHint(.01f);
+            Require(Mathf.Abs(view.HintWindowScale - CodeEditorView.HintScaleMin) < .001f, "ScaleHint past the smallest stops there too");
             Field<Button>(view, "hint").onClick.Invoke();
             Require(!editor.HintOpen && !editor.HintWindowContains(middle), "the hint button closes the hint again");
             // Only its ✕ (and 힌트, and the editor closing) closes it (2026-12-04, '엑스를 눌러야만 없어지게 바꿔줘').
             Field<Button>(view, "hint").onClick.Invoke();
             var x = popup.Find("Window/TitleBar/Close").GetComponent<Button>();
             Require(editor.HintOpen && x.gameObject.activeInHierarchy, "the hint opens again, with its ✕");
+            Require(Mathf.Abs(view.HintWindowScale - CodeEditorView.HintScaleMin) < .001f, $"it opens again at the scale it was left at: {view.HintWindowScale:0.###}");
             x.onClick.Invoke();
             Require(!editor.HintOpen, "its ✕ closes the hint");
+            CodeEditorView.KeptHintScale = keptScale;
             StageMap.StageProgress.HintGatePassed = gatePassed;
             yield return Blocks1202();
             yield return MainDef1203();
