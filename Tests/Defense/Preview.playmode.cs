@@ -35,7 +35,7 @@ try
     string stock = Stock(); var time = battle.Simulation.Time; var baseHealth = battle.Simulation.BaseHealth;
     Show(); Status();
     Check(label.text.Contains("코드 없음"),"empty tank status");
-    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
+    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block));
     // The three enemies come 1.4 s apart; the tank holds the road by its role (the first at its shield, the others queued
     // behind), and three held wear its guard of 20 for less than 10 s in all by 3.5 s (DefenseSimulation.Guard).
     preview.PreviewSimulation.Advance(3.5); Status();
@@ -53,12 +53,12 @@ try
     holder.Spec.guard=1e6f; holder.Guard=holder.MaxGuard; // the guard would break and let them walk on; this check is about the reset
     for(int i=0;i<100;i++) Advance(.1f);
     Check(preview.PreviewSimulation==held&&held.Time>12&&held.Enemies.Count==3,"living blocked enemies are not reset after eight seconds");
-    // Enemies spawn inside the tank's range, so a short wait still reaches the next command before anything walks out of reach.
-    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Wait,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Number,"1")),
-        new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
+    // Enemies spawn inside the tank's range, so a plain line still reaches the next command before anything walks out of reach.
+    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.DeclareVariable,"x",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Number,"1")),
+        new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block));
     var waiting=preview.PreviewSimulation;
     for(int i=0;i<12;i++) Advance(.1f);
-    Check(preview.PreviewSimulation==waiting&&waiting.Robots.Single().Program.CompletedRuns>0,"wait reaches next command without forced reset");
+    Check(preview.PreviewSimulation==waiting&&waiting.Robots.Single().Program.CompletedRuns>0,"a plain line reaches next command without forced reset");
     Show();var empty=preview.PreviewSimulation;
     Advance(.01f);
     Check(preview.PreviewSimulation==empty&&empty.Spawned==0,"pending spawns do not start restart timer");
@@ -73,19 +73,15 @@ try
     Check(preview.PreviewSimulation!=empty&&preview.PreviewSimulation.RemainingEnemies==3&&preview.PreviewSimulation.Robots.Count==1,"preview restarts at one second with one robot");
     // A function runs once per wave, so loop the guard to clear every enemy.
     var guard=new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.While); // no condition: while True
-    guard.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy))); // re-target each pass
+    guard.Body.Add(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block)); // re-target each pass
     Show(guard);
     var killed=preview.PreviewSimulation;killed.Robots.Single().Spec.damage=10000;
     for(int i=0;i<900&&killed.RemainingEnemies>0;i++) Advance(.1f);
     Check(killed.Kills==3&&preview.PreviewSimulation==killed,"last kill also waits before reset");
     Advance(.5f);TogglePreview();TogglePreview();var reopened=preview.PreviewSimulation;Advance(.6f);
     Check(preview.PreviewSimulation==reopened&&reopened.RemainingEnemies>0,"reopening clears previous restart countdown");
-    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Wait,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Number,"5")),
-        new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
-    preview.PreviewSimulation.Advance(.25); Status();
-    Check(label.text.Contains("wait"),"wait before block reports the wait");
     // The demo calls the function again whenever it ends (the user's choice), and new code starts the demo over.
-    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block,"0",new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.NearestEnemy)));
+    Show(new CodingGame.BlockCoding.CodeBlock(CodingGame.BlockCoding.BlockKind.Block));
     var once=preview.PreviewSimulation;
     for(int i=0;i<40;i++) Advance(.1f);
     Check(preview.PreviewSimulation==once&&once.Robots.Single().Program.CompletedRuns>1,"function is called again whenever it ends");

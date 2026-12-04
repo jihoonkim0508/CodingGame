@@ -96,7 +96,7 @@ public static class BlockEditorAuditCheck
         Load(new CodeBlock(BlockKind.DeclareVariable, "enemy", new CodeBlock(BlockKind.NearestEnemy)),
             new CodeBlock(BlockKind.DeclareVariable, "enemy_distance",
                 new CodeBlock(BlockKind.Distance, "0", new CodeBlock(BlockKind.Variable, "enemy"), new CodeBlock(BlockKind.MyPos))),
-            new CodeBlock(BlockKind.Wait, "0", new CodeBlock(BlockKind.Variable, "enemy_distance")),
+            new CodeBlock(BlockKind.DeclareVariable, "x", new CodeBlock(BlockKind.Variable, "enemy_distance")),
             new CodeBlock(BlockKind.Shot, "0", new CodeBlock(BlockKind.Variable, "enemy")));
         var chain = program.StartChain();
         Require(chain.Count == 4, "setup: four lines loaded: " + Program());
@@ -106,7 +106,7 @@ public static class BlockEditorAuditCheck
         for (string name = "enemy_distanc"; name.Length >= 4; name = name.Substring(0, name.Length - 1)) declaration.SetText(name);
         Require(declaration.VariableName == "enem", "setup: the name was typed down to enem: " + declaration.VariableName);
         Require(use.VariableName == "enem" && receiver.VariableName == "enemy" && target.VariableName == "enemy",
-            "enemy_distance backspaced through enemy to enem: its use reads wait(" + use.VariableName + ") (expected enem), the other variable's uses " +
+            "enemy_distance backspaced through enemy to enem: its use reads x = " + use.VariableName + " (expected enem), the other variable's uses " +
             receiver.VariableName + ".distance() and shoot(" + target.VariableName + ") (expected enemy)");
     }
 
@@ -115,12 +115,12 @@ public static class BlockEditorAuditCheck
     // off it: CommandCodingPanel.ShowCategory hides on IsAvailable.
     static void PaletteListsOwnedKinds()
     {
-        sim.Inventory[BlockKind.Slash] = 1; sim.Inventory.Remove(BlockKind.Boom);
+        sim.Inventory[BlockKind.Slash] = 1; sim.Inventory.Remove(BlockKind.Block);
         Open(a); Load(new CodeBlock(BlockKind.Slash), new CodeBlock(BlockKind.Slash));
         Require(panel.IsApplied && Listed(BlockKind.Slash), "robot a uses two slash() with one granted, and slash() stays listed: " + Status());
-        Require(!Listed(BlockKind.Boom), "guard: boom(), not owned, stays off the palette");
+        Require(!Listed(BlockKind.Block), "guard: block(), not owned, stays off the palette");
         Open(b);
-        Require(!Listed(BlockKind.Boom), "guard: boom(), not owned, stays off the palette");
+        Require(!Listed(BlockKind.Block), "guard: block(), not owned, stays off the palette");
         Require(Listed(BlockKind.Slash), "slash(), used by another robot, is not listed");
     }
     // Whether a palette block is listed with its tab shown.
@@ -133,20 +133,20 @@ public static class BlockEditorAuditCheck
     {
         Open(a);
         // The line placed last sits in the middle of the program.
-        Load(new CodeBlock(BlockKind.Slash), new CodeBlock(BlockKind.Boom));
+        Load(new CodeBlock(BlockKind.Slash), new CodeBlock(BlockKind.Shot));
         var top = program.StartChain()[0];
-        Require(program.PlaceFree(Palette(BlockKind.Wait), top.Rect.anchoredPosition + new Vector2(0, -top.preferredHeight)) && Program() == "Slash, Wait, Boom",
-            "setup: wait() dropped between the two lines: " + Program());
+        Require(program.PlaceFree(Palette(BlockKind.Block), top.Rect.anchoredPosition + new Vector2(0, -top.preferredHeight)) && Program() == "Slash, Block, Shot",
+            "setup: block() dropped between the two lines: " + Program());
         var added = Click(BlockKind.Shot);
-        Require(program.StartChain().LastOrDefault() == added, "with the last placed line in the middle, the clicked shoot() made the program " + Program() + " (expected Slash, Wait, Boom, Shot)");
+        Require(program.StartChain().LastOrDefault() == added, "with the last placed line in the middle, the clicked shoot() made the program " + Program() + " (expected Slash, Block, Shot, Shot)");
         // The block placed last lies loose, away from the program.
         Load(new CodeBlock(BlockKind.Slash));
-        Require(program.PlaceFree(Palette(BlockKind.Wait), Far) && program.LooseRoots().Count() == 1, "setup: a loose wait() beside the program");
+        Require(program.PlaceFree(Palette(BlockKind.Block), Far) && program.LooseRoots().Count() == 1, "setup: a loose block() beside the program");
         added = Click(BlockKind.Shot);
         Require(program.StartChain().LastOrDefault() == added, "with a loose block placed last, the clicked shoot() made the program " + Program() + " (expected Slash, Shot)");
         // The same before the program has a line: the clicked line starts it.
         Load();
-        Require(program.PlaceFree(Palette(BlockKind.Wait), Far) && program.LooseRoots().Count() == 1, "setup: a loose wait() and no program");
+        Require(program.PlaceFree(Palette(BlockKind.Block), Far) && program.LooseRoots().Count() == 1, "setup: a loose block() and no program");
         added = Click(BlockKind.Shot);
         Require(program.StartChain().LastOrDefault() == added, "with only a loose block in the code area, the clicked shoot() made the program " + Program() + " (expected Shot)");
     }
@@ -165,7 +165,7 @@ public static class BlockEditorAuditCheck
     static void StartSnapWithLooseBlocks()
     {
         Open(a); Load();
-        Require(program.PlaceFree(Palette(BlockKind.Wait), Far) && program.StartChain().Count == 0, "setup: a loose wait() and no program");
+        Require(program.PlaceFree(Palette(BlockKind.Block), Far) && program.StartChain().Count == 0, "setup: a loose block() and no program");
         var e = Begin(Palette(BlockKind.Slash)); Move(e, Near);
         bool previewed = panel.SnapPreviewShown;
         Drop(e);
@@ -176,7 +176,7 @@ public static class BlockEditorAuditCheck
         Require(previewed, "the drop snapped to the start, but no snap preview was shown before it");
         // The same with the loose line right under the start slot: the dropped line takes the start, not that line's row.
         Load();
-        Require(program.PlaceFree(Palette(BlockKind.Wait), new Vector2(30, -80)) && program.StartChain().Count == 0, "setup: a loose wait() under the start slot");
+        Require(program.PlaceFree(Palette(BlockKind.Block), new Vector2(30, -80)) && program.StartChain().Count == 0, "setup: a loose block() under the start slot");
         e = Begin(Palette(BlockKind.Slash)); Move(e, Near); Drop(e);
         line = program.Blocks.FirstOrDefault(block => block.BaseKind == BlockKind.Slash);
         Require(line && program.StartChain().FirstOrDefault() == line, "with a loose line right under the start slot, slash() let go 14 px from the anchor is at " +
@@ -191,24 +191,24 @@ public static class BlockEditorAuditCheck
         Open(a); Load(new CodeBlock(BlockKind.Slash));
         var first = program.StartChain()[0];
         // Under a chain the two agree today, which also proves the measuring.
-        var under = Carry(BlockKind.Boom, first.Rect.anchoredPosition + new Vector2(0, -first.preferredHeight));
-        Require(Program() == "Slash, Boom", "setup: boom() went under slash(): " + Program());
+        var under = Carry(BlockKind.Shot, first.Rect.anchoredPosition + new Vector2(0, -first.preferredHeight));
+        Require(Program() == "Slash, Shot", "setup: shoot() went under slash(): " + Program());
         Require(Vector2.Distance(under.preview, under.landed) < 1, "guard: under a chain the preview was at " + under.preview + ", the block landed at " + under.landed);
         // On the chain's first line, a little above and to the right of it.
-        var over = Carry(BlockKind.Wait, first.Rect.anchoredPosition + new Vector2(6, 10));
-        Require(Program() == "Wait, Slash, Boom", "setup: wait() went on top of the chain: " + Program());
+        var over = Carry(BlockKind.Block, first.Rect.anchoredPosition + new Vector2(6, 10));
+        Require(Program() == "Block, Slash, Shot", "setup: block() went on top of the chain: " + Program());
         Require(Vector2.Distance(over.preview, over.landed) < 1, "at the top of the program the landing preview was at " + over.preview + ", the block landed at " + over.landed);
         // The same on a chain parked away from the start.
         Load();
         Require(program.PlaceFree(Palette(BlockKind.Slash), Far), "setup: a parked slash()");
-        over = Carry(BlockKind.Wait, Far + new Vector2(6, 10));
+        over = Carry(BlockKind.Block, Far + new Vector2(6, 10));
         var parked = program.LooseRoots().ToList();
-        Require(parked.Count == 1 && Kinds(program.Group(parked[0])) == "Wait, Slash", "setup: wait() went on top of the parked chain");
+        Require(parked.Count == 1 && Kinds(program.Group(parked[0])) == "Block, Slash", "setup: block() went on top of the parked chain");
         Require(Vector2.Distance(over.preview, over.landed) < 1, "at the top of a parked chain the landing preview was at " + over.preview + ", the block landed at " + over.landed);
         // Held there, and after a drag that ends without a drop, the program stays on the start.
         Load(new CodeBlock(BlockKind.Slash));
         first = program.StartChain()[0];
-        var e = Begin(Palette(BlockKind.Wait)); Move(e, Start + new Vector2(6, 10));
+        var e = Begin(Palette(BlockKind.Block)); Move(e, Start + new Vector2(6, 10));
         bool runs = program.StartChain().FirstOrDefault() == first;
         panel.EndDrag();
         Require(runs && program.StartChain().FirstOrDefault() == first && Vector2.Distance(At(first.Rect), Start) < .01f,
@@ -235,7 +235,7 @@ public static class BlockEditorAuditCheck
     {
         Open(a);
         Load(new CodeBlock(BlockKind.If, "0", new CodeBlock(BlockKind.Comparison, "<=", Number("1"), Number("2"))),
-            new CodeBlock(BlockKind.Wait, "0", new CodeBlock(BlockKind.Arithmetic, "*", Number("2"), Number("3"))));
+            new CodeBlock(BlockKind.DeclareVariable, "x", new CodeBlock(BlockKind.Arithmetic, "*", Number("2"), Number("3"))));
         var chain = program.StartChain();
         Require(chain.Count == 2, "setup: two lines loaded: " + Program());
         CommandBlockView comparison = Argument(chain[0]), calculation = Argument(chain[1]);
@@ -303,8 +303,8 @@ public static class BlockEditorAuditCheck
         // Scrolled, a drag under the program's last line lands where its preview was.
         scroll.verticalNormalizedPosition = 0; Layout();
         var end = program.StartChain().Last();
-        var under = Carry(BlockKind.Wait, end.Rect.anchoredPosition + new Vector2(0, -end.preferredHeight));
-        Require(program.StartChain().Last().BaseKind == BlockKind.Wait, "scrolled, wait() dragged under the last line did not join the program: " + Program());
+        var under = Carry(BlockKind.Block, end.Rect.anchoredPosition + new Vector2(0, -end.preferredHeight));
+        Require(program.StartChain().Last().BaseKind == BlockKind.Block, "scrolled, block() dragged under the last line did not join the program: " + Program());
         Require(Vector2.Distance(under.preview, under.landed) < 1, "scrolled, the landing preview was at " + under.preview + ", the block landed at " + under.landed);
     }
     // A drag of screen distance by on the program's empty space.
@@ -337,15 +337,15 @@ public static class BlockEditorAuditCheck
         var after = RectTransformUtility.WorldToScreenPoint(raycaster.eventCamera, line.Rect.TransformPoint(line.Rect.rect.center));
         Require(Mathf.Approximately(space.Zoom, CommandWorkspace.MinZoom), "40 wheel steps down left the zoom at " + space.Zoom + " (expected " + CommandWorkspace.MinZoom + ")");
         Require(Vector2.Distance(spot, after) < 2, "the line under the pointer moved from " + spot + " to " + after + " while zooming");
-        // A wait() parked far below and right of everything is out of view.
-        Require(program.PlaceFree(Palette(BlockKind.Wait), new Vector2(4000, -3000)), "setup: a wait() parked far away");
+        // A block() parked far below and right of everything is out of view.
+        Require(program.PlaceFree(Palette(BlockKind.Block), new Vector2(4000, -3000)), "setup: a block() parked far away");
         Layout(); LateUpdate(space);
-        Require(space.OffscreenTarget && space.Note.gameObject.activeSelf, "a wait() parked out of view raised no note");
+        Require(space.OffscreenTarget && space.Note.gameObject.activeSelf, "a block() parked out of view raised no note");
         space.RevealTarget(); Layout(); LateUpdate(space);
         var parked = program.LooseRoots().First().Rect;
-        Require(Top(parked) <= Top(view) + 1 && Bottom(parked) >= Bottom(view) - 1, "the note's click left the parked wait() out of view");
-        // The def block may now be out of view instead; the note no longer points at the wait().
-        Require(space.OffscreenTarget != parked, "the note still points at the wait() brought into view");
+        Require(Top(parked) <= Top(view) + 1 && Bottom(parked) >= Bottom(view) - 1, "the note's click left the parked block() out of view");
+        // The def block may now be out of view instead; the note no longer points at the block().
+        Require(space.OffscreenTarget != parked, "the note still points at the block() brought into view");
         // Back on another robot and on this one: the def block at the top-left, the zoom kept.
         Open(b); Open(a); Layout();
         var c = new Vector3[4]; panel.DefBlock.GetWorldCorners(c); var v = new Vector3[4]; view.GetWorldCorners(v);

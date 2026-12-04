@@ -572,23 +572,24 @@ namespace CodingGame.Defense
             Link();
         }
         // Every action runs on the robot's own numbers (bot.Damage, bot.Interval; melee and ranged share them but for range).
-        // No distance: the shooter's inverse-distance bonus was dropped (design decision 2026-11-18).
+        // No distance: the shooter's inverse-distance bonus was dropped (design decision 2026-11-18). Another robot's attack still
+        // runs, at DefenseBalanceRules.reducedStrength of its damage (and a block()'s stun time).
+        public float Strength(RobotState bot, RobotAction action) => Rules.Native(bot.Spec.role, action) ? 1 : Setup.RulesConfig.reducedStrength;
         public ActionResult RequestAction(int robotId, RobotAction action, int targetId = 0)
         {
             var bot = FindRobot(robotId);
-            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Slow || action == RobotAction.BreakShield) return ActionResult.Unavailable;
+            if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Boom || action == RobotAction.Slow || action == RobotAction.BreakShield) return ActionResult.Unavailable;
             if (bot.Down(Time) || Time + .000001 < bot.NextAction) return bot.LastResult = ActionResult.CoolingDown;
-            var profile = bot.Spec;
+            var profile = bot.Spec; float strength = Strength(bot, action);
             var targets = Enemies.Where(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range).ToList();
             var target = targetId == 0 ? Rules.Nearest(targets, bot.Position) : targets.FirstOrDefault(e => e.Id == targetId);
             if (target == null && action != RobotAction.Slash && !(action == RobotAction.Block && bot.Spec.role == RobotRole.Tank)) return bot.LastResult = ActionResult.NoTarget;
             switch (action)
             {
                 case RobotAction.Block: // the tank's block() is the hold itself, no stun
-                    if (bot.Spec.role == RobotRole.Tank) bot.HoldUntil = Time + bot.Interval + TickDuration; else Stun(bot, profile, targets, target); break;
-                case RobotAction.Boom: Launch(bot, profile, target); break;
-                case RobotAction.Slash: Slash(bot, target); break;
-                default: Shoot(bot, profile, target); break;
+                    if (bot.Spec.role == RobotRole.Tank) bot.HoldUntil = Time + bot.Interval + TickDuration; else Stun(bot, profile, strength, targets, target); break;
+                case RobotAction.Slash: Slash(bot, strength, target); break;
+                default: Shoot(bot, profile, strength, target); break;
             }
             bot.NextAction = Time + bot.Interval;
             bot.Executions++;
@@ -617,21 +618,13 @@ namespace CodingGame.Defense
             return distance;
         }
         // block(): every enemy in range stunned, the target hit.
-        void Stun(RobotState bot, RobotSpec profile, List<EnemyState> targets, EnemyState target)
+        void Stun(RobotState bot, RobotSpec profile, float strength, List<EnemyState> targets, EnemyState target)
         {
-            foreach (var e in targets) { var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration); }
-            Hit(target, bot.Damage, bot.Id, meleeSource: bot);
+            foreach (var e in targets) { var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration * strength); }
+            Hit(target, bot.Damage * strength, bot.Id, meleeSource: bot);
             Emit("stun", bot.Id, target.Id, bot.Position, 0, bot.Range);
         }
-        void Launch(RobotState bot, RobotSpec profile, EnemyState target)
-        {
-            // 발사 시점의 위치와 피해를 저장합니다. 투사체는 움직이는 적을 추적하지 않습니다.
-            Projectiles.Add(new ProjectileState { Id = nextId++, Source = bot.Id, Origin = bot.Position, Destination = target.Position,
-                LaunchedAt = Time, ImpactAt = Time + Math.Max(TickDuration, Vector2.Distance(bot.Position, target.Position) / profile.projectileSpeed),
-                Damage = profile.damage * bot.DamageMultiplier, Radius = profile.effectRadius });
-            Emit("launch", bot.Id, target.Id, target.Position);
-        }
-        void Slash(RobotState bot, EnemyState target)
+        void Slash(RobotState bot, float strength, EnemyState target)
         {
             target = target ?? Rules.Nearest(Enemies.Where(e => e.Active), bot.Position);
             var direction = target == null ? Vector2.UnitY : target.Position - bot.Position;
@@ -642,7 +635,7 @@ namespace CodingGame.Defense
                 Origin = bot.Position, Position = bot.Position + direction, Radius = bot.Range, Seconds = (float)strike });
             // A spin all the way round; who it hits is decided when the sword gets there (ResolveStrikes). The event still
             // faces the nearest enemy, where the spin starts.
-            strikes.Add((Time + strike, bot, bot.Damage));
+            strikes.Add((Time + strike, bot, bot.Damage * strength));
         }
         // A robot recalled before its sword gets there does not hit. The strike hits every enemy inside the range ring when it
         // lands, where the swing's effect is fullest: requiring it inside when the swing started too (2026-11-20) left enemies
@@ -664,11 +657,11 @@ namespace CodingGame.Defense
             }
         }
         // shoot(): 사격형 탄은 날아가서 도착할 때 피해를 줍니다(기획). 도착 시점에 같은 적을 맞힙니다.
-        void Shoot(RobotState bot, RobotSpec profile, EnemyState target)
+        void Shoot(RobotState bot, RobotSpec profile, float strength, EnemyState target)
         {
             double flight = Math.Max(TickDuration, Vector2.Distance(bot.Position, target.Position) / profile.projectileSpeed);
             Projectiles.Add(new ProjectileState { Id = nextId++, Source = bot.Id, Target = target.Id, Origin = bot.Position, Destination = target.Position,
-                LaunchedAt = Time, ImpactAt = Time + flight, Damage = bot.Damage, Reflect = target.Reflecting });
+                LaunchedAt = Time, ImpactAt = Time + flight, Damage = bot.Damage * strength, Reflect = target.Reflecting });
             Events.Add(new CombatEvent { Kind = "shot", Source = bot.Id, Target = target.Id, Position = target.Position, Seconds = (float)flight });
         }
         MovementEffect Effect(EnemyState e, int source)
@@ -679,7 +672,7 @@ namespace CodingGame.Defense
         }
         void Emit(string kind, int source, int target, Vector2 point, float amount = 0, float radius = 0)
             => Events.Add(new CombatEvent { Kind = kind, Source = source, Target = target, Position = point, Amount = amount, Radius = radius });
-        // reflect: a shot's, decided when it was fired; else whether the enemy reflects as the hit lands (slash, boom, the rest).
+        // reflect: a shot's, decided when it was fired; else whether the enemy reflects as the hit lands (slash, block).
         void Hit(EnemyState e, float damage, int source, bool projectile = false, RobotState meleeSource = null, bool? reflect = null)
         {
             if (!e.Active) return;
@@ -751,15 +744,8 @@ namespace CodingGame.Defense
             foreach (var shot in due)
             {
                 Projectiles.Remove(shot);
-                if (shot.Target != 0)
-                {
-                    var enemy = Enemies.Find(e => e.Id == shot.Target);
-                    if (enemy != null) Hit(enemy, shot.Damage, shot.Source, true, reflect: shot.Reflect);
-                    continue;
-                }
-                foreach (var enemy in Enemies.Where(e => e.Active && Vector2.DistanceSquared(e.Position, shot.Destination) <= shot.Radius * shot.Radius).ToArray())
-                    Hit(enemy, shot.Damage, shot.Source, true);
-                Emit("blast", shot.Source, 0, shot.Destination, 0, shot.Radius);
+                var enemy = Enemies.Find(e => e.Id == shot.Target);
+                if (enemy != null) Hit(enemy, shot.Damage, shot.Source, true, reflect: shot.Reflect);
             }
         }
         void Tick()

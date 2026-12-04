@@ -36,7 +36,6 @@ namespace CodingGame.Defense
         public RobotStock[] robots = Array.Empty<RobotStock>();
         public BlockStock[] initial = Array.Empty<BlockStock>();
         public BlockDrop[] drops = {
-            new BlockDrop { kind = BlockKind.Boom, weight = 3 },
             new BlockDrop { kind = BlockKind.Shot, weight = 2 }, new BlockDrop { kind = BlockKind.Slash },
             new BlockDrop { kind = BlockKind.If }, new BlockDrop { kind = BlockKind.Else },
             new BlockDrop { kind = BlockKind.Block },
@@ -83,7 +82,6 @@ namespace CodingGame.Defense
                 case RobotAction.Buff: return BlockKind.Buff;
                 case RobotAction.Slash: return BlockKind.Slash;
                 case RobotAction.Block: return BlockKind.Block;
-                case RobotAction.Boom: return BlockKind.Boom;
                 case RobotAction.Attack: return BlockKind.Shot;
                 default: throw new ArgumentOutOfRangeException(nameof(action), action, null);
             }
@@ -112,8 +110,7 @@ namespace CodingGame.Defense
             switch (Canonical(kind))
             {
                 case BlockKind.Shot: return "shoot(Enemy)"; case BlockKind.Slash: return "slash()";
-                case BlockKind.Block: return "block(Enemy)"; case BlockKind.Boom: return "boom(Enemy)";
-                case BlockKind.Wait: return "wait()"; case BlockKind.Number: return "0";
+                case BlockKind.Block: return "block()"; case BlockKind.Number: return "0";
                 case BlockKind.Comparison: return "<"; case BlockKind.DeclareVariable: return "variable =";
                 case BlockKind.Variable: return "variable"; case BlockKind.NearestEnemy: return "get_nearest_enemy()";
                 case BlockKind.PositionX: return "get_pos_x()"; case BlockKind.PositionY: return "get_pos_y()";

@@ -51,6 +51,7 @@ MonoBehaviour:
     stageProgress: 5
     threeStarCorePercent: 80
     twoStarCorePercent: 40
+    reducedStrength: 0.1
   progression:
     initialCoins: 100
     coinsPerKill: 5
@@ -308,7 +309,7 @@ MonoBehaviour:
       goal: "\uB2E8\uB2E8\uD55C \uC801 \uB4F1\uC7A5 \xB7 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC740
         continue\uB85C \uB2E8\uB2E8\uD55C \uC801\uB9CC, \uC791\uC740 \uC801\uC740
         \uADFC\uC811 \uB85C\uBD07\uC774 \xB7 \uADFC\uC811\xB7\uD0F1\uCEE4 \uB85C\uBD07\uC740
-        block(enemy)\uB85C \uAE30\uC808\uC2DC\uD0A4\uAE30"
+        block()\uC73C\uB85C \uAE30\uC808\uC2DC\uD0A4\uAE30"
       robots: []
       blocks: []
       rewards:
@@ -322,7 +323,7 @@ MonoBehaviour:
       startCoins: -1
       coinsPerKill: 4
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
-        <= my_attack_range():\n        block(enemy)"
+        <= my_attack_range():\n        block()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -377,7 +378,7 @@ MonoBehaviour:
       coinsPerKill: 4
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block(enemy)"
+        block()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -573,7 +574,7 @@ MonoBehaviour:
       coinsPerKill: 3
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.reflecting:\n       
         continue\n    if enemy.distance(get_my_pos()) <= my_attack_range():\n       
-        block(enemy)"
+        block()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
         target = enemy.front()\n        if enemy.type == Enemy.Stack:\n           
@@ -590,9 +591,6 @@ MonoBehaviour:
     robots: []
     initial: []
     drops:
-    - kind: 21
-      firstWave: 1
-      weight: 3
     - kind: 22
       firstWave: 1
       weight: 2

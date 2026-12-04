@@ -51,7 +51,7 @@ static class LibraryCheck
         sim = Make();
         sim.ApplyBoard(Library(Cut));
         a = Bot(sim, -9, "robot_1", "def robot_1():\n    while True:\n        cut()\n");
-        sim.ApplyBoard(Library("\ndef cut():\n    wait(1000)\n"));
+        sim.ApplyBoard(Library("\ndef cut():\n    x = 1000\n"));
         sim.Start(); Run(sim, 30);
         Assert(a.Executions == 0 && a.Program.Fault == null && a.Program.Running, "the new cut waits, so the caller does not slash: " + a.Executions);
         sim = Make();
@@ -63,7 +63,7 @@ static class LibraryCheck
         // Library functions call each other; the call depth limit still ends a loop of them.
         sim = Make();
         sim.ApplyBoard(Library("\ndef hit():\n    slash()\n\ndef twice():\n    hit()\n    hit()\n"));
-        a = Bot(sim, -9, "robot_1", "def robot_1():\n    twice()\n    wait(1000)\n");
+        a = Bot(sim, -9, "robot_1", "def robot_1():\n    twice()\n    x = 1000\n");
         sim.Start(); Run(sim, 60);
         Assert(a.Executions == 2 && a.Program.Fault == null, "twice() calls hit() twice: " + a.Executions + " " + a.Program.Fault);
         sim = Make();
@@ -75,20 +75,20 @@ static class LibraryCheck
         // A robot's own def is global too (2026-12-05): another robot calls it with no error and it runs as the caller; two
         // robots may not each have a def of one name. The library is only a place to collect functions.
         sim = Make();
-        a = Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n\ndef mine():\n    slash()\n");
+        a = Bot(sim, -9, "robot_1", "def robot_1():\n    x = 1000\n\ndef mine():\n    slash()\n");
         b = Bot(sim, -10, "robot_2", null);
         Assert(sim.SharedFor(b.Id).FunctionNames.Contains("mine") && !sim.SharedFor(b.Id).LibraryNames.Contains("mine"), "another robot's def is offered, not as the library's");
-        sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n    wait(1000)\n", out _));
+        sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n    x = 1000\n", out _));
         Assert(b.Program != null && b.Program.Fault == null, "B's call to A's def is applied");
-        string twice = Error(() => sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n\ndef mine():\n    wait(1000)\n", out _)));
-        Assert(twice == PythonTreeCompiler.TakenName("mine") && b.Program.Source.StartsWith("def robot_2():\n    mine()\n    wait(1000)"), "a second robot's def of one name is refused: " + twice);
+        string twice = Error(() => sim.ApplyProgram(b.Id, "robot_2", PythonTreeParser.Parse("def robot_2():\n    mine()\n\ndef mine():\n    x = 1000\n", out _)));
+        Assert(twice == PythonTreeCompiler.TakenName("mine") && b.Program.Source.StartsWith("def robot_2():\n    mine()\n    x = 1000"), "a second robot's def of one name is refused: " + twice);
         sim.Start(); Run(sim, 30);
         Assert(a.Executions == 0 && b.Executions == 1 && b.Program.Fault == null, $"A's mine slashes as B: {a.Executions} {b.Executions}");
 
         // Name clashes are compile errors, the last code (or library) kept.
         sim = Make();
         sim.ApplyBoard(Library(Cut));
-        a = Bot(sim, -9, "robot_1", "def robot_1():\n    wait(1000)\n\ndef mine():\n    slash()\n");
+        a = Bot(sim, -9, "robot_1", "def robot_1():\n    x = 1000\n\ndef mine():\n    slash()\n");
         var kept = a.Program;
         string Clash(Action action) { try { action(); return null; } catch (NameTakenError error) { return error.Message; } }
         Assert(Clash(() => sim.ApplyProgram(a.Id, "robot_1", PythonTreeParser.Parse("def robot_1():\n    cut()\n\ndef cut():\n    slash()\n", out _))) ==
@@ -100,7 +100,7 @@ static class LibraryCheck
             ("\ndef mine():\n    slash()\n", "'mine'은 로봇 코드에 있는 함수 이름이에요. 라이브러리 함수는 다른 이름을 써 주세요."),
             ("\ndef robot_1():\n    slash()\n", "'robot_1'은 로봇 코드에 있는 함수 이름이에요. 라이브러리 함수는 다른 이름을 써 주세요."),
             ("\ndef shoot():\n    slash()\n", "'shoot'은 이미 있는 명령 이름이라 함수 이름으로 쓸 수 없어요."),
-            ("\ndef cut():\n    slash()\n\ndef cut():\n    wait(1)\n", "'cut' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.") })
+            ("\ndef cut():\n    slash()\n\ndef cut():\n    x = 1\n", "'cut' 함수가 이미 있어요. 함수 이름을 바꿔 주세요.") })
             Assert(Clash(() => sim.ApplyBoard(Library(text))) == message && sim.Board.Source == board, "a library clash: " + message);
         // Only def functions: a line outside one is refused.
         string loose = Error(() => sim.ApplyBoard(Library("x = 3\n")));

@@ -5,9 +5,13 @@ namespace CodingGame.BlockCoding
 {
     public enum BlockKind
     {
-        Attack, Wait, While, If, Elif, Else, NearestEnemy, Distance,
+        Attack,
+        Wait, // retired with boom() (2026-12-05): kept for the ints after it
+        While, If, Elif, Else, NearestEnemy, Distance,
         PositionX, PositionY, Number, Comparison, True, False, DeclareVariable, Variable,
-        For, Break, Continue, Slash, Block, Boom, Shot, Slow, Buff, Hp, MyAttackRange, MyPos,
+        For, Break, Continue, Slash, Block, // block(): no argument (2026-12-05)
+        Boom, // retired 2026-12-05: kept for the ints after it
+        Shot, Slow, Buff, Hp, MyAttackRange, MyPos,
         IsDead, Arithmetic,
         EnemyTypeOf, // enemy.type: a member of an enemy variable (receiver in Arguments[0])
         EnemyTypeName, // Enemy.Normal / Enemy.Fast / Enemy.Tank: Value is the name
@@ -48,8 +52,9 @@ namespace CodingGame.BlockCoding
     public static class BlockKinds
     {
         // The buff (2026-11-26) and slow() (2026-12-01) left the game; their ints stay, nothing grants, lists, compiles or runs them.
-        // So did the list blocks (2026-12-05): lists stay as values (get_enemies(), for e in, in), but [], append, pop and len are gone.
-        public static bool Retired(BlockKind kind) => kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow || kind == BlockKind.Shield || kind == BlockKind.BreakShield || kind == BlockKind.MyHp || List(kind);
+        // So did the list blocks (2026-12-05): lists stay as values (get_enemies(), for e in, in), but [], append, pop and len are gone;
+        // and wait() and boom() the same day (no name for them: typed, they are unknown functions).
+        public static bool Retired(BlockKind kind) => kind == BlockKind.Wait || kind == BlockKind.Boom || kind == BlockKind.Buff || kind == BlockKind.BuffRobot || kind == BlockKind.Slow || kind == BlockKind.Shield || kind == BlockKind.BreakShield || kind == BlockKind.MyHp || List(kind);
         public static bool List(BlockKind kind) => kind == BlockKind.EmptyList || kind == BlockKind.Append || kind == BlockKind.Pop || kind == BlockKind.Len;
     }
 

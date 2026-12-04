@@ -8,8 +8,8 @@ namespace CodingGame.Defense
     // Three robots: Melee and Ranged (the same but for range) and Tank (holds the road, bashes with block()). The utility robot
     // (slow) left the game 2026-12-01 and the ints were renumbered: assets store them, so a new role is appended.
     public enum RobotRole { Melee, Ranged, Tank }
-    // Buff, Slow and BreakShield stay only for their ints (the buff left the game 2026-11-26, the slow 2026-12-01, break_shield
-    // with the shielder 2026-12-04: nothing parses, compiles or runs them).
+    // Buff, Boom, Slow and BreakShield stay only for their ints (the buff left the game 2026-11-26, the slow 2026-12-01, break_shield
+    // with the shielder 2026-12-04, boom() 2026-12-05: nothing parses, compiles or runs them).
     public enum RobotAction { Buff, Slash, Block, Boom, Attack, Slow, BreakShield }
     // EnemyDefinition assets store the int: append only (Reflector 7, Tree 8: the tree branch had Tree at 7, its asset was rewritten).
     // Shielder (4) stays only for its int: the shielder left the game 2026-12-04 (no asset, wave or Python name uses it).
@@ -84,6 +84,8 @@ namespace CodingGame.Defense
         public static readonly int RoleCount = Enum.GetValues(typeof(RobotRole)).Length;
         // The action a robot does with no code (and the debrief calls its own): slash, shoot, the tank's bash.
         public static RobotAction NativeAction(RobotRole role) => role == RobotRole.Melee ? RobotAction.Slash : role == RobotRole.Ranged ? RobotAction.Attack : RobotAction.Block;
+        // A robot's own attacks: melee slash() and block(), ranged shoot(), tank block(). Any other runs weakly (DefenseSimulation.Strength).
+        public static bool Native(RobotRole role, RobotAction action) => action == NativeAction(role) || role == RobotRole.Melee && action == RobotAction.Block;
         public static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
         {
             var d = b - a;
@@ -346,7 +348,7 @@ namespace CodingGame.Defense
     public sealed class ProjectileState
     {
         public int Id, Source;
-        public int Target; // a shot at one enemy (Attack); 0 = an area blast at Destination (Boom)
+        public int Target; // the enemy the shot flies at
         public Vector2 Origin, Destination;
         public double LaunchedAt, ImpactAt;
         public float Damage, Radius;

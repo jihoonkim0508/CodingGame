@@ -1,9 +1,8 @@
 // Run through Unity MCP eval_file. Uses the actual compiler and combat simulation.
 var failures = new System.Collections.Generic.List<string>();
 System.Action<bool, string> check = (ok, name) => { if (!ok) failures.Add(name); };
-// slash() takes no target (it cuts all round), so it is not in this list.
-var kinds = new[] { CodingGame.BlockCoding.BlockKind.Block,
-    CodingGame.BlockCoding.BlockKind.Boom, CodingGame.BlockCoding.BlockKind.Shot };
+// slash() and block() take no target, so they are not in this list.
+var kinds = new[] { CodingGame.BlockCoding.BlockKind.Shot };
 foreach (var kind in kinds)
 {
     bool empty = false;

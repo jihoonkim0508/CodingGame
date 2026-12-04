@@ -6,7 +6,7 @@
 
 - 원거리 로봇 A·B·C는 배치한 순서 (첫 번째·두 번째·세 번째 원거리 로봇). 근접 로봇은 몇 대든 같은 코드
 
-- 수업이 코드를 가르치는 로봇은 그 수업의 코드, 나머지는 그때까지 받은 블록만으로 짠 가장 좋은 코드 (근접 로봇은 block()을 받은 3-2부터 3-4까지와 4-4부터 4-5까지 slash() 대신 block(enemy): 시뮬레이션에서 새는 적이 더 적음. 4-1 ~ 4-3은 slash()가 나음). 라이브러리 칸은 그 웨이브의 라이브러리 함수(4-2 보상으로 열림)
+- 수업이 코드를 가르치는 로봇은 그 수업의 코드, 나머지는 그때까지 받은 블록만으로 짠 가장 좋은 코드 (근접 로봇은 block()을 받은 3-2부터 3-4까지와 4-4부터 4-5까지 slash() 대신 block(): 시뮬레이션에서 새는 적이 더 적음. 4-1 ~ 4-3은 slash()가 나음). 라이브러리 칸은 그 웨이브의 라이브러리 함수(4-2 보상으로 열림)
 
 - 블록·자연어 탭에서는 그 탭의 블록 그림으로, 파이썬 탭에서는 색을 입힌 글로 보임. 코드를 고치면 Tools > Develop > 예제 힌트 그림 만들기로 그림을 다시 만듦 (그 전에는 글로 보임)
 
@@ -79,7 +79,7 @@ while True:
 while True:
     enemy = get_nearest_enemy()
     if enemy.distance(get_my_pos()) <= my_attack_range():
-        block(enemy)
+        block()
 ```
 
 ### 반사병 빼고 막기
@@ -90,7 +90,7 @@ while True:
     if enemy.reflecting:
         continue
     if enemy.distance(get_my_pos()) <= my_attack_range():
-        block(enemy)
+        block()
 ```
 
 ### 가까운 적 쏘기

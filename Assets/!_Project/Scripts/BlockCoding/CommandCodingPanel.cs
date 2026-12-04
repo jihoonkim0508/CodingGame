@@ -54,6 +54,8 @@ namespace CodingGame.BlockCoding
         public Func<PythonTreeCompiler.Shared> Shared { get; set; }
         // A def card renamed (old, new), its calls here already following: the battle's editor takes the other robots' along.
         public Action<string, string> FunctionRenamed { get; set; }
+        // 에러 for an action block that runs on the robot being edited but weakly (another robot's attack); null: none.
+        public Func<BlockKind, string> ActionWarning { get; set; }
         // A name this code's functions may not take: in a robot's code the library's and the other robots' functions; in the
         // library (BoardMode, whose Shared lists every robot's) any robot's function.
         bool Taken(string name) => Shared?.Invoke() is PythonTreeCompiler.Shared shared && (BoardMode ? shared.Robots(name) : shared.Taken(name));
@@ -1043,7 +1045,7 @@ namespace CodingGame.BlockCoding
             catch (CodeError error) { problems.Add((error.Statement, error.Message, true)); }
             catch (FormatException) { } // neither a line's nor the name's: the status line says it
             // 에러 shows beside an 오류 on another line (it reads the lines, not the compiled code); on the same line red wins.
-            foreach (var (statement, message) in CodeLint.Check(History.commit)) problems.Add((statement, message, false));
+            foreach (var (statement, message) in CodeLint.Check(History.commit, BoardMode ? null : ActionWarning)) problems.Add((statement, message, false));
             foreach (var block in program.AllBlocks()) block.SetProblem(null, false);
             MarkBlocks(History.commit, program.ProgramViews());
             MarkName(BoardMode ? null : problems.FirstOrDefault(p => p.statement == null && p.error).message);

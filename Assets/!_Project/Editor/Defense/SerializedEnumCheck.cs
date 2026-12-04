@@ -24,11 +24,11 @@ namespace CodingGame.Defense.Editor
         // Text a block of that kind shows (nested holes aside). Kinds without words of their own (a number, the pickers'
         // comparison and arithmetic) are checked by their picker instead.
         static readonly Dictionary<BlockKind, string> Shows = new Dictionary<BlockKind, string> {
-            [BlockKind.Shot] = "shoot(", [BlockKind.Attack] = "shoot(", [BlockKind.Wait] = "wait(", [BlockKind.While] = "while", [BlockKind.If] = "if",
+            [BlockKind.Shot] = "shoot(", [BlockKind.Attack] = "shoot(", [BlockKind.While] = "while", [BlockKind.If] = "if",
             [BlockKind.Elif] = "elif", [BlockKind.Else] = "else", [BlockKind.NearestEnemy] = "get_nearest_enemy()", [BlockKind.PositionX] = "get_pos_x()",
             [BlockKind.PositionY] = "get_pos_y()", [BlockKind.True] = "True", [BlockKind.False] = "False", [BlockKind.DeclareVariable] = "=",
             [BlockKind.For] = "for", [BlockKind.Break] = "break", [BlockKind.Continue] = "continue", [BlockKind.Slash] = "slash()",
-            [BlockKind.Block] = "block(", [BlockKind.Boom] = "boom(", [BlockKind.Buff] = "buff(",
+            [BlockKind.Block] = "block()", [BlockKind.Buff] = "buff(",
             [BlockKind.MyAttackRange] = "my_attack_range()", [BlockKind.MyPos] = "get_my_pos()", [BlockKind.EnemyTypeName] = "Enemy.",
             [BlockKind.ForEach] = "in", [BlockKind.GetEnemies] = "get_enemies()",
             [BlockKind.And] = "and", [BlockKind.WhileCondition] = "while", [BlockKind.Or] = "or",
@@ -45,7 +45,7 @@ namespace CodingGame.Defense.Editor
             [BlockKind.In] = " in ", [BlockKind.Not] = "not", [BlockKind.Index] = "[", [BlockKind.GetRobots] = "get_robots()", [BlockKind.Role] = "role",
             [BlockKind.RobotRoleName] = "Robot.", [BlockKind.BuffRobot] = "buff(r)", [BlockKind.WeakPoint] = "weak_point()",
             [BlockKind.Shot] = "shoot", [BlockKind.Slash] = "slash", [BlockKind.Buff] = "buff", [BlockKind.Block] = "block",
-            [BlockKind.Boom] = "boom", [BlockKind.While] = "while", [BlockKind.If] = "if", [BlockKind.IsDead] = "is_dead" };
+            [BlockKind.While] = "while", [BlockKind.If] = "if", [BlockKind.IsDead] = "is_dead" };
         // EnemyDefinition file name → its kind.
         static readonly Dictionary<string, EnemyType> Enemies = new Dictionary<string, EnemyType> {
             ["Enemy"] = EnemyType.Normal, ["Runner"] = EnemyType.Fast, ["Heavy"] = EnemyType.Tank, ["Healer"] = EnemyType.Healer,

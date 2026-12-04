@@ -79,7 +79,7 @@ static class ReflectorCheck
         // Down: no action of any kind goes, the Play button waits; nothing is hurt meanwhile.
         shooter.NextAction = 0;
         Assert(reflect.CoolingDown(shooter) && !reflect.CanInvoke(shooter.Id), "down reads as cooling down");
-        foreach (var action in new[] { RobotAction.Attack, RobotAction.Block, RobotAction.Slash, RobotAction.Boom })
+        foreach (var action in new[] { RobotAction.Attack, RobotAction.Block, RobotAction.Slash })
             Assert(reflect.RequestAction(shooter.Id, action, mirror.Id) == ActionResult.CoolingDown, "no " + action + " while down");
         Seconds(reflect, shooter.DownUntil - reflect.Time - .05); Assert(shooter.Down(reflect.Time) && mirror.Health == 993, "still down just before 5 s");
         Seconds(reflect, .1); Assert(!shooter.Down(reflect.Time) && !reflect.CoolingDown(shooter), "up after 5 s");

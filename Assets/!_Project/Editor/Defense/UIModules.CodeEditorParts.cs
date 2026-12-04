@@ -65,7 +65,7 @@ namespace CodingGame.Defense.Editor
                     var hint = Popup("ParameterHint", page.transform);
                     var line = new GameObject("Hint", typeof(RectTransform), typeof(LayoutElement));
                     line.transform.SetParent(hint, false); line.GetComponent<LayoutElement>().preferredHeight = 32;
-                    Set("hintBox", hint); Set("hintLabel", PopupText(line.transform, "wait(초)  <color=#9D9D9D>〔초〕 초 기다리기</color>", codeFont));
+                    Set("hintBox", hint); Set("hintLabel", PopupText(line.transform, "shoot(적)  <color=#9D9D9D>〔적〕 에게 쏘기</color>", codeFont));
                 }
 
                 if (!Has("gutterMark")) Set("gutterMark", GutterMark(page.textComponent.rectTransform));

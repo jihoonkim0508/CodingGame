@@ -26,7 +26,10 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC0C8 <b>\uD0F1\uCEE4 \uB85C\uBD07</b>\uACFC <b>block()</b>\uC744 \uBC1B\uC558\uC5B4! <b>\uAE38 \uBC14\uB85C \uC606</b>\uC5D0 \uC138\uC6B0\uACE0\n<b>while True: block()</b>\uC744 \uD558\uBA74 \uC801\uC744 \uBD99\uC7A1\uC544."
+      text: "\uC0C8 <b>\uD0F1\uCEE4 \uB85C\uBD07</b>\uC744 \uBC1B\uC558\uC5B4! \uB2E4\uB978
+        \uB85C\uBD07\uC774 \uB2FF\uB294 <b>\uAE38 \uBC14\uB85C \uC606</b>\uC5D0\n\uC138\uC6B0\uBA74
+        <b>\uCF54\uB4DC \uC5C6\uC774\uB3C4</b> \uC9C0\uB098\uAC00\uB294 \uC801\uC744
+        \uBD99\uC7A1\uC544."
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4

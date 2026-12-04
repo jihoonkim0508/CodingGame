@@ -39,31 +39,14 @@ static class ProgramCheck
     public static void Run()
     {
         CheckPreviewWave();
-        // wait() before an action runs on simulation time and stands still while paused.
-        var waitSetup = new BattleSetup { Progression = FixtureProgression.Create(),
-            Min = new Vector2(-50,-50), Max = new Vector2(50,50),
-            ActionProfiles = Make().Setup.ActionProfiles,
-            Routes = new[]{new Route(new[]{new Vector2(2,0),new Vector2(-20,0)},1.2f)},
-            Waves = new[]{new[]{new SpawnGroup{Enemy=new EnemySpec{health=100,speed=1.5f,damage=0},Count=3,Interval=.7f}}}
-        };
-        var delayed = new DefenseSimulation(waitSetup);
-        var delayedBot = delayed.Place(new RobotSpec{role=RobotRole.Melee,range=2.3f,interval=3,damage=2,duration=1.1f},1,new Vector2(0,2.5f),out _);
-        delayed.ApplyProgram(delayedBot.Id,"delayed",new[]{new CodeBlock(BlockKind.Wait,"0",N("1")),new CodeBlock(BlockKind.Block,"0",new CodeBlock(BlockKind.NearestEnemy))});
-        delayed.Start();Tick(delayed,30);
-        Assert(delayedBot.Executions==0,"block after wait does not run before execution reaches it");
-        Assert(delayedBot.Program.WaitRemaining(delayed.Time)>.5&&delayedBot.Program.WaitRemaining(delayed.Time)<.6,"preview wait duration uses simulation time");
-        delayed.TogglePause(); var waitRemaining = delayedBot.Program.WaitRemaining(delayed.Time); delayed.Advance(2);
-        Assert(delayedBot.Program.WaitRemaining(delayed.Time)==waitRemaining,"pause preserves displayed wait duration");
-        delayed.TogglePause();Tick(delayed,32);
-        Assert(delayedBot.Program.WaitRemaining(delayed.Time)==0,"wait completion clears wait display");
-        Assert(!delayedBot.Program.IsEmpty&&new DefenseProgram("empty",Array.Empty<CodeBlock>()).IsEmpty,"empty program detection needs no block copies");
+        Assert(!new DefenseProgram("one",new[]{new CodeBlock(BlockKind.Slash)}).IsEmpty&&new DefenseProgram("empty",Array.Empty<CodeBlock>()).IsEmpty,"empty program detection needs no block copies");
         var sim=Make();var robot=Bot(sim,RobotRole.Melee); var other=Bot(sim,RobotRole.Ranged,-7);other.AutoExecute=false;
         var attack=new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy));
         sim.ApplyProgram(robot.Id,"cross",new[]{attack});attack.Kind=BlockKind.Buff;
         Assert(!robot.AutoExecute&&robot.Program.Source.Contains("shoot(get_nearest_enemy())"),"apply freezes source and disables automatic actions");
         sim.Start();Tick(sim,6);
-        // The shot is in flight: it carries the melee robot's full damage and lands on arrival.
-        Assert(robot.Executions==1&&sim.Projectiles.Single().Damage==20&&sim.Enemies.Single().Health==10000,"code uses the same combat path without duplicate native attack");
+        // The shot is in flight and lands on arrival: shoot() is not the melee robot's attack, so it carries a tenth of its damage.
+        Assert(robot.Executions==1&&sim.Projectiles.Single().Damage==2&&sim.Enemies.Single().Health==10000,"code uses the same combat path without duplicate native attack");
         Assert(other.Program==null&&other.Executions==0,"apply only changes selected robot");
         var copied=robot.Program.CopyBlocks();copied[0].Kind=BlockKind.Buff;
         Assert(robot.Program.CopyBlocks()[0].Kind==BlockKind.Shot,"editing copy does not mutate applied program");
@@ -80,14 +63,8 @@ static class ProgramCheck
         }
 
         sim=Make();robot=Bot(sim);
-        sim.ApplyProgram(robot.Id,"wait_then_fire",new[]{new CodeBlock(BlockKind.Wait,"0",N("0.5")),new CodeBlock(BlockKind.Slash)});
-        sim.Start();Tick(sim,20);Assert(robot.Executions==0,"wait blocks subsequent action");
-        sim.TogglePause();var time=sim.Time;sim.Advance(10);Assert(sim.Time==time,"program wait freezes during pause");sim.TogglePause();Tick(sim,13);
-        Assert(robot.Executions==1,"wait resumes on battle time");
-
-        sim=Make();robot=Bot(sim);
         var loop=new CodeBlock(BlockKind.For,"0",N("3"));loop.Body.Add(new CodeBlock(BlockKind.Slash));
-        sim.ApplyProgram(robot.Id,"loop",new[]{loop,new CodeBlock(BlockKind.Wait,"0",N("100"))});sim.Start();Tick(sim,60);
+        sim.ApplyProgram(robot.Id,"loop",new[]{loop});sim.Start();Tick(sim,60);
         Assert(robot.Executions==3,"for executes exactly three attacks and respects cooldown");
 
         sim=Make();robot=Bot(sim);
@@ -98,13 +75,13 @@ static class ProgramCheck
         sim=Make();robot=Bot(sim);
         var condition=new CodeBlock(BlockKind.If,"0",new CodeBlock(BlockKind.False));condition.Body.Add(new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy)));
         var otherwise=new CodeBlock(BlockKind.Else);otherwise.Body.Add(new CodeBlock(BlockKind.Slash));
-        sim.ApplyProgram(robot.Id,"branch",new[]{condition,otherwise,new CodeBlock(BlockKind.Wait,"0",N("100"))});sim.Start();Tick(sim,10);
+        sim.ApplyProgram(robot.Id,"branch",new[]{condition,otherwise});sim.Start();Tick(sim,10);
         Assert(robot.Executions==1&&sim.Enemies.Single().Health==9980,"else branch selected");
 
         sim=Make();robot=Bot(sim);
         loop=new CodeBlock(BlockKind.For,"0",N("5"));var skip=new CodeBlock(BlockKind.If,"0",new CodeBlock(BlockKind.Comparison,"<",new CodeBlock(BlockKind.Variable,"i"),N("2")));skip.Body.Add(new CodeBlock(BlockKind.Continue));
         loop.Body.Add(skip);loop.Body.Add(new CodeBlock(BlockKind.Slash));loop.Body.Add(new CodeBlock(BlockKind.Break));
-        sim.ApplyProgram(robot.Id,"loop_control",new[]{loop,new CodeBlock(BlockKind.Wait,"0",N("100"))});sim.Start();Tick(sim,10);
+        sim.ApplyProgram(robot.Id,"loop_control",new[]{loop});sim.Start();Tick(sim,10);
         Assert(robot.Executions==1,"continue and break preserve loop control");
 
         sim=Make();robot=Bot(sim);
@@ -112,31 +89,31 @@ static class ProgramCheck
         var distance=new CodeBlock(BlockKind.Distance,"0",new CodeBlock(BlockKind.Variable,"enemy"),new CodeBlock(BlockKind.MyPos));
         condition=new CodeBlock(BlockKind.If,"0",new CodeBlock(BlockKind.Comparison,"<",distance,N("6")));
         condition.Body.Add(new CodeBlock(BlockKind.Attack,"0",new CodeBlock(BlockKind.Variable,"enemy")));
-        sim.ApplyProgram(robot.Id,"targeted",new[]{declaration,condition,new CodeBlock(BlockKind.Wait,"0",N("100"))});sim.Start();Tick(sim,10);
+        sim.ApplyProgram(robot.Id,"targeted",new[]{declaration,condition});sim.Start();Tick(sim,10);
         Assert(robot.Executions==1&&robot.Program.Fault==null,"enemy variables, distances, coordinates and targeted attack execute");
         // 본문과 매개변수를 모두 세되 distance()의 수신자는 변수 아이템 하나로 취급합니다.
         var used = DefenseProgression.Used(robot.Program.CopyBlocks()).ToArray();
         Assert(Enum.GetValues(typeof(BlockKind)).Cast<BlockKind>().All(kind => robot.Program.BlockCount(kind)==used.Count(k=>k==DefenseProgression.Canonical(kind))),
             "cached counts match nested bodies, parameters and canonical aliases");
-        Assert(robot.Program.BlockCount(BlockKind.Variable)==2&&robot.Program.BlockCount(BlockKind.Number)==2,
+        Assert(robot.Program.BlockCount(BlockKind.Variable)==2&&robot.Program.BlockCount(BlockKind.Number)==1,
             "method receiver is not charged twice and nested parameters are counted");
 
         var hpSim=Make();var hpBot=Bot(hpSim);
         var healthy=new CodeBlock(BlockKind.If,"0",new CodeBlock(BlockKind.Comparison,">",new CodeBlock(BlockKind.Hp,"0",new CodeBlock(BlockKind.Variable,"enemy")),N("9999")));
         healthy.Body.Add(new CodeBlock(BlockKind.Slash));
-        hpSim.ApplyProgram(hpBot.Id,"hp",new[]{new CodeBlock(BlockKind.DeclareVariable,"enemy",new CodeBlock(BlockKind.NearestEnemy)),healthy,new CodeBlock(BlockKind.Wait,"0",N("100"))});hpSim.Start();Tick(hpSim,10);
+        hpSim.ApplyProgram(hpBot.Id,"hp",new[]{new CodeBlock(BlockKind.DeclareVariable,"enemy",new CodeBlock(BlockKind.NearestEnemy)),healthy});hpSim.Start();Tick(hpSim,10);
         Assert(hpBot.Executions==1&&hpBot.Program.Fault==null&&hpBot.Program.Source.Contains("enemy.hp > 9999"),"enemy.hp reads the live target health");
         var rangeSim=Make();var rangeBot=Bot(rangeSim);
         // Equal to the robot's own range: true, so the attack runs. One above: false.
         CodeBlock InRange(string op)=>new CodeBlock(BlockKind.If,"0",new CodeBlock(BlockKind.Comparison,op,new CodeBlock(BlockKind.MyAttackRange),N(rangeBot.Range.ToString(System.Globalization.CultureInfo.InvariantCulture))));
         var inRange=InRange("==");inRange.Body.Add(new CodeBlock(BlockKind.Slash));
-        rangeSim.ApplyProgram(rangeBot.Id,"in_range",new[]{inRange,new CodeBlock(BlockKind.Wait,"0",N("100"))});rangeSim.Start();Tick(rangeSim,10);
+        rangeSim.ApplyProgram(rangeBot.Id,"in_range",new[]{inRange});rangeSim.Start();Tick(rangeSim,10);
         Assert(rangeBot.Executions==1&&rangeBot.Program.Fault==null&&rangeBot.Program.Source.Contains("my_attack_range() == ")&&rangeSim.Enemies.Single().Health<10000,"my_attack_range() reads the robot's range");
         // != is the opposite: equal to its range, so the attack is skipped.
         var notSim=Make();var notBot=Bot(notSim);var notInRange=InRange("!=");notInRange.Body.Add(new CodeBlock(BlockKind.Slash));
-        notSim.ApplyProgram(notBot.Id,"not_range",new[]{notInRange,new CodeBlock(BlockKind.Wait,"0",N("100"))});notSim.Start();Tick(notSim,10);
+        notSim.ApplyProgram(notBot.Id,"not_range",new[]{notInRange});notSim.Start();Tick(notSim,10);
         Assert(notBot.Executions==0&&notBot.Program.Fault==null&&notBot.Program.Source.Contains("my_attack_range() != ")&&notSim.Enemies.Single().Health==10000,"!= is false for equal values, so the slash never runs");
-        sim.ApplyProgram(robot.Id,"invalid_wait",new[]{new CodeBlock(BlockKind.Wait,"0",N("-1"))});sim.Invoke(robot.Id);Tick(sim,1);
+        sim.ApplyProgram(robot.Id,"divide_by_zero",new[]{new CodeBlock(BlockKind.DeclareVariable,"x",new CodeBlock(BlockKind.Arithmetic,"/",N("1"),N("0")))});sim.Invoke(robot.Id);Tick(sim,1);
         Assert(robot.Program.Fault!=null&&sim.Phase==BattlePhase.Running,"runtime diagnostic stops only offending program");
         sim.RestoreAutomatic(robot.Id);Assert(robot.Program==null&&robot.AutoExecute&&robot.Action==RobotAction.Slash,"restore native automatic mode");
         var before=robot.Executions;Tick(sim,10);Assert(robot.Executions>before,"native automatic mode resumes");

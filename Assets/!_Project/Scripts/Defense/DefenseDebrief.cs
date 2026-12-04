@@ -10,7 +10,7 @@ namespace CodingGame.Defense
     public static class DefenseDebrief
     {
         // Most serious first; the headline picks the first robot with the smallest issue.
-        public enum Issue { NoCode, Fault, NoEnemyInRange, NeverActed, LoopSpun, OutOfRuns, None }
+        public enum Issue { NoCode, Fault, NoEnemyInRange, NeverActed, LoopSpun, OutOfRuns, Reduced, None }
         // Enemies this wave let through (a wave has no time limit, so none are left alive at its end).
         public static int Missed(DefenseSimulation sim) => sim.WaveLeaks;
 
@@ -25,6 +25,7 @@ namespace CodingGame.Defense
             // one spent the count on false conditions.
             if (!bot.Program.Running && Missed(sim) > 0)
                 return bot.LoopTurnsThisWave >= 2 * Math.Max(1, bot.ActionsThisWave) ? Issue.LoopSpun : Issue.OutOfRuns;
+            if (!Rules.Native(bot.Spec.role, bot.Action)) return Issue.Reduced;
             return Issue.None;
         }
 
@@ -47,6 +48,7 @@ namespace CodingGame.Defense
                 case Issue.OutOfRuns:
                     return $"함수가 끝나 멈춰 있었어요(이번 웨이브 {bot.Program.CompletedRuns}번 실행). 적이 올 때 로봇 아래 '실행'을 눌러 다시 부르거나 " +
                         (sim.LoopsUnlocked ? "반복문으로 계속 공격하게 해 보세요." : "함수 안에 공격 블록을 더 넣어 보세요.");
+                case Issue.Reduced: return $"이 로봇의 공격이 아니라 피해가 {sim.Setup.RulesConfig.reducedStrength:0%}만 들어갔어요. 이 로봇은 {DefenseProgression.Label(DefenseProgression.ActionBlock(bot.Spec.NativeAction))}가 제일 강해요.";
                 default: return null;
             }
         }

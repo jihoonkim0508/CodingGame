@@ -261,7 +261,7 @@ namespace CodingGame.Defense.Editor
                 "node = get_nearest_enemy()\nif node.right:\n    shoot(node.right)");
             Help(BlockKind.Or, BlockKind.Comparison, "a or b · 또는",
                 "두 조건 중 하나라도 참이면 참입니다. Enemy 값(e.left처럼)은 있으면 참, None이면 거짓입니다.",
-                "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Fast or enemy.type == Enemy.Tank:\n    block(enemy)");
+                "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Fast or enemy.type == Enemy.Tank:\n    block()");
             Help(BlockKind.WhileCondition, BlockKind.While, "while 조건: · 조건 반복",
                 "조건이 참인 동안 안쪽 명령을 반복합니다. 매번 반복하기 전에 조건을 다시 확인하고, 거짓이 되면 반복을 끝내고 아래로 넘어갑니다.\n" +
                 "while True:와 달리 스스로 멈춰요. 군단 트리의 잎까지 내려갈 때도 씁니다.",

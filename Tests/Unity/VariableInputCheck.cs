@@ -36,7 +36,7 @@ public static class VariableInputCheck
         Require(!Ref<TMP_Dropdown>(variable, "dropdown").gameObject.activeSelf, "Removing dot hides dropdown");
         panel.LoadProgram("distance_test", new[] {
             new CodeBlock(BlockKind.DeclareVariable, "enemy", new CodeBlock(BlockKind.NearestEnemy)),
-            new CodeBlock(BlockKind.Wait, "0", new CodeBlock(BlockKind.Variable, "enemy")) });
+            new CodeBlock(BlockKind.DeclareVariable, "d", new CodeBlock(BlockKind.Variable, "enemy")) });
         variable = panel.Program.Blocks[1].Arguments[0].Blocks.Single();
         variable.SetText("enemy."); variable.SelectOption(1);
         Require(variable.Kind == BlockKind.Distance, "Distance selected");

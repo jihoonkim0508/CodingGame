@@ -269,7 +269,7 @@ public static class HudAuditCheck
             foreach (var l in progression.lessons) foreach (var b in l.blocks.Concat(l.rewards)) handed.Add(DefenseProgression.Canonical(b.kind));
             foreach (var b in progression.initial) handed.Add(DefenseProgression.Canonical(b.kind));
             // Not the drops: they only fill waves without a lesson, and every campaign wave has one (the table still lists the
-            // retired buff and boom(), which no campaign wave hands out).
+            // retired buff, which no campaign wave hands out).
             var help = UnityEngine.Object.FindFirstObjectByType<DefenseBlockHelp>(FindObjectsInactive.Include);
             var have = new HashSet<BlockKind>(Get<DefenseBlockHelp.Entry[]>(help, "entries").Select(e => DefenseProgression.Canonical(e.kind)));
             var missing = handed.Where(k => !have.Contains(k)).Select(DefenseProgression.Label).ToList();

@@ -26,7 +26,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "<b>block(`enemy`)</b>\uB294 <b>\uADFC\uC811 \uB85C\uBD07</b>\uC774 \uC4F0\uBA74\n\uBC29\uD328\uB85C \uCCD0\uC11C \uC801\uC744 \uC7A0\uAE50 <b>\uAE30\uC808</b>\uC2DC\uCF1C."
+      text: "\uC0C8 \uBA85\uB839 <b>`block()`</b>\uC744 \uBC1B\uC558\uC5B4! <b>\uADFC\uC811\xB7\uD0F1\uCEE4
+        \uB85C\uBD07</b>\uC774 \uC4F0\uBA74\n\uBC29\uD328\uB85C \uCCD0\uC11C \uC801\uC744
+        \uC7A0\uAE50 <b>\uAE30\uC808</b>\uC2DC\uCF1C."
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3

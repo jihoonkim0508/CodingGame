@@ -35,6 +35,8 @@ namespace CodingGame.Defense
         public int stageProgress = 5;
         // Stage result: 3 stars with this % of the core left, 2 with twoStarCorePercent, 1 for a clear.
         public int threeStarCorePercent = 80, twoStarCorePercent = 40;
+        // Another robot's attack (a ranged robot's slash()): this share of its damage (Rules.Native).
+        public float reducedStrength = .1f;
         public void Validate()
         {
             if (maxLevel < 1 || !Rules.Positive(upgradeMultiplier) ||
@@ -42,7 +44,7 @@ namespace CodingGame.Defense
                 waveMultipliers == null || waveMultipliers.Length == 0 || waveMultipliers.Any(v => !Rules.Positive(v)) ||
                 new[] { healthLinear, healthQuadratic, speedLinear, speedQuadratic }.Any(v => !Rules.Nonnegative(v)) ||
                 new[] { speedCap, fastHealth, tankHealth, fastSpeed, tankSpeed, healerHealth, healerSpeed, queueHealth, stackHealth, queueSpeed, stackSpeed }.Any(v => !Rules.Positive(v)) ||
-                stageProgress < 0 ||
+                stageProgress < 0 || !Rules.Positive(reducedStrength) || reducedStrength > 1 ||
                 twoStarCorePercent < 0 || threeStarCorePercent < twoStarCorePercent || threeStarCorePercent > 100)
                 throw new ArgumentException("밸런스 규칙 범위를 확인하세요.");
         }
