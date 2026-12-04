@@ -206,13 +206,13 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
+                    "code": "def code_76():\n    while True:\n        enemy = get_nearest_enemy()\n        shoot(enemy)\n"
                 }
             ]
         },
         {
             "id": "2-5",
-            "coins": 295,
+            "coins": 300,
             "board": "",
             "robots": [
                 {
@@ -234,13 +234,13 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def code_76():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 }
             ]
         },
         {
             "id": "2-6",
-            "coins": 340,
+            "coins": 350,
             "board": "",
             "robots": [
                 {
@@ -262,7 +262,7 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def code_76():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Tank",
@@ -275,7 +275,7 @@
         },
         {
             "id": "2-7",
-            "coins": 390,
+            "coins": 405,
             "board": "",
             "robots": [
                 {
@@ -297,7 +297,7 @@
                     "x": 0.6999988555908203,
                     "y": 1.8999996185302735,
                     "level": 1,
-                    "code": "def code_81():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
+                    "code": "def code_76():\n    while True:\n        enemy = get_nearest_enemy()\n        while not enemy.is_dead():\n            shoot(enemy)\n"
                 },
                 {
                     "role": "Tank",
@@ -311,7 +311,7 @@
                     "x": 5.69999885559082,
                     "y": -0.10000038146972656,
                     "level": 1,
-                    "code": "def code_223():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                    "code": "def code_191():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
                 }
             ]
         },
@@ -366,7 +366,7 @@
         },
         {
             "id": "3-2",
-            "coins": 148,
+            "coins": 136,
             "board": "",
             "robots": [
                 {
@@ -415,7 +415,7 @@
         },
         {
             "id": "3-3",
-            "coins": 204,
+            "coins": 192,
             "board": "",
             "robots": [
                 {
@@ -562,7 +562,7 @@
         },
         {
             "id": "3-6",
-            "coins": 356,
+            "coins": 348,
             "board": "",
             "robots": [
                 {
@@ -611,7 +611,7 @@
         },
         {
             "id": "3-7",
-            "coins": 432,
+            "coins": 424,
             "board": "",
             "robots": [
                 {
@@ -807,7 +807,7 @@
         },
         {
             "id": "4-4",
-            "coins": 265,
+            "coins": 331,
             "board": "",
             "robots": [
                 {
@@ -856,7 +856,7 @@
         },
         {
             "id": "4-5",
-            "coins": 382,
+            "coins": 448,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -905,7 +905,7 @@
         },
         {
             "id": "4-6",
-            "coins": 442,
+            "coins": 496,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -954,55 +954,6 @@
         },
         {
             "id": "4-7",
-            "coins": 538,
-            "board": "jobs = []\nseen = []\n",
-            "robots": [
-                {
-                    "role": "Ranged",
-                    "x": 8.0,
-                    "y": 10.0,
-                    "level": 1,
-                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
-                },
-                {
-                    "role": "Ranged",
-                    "x": 7.5,
-                    "y": 4.5,
-                    "level": 1,
-                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
-                },
-                {
-                    "role": "Ranged",
-                    "x": 12.5,
-                    "y": 9.5,
-                    "level": 1,
-                    "code": "def code_3():\n    while True:\n        target = get_nearest_enemy()\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
-                },
-                {
-                    "role": "Melee",
-                    "x": 4.5,
-                    "y": 4.5,
-                    "level": 1,
-                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
-                },
-                {
-                    "role": "Melee",
-                    "x": 3.5,
-                    "y": 9.5,
-                    "level": 1,
-                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
-                },
-                {
-                    "role": "Tank",
-                    "x": 3.700000286102295,
-                    "y": 7.199999809265137,
-                    "level": 1,
-                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
-                }
-            ]
-        },
-        {
-            "id": "4-8",
             "coins": 592,
             "board": "jobs = []\nseen = []\n",
             "robots": [
@@ -1051,8 +1002,57 @@
             ]
         },
         {
+            "id": "4-8",
+            "coins": 646,
+            "board": "jobs = []\nseen = []\n",
+            "robots": [
+                {
+                    "role": "Ranged",
+                    "x": 8.0,
+                    "y": 10.0,
+                    "level": 1,
+                    "code": "def code_1():\n    while True:\n        for enemy in get_enemies():\n            target = enemy.front()\n            if enemy.type == Enemy.Stack:\n                target = enemy.top()\n            if target.reflecting:\n                continue\n            if target.distance(get_my_pos()) > my_attack_range():\n                continue\n            shoot(target)\n            break\n"
+                },
+                {
+                    "role": "Ranged",
+                    "x": 7.5,
+                    "y": 4.5,
+                    "level": 1,
+                    "code": "def code_2():\n    while True:\n        if len(jobs) > 0:\n            target = jobs.pop(0)\n            while not target.is_dead():\n                shoot(target)\n"
+                },
+                {
+                    "role": "Ranged",
+                    "x": 12.5,
+                    "y": 9.5,
+                    "level": 1,
+                    "code": "def code_3():\n    while True:\n        target = get_nearest_enemy()\n        if target.shield > 0:\n            break_shield(target)\n        shoot(target)\n"
+                },
+                {
+                    "role": "Melee",
+                    "x": 4.5,
+                    "y": 4.5,
+                    "level": 1,
+                    "code": "def code_4():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                },
+                {
+                    "role": "Melee",
+                    "x": 3.5,
+                    "y": 9.5,
+                    "level": 1,
+                    "code": "def code_5():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.reflecting:\n            continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            slash()\n"
+                },
+                {
+                    "role": "Tank",
+                    "x": 3.700000286102295,
+                    "y": 7.199999809265137,
+                    "level": 1,
+                    "code": "def code_6():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Healer:\n                continue\n            if enemy not in seen:\n                seen.append(enemy)\n                jobs.append(enemy)\n"
+                }
+            ]
+        },
+        {
             "id": "4-9",
-            "coins": 649,
+            "coins": 703,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
@@ -1101,7 +1101,7 @@
         },
         {
             "id": "4-10",
-            "coins": 730,
+            "coins": 784,
             "board": "jobs = []\nseen = []\n",
             "robots": [
                 {
