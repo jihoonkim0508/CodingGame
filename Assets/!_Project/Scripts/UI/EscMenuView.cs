@@ -18,7 +18,7 @@ namespace CodingGame.UI
         [SerializeField, Tooltip("The shade and card, shown while the menu is open")] GameObject menu;
         [SerializeField] RectTransform card;
         [SerializeField] TMP_Text title;
-        [SerializeField, Tooltip("Title while the game waits behind the menu (the battle)")] string pausedTitle = "일시정지";
+        [SerializeField, Tooltip("Title while the game waits behind the menu (the battle)")] string pausedTitle = "설정";
         [SerializeField, Tooltip("Title elsewhere")] string menuTitle = "메뉴";
         // ✕ in the card's top-right corner, on the title's line (2026-12-04, '계속하기 버튼 지우고 우측 상단에 X 버튼 만들어줘'):
         // closes the menu and the game goes on, as 계속하기 under the title did; Esc still does the same (the scene's Toggle).

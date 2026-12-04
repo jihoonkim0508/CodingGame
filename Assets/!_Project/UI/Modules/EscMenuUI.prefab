@@ -899,7 +899,7 @@ MonoBehaviour:
   menu: {fileID: 7827228431146754589}
   card: {fileID: 5481585281786031307}
   title: {fileID: 3107418090505077852}
-  pausedTitle: "\uC77C\uC2DC\uC815\uC9C0"
+  pausedTitle: "\uC124\uC815"
   menuTitle: "\uBA54\uB274"
   close: {fileID: 7791499982236944151}
   stageSelect: {fileID: 8636110635457961780}
