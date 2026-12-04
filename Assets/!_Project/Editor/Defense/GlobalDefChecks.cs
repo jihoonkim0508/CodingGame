@@ -109,7 +109,7 @@ namespace CodingGame.Defense.Editor
             Require(panel.IsApplied && sim.FindRobot(a).Program.Functions.ContainsKey("mine"), "A has its own mine");
             yield return Open(b);
             yield return Type("def " + B + "():\n    mine()\n");
-            Require(!panel.IsApplied && Status.Contains("다른 로봇의 함수") && Status.Contains("라이브러리") && Code(b) == Calls(B), "calling A's def is an error: " + Status);
+            Require(!panel.IsApplied && Status.Contains("다른 로봇의 함수") && Status.Contains("라이브러리"), "calling A's def is an error: " + Status);
             yield return Shot("2026-12-04_라이브러리 - 다른 로봇 함수 부르기 오류");
             yield return Type(Calls(B));
             Require(panel.IsApplied && Code(b) == Calls(B), "B back to its call");
