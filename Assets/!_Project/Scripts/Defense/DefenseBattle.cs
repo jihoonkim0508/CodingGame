@@ -932,6 +932,7 @@ namespace CodingGame.Defense
                         var aura = view.gameObject.AddComponent<DefenseBossAura>();
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
+                            if (aura.Pod) ahead = ClearOfGate(enemy, view, aura, ahead);
                             BeginBossEntrance(aura, DefenseViews.World(enemy.Position), ahead);
                             Tell("보스 출현! · 작은 오류 코드를 모두 막아 낸 뒤 강력한 오류 코드가 등장했습니다.");
                             BossWarning.Play();
@@ -962,6 +963,36 @@ namespace CodingGame.Defense
         // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야'). road: which way its road goes on from
         // its feet; that shot looks from the side the road goes to, as on stage 1 (the same day: '2스테이지 보스도 1스테이지 보스처럼
         // 카메라 회전 다시 하도록 해줘').
+        // The pod boss lands clear of the spawn gate (2026-12-05, '보스애니메이션이 스폰장소랑 안겹치게 만들어. 문제 걸리네'): its shell,
+        // open on the floor round its feet (DefenseBossAura.Footprint, its front down its road), lay through the gate. It goes on
+        // down its road a step at a time until that would not touch the gate's models. Returns the way its road goes on from there.
+        Vector3 ClearOfGate(EnemyState enemy, DefenseActorView view, DefenseBossAura aura, Vector3 ahead)
+        {
+            var gate = errorGate ? errorGate.GetComponentsInChildren<MeshRenderer>() : null;
+            if (gate == null || gate.Length == 0) return ahead;
+            var box = gate[0].bounds; foreach (var r in gate) box.Encapsulate(r.bounds);
+            var road = Simulation.Setup.Routes[enemy.RouteIndex].Points;
+            for (int step = 0; step < 60 && Touches(box, DefenseViews.World(enemy.Position), ahead, aura.Footprint); step++)
+            {
+                Simulation.PutAhead(enemy, .25f);
+                ahead = DefenseViews.World(road[Math.Min(enemy.NextPoint, road.Length - 1)]) - DefenseViews.World(enemy.Position); ahead.y = 0;
+            }
+            view.transform.position = DefenseViews.World(enemy.Position);
+            if (ahead.sqrMagnitude > 1e-6f) view.transform.rotation = Quaternion.LookRotation(ahead);
+            return ahead;
+        }
+        // Whether the box (the gate) on the floor meets the rect round feet, in the frame of one facing ahead (x right, y front).
+        static bool Touches(Bounds box, Vector3 feet, Vector3 ahead, Rect floor)
+        {
+            var into = Quaternion.Inverse(Quaternion.LookRotation(ahead.sqrMagnitude > 1e-6f ? ahead : Vector3.forward));
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            foreach (float x in new[] { box.min.x, box.max.x }) foreach (float z in new[] { box.min.z, box.max.z })
+            {
+                var p = into * new Vector3(x - feet.x, 0, z - feet.z);
+                x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z);
+            }
+            return x0 < floor.xMax && x1 > floor.xMin && z0 < floor.yMax && z1 > floor.yMin;
+        }
         void BeginBossEntrance(DefenseBossAura aura, Vector3 feet, Vector3 road)
         {
             // Stage 2 (2026-12-05, '2스 보스등장에서 길기준 정면보고 등장하게 만들어. 카메라가 보스에게 맞춰야해'): the boss faces down its

@@ -46,6 +46,13 @@ static class MoveCheck
         var first = new DefenseSimulation(Setup(1));
         var lesson = first.Place(Spec(RobotRole.Ranged), (int)RobotRole.Ranged, new Vector2(0, 4), out _);
         Assert(!first.RecallUnlocked && !first.MoveRobot(lesson.Id, new Vector2(-8, 6), out error) && error == DefenseSimulation.MoveLocked, "locked while recall is");
+        // PutAhead: an enemy put further down its road at once (the stage-2 boss off the spawn gate), never onto the core's point.
+        var ahead = new DefenseSimulation(Setup(2)); ahead.Start(); ahead.Advance(.05);
+        var walker = ahead.Enemies[0]; float far = ahead.RemainingPath(walker);
+        ahead.PutAhead(walker, 3);
+        Assert(Math.Abs(far - 3 - ahead.RemainingPath(walker)) < .01f && walker.Position.Y == 0, "PutAhead goes 3 down the road");
+        ahead.PutAhead(walker, 100);
+        Assert(ahead.RemainingPath(walker) > 0 && walker.Active && ahead.Leaks == 0, "and stops short of the core");
         Console.WriteLine("MoveCheck: passed");
     }
 }

@@ -51,6 +51,10 @@ namespace CodingGame.Defense
         const float PodLand = .8f, PodFormed = 2.95f, PodShellGone = 4.85f, PodClip = 5f, PodStartAt = LandAt - PodLand;
         Animator podAnimator;
         public bool Pod => podAnimator;
+        // All its clip lays on the floor round its feet (the shell open flat), in the model's own units with its front +Z, from the
+        // clip's vertices; Footprint is that at its full size in the world. DefenseBattle sets it down where it misses the spawn gate.
+        static readonly Rect PodFloor = Rect.MinMaxRect(-2.56f, -2.83f, 2.56f, 2.74f);
+        public Rect Footprint { get; private set; }
         // Its clip stands at its first frame (DefenseBattle gives its view pace 0) and it is not there until PodStartAt.
         public bool Held => Pod && Entrance && GameClock.Now - enteredAt < PodStartAt;
         float RoarTime => Pod ? PodStartAt + PodFormed : RoarAt;
@@ -69,7 +73,12 @@ namespace CodingGame.Defense
         {
             Measure();
             var animator = GetComponentInChildren<Animator>();
-            if (animator && animator.HasState(0, SpawnState)) podAnimator = animator;
+            if (animator && animator.HasState(0, SpawnState))
+            {
+                podAnimator = animator;
+                float size = animator.transform.lossyScale.x * Grow;
+                Footprint = new Rect(PodFloor.position * size, PodFloor.size * size);
+            }
             fullScale = transform.localScale * Grow;
             transform.localScale = fullScale * .08f;
             enteredAt = GameClock.Now; shownTurn = heading = transform.rotation; ground = shownAt = transform.position;

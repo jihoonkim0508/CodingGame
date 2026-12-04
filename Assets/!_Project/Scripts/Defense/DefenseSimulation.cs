@@ -626,6 +626,19 @@ namespace CodingGame.Defense
             for (int i = e.NextPoint; i < path.Length; i++) { distance += Vector2.Distance(at, path[i]); at = path[i]; }
             return distance;
         }
+        // Puts an enemy distance further down its road at once, nothing in its way and never onto the core's point (the stage-2
+        // boss lands clear of the spawn gate, DefenseBattle.ClearOfGate).
+        public void PutAhead(EnemyState e, float distance)
+        {
+            var path = Setup.Routes[e.RouteIndex].Points;
+            while (distance > 0 && e.NextPoint < path.Length)
+            {
+                var delta = path[e.NextPoint] - e.Position; float remaining = delta.Length();
+                if (remaining > distance) { e.Position += delta * (distance / remaining); return; }
+                if (e.NextPoint == path.Length - 1) return;
+                e.Position = path[e.NextPoint]; e.NextPoint++; distance -= remaining;
+            }
+        }
         // block(): every enemy in range stunned, the target hit.
         void Stun(RobotState bot, RobotSpec profile, float strength, List<EnemyState> targets, EnemyState target)
         {

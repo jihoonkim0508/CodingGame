@@ -15,6 +15,7 @@ namespace CodingGame.Defense
         public Transform CoreModel { get; private set; }
         // The spawn gate's and the core's renderers: the road focus stops at their edge instead of lighting them.
         Renderer[][] routeEnds = System.Array.Empty<Renderer[]>();
+        Transform errorGate;
         Renderer[] coreRenderers;
         // How far the lit road runs on into the core's model, to its entrance (the user: '코어는 입구 정도까지').
         const float CoreReach = 1.2f;
@@ -45,6 +46,7 @@ namespace CodingGame.Defense
             floorParts = null;
             CoreModel = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CodeBase");
             var gate = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "ErrorGate");
+            errorGate = gate;
             routeEnds = new[] { gate, CoreModel }.Where(t => t).Select(t => t.GetComponentsInChildren<Renderer>(true)).ToArray();
             coreRenderers = CoreModel ? routeEnds[routeEnds.Length - 1] : null;
             if (coreGlitch) coreGlitch.SetModel(CoreModel);
