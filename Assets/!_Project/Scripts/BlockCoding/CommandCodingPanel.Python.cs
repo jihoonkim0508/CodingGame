@@ -99,6 +99,7 @@ namespace CodingGame.BlockCoding
         {
             if (!pythonInput) return;
             History.pythonRecord = pythonInput.text; History.pythonCaret = pythonInput.caretPosition; History.pythonRecordCommit = History.CommitNumber;
+            History.pythonRecordName = functionName.text;
         }
         void PythonEdited() => PythonEdited(null);
         void PythonEdited(bool? asTyped)
@@ -206,7 +207,10 @@ namespace CodingGame.BlockCoding
                 FollowNames(parsed, function, lines); // the library's too: a def renamed there takes every robot's calls along
                 SyntaxError = null; pythonLines = lines;
                 // The def line renames the def block (not the library's fixed library); a text without it keeps the name.
-                if (function != null && function != functionName.text && functionName.interactable) { functionName.SetTextWithoutNotify(function); RefreshFunctionNameSize(); }
+                if (function != null && function != functionName.text && functionName.interactable)
+                {
+                    functionName.SetTextWithoutNotify(function); ownName = function; RefreshFunctionNameSize();
+                }
                 // A function typed here has no card place of its own: it keeps the one its card had in the block tabs.
                 foreach (var def in parsed.Where(b => b.Kind == BlockKind.Def))
                     if (History.commit.FirstOrDefault(b => b.Kind == BlockKind.Def && b.Value == def.Value) is CodeBlock card) def.Arguments.AddRange(card.Arguments.Select(a => new CodeBlock(a.Kind, a.Value)));
@@ -264,7 +268,7 @@ namespace CodingGame.BlockCoding
         // is a key being pressed, not a character: pasted spaces, tabs and new lines go in as they are.
         char ValidatePython(string text, int index, char c)
         {
-            // The def header's "def" and "():" take no key, its name only a name's letters (CodeInputField keeps the rest).
+            // The header keeps its punctuation and lets the parser report errors in its name.
             var code = pythonInput as CodeInputField;
             // TMP counts a syllable already being put together (the next one, as the IME commits this one) in the index: off it.
             if (code) index = Math.Max(0, index - code.Composition.Length);
@@ -289,6 +293,7 @@ namespace CodingGame.BlockCoding
                 return c;
             }
             if (keys.ctrlKey.isPressed && !keys.altKey.isPressed && (Down(keys.zKey) || Down(keys.yKey))) return '\0'; // undo and redo are the host's keys, never a character
+            if (code && CodeTyping.Header(text, code.NameLocked, out _, out _, out int body) && index < body) return c;
             if (pythonInput.selectionAnchorPosition != pythonInput.selectionFocusPosition) return c;
             // The closer typed in the frame its opener was: it is the one still waiting to go in.
             if (pending is (0, string waiting, 0) && waiting == c.ToString()) { pending = (0, waiting, 1); return '\0'; }

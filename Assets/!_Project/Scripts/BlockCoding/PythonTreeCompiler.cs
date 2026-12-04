@@ -22,6 +22,10 @@ namespace CodingGame.BlockCoding
         public NameTakenError(string name, CodeBlock statement, PythonTreeCompiler.Shared shared = null, bool library = false)
             : base(PythonTreeCompiler.TakenBy(name, shared, library), statement) { }
     }
+    internal sealed class InvalidFunctionNameError : CodeError
+    {
+        public InvalidFunctionNameError(string message, CodeBlock statement) : base(message, statement) { }
+    }
 
     /// <summary>Entry-style nested blocks. This does not execute Python or modify Unity objects.</summary>
     public static class PythonTreeCompiler
@@ -193,7 +197,7 @@ namespace CodingGame.BlockCoding
         {
             if (blocks == null) throw new ArgumentNullException(nameof(blocks));
             ValidateTree(blocks, new HashSet<CodeBlock>());
-            string own = NormalizeIdentifier(functionName);
+            string own = NormalizeFunctionName(functionName);
             // The player's functions: the top-level def blocks, written after the robot's own function. Each has its own names
             // (Python's locals), so a call neither gives nor takes a variable.
             // No function takes a command's name (shoot, len, range) or any other function's: the library's, another robot's own
@@ -202,12 +206,10 @@ namespace CodingGame.BlockCoding
             var mine = new HashSet<string> { own };
             var defs = blocks.Where(b => b.Kind == BlockKind.Def).ToList();
             foreach (var def in defs)
-                try
-                {
-                    string name = NormalizeIdentifier(def.Value);
-                    if (PythonTreeParser.Known(name) || !mine.Add(name) || shared != null && shared.Taken(name)) throw new NameTakenError(name, def, shared);
-                }
-                catch (FormatException error) when (!(error is CodeError)) { throw new CodeError(error.Message, def); }
+            {
+                string name = NormalizeFunctionName(def.Value, def);
+                if (PythonTreeParser.Known(name) || !mine.Add(name) || shared != null && shared.Taken(name)) throw new NameTakenError(name, def, shared);
+            }
             // The robot's own function and def cards, the library's and the other robots' def cards (not their own functions).
             var functions = new HashSet<string>(mine);
             if (shared != null)
@@ -417,7 +419,7 @@ namespace CodingGame.BlockCoding
                         throw new FormatException("def 블록은 다른 블록 안에 넣을 수 없어요. 코드 칸의 빈 곳에 놓아 주세요.");
                     case BlockKind.Call:
                         if (string.IsNullOrEmpty(block.Value)) throw new FormatException("부를 함수의 이름을 써 주세요.");
-                        string called = NormalizeIdentifier(block.Value);
+                        string called = NormalizeFunctionName(block.Value, block);
                         if (!functions.Contains(called)) throw new FormatException(MissingFunction(called));
                         Append(source, depth, called + "()");
                         break;
@@ -720,7 +722,8 @@ namespace CodingGame.BlockCoding
             foreach (var block in blocks.Where(b => b != null))
             {
                 if (lines != null) lines[block] = source.ToString().Count(c => c == '\n') + 1;
-                Append(source, depth, PrintLine(block));
+                // Keep an unfinished def name in the Python editor so its syntax error can point to the original text.
+                Append(source, depth, block.Kind == BlockKind.Def ? Header(block, block.Value, null) : PrintLine(block));
                 if (HasBody(block.Kind) && block.Body != null) PrintSuite(block.Body, source, depth + 1, lines);
             }
         }
@@ -808,14 +811,27 @@ namespace CodingGame.BlockCoding
             return sign + (integer.Length == 0 ? "0" : integer) + unsigned.Substring(end);
         }
 
-        public static string NormalizeIdentifier(string name)
+        public static string NormalizeIdentifier(string name) => NormalizeIdentifier(name, false, null);
+        internal static string NormalizeFunctionName(string name, CodeBlock statement = null) => NormalizeIdentifier(name, true, statement);
+
+        static string NormalizeIdentifier(string name, bool function, CodeBlock statement)
         {
             try { name = (name ?? "").Normalize(NormalizationForm.FormKC); }
-            catch (ArgumentException) { throw new FormatException("유효하지 않은 Python 변수명입니다."); }
-            if (name.Length == 0 || Keywords.Contains(name)) throw new FormatException("Python 예약어는 이름으로 사용할 수 없습니다.");
-            for (int i = 0; i < name.Length;)
+            catch (ArgumentException)
+            {
+                if (function) throw new InvalidFunctionNameError("함수 이름에 읽을 수 없는 문자가 있어요. 예: robot_1", statement);
+                throw new FormatException("유효하지 않은 Python 변수명입니다.");
+            }
+            if (function)
+            {
+                if (name.Length == 0) throw new InvalidFunctionNameError("함수 이름을 써야 해요. 예: robot_1", statement);
+                if (Keywords.Contains(name)) throw new InvalidFunctionNameError($"'{name}'는 파이썬 예약어라 함수 이름으로 쓸 수 없어요. 예: robot_1", statement);
+            }
+            else if (name.Length == 0 || Keywords.Contains(name)) throw new FormatException("Python 예약어는 이름으로 사용할 수 없습니다.");
+            for (int i = 0, position = 1; i < name.Length; position++)
             {
                 int code = char.ConvertToUtf32(name, i);
+                int width = code > 0xFFFF ? 2 : 1;
                 var category = CharUnicodeInfo.GetUnicodeCategory(name, i);
                 bool start = code == '_' || category == UnicodeCategory.UppercaseLetter || category == UnicodeCategory.LowercaseLetter ||
                     category == UnicodeCategory.TitlecaseLetter || category == UnicodeCategory.ModifierLetter ||
@@ -824,8 +840,14 @@ namespace CodingGame.BlockCoding
                 bool continuation = start || category == UnicodeCategory.NonSpacingMark || category == UnicodeCategory.SpacingCombiningMark ||
                     category == UnicodeCategory.DecimalDigitNumber || category == UnicodeCategory.ConnectorPunctuation ||
                     code == 0xB7 || code == 0x387 || (code >= 0x1369 && code <= 0x1371) || code == 0x19DA;
-                if (!(i == 0 ? start : continuation)) throw new FormatException("Python 변수명은 문자 또는 _로 시작하고 공백과 기호를 포함할 수 없습니다.");
-                i += code > 0xFFFF ? 2 : 1;
+                if (!(i == 0 ? start : continuation))
+                {
+                    if (!function) throw new FormatException("Python 변수명은 문자 또는 _로 시작하고 공백과 기호를 포함할 수 없습니다.");
+                    string character = char.IsWhiteSpace(name, i) ? "공백" : char.IsControl(name, i) ? $"제어 문자(U+{code:X4})" : $"'{name.Substring(i, width)}'";
+                    if (i == 0) throw new InvalidFunctionNameError($"함수 이름은 {character}로 시작할 수 없어요.", statement);
+                    throw new InvalidFunctionNameError($"함수 이름 {position}번째 글자({character})는 쓸 수 없어요. 글자, 숫자, 밑줄(_)을 써 주세요. 예: robot_1", statement);
+                }
+                i += width;
             }
             return name;
         }

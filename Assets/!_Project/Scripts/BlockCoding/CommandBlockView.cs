@@ -125,8 +125,9 @@ namespace CodingGame.BlockCoding
                 initialized = true;
                 PrepareHeader();
                 if (input) input.onValueChanged.AddListener(InputChanged);
-                // Only a Python name can be typed (a name like "123" left the code unapplied without a word).
-                if (input && Names) input.onValidateInput = (text, index, c) => c == '_' || char.IsLetter(c) || (char.IsDigit(c) && index > 0) ? c : '\0';
+                // Function names keep the typed or pasted text so the compiler can flag the exact invalid character.
+                if (input && (kind == BlockKind.DeclareVariable || kind == BlockKind.ForEach))
+                    input.onValidateInput = (text, index, c) => c == '_' || char.IsLetter(c) || (char.IsDigit(c) && index > 0) ? c : '\0';
                 // After `enemy.` the picker chooses the member: typing on (".distance") made a name no variable has and skipped
                 // the lesson's step (the user, 2026-11-19). The name before the dot can still be edited, and backspace takes the dot.
                 if (input && kind == BlockKind.Variable) input.onValidateInput = (text, index, c) => text.IndexOf('.') is int dot && dot >= 0 && (c == '.' || index > dot) ? '\0' : c;
