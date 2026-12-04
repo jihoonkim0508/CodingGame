@@ -435,7 +435,10 @@ namespace CodingGame.Defense
         }
         // The same props' renderers one by one, for the boss's shot to keep clear of (DefenseSelectionCamera.FocusBoss): the
         // gate a boss comes out of is pillars, a panel and a screen round it, where one box round them all would hold the boss.
-        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map)
+        // pieces (the low shot, 2026-12-04: '2스테이지 보스도 1스테이지 보스처럼 카메라 회전 다시 하도록 해줘'): each renderer's
+        // mesh in its separate pieces (DefenseSelectionCamera.AddPieces): the gate's cream panels and red strips are one mesh
+        // each over both pillars, and the box round either filled the doorway stage 2's boss stands in.
+        static List<Bounds> ShotParts(CodingGame.Art.MapPainter.ModularMapRoot map, bool pieces = false)
         {
             var parts = new List<Bounds>();
             if (!map) return parts;
@@ -443,7 +446,8 @@ namespace CodingGame.Defense
             {
                 if (group == map.floorGroup || group == map.roadGroup || group.GetComponent<CodingGame.Art.MapPainter.BlueprintBackdrop>()) continue;
                 foreach (var part in group.GetComponentsInChildren<Renderer>())
-                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled) parts.Add(part.bounds);
+                    if ((part is MeshRenderer || part is SkinnedMeshRenderer) && part.enabled)
+                    { if (pieces) DefenseSelectionCamera.AddPieces(part, parts); else parts.Add(part.bounds); }
             }
             return parts;
         }
@@ -1403,7 +1407,7 @@ namespace CodingGame.Defense
                         var aura = view.gameObject.AddComponent<DefenseBossAura>();
                         if (!bossEntranceStarted && Simulation.Setup.PlayerFlow) // every stage's boss
                         {
-                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position));
+                            BeginBossEntrance(aura, DefenseViews.World(enemy.Position), ahead);
                             Tell("보스 출현! · 작은 오류 코드를 모두 막아 낸 뒤 강력한 오류 코드가 등장했습니다.");
                             BossWarning.Play(DefenseBossWarning.Style);
                         }
@@ -1429,8 +1433,10 @@ namespace CodingGame.Defense
         // roar, the lens kicked harder), on DefenseBossAura's beats. Where the shot holds the boss (low under the band, or at the
         // middle) and where the title goes are DefenseBossWarning.Look's (2026-12-04); the beats are the same for every look. The
         // default 가운데 띠 lays the band across the screen's middle and shoots the boss big from low down, the band over its legs
-        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야').
-        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet)
+        // (the same day: '경고 표시 가운데로 오게해줘', '보스 등장 애니메이션 너무 하이앵글이야'). road: which way its road goes on from
+        // its feet; that shot looks from the side the road goes to, as on stage 1 (the same day: '2스테이지 보스도 1스테이지 보스처럼
+        // 카메라 회전 다시 하도록 해줘').
+        void BeginBossEntrance(DefenseBossAura aura, Vector3 feet, Vector3 road)
         {
             aura.Entrance = true; aura.Viewer = battleCamera.transform;
             aura.Landed = (at, height) => { fx.BossLanded(at, height); selectionCamera.Punch(2.5f); PlaySound("boss-slam"); };
@@ -1438,7 +1444,7 @@ namespace CodingGame.Defense
             bossEntranceStarted = true; bossCameraRestored = false;
             bossCameraRestoreAt = GameClock.Now + DefenseBossAura.CameraBackAt;
             bossEntranceUntil = GameClock.Now + DefenseBossWarning.Seconds;
-            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map), ShotFloor(routes[0].Map));
+            selectionCamera.FocusBoss(feet, aura.Height, aura.Radius, ShotParts(routes[0].Map, DefenseBossWarning.LowShot), ShotFloor(routes[0].Map), road);
             fx.BossBuildUp(feet);
             PlaySound("boss-rumble");
         }
