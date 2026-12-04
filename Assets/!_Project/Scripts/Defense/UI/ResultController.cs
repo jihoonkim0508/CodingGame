@@ -81,10 +81,15 @@ namespace CodingGame.Defense
             // The rewarded blocks as they look in the editor's palette; a block with no palette item yet keeps its name, so no reward goes unseen.
             var blocks = new List<(BlockKind, RectTransform, int)>();
             var panel = battle.CodeEditor ? battle.CodeEditor.Panel : null;
+            CommandBlockView standIn = null;
             if (reward && sim.PendingDrops != null)
                 foreach (var group in sim.PendingDrops.GroupBy(k => k).OrderBy(g => g.Key))
                 {
                     var source = panel == null ? null : group.Key == BlockKind.Variable ? panel.VariableTemplate : panel.Palette.FirstOrDefault(p => p.view.BaseKind == group.Key).view;
+                    // is_dead() has no palette item (it is picked after `enemy.`): a stand-in enemy.is_dead() block for its picture,
+                    // gone once copied (2026-12-05, 'is_dead()는 블록임시로 만들어서 적용해').
+                    if (!source && panel && group.Key == BlockKind.IsDead)
+                        source = standIn = panel.CreateBlock(new CodeBlock(BlockKind.IsDead, "", new CodeBlock(BlockKind.Variable, "enemy")), panel.transform);
                     if (source) blocks.Add((group.Key, source.Rect, group.Count()));
                     else text = DefenseProgression.Label(group.Key) + "\n" + text;
                 }
@@ -100,6 +105,7 @@ namespace CodingGame.Defense
                 }
             view.ShowTexts(title, text);
             view.ShowBlocks(blocks, robots, kind => sim.Available(kind) > 0); // owned already: no NEW badge (시안4)
+            if (standIn) { standIn.gameObject.SetActive(false); Destroy(standIn.gameObject); }
             view.ShowStars(victory, sim.StageStars, UITheme.Sunny, UITheme.PaperDeep);
             // No tip on a stage clear, its last wave's reward or the stars (2026-12-05, '보상창 다음웨이브팁을 스테이지 클리어할때는
             // 안뜨도록해', '별보여주는 창에서 다음웨이브팁 삭제'): there is no next wave to try it on.

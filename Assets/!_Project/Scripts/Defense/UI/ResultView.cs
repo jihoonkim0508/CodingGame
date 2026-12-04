@@ -105,7 +105,7 @@ namespace CodingGame.Defense
         const float GlowSpread = 24, BadgeWidth = 52, BadgeHeight = 24, BadgeInset = 22;
         static readonly Color TileColor = new Color(.8f, .91f, 1f, .2f), HeadColor = new Color(.69f, .88f, 1f), RuleColor = new Color(.34f, .72f, 1f, .5f),
             LightWindowColor = new Color(.93f, .97f, 1f), LightEmptyStar = new Color(.74f, .81f, .89f), GlowColor = new Color(1f, .84f, .38f, .5f);
-        sealed class Slot { public RectTransform root, picture, badge; public Image tile, glow; public TMP_Text count; public Vector2 size; }
+        sealed class Slot { public RectTransform root, picture, badge, unlock; public Image tile, glow; public TMP_Text count; public Vector2 size; }
         readonly Dictionary<BlockKind, Slot> blockSlots = new Dictionary<BlockKind, Slot>();
         readonly Dictionary<RobotRole, Slot> robotSlots = new Dictionary<RobotRole, Slot>();
         readonly List<(RectTransform root, TMP_Text text, RectTransform left, RectTransform right)> headings = new List<(RectTransform, TMP_Text, RectTransform, RectTransform)>();
@@ -240,7 +240,6 @@ namespace CodingGame.Defense
             if (rewardBlocks) foreach (Transform child in rewardBlocks) child.gameObject.SetActive(false);
             popping.Clear();
             blocks ??= Array.Empty<(BlockKind, RectTransform, int)>(); robots ??= Array.Empty<(RobotRole, RectTransform, TMP_Text, Vector2, int)>();
-            ShowUnlocked(blocks.Count > 0);
             if (blocks.Count == 0 && robots.Count == 0) return;
             // The list shown while its pictures are measured. Settle hides it after a result with nothing in it (a wave with no
             // reward, a defeat), and under a hidden list no layout runs: every block measured as its minimum (a value 36 px, a
@@ -383,6 +382,7 @@ namespace CodingGame.Defense
                     blockSlots[kind] = slot = NewSlot(copy, style);
                     foreach (var block in copy.GetComponentsInChildren<CommandBlockView>(true))
                         if (block.TryGetComponent<CommandBlockShape>(out var shape)) shape.Outline = style.outline;
+                    slot.unlock = Unlocked(slot.root);
                 }
                 slot.root.gameObject.SetActive(true);
                 var preview = slot.picture.GetComponentInChildren<CommandBlockView>();
@@ -395,6 +395,7 @@ namespace CodingGame.Defense
                 Fit(slot, size, style);
                 Brighten(slot.picture);
                 if (slot.badge) slot.badge.gameObject.SetActive(owned == null || !owned(kind));
+                slot.unlock.gameObject.SetActive(owned == null || !owned(kind));
                 blockRow.Add(slot);
             }
             var all = robotRow.Concat(blockRow).ToList();
@@ -518,27 +519,24 @@ namespace CodingGame.Defense
             text.alignment = TextAlignmentOptions.Midline; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
             return rect;
         }
-        // 해금! over the reward window's top right corner while blocks are handed out (2026-12-05, '우측상단에 기울인채로 잘난체로
-        // 해금! 띄워. 해금!은 확대축소 애니메이션 반복되도록'): Jalnan, tilted UnlockTilt, pulsing in Animate. On the window, not
-        // its masked viewport, so the corner does not cut it. Made the first time.
-        const float UnlockTilt = 14, UnlockSize = 30, UnlockPulse = .1f, UnlockSeconds = .9f;
-        static readonly Vector2 UnlockAt = new Vector2(-44, -2);
+        // 해금! on each block handed out for the first time, over its top right corner (2026-12-05, '해금은 패널이 아니라 블록에
+        // 붙어있어야해'; it was over the window's corner: '우측상단에 기울인채로 잘난체로 해금! 띄워. 해금!은 확대축소 애니메이션
+        // 반복되도록'): Jalnan, tilted UnlockTilt, pulsing in Animate. A child of the block's slot, so it pops with the block;
+        // Pad round the rewards holds it inside the window.
+        const float UnlockTilt = 14, UnlockSize = 22, UnlockPulse = .1f, UnlockSeconds = .9f;
+        static readonly Vector2 UnlockAt = new Vector2(-12, 2);
         static readonly Color RobotEdge = new Color(.86f, .94f, 1f);
-        RectTransform unlocked;
-        void ShowUnlocked(bool shown)
+        RectTransform Unlocked(RectTransform slot)
         {
-            if (shown && !unlocked && scroll)
-            {
-                var text = new GameObject("Unlocked", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-                unlocked = text.rectTransform; unlocked.SetParent(scroll.transform, false);
-                unlocked.anchorMin = unlocked.anchorMax = Vector2.one; unlocked.pivot = new Vector2(.5f, .5f);
-                unlocked.anchoredPosition = UnlockAt; unlocked.sizeDelta = new Vector2(120, 48); unlocked.localEulerAngles = new Vector3(0, 0, UnlockTilt);
-                text.font = UITheme.Display ? UITheme.Display : items.font;
-                if (UITheme.Display) text.fontSharedMaterial = UITheme.Label; // the game's Jalnan labels' dark edge, readable on any window
-                text.fontSize = UnlockSize; text.color = UITheme.Sunny; text.text = "해금!";
-                text.alignment = TextAlignmentOptions.Center; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
-            }
-            if (unlocked) unlocked.gameObject.SetActive(shown);
+            var text = new GameObject("Unlocked", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+            var rect = text.rectTransform; rect.SetParent(slot, false);
+            rect.anchorMin = rect.anchorMax = Vector2.one; rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = UnlockAt; rect.sizeDelta = new Vector2(80, 32); rect.localEulerAngles = new Vector3(0, 0, UnlockTilt);
+            text.font = UITheme.Display ? UITheme.Display : items.font;
+            if (UITheme.Display) text.fontSharedMaterial = UITheme.Label; // the game's Jalnan labels' dark edge, readable on any window
+            text.fontSize = UnlockSize; text.color = UITheme.Sunny; text.text = "해금!";
+            text.alignment = TextAlignmentOptions.Center; text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
+            return rect;
         }
         // 시안2's section heading at `top` across `room`, two thin rules either side of its name; returns where its pictures start.
         float PlaceHeading(int index, string name, float centre, float room, float top)
@@ -716,8 +714,9 @@ namespace CodingGame.Defense
         public void Animate()
         {
             // 해금! pulses for as long as it shows, on unscaled time (the reward may show while the battle is paused).
-            if (unlocked && unlocked.gameObject.activeInHierarchy)
-                unlocked.localScale = Vector3.one * (1 + UnlockPulse * Mathf.Sin(Time.unscaledTime * (2 * Mathf.PI / UnlockSeconds)));
+            float pulse = 1 + UnlockPulse * Mathf.Sin(Time.unscaledTime * (2 * Mathf.PI / UnlockSeconds));
+            foreach (var slot in blockSlots.Values)
+                if (slot.unlock && slot.unlock.gameObject.activeInHierarchy) slot.unlock.localScale = Vector3.one * pulse;
             float t = GameClock.Now - shownAt;
             float over = Mathf.Max(Mathf.Max(BannerSeconds, StarsFrom + (stars.Count + 1) * StarStagger + StarPop), BlocksFrom + (popping.Count / 2 + 1) * BlockStagger + BlockPop); // the fade ends before the stars begin
             if (posed && t >= over) return;
