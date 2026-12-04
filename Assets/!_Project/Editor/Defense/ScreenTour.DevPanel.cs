@@ -72,20 +72,21 @@ namespace CodingGame.Defense.Editor
                 $"1-1 loads placed and coded, before 전투 시작 · {setUp} · {at.Phase}, robots: {string.Join(" / ", at.Robots.Select(r => r.Program?.Source))}");
             yield return Report("캐싱 불러오기 - 1-1 배치·코드까지");
 
-            // S-W Go (the user: '해당 s-w의 대기로', '맨땅으로', '튜토리얼 onoff를 건드리면 안돼'): the panel's own handler, from 1-1
-            // set up as loaded above: 2-4's preparation, nothing placed, not started, the lessons still off; then on, and 1-3 keeps them on.
+            // S-W Go (the user: '해당 s-w의 대기로', '이전캐시 불러오도록', '튜토리얼 onoff를 건드리면 안돼'): the panel's own handler,
+            // from 1-1 set up as loaded above: 2-4's preparation with 2-3's row placed, not started, the lessons still off; then on,
+            // and 1-3 (1-2's row) keeps them on.
             var jump = typeof(DefenseDevWindow).GetMethod("Jump", BindingFlags.NonPublic | BindingFlags.Instance);
             string went = (string)jump.Invoke(DefenseDevWindow.Instance, new object[] { true, "2-4" });
             yield return Seconds(.5);
             at = battle.Simulation;
-            Expect(went == "2-4 대기로 이동" && at.Setup.Stage == 2 && at.WaveIndex == 3 && at.Phase == BattlePhase.Ready && at.Robots.Count == 0 && !at.Options.tutorial,
-                $"S-W 2-4: its preparation, bare, lessons untouched (off) · {went} · {at.Setup.Stage}-{at.WaveIndex + 1} {at.Phase}, robots {at.Robots.Count}, tutorial {at.Options.tutorial}");
+            Expect(went == "2-4 대기로 이동 · 2-3 캐시" && at.Setup.Stage == 2 && at.WaveIndex == 3 && at.Phase == BattlePhase.Ready && at.Robots.Count > 0 && !at.Options.tutorial,
+                $"S-W 2-4: its preparation with 2-3's cache, lessons untouched (off) · {went} · {at.Setup.Stage}-{at.WaveIndex + 1} {at.Phase}, robots {at.Robots.Count}, tutorial {at.Options.tutorial}");
             yield return Report("S-W 이동 - 2-4 대기");
             Debug.Log("[DevPanel] " + toggle.Invoke(DefenseDevWindow.Instance, null));
             went =(string)jump.Invoke(DefenseDevWindow.Instance, new object[] { true, "1-3" });
             yield return Seconds(.5);
             at = battle.Simulation;
-            Expect(went == "1-3 대기로 이동" && at.Setup.Stage == 1 && at.WaveIndex == 2 && at.Phase == BattlePhase.Ready && at.Robots.Count == 0 && at.Options.tutorial,
+            Expect(went == "1-3 대기로 이동 · 1-2 캐시" && at.Setup.Stage == 1 && at.WaveIndex == 2 && at.Phase == BattlePhase.Ready && at.Robots.Count > 0 && at.Options.tutorial,
                 $"S-W 1-3 with the lessons on: they stay on · {went} · {at.Setup.Stage}-{at.WaveIndex + 1} {at.Phase}, robots {at.Robots.Count}, tutorial {at.Options.tutorial}");
         }
 

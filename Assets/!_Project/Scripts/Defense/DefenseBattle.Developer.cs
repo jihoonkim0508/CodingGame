@@ -84,19 +84,18 @@ namespace CodingGame.Defense
         static bool InBattle(TutorialSequence sequence, int step) =>
             sequence.steps.Take(step + 1).Any(s => !string.IsNullOrWhiteSpace(s.trigger)) ||
             sequence.steps.Take(step).Any(s => s.completionSignal == TutorialSignals.BattleStarted || (s.targetKeys ?? Array.Empty<string>()).Contains("Battle.Start"));
-        // F1 panel's S-W Go ("2-4"): that stage-wave's preparation from scratch, nothing placed (the user: '캐싱불러오기 기능도
-        // 안쓰고 그냥 맨땅으로 이동', '해당 s-w의 대기로'): the stock the waves before it give (BattleSetup.PreviousStageRewards),
-        // no robot placed, the battle not started, the lessons left on or off as they are ('onoff를 이 기능이 건드리면 안돼').
+        // F1 panel's S-W Go ("2-4"): that stage-wave's preparation ('해당 s-w의 대기로') with the wave before it's row of the
+        // table placed, what stands there after it (2026-12-05, 'S-W 이동 기능은 이전캐시 불러오도록'; was bare, 12-03): the stock
+        // the waves before it give, the battle not started, the lessons left on or off as they are ('onoff를 이 기능이 건드리면
+        // 안돼'). A stage's first wave has nothing placed.
         public string DeveloperGoToWave(string id)
         {
             if (!DeveloperTools || Simulation == null) return "개발자 권한이 없습니다.";
             if (!WaveId(id, out int s, out int w)) return "없는 스테이지-웨이브: " + id;
             var options = (Simulation.Options ?? new DefenseTestOptions()).Copy();
             SetDeveloperMode(false);
-            stage = s;
-            var setup = MakeSetup(campaign, s); setup.InitialWave = w - 1; setup.PreviousStageRewards = true; setup.TestOptions = options;
-            ResetSession(setup);
-            return Notice(s + "-" + w + " 대기로 이동");
+            string missing = SetUpWave(s, w, false, options);
+            return Notice(s + "-" + w + " 대기로 이동" + (w > 1 ? $" · {s}-{w - 1} 캐시" : "") + (missing == null ? "" : " · " + missing));
         }
         bool WaveId(string id, out int s, out int w)
         {
