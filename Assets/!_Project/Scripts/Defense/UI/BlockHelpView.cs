@@ -109,17 +109,18 @@ namespace CodingGame.Defense
 
         // A list button (2026-12-04, '코드 색 코드 창 참고해서 다 적용시켜'): chosen, its block's face colour as on the code editor's
         // blocks (CommandBlockView.FaceColor) with Ink text and a white edge; not chosen, dark (#1C2B44) with light text and a dot
-        // of that colour on its left, as the code editor's palette tabs are.
-        static readonly Color IdleColor = UITheme.Hex(0x1C2B44), IdleEdge = UITheme.Hex(0x36557A), IdleText = UITheme.Hex(0xDCE8F4),
+        // of that colour on its left, as the code editor's palette tabs are. Its edge brighter and a touch wider (2026-12-05, '블럭
+        // 도감 테두리에 대비 조금 더 있으면 좋을 거 같아'): #36557A 1 → #46668F 1.5, 2.4:1 on its fill (was 1.9:1).
+        static readonly Color IdleColor = UITheme.Hex(0x1C2B44), IdleEdge = UITheme.Hex(0x46668F), IdleText = UITheme.Hex(0xDCE8F4),
             ChosenEdge = new Color(1, 1, 1, .85f);
-        const float ItemCorner = 8, DotSize = 10, DotX = 16, DotRoom = 18;
+        const float ItemCorner = 8, DotSize = 10, DotX = 16, DotRoom = 18, IdleEdgeWidth = 1.5f;
         readonly Dictionary<Button, (TMP_Text label, Image dot, LearningCardShape shape)> items = new Dictionary<Button, (TMP_Text, Image, LearningCardShape)>();
         public void Mark(Button button, Color category, bool chosen)
         {
             if (!button || !button.targetGraphic) return;
             if (!items.TryGetValue(button, out var item)) items[button] = item = ListItem(button);
             button.targetGraphic.color = chosen ? category : IdleColor;
-            if (item.shape) item.shape.Configure(ItemCorner, chosen ? 2 : 1, chosen ? ChosenEdge : IdleEdge, false);
+            if (item.shape) item.shape.Configure(ItemCorner, chosen ? 2 : IdleEdgeWidth, chosen ? ChosenEdge : IdleEdge, false);
             if (item.label) item.label.color = chosen ? UITheme.Ink : IdleText;
             item.dot.color = category; item.dot.enabled = !chosen;
         }
@@ -140,14 +141,17 @@ namespace CodingGame.Defense
         // the two panes light sprites close to it, so nothing stood apart. Now, in UITheme's navy as the hint window is: a near-black
         // card (#0B1322) with a blue-grey edge, the list (#111E32) and the detail (#15243B) as panes of their own with an edge
         // (#28415F), each under a header bar (#2A4468) with a Sky line at its foot, and brighter text (the prefab's).
-        static readonly Color CardColor = UITheme.Hex(0x0B1322), CardEdge = UITheme.Hex(0x2C4A70), ListColor = UITheme.Hex(0x111E32),
-            DetailColor = UITheme.Hex(0x15243B), PaneEdge = UITheme.Hex(0x28415F), BarColor = UITheme.Hex(0x2A4468);
-        const float CardCorner = 14, PaneCorner = 12, EdgeWidth = 2, BarHeight = 52, BarLine = 2, FootHeight = 16;
+        // The edges stand out more on the dark fills (2026-12-05, '블럭 도감 테두리에 대비 조금 더 있으면 좋을 거 같아'), the card's
+        // the strongest: card #2C4A70 2 → #5F87BA 3 (2.1:1 → 5.0:1 on #0B1322), panes #28415F → #4A6D99 at 2 (1.5-1.6:1 → 2.9-3.1:1
+        // on #111E32 and #15243B).
+        static readonly Color CardColor = UITheme.Hex(0x0B1322), CardEdge = UITheme.Hex(0x5F87BA), ListColor = UITheme.Hex(0x111E32),
+            DetailColor = UITheme.Hex(0x15243B), PaneEdge = UITheme.Hex(0x4A6D99), BarColor = UITheme.Hex(0x2A4468);
+        const float CardCorner = 14, PaneCorner = 12, EdgeWidth = 2, CardEdgeWidth = 3, BarHeight = 52, BarLine = 2, FootHeight = 16;
         void BuildWindow()
         {
             var pane = list ? (RectTransform)list.transform : null;
             var detail = description ? description.rectTransform.parent as RectTransform : null;
-            if (pane && pane.parent && pane.parent.TryGetComponent<Image>(out var card)) Flat(card, CardColor, CardCorner, EdgeWidth, CardEdge);
+            if (pane && pane.parent && pane.parent.TryGetComponent<Image>(out var card)) Flat(card, CardColor, CardCorner, CardEdgeWidth, CardEdge);
             if (pane) Pane(pane, ListColor);
             if (detail) Pane(detail, DetailColor);
             BuildToggle();
