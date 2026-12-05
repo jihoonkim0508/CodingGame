@@ -357,12 +357,12 @@ namespace CodingGame.BlockCoding
         internal void FillNewLoop(CommandBlockView block)
         {
             if (block.Kind == BlockKind.Def) block.SetName(NextFunctionName());
-            // range(10), or a for-each's get_enemies(): the loop comes with the one value it is made for.
-            if (block.Kind != BlockKind.For && block.Kind != BlockKind.ForEach || block.Arguments[0].Blocks.Count != 0) return;
-            var fill = block.Kind == BlockKind.For ? BlockKind.Number : BlockKind.GetEnemies;
-            var value = palette.FirstOrDefault(item => item.view.BaseKind == fill).view;
-            if (value && (IsAvailable?.Invoke(fill) ?? true) && CanTake(value))
-                block.Arguments[0].Load(new[] { new CodeBlock(fill, fill == BlockKind.Number ? "10" : "0") });
+            // range(10): the loop comes with the one value it is made for. A for-each's list stays empty for the player to fill
+            // (2026-12-05, 'for e in list 했을때 getenemies() 들어있으면 안돼').
+            if (block.Kind != BlockKind.For || block.Arguments[0].Blocks.Count != 0) return;
+            var value = palette.FirstOrDefault(item => item.view.BaseKind == BlockKind.Number).view;
+            if (value && (IsAvailable?.Invoke(BlockKind.Number) ?? true) && CanTake(value))
+                block.Arguments[0].Load(new[] { new CodeBlock(BlockKind.Number, "10") });
         }
         internal PythonTreeCompiler.Sort SortOf(string name) => sorts.TryGetValue(name ?? "", out var sort) ? sort : PythonTreeCompiler.Sort.None;
         // A function's new name goes to its calls (def: the card renamed, null for the robot's own function). False when

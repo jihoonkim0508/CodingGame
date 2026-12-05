@@ -422,6 +422,9 @@ namespace CodingGame.Defense.Editor
             L("3-2.B02", EditSignal(TutorialSignals.CodeLinePlaced, "1:While", "Editor.Palette.While", "Editor.Palette.While", "Editor.Code.Start")),
             L("3-2.B03", With(EditSignal(TutorialSignals.CodeLinePlaced, "1/1:ForEach", "Editor.Palette.ForEach", "Editor.Palette.ForEach", "Editor.Code.Body.1"),
                 s => s.AutoSlot = "Editor.Code.Body.1")),
+            // The for comes with its list empty (2026-12-05, 'for e in list 했을때 getenemies() 들어있으면 안돼'): the player puts it in.
+            L("3-2.B03a", With(EditSignal(TutorialSignals.SlotFilled, "Editor.Code.Arg.1/1.0:GetEnemies", "Editor.Palette.GetEnemies", "Editor.Palette.GetEnemies", "Editor.Code.Arg.1/1.0"),
+                s => s.AutoSlot = "Editor.Code.Arg.1/1.0")),
             L("3-2.B04", With(Ed, Focus("Editor.Code.Arg.1/1.0"))), L("3-2.B05", With(Ed, Focus("Editor.Code.Line.1/1"))),
             L("3-2.B06", EditSignal(TutorialSignals.DraftValueMatches, "1/1|enemy", "Editor.Code.Name.1/1", "Editor.Code.Name.1/1")),
             L("3-2.C01", With(Ed, s => s.Example = "3-2b", Focus("Editor.Code.Body.1/1"))),
@@ -661,11 +664,11 @@ namespace CodingGame.Defense.Editor
             Topic(2, 3, "조건문: 벨 때 고르기(근접 로봇)", "적이 공격 범위에 들어왔을 때만 베는 조건문으로 막기");
             Topic(2, 4, "자유: 두 번째 근접 로봇", "새 근접 로봇을 배치하고 2-3에서 배운 조건문을 혼자 넣어 빠른 적까지 막기");
             Topic(2, 5, "is_dead(): 한 적을 끝까지", "while not enemy.is_dead():로 고른 적을 쓰러질 때까지 쏘기");
-            Topic(2, 6, "자유: 탱커 로봇 길막기", "탱커 로봇을 길 위에 세워 적을 몸으로 막고, 다른 로봇으로 처치하기");
+            Topic(2, 6, "자유: 탱커 로봇 길막기", "탱커 로봇을 길 위에 세우고 block()으로 적을 붙잡아, 다른 로봇으로 처치하기");
             Topic(2, 7, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
-            Topic(3, 1, "break: 사거리를 벗어나면 놓아주기", "빠른 적 등장 · 사거리 밖으로 나간 적은 break로 놓아주기 · 새 원거리 로봇엔 코드 복사");
-            Topic(3, 2, "continue와 enemy.type", "단단한 적 등장 · 원거리 로봇은 continue로 단단한 적만, 작은 적은 근접 로봇이 · 근접·탱커 로봇은 block()으로 기절시키기");
-            Topic(3, 3, "for: 여러 적 중에서 찾기", "반사병 등장 · for enemy in get_enemies():로 앞에서부터 찾기 · 반사 중(enemy.reflecting)이거나 사거리 밖이면 continue, 쏘면 break");
+            Topic(3, 1, "break: 사거리를 벗어나면 놓아주기", "단단한 적과 느린 적이 섞여 옴 · 원거리 로봇은 continue로 단단한 적만 쏘기 · 새 원거리 로봇엔 코드 복사");
+            Topic(3, 2, "continue와 enemy.type", "for enemy in get_enemies():로 앞에서부터 살피기 · 단단한 적이 아니면 continue, 사거리 안 단단한 적을 쏘면 break");
+            Topic(3, 3, "for: 여러 적 중에서 찾기", "반사병 등장 · 원거리 로봇은 반사 중인 반사병을 continue로 건너뛰기 · 근접 로봇은 safe(True/False)로 반사 중인 적이 없을 때만 베기");
             Topic(3, 4, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
             // Stage 4 (자료구조): queue, stack, the team board's shared queue, a tree.
             Topic(4, 1, "큐: front()로 맨 앞 마디", "큐 지네 등장 · 첫 원거리 로봇이 target = enemy.front()로 맨 앞 마디를 담아 검사하고 쏘기");

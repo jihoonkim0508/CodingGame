@@ -626,11 +626,13 @@ namespace CodingGame.Defense
         public void Pan(Vector3 worldShift) { panTarget = ClampPan(panTarget + new Vector3(worldShift.x, 0, worldShift.z), dollyTarget); }
         // The view's centre (where the home view's centre ray meets the ground, moved by the pan) stays over the map: at home it
         // moves a quarter of the map (2026-11-28: 4% read as no pan at all), and the closer the zoom, the further it may go, up to
-        // the map's edges. Out past home it keeps home's quarter.
-        public const float HomePan = .25f;
+        // the map's edges. Out past home it keeps home's quarter. Both limits are the map's box made Looser times as big round its
+        // centre (2026-12-05, '카메라 이동제한 조금 풀거야. 30%정도 더 풀어').
+        public const float HomePan = .25f, Looser = 1.3f;
         Vector3 ClampPan(Vector3 value, float dollyAt)
         {
             float closer = Mathf.InverseLerp(1f, MinDistance, (HomeDistance - dollyAt) / HomeDistance);
+            var area = new Bounds(this.area.center, this.area.size * Looser);
             var half = area.extents * Mathf.Lerp(HomePan, 1f, closer);
             var centre = homePosition + homeRotation * Vector3.forward * HomeDistance;
             float Axis(float c, float v, float h, float min, float max)

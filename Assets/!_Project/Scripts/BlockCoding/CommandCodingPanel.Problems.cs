@@ -146,7 +146,9 @@ namespace CodingGame.BlockCoding
             if (fresh.key == null || quietProblems || loading || restoringHistory) return;
             Canvas.ForceUpdateCanvases();
             BlinkMark(fresh.mark());
-            if (fresh.error) Feedback?.Invoke("code-error"); // a new 오류 (not a warning) is heard too
+            // A new 오류 (not a warning) is heard too, in blocks only: in the Python tab every keystroke and the switch to it made a
+            // new one (2026-12-05, '타이핑 소리랑, 파이썬 모드로 넘어갈때 띠링 소리 나는데 이거 삭제해').
+            if (fresh.error && !python) Feedback?.Invoke("code-error");
         }
         // ---- The robot's own function name (2026-12-05, '함수이름오류는 하단상태줄이 아니라 !가 떠야하는거야. def자체에 붙이면 돼'):
         // its 오류 has no line block, so the def card carries the ! at its header's left edge as a line block does. It blinks when

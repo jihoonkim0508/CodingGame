@@ -397,6 +397,62 @@ MonoBehaviour:
     dismissable: 0
     holdSeconds: 0
     triggerDelay: 0
+  - stepId: B03a
+    kind: 1
+    dialoguePosition: 0
+    texts:
+    - textId: t1
+      speaker: "\uB514\uBC84"
+      text: "`for`\uC758 \uBE48\uCE78\uC5D0 \uC0C8 \uBE14\uB85D <b>\u2018`get_enemies()`\u2019</b>\uB97C
+        \uB123\uC5B4 \uC918!"
+      focusKeys:
+      - Editor.Palette.GetEnemies
+      - Editor.Code.Arg.1/1.0
+      highlightKeys: []
+      hiddenFromLevel: 3
+    targetKeys:
+    - Editor.ProgramDropZone
+    - Editor.BlockPalette
+    dim: 0
+    undimmed: 0
+    blockInput: 1
+    outline: 1
+    roundFocus: 0
+    completionMode: 3
+    completionSignal: SlotFilled
+    requiredSlotBlock: 
+    sourceKey: 
+    destinationKey: 
+    pauseBattle: 1
+    slowBattle: 0
+    allowPreview: 0
+    rushTank: 0
+    highlightPadding: 10
+    trigger: 
+    skipIf: 
+    expectedCode: Editor.Code.Arg.1/1.0:GetEnemies
+    pointerKey: Editor.Palette.GetEnemies
+    autoSelectSlot: Editor.Code.Arg.1/1.0
+    hintCode: 
+    pointerDelay: 0
+    closeEditor: 0
+    clearProgram: 0
+    openEditor: 0
+    robotIndex: 101
+    prepareDistanceExample: 0
+    placeShooter: 0
+    placeWarrior: 0
+    placeTank: 0
+    prepareBaselineExample: 0
+    prepareExample: 
+    restartPreview: 0
+    introEntrance: 0
+    alertCards: 0
+    dragDemo: Editor.Palette.GetEnemies>Editor.Code.Arg.1/1.0
+    autoAdvance: 0
+    dismissable: 0
+    holdSeconds: 0
+    triggerDelay: 0
   - stepId: B04
     kind: 0
     dialoguePosition: 0

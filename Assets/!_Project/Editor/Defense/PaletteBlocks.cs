@@ -67,7 +67,7 @@ namespace CodingGame.Defense.Editor
                 view.transform.SetSiblingIndex(Find(BlockKind.NearestEnemy).transform.GetSiblingIndex() + 1);
             });
             // get_enemies() from get_nearest_enemy(), and `for [e] in [ ]:` from the for with the
-            // variable's name field of `name = ` (the list slot gets get_enemies() when the loop is placed: FillNewLoop).
+            // variable's name field of `name = ` (the list slot starts empty: the player puts get_enemies() in it).
             void Relabel(CommandBlockView view, string from, string to)
             {
                 foreach (var label in view.transform.Find("Header").GetComponentsInChildren<TMP_Text>(true))
