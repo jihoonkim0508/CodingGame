@@ -272,7 +272,7 @@ namespace CodingGame.Defense.Editor
             {
                 if (sim.Phase == BattlePhase.Victory)
                 {
-                    if (battle.Stage < DefenseBattle.PrototypeEndStage) Require(sim.CanAdvanceStage && !battle.PrototypeEnded, "Stage " + battle.Stage + " won but the next stage does not come");
+                    if (battle.Stage < DefenseBattle.PrototypeLastStage) Require(sim.CanAdvanceStage && !battle.PrototypeEnded, "Stage " + battle.Stage + " won but the next stage does not come");
                     End($"PASS {battle.Stage}-1 to {battle.Stage}-{sim.Setup.Waves.Length} completed: every lesson's steps, every free wave with the taught code, the boss; kills={sim.Kills} leaks={sim.Leaks} core={sim.BaseHealth}"); return;
                 }
                 if (sim.Phase == BattlePhase.Defeat) { End($"FAIL stage {battle.Stage} wave {sim.WaveIndex + 1} lost; kills={sim.Kills} leaks={sim.Leaks}"); return; }

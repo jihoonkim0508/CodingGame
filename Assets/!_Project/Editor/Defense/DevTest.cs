@@ -327,7 +327,7 @@ namespace CodingGame.Defense.Editor
                         break;
                     case BattlePhase.Reward: b.ContinueCampaign(); break;
                     case BattlePhase.Victory:
-                        if (sim.CanAdvanceStage && b.Stage < toStage && !b.PrototypeEnded) b.ContinueCampaign(); // the prototype's end goes to the map
+                        if (sim.CanAdvanceStage && b.Stage < toStage) b.ContinueCampaign();
                         else result = $"통과: 스테이지 {b.Stage}까지 진행 (자동 배치, UI 별도)";
                         break;
                     case BattlePhase.Defeat: result = $"실패: 기지 파괴 S{b.Stage} W{sim.WaveIndex + 1}"; break;

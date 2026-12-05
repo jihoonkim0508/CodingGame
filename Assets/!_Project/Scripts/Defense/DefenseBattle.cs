@@ -63,10 +63,9 @@ namespace CodingGame.Defense
         [SerializeField] DefenseAttackPreview attackPreview;
         [SerializeField, Min(1)] int stage = 1;
         public int Stage => stage;
-        // The prototype is built up to Stage 4 (4-5, 자료구조), but winning Stage 3 already ends the play-through with a notice
-        // whose 스테이지 4 플레이 plays Stage 4 without its lessons (2026-12-05, '3스테이지 끝나면 프로토타입 여기까지입니다 카드 넣어놔').
-        public const int PrototypeLastStage = 4, PrototypeEndStage = 3;
-        public bool PrototypeEnded => Simulation != null && Simulation.Phase == BattlePhase.Victory && stage >= PrototypeEndStage;
+        // The prototype is built up to Stage 4 (4-5, 자료구조): winning it ends the play-through with a notice.
+        public const int PrototypeLastStage = 4;
+        public bool PrototypeEnded => Simulation != null && Simulation.Phase == BattlePhase.Victory && stage >= PrototypeLastStage;
         public bool FromStageMap => StageMap.StageProgress.SelectedStage > 0;
         // Every stage has its island on the map, so a stage won from the map goes back there (the next island opens there).
         public bool ReturnsToMap => PrototypeEnded || FromStageMap;
@@ -224,7 +223,6 @@ namespace CodingGame.Defense
         public string StatusMessage { get; private set; }
         public TutorialDirector Tutorial => tutorial;
         public DefenseCodeEditor CodeEditor => codeEditor;
-        public DefensePlayerHUD HUD => playerHUD;
         public bool TutorialBlocksInput => tutorial && tutorial.BlocksGameplayInput;
         public bool TutorialBlocksPreview => tutorial && tutorial.BlocksPreview;
         public bool CanShowRobotActions => Simulation != null && Simulation.CanPrepare && !DeveloperMode && !HelpOpen && !codeEditor.IsOpen && !inventoryUI.IsOpen && moving == 0 &&

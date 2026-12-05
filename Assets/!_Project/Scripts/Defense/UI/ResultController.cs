@@ -73,7 +73,7 @@ namespace CodingGame.Defense
                 victory ? $"STAGE {battle.Stage} COMPLETE" : sim.ObjectiveFailed ? "MINIONS ESCAPED" : "CORE LOST";
             string title = reward ? $"웨이브 {sim.WaveIndex + 1} 방어 성공!" :
                 victory ? $"스테이지 {battle.Stage} 클리어!" : sim.ObjectiveFailed ? "보스 전에 작은 오류 코드를 놓쳤어요" : "코어가 무너졌어요";
-            if (battle.PrototypeEnded) { english = "PROTOTYPE END"; title = "프로토타입은 여기까지 개발되었어요!"; }
+            if (battle.PrototypeEnded) { english = "THE END"; title = "모든 스테이지를 클리어했어요!"; }
             if (shownPhase != sim.Phase) view.Begin($"<size=40%>{english}</size>\n{title}", sim.Phase == BattlePhase.Defeat);
             // The card holds the title, the rewards, one line of tip and the button (2026-12-03): what 디버 says beside it
             // (DefenseDebrief.GuideSays) is not said again in sentences here. Only a reward with no picture keeps a line.
