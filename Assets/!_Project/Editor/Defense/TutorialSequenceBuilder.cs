@@ -674,7 +674,7 @@ namespace CodingGame.Defense.Editor
             Topic(4, 1, "큐: front()로 맨 앞 마디", "큐열차 등장 · 첫 원거리 로봇이 target = enemy.front()로 맨 앞 마디를 담아 검사하고 쏘기");
             Topic(4, 2, "스택: top()으로 맨 위 마디", "스택책 등장 · target에 front()를 담고, 스택책이면 top()으로 바꿔 담아 쏘기");
             Topic(4, 3, "라이브러리: 함께 쓰는 함수", "큐열차·스택책 떼 등장 · 라이브러리의 shoot_target()을 원거리 로봇마다 한 줄로 부르기");
-            Topic(4, 4, "트리: 잎까지 내려가는 함수", "군단 트리 등장 · 잎까지 내려가 쏘는 코드를 라이브러리의 shoot_leaf()로 만들어 부르기");
+            Topic(4, 4, "트리: 잎까지 내려가는 함수", "이진트리 등장 · 잎까지 내려가 쏘는 코드를 라이브러리의 shoot_leaf()로 만들어 부르기");
             Topic(4, 5, "보스", "보스 등장 · 작은 적을 모두 막고 거대한 반사병 보스를 쓰러뜨리기");
             void Stock(SerializedProperty list, string field, IList<(int value, int count)> items)
             {

@@ -256,7 +256,7 @@ namespace CodingGame.Defense.Editor
                 "e.top()은 e가 속한 큐열차·스택책의 맨 위 마디를 돌려줍니다(둘 다 아니면 e 자신). 늦게 잡을수록 마디가 늘어납니다(최대 8). e.size로 마디 수를 읽을 수 있습니다.",
                 "for e in get_enemies():\n    target = e.front()\n    if e.type == Enemy.Stack:\n        target = e.top()\n    shoot(target)");
             Help(BlockKind.Left, BlockKind.Top, "enemy.left · 왼쪽 자식",
-                "군단 트리는 대장(뿌리) 아래로 가지가 갈라지는 이진 트리입니다. 어느 마디나 피해를 받지만, 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 됩니다(하나면 1/2, 둘이면 1/4). 잎(자식이 없는 마디)은 그대로 받고, 쓰러진 마디는 아래 가지도 함께 쓰러집니다. 근접 로봇의 slash()는 잎만 벱니다.\n" +
+                "이진트리는 대장(뿌리) 아래로 가지가 둘씩 갈라지는 트리입니다. 어느 마디나 피해를 받지만, 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 됩니다(하나면 1/2, 둘이면 1/4). 잎(자식이 없는 마디)은 그대로 받고, 쓰러진 마디는 아래 가지도 함께 쓰러집니다. 근접 로봇의 slash()는 잎만 벱니다.\n" +
                 "e.left는 e의 왼쪽 자식 마디입니다. 없거나 쓰러졌으면 None이라 조건에서 거짓이 됩니다. get_enemies()에는 대장만 나오니 left·right로 내려가세요.",
                 "node = get_nearest_enemy()\nwhile node.left or node.right:\n    if node.left:\n        node = node.left\n    else:\n        node = node.right\nshoot(node)");
             Help(BlockKind.Right, BlockKind.Left, "enemy.right · 오른쪽 자식",
@@ -267,7 +267,7 @@ namespace CodingGame.Defense.Editor
                 "enemy = get_nearest_enemy()\nif enemy.type == Enemy.Fast or enemy.type == Enemy.Tank:\n    block()");
             Help(BlockKind.WhileCondition, BlockKind.While, "while 조건: · 조건 반복",
                 "조건이 참인 동안 안쪽 명령을 반복합니다. 매번 반복하기 전에 조건을 다시 확인하고, 거짓이 되면 반복을 끝내고 아래로 넘어갑니다.\n" +
-                "while True:와 달리 스스로 멈춰요. 군단 트리의 잎까지 내려갈 때도 씁니다.",
+                "while True:와 달리 스스로 멈춰요. 이진트리의 잎까지 내려갈 때도 씁니다.",
                 "target = get_nearest_enemy()\nwhile not target.is_dead():\n    shoot(target)");
             Help(BlockKind.Reflecting, BlockKind.Top, "enemy.reflecting · 반사 중",
                 "반사병이 반사 중이면 참입니다. 반사병은 몇 초마다(보통 3초 → 반사 2초) 거울처럼 빛나며, 그동안 맞은 공격을 쏜 로봇에게 그대로 돌려보냅니다(반사병은 피해 없음).\n" +

@@ -9,7 +9,7 @@ namespace CodingGame.Defense
         [TextArea] public string description;
         public EnemySpec stats = new EnemySpec();
         public DefenseActorView prefab;
-        [Tooltip("군단 트리: 대장 아래 마디의 모델(비우면 prefab)")] public DefenseActorView nodePrefab;
+        [Tooltip("이진트리: 대장 아래 마디의 모델(비우면 prefab)")] public DefenseActorView nodePrefab;
         public Texture icon;
         // The look this enemy has as a wave's boss (2026-12-03: the teammate's HeavyArmorBoss, Boss.prefab); empty: its own prefab
         // and icon. Gameplay (stats, aura, entrance, boss bar) does not change with it.

@@ -30,7 +30,7 @@ namespace CodingGame.Defense.Editor
         static readonly Dictionary<string, RobotRole> RoleNames = new() {
             ["근접 로봇"] = RobotRole.Melee, ["원거리 로봇"] = RobotRole.Ranged, ["탱커 로봇"] = RobotRole.Tank };
         static readonly Dictionary<string, string> EnemyNames = new() { ["일반"] = "Enemy", ["빠른 적"] = "Runner", ["탱커병"] = "Heavy", ["힐러"] = "Healer",
-            ["큐열차"] = "QueueCentipede", ["스택책"] = "StackCentipede", ["반사병"] = "Reflector", ["군단 트리"] = "TreeLegion" };
+            ["큐열차"] = "QueueCentipede", ["스택책"] = "StackCentipede", ["반사병"] = "Reflector", ["이진트리"] = "TreeLegion" };
         // The names the tables use; besides them a block's enum name (Slash) or its inventory label (shoot(Enemy)) also works.
         static readonly Dictionary<string, BlockKind> BlockNames = new(StringComparer.OrdinalIgnoreCase) {
             ["slash()"] = BlockKind.Slash, ["while"] = BlockKind.While, ["while True"] = BlockKind.While, ["shoot()"] = BlockKind.Shot,
@@ -210,7 +210,7 @@ namespace CodingGame.Defense.Editor
                 if (!StageWave(Cell(cells, sw), line, out int stage, out int wave)) continue;
                 string name = Cell(cells, kind); bool boss = name.EndsWith("(보스)");
                 if (boss) name = name.Substring(0, name.Length - "(보스)".Length).Trim();
-                if (!EnemyNames.TryGetValue(name, out var enemy)) { Errors.Add($"{line}줄: 모르는 적 '{name}' (일반·빠른 적·탱커병·힐러·큐열차·스택책·반사병·군단 트리)"); continue; }
+                if (!EnemyNames.TryGetValue(name, out var enemy)) { Errors.Add($"{line}줄: 모르는 적 '{name}' (일반·빠른 적·탱커병·힐러·큐열차·스택책·반사병·이진트리)"); continue; }
                 var g = new Group { Stage = stage, Wave = wave, Line = line, Enemy = enemy, Boss = boss, Interval = 1 };
                 string delay = Cell(cells, Column(t, "출현(초)")), interval = Cell(cells, Column(t, "스폰 간격(초)")), last = Cell(cells, Column(t, "마지막 출현(초)"));
                 bool ok = Number(Cell(cells, Column(t, "총 출현 수")), line, "총 출현 수", out float count) &

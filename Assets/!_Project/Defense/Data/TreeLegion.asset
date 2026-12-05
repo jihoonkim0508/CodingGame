@@ -12,8 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54b331f6175a49043999eb0bbda985bf, type: 3}
   m_Name: TreeLegion
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.EnemyDefinition
-  displayName: "\uAD70\uB2E8 \uD2B8\uB9AC"
-  description: "\uB300\uC7A5(\uBFCC\uB9AC) \uC544\uB798\uB85C \uAC00\uC9C0\uAC00 \uAC08\uB77C\uC9C4 \uC774\uC9C4 \uD2B8\uB9AC. \uC544\uB798\uC5D0 \uC0B4\uC544 \uC788\uB294 \uB9C8\uB514 \uD558\uB098\uB9C8\uB2E4 \uBC1B\uB294 \uD53C\uD574\uAC00 \uC808\uBC18\uC774 \uB418\uB2C8 \uC78E\uBD80\uD130 \uC4F0\uB7EC\uB728\uB9AC\uC138\uC694. \uC4F0\uB7EC\uC9C4 \uB9C8\uB514\uB294 \uC544\uB798 \uAC00\uC9C0\uB3C4 \uD568\uAED8 \uC4F0\uB7EC\uC9D1\uB2C8\uB2E4. \uADFC\uC811 \uB85C\uBD07\uC758 slash()\uB294 \uC78E\uB9CC \uBCB1\uB2C8\uB2E4. get_enemies()\uC5D0\uB294 \uB300\uC7A5\uB9CC \uB098\uC635\uB2C8\uB2E4. e.left\xB7e.right\uB85C \uB0B4\uB824\uAC00\uC138\uC694."
+  displayName: "\uC774\uC9C4\uD2B8\uB9AC"
+  description: "\uB300\uC7A5(\uBFCC\uB9AC) \uC544\uB798\uB85C \uAC00\uC9C0\uAC00 \uB458\uC529 \uAC08\uB77C\uC9C4 \uD2B8\uB9AC. \uC544\uB798\uC5D0 \uC0B4\uC544
+    \uC788\uB294 \uB9C8\uB514 \uD558\uB098\uB9C8\uB2E4 \uBC1B\uB294 \uD53C\uD574\uAC00
+    \uC808\uBC18\uC774 \uB418\uB2C8 \uC78E\uBD80\uD130 \uC4F0\uB7EC\uB728\uB9AC\uC138\uC694.
+    \uC4F0\uB7EC\uC9C4 \uB9C8\uB514\uB294 \uC544\uB798 \uAC00\uC9C0\uB3C4 \uD568\uAED8
+    \uC4F0\uB7EC\uC9D1\uB2C8\uB2E4. \uADFC\uC811 \uB85C\uBD07\uC758 slash()\uB294
+    \uC78E\uB9CC \uBCB1\uB2C8\uB2E4. get_enemies()\uC5D0\uB294 \uB300\uC7A5\uB9CC
+    \uB098\uC635\uB2C8\uB2E4. e.left\xB7e.right\uB85C \uB0B4\uB824\uAC00\uC138\uC694."
   stats:
     type: 8
     health: 14
@@ -26,6 +32,10 @@ MonoBehaviour:
     abilityRadius: 3
     abilityAmount: 10
     segmentCap: 8
+    reflectOn: 2
+    reflectOff: 3
   prefab: {fileID: 6560501988297179601, guid: 9cf6ffece973edc4ca6007cf1718e09a, type: 3}
   nodePrefab: {fileID: 5802167679295640133, guid: ca2de592cf513b148994963d4543205a, type: 3}
-  icon: {fileID: 2800000, guid: a7771ef093897544d826bb4841c2ffdc, type: 3}
+  icon: {fileID: 2800000, guid: 7d87831c197801d47a90f00f0955691c, type: 3}
+  bossPrefab: {fileID: 0}
+  bossIcon: {fileID: 0}

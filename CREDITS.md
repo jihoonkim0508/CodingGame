@@ -6,7 +6,7 @@ Third-party assets picked on patch.gg (https://patch.gg) or Poly Pizza (https://
 | Graphite Pencil | Polyfork | CC BY 4.0 | pencil on the workshop memo | `Assets/!_Project/Resources/Models/Stage01_Prop/Polyfork/PG_GraphitePencil.fbx` |
 | Basic Hologram (`cc0shaders:basic-hologram-001`) | Daniel Ilett (CC0 Shaders) | CC0 1.0 | robot placement preview | `Assets/!_Project/Defense/Effects/Robots/BasicHologram.shader` |
 | Energy Shield (`cc0shaders:energy-shield-001`) | Daniel Ilett (CC0 Shaders) | CC0 1.0 | tank guard shield | `Assets/!_Project/Defense/Effects/Robots/EnergyShield.shader` |
-| Squash seed | apelab | CC BY 3.0 | the tree legion's (군단 트리) eyes | `Art~/TreeLegion/assets/squash_seed_apelab/squash_seed_apelab.glb` (in `Assets/!_Project/Defense/Models/TreeLegion/TreeLegion.fbx`) |
+| Squash seed | apelab | CC BY 3.0 | the tree legion's (이진트리) eyes | `Art~/TreeLegion/assets/squash_seed_apelab/squash_seed_apelab.glb` (in `Assets/!_Project/Defense/Models/TreeLegion/TreeLegion.fbx`) |
 
 Credit lines as patch.gg and Poly Pizza give them:
 

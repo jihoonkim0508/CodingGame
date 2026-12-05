@@ -26,7 +26,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC0C8 \uC801 <b>\uAD70\uB2E8 \uD2B8\uB9AC</b>\uC57C! \uB300\uC7A5 \uC544\uB798\uB85C
+      text: "\uC0C8 \uC801 <b>\uC774\uC9C4\uD2B8\uB9AC</b>\uC57C! \uB300\uC7A5 \uC544\uB798\uB85C
         \uAC00\uC9C0\uAC00 <b>\uB458\uC529</b> \uAC08\uB77C\uC838.\n\uC544\uB798\uC5D0
         \uB9C8\uB514\uAC00 \uB9CE\uC774 \uB2EC\uB9B4\uC218\uB85D \uB300\uC7A5\uC740
         <b>\uAC70\uC758 \uC548 \uC544\uD30C.</b>"
@@ -1538,8 +1538,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uD574\uB0C8\uB2E4! \uC78E\uBD80\uD130 \uB5A8\uC5B4\uB728\uB824 <b>\uAD70\uB2E8
-        \uD2B8\uB9AC</b>\uB97C \uBB34\uB108\uB728\uB838\uC5B4!"
+      text: "\uD574\uB0C8\uB2E4! \uC78E\uBD80\uD130 \uB5A8\uC5B4\uB728\uB824 <b>\uC774\uC9C4\uD2B8\uB9AC</b>\uB97C \uBB34\uB108\uB728\uB838\uC5B4!"
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
