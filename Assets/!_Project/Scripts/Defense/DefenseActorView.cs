@@ -191,6 +191,10 @@ namespace CodingGame.Defense
         // the guard is full again; greyed, the guard bar red as it fills, a countdown over it.
         [SerializeField, Tooltip("탱커의 앞 보호막(렌즈, TankShieldA의 FX_Glass). 막는 동안만 보임")] Renderer lens;
         TMPro.TextMeshPro knockLabel; bool knocked; int tankState, knockTenth = -1;
+        // The lens drawn as 시안 2's hex honeycomb, at the model lens's size, smaller than the draft's 1.15 (2026-12-05, '탱커 보호막
+        // 시안 2 육각 벌집이거로 적용해. 크기 좀더 줄여서 적용해'). TankLensFX draws it while the lens is on.
+        static readonly TankLensFX.Shape HexLens = new TankLensFX.Shape { width = 1f, capAngle = 45, lift = .2f, popFrom = .85f, popTime = .2f, knockEvery = .6f };
+        TankLensFX lensFx; int lensHeld; Vector3 lensAt;
         static readonly int IdleState = Animator.StringToHash("Idle"), BlockState = Animator.StringToHash("Block"),
             FallState = Animator.StringToHash("Fall"), RiseState = Animator.StringToHash("Rise");
         const float GaugeLength = 1.6f, GaugeSide = 1.3f, GaugeHeight = 1.1f, TurnSpeed = 540;
@@ -209,6 +213,12 @@ namespace CodingGame.Defense
                 var toward = aim / held - head.position; toward.y = 0;
                 if (toward.sqrMagnitude > .001f) head.rotation = Quaternion.RotateTowards(head.rotation, Quaternion.LookRotation(toward), TurnSpeed * Time.deltaTime);
             }
+            if (lens && !lensFx)
+            {
+                lensFx = TankLensFX.Attach(lens, Resources.Load<Material>("Effects/Robots/TankLens2"), HexLens);
+                lensFx.Feed = () => (lensHeld, lensAt);
+            }
+            lensHeld = knocked ? 0 : held; lensAt = held > 0 ? aim / held : default;
             if (lens) lens.enabled = held > 0 && !knocked;
             int want = knocked ? FallState : was ? RiseState : held > 0 ? BlockState : IdleState;
             bool rising = tankState == RiseState && animator && animator.GetCurrentAnimatorStateInfo(0).shortNameHash == RiseState;
