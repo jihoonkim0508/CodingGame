@@ -26,7 +26,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uB9C8\uC9C0\uB9C9 \uAD6C\uC5ED\uC758 <b>\uBCF4\uC2A4</b>\uC57C! \uC9C0\uB124\uC640
+      text: "\uB9C8\uC9C0\uB9C9 \uAD6C\uC5ED\uC758 <b>\uBCF4\uC2A4</b>\uC57C! \uD050\uC5F4\uCC28\uC640
         \uD2B8\uB9AC\uAC00\n\uC55E\uC7A5\uC11C\uC11C \uC640. \uC9C0\uAE08\uAE4C\uC9C0
         \uBC30\uC6B4 \uAC78 <b>\uBAA8\uB450</b> \uC4F8 \uCC28\uB840\uC57C!"
       focusKeys: []

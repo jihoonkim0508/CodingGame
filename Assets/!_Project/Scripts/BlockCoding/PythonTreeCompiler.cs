@@ -779,7 +779,7 @@ namespace CodingGame.BlockCoding
         public static string NaturalText(BlockKind kind) => Natural(kind) is string text ? Regex.Replace(text, @"\{([^}]*)\}", "〔$1〕") : null;
         public static readonly string[] NaturalComparisons = { "=", "≠", "<", ">", "≤", "≥" };
         // EnemyTypes in words, one for one (the 자연어 picker and the completion list index both arrays alike).
-        public static readonly string[] NaturalEnemyTypes = { "일반 적", "빠른 적", "탱커", "큐 지네", "스택 지네", "반사병", "군단 트리" };
+        public static readonly string[] NaturalEnemyTypes = { "일반 적", "빠른 적", "탱커", "큐열차", "스택책", "반사병", "군단 트리" };
 
         public static readonly string[] Comparisons = { "==", "!=", "<", ">", "<=", ">=" };
         public static readonly string[] Operators = { "+", "-", "*", "/" };

@@ -248,12 +248,12 @@ namespace CodingGame.Defense.Editor
             Help(BlockKind.GetEnemies, BlockKind.NearestEnemy, "get_enemies() · 적 목록",
                 "길 위의 모든 적 목록입니다. 코어에 가까운 적이 앞에 옵니다. for e in 블록의 빈칸에 넣어 씁니다.", "for e in get_enemies():\n    shoot(e)");
             Help(BlockKind.Front, BlockKind.IsDead, "enemy.front() · 큐의 맨 앞",
-                "큐(Queue)는 먼저 들어온 것이 먼저 나갑니다(FIFO). 큐 지네는 맨 앞 마디만 피해를 받고, 그 마디가 쓰러지면 다음 마디가 맨 앞이 됩니다.\n" +
-                "e.front()는 e가 속한 지네의 맨 앞 마디를 돌려줍니다(지네가 아니면 e 자신). 변수 뒤에 점을 찍고 front()를 고르세요.",
+                "큐(Queue)는 먼저 들어온 것이 먼저 나갑니다(FIFO). 큐열차는 맨 앞 마디만 피해를 받고, 그 마디가 쓰러지면 다음 마디가 맨 앞이 됩니다.\n" +
+                "e.front()는 e가 속한 큐열차·스택책의 맨 앞 마디를 돌려줍니다(둘 다 아니면 e 자신). 변수 뒤에 점을 찍고 front()를 고르세요.",
                 "for e in get_enemies():\n    shoot(e.front())");
             Help(BlockKind.Top, BlockKind.Front, "enemy.top() · 스택의 맨 위",
-                "스택(Stack)은 나중에 들어온 것이 먼저 나갑니다(LIFO). 스택 지네는 몇 초마다 꼬리에 마디를 쌓고, 맨 위(가장 나중에 쌓인 꼬리) 마디만 피해를 받습니다.\n" +
-                "e.top()은 e가 속한 지네의 맨 위 마디를 돌려줍니다(지네가 아니면 e 자신). 늦게 잡을수록 마디가 늘어납니다(최대 8). e.size로 마디 수를 읽을 수 있습니다.",
+                "스택(Stack)은 나중에 들어온 것이 먼저 나갑니다(LIFO). 스택책은 몇 초마다 꼬리에 마디를 쌓고, 맨 위(가장 나중에 쌓인 꼬리) 마디만 피해를 받습니다.\n" +
+                "e.top()은 e가 속한 큐열차·스택책의 맨 위 마디를 돌려줍니다(둘 다 아니면 e 자신). 늦게 잡을수록 마디가 늘어납니다(최대 8). e.size로 마디 수를 읽을 수 있습니다.",
                 "for e in get_enemies():\n    target = e.front()\n    if e.type == Enemy.Stack:\n        target = e.top()\n    shoot(target)");
             Help(BlockKind.Left, BlockKind.Top, "enemy.left · 왼쪽 자식",
                 "군단 트리는 대장(뿌리) 아래로 가지가 갈라지는 이진 트리입니다. 어느 마디나 피해를 받지만, 아래에 살아 있는 마디 하나마다 받는 피해가 절반이 됩니다(하나면 1/2, 둘이면 1/4). 잎(자식이 없는 마디)은 그대로 받고, 쓰러진 마디는 아래 가지도 함께 쓰러집니다. 근접 로봇의 slash()는 잎만 벱니다.\n" +

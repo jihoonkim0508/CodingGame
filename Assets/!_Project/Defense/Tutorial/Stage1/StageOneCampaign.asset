@@ -437,7 +437,7 @@ MonoBehaviour:
     - stage: 4
       wave: 1
       topic: "\uD050: front()\uB85C \uB9E8 \uC55E \uB9C8\uB514"
-      goal: "\uD050 \uC9C0\uB124 \uB4F1\uC7A5 \xB7 \uCCAB \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774
+      goal: "\uD050\uC5F4\uCC28 \uB4F1\uC7A5 \xB7 \uCCAB \uC6D0\uAC70\uB9AC \uB85C\uBD07\uC774
         target = enemy.front()\uB85C \uB9E8 \uC55E \uB9C8\uB514\uB97C \uB2F4\uC544
         \uAC80\uC0AC\uD558\uACE0 \uC3D8\uAE30"
       robots: []
@@ -474,9 +474,9 @@ MonoBehaviour:
     - stage: 4
       wave: 2
       topic: "\uC2A4\uD0DD: top()\uC73C\uB85C \uB9E8 \uC704 \uB9C8\uB514"
-      goal: "\uC2A4\uD0DD \uC9C0\uB124 \uB4F1\uC7A5 \xB7 target\uC5D0 front()\uB97C
-        \uB2F4\uACE0, \uC2A4\uD0DD \uC9C0\uB124\uBA74 top()\uC73C\uB85C \uBC14\uAFD4
-        \uB2F4\uC544 \uC3D8\uAE30"
+      goal: "\uC2A4\uD0DD\uCC45 \uB4F1\uC7A5 \xB7 target\uC5D0 front()\uB97C \uB2F4\uACE0,
+        \uC2A4\uD0DD\uCC45\uC774\uBA74 top()\uC73C\uB85C \uBC14\uAFD4 \uB2F4\uC544
+        \uC3D8\uAE30"
       robots: []
       blocks: []
       rewards: []
@@ -512,7 +512,7 @@ MonoBehaviour:
     - stage: 4
       wave: 3
       topic: "\uB77C\uC774\uBE0C\uB7EC\uB9AC: \uD568\uAED8 \uC4F0\uB294 \uD568\uC218"
-      goal: "\uC9C0\uB124 \uB5BC \uB4F1\uC7A5 \xB7 \uB77C\uC774\uBE0C\uB7EC\uB9AC\uC758
+      goal: "\uD050\uC5F4\uCC28\xB7\uC2A4\uD0DD\uCC45 \uB5BC \uB4F1\uC7A5 \xB7 \uB77C\uC774\uBE0C\uB7EC\uB9AC\uC758
         shoot_centipede()\uB97C \uC6D0\uAC70\uB9AC \uB85C\uBD07\uB9C8\uB2E4 \uD55C
         \uC904\uB85C \uBD80\uB974\uAE30"
       robots: []

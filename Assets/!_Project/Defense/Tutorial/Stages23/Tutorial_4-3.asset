@@ -26,8 +26,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC9C0\uB124\uAC00 <b>\uB5BC\uB85C</b> \uBAB0\uB824\uC640!\n\uC6D0\uAC70\uB9AC
-        \uB85C\uBD07 <b>\uBAA8\uB450</b> \uC9C0\uB124 \uCF54\uB4DC\uAC00 \uD544\uC694\uD574."
+      text: "\uD050\uC5F4\uCC28\uC640 \uC2A4\uD0DD\uCC45\uC774 <b>\uB5BC\uB85C</b>
+        \uBAB0\uB824\uC640!\n\uC6D0\uAC70\uB9AC \uB85C\uBD07 <b>\uBAA8\uB450</b>
+        4-2 \uCF54\uB4DC\uAC00 \uD544\uC694\uD574."
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 4
@@ -186,9 +187,9 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "4-2\uC758 \uC9C0\uB124 \uCF54\uB4DC\uB97C <b>`shoot_centipede()`</b>
-        \uD568\uC218\uB85C \uC62E\uACA8 \uB1A8\uC5B4.\n<b>`def`</b>\uB294 \uD568\uC218\uB97C
-        \uB9CC\uB4DC\uB294 \uB9D0\uC774\uC57C."
+      text: "4-2 \uCF54\uB4DC\uB97C <b>`shoot_centipede()`</b> \uD568\uC218\uB85C
+        \uC62E\uACA8 \uB1A8\uC5B4.\n<b>`def`</b>\uB294 \uD568\uC218\uB97C \uB9CC\uB4DC\uB294
+        \uB9D0\uC774\uC57C."
       focusKeys:
       - Editor.ProgramDropZone
       highlightKeys: []
@@ -670,7 +671,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC644\uC131! \uC5F4\uD55C \uC904\uC774 <b>\uD55C \uC904</b>\uC774 \uB410\uC5B4.\n\uC9C0\uB124
+      text: "\uC644\uC131! \uC5F4\uD55C \uC904\uC774 <b>\uD55C \uC904</b>\uC774 \uB410\uC5B4.\n\uADF8
         \uCF54\uB4DC\uB294 \uB77C\uC774\uBE0C\uB7EC\uB9AC\uC5D0 <b>\uD558\uB098</b>\uB9CC
         \uC788\uC73C\uBA74 \uB3FC."
       focusKeys:
@@ -882,7 +883,7 @@ MonoBehaviour:
     - textId: t1
       speaker: "\uB514\uBC84"
       text: "\uD574\uB0C8\uB2E4! \uD568\uC218 <b>\uD558\uB098</b>\uB85C \uB85C\uBD07
-        \uBAA8\uB450\uAC00 \uC9C0\uB124\uB97C \uB9C9\uC558\uC5B4!"
+        \uBAA8\uB450\uAC00 \uD050\uC5F4\uCC28\uC640 \uC2A4\uD0DD\uCC45\uC744 \uB9C9\uC558\uC5B4!"
       focusKeys: []
       highlightKeys: []
       hiddenFromLevel: 3
