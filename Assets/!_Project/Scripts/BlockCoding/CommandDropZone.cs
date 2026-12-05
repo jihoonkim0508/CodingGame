@@ -91,8 +91,9 @@ namespace CodingGame.BlockCoding
                 if (box.anchorMin.x == 0 && box.anchorMax.x == 1) { box.offsetMin = new Vector2(10, box.offsetMin.y); box.offsetMax = new Vector2(-10, box.offsetMax.y); }
             }
             // A palette if's body takes clicks: OnPointerClick hands them to the block. A placed one's does not: its empty space is
-            // not the block's (CommandBlockView.IsRaycastLocationValid, 2026-12-05).
-            if (parent && parent.Body == this && parent.IsPalette) background.raycastTarget = true;
+            // not the block's (CommandBlockView.IsRaycastLocationValid, 2026-12-05). Set both ways: a placed block is a copy of the
+            // palette's, and its body kept taking the pointer inside an inner C's hollow (2026-12-05, 'collider를 블록 ㄷ자기준으로 따').
+            if (parent && parent.Body == this) background.raycastTarget = parent.IsPalette;
             // A placed block's empty value slot shows its hint as a warning, so "slash(enemy)" is not read as already connected.
             if (parent && !parent.IsPalette && slot != BlockSlotKind.Statement) { hint.fontStyle = FontStyles.Italic; hint.color = EmptyHint; if (!hint.text.StartsWith("+ ")) hint.text = "+ " + hint.text; }
             foreach (var block in blocks) block.Bind(panel, this);
@@ -137,9 +138,10 @@ namespace CodingGame.BlockCoding
             }
             Refresh(); SetLayoutHorizontal();
         }
-        // Under the lowest block, in line with the robot's own card.
+        // Under the lowest block, in line with the robot's own card; the library's first where that card is (it has none).
         Vector2 FreeCardPosition()
         {
+            if (Panel.BoardMode && blocks.Count == 0) return CommandCodingPanel.DefOrigin;
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect); SetLayoutHorizontal(); // the lines' places (also while the code area is hidden)
             float bottom = blocks.Count == 0 ? FirstPosition.y - CommandCodingPanel.DefEmptyMouth : blocks.Min(b => b.Rect.anchoredPosition.y - b.preferredHeight);
             return new Vector2(CommandCodingPanel.DefOrigin.x, Mathf.Round(bottom - CommandBlockShape.ControlFooterHeight - 40));
@@ -271,7 +273,8 @@ namespace CodingGame.BlockCoding
                 // A clicked block goes to the end of the program, or starts it: the list's last block is the one placed last,
                 // which may sit mid-chain or lie loose elsewhere.
                 var last = StartChain().LastOrDefault();
-                if (source.Kind == BlockKind.Def) return PlaceFree(source, FreeCardPosition()); // a clicked def is a new card
+                // A clicked def is a new card; in the library (no start to run) a clicked line lies under its cards too.
+                if (source.Kind == BlockKind.Def || Panel.BoardMode) return PlaceFree(source, FreeCardPosition());
                 return PlaceFree(source, last ? last.Rect.anchoredPosition + new Vector2(0, -last.preferredHeight) : FirstPosition);
             }
             if (ParentBlock && ParentBlock.IsPalette) return false;
@@ -400,7 +403,8 @@ namespace CodingGame.BlockCoding
         }
         // The start anchor takes a first line while no other chain sits on it. Loose blocks elsewhere do not count: any of
         // them used to switch the snap off, and a line could then not be put on the start at all (AtStart is exact).
-        bool SnapsToFirstPosition(List<CommandBlockView> moved, Vector2 position) =>
+        // The library has no start: its code is its def cards.
+        bool SnapsToFirstPosition(List<CommandBlockView> moved, Vector2 position) => !Panel.BoardMode &&
             moved.All(block => PythonTreeCompiler.OutputSlot(block.Kind) == BlockSlotKind.Statement && block.Kind != BlockKind.Def) &&
             !Roots().Any(root => AtStart(root) && !moved.Contains(root)) && (Gap(position, FirstPosition, moved[0].preferredWidth) < SnapDistance || OnDefHead(position));
         // Over the def block's header (drawn 52 high above the start anchor by CommandCodingPanel) or just under it: a first line

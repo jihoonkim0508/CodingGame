@@ -74,7 +74,7 @@ internal class CommandScript : IRunCommand
             var hole = Screen(conditional.Rect, new Vector2(40, -shape.HeaderHeight - 8));
             Check(!shape.Raycast(hole, camera), "condition hole is not clickable");
             var bodyGraphic = (Graphic)new SerializedObject(conditional.Body).FindProperty("background").objectReferenceValue;
-            Check(bodyGraphic.raycastTarget, "a placed body takes clicks, to be selected (1-3 D01)");
+            Check(!bodyGraphic.raycastTarget, "a placed body's empty space is the code area's (2026-12-05, ㄷ자 판정)");
             var hits = new System.Collections.Generic.List<RaycastResult>();
             canvas.GetComponent<GraphicRaycaster>().Raycast(new PointerEventData(EventSystem.current) { position = hole }, hits);
             Check(!hits.Any(hit => hit.gameObject.transform.IsChildOf(conditional.transform)), "empty hole falls through in real UI raycast");
