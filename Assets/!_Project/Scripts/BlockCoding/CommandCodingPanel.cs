@@ -348,6 +348,17 @@ namespace CodingGame.BlockCoding
         // Pans the code so the def block sits at the code area's top-left; zoom and blocks stay as they are. Done when the editor
         // shows another robot's code (the editor has no block/text modes: its Python view and preview toggles are switched off).
         public void ShowDefAtTopLeft() { if (Workspace) Workspace.ShowAtTopLeft(DefOrigin); }
+        // The def card dragged (CommandWorkspace): everything else moves back by as much, so it stays put on screen.
+        internal void ShiftAllButDef(Vector2 by)
+        {
+            foreach (var chain in Chains())
+                if (chain[0] != DefBlock) foreach (var block in chain) block.anchoredPosition += by;
+        }
+        // The function card on top under a screen point (CommandWorkspace: a press inside one drags it).
+        internal CommandBlockView CardAt(Vector2 screen, Camera camera) => program.Functions()
+            .Where(card => RectTransformUtility.RectangleContainsScreenPoint(card.Rect, screen, camera)).OrderByDescending(card => card.Rect.GetSiblingIndex()).FirstOrDefault();
+        // The function cards keep their places in the code (Read): committed once the drag ends.
+        internal void CommitCardPlaces() { if (program.Functions().Any()) Changed(); }
         // What the off-screen note looks for: the def block (with the program in it), each function card and each loose chain.
         // Read every frame, so made again only when the program's lines or links changed.
         readonly List<IReadOnlyList<RectTransform>> chains = new List<IReadOnlyList<RectTransform>>();

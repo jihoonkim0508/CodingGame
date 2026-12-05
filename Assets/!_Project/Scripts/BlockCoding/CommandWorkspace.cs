@@ -11,7 +11,7 @@ namespace CodingGame.BlockCoding
     // zooms it round the pointer (no +/− buttons since 2026-12-02: the wheel does the same), and a note at the edge points to
     // blocks lying out of view. On the Viewport, so the wheel over the code reaches it before the ScrollRect; added by
     // CommandCodingPanel.
-    public sealed class CommandWorkspace : MonoBehaviour, IScrollHandler, IPointerClickHandler
+    public sealed class CommandWorkspace : MonoBehaviour, IScrollHandler, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         public const float MinZoom = .5f, MaxZoom = 1.5f;
         const float Margin = 16;
@@ -40,6 +40,40 @@ namespace CodingGame.BlockCoding
         {
             if (Mathf.Abs(e.scrollDelta.y) < .01f) return;
             ZoomAt(e.position, e.pressEventCamera ?? e.enterEventCamera, Zoom * Mathf.Pow(1.1f, Mathf.Sign(e.scrollDelta.y)));
+        }
+        // A drag on the robot's def card moves the card as a block (2026-12-05, 'main def를움직일때 그냥 화면자체이동기능으로
+        // 작동하는데 블록자체로서 움직여야해'): on its header, and in its body where no line is, a C block's hollow included (a
+        // block's shape takes only what it draws, so its empty inside reaches the code itself here: the background of what holds
+        // it). The code pans under the pointer and every other card and chain is moved back as far, so only the def and the
+        // chain in it move on screen; the def keeps its code-local place, which the start anchor's rules read. Inside a function
+        // card the same press drags that card; anywhere else a drag pans, as before.
+        bool movingDef; Vector2 lastPointer; CommandBlockView card;
+        public void OnBeginDrag(PointerEventData e)
+        {
+            var pressed = e.pointerPressRaycast.gameObject; var def = panel.DefBlock;
+            bool left = e.button == PointerEventData.InputButton.Left, inside = left && pressed && pressed.transform == content;
+            card = inside ? panel.CardAt(e.pressPosition, e.pressEventCamera) : null;
+            if (card) { card.OnBeginDrag(e); return; }
+            movingDef = left && pressed && def && def.gameObject.activeInHierarchy && !pressed.GetComponentInParent<TMP_InputField>() &&
+                (pressed.transform.IsChildOf(def) || inside && RectTransformUtility.RectangleContainsScreenPoint(def, e.pressPosition, e.pressEventCamera));
+            if (!movingDef) { scroll.OnBeginDrag(e); return; }
+            scroll.StopMovement();
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(view, e.position, e.pressEventCamera, out lastPointer);
+        }
+        public void OnDrag(PointerEventData e)
+        {
+            if (card) { card.OnDrag(e); return; }
+            if (!movingDef) { scroll.OnDrag(e); return; }
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(view, e.position, e.pressEventCamera, out var pointer)) return;
+            var step = pointer - lastPointer; lastPointer = pointer;
+            content.anchoredPosition += step;
+            panel.ShiftAllButDef(-step / Zoom);
+        }
+        public void OnEndDrag(PointerEventData e)
+        {
+            if (card) { card.OnEndDrag(e); card = null; return; }
+            if (!movingDef) { scroll.OnEndDrag(e); return; }
+            movingDef = false; panel.CommitCardPlaces();
         }
         // Empty space beside the program's own rect: clicks go to the program as if on it (select, right-click 붙여넣기).
         public void OnPointerClick(PointerEventData e) { if (e.pointerPressRaycast.gameObject == gameObject) ExecuteEvents.Execute(content.gameObject, e, ExecuteEvents.pointerClickHandler); }

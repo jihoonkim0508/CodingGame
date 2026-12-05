@@ -147,8 +147,11 @@ namespace CodingGame.BlockCoding
             Canvas.ForceUpdateCanvases();
             BlinkMark(fresh.mark());
             // A new 오류 (not a warning) is heard too, in blocks only: in the Python tab every keystroke and the switch to it made a
-            // new one (2026-12-05, '타이핑 소리랑, 파이썬 모드로 넘어갈때 띠링 소리 나는데 이거 삭제해').
-            if (fresh.error && !python) Feedback?.Invoke("code-error");
+            // new one (2026-12-05, '타이핑 소리랑, 파이썬 모드로 넘어갈때 띠링 소리 나는데 이거 삭제해'). Never while a field is being
+            // typed in: a variable's name in the blocks made a new 오류 at every key as well ('블록탭에서 변수이름 입력할때 나는소리도 없애').
+            var selected = UnityEngine.EventSystems.EventSystem.current ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+            bool typing = selected && selected.GetComponentInParent<TMP_InputField>() is TMP_InputField field && field.isFocused;
+            if (fresh.error && !python && !typing) Feedback?.Invoke("code-error");
         }
         // ---- The robot's own function name (2026-12-05, '함수이름오류는 하단상태줄이 아니라 !가 떠야하는거야. def자체에 붙이면 돼'):
         // its 오류 has no line block, so the def card carries the ! at its header's left edge as a line block does. It blinks when

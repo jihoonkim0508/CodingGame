@@ -364,8 +364,8 @@
                 },
                 {
                     "role": "Ranged",
-                    "x": 1.2000000476837158,
-                    "y": -0.6000000238418579,
+                    "x": -4.7,
+                    "y": 1.1,
                     "level": 2,
                     "code": "def robot_2():\n    while True:\n        enemy = get_nearest_enemy()\n        if enemy.type != Enemy.Tank:\n            continue\n        shoot(enemy)\n"
                 },
@@ -413,8 +413,8 @@
                 },
                 {
                     "role": "Ranged",
-                    "x": 1.2000000476837158,
-                    "y": -0.6000000238418579,
+                    "x": -4.7,
+                    "y": 1.1,
                     "level": 2,
                     "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type != Enemy.Tank:\n                continue\n            if enemy.distance(get_my_pos()) <= my_attack_range():\n                shoot(enemy)\n                break\n"
                 },
@@ -462,8 +462,8 @@
                 },
                 {
                     "role": "Ranged",
-                    "x": 1.2000000476837158,
-                    "y": -0.6000000238418579,
+                    "x": -4.7,
+                    "y": 1.1,
                     "level": 2,
                     "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type == Enemy.Reflector:\n                if enemy.reflecting:\n                    continue\n            if enemy.distance(get_my_pos()) <= my_attack_range():\n                shoot(enemy)\n"
                 },
@@ -511,8 +511,8 @@
                 },
                 {
                     "role": "Ranged",
-                    "x": 1.2000000476837158,
-                    "y": -0.6000000238418579,
+                    "x": -4.7,
+                    "y": 1.1,
                     "level": 2,
                     "code": "def robot_2():\n    while True:\n        for enemy in get_enemies():\n            if enemy.type == Enemy.Reflector:\n                if enemy.reflecting:\n                    continue\n            if enemy.distance(get_my_pos()) <= my_attack_range():\n                shoot(enemy)\n"
                 },
