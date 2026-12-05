@@ -60,8 +60,23 @@ namespace CodingGame.BlockCoding
         // library (BoardMode, whose Shared lists every robot's) any robot's function.
         bool Taken(string name) => Shared?.Invoke() is PythonTreeCompiler.Shared shared && (BoardMode ? shared.Robots(name) : shared.Taken(name));
         internal string TakenMessage(string name) => PythonTreeCompiler.TakenBy(name, Shared?.Invoke(), BoardMode);
-        // The library's (the team board's) own def cards and lines are edited here too: then the code compiles as the library.
-        public bool BoardMode { get; set; }
+        // The library's (the team board's) def cards are edited here too: then the code compiles as the library, its Python
+        // text has no header, and no def card of its own stands round a start (2026-12-05, '라이브러리 블록 삭제해').
+        public bool BoardMode
+        {
+            get => boardMode;
+            set
+            {
+                boardMode = value; chainsVersion = -1;
+                if (defBlock) defBlock.gameObject.SetActive(!value);
+                if (pythonInput is CodeInputField code) code.NameLocked = value;
+            }
+        }
+        bool boardMode;
+        // The room left of the block list that it and the code area take (the library: no robot preview or stats there,
+        // 2026-12-05 '왼쪽에 빈공간 없애'); set before the code loads. Its 블록 인벤토리 title, over the window's title then, hides.
+        public float LeftRoom { get; set; }
+        public RectTransform BlockList => library ? (RectTransform)library.transform : null;
         List<CommandBlockView> dragging = new List<CommandBlockView>();
         readonly List<CommandBlockView> ghosts = new List<CommandBlockView>();
         // See-through copies of the dragged lines where they will land (snap preview draft 1), and the zone opened for them.
@@ -341,19 +356,12 @@ namespace CodingGame.BlockCoding
         {
             if (chainsVersion == program.Version) return chains;
             chainsVersion = program.Version; chains.Clear();
-            if (defBlock) chains.Add(new[] { defBlock.rectTransform });
+            if (defBlock && defBlock.gameObject.activeSelf) chains.Add(new[] { defBlock.rectTransform });
             foreach (var card in program.Functions()) chains.Add(new[] { card.Rect });
             foreach (var root in program.LooseRoots()) chains.Add(program.Group(root).Select(b => b.Rect).ToList());
             return chains;
         }
         public void ShowMessage(string text) => status.text = text;
-        // The library's row is its title alone (라이브러리, fixed): no "def" or "():" around it, and its text has no header.
-        public void SetNameEditable(bool editable)
-        {
-            Initialize(); functionName.interactable = editable; if (pythonInput is CodeInputField code) code.NameLocked = !editable;
-            if (titleBar) foreach (var word in titleBar.GetComponentsInChildren<TMP_Text>(true)) if (!word.transform.IsChildOf(functionName.transform)) word.gameObject.SetActive(editable);
-            RefreshFunctionNameSize();
-        }
         internal void FillNewLoop(CommandBlockView block)
         {
             if (block.Kind == BlockKind.Def) block.SetName(NextFunctionName());
@@ -864,7 +872,7 @@ namespace CodingGame.BlockCoding
         {
             if (CanCopy?.Invoke() != true || !program.FreePlacement) return;
             EndDrag();
-            if (defBlock && RectTransformUtility.RectangleContainsScreenPoint(defBlock.rectTransform, e.position, e.pressEventCamera))
+            if (defBlock && defBlock.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(defBlock.rectTransform, e.position, e.pressEventCamera))
             {
                 OpenMenu(e.position, e.pressEventCamera, new List<(string, Action)> { ("붙여넣기", PasteInto(program, program.PasteIndex(e))) });
                 return;
@@ -1055,7 +1063,7 @@ namespace CodingGame.BlockCoding
         }
 
         RectTransform workspace;
-        float? codeLeft;
+        float? codeLeft, listLeft; // as the prefab has them
         bool tabsOn;
         Color[] tabIdle, tabIdleText;
         // The tabs at the right end of the 코딩 작업 공간 header (the prefab's Editor/ModeTabs, in the order of CodingMode) start
@@ -1118,13 +1126,16 @@ namespace CodingGame.BlockCoding
             bool python = Mode == CodingMode.Python;
             if (workspace) workspace.gameObject.SetActive(!python);
             if (pythonInput) pythonInput.gameObject.SetActive(python);
-            // No block list in the Python tab: the code area takes its room (both are anchored at the same x).
+            // No block list in the Python tab: the code area takes its room (both are anchored at the same x). LeftRoom moves both
+            // left (the status line stays, clear of the Dev mark in that corner).
             if (library)
             {
-                codeLeft ??= definitionPanel.offsetMin.x;
+                var list = BlockList;
+                codeLeft ??= definitionPanel.offsetMin.x; listLeft ??= list.offsetMin.x;
                 library.gameObject.SetActive(!python);
-                if (library.transform.parent.Find("Subtitle") is Transform heading) heading.gameObject.SetActive(!python); // its 블록 인벤토리 title
-                definitionPanel.offsetMin = new Vector2(python ? ((RectTransform)library.transform).offsetMin.x : codeLeft.Value, definitionPanel.offsetMin.y);
+                if (list.parent.Find("Subtitle") is Transform heading) heading.gameObject.SetActive(!python && LeftRoom == 0); // its 블록 인벤토리 title
+                var shift = new Vector2(listLeft.Value - LeftRoom - list.offsetMin.x, 0); list.offsetMin += shift; list.offsetMax += shift;
+                definitionPanel.offsetMin = new Vector2((python ? listLeft.Value : codeLeft.Value) - LeftRoom, definitionPanel.offsetMin.y);
             }
             if (python)
             {

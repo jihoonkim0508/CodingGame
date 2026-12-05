@@ -75,7 +75,7 @@ namespace CodingGame.Defense
             var robot = sim?.FindRobot(id);
             if (!isActiveAndEnabled || !view || robot == null || !sim.CanEdit) return;
             if (IsOpen && editingId == id && editingSession == sim) return;
-            Close(false); editingSession = sim; editingId = id; panel.BoardMode = false; panel.SetNameEditable(true); renamed.Clear();
+            Close(false); editingSession = sim; editingId = id; panel.BoardMode = false; renamed.Clear();
             if (draftSession != sim) { drafts.Clear(); draftSession = sim; }
             foreach (int removed in drafts.Keys.Where(key => key != DefenseSimulation.BoardId && !sim.Robots.Exists(r => r.Id == key)).ToArray()) drafts.Remove(removed);
             view.SetTitle("미리보기 · " + battle.RobotName(id));
@@ -95,8 +95,8 @@ namespace CodingGame.Defense
             for (int n = 2; shared.Taken(name); n++) name = "robot_" + id + "_" + n;
             return name;
         }
-        // The library (the team board) in the same editor: its row reads 라이브러리 (fixed, no def), and its code compiles as
-        // the library's def cards.
+        // The library (the team board) in the same editor: its def cards alone, from the code area's top-left (no 라이브러리 card
+        // round a start since 2026-12-05), in the room a robot's preview and stats take; its code compiles as the library's def cards.
         public void OpenBoard()
         {
             var sim = battle.Simulation;
@@ -108,7 +108,6 @@ namespace CodingGame.Defense
             panel.BoardMode = true;
             if (drafts.TryGetValue(DefenseSimulation.BoardId, out var history)) panel.LoadHistory(history);
             else panel.LoadProgram("라이브러리", sim.Board.Blocks);
-            panel.SetNameEditable(false);
             panel.ShowCategory(0); panel.RefreshPalette();
             view.ShowHintPopup(false); ShowHint(); // the library's own hint
             panel.ShowMessage("여기 만든 함수는 모든 로봇이 불러 쓸 수 있어요");

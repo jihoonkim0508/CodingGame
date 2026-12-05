@@ -62,7 +62,19 @@ namespace CodingGame.Defense
             if (window) window.SetActive(shown);
         }
         public void SetTitle(string text) { if (title) title.text = text; }
-        public void ShowStats(bool shown) { if (statsCard) statsCard.gameObject.SetActive(shown); }
+        // Without the stats (the library: no robot either, so no preview over them) the block list and the code area take
+        // that column (2026-12-05, '왼쪽에 빈공간 없애'): their room is from the stats card's left edge to the list's, as authored.
+        public void ShowStats(bool shown)
+        {
+            if (!statsCard) return;
+            statsCard.gameObject.SetActive(shown);
+            if (!panel || !panel.BlockList) return;
+            float Left(RectTransform part) { part.GetWorldCorners(corners); return panel.transform.InverseTransformPoint(corners[0]).x; }
+            statsRoom ??= Left(panel.BlockList) - Left((RectTransform)statsCard.transform); // first asked before any LeftRoom
+            panel.LeftRoom = shown ? 0 : statsRoom.Value;
+        }
+        float? statsRoom;
+        readonly Vector3[] corners = new Vector3[4];
         public void ShowHintButton(bool shown) { if (hint) hint.gameObject.SetActive(shown); }
         // Opened, the popup shows 디버's gate first (play feedback: the hint at once skipped the thinking); 보기 shows the hint.
         // withGate false: the hint itself, the gate once passed (2026-12-03, StageProgress.HintGatePassed).
