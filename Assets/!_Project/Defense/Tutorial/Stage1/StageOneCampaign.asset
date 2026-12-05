@@ -960,7 +960,7 @@ MonoBehaviour:
         count: 4
         delay: 0
         interval: 1.3
-        healthOverride: 24
+        healthOverride: 56
         speedOverride: 2.53
         leakDamageOverride: 0
         boss: 0
@@ -969,7 +969,7 @@ MonoBehaviour:
         count: 5
         delay: 4.4
         interval: 1.32
-        healthOverride: 28
+        healthOverride: 75
         speedOverride: 2.27
         leakDamageOverride: 0
         boss: 0
@@ -978,7 +978,7 @@ MonoBehaviour:
         count: 2
         delay: 2
         interval: 4
-        healthOverride: 75
+        healthOverride: 200
         speedOverride: 1.5
         leakDamageOverride: 0
         boss: 0
@@ -987,7 +987,7 @@ MonoBehaviour:
         count: 2
         delay: 10
         interval: 3
-        healthOverride: 75
+        healthOverride: 150
         speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
@@ -996,7 +996,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 630
+        healthOverride: 850
         speedOverride: 1.22
         leakDamageOverride: 12
         boss: 1
