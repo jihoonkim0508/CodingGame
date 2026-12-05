@@ -31,6 +31,7 @@ namespace CodingGame.UI
         [SerializeField] TMP_Text soundPercent, voicePercent;
         [SerializeField, Tooltip("끔, 2x, 4x: GraphicsOptions.MsaaLevels in order")] Button[] msaa = Array.Empty<Button>();
         [SerializeField, Tooltip("Fill of the anti-aliasing level in use; the others keep the colour the prefab gives them")] Color msaaChosen = new Color(1f, .8f, .42f);
+        [SerializeField, Tooltip("데미지 이펙트: 켬, 끔")] Button[] damage = Array.Empty<Button>();
         [SerializeField, Tooltip("Battle note: leaving mid-stage loses it")] GameObject note;
         [SerializeField, Tooltip("The i beside 안티에일리어싱 (a picture, not a button), and the note it shows while pointed at")] Graphic msaaInfo;
         [SerializeField] GameObject msaaTip;
@@ -38,10 +39,11 @@ namespace CodingGame.UI
         public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, SoundReleased; // SoundReleased: the 전체 음량 slider let go
         public event Action<float> SoundChanged, VoiceChanged;
         public event Action<int> MsaaChosen; // index into msaa
+        public event Action<bool> DamageChosen; // 켬 (true) or 끔
 
         public bool IsOpen => menu && menu.activeSelf;
 
-        Color[] msaaPlain;
+        Color[] msaaPlain, damagePlain;
         Button[] tops; Color[] topsPlain; // 스테이지 선택 and 타이틀로, and the fill the prefab gives each
         RectTransform[] rows; Vector2[] rowPositions; Vector2 cardSize;
         bool ready;
@@ -75,10 +77,12 @@ namespace CodingGame.UI
             }
             for (int i = 0; i < msaa.Length; i++) { int index = i; if (msaa[i]) msaa[i].onClick.AddListener(() => MsaaChosen?.Invoke(index)); }
             msaaPlain = msaa.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
+            for (int i = 0; i < damage.Length; i++) { bool on = i == 0; if (damage[i]) damage[i].onClick.AddListener(() => DamageChosen?.Invoke(on)); }
+            damagePlain = damage.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
             tops = new[] { stageSelect, toTitle };
             topsPlain = tops.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
             // The title buttons' hover sound, heard though the menu silences the rest.
-            foreach (var b in new[] { close, stageSelect, toTitle, quit }.Concat(msaa).Where(b => b))
+            foreach (var b in new[] { close, stageSelect, toTitle, quit }.Concat(msaa).Concat(damage).Where(b => b))
             {
                 var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
                 enter.callback.AddListener(_ => { if (b.IsInteractable()) UISound.Play("hover", .6f, true); });
@@ -122,6 +126,11 @@ namespace CodingGame.UI
         {
             Ready();
             for (int i = 0; i < msaa.Length; i++) if (msaa[i] && msaa[i].targetGraphic) msaa[i].targetGraphic.color = i == chosen ? msaaChosen : msaaPlain[i];
+        }
+        public void ShowDamage(bool on)
+        {
+            Ready();
+            for (int i = 0; i < damage.Length; i++) if (damage[i] && damage[i].targetGraphic) damage[i].targetGraphic.color = (i == 0) == on ? msaaChosen : damagePlain[i];
         }
         static void ShowPercent(TMP_Text label, float value) { if (label) label.text = Mathf.RoundToInt(value * 100) + "%"; }
 

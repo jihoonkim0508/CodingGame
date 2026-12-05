@@ -26,6 +26,14 @@ namespace CodingGame
             get => PlayerPrefs.GetInt(MsaaKey, pipelineMsaa);
             set { PlayerPrefs.SetInt(MsaaKey, value); PlayerPrefs.Save(); if (Pipeline) Pipeline.msaaSampleCount = value; }
         }
+        // 데미지 이펙트 켬/끔 in the Esc menu (2026-12-05, 'ESC에서 데미지 이펙트 ONOFF가능하도록 만들어'): the damage numbers that
+        // float over a hit enemy, in battle (FeedbackController) and in the code editor's preview (DefenseAttackPreview).
+        const string DamageKey = "Graphics.DamageEffects";
+        public static bool DamageEffects
+        {
+            get => PlayerPrefs.GetInt(DamageKey, 1) == 1;
+            set { PlayerPrefs.SetInt(DamageKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()

@@ -42,6 +42,7 @@ namespace CodingGame.UI
             view.SoundReleased += () => Check("Sounds/volume", false, 0); // 띠링 when the slider is let go
             view.VoiceChanged += v => { VolumeSettings.Voice = v; Check("Voice/" + Defense.GuideSpeech.Key(VoiceCheck), true); };
             view.MsaaChosen += i => { GraphicsOptions.Msaa = GraphicsOptions.MsaaLevels[i]; view.ShowMsaa(i); };
+            view.DamageChosen += on => { GraphicsOptions.DamageEffects = on; view.ShowDamage(on); };
         }
         // Switched off (or unloaded) while open: closed, and the clock runs again. No Toggled here: on unload the battle behind
         // it may be gone already (a wave the menu paused stays paused until its pause button).
@@ -77,6 +78,7 @@ namespace CodingGame.UI
             {
                 view.ShowVolumes(VolumeSettings.Sound, VolumeSettings.Voice);
                 view.ShowMsaa(Array.IndexOf(GraphicsOptions.MsaaLevels, GraphicsOptions.Msaa));
+                view.ShowDamage(GraphicsOptions.DamageEffects);
             }
             view.Show(open, Battle);
             Pause(open);

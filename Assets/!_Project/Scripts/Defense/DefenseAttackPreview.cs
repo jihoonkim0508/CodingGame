@@ -202,6 +202,7 @@ namespace CodingGame.Defense
         readonly Stack<TextMeshPro> spareDamage = new Stack<TextMeshPro>();
         void PopDamage(CombatEvent e)
         {
+            if (!GraphicsOptions.DamageEffects) return; // 데미지 이펙트 끔 (the Esc menu)
             TextMeshPro text = null;
             while (spareDamage.Count > 0 && !text) text = spareDamage.Pop();
             if (text) text.gameObject.SetActive(true);

@@ -29,6 +29,7 @@ namespace CodingGame.Defense
             var head = DefenseViews.World(evt.Position, EnemyHeadHeight);
             if ((evt.Kind == "hit" || evt.Kind == "projectile-hit") && evt.AppliedAmount > 0)
             {
+                if (!GraphicsOptions.DamageEffects) return; // 데미지 이펙트 끔 (the Esc menu)
                 float amount = evt.AppliedAmount; usualHit = usualHit <= 0 ? amount : Mathf.Lerp(usualHit, amount, .08f);
                 view.Hit(evt.Target, head, amount, amount >= 6 && amount >= usualHit * 1.6f);
             }
