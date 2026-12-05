@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54b331f6175a49043999eb0bbda985bf, type: 3}
   m_Name: QueueCentipede
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.EnemyDefinition
-  displayName: "\uD050 \uC9C0\uB124"
-  description: "\uB9C8\uB514\uAC00 \uD55C \uC904\uB85C \uAC77\uB294 \uC9C0\uB124.
+  displayName: "\uD050\uC5F4\uCC28"
+  description: "\uB9C8\uB514\uAC00 \uD55C \uC904\uB85C \uAC77\uB294 \uC5F4\uCC28.
     \uB9E8 \uC55E \uB9C8\uB514(\uAC00\uC7A5 \uBA3C\uC800 \uB4E4\uC5B4\uC628 \uB9C8\uB514)\uB9CC
     \uD53C\uD574\uB97C \uBC1B\uC2B5\uB2C8\uB2E4. e.front()\uB97C \uB178\uB9AC\uC138\uC694."
   stats:

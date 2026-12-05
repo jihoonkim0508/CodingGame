@@ -7,7 +7,7 @@ namespace CodingGame.Defense.Editor
 {
     // The teammate's enemy robots (에너미 아트 전달 2026-12-02: Resources/Models/CasualEnemyRobots and QueueEnemy) on the enemy
     // prefabs: 일반병 Enemy -> EnemyBasic, 탱커병 Heavy -> EnemyTank, 속도병 Runner -> EnemyFast (a wheeled bike since the
-    // 2026-12-03 delivery, at the same package unit: as tall as the old fast robot, 1.90 long), 큐 지네 QueueCentipede ->
+    // 2026-12-03 delivery, at the same package unit: as tall as the old fast robot, 1.90 long), 큐열차 QueueCentipede ->
     // EnemyQueue (each segment's view shows one car of it, DefenseActorView.ShowCar). The robots keep the package's sizes to
     // each other (tank 1.3, fast 0.8 of the basic), the basic as tall as the monster it replaces; a queue car is as long as the
     // simulation's gap between segments. Each walk plays at the enemy's speed through walkSpeed (DefenseActorView's Walking /

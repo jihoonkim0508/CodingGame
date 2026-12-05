@@ -792,7 +792,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uC9C0\uB124\uB098 \uB2E4\uB978 \uC801\uC740 \uC544\uB798 \uB9C8\uB514\uAC00
+      text: "\uD050\uC5F4\uCC28\uB098 \uB2E4\uB978 \uC801\uC740 \uC544\uB798 \uB9C8\uB514\uAC00
         \uC5C6\uC73C\uB2C8\n\uBC18\uBCF5\uC744 <b>\uAC74\uB108\uB6F0\uACE0</b> \uBC14\uB85C
         \uC3F4."
       focusKeys:

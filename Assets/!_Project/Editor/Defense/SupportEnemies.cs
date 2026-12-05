@@ -19,9 +19,9 @@ namespace CodingGame.Defense.Editor
             Make("Healer", "힐러", "몇 초마다 주변 적의 체력을 회복시킵니다. 먼저 쓰러뜨리지 않으면 다른 적이 잘 죽지 않습니다.",
                 new EnemySpec { type = EnemyType.Healer, health = 30, speed = 1.4f, damage = 6, attackInterval = 1.2f, abilityInterval = 2.5f, abilityRadius = 3, abilityAmount = 10 });
             // Centipedes: a Balance.md row is one centipede, its count the segments it starts with, its interval their spacing.
-            Make("QueueCentipede", "큐 지네", "마디가 한 줄로 걷는 지네. 맨 앞 마디(가장 먼저 들어온 마디)만 피해를 받습니다. e.front()를 노리세요.",
+            Make("QueueCentipede", "큐열차", "마디가 한 줄로 걷는 열차. 맨 앞 마디(가장 먼저 들어온 마디)만 피해를 받습니다. e.front()를 노리세요.",
                 new EnemySpec { type = EnemyType.Queue, health = 10, speed = 1.2f, damage = 6, attackInterval = 1.2f });
-            Make("StackCentipede", "스택 지네", StackDescription,
+            Make("StackCentipede", "스택책", StackDescription,
                 new EnemySpec { type = EnemyType.Stack, health = 10, speed = 1.2f, damage = 6, attackInterval = 1.2f, abilityInterval = 4, segmentCap = 8 });
             // Reflector (3-3): every 3 s normal, then 2 s reflecting (hits go back to the robot that made them).
             Make("Reflector", "반사병", "몇 초마다 거울처럼 빛나는 반사 상태가 됩니다. 그동안 맞은 공격은 쏜 로봇에게 튕겨 갑니다. e.reflecting이면 건너뛰세요.",

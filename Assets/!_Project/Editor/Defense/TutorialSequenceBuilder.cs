@@ -671,9 +671,9 @@ namespace CodingGame.Defense.Editor
             Topic(3, 3, "for: 여러 적 중에서 찾기", "반사병 등장 · 원거리 로봇은 반사 중인 반사병을 continue로 건너뛰기 · 근접 로봇은 safe(True/False)로 반사 중인 적이 없을 때만 베기");
             Topic(3, 4, "보스", "보스 등장 · 작은 적을 모두 막고 보스를 쓰러뜨리기");
             // Stage 4 (자료구조): queue, stack, the team board's shared queue, a tree.
-            Topic(4, 1, "큐: front()로 맨 앞 마디", "큐 지네 등장 · 첫 원거리 로봇이 target = enemy.front()로 맨 앞 마디를 담아 검사하고 쏘기");
-            Topic(4, 2, "스택: top()으로 맨 위 마디", "스택 지네 등장 · target에 front()를 담고, 스택 지네면 top()으로 바꿔 담아 쏘기");
-            Topic(4, 3, "라이브러리: 함께 쓰는 함수", "지네 떼 등장 · 라이브러리의 shoot_centipede()를 원거리 로봇마다 한 줄로 부르기");
+            Topic(4, 1, "큐: front()로 맨 앞 마디", "큐열차 등장 · 첫 원거리 로봇이 target = enemy.front()로 맨 앞 마디를 담아 검사하고 쏘기");
+            Topic(4, 2, "스택: top()으로 맨 위 마디", "스택책 등장 · target에 front()를 담고, 스택책이면 top()으로 바꿔 담아 쏘기");
+            Topic(4, 3, "라이브러리: 함께 쓰는 함수", "큐열차·스택책 떼 등장 · 라이브러리의 shoot_centipede()를 원거리 로봇마다 한 줄로 부르기");
             Topic(4, 4, "트리: 잎까지 내려가는 함수", "군단 트리 등장 · 잎까지 내려가 쏘는 코드를 라이브러리의 shoot_leaf()로 만들어 부르기");
             Topic(4, 5, "보스", "보스 등장 · 작은 적을 모두 막고 거대한 반사병 보스를 쓰러뜨리기");
             void Stock(SerializedProperty list, string field, IList<(int value, int count)> items)
