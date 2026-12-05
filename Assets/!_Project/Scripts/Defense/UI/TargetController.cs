@@ -6,9 +6,9 @@ namespace CodingGame.Defense
     // The goal bar's controller, on the TargetUI module in Defense.unity (UI.unity holds one with no battle, for editing).
     // Every wave shows its lesson's goal while preparing and fighting; a tutorial line at the top or centred hides it, so the
     // bar never covers the line. What sits under the bar's place keeps clear of it: other modules ask Drop how far their
-    // parts must move down (WaveController: the next-wave panel and the pause/speed buttons, each group as one). Since
-    // 2026-12-05 the bar fits between both groups (KeepClearOf), so they stay up; a goal too long for that room (4-1's) wraps,
-    // the bar growing taller, and what sits under its middle (the boss's plate) moves down with it.
+    // parts must move down (WaveController: the next-wave panel and the pause/speed buttons, each group as one). Every goal
+    // stretches to the header bar's width (HeaderUI; 2026-12-04, '2번째로 고정시켜줘': short ones too), so both groups sit
+    // below it while it shows; a goal too long for one line (4-1's) wraps, the bar growing taller, and they move down with it.
     public sealed class TargetController : MonoBehaviour
     {
         [SerializeField] TargetView view;
@@ -17,40 +17,6 @@ namespace CodingGame.Defense
         [SerializeField] float gap = 8;
 
         readonly Vector3[] barCorners = new Vector3[4], partCorners = new Vector3[4];
-        public TargetView View => view;
-        // Compact (2026-12-05, '목표는 다음웨이브랑 우측버튼이랑 겹치지 않으면 작은 상태로 있어야해. 동적으로'): the bar is as wide as
-        // its goal, centred, and never wider than the room between the next-wave panel and the pause/speed buttons, measured
-        // when either changes (WaveView.LayoutChanged) or the screen's width does.
-        WaveView wave; float room, roomFor = -1;
-        public void KeepClearOf(WaveView panel)
-        {
-            if (wave) wave.LayoutChanged -= Measure;
-            wave = panel;
-            if (wave) wave.LayoutChanged += Measure;
-            Measure();
-        }
-        void OnDestroy() { if (wave) wave.LayoutChanged -= Measure; }
-        void Measure()
-        {
-            room = 0;
-            if (!view || !view.Bar || !wave) return;
-            var parent = (RectTransform)view.Bar.parent;
-            roomFor = parent.rect.width;
-            float mid = parent.rect.center.x, half = float.MaxValue;
-            Narrow(wave.NextWave, parent, mid, ref half); Narrow(wave.Combat, parent, mid, ref half);
-            if (half < float.MaxValue) room = Mathf.Max(0, 2 * (half - gap - 1)); // 1 past Drop's gap: they never count as under
-        }
-        void Narrow(RectTransform[] parts, RectTransform parent, float mid, ref float half)
-        {
-            foreach (var r in parts)
-            {
-                if (!r || !r.gameObject.activeInHierarchy) continue;
-                r.GetWorldCorners(partCorners);
-                float left = parent.InverseTransformPoint(partCorners[0]).x, right = parent.InverseTransformPoint(partCorners[2]).x;
-                if (right <= mid) half = Mathf.Min(half, mid - right);
-                else if (left >= mid) half = Mathf.Min(half, left - mid);
-            }
-        }
 
         void LateUpdate()
         {
@@ -60,9 +26,7 @@ namespace CodingGame.Defense
             string goal = sim.Lesson?.goal;
             var line = battle.Tutorial ? battle.Tutorial.DialogueView : null;
             bool show = !string.IsNullOrEmpty(goal) && sim.Phase != BattlePhase.Reward && !ended && !(line && line.IsVisible && (line.AtTop || line.IsCentered));
-            if (show && view.Bar && ((RectTransform)view.Bar.parent).rect.width != roomFor) Measure();
-            // Compact within the room; a goal too long for it stretches to the header's width (2026-12-05).
-            if (show) view.Show(goal, header ? header.Width : 0, room); else view.Hide();
+            if (show) view.Show(goal, header ? header.Width : 0); else view.Hide();
             if (show && battle.Tutorial) battle.Tutorial.RegisterUITarget(TutorialKeys.Goal, view.Bar);
         }
 

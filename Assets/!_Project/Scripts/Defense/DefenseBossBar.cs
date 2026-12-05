@@ -16,9 +16,8 @@ namespace CodingGame.Defense
     // 더 증가 시키는 게 좋을 거 같아'), in 남색 HUD (시안1, the user's pick of six designs, 2026-12-04, '시안 1이랑 사진으로 준 UI
     // 배치 확인해서 수정해줘'): the HUD's own navy panel, rounded, a thin pale-blue rim, no glow until low; a round portrait in a
     // coral ring inside it; a small coral BOSS chip, the name after it, its health in numbers on the right; a rounded bar
-    // with depth (a shaded fill with a shine, an inner shadow) and three quarter marks. 640x76, its top 168 (96 under a
-    // folded goal). It drops in once the fight is moving and its fill sweeps up. A hit, by its size: the plate recoils (and
-    // shakes on a big one), the fill's
+    // with depth (a shaded fill with a shine, an inner shadow) and three quarter marks. 640x76, its top 106. It drops in once
+    // the fight is moving and its fill sweeps up. A hit, by its size: the plate recoils (and shakes on a big one), the fill's
     // end flashes white, the chunk it took stays yellow a moment and drains, the portrait punches, the numbers pop and the
     // damage drops off the bar's end. Under 30% it pulses red (the rims red, a red glow round it). Its fall stamps 격파! and the
     // plate folds away. Its shapes are white, coloured by Image.color. On GameClock: still behind the Esc menu, and 2x-5x
@@ -53,7 +52,12 @@ namespace CodingGame.Defense
 
         // Layout in the canvas's units (1920x1080), from the plate's top left (x right, y down): the plate, the portrait in
         // it, BOSS and the name, the count, the bar under them.
-        const float Width = 640, Height = 76, Top = 168; // Top: down from the screen's top, 8 (its gap) under the goal bar (64 at -128)
+        // Top: its home, down from the screen's top: the row of pause, speed and 웨이브 재시작's (WaveUI's CombatControls, under the
+        // header; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'; was 168, 8 under the open goal bar).
+        // The open goal bar pushes it down 8 under itself as it does the row (KeepBelowGoal: to 168 under a one-line goal).
+        // EditorBuild puts the holder there (BossBarUI.prefab's holder at -106, top-anchored, its top edge the pivot); Awake
+        // takes the holder's place as home.
+        const float Width = 640, Height = 76, Top = 106;
         const float BarX = 82, BarY = 44, BarWidth = Width - BarX - 14, BarHeight = 18, IconBox = 58;
         const float GlowSpread = 16;
         static readonly Color RimColor = UITheme.Hex(0x6E9CC4), BodyColor = UITheme.Hex(0x132638), PortraitColor = UITheme.Hex(0x0B1726),
@@ -160,13 +164,8 @@ namespace CodingGame.Defense
             for (int i = 0; i < flyers.Length; i++) flyers[i] = new Flyer { Text = flyerTexts[i], Rect = flyerTexts[i].rectTransform };
             root.gameObject.SetActive(false); // until a boss comes
             current = this;
-            if (goal && goal.View) { goal.View.LayoutChanged += KeepBelowGoal; KeepBelowGoal(); }
         }
-        void OnDestroy()
-        {
-            if (current == this) current = null;
-            if (goal && goal.View) goal.View.LayoutChanged -= KeepBelowGoal;
-        }
+        void OnDestroy() { if (current == this) current = null; }
 
 #if UNITY_EDITOR
         // The plate's parts made under this component's object (the module's root, stretched over the canvas) and wired: for
@@ -323,6 +322,7 @@ namespace CodingGame.Defense
                 else Follow();
             }
             if (phase != Phase.Hidden && phase != Phase.Waiting) Animate(dt);
+            KeepBelowGoal();
         }
         bool Covers() => phase == Phase.Falling || phase == Phase.Leaving || BossOnRoad(battle ? battle.Simulation : null) != null;
         static EnemyState BossOnRoad(DefenseSimulation sim)
@@ -358,7 +358,6 @@ namespace CodingGame.Defense
         {
             phase = Phase.Up; since = 0; shakeClock = Random.Range(0f, 100f);
             root.gameObject.SetActive(true);
-            if (goal && goal.View) goal.View.KeepRightOf(holder);
         }
         // The killing blow as a hit (it took the rest), then the fall's own: the plate white, a full shake, 격파!, a grey portrait.
         void Fall()
@@ -376,7 +375,6 @@ namespace CodingGame.Defense
         {
             phase = Phase.Hidden; since = 0; boss = null;
             if (root) root.gameObject.SetActive(false);
-            if (goal && goal.View) goal.View.KeepRightOf(null);
             ResetLookParts();
         }
         // The looks' pieces and numbers gone, their state from the health as it stands (a new boss, or another look).
@@ -763,17 +761,15 @@ namespace CodingGame.Defense
             dropRect.localScale = Vector3.one * (1 + .5f * (1 - Mathf.Clamp01(rest / .14f)));
         }
 
-        // Under the goal bar, which grows down when a long goal wraps (TargetController.Drop, as the next-wave panel keeps below it).
-        // Folded, the plate takes the open bar's place (2026-12-05, '목표 접었을 때 체력바가 위쪽으로 이동하도록 ...
-        // UI에서 event사용해서'), and back down as it opens: on the bar's LayoutChanged, not every frame. The folded tab stays in
-        // that row, right of the plate while it is up (Enter, Hide: TargetView.KeepRightOf).
-        // The plate's top at the open bar's, 96 down, from wherever the module rests it (PR #30 moved it from 168 to 106, and a
-        // fixed lift of 72 put it up in the header's row).
-        const float FoldedTop = 96;
+        // Under the goal bar where it reaches over the plate, as the row of pause, speed and 웨이브 재시작 keeps (TargetController.Drop
+        // with onlyUnder, as WaveController asks for the row; 2026-12-04, '목표 접히면 위 버튼 올라오는 거 처럼 보스 채력바로 올려줘'):
+        // the open bar (as wide as the header) pushes it down, more when a long goal wraps; folded to its left end, or hidden,
+        // it lets the plate up to its home, at once as the row. Kept while the plate waits too (was: only while it showed), so
+        // WaveController.BelowBoss lays the row beside where the plate will drop in.
         void KeepBelowGoal()
         {
-            var view = goal.View;
-            float drop = view.Shown && view.Folded ? FoldedTop + home.y : Mathf.Round(goal.Drop(keptBelow, lowered)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
+            if (!goal) return;
+            float drop = Mathf.Round(goal.Drop(keptBelow, lowered, true)); // whole units: the bar's breathing scale (TargetView) moves its edge a fraction
             if (drop == lowered) return;
             lowered = drop; holder.anchoredPosition = home + Vector2.down * drop;
         }
