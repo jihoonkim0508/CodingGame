@@ -42,9 +42,11 @@ namespace CodingGame.Defense
             // Stage 2 starts two wheel notches in and nudged as the user framed its first wave (2026-12-05, '1웨이브 디폴트
             // 카메라구도 이렇게해'): the pan read off the live camera. Stage 4 likewise, two notches in and nudged as the user framed
             // it (2026-12-05, '카메라구도는 2번째 사진기준으로': the live camera at (10.559, 21.291, -13.019)).
+            // Stage 3 two notches in, its centre where it was (2026-12-05, '3스테이지 카메라 디폴트구도를 사진처럼 만들어': the map
+            // 78% of the screen's width in the photo, 60% at home).
             bool stageTwo = selectedStage == 2 && map == workshopMap, stageFour = map == stageFourMap;
             var nudge = stageTwo ? new Vector3(-.201f, 0, -.783f) : stageFour ? new Vector3(-.379f, 0, -.28f) : Vector3.zero;
-            selectionCamera.SetHome(view.position + nudge, view.rotation, map == stageOneMap || stageTwo || stageFour ? 2 : 0);
+            selectionCamera.SetHome(view.position + nudge, view.rotation, map == stageOneMap || stageTwo || map == stageThreeMap || stageFour ? 2 : 0);
             floorParts = null;
             CoreModel = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CodeBase");
             var gate = map.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "ErrorGate");
