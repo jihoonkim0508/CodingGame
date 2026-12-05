@@ -271,15 +271,15 @@ namespace CodingGame.Defense
                     "                continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)\n";
                 // Stage 4 (the answers are the lesson runner's too: Editor/Defense/LessonCodes.cs, kept in step by Tests/Defense).
                 // 4-1: the first shooter's answer with its target line left out (ExampleHole); 4-2: 4-1's answer; 4-3l: the
-                // library with 4-2's search as shoot_centipede(); 4-3c, 4-4c: a shooter's loop emptied for the call the player
+                // library with 4-2's search as shoot_target(); 4-3c, 4-4c: a shooter's loop emptied for the call the player
                 // builds (ExampleBlocks); 4-4: the third shooter's start (the nearest enemy shot); 4-4b: the whole tree answer,
                 // put in once the player has built the loop's line; 4-4l: the library with that answer as shoot_leaf() too.
                 case "4-1": case "4-2": return "while True:\n" + Centipede;
-                case "4-3l": return "def shoot_centipede():\n" + Stacked;
+                case "4-3l": return "def shoot_target():\n" + Stacked;
                 case "4-3c": case "4-4c": return "while True:\n";
                 case "4-4": return Nearest + "    shoot(target)\n";
                 case "4-4b": return Nearest + Descend;
-                case "4-4l": return "def shoot_centipede():\n" + Stacked + "\ndef shoot_leaf():\n    target = get_nearest_enemy()\n" + Descend;
+                case "4-4l": return "def shoot_target():\n" + Stacked + "\ndef shoot_leaf():\n    target = get_nearest_enemy()\n" + Descend;
                 default: return null;
             }
         }

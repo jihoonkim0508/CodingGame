@@ -90,7 +90,7 @@ static class BalanceCheck
             healerHealth = 1, healerSpeed = 1, queueHealth = 1, stackHealth = 1, queueSpeed = 1, stackSpeed = 1, waveMultipliers = new[] { 1f } };
 
         var lessonWaves = Enumerable.Range(1, 4).SelectMany(s => Enumerable.Range(1, LessonCodes.Waves(s)).Where(w => LessonCodes.Lesson(s, w)).Select(w => (s, w))).Where(sw => sw.s > 1).ToHashSet();
-        // (4, 3): the library lesson moves the shooters' code into shoot_centipede() and calls it, the same search: nothing to
+        // (4, 3): the library lesson moves the shooters' code into shoot_target() and calls it, the same search: nothing to
         // feel in the battle (the user's 4-x exemption, 2026-12-04).
         var Unfelt = new HashSet<(int, int)> { (2, 5), (4, 3) };
         var Practised = new HashSet<(int, int)> { (2, 2) };

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace CodingGame.Defense.Editor
 {
     // Pictures of the library (2026-12-04) into Report/2026-12-04/: 4-3's lesson as it opens, the library panel with
-    // shoot_centipede() (4-4's wave table row), and that battle with the ranged robots calling it.
+    // shoot_target() (4-4's wave table row), and that battle with the ranged robots calling it.
     // Batchmode: -executeMethod CodingGame.Defense.Editor.LibraryShots.Run (no -quit; log TestResults/Editor/library-shots.log).
     [InitializeOnLoad]
     public static class LibraryShots
@@ -62,15 +62,15 @@ namespace CodingGame.Defense.Editor
             yield return Wait(2.5);
             yield return Shot("2026-12-04_라이브러리 수업 첫 화면");
 
-            // 4-4 from the wave table, the lessons off: the library holds shoot_centipede() and shoot_leaf().
+            // 4-4 from the wave table, the lessons off: the library holds shoot_target() and shoot_leaf().
             DevTest.PlayDefense(4, 4, false);
             yield return Until(() => DevTest.Ready && !GameFlow.Loading && DevTest.Sim.WaveIndex == 3, 120, "4-4");
             yield return Wait(1);
             var battle = DevTest.Battle;
             Log("cache: " + battle.DeveloperLoadCache());
             yield return Wait(1.5);
-            if (!battle.Simulation.Board.Functions.ContainsKey("shoot_centipede")) throw new Exception("4-4's library has no shoot_centipede: " + battle.Simulation.Board.Source);
-            yield return Shot("2026-12-04_라이브러리 패널 shoot_centipede");
+            if (!battle.Simulation.Board.Functions.ContainsKey("shoot_target")) throw new Exception("4-4's library has no shoot_target: " + battle.Simulation.Board.Source);
+            yield return Shot("2026-12-04_라이브러리 패널 shoot_target");
 
             // The battle: the ranged robots call it.
             DevTest.StartWave();

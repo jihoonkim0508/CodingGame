@@ -64,7 +64,7 @@ namespace CodingGame.Defense.Editor
 
         static IEnumerator Steps()
         {
-            // 4-4 from the wave table: the library holds shoot_centipede() and shoot_leaf().
+            // 4-4 from the wave table: the library holds shoot_target() and shoot_leaf().
             yield return Until(() => DevTest.Ready && !GameFlow.Loading && DevTest.Sim.WaveIndex == 3, 120, "4-4");
             yield return Wait(1);
             var battle = DevTest.Battle; var editor = battle.CodeEditor; var panel = editor.Panel;

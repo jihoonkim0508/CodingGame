@@ -515,8 +515,8 @@ MonoBehaviour:
       wave: 3
       topic: "\uB77C\uC774\uBE0C\uB7EC\uB9AC: \uD568\uAED8 \uC4F0\uB294 \uD568\uC218"
       goal: "\uD050\uC5F4\uCC28\xB7\uC2A4\uD0DD\uCC45 \uB5BC \uB4F1\uC7A5 \xB7 \uB77C\uC774\uBE0C\uB7EC\uB9AC\uC758
-        shoot_centipede()\uB97C \uC6D0\uAC70\uB9AC \uB85C\uBD07\uB9C8\uB2E4 \uD55C
-        \uC904\uB85C \uBD80\uB974\uAE30"
+        shoot_target()\uC744 \uC6D0\uAC70\uB9AC \uB85C\uBD07\uB9C8\uB2E4 \uD55C \uC904\uB85C
+        \uBD80\uB974\uAE30"
       robots: []
       blocks: []
       rewards:
@@ -537,17 +537,16 @@ MonoBehaviour:
         enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
         <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
-      hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
-        target = enemy\n        if enemy.type == Enemy.Queue:\n            target
-        = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target
-        = enemy.top()\n        if target.type == Enemy.Reflector:\n            if
-        target.reflecting:\n                continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break"
+      hintBoard: "def shoot_target():\n    for enemy in get_enemies():\n        target
+        = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
+        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break"
       hintRanged:
-      - "while True:\n    shoot_centipede()"
-      - "while True:\n    shoot_centipede()"
-      - "while True:\n    shoot_centipede()"
+      - "while True:\n    shoot_target()"
+      - "while True:\n    shoot_target()"
+      - "while True:\n    shoot_target()"
     - stage: 4
       wave: 4
       topic: "\uD2B8\uB9AC: \uC78E\uAE4C\uC9C0 \uB0B4\uB824\uAC00\uB294 \uD568\uC218"
@@ -566,17 +565,17 @@ MonoBehaviour:
         enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
         <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
-      hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
-        target = enemy\n        if enemy.type == Enemy.Queue:\n            target
-        = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target
-        = enemy.top()\n        if target.type == Enemy.Reflector:\n            if
-        target.reflecting:\n                continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left
-        or target.right:\n        if target.left:\n            target = target.left\n       
-        else:\n            target = target.right\n    shoot(target)"
+      hintBoard: "def shoot_target():\n    for enemy in get_enemies():\n        target
+        = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
+        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break\n\ndef shoot_leaf():\n   
+        target = get_nearest_enemy()\n    while target.left or target.right:\n       
+        if target.left:\n            target = target.left\n        else:\n           
+        target = target.right\n    shoot(target)"
       hintRanged:
-      - "while True:\n    shoot_centipede()"
+      - "while True:\n    shoot_target()"
       - "while True:\n    shoot_leaf()"
       - "while True:\n    shoot_leaf()"
     - stage: 4
@@ -596,17 +595,17 @@ MonoBehaviour:
         enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
         <= my_attack_range():\n            block()"
       hintTank: "while True:\n    block()"
-      hintBoard: "def shoot_centipede():\n    for enemy in get_enemies():\n       
-        target = enemy\n        if enemy.type == Enemy.Queue:\n            target
-        = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target
-        = enemy.top()\n        if target.type == Enemy.Reflector:\n            if
-        target.reflecting:\n                continue\n        if target.distance(get_my_pos())
-        > my_attack_range():\n            continue\n        shoot(target)\n       
-        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left
-        or target.right:\n        if target.left:\n            target = target.left\n       
-        else:\n            target = target.right\n    shoot(target)"
+      hintBoard: "def shoot_target():\n    for enemy in get_enemies():\n        target
+        = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
+        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n       
+        if target.type == Enemy.Reflector:\n            if target.reflecting:\n               
+        continue\n        if target.distance(get_my_pos()) > my_attack_range():\n           
+        continue\n        shoot(target)\n        break\n\ndef shoot_leaf():\n   
+        target = get_nearest_enemy()\n    while target.left or target.right:\n       
+        if target.left:\n            target = target.left\n        else:\n           
+        target = target.right\n    shoot(target)"
       hintRanged:
-      - "while True:\n    shoot_centipede()"
+      - "while True:\n    shoot_target()"
       - "while True:\n    shoot_leaf()"
       - "while True:\n    shoot_leaf()"
     robots: []

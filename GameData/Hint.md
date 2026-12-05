@@ -233,7 +233,7 @@ while True:
 
 ```python
 while True:
-    shoot_centipede()
+    shoot_target()
 ```
 
 ### 잎 함수 부르기
@@ -246,7 +246,7 @@ while True:
 ### 지네 함수
 
 ```python
-def shoot_centipede():
+def shoot_target():
     for enemy in get_enemies():
         target = enemy
         if enemy.type == Enemy.Queue:
@@ -265,7 +265,7 @@ def shoot_centipede():
 ### 지네와 잎 함수
 
 ```python
-def shoot_centipede():
+def shoot_target():
     for enemy in get_enemies():
         target = enemy
         if enemy.type == Enemy.Queue:

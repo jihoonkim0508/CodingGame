@@ -32,7 +32,7 @@ namespace CodingGame.Defense.Editor
         // no break, the for goes through them all and the outer loop starts again from the front (2026-12-05, the user's code).
         public const string Code33 = "while True:\n    for enemy in get_enemies():\n        if enemy.type == Enemy.Reflector:\n            if enemy.reflecting:\n                continue\n        if enemy.distance(get_my_pos()) <= my_attack_range():\n            shoot(enemy)";
         // Stage 4, data structures: 4-1 the search aimed at a queue's front, 4-2 a stack's top (on shooter A, copied to the
-        // others). 4-3 the library (2026-12-04): 4-2's search moves into one library function, shoot_centipede(), and every
+        // others). 4-3 the library (2026-12-04): 4-2's search moves into one library function, shoot_target(), and every
         // shooter calls it in one line. 4-4 the tree: shooter C goes down to a leaf (Tree44, built in its own code), and that
         // code moves into the library as shoot_leaf(), which B and C call. Each kind is asked first (2026-12-05, '전체적으로 enemy type
         // 체크가 없네. 추가해'): target is the enemy itself, its front only for a queue, its top only for a stack, and reflecting is
@@ -41,8 +41,8 @@ namespace CodingGame.Defense.Editor
         public const string Code42 = "while True:\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
         // The library's text (DefenseTeamBoard.Text): its def functions, a blank line between them.
         const string Loop = "while True:\n";
-        public const string Library43 = "def shoot_centipede():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
-        public const string Code43 = Loop + "    shoot_centipede()";
+        public const string Library43 = "def shoot_target():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break";
+        public const string Code43 = Loop + "    shoot_target()";
         const string Nearest = Loop + "    target = get_nearest_enemy()\n";
         const string Descend = "    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    shoot(target)";
         public const string Tree44 = Nearest + Descend;
@@ -69,7 +69,7 @@ namespace CodingGame.Defense.Editor
                 Melee = wave < 3 ? Code23 : Melee33, Tank = CodeBlock };
             return new Plan {
                 // 4-1, 4-2 every shooter on the centipede code (the lessons tell the player to copy it); from 4-3 every shooter
-                // calls the library's shoot_centipede(), from 4-4 B and C its shoot_leaf().
+                // calls the library's shoot_target(), from 4-4 B and C its shoot_leaf().
                 Ranged = wave < 3 ? new[] { wave < 2 ? Code41 : Code42 } : wave == 3 ? new[] { Code43 } : new[] { Code43, Code44, Code44 },
                 Melee = Melee41, Tank = CodeBlock, Board = wave < 3 ? null : wave == 3 ? Library43 : Library44 };
         }

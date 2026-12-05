@@ -500,7 +500,7 @@ namespace CodingGame.Defense.Editor
             L("4-2.D02", With(Ed, Focus("Editor.Code.Head.1"))),
         }.Concat(FreeBattle("4-2", Code42)));
 
-        // 4-3: the library (4-2's reward). Its 편집 opens it with 4-2's search moved into shoot_centipede() (told about, not built); the
+        // 4-3: the library (4-2's reward). Its 편집 opens it with 4-2's search moved into shoot_target() (told about, not built); the
         // first shooter's loop is emptied and the player builds the one line that calls it (the 함수 부르기 block, named).
         // The other shooters are told to take the same line (the lesson runner gives it to them).
         static Action<S> Library(Action<S> more = null) => Signal(TutorialSignals.EditorOpened, new[] { TutorialKeys.TeamBoard }, With(s => s.Pointer = TutorialKeys.TeamBoard, more));
@@ -519,7 +519,7 @@ namespace CodingGame.Defense.Editor
             L("4-3.C01", Click(Shooter, s => s.Pointer = Shooter)),
             L("4-3.C02", Signal(TutorialSignals.EditorOpened, new[] { Develop }, s => { s.Pointer = Develop; s.Preview = true; })),
             L("4-3.C03", With(Ed, s => s.Example = "4-3c", Focus("Editor.Code.Line.1"))),
-        }.Concat(CallSteps("shoot_centipede", "4-3.C04", "4-3.C05", "4-3.C06")).Concat(new[] {
+        }.Concat(CallSteps("shoot_target", "4-3.C04", "4-3.C05", "4-3.C06")).Concat(new[] {
             L("4-3.D01", With(Ed, Focus("Editor.Code.Line.1/1"))),
             L("4-3.D02", With(Ed, Focus("Editor.Code.Head.1"))),
         }).Concat(FreeBattle("4-3", Code43)));
@@ -572,7 +572,7 @@ namespace CodingGame.Defense.Editor
         static readonly Regex CodeNames = new Regex(@"(?<![A-Za-z0-9_.`])(" + string.Join("|", new[] {
             "enemy.distance(get_my_pos())", ".distance(get_my_pos())", "enemy.distance()", "get_nearest_enemy()", "get_my_pos()", "my_attack_range()",
             "enemy.is_dead()", "is_dead()", "enemy.reflecting", "reflecting", "get_enemies()", "enemy.type", "Enemy.Tank", "Enemy.", "Tank", "type", "break", "continue",
-            "enemy.front()", "front()", "enemy.top()", "top()", "shoot_centipede()", "shoot_leaf()", "def", "target.left", "target.right", "target",
+            "enemy.front()", "front()", "enemy.top()", "top()", "shoot_target()", "shoot_leaf()", "def", "target.left", "target.right", "target",
             "enemy_distance", "while True", "slash()", "block()", "shoot()", ".hp", "enemy", "while", "for", "not", "if", "<=", "!=" }.Select(Regex.Escape)) + @")(?![A-Za-z0-9_(`])");
 
         static Dictionary<string, List<Line>> ParseScript(string path)
@@ -673,7 +673,7 @@ namespace CodingGame.Defense.Editor
             // Stage 4 (자료구조): queue, stack, the team board's shared queue, a tree.
             Topic(4, 1, "큐: front()로 맨 앞 마디", "큐열차 등장 · 첫 원거리 로봇이 target = enemy.front()로 맨 앞 마디를 담아 검사하고 쏘기");
             Topic(4, 2, "스택: top()으로 맨 위 마디", "스택책 등장 · target에 front()를 담고, 스택책이면 top()으로 바꿔 담아 쏘기");
-            Topic(4, 3, "라이브러리: 함께 쓰는 함수", "큐열차·스택책 떼 등장 · 라이브러리의 shoot_centipede()를 원거리 로봇마다 한 줄로 부르기");
+            Topic(4, 3, "라이브러리: 함께 쓰는 함수", "큐열차·스택책 떼 등장 · 라이브러리의 shoot_target()을 원거리 로봇마다 한 줄로 부르기");
             Topic(4, 4, "트리: 잎까지 내려가는 함수", "군단 트리 등장 · 잎까지 내려가 쏘는 코드를 라이브러리의 shoot_leaf()로 만들어 부르기");
             Topic(4, 5, "보스", "보스 등장 · 작은 적을 모두 막고 거대한 반사병 보스를 쓰러뜨리기");
             void Stock(SerializedProperty list, string field, IList<(int value, int count)> items)

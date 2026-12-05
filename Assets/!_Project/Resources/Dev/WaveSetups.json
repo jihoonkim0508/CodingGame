@@ -647,28 +647,28 @@
         {
             "id": "4-3",
             "coins": 18,
-            "board": "def shoot_centipede():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break\n",
+            "board": "def shoot_target():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break\n",
             "robots": [
                 {
                     "role": "Ranged",
                     "x": 6.452678,
                     "y": 4.992452,
                     "level": 2,
-                    "code": "def robot_1():\n    while True:\n        shoot_centipede()\n"
+                    "code": "def robot_1():\n    while True:\n        shoot_target()\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 13.22997,
                     "y": 9.100543,
                     "level": 2,
-                    "code": "def robot_2():\n    while True:\n        shoot_centipede()\n"
+                    "code": "def robot_2():\n    while True:\n        shoot_target()\n"
                 },
                 {
                     "role": "Ranged",
                     "x": 8.178487,
                     "y": 5.025217,
                     "level": 2,
-                    "code": "def robot_3():\n    while True:\n        shoot_centipede()\n"
+                    "code": "def robot_3():\n    while True:\n        shoot_target()\n"
                 },
                 {
                     "role": "Melee",
@@ -696,14 +696,14 @@
         {
             "id": "4-4",
             "coins": 52,
-            "board": "def shoot_centipede():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    if not target.reflecting:\n        shoot(target)\n",
+            "board": "def shoot_target():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    if not target.reflecting:\n        shoot(target)\n",
             "robots": [
                 {
                     "role": "Ranged",
                     "x": 6.452678,
                     "y": 4.992452,
                     "level": 2,
-                    "code": "def robot_1():\n    while True:\n        shoot_centipede()\n"
+                    "code": "def robot_1():\n    while True:\n        shoot_target()\n"
                 },
                 {
                     "role": "Ranged",
@@ -745,14 +745,14 @@
         {
             "id": "4-5",
             "coins": 54,
-            "board": "def shoot_centipede():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    if not target.reflecting:\n        shoot(target)\n",
+            "board": "def shoot_target():\n    for enemy in get_enemies():\n        target = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n        if enemy.type == Enemy.Stack:\n            target = enemy.top()\n        if target.type == Enemy.Reflector:\n            if target.reflecting:\n                continue\n        if target.distance(get_my_pos()) > my_attack_range():\n            continue\n        shoot(target)\n        break\n\ndef shoot_leaf():\n    target = get_nearest_enemy()\n    while target.left or target.right:\n        if target.left:\n            target = target.left\n        else:\n            target = target.right\n    if not target.reflecting:\n        shoot(target)\n",
             "robots": [
                 {
                     "role": "Ranged",
                     "x": 6.452678,
                     "y": 4.992452,
                     "level": 3,
-                    "code": "def robot_1():\n    while True:\n        shoot_centipede()\n"
+                    "code": "def robot_1():\n    while True:\n        shoot_target()\n"
                 },
                 {
                     "role": "Ranged",

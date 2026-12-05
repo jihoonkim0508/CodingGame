@@ -187,9 +187,8 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "4-2 \uCF54\uB4DC\uB97C <b>`shoot_centipede()`</b> \uD568\uC218\uB85C
-        \uC62E\uACA8 \uB1A8\uC5B4.\n<b>`def`</b>\uB294 \uD568\uC218\uB97C \uB9CC\uB4DC\uB294
-        \uB9D0\uC774\uC57C."
+      text: "4-2 \uCF54\uB4DC\uB97C <b>`shoot_target()`</b> \uD568\uC218\uB85C \uC62E\uACA8
+        \uB1A8\uC5B4.\n<b>`def`</b>\uB294 \uD568\uC218\uB97C \uB9CC\uB4DC\uB294 \uB9D0\uC774\uC57C."
       focusKeys:
       - Editor.ProgramDropZone
       highlightKeys: []
@@ -616,7 +615,7 @@ MonoBehaviour:
     texts:
     - textId: t1
       speaker: "\uB514\uBC84"
-      text: "\uBE14\uB85D \uC774\uB984\uC744 \uB20C\uB7EC <b>shoot_centipede</b>\uB85C
+      text: "\uBE14\uB85D \uC774\uB984\uC744 \uB20C\uB7EC <b>shoot_target</b>\uC73C\uB85C
         \uBC14\uAFD4 \uC918!"
       focusKeys:
       - Editor.Code.Name.1/1
@@ -642,7 +641,7 @@ MonoBehaviour:
     highlightPadding: 10
     trigger: 
     skipIf: 
-    expectedCode: 1/1|shoot_centipede
+    expectedCode: 1/1|shoot_target
     pointerKey: Editor.Code.Name.1/1
     autoSelectSlot: 
     hintCode: 
@@ -908,7 +907,7 @@ MonoBehaviour:
     expectedCode: 
     pointerKey: 
     autoSelectSlot: 
-    hintCode: "while True:\n    shoot_centipede()"
+    hintCode: "while True:\n    shoot_target()"
     pointerDelay: 0
     closeEditor: 0
     clearProgram: 0
