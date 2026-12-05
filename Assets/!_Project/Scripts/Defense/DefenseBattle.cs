@@ -330,7 +330,7 @@ namespace CodingGame.Defense
             // sunk and shrunk until its turn comes.
             var build = map ? map.GetComponent<CodingGame.Art.MapPainter.MapBuildSequence>() : null;
             if (build) build.SamplePreview(1);
-            var props = MapProps(map).ToArray();
+            var props = MapProps(map);
             if (build) build.SamplePreview(0);
             return new BattleSetup {
                 PlayerFlow=true, Stage=selectedStage, BaseHealth=content.baseHealth, RobotLimit=content.robotLimit, TestOptions=options,
@@ -339,7 +339,7 @@ namespace CodingGame.Defense
                 ActionProfiles=content.robots.Select(r=>r.stats.Copy()).ToArray(),
                 Min=new Point(bounds.min.x,bounds.min.z), Max=new Point(bounds.max.x,bounds.max.z),
                 Routes=routes.Select(r=>r.Read()).ToArray(),
-                Obstacles=blockedAreas.Select(a=>a.bounds).Concat(props).Select(b=>new PlacementObstacle {Min=new Point(b.min.x,b.min.z),Max=new Point(b.max.x,b.max.z)}).ToArray(),
+                Obstacles=blockedAreas.Select(a=>a.bounds).Select(b=>new PlacementObstacle {Min=new Point(b.min.x,b.min.z),Max=new Point(b.max.x,b.max.z)}).Concat(props).ToArray(),
                 Floor=tiles,
                 Waves=ReadWaves(content,selectedStage),
                 CampaignWaves=Enumerable.Range(1,content.stages.Length).Select(s=>ReadWaves(content,s)).ToArray()

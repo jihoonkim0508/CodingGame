@@ -60,24 +60,23 @@ static class RoleCheck
         Assert(Refused(() => PythonTreeCompiler.Compile("r", new[] { new CodeBlock(BlockKind.Boom, "0", new CodeBlock(BlockKind.NearestEnemy)) })) != null &&
             Refused(() => PythonTreeCompiler.Compile("r", new[] { new CodeBlock(BlockKind.Wait, "0", new CodeBlock(BlockKind.Number, "1")) })) != null, "old wait/boom blocks do not compile");
 
-        // Every robot does every attack: its own at full damage (8), another robot's at a tenth (0.8). The tank's block() is the hold
-        // (no damage); a ranged robot's block() stuns for a tenth of the time too.
-        Assert(Rules.Native(RobotRole.Melee, RobotAction.Slash) && Rules.Native(RobotRole.Melee, RobotAction.Block) && !Rules.Native(RobotRole.Melee, RobotAction.Attack) &&
+        // Every robot does slash() and shoot(): its own at full damage (8), another robot's at a tenth (0.8). block() is the tank's
+        // alone, the hold (no damage); on any other robot it does nothing (2026-12-05).
+        Assert(Rules.Native(RobotRole.Melee, RobotAction.Slash) && !Rules.Native(RobotRole.Melee, RobotAction.Block) && !Rules.Native(RobotRole.Melee, RobotAction.Attack) &&
             Rules.Native(RobotRole.Ranged, RobotAction.Attack) && !Rules.Native(RobotRole.Ranged, RobotAction.Slash) && !Rules.Native(RobotRole.Ranged, RobotAction.Block) &&
             Rules.Native(RobotRole.Tank, RobotAction.Block) && !Rules.Native(RobotRole.Tank, RobotAction.Slash) && !Rules.Native(RobotRole.Tank, RobotAction.Attack) &&
-            new DefenseBalanceRules().reducedStrength == .1f, "own attacks: melee slash/block, ranged shoot, tank block; the rest at 0.1");
+            new DefenseBalanceRules().reducedStrength == .1f, "own attacks: melee slash, ranged shoot, tank block; the rest at 0.1");
         foreach (RobotRole role in Enum.GetValues(typeof(RobotRole)))
             foreach (var action in AttackActions)
             {
                 if (role == RobotRole.Tank && action == RobotAction.Block) continue;
                 var a = Make(); var bot = Place(a, role, -14.5f, y: role == RobotRole.Tank ? 0 : 3); bot.AutoExecute = false; a.Start(); for (int i = 0; i < 30; i++) a.Advance(1.0 / 60);
-                double at = a.Time;
-                Assert(a.RequestAction(bot.Id, action) == ActionResult.Executed, role + " does " + action);
                 if (action == RobotAction.Block)
                 {
-                    double stun = a.Enemies[0].Effects.Single(e => e.Source == bot.Id).StunUntil - at;
-                    Assert(Math.Abs(stun - (Rules.Native(role, action) ? 2 : .2)) < .01, $"{role} block(): stunned for {stun} s");
+                    Assert(a.RequestAction(bot.Id, action) == ActionResult.Unavailable && a.Enemies[0].Effects.Count == 0, role + " cannot block()");
+                    continue;
                 }
+                Assert(a.RequestAction(bot.Id, action) == ActionResult.Executed, role + " does " + action);
                 for (int i = 0; i < 120; i++) a.Advance(1.0 / 60);
                 float dealt = 100000 - a.Enemies[0].Health, wanted = Rules.Native(role, action) ? 8 : .8f;
                 Assert(Math.Abs(dealt - wanted) < .02f, $"{role} {action}: {dealt} damage, wanted {wanted}");

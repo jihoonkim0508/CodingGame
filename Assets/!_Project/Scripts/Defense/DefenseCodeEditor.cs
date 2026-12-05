@@ -42,7 +42,7 @@ namespace CodingGame.Defense
             panel.ApplyToTarget = Apply;
             panel.Shared = () => battle.Simulation?.SharedFor(editingId); // the board's names and the other robots' functions
             panel.FunctionRenamed = (previous, current) => renamed.Add((previous, current));
-            panel.ActionWarning = ActionWarning;
+            panel.ActionWarning = ActionWarning; panel.ActionError = ActionError;
             panel.BlockDropped += OnBlockDropped;
             panel.BlockDropped += (kind, source, destination) => UISound.Play("block-drop");
             panel.Feedback += kind => UISound.Play(kind);
@@ -88,11 +88,11 @@ namespace CodingGame.Defense
             panel.ShowCategory(1); panel.RefreshPalette();
             view.ShowHintPopup(false); ShowHint(); // this robot's own hint, closed until asked for
         }
-        // A robot's own function's first name, robot_<id>; robot_<id>_2 ... when another robot's function took it (renamed so).
+        // A robot's own function's first name, robot_<number>; robot_<number>_2 ... when another robot's function took it (renamed so).
         public static string DefaultName(DefenseSimulation sim, int id)
         {
-            var shared = sim.SharedFor(id); string name = "robot_" + id;
-            for (int n = 2; shared.Taken(name); n++) name = "robot_" + id + "_" + n;
+            var shared = sim.SharedFor(id); int number = sim.FindRobot(id)?.Number ?? id; string name = "robot_" + number;
+            for (int n = 2; shared.Taken(name); n++) name = "robot_" + number + "_" + n;
             return name;
         }
         // The library (the team board) in the same editor: its def cards alone, from the code area's top-left (no 라이브러리 card
@@ -138,11 +138,15 @@ namespace CodingGame.Defense
         {
             var robot = HasCurrentSession ? editingSession.FindRobot(editingId) : null;
             if (robot == null) return null;
-            foreach (var action in new[] { RobotAction.Slash, RobotAction.Block, RobotAction.Attack })
+            foreach (var action in new[] { RobotAction.Slash, RobotAction.Attack })
                 if (DefenseProgression.ActionBlock(action) == DefenseProgression.Canonical(kind) && !Rules.Native(robot.Spec.role, action))
                     return ActionWarningText(kind, editingSession.Setup.RulesConfig.reducedStrength);
             return null;
         }
+        // 오류: block() on any robot but the tank (the robot refuses the code, DefenseSimulation.Install).
+        string ActionError(BlockKind kind) =>
+            DefenseProgression.Canonical(kind) == BlockKind.Block && HasCurrentSession && editingSession.FindRobot(editingId) is RobotState robot &&
+            robot.Spec.role != RobotRole.Tank ? Rules.BlockTankOnly : null;
         public static string ActionWarningText(BlockKind kind, float strength) =>
             $"{PythonTreeCompiler.Label(kind)}은(는) 이 로봇의 공격이 아니라 피해가 1/{1 / strength:0.#}만 들어가요";
         string Apply(string name, IReadOnlyList<CodeBlock> blocks)

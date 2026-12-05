@@ -20,6 +20,10 @@ namespace CodingGame.UI
         // 디버's line for the voice slider (Resources/Voice/<GuideSpeech.Key>, recorded with his other lines by GuideVoice).
         public const string VoiceCheck = "지금 소리는 어때?";
         [SerializeField] EscMenuView view;
+        // 레벨 재선택 (2026-12-05, 'Esc에서 레벨 재선택 칸 만들어'): the title's coding-experience question, nested in this module,
+        // asked again in the battle and on the map. The answer holds for every stage begun after it (DefenseBattle.MakeSetup,
+        // TutorialDirector), so a player who chose 튜토리얼 필요 없어요 gets the lessons back from the next stage.
+        [SerializeField] TitleScreen.TitleExperienceController levelQuestion;
         AudioSource check;
         // After it opens (true) or closes (false); the battle pauses and resumes its wave here.
         public event Action<bool> Toggled;
@@ -32,12 +36,18 @@ namespace CodingGame.UI
         void Awake()
         {
             if (!view) return;
-            view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, true);
+            view.ShowRows(Battle, Battle || Scene == GameFlow.StageScene, true, levelQuestion && (Battle || Scene == GameFlow.StageScene));
             view.Show(false, Battle); // the prefab keeps it open for editing; the game starts with it closed
             view.Resumed += () => Show(false); // the card's ✕ (계속하기 until 2026-12-04): as Esc, closed and going on
             view.StageSelectChosen += () => GameFlow.LoadScene(GameFlow.StageScene);
             view.TitleChosen += () => GameFlow.LoadScene(GameFlow.TitleScene);
             view.QuitChosen += GameFlow.QuitGame;
+            view.LevelSelectChosen += () =>
+            {
+                if (!levelQuestion) return;
+                view.ShowCard(false);
+                levelQuestion.Ask(() => view.ShowCard(true), StageMap.StageProgress.Experience);
+            };
             view.SoundChanged += v => VolumeSettings.Sound = v;
             view.SoundReleased += () => Check("Sounds/volume", false, 0); // 띠링 when the slider is let go
             view.VoiceChanged += v => { VolumeSettings.Voice = v; Check("Voice/" + Defense.GuideSpeech.Key(VoiceCheck), true); };
@@ -80,6 +90,7 @@ namespace CodingGame.UI
                 view.ShowMsaa(Array.IndexOf(GraphicsOptions.MsaaLevels, GraphicsOptions.Msaa));
                 view.ShowDamage(GraphicsOptions.DamageEffects);
             }
+            if (!open && levelQuestion) { levelQuestion.Cancel(); view.ShowCard(true); }
             view.Show(open, Battle);
             Pause(open);
             Toggled?.Invoke(open);

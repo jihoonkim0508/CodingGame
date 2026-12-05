@@ -98,20 +98,56 @@ namespace CodingGame.Defense
             }
         }
         // Props the map carries besides its floor, road and backdrop (Stage01 Workshop's pots, books, base…): no robot on them
-        // (planner). One footprint per prop, the box around its renderers.
-        static IEnumerable<Bounds> MapProps(CodingGame.Art.MapPainter.ModularMapRoot map)
+        // (planner). One footprint per prop: the floor outline of what it holds up to a robot's height (2026-12-05, '바닥을 기준으로';
+        // the box round its renderers took in a turned prop's corners, a lamp's arm and a monitor's reach as if all stood on the floor).
+        // Read once per map: stage 3's and 4's props are static-batched after their build (CombineTiles), their meshes merged.
+        readonly Dictionary<CodingGame.Art.MapPainter.ModularMapRoot, PlacementObstacle[]> propFootprints = new();
+        PlacementObstacle[] MapProps(CodingGame.Art.MapPainter.ModularMapRoot map)
         {
+            if (!map) return System.Array.Empty<PlacementObstacle>();
+            if (propFootprints.TryGetValue(map, out var known)) return known;
+            var found = new List<PlacementObstacle>();
+            float floor = map.transform.position.y;
             foreach (var group in PropGroups(map))
-            {
                 foreach (Transform prop in group)
                 {
                     var parts = prop.GetComponentsInChildren<Renderer>();
                     if (parts.Length == 0) continue;
-                    var box = parts[0].bounds;
-                    foreach (var part in parts) box.Encapsulate(part.bounds);
-                    yield return box;
+                    var points = new List<Point>();
+                    foreach (var part in parts)
+                    {
+                        var mesh = part is MeshRenderer && !part.isPartOfStaticBatch && part.TryGetComponent<MeshFilter>(out var filter) ? filter.sharedMesh : null;
+                        if (mesh && mesh.isReadable)
+                        {
+                            var toWorld = part.transform.localToWorldMatrix;
+                            foreach (var v in mesh.vertices) { var p = toWorld.MultiplyPoint3x4(v); if (p.y - floor <= RobotHeight) points.Add(new Point(p.x, p.z)); }
+                        }
+                        else { var b = part.bounds; points.Add(new Point(b.min.x, b.min.z)); points.Add(new Point(b.max.x, b.min.z)); points.Add(new Point(b.min.x, b.max.z)); points.Add(new Point(b.max.x, b.max.z)); }
+                    }
+                    if (points.Count == 0) continue;
+                    var hull = Hull(points);
+                    found.Add(new PlacementObstacle { Min = new Point(hull.Min(p => p.X), hull.Min(p => p.Y)), Max = new Point(hull.Max(p => p.X), hull.Max(p => p.Y)), Hull = hull });
                 }
+            return propFootprints[map] = found.ToArray();
+        }
+        // The convex outline round the points (monotone chain), counter-clockwise.
+        static Point[] Hull(List<Point> points)
+        {
+            points.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
+            var hull = new List<Point>();
+            static float Turn(Point o, Point a, Point b) => (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                int start = hull.Count;
+                for (int i = 0; i < points.Count; i++)
+                {
+                    var p = points[pass == 0 ? i : points.Count - 1 - i];
+                    while (hull.Count >= start + 2 && Turn(hull[hull.Count - 2], hull[hull.Count - 1], p) <= 0) hull.RemoveAt(hull.Count - 1);
+                    hull.Add(p);
+                }
+                hull.RemoveAt(hull.Count - 1);
             }
+            return hull.Count >= 3 ? hull.ToArray() : points.ToArray();
         }
         // The map's groups of props: all but its floor, road and backdrop.
         static IEnumerable<Transform> PropGroups(CodingGame.Art.MapPainter.ModularMapRoot map)

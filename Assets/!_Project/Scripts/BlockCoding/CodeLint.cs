@@ -13,19 +13,25 @@ namespace CodingGame.BlockCoding
         // Each warning with its line (statement block), in program order.
         public static List<(CodeBlock statement, string message)> Check(IReadOnlyList<CodeBlock> blocks, Func<BlockKind, string> action = null)
         {
+            var found = Actions(blocks, action);
+            if (blocks != null && PythonTreeCompiler.StaleEnemyLoop(blocks) is CodeBlock loop) found.Add((loop, StaleEnemy));
+            return found;
+        }
+        // The lines whose blocks action has a message for (also the editor's 오류 for an action this robot cannot do).
+        public static List<(CodeBlock statement, string message)> Actions(IReadOnlyList<CodeBlock> blocks, Func<BlockKind, string> action)
+        {
             var found = new List<(CodeBlock, string)>();
-            if (blocks == null) return found;
+            if (blocks == null || action == null) return found;
             void Walk(IEnumerable<CodeBlock> lines)
             {
                 foreach (var line in lines.Where(b => b != null))
                 {
                     foreach (var kind in Inside(line).Select(b => b.Kind).Distinct())
-                        if (action?.Invoke(kind) is string message) found.Add((line, message));
+                        if (action(kind) is string message) found.Add((line, message));
                     Walk(line.Body);
                 }
             }
             Walk(blocks);
-            if (PythonTreeCompiler.StaleEnemyLoop(blocks) is CodeBlock loop) found.Add((loop, StaleEnemy));
             return found;
         }
         // A line and the values in it, not the lines in its body.

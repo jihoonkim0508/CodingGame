@@ -322,7 +322,7 @@ MonoBehaviour:
       startCoins: -1
       coinsPerKill: 4
       hintMelee: "while True:\n    enemy = get_nearest_enemy()\n    if enemy.distance(get_my_pos())
-        <= my_attack_range():\n        block()"
+        <= my_attack_range():\n        slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -380,7 +380,7 @@ MonoBehaviour:
       hintMelee: "while True:\n    safe = True\n    for e in get_enemies():\n       
         if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
         safe = False\n    enemy = get_nearest_enemy()\n    if safe:\n        if enemy.distance(get_my_pos())
-        <= my_attack_range():\n            block()"
+        <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
       hintBoard: 
       hintRanged:
@@ -593,7 +593,7 @@ MonoBehaviour:
         if e.reflecting:\n            if e.distance(get_my_pos()) <= my_attack_range():\n               
         safe = False\n    enemy = get_nearest_enemy()\n    if enemy.type == Enemy.Queue:\n       
         enemy = enemy.front()\n    if safe:\n        if enemy.distance(get_my_pos())
-        <= my_attack_range():\n            block()"
+        <= my_attack_range():\n            slash()"
       hintTank: "while True:\n    block()"
       hintBoard: "def shoot_target():\n    for enemy in get_enemies():\n        target
         = enemy\n        if enemy.type == Enemy.Queue:\n            target = enemy.front()\n       
@@ -652,7 +652,7 @@ MonoBehaviour:
         count: 2
         delay: 1
         interval: 2
-        healthOverride: 14.4
+        healthOverride: 36
         speedOverride: 1.26
         leakDamageOverride: 0
         boss: 0
@@ -661,7 +661,7 @@ MonoBehaviour:
         count: 1
         delay: 5
         interval: 0.6
-        healthOverride: 14.4
+        healthOverride: 36
         speedOverride: 1.26
         leakDamageOverride: 0
         boss: 0
@@ -680,7 +680,7 @@ MonoBehaviour:
         count: 4
         delay: 0
         interval: 2
-        healthOverride: 27.99
+        healthOverride: 54.3
         speedOverride: 2
         leakDamageOverride: 0
         boss: 0
@@ -690,7 +690,7 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 1.2
-        healthOverride: 29.99
+        healthOverride: 66.9
         speedOverride: 2
         leakDamageOverride: 0
         boss: 0
@@ -700,7 +700,7 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 1.5
-        healthOverride: 86.86
+        healthOverride: 103.4
         speedOverride: 2.1
         leakDamageOverride: 0
         boss: 0
@@ -710,7 +710,7 @@ MonoBehaviour:
         count: 6
         delay: 0
         interval: 2.5
-        healthOverride: 97
+        healthOverride: 111.6
         speedOverride: 2.4
         leakDamageOverride: 0
         boss: 0
@@ -719,7 +719,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 285.71
+        healthOverride: 328.6
         speedOverride: 0.72
         leakDamageOverride: 12
         boss: 1
@@ -731,7 +731,7 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 1.5
-        healthOverride: 25
+        healthOverride: 28
         speedOverride: 2.2
         leakDamageOverride: 0
         boss: 0
@@ -740,7 +740,7 @@ MonoBehaviour:
         count: 4
         delay: 4
         interval: 3
-        healthOverride: 85
+        healthOverride: 95.2
         speedOverride: 1.5
         leakDamageOverride: 0
         boss: 0
@@ -750,7 +750,7 @@ MonoBehaviour:
         count: 12
         delay: 0
         interval: 0.7
-        healthOverride: 50
+        healthOverride: 60
         speedOverride: 2.2
         leakDamageOverride: 0
         boss: 0
@@ -759,7 +759,7 @@ MonoBehaviour:
         count: 2
         delay: 5
         interval: 5
-        healthOverride: 27.8
+        healthOverride: 33.4
         speedOverride: 1.6
         leakDamageOverride: 0
         boss: 0
@@ -768,7 +768,7 @@ MonoBehaviour:
         count: 2
         delay: 12
         interval: 2.5
-        healthOverride: 6.95
+        healthOverride: 8.3
         speedOverride: 2.79
         leakDamageOverride: 0
         boss: 0
@@ -797,7 +797,7 @@ MonoBehaviour:
         count: 8
         delay: 0
         interval: 2.5
-        healthOverride: 18
+        healthOverride: 60.3
         speedOverride: 6.2
         leakDamageOverride: 0
         boss: 0
@@ -806,7 +806,7 @@ MonoBehaviour:
         count: 5
         delay: 9
         interval: 3
-        healthOverride: 13.4
+        healthOverride: 44.9
         speedOverride: 2.41
         leakDamageOverride: 0
         boss: 0
@@ -816,7 +816,7 @@ MonoBehaviour:
         count: 10
         delay: 0
         interval: 2
-        healthOverride: 32
+        healthOverride: 121.6
         speedOverride: 2
         leakDamageOverride: 0
         boss: 0
@@ -826,7 +826,7 @@ MonoBehaviour:
         count: 4
         delay: 0
         interval: 2.4
-        healthOverride: 64
+        healthOverride: 256
         speedOverride: 1.3
         leakDamageOverride: 0
         boss: 0
@@ -835,7 +835,7 @@ MonoBehaviour:
         count: 3
         delay: 6
         interval: 2.5
-        healthOverride: 28
+        healthOverride: 112
         speedOverride: 1.9
         leakDamageOverride: 0
         boss: 0
@@ -844,7 +844,7 @@ MonoBehaviour:
         count: 4
         delay: 15.5
         interval: 3.6
-        healthOverride: 45
+        healthOverride: 180
         speedOverride: 1.7
         leakDamageOverride: 0
         boss: 0
@@ -854,7 +854,7 @@ MonoBehaviour:
         count: 12
         delay: 0
         interval: 1.4
-        healthOverride: 90
+        healthOverride: 108
         speedOverride: 2.17
         leakDamageOverride: 0
         boss: 0
@@ -863,7 +863,7 @@ MonoBehaviour:
         count: 6
         delay: 9.6
         interval: 1.8
-        healthOverride: 55
+        healthOverride: 66
         speedOverride: 2.6
         leakDamageOverride: 0
         boss: 0
@@ -872,7 +872,7 @@ MonoBehaviour:
         count: 1
         delay: 0
         interval: 1
-        healthOverride: 495
+        healthOverride: 594
         speedOverride: 1.4
         leakDamageOverride: 12
         boss: 1

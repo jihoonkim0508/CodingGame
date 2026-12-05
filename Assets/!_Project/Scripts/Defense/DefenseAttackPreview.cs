@@ -421,7 +421,8 @@ namespace CodingGame.Defense
             float nextMultiplier = (float)Math.Pow(selected.UpgradeFactor, selected.Level);
             // Dim names, bright values 15% larger: the same reading pattern as the battle's top bar (not <b>: the text is already Pretendard Bold).
             stats.text = $"<size=115%>{battle.RobotName(selected.Id)}  Lv.{selected.Level}</size>" + (selected.IsMaxLevel ? "" : $" <color={UITheme.GoodHex}>→ Lv.{selected.Level + 1}</color>") +
-                $"\n{Stat("공격력")}{UpgradeValue(selected.Damage,selected.Damage/selected.LevelMultiplier*nextMultiplier)}" +
+                (s.role == RobotRole.Tank ? $"\n{Stat("붙잡는 적")}{UpgradeValue(selected.HoldLimit, selected.HoldLimit + 1)}마리"
+                    : $"\n{Stat("공격력")}{UpgradeValue(selected.Damage,selected.Damage/selected.LevelMultiplier*nextMultiplier)}") +
                 $"\n{Stat("사거리")}<size=115%>{selected.Range:0.#}</size>\n{Stat("공격 간격")}<size=115%>{selected.Interval:0.##}초</size>" +
                 (s.role == RobotRole.Tank ? $"\n{Stat("가드")}{UpgradeValue(selected.MaxGuard,selected.GuardAt(selected.Level+1))}  {Stat("길막기")}<size=115%>{s.blockRadius:0.#}</size>" : "");
             coinLabel.text = $"<color={UITheme.MutedHex}>코인</color>  <size=115%><color={UITheme.GoldHex}>{battle.Simulation.Coins:N0}</color></size>";

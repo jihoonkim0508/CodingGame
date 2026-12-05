@@ -36,7 +36,7 @@ namespace CodingGame.Defense
         CodingGame.Art.EnemyRobots.QueueTrainPathFollower follower;
         int car = -1; Vector3 trainScale; Vector3[] route; float routeAt;
         // A dequeue: the face slides back from where the fallen front car was onto this car (the next target), on the battle clock.
-        bool wasFront; float headSlide; Vector3[] faceRest;
+        bool wasFront; float headSlide;
         const float HeadSlideSeconds = .4f;
         // The attack clip plays faster when the robot attacks more often than the clip lasts (0.8 s ranged clip);
         // a slash plays it so the sword passes straight ahead when the simulation's strike lands.
@@ -66,7 +66,7 @@ namespace CodingGame.Defense
             beam.enabled = false;
             animator = GetComponentInChildren<Animator>();
             train = GetComponentInChildren<CodingGame.Art.EnemyRobots.QueueEnemyVisual>(true);
-            if (train) { follower = train.GetComponent<CodingGame.Art.EnemyRobots.QueueTrainPathFollower>(); trainScale = train.transform.localScale; faceRest = train.faces.Select(f => f.transform.localPosition).ToArray(); }
+            if (train) { follower = train.GetComponent<CodingGame.Art.EnemyRobots.QueueTrainPathFollower>(); trainScale = train.transform.localScale; }
             partScales = parts.Select(p => p.transform.localScale).ToArray();
             if (hover) { hoverY = hover.localPosition.y; hoverTime = UnityEngine.Random.value * 10; }
             if (animator) attackClip = animator.runtimeAnimatorController.animationClips.Where(c => c.name.Contains("Attack")).Select(c => c.length).DefaultIfEmpty(0).First();
@@ -317,34 +317,30 @@ namespace CodingGame.Defense
             if (enemy.Chain.Stack && at > 0) parts[want].transform.localRotation = Quaternion.Euler(0, 180 + (at % 2 == 0 ? 4 : -4), 0);
             return at;
         }
-        // A queue segment's car: the one it joined as (the head car first), kept for its life; its face on while it is the
-        // queue's front, so a dequeue takes the front car away and lights the next one's face (as QueueEnemyVisual.RemoveFront).
+        // A queue segment's car. The front is always the head car with its face (2026-12-05, '머리를 죽이면 머리 뒤의 오브젝트
+        // 없애고 머리를 그뒤 오브젝트에 붙이도록해. 머리는 언제나 머리가 되도록'): when the front falls the next segment takes the
+        // head car, eased back from where the fallen head was (HeadLead), so the car behind the head is what goes. The others
+        // keep the body car they joined as.
+        int bodyCar = -1;
         void ShowCar(EnemyState enemy, int at)
         {
-            if (car < 0)
+            bool front = enemy.Chain.Front == enemy;
+            if (bodyCar < 0) { bodyCar = train.modules.Length > 1 ? 1 + Math.Max(0, at - 1) % (train.modules.Length - 1) : 0; wasFront = front; }
+            int want = front ? 0 : bodyCar;
+            if (want != car)
             {
-                car = at % train.modules.Length;
+                car = want;
                 for (int i = 0; i < train.modules.Length; i++) train.modules[i].SetActive(i == car);
                 follower.modules = new[] { train.modules[car].transform };
                 body = train.modules[car].GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name == "Body") ?? train.modules[car].GetComponentInChildren<Renderer>();
                 shownTint = new Color(-1, -1, -1, -1);
-                wasFront = at == 0;
             }
-            bool front = enemy.Chain.Front == enemy;
             if (front && !wasFront) headSlide = 1;
             wasFront = front;
             for (int i = 0; i < train.faces.Length; i++) if (train.faces[i].activeSelf != (front && i == car)) train.faces[i].SetActive(front && i == car);
         }
-        // The face one segment gap ahead (where the fallen front car was) eased back onto this car in a low hop.
-        void SlideHead()
-        {
-            var face = train.faces[car].transform;
-            face.localPosition = faceRest[car];
-            if (headSlide <= 0) return;
-            float k = headSlide * headSlide * (3 - 2 * headSlide);
-            // A low hop on the way, so it reads over the cars from the battle camera's height.
-            face.position += train.modules[car].transform.forward * DefenseSimulation.SegmentGap * k + Vector3.up * .45f * Mathf.Sin(Mathf.PI * k);
-        }
+        // How far ahead on the road the head car still is: one segment gap (the fallen head's place) easing to none.
+        float HeadLead() => headSlide <= 0 ? 0 : DefenseSimulation.SegmentGap * headSlide * headSlide * (3 - 2 * headSlide);
         public bool FollowsRoute => follower;
         // The road in the world and how far along it the segment is: its car is placed on it round corners (after the animator).
         public void FollowRoute(Vector3[] path, float distance)
@@ -572,7 +568,7 @@ namespace CodingGame.Defense
             // After the walk clip has posed the bones: the cast pulse swells its part, a new segment pops in, the open end stands bigger.
             if (pulsePart && sinceCast < .5f) pulsePart.localScale *= 1 + .7f * Mathf.Sin(Mathf.PI * sinceCast / .5f);
             if (parts.Length > 0 && part >= 0) parts[part].transform.localScale = Vector3.Scale(partScales[part], shape) * popScale * (marker && marker.activeSelf ? 1.12f : 1);
-            if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt); SlideHead(); }
+            if (train && car >= 0) { train.transform.localScale = trainScale * popScale; if (route != null) follower.ApplyDistance(routeAt + HeadLead()); }
             if (model && (downPose > 0 || slumped)) Droop();
             if (model && (recoil > 0 || recoiled)) Kick();
             if (selected) TwinkleSelected();
@@ -755,9 +751,9 @@ namespace CodingGame.Defense
             if (animator) { animator.Rebind(); animator.Update(0); }
             // An enemy's view (the battle's pool): the next one is unborn, without the last one's marker, mirror or tint.
             bornAt = -1; landed = false; popScale = 1; shape = Vector3.one; sinceCast = float.PositiveInfinity; flash = 0; walkRate = 1;
-            part = -1; ShowsHealth = true; car = -1; route = null; headSlide = 0; wasFront = false;
+            part = -1; ShowsHealth = true; car = -1; bodyCar = -1; route = null; headSlide = 0; wasFront = false;
             shownTint = new Color(-1, -1, -1, -1);
-            if (train) { train.ResetQueue(); train.transform.localScale = trainScale; for (int i = 0; i < faceRest.Length; i++) train.faces[i].transform.localPosition = faceRest[i]; }
+            if (train) { train.ResetQueue(); train.transform.localScale = trainScale; }
             if (marker) { marker.SetActive(false); segmentCount.enabled = false; }
             if (mirror) mirror.SetActive(false);
             reflectShown = -1; // Rebind put the animator's flag back

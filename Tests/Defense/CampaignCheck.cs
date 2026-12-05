@@ -121,7 +121,7 @@ static class CampaignCheck
 
         var battle=new DefenseSimulation(Setup());var tank=Place(battle,RobotRole.Melee);
         battle.UpgradeRobot(tank.Id);
-        battle.ApplyProgram(tank.Id,"guard",new[]{new CodeBlock(BlockKind.Block)});
+        battle.ApplyProgram(tank.Id,"guard",new[]{new CodeBlock(BlockKind.Slash)}); // block() is the tank's alone
         var shooter=Place(battle,RobotRole.Ranged,-5);
         battle.ApplyProgram(shooter.Id,"fire",new[]{new CodeBlock(BlockKind.Shot,"0",new CodeBlock(BlockKind.NearestEnemy))});
         battle.Start();
@@ -249,7 +249,7 @@ static class CampaignCheck
         var method=new CodeBlock(BlockKind.Distance,"0",new CodeBlock(BlockKind.Variable,"enemy"),new CodeBlock(BlockKind.MyPos));
         Assert(DefenseProgression.Used(new[]{method}).SequenceEqual(new[]{BlockKind.Variable,BlockKind.MyPos}),"method receiver not charged twice");
         Assert(DefenseProgression.Used(new[]{new CodeBlock(BlockKind.IsDead,"0",new CodeBlock(BlockKind.Variable,"enemy"))}).SequenceEqual(new[]{BlockKind.IsDead}),"is_dead() receiver not charged as a variable (the editor's one block)");
-        itemTank=Place(items,RobotRole.Melee,-4);items.ApplyProgram(itemTank.Id,"tank",new[]{new CodeBlock(BlockKind.Block)});items.Start();
+        itemTank=Place(items,RobotRole.Melee,-4);items.ApplyProgram(itemTank.Id,"tank",new[]{new CodeBlock(BlockKind.Slash)});items.Start();
         stock=items.RobotAvailable(RobotRole.Melee);
         Assert(items.RobotAvailable(RobotRole.Melee)==stock&&items.Available(BlockKind.Block)==int.MaxValue,"a robot in battle keeps its stock and blocks");
         Assert(DefenseProgression.ItemKinds.All(DefenseProgression.Consumes),"all block types are inventory items");

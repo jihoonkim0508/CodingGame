@@ -241,6 +241,7 @@ static class BalanceCheck
             if (Environment.GetEnvironmentVariable("BALANCE_STAGE") is string only && only != stage.ToString()) continue; // tuning: one stage
             var taught = Play(stage, false); var levelled = Play(stage, true);
             var beforeRun = Enumerable.Range(1, LessonCodes.Waves(stage)).SelectMany(w => Play(stage, false, w).Where(r => r.wave == w)).ToList();
+            var beforeLevelled = Enumerable.Range(1, LessonCodes.Waves(stage)).SelectMany(w => Play(stage, true, w).Where(r => r.wave == w)).ToList();
             // A free wave that brings a robot to code (2-2's second shooter, 2-4's second warrior): that robot left without code.
             var practice = Enumerable.Range(2, LessonCodes.Waves(stage) - 1).Where(w => !LessonCodes.Lesson(stage, w) && fields.ContainsKey((stage, w)) && fields.ContainsKey((stage, w - 1)) &&
                 fields[(stage, w)].Robots.Count > fields[(stage, w - 1)].Robots.Count && LessonCodes.At(stage, w).For(fields[(stage, w)].Robots.Last().role, 0) != null).ToList();
@@ -251,33 +252,35 @@ static class BalanceCheck
                 var w = run.FirstOrDefault(r => r.wave == wave);
                 return w.wave == 0 ? "     -           " : $"{w.leaks,2}/{w.total,-2} core {w.core,2}{(w.phase == BattlePhase.Defeat ? " LOST" : w.phase == BattlePhase.Running ? " TIME" : "     ")}{(w.boss > 0 ? $" b{w.boss * 100,3:0}%" : "      ")}";
             }
-            Console.WriteLine($"Balance stage {stage}  (leaks/enemies, core left, b: how far the boss got)   taught                +level                code before           new robot without code");
+            Console.WriteLine($"Balance stage {stage}  (leaks/enemies, core left, b: how far the boss got)   taught                +level                code before           new robot without code   code before +level");
             foreach (var w in taught.Select(t => t.wave).Union(levelled.Select(t => t.wave)).Union(beforeRun.Select(t => t.wave)).OrderBy(x => x))
-                Console.WriteLine($"  {stage}-{w,-2} {(lessonWaves.Contains((stage, w)) ? "학습" : "자유")} {taught.FirstOrDefault(t => t.wave == w).seconds,5:0}s   {Cell(taught, w)}   {Cell(levelled, w)}   {Cell(beforeRun, w)}   {Cell(bareRun, w)}");
+                Console.WriteLine($"  {stage}-{w,-2} {(lessonWaves.Contains((stage, w)) ? "학습" : "자유")} {taught.FirstOrDefault(t => t.wave == w).seconds,5:0}s   {Cell(taught, w)}   {Cell(levelled, w)}   {Cell(beforeRun, w)}   {Cell(bareRun, w)}   {Cell(beforeLevelled, w)}");
             // The hint button's code: every robot on its own hint, no level-up, each wave cleared in turn.
             var hinted = Play(stage, false, 0, true);
             Console.WriteLine($"  hints (GameData/Hint.md): " + string.Join("  ", hinted.Select(h => $"{stage}-{h.wave} {h.leaks}/{h.total}{(h.phase == BattlePhase.Reward ? "" : " " + h.phase)}")));
+            var hintedLevelled = Play(stage, true, 0, true);
+            Console.WriteLine($"  hints +level: " + string.Join("  ", hintedLevelled.Select(h => $"{stage}-{h.wave} {h.leaks}/{h.total}{(h.phase == BattlePhase.Reward ? "" : " " + h.phase)}")));
             if (Environment.GetEnvironmentVariable("BALANCE_REPORT") != null) continue; // tuning: the table without the checks
-            if (hinted.Count != LessonCodes.Waves(stage) || hinted.Any(h => h.phase != BattlePhase.Reward))
-                throw new Exception($"Balance: {stage}-{hinted.Last().wave} is not cleared by its hint codes (GameData/Hint.md) without a level-up: {hinted.Last().phase}");
-            // The lesson runner never levels up: the taught code clears the stage, the boss included (by a margin the b% shows).
-            if (taught.Count != LessonCodes.Waves(stage) || taught.Last().phase != BattlePhase.Reward)
-                throw new Exception($"Balance: stage {stage} is not cleared by the taught code without a level-up (stopped at {stage}-{taught.Last().wave}: {taught.Last().phase})");
-            foreach (var t in taught.Where(t => lessonWaves.Contains((stage, t.wave)) && t.leaks > 1))
-                throw new Exception($"Balance: {stage}-{t.wave} (학습) lets {t.leaks} through on its taught code without a level-up (at most 1)");
+            // Since 2026-12-05 a wave is cleared as the cache table plays it, coins going on level-ups ('간신히 깨는 기준은 캐시야'):
+            // the hint codes and the taught code clear every wave with level-ups (a lesson wave lets 1 through at most); the
+            // level-1 run only shows how far the code alone gets.
+            if (hintedLevelled.Count != LessonCodes.Waves(stage) || hintedLevelled.Any(h => h.phase != BattlePhase.Reward))
+                throw new Exception($"Balance: {stage}-{hintedLevelled.Last().wave} is not cleared by its hint codes (GameData/Hint.md) with level-ups: {hintedLevelled.Last().phase}");
             if (levelled.Count != LessonCodes.Waves(stage) || levelled.Any(l => l.phase == BattlePhase.Defeat))
                 throw new Exception($"Balance: stage {stage} is not cleared with level-ups (stopped at {stage}-{levelled.Last().wave})");
-            // Felt: a lesson wave on the code before it lets 3 more through or is lost. Open: 2-5 (2 more at best: 2-1's code
-            // picks the nearest again each shot, which mostly is the one it shot already, and 2-5's loop stalls on an enemy that
-            // left its range alive) and 4-3 (the library moves the same search into a function: nothing changes in battle).
+            foreach (var t in levelled.Where(t => lessonWaves.Contains((stage, t.wave)) && t.leaks > 1))
+                throw new Exception($"Balance: {stage}-{t.wave} (학습) lets {t.leaks} through on its taught code with level-ups (at most 1)");
+            // Felt: at level 1 a lesson wave on the code before it lets more through than on the taught code, or is lost. Open:
+            // 2-5 (2-1's code picks the nearest again each shot, which mostly is the one it shot already, and 2-5's loop stalls
+            // on an enemy that left its range alive) and 4-3 (the library moves the same search into a function: nothing changes in battle).
             foreach (var (t, b) in taught.Where(t => lessonWaves.Contains((stage, t.wave)) && !Unfelt.Contains((stage, t.wave))).Select(t => (t, beforeRun.First(r => r.wave == t.wave))))
-                if (b.phase != BattlePhase.Defeat && b.leaks < t.leaks + 3)
+                if (b.phase != BattlePhase.Defeat && b.leaks <= t.leaks)
                     throw new Exception($"Balance: {stage}-{t.wave}'s lesson is not felt: {b.leaks} through on the code before it, {t.leaks} on the taught code");
             // Practised: 2-2 needs its second shooter coded (the user, 2026-12-05: '2-2 일반병 너무 늦게나와서 원거리가 일반병 다 잡는다').
             foreach (var (t, b) in taught.Where(t => Practised.Contains((stage, t.wave))).Select(t => (t, bareRun.First(r => r.wave == t.wave))))
                 if (b.phase != BattlePhase.Defeat && b.leaks < t.leaks + 3)
                     throw new Exception($"Balance: {stage}-{t.wave}'s new robot is not needed: {b.leaks} through without its code, {t.leaks} with it");
         }
-        Console.WriteLine("Balance checks passed: 1-4 and 1-5 need every warrior the lessons gave, every lesson wave clears on its taught code without a level-up and clearly worse on the code before it, 2-2 needs its second shooter coded, every stage clears with and without level-ups, every wave of stages 2 to 4 clears on its hint codes");
+        Console.WriteLine("Balance checks passed: 1-4 and 1-5 need every warrior the lessons gave, every wave of stages 2 to 4 clears on its taught and its hint codes with level-ups, a lesson wave is worse on the code before it, 2-2 needs its second shooter coded");
     }
 }

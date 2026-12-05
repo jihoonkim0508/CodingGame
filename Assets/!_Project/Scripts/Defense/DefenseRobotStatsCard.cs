@@ -13,9 +13,12 @@ namespace CodingGame.Defense {
    var spec=bot.Spec;float next=(float)Math.Pow(bot.UpgradeFactor,bot.Level);
    string Upgrade(float current,float upgraded)=>bot.IsMaxLevel||Mathf.Approximately(current,upgraded)?$"{current:0.##}":$"{current:0.##} <color=#98E6C6>→ {upgraded:0.##}</color>";
    title.text=$"{battle.RobotName(bot.Id)}  Lv.{bot.Level}"+(bot.IsMaxLevel?"":" → Lv."+(bot.Level+1));
-   damage.text=Upgrade(bot.Damage,bot.Damage/bot.LevelMultiplier*next);
+   // The tank's first row is how many enemies it holds, not its attack (2026-12-05, '공격력이 있는데 이거를 붙잡는 적 수로 변경해').
+   bool tank=spec.role==RobotRole.Tank;
+   if(transform.Find("StatName0") is Transform first&&first.GetComponent<TMP_Text>() is TMP_Text firstName)firstName.text=tank?"붙잡는 적":"공격력";
+   damage.text=tank?Upgrade(bot.HoldLimit,bot.HoldLimit+1)+"마리":Upgrade(bot.Damage,bot.Damage/bot.LevelMultiplier*next);
    range.text=$"{bot.Range:0.##}";interval.text=$"{bot.Interval:0.##}초";
-   extra.text=spec.role==RobotRole.Tank?$"가드 {Upgrade(bot.MaxGuard,bot.GuardAt(bot.Level+1))} · 막는 적 {Upgrade(bot.HoldLimit,bot.HoldLimit+1)}마리 · 길막기 거리 {spec.blockRadius:0.#}\n가드가 다 닳으면 {Upgrade(bot.Knockback,bot.KnockbackAt(bot.Level+1))}초 쓰러져요":"";
+   extra.text=tank?$"가드 {Upgrade(bot.MaxGuard,bot.GuardAt(bot.Level+1))} · 길막기 거리 {spec.blockRadius:0.#}\n가드가 다 닳으면 {Upgrade(bot.Knockback,bot.KnockbackAt(bot.Level+1))}초 쓰러져요":"";
    coins.text=$"보유 코인   {battle.Simulation.Coins:N0}";
    AlignRows(false);
   }

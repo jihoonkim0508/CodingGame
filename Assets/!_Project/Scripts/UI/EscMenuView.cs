@@ -24,6 +24,7 @@ namespace CodingGame.UI
         // closes the menu and the game goes on, as 계속하기 under the title did; Esc still does the same (the scene's Toggle).
         [SerializeField, Tooltip("✕ at the card's top-right corner: closes the menu (계속하기 until 2026-12-04)")] Button close;
         [SerializeField] Button stageSelect, toTitle, quit;
+        [SerializeField, Tooltip("레벨 재선택: the coding-experience question again (the battle and the map)")] Button levelSelect;
         // The topmost shown of 스테이지 선택 and 타이틀로 is filled yellow, as 계속하기 was (2026-12-04, the older menu's look):
         // the battle's 스테이지 선택, the map's 타이틀로. 게임 종료 stays red.
         [SerializeField, Tooltip("Fill of the topmost shown of 스테이지 선택 and 타이틀로 (계속하기's yellow); the other keeps the colour the prefab gives it")] Color primary = new Color(.9372549f, .79607844f, .5176471f);
@@ -36,7 +37,7 @@ namespace CodingGame.UI
         [SerializeField, Tooltip("The i beside 안티에일리어싱 (a picture, not a button), and the note it shows while pointed at")] Graphic msaaInfo;
         [SerializeField] GameObject msaaTip;
 
-        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, SoundReleased; // SoundReleased: the 전체 음량 slider let go
+        public event Action Resumed, StageSelectChosen, TitleChosen, QuitChosen, LevelSelectChosen, SoundReleased; // SoundReleased: the 전체 음량 slider let go
         public event Action<float> SoundChanged, VoiceChanged;
         public event Action<int> MsaaChosen; // index into msaa
         public event Action<bool> DamageChosen; // 켬 (true) or 끔
@@ -56,6 +57,7 @@ namespace CodingGame.UI
             if (stageSelect) stageSelect.onClick.AddListener(() => StageSelectChosen?.Invoke());
             if (toTitle) toTitle.onClick.AddListener(() => TitleChosen?.Invoke());
             if (quit) quit.onClick.AddListener(() => QuitChosen?.Invoke());
+            if (levelSelect) levelSelect.onClick.AddListener(() => LevelSelectChosen?.Invoke());
             // What anti-aliasing is (2026-12-02): the note shows only while the i is pointed at (2026-12-03: '마우스 커서가 위로
             // 올려져 있을 때만 ... 클릭 기능을 없애줘').
             if (msaaInfo && msaaTip)
@@ -82,7 +84,7 @@ namespace CodingGame.UI
             tops = new[] { stageSelect, toTitle };
             topsPlain = tops.Select(b => b && b.targetGraphic ? b.targetGraphic.color : Color.white).ToArray();
             // The title buttons' hover sound, heard though the menu silences the rest.
-            foreach (var b in new[] { close, stageSelect, toTitle, quit }.Concat(msaa).Concat(damage).Where(b => b))
+            foreach (var b in new[] { close, stageSelect, toTitle, quit, levelSelect }.Concat(msaa).Concat(damage).Where(b => b))
             {
                 var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
                 enter.callback.AddListener(_ => { if (b.IsInteractable()) UISound.Play("hover", .6f, true); });
@@ -104,9 +106,10 @@ namespace CodingGame.UI
             if (msaaTip && !open) msaaTip.SetActive(false);
         }
         // The scene's own rows; the note goes with 스테이지 선택 (it is about leaving a stage).
-        public void ShowRows(bool stageSelectRow, bool titleRow, bool quitRow)
+        public void ShowRows(bool stageSelectRow, bool titleRow, bool quitRow, bool levelRow = false)
         {
             Ready();
+            if (levelSelect) levelSelect.gameObject.SetActive(levelRow);
             if (stageSelect) stageSelect.gameObject.SetActive(stageSelectRow);
             if (toTitle) toTitle.gameObject.SetActive(titleRow);
             if (quit) quit.gameObject.SetActive(quitRow);
@@ -116,6 +119,8 @@ namespace CodingGame.UI
             for (int i = 0; i < tops.Length; i++) if (tops[i] && tops[i].targetGraphic) tops[i].targetGraphic.color = i == top ? primary : topsPlain[i];
             CloseUp();
         }
+        // The card hides while the question asked by 레벨 재선택 is up over it.
+        public void ShowCard(bool shown) { if (card) card.gameObject.SetActive(shown); }
         public void ShowVolumes(float soundValue, float voiceValue)
         {
             Ready();

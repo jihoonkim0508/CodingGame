@@ -72,7 +72,9 @@ namespace CodingGame.TitleScreen
             if (backdrop && backdrop.TryGetComponent<Image>(out var black)) black.color = Color.black;
             ConfigureMouseOnlyMenu();
             escMenu = FindFirstObjectByType<UI.EscMenuController>();
-            experience = FindFirstObjectByType<TitleExperienceView>();
+            // The title's own question, not the copy in the Esc menu (its 레벨 재선택).
+            experience = System.Linq.Enumerable.FirstOrDefault(FindObjectsByType<TitleExperienceView>(FindObjectsInactive.Include, FindObjectsSortMode.None),
+                v => !v.GetComponentInParent<CodingGame.UI.EscMenuView>(true));
             Apply(0);
             SetInteraction(false);
         }

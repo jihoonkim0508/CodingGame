@@ -50,10 +50,10 @@ namespace CodingGame.TitleScreen
             for (int i = 0; i < marks.Length; i++) if (marks[i]) marks[i].SetActive(i == level);
             if (start) start.interactable = level >= 0;
         }
-        public void Show(bool shown)
+        public void Show(bool shown, int picked = -1)
         {
             Ready();
-            if (shown) Pick(-1);
+            if (shown) Pick(picked);
             if (panel) panel.SetActive(shown);
         }
     }

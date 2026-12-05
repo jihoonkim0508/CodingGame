@@ -24,6 +24,8 @@ namespace CodingGame.TitleScreen
             };
         }
 
-        public void Ask(Action next) { then = next; view.Show(true); }
+        // current: the card picked as it opens (the Esc menu's 레벨 재선택 shows the level in use); -1 none.
+        public void Ask(Action next, int current = -1) { then = next; view.Show(true, current); }
+        public void Cancel() { then = null; if (view) view.Show(false); }
     }
 }

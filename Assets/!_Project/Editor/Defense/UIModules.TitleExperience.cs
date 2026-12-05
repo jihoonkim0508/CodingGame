@@ -136,7 +136,7 @@ namespace CodingGame.Defense.Editor
             var scene = DevTest.OpenSceneAlone("Assets/!_Project/Scenes/Title.unity");
             var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true)).ToArray();
             var canvas = all.Select(t => t.GetComponent<TitlePresentation>()).First(t => t).transform;
-            foreach (var old in all.Where(t => t && t.GetComponent<TitleExperienceController>()).ToArray()) Object.DestroyImmediate(old.gameObject);
+            foreach (var old in all.Where(t => t && t.GetComponent<TitleExperienceController>() && !t.GetComponentInParent<UI.EscMenuController>(true)).ToArray()) Object.DestroyImmediate(old.gameObject);
             var module = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Prefab), canvas);
             var rect = (RectTransform)module.transform; rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.sizeDelta = Vector2.zero; rect.anchoredPosition = Vector2.zero;
             var esc = canvas.GetComponentsInChildren<UI.EscMenuController>(true).FirstOrDefault();

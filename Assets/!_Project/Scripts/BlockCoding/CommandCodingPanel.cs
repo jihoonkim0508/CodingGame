@@ -56,6 +56,8 @@ namespace CodingGame.BlockCoding
         public Action<string, string> FunctionRenamed { get; set; }
         // 에러 for an action block that runs on the robot being edited but weakly (another robot's attack); null: none.
         public Func<BlockKind, string> ActionWarning { get; set; }
+        // 오류 for an action block this robot cannot do at all (block() off the tank); null: none.
+        public Func<BlockKind, string> ActionError { get; set; }
         // A name this code's functions may not take: in a robot's code the library's and the other robots' functions; in the
         // library (BoardMode, whose Shared lists every robot's) any robot's function.
         bool Taken(string name) => Shared?.Invoke() is PythonTreeCompiler.Shared shared && (BoardMode ? shared.Robots(name) : shared.Taken(name));
@@ -413,12 +415,19 @@ namespace CodingGame.BlockCoding
             while (taken.Contains(candidate) || Taken(candidate)) candidate = "func_" + ++number;
             return candidate;
         }
+        string callName;
         void SyncVariables()
         {
-            // The palette's call block calls the newest function, so a copy of it works as it lands.
+            // The palette's call block calls the newest function, so a copy of it works as it lands; with no def card left it
+            // goes back to its own name (2026-12-05, 'func_ 숫자가 높아지는데 삭제했을때 내려가게도').
             var newest = program.Functions().LastOrDefault();
             var call = palette.FirstOrDefault(item => item.view && item.view.BaseKind == BlockKind.Call).view;
-            if (call && newest && call.VariableName != newest.VariableName) call.SetName(newest.VariableName);
+            if (call)
+            {
+                callName ??= call.VariableName;
+                string want = newest ? newest.VariableName : callName;
+                if (call.VariableName != want) call.SetName(want);
+            }
             // What each name holds as the code assigns it (an enemy, a robot, a list, a list's item), the board's names first:
             // the members offered after `name.` follow it. A for-each's name is an enemy until its list says otherwise.
             var assigned = new List<CodeBlock>();
@@ -923,7 +932,7 @@ namespace CodingGame.BlockCoding
 
         bool Paste(Func<List<CommandBlockView>, bool> place, bool intoBody = false)
         {
-            if (clipboard == null) { Warn("먼저 블록을 우클릭해 복사하세요."); return false; }
+            if (clipboard == null) { Warn("복사를 먼저 해주세요."); return false; }
             if (intoBody && clipboard[0].Kind == BlockKind.Def) { Warn("함수 카드는 코드 칸의 빈 곳에 붙여넣으세요."); return false; }
             var views = clipboard.Select(data => CreateBlock(data, dragLayer)).ToList();
             var card = views[0];
@@ -1054,6 +1063,7 @@ namespace CodingGame.BlockCoding
             try { if (BoardMode) PythonTreeCompiler.CompileBoard(History.commit, out _, Shared?.Invoke()); else PythonTreeCompiler.Compile(functionName.text, History.commit, Shared?.Invoke()); }
             catch (CodeError error) { problems.Add((error.Statement, error.Message, true)); }
             catch (FormatException) { } // neither a line's nor the name's: the status line says it
+            if (!BoardMode) foreach (var (statement, message) in CodeLint.Actions(History.commit, ActionError)) problems.Add((statement, message, true));
             // 에러 shows beside an 오류 on another line (it reads the lines, not the compiled code); on the same line red wins.
             foreach (var (statement, message) in CodeLint.Check(History.commit, BoardMode ? null : ActionWarning)) problems.Add((statement, message, false));
             foreach (var block in program.AllBlocks()) block.SetProblem(null, false);

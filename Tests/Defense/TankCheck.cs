@@ -86,6 +86,13 @@ static class TankCheck
         var looped = new DefenseSimulation(Setup(1)); var blocker = Place(looped, new Vector2(0, 0));
         looped.Start(); Advance(looped, 8);
         Assert(looped.Enemies.Single().BlockedBy == blocker.Id && looped.Enemies.Single().Position.X < 0, "a tank on while True: block() holds the enemy");
+        // One block() without a loop holds 0.1 s (2026-12-05, 'block은 0.1초 적을 붙잡는 코드야') and is done after it.
+        var once = new DefenseSimulation(Setup(1)); var single = once.Place(Tank(), (int)RobotRole.Tank, new Vector2(0, 0), out _);
+        once.Start(); Advance(once, 5.4); double from = once.Time;
+        Assert(once.RequestAction(single.Id, RobotAction.Block) == ActionResult.Executed && single.Holding(once.Time) && Math.Abs(single.NextAction - from - Rules.BlockHold) < 1e-6,
+            "block() holds and comes back after 0.1 s");
+        Advance(once, .15);
+        Assert(!single.Holding(once.Time), "one block() holds no longer than 0.1 s and a tick");
 
         // A boss is not held, only slowed while at the shield.
         var boss = new DefenseSimulation(Setup(1, boss: true)); var stand = Place(boss, new Vector2(0, 0));

@@ -84,8 +84,12 @@ namespace CodingGame.Defense
         public static readonly int RoleCount = Enum.GetValues(typeof(RobotRole)).Length;
         // The action a robot does with no code (and the debrief calls its own): slash, shoot, the tank's bash.
         public static RobotAction NativeAction(RobotRole role) => role == RobotRole.Melee ? RobotAction.Slash : role == RobotRole.Ranged ? RobotAction.Attack : RobotAction.Block;
-        // A robot's own attacks: melee slash() and block(), ranged shoot(), tank block(). Any other runs weakly (DefenseSimulation.Strength).
-        public static bool Native(RobotRole role, RobotAction action) => action == NativeAction(role) || role == RobotRole.Melee && action == RobotAction.Block;
+        // A robot's own attacks: melee slash(), ranged shoot(), tank block(). Another robot's slash() or shoot() runs weakly
+        // (DefenseSimulation.Strength); block() runs on the tank alone.
+        public static bool Native(RobotRole role, RobotAction action) => action == NativeAction(role);
+        // How long one block() holds, and its turn (2026-12-05, 'block은 0.1초 적을 붙잡는 코드야').
+        public const double BlockHold = .1;
+        public const string BlockTankOnly = "block()은 탱커 로봇만 쓸 수 있어요.";
         public static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
         {
             var d = b - a;
@@ -200,10 +204,23 @@ namespace CodingGame.Defense
     public sealed class PlacementObstacle
     {
         public Vector2 Min, Max;
+        // A prop's floor outline (convex, either winding) inside Min..Max; null: the box itself.
+        public Vector2[] Hull;
         public bool Overlaps(Vector2 position, float radius)
         {
             var nearest = Vector2.Clamp(position, Min, Max);
-            return Vector2.DistanceSquared(position, nearest) <= radius * radius;
+            if (Vector2.DistanceSquared(position, nearest) > radius * radius) return false;
+            if (Hull == null || Hull.Length < 3) return true;
+            bool left = false, right = false;
+            for (int i = 0; i < Hull.Length; i++)
+            {
+                Vector2 a = Hull[i], b = Hull[(i + 1) % Hull.Length], ab = b - a;
+                float t = Math.Clamp(Vector2.Dot(position - a, ab) / Math.Max(1e-6f, ab.LengthSquared()), 0, 1);
+                if (Vector2.DistanceSquared(position, a + ab * t) <= radius * radius) return true;
+                float side = ab.X * (position.Y - a.Y) - ab.Y * (position.X - a.X);
+                if (side > 0) left = true; else if (side < 0) right = true;
+            }
+            return !(left && right); // inside: on one side of every edge
         }
         public bool Contains(Vector2 position) => position.X >= Min.X && position.X <= Max.X && position.Y >= Min.Y && position.Y <= Max.Y;
     }
@@ -216,6 +233,8 @@ namespace CodingGame.Defense
     }
     public sealed class RobotState
     {
+        // robot_<Number>: the lowest number no robot on the field has (Id counts enemies and shots too, so it ran into thousands).
+        public int Number;
         public int Level { get; internal set; } = 1;
         public int LevelCap { get; internal set; } = 2;
         public float UpgradeFactor { get; internal set; } = 1.2f;

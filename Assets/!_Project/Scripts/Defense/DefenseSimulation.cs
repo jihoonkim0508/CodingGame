@@ -478,7 +478,8 @@ namespace CodingGame.Defense
         {
             spec.Validate(); error = PlacementError(spec, point);
             if (error != null) {Events.Add(new CombatEvent{Kind="placement-failed",Reason=error,Target=definitionIndex,Position=point});return null;}
-            var bot = new RobotState { Id = nextId++, DefinitionIndex = definitionIndex, Position = point, Spec = spec.Copy(),
+            var bot = new RobotState { Id = nextId++, Number = Enumerable.Range(1, Robots.Count + 1).First(n => !Robots.Exists(r => r.Number == n)),
+                DefinitionIndex = definitionIndex, Position = point, Spec = spec.Copy(),
                 LevelCap = Setup.RulesConfig.maxLevel, UpgradeFactor = Setup.RulesConfig.upgradeMultiplier,
                 Action = spec.NativeAction, Guard = spec.guard,
                 NextAction = Time };
@@ -567,6 +568,7 @@ namespace CodingGame.Defense
             if (bot == null || !CanEdit)
                 throw new FormatException("코드를 적용할 로봇이 없거나 전투가 종료되었습니다.");
             var program = new DefenseProgram(name, blocks, shared);
+            if (bot.Spec.role != RobotRole.Tank && DefenseProgression.Used(blocks).Contains(BlockKind.Block)) throw new FormatException(Rules.BlockTankOnly);
             // 문법과 해금 검증이 모두 끝난 뒤 교체해야 실패 시 이전 코드가 유지됩니다.
             if (Setup.PlayerFlow) foreach (var kind in DefenseProgression.Used(blocks).Distinct())
                 if (Available(kind) < 1) throw new FormatException(DefenseProgression.Label(kind) + " 블록은 아직 해금되지 않았습니다.");
@@ -588,19 +590,22 @@ namespace CodingGame.Defense
         {
             var bot = FindRobot(robotId);
             if (bot == null || Phase != BattlePhase.Running || !IsAction(action) || action == RobotAction.Buff || action == RobotAction.Boom || action == RobotAction.Slow || action == RobotAction.BreakShield) return ActionResult.Unavailable;
+            // block() is the tank's alone (2026-12-05: a melee robot's slash() and block() in a loop stunned everything in range for good).
+            if (action == RobotAction.Block && bot.Spec.role != RobotRole.Tank) return bot.LastResult = ActionResult.Unavailable;
             if (bot.Down(Time) || Time + .000001 < bot.NextAction) return bot.LastResult = ActionResult.CoolingDown;
             var profile = bot.Spec; float strength = Strength(bot, action);
             var targets = Enemies.Where(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range).ToList();
             var target = targetId == 0 ? Rules.Nearest(targets, bot.Position) : targets.FirstOrDefault(e => e.Id == targetId);
-            if (target == null && action != RobotAction.Slash && !(action == RobotAction.Block && bot.Spec.role == RobotRole.Tank)) return bot.LastResult = ActionResult.NoTarget;
+            if (target == null && action != RobotAction.Slash && action != RobotAction.Block) return bot.LastResult = ActionResult.NoTarget;
             switch (action)
             {
-                case RobotAction.Block: // the tank's block() is the hold itself, no stun
-                    if (bot.Spec.role == RobotRole.Tank) bot.HoldUntil = Time + bot.Interval + TickDuration; else Stun(bot, profile, strength, targets, target); break;
+                // block() holds for Rules.BlockHold (2026-12-05, 'block은 0.1초 적을 붙잡는 코드야'): alone it holds 0.1 s, in a
+                // while True each block() carries the hold on to the next (one tick's overlap keeps it whole).
+                case RobotAction.Block: bot.HoldUntil = Time + Rules.BlockHold + TickDuration; break;
                 case RobotAction.Slash: Slash(bot, strength, target); break;
                 default: Shoot(bot, profile, strength, target); break;
             }
-            bot.NextAction = Time + bot.Interval;
+            bot.NextAction = Time + (action == RobotAction.Block ? Rules.BlockHold : bot.Interval);
             bot.Executions++;
             bool whiff = action == RobotAction.Slash && !Enemies.Any(e => e.Active && Vector2.DistanceSquared(e.Position, bot.Position) <= bot.Range * bot.Range);
             if (!whiff) bot.ActionsThisWave++;
@@ -638,13 +643,6 @@ namespace CodingGame.Defense
                 if (e.NextPoint == path.Length - 1) return;
                 e.Position = path[e.NextPoint]; e.NextPoint++; distance -= remaining;
             }
-        }
-        // block(): every enemy in range stunned, the target hit.
-        void Stun(RobotState bot, RobotSpec profile, float strength, List<EnemyState> targets, EnemyState target)
-        {
-            foreach (var e in targets) { var effect = Effect(e, bot.Id); effect.StunUntil = Math.Max(effect.StunUntil, Time + profile.duration * strength); }
-            Hit(target, bot.Damage * strength, bot.Id, meleeSource: bot);
-            Emit("stun", bot.Id, target.Id, bot.Position, 0, bot.Range);
         }
         void Slash(RobotState bot, float strength, EnemyState target)
         {

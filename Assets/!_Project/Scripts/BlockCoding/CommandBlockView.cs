@@ -285,8 +285,11 @@ namespace CodingGame.BlockCoding
             if (!problemFrame || !problemFrame.gameObject.activeSelf) return;
             const float Out = 4;
             var frame = problemFrame.rectTransform;
-            frame.anchorMin = new Vector2(0, 1); frame.anchorMax = Vector2.one; frame.pivot = new Vector2(.5f, 1);
-            frame.offsetMin = new Vector2(-Out, -headHeight - Out); frame.offsetMax = new Vector2(Out, Out);
+            // An open if/while/for is ringed whole along its ㄷ, a def card round its whole card; a line round its header.
+            bool whole = BodyReveal > 0;
+            frame.anchorMin = whole ? Vector2.zero : new Vector2(0, 1); frame.anchorMax = Vector2.one; frame.pivot = new Vector2(.5f, 1);
+            frame.offsetMin = new Vector2(-Out, whole ? -Out : -headHeight - Out); frame.offsetMax = new Vector2(Out, Out);
+            problemFrame.Shape(whole && !Card ? headHeight : 0, CommandBlockShape.ControlSpineWidth, shape.JoinNext ? 0 : CommandBlockShape.ControlFooterHeight, Out);
             var badge = problemBadge.rectTransform;
             badge.anchorMin = badge.anchorMax = new Vector2(0, 1); badge.pivot = new Vector2(.5f, .5f);
             badge.sizeDelta = new Vector2(22, 22); badge.anchoredPosition = new Vector2(-Out, -headHeight * .5f);

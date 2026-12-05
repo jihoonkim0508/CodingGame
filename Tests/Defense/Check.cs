@@ -116,8 +116,12 @@ static class Check
 
         var stunSim = new DefenseSimulation(Setup()); var stunBot = Place(stunSim, RobotRole.Melee, -8, 2); stunBot.AutoExecute = false;
         stunSim.Start(); Advance(stunSim, .2);
-        var stunEnemy = stunSim.Enemies.Single(); stunSim.RequestAction(stunBot.Id, RobotAction.Block);
-        Assert(stunEnemy.Stunned(stunSim.Time) && stunEnemy.Health == 95, "sample block combines area stun with single-target low damage");
+        var stunEnemy = stunSim.Enemies.Single();
+        Assert(stunSim.RequestAction(stunBot.Id, RobotAction.Block) == ActionResult.Unavailable && !stunEnemy.Stunned(stunSim.Time) && stunEnemy.Health == 100,
+            "block() is the tank's alone: a melee robot's does nothing");
+        string Throws(Action act) { try { act(); return null; } catch (Exception error) { return error.Message; } }
+        Assert(Throws(() => stunSim.ApplyProgram(stunBot.Id, "robot_1", CodingGame.BlockCoding.PythonTreeParser.Parse("while True:\n    block()"))) == Rules.BlockTankOnly,
+            "a melee robot refuses code with block()");
 
         var multi = Setup(health: 1); multi.Waves = new[] { multi.Waves[0], multi.Waves[0], multi.Waves[0] };
         var multiSim = new DefenseSimulation(multi); Place(multiSim, RobotRole.Ranged,-8,2); multiSim.Start(); Advance(multiSim, 3); // shots in flight add time
