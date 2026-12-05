@@ -16,7 +16,7 @@ namespace CodingGame.Defense.Editor
         [MenuItem("Tools/Develop/Fit Map Deployment Areas")]
         public static void Fit()
         {
-            foreach (var name in new[] { "Stage1Map", "WorkshopMap", "Stage4Map" })
+            foreach (var name in new[] { "Stage1Map", "WorkshopMap", "Stage3Map", "Stage4Map" })
             {
                 string path = "Assets/!_Project/Defense/Modules/Maps/" + name + ".prefab";
                 var root = PrefabUtility.LoadPrefabContents(path);

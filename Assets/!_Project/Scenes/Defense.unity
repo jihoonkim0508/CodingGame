@@ -1165,6 +1165,95 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d749805d91e53c468bea620854af8f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Defense.DefenseBossWarning
+--- !u!1001 &266761965
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1863247120}
+    m_Modifications:
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499065455298617418, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_Name
+      value: Stage3Map
+      objectReference: {fileID: 0}
+    - target: {fileID: 7499065455298617418, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+--- !u!4 &266761966 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2246304875804781340, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+  m_PrefabInstance: {fileID: 266761965}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &266761967 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7726577493143012375, guid: 340a4c88328490a489e07ae7a4801926, type: 3}
+  m_PrefabInstance: {fileID: 266761965}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf8226af54aa19649bbe497b3ceb8a0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodingGame.Art.MapPainter.ModularMapRoot
 --- !u!1 &268817664
 GameObject:
   m_ObjectHideFlags: 0
@@ -1481,6 +1570,7 @@ MonoBehaviour:
   stageOneMap: {fileID: 1170515985}
   workshopMap: {fileID: 804592077}
   stageOneView: {fileID: 271311640}
+  stageThreeMap: {fileID: 266761967}
   stageFourMap: {fileID: 1229958740}
   stageFourView: {fileID: 1008366704}
   eventSystem: {fileID: 1417547591}
@@ -8789,6 +8879,7 @@ Transform:
   - {fileID: 1170515984}
   - {fileID: 1008366704}
   - {fileID: 1229958739}
+  - {fileID: 266761966}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1869298295

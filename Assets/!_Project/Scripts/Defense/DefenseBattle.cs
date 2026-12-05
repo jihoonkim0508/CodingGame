@@ -30,6 +30,8 @@ namespace CodingGame.Defense
         CodingGame.Art.MapPainter.ModularMapRoot stageOneMap;
         [SerializeField] CodingGame.Art.MapPainter.ModularMapRoot workshopMap;
         [SerializeField] Transform stageOneView;
+        [SerializeField, Tooltip("Stage 3 전용 자동화 생산 공장 맵(Tools/Develop/3스테이지 공장 맵 만들기): 작업실 맵의 칸·길 그대로, 카메라도 작업실의 자리. 비우면 Stage 3도 작업실 맵")]
+        CodingGame.Art.MapPainter.ModularMapRoot stageThreeMap;
         [SerializeField, Tooltip("Stage 4 전용 서버실 맵과 그 카메라 자리(Tools/Develop/4스테이지 서버실 맵 만들기). 비우면 Stage 4도 작업실 맵")]
         CodingGame.Art.MapPainter.ModularMapRoot stageFourMap;
         [SerializeField] Transform stageFourView;
