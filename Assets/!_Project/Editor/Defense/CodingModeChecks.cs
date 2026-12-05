@@ -407,10 +407,7 @@ namespace CodingGame.Defense.Editor
             Require(hintIcon && hintIcon.sprite && hintIcon.sprite.name == "search", "the button shows the magnifier icon");
             yield return Wait(.2); // the blocks laid out after the tab change
             yield return Shot("2026-12-02_힌트 버튼 이름과 글꼴");
-            // 디버's gate shows until its 보기 has been pressed once (2026-12-03, StageProgress.HintGatePassed, kept in PlayerPrefs):
-            // checked from a player who never passed it, and put back as it was afterwards.
-            bool gatePassed = StageMap.StageProgress.HintGatePassed;
-            StageMap.StageProgress.HintGatePassed = false;
+            // 디버's gate shows until its 보기 has been pressed in this window (2026-12-05, DefenseCodeEditor.HintGatePassed).
             Field<Button>(view, "hint").onClick.Invoke();
             yield return Wait(.3);
             var gate = Field<GameObject>(view, "hintGate");
@@ -422,10 +419,10 @@ namespace CodingGame.Defense.Editor
             Require(!editor.HintOpen, "닫기 closes the hint");
             Field<Button>(view, "hint").onClick.Invoke();
             yield return Wait(.3);
-            Require(!StageMap.StageProgress.HintGatePassed, "닫기 on the gate does not count as passing it");
+            Require(!editor.HintGatePassed, "닫기 on the gate does not count as passing it");
             Field<Button>(view, "hintReveal").onClick.Invoke();
             Require(view.HintRevealed && !gate.activeSelf, "보기 shows the hint");
-            Require(StageMap.StageProgress.HintGatePassed, "보기 is remembered (StageProgress.HintGatePassed)");
+            Require(editor.HintGatePassed, "보기 is remembered while the window is open (DefenseCodeEditor.HintGatePassed)");
             foreach (var (mode, tab) in new[] { (CodingMode.Block, "블록"), (CodingMode.Natural, "자연어"), (CodingMode.Python, "파이썬") })
             {
                 panel.SetMode(mode); yield return Wait(.5);
@@ -515,7 +512,6 @@ namespace CodingGame.Defense.Editor
             x.onClick.Invoke();
             Require(!editor.HintOpen, "its ✕ closes the hint");
             CodeEditorView.KeptHintScale = keptScale;
-            StageMap.StageProgress.HintGatePassed = gatePassed;
             yield return Blocks1202();
             yield return MainDef1203();
             yield return EscSlider1205();

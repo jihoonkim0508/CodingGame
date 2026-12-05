@@ -61,9 +61,10 @@ namespace CodingGame.Defense
             view.CloseClicked += () => Close();
             view.ClearClicked += RestoreAutomatic;
             view.HintClicked += ToggleHint;
-            // 보기 on 디버's gate, once: from then on 힌트 opens the hint itself, after a restart too (2026-12-03, '한 번 힌트를 누르면
-            // 그 후에는 저 창이 안 뜨게 해줘'). No lesson step points at the gate or 보기 (none targets Editor.Hint either), so none waits on it.
-            view.RevealClicked += () => StageMap.StageProgress.HintGatePassed = true;
+            // 보기 on 디버's gate: from then on 힌트 opens the hint itself while this window stays open; closed, the gate comes back
+            // (2026-12-05, '해당 개발툴창에서 유지되도록만 바꿔. 개발툴창 닫으면 다시 사고하세요 뜨도록'). No lesson step points at the
+            // gate or 보기 (none targets Editor.Hint either), so none waits on it.
+            view.RevealClicked += () => HintGatePassed = true;
             panel.ModeChanged += ShowHint;
             ShowHint();
             panel.UseModeTabs();
@@ -183,19 +184,20 @@ namespace CodingGame.Defense
             if (IsOpen) { if (editingId != DefenseSimulation.BoardId) battle.EndCodeView(); UISound.Play("close"); }
             if (panel) panel.BoardMode = false;
             if (view) view.Show(false);
-            editingId = 0; editingSession = null;
+            editingId = 0; editingSession = null; HintGatePassed = false;
             if (resume && wasOpen) battle.ReportTutorialAction("Editor.Close", "TargetClicked", "EditorClosed");
         }
         // The hint button's code: this wave's best code for the robot being edited (or the team board), from GameData/Hint.md
         // (WaveLesson.Hint; a shooter's by its place among the shooters: Stage 4's one job each). No code: no button. In the
         // form of the tab: in 블록 and 자연어 a picture of its blocks in that tab when TutorialHintPictures has made one (text
         // code read hard), else and in 파이썬 the code as coloured Python text (comments only, where no code is best: text in all three).
+        public bool HintGatePassed { get; private set; } // 보기 pressed on 디버's gate since this window opened
         void ToggleHint()
         {
             // Not held by a lesson's step (2026-12-02: the hint shows this wave's code in every state); a step teaching it still hears the click.
-            // 디버's gate only until its 보기 has been pressed once (StageProgress.HintGatePassed). A plain click: open, it shuts the
+            // 디버's gate until its 보기 has been pressed in this window (HintGatePassed). A plain click: open, it shuts the
             // hint, as the window's ✕ does; a press off the hint leaves it open (2026-12-04, '엑스를 눌러야만 없어지게 바꿔줘').
-            view.ShowHintPopup(!view.HintOpen, !StageMap.StageProgress.HintGatePassed);
+            view.ShowHintPopup(!view.HintOpen, !HintGatePassed);
             ShowHint(); // sized once shown: a text never yet enabled measures as nothing (the first Python hint opened 258×73)
             battle.ReportTutorialAction(TutorialKeys.Hint, TutorialSignals.TargetClicked);
         }
