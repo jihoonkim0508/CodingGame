@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace CodingGame.Defense
 {
-    // The next-wave panel's view (UI/Modules/WaveUI.prefab): the tab and its label over up to three enemy cards (picture and
+    // The next-wave panel's view (UI/Modules/WaveUI.prefab): the tab and its label over up to fifteen enemy cards (picture and
     // count), the row of pause, speed and 웨이브 재시작, and the wave call (the wave's name large over the map on a band that
     // opens and closes). It shows what it is given and raises the buttons' clicks; layout, colours, fonts and sprites are the
     // prefab's. Moving below the goal bar, the row closing up without 웨이브 재시작, and the call's slide, scale and fade, are
@@ -36,7 +36,10 @@ namespace CodingGame.Defense
         // Raised when the panel's cards or the pause/speed buttons show or hide: the goal bar keeps to the room between them.
         public event Action LayoutChanged;
         int shownCards = -1;
-        public int CardCount => cards.Length;
+        public int CardCount { get { Ready(); return cards.Length; } }
+        // Up to 15 enemy cards (2026-12-05, '이번웨이브에 표시가 최대 3마리까지 되는것같아. 15개까지 늘려'): the prefab's row of
+        // three comes first, the rest are copies of them, a row of three under the row before.
+        const int MaxCards = 15;
         public RectTransform[] NextWave => nextWave;
         public RectTransform[] Combat => combatParts;
         public float NextWaveDrop { get; private set; }
@@ -62,6 +65,23 @@ namespace CodingGame.Defense
                 float rest = 0;
                 foreach (RectTransform part in combat) if (part != restart.transform) rest = Mathf.Max(rest, part.anchorMax.x * combatWidth + part.offsetMax.x);
                 restartSlot = combatWidth - rest;
+            }
+            int perRow = cards.Length;
+            if (perRow > 0 && perRow < MaxCards && cards.All(c => c) && cards[0].transform.parent is RectTransform row)
+            {
+                float rowHeight = row.rect.height;
+                var allCards = cards.ToList(); var allCounts = counts.ToList();
+                for (int i = perRow; i < MaxCards; i++)
+                {
+                    var model = cards[i % perRow];
+                    var copy = Instantiate(model, model.transform.parent);
+                    copy.name = $"{model.name} {i + 1}";
+                    ((RectTransform)copy.transform).anchoredPosition += Vector2.down * rowHeight * (i / perRow);
+                    allCards.Add(copy);
+                    var count = i % perRow < counts.Length ? counts[i % perRow] : null;
+                    allCounts.Add(count ? copy.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => t.name == count.name) : null);
+                }
+                cards = allCards.ToArray(); counts = allCounts.ToArray();
             }
             pictures = cards.Select(c => c ? c.GetComponentInChildren<RawImage>(true) : null).ToArray();
             hovers = cards.Select(c => c ? c.GetComponent<DefenseHoverInfo>() : null).ToArray();
